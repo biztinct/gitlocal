@@ -2,7 +2,7 @@ import json
 import re
 import uuid
 
-from markupsafe import Markup, escape
+from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -26,12 +26,23 @@ class ApplicantCV(models.Model):
     pb_cv_reviewed_at = fields.Datetime(string='CV reviewed on', readonly=True, copy=False)
 
     @api.depends('pb_cv_employment')
+    @api.depends_context('lang')
     def _compute_cv_employment(self):
+        headings = Markup('').join(Markup('<th>%s</th>') % label
+                                   for label in (_('Employer'), _('Role'), _('From'), _('To')))
         for app in self:
             rows = app.pb_cv_employment or []
-            app.pb_cv_employment_html = Markup('<table class="table"><thead><tr><th>Employer</th><th>Role</th><th>From</th><th>To</th></tr></thead><tbody>') + Markup('').join(
-                Markup('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>') % tuple(escape(v) for v in (
-                    r.get('employer', ''), r.get('title', ''), r.get('start', ''), _('Present') if r.get('current') else r.get('end', ''))) for r in rows) + Markup('</tbody></table>') if rows else False
+            if not rows:
+                app.pb_cv_employment_html = False
+                continue
+            body = Markup('').join(
+                Markup('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>') % (
+                    row.get('employer', ''), row.get('title', ''), row.get('start', ''),
+                    _('Present') if row.get('current') else row.get('end', ''))
+                for row in rows)
+            app.pb_cv_employment_html = Markup(
+                '<table class="table"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
+            ) % (headings, body)
 
     def _current_cv(self):
         docs = self.env['pb.hiring']._doc_rows(self, {'cv'})

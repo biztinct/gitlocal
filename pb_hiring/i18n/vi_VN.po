@@ -3060,6 +3060,7 @@ msgstr "Windows"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "No preference"
 msgstr "Không có yêu cầu riêng"
@@ -3072,24 +3073,28 @@ msgstr "Kiểu bàn phím"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "English (US)"
 msgstr "Tiếng Anh (Mỹ)"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "English (UK)"
 msgstr "Tiếng Anh (Anh)"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "Vietnamese"
 msgstr "Tiếng Việt"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "Indonesian"
 msgstr "Tiếng Indonesia"
@@ -4266,6 +4271,7 @@ msgstr "Chọn một đồng nghiệp…"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/models/cv_extraction.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
@@ -5988,7 +5994,9 @@ msgid "to"
 msgstr "đến"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
+#: code:addons/pb_hiring/models/cv_extraction.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_log__to_stage_id
 msgid "To"
@@ -6474,6 +6482,7 @@ msgstr "bị đứng"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/models/cv_extraction.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
 #: code:addons/pb_hiring/models/analytics_p6.py:0
 #: code:addons/pb_hiring/models/filters_w3.py:0
@@ -18528,6 +18537,7 @@ msgstr "Vận hành"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__scorecard_family__other
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset__scorecard_family__other
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_scorecard__family__other
@@ -18655,6 +18665,7 @@ msgstr "Phỏng vấn hội đồng"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/models/hiring_common.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_prejoin__kind__laptop
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_prejoin_template__kind__laptop
@@ -26905,7 +26916,9 @@ msgid "Advert and publishing"
 msgstr "Tin tuyển dụng và đăng tin"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
 msgid "Anything else"
@@ -28605,6 +28618,8 @@ msgid "Employee"
 msgstr "Nhân viên"
 
 #. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/cv_extraction.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_employment_review__employer
 msgid "Employer"
 msgstr "Doanh nghiệp"
@@ -41538,3 +41553,75 @@ msgstr "Mã xác minh webhook"
 #: code:addons/pb_hiring/models/connections.py:0
 msgid "WhatsApp business account ID"
 msgstr "Mã tài khoản WhatsApp Business"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "13 to 14 inch"
+msgstr "13 đến 14 inch"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "15 to 16 inch"
+msgstr "15 đến 16 inch"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "a mouse"
+msgstr "chuột"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "a headset"
+msgstr "tai nghe"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "a second screen"
+msgstr "màn hình thứ hai"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "a laptop stand"
+msgstr "giá đỡ máy tính"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "Keyboard"
+msgstr "Bàn phím"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "Screen"
+msgstr "Màn hình"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "Also"
+msgstr "Thiết bị khác"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "now"
+msgstr "ngay bây giờ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "after about two months"
+msgstr "sau khoảng hai tháng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "now, in both languages"
+msgstr "ngay bây giờ, bằng cả hai ngôn ngữ"

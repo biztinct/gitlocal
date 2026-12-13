@@ -531,6 +531,7 @@ msgstr "Windows"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "No preference"
 msgstr "Tidak ada preferensi"
@@ -543,24 +544,28 @@ msgstr "Tata letak keyboard"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "English (US)"
 msgstr "Bahasa Inggris (AS)"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "English (UK)"
 msgstr "Bahasa Inggris (Inggris)"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "Vietnamese"
 msgstr "Bahasa Vietnam"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
 msgid "Indonesian"
 msgstr "Bahasa Indonesia"
@@ -5667,6 +5672,7 @@ msgstr "Tambah pewawancara"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__scorecard_family__other
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_stage_preset__scorecard_family__other
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_scorecard__family__other
@@ -7253,7 +7259,9 @@ msgid "Advert and publishing"
 msgstr "Iklan dan penayangan"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
 msgid "Anything else"
@@ -11060,6 +11068,8 @@ msgid "Employee"
 msgstr "Karyawan"
 
 #. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/cv_extraction.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_employment_review__employer
 msgid "Employer"
 msgstr "Pemberi kerja"
@@ -11305,6 +11315,7 @@ msgstr "Formulir"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/models/cv_extraction.py:0
 #: code:addons/pb_hiring/models/cover_approval.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
@@ -11742,6 +11753,7 @@ msgstr "Bahasa"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/models/hiring_common.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_prejoin__kind__laptop
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_prejoin_template__kind__laptop
@@ -12860,6 +12872,7 @@ msgstr "Sudah ditinjau"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/models/cv_extraction.py:0
 #: code:addons/pb_hiring/models/analytics_p6.py:0
 #: code:addons/pb_hiring/models/filters_w3.py:0
 #: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
@@ -13521,7 +13534,9 @@ msgid "Timeline"
 msgstr "Linimasa"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
+#: code:addons/pb_hiring/models/cv_extraction.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_log__to_stage_id
 msgid "To"
@@ -41411,3 +41426,75 @@ msgstr "Token verifikasi webhook"
 #: code:addons/pb_hiring/models/connections.py:0
 msgid "WhatsApp business account ID"
 msgstr "ID akun WhatsApp Business"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "13 to 14 inch"
+msgstr "13 hingga 14 inci"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "15 to 16 inch"
+msgstr "15 hingga 16 inci"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "a mouse"
+msgstr "mouse"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "a headset"
+msgstr "headset"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "a second screen"
+msgstr "layar kedua"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "a laptop stand"
+msgstr "dudukan laptop"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "Keyboard"
+msgstr "Papan ketik"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "Screen"
+msgstr "Layar"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "Also"
+msgstr "Perlengkapan tambahan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "now"
+msgstr "sekarang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "after about two months"
+msgstr "setelah sekitar dua bulan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/joining_p6.py:0
+msgid "now, in both languages"
+msgstr "sekarang, dalam kedua bahasa"
