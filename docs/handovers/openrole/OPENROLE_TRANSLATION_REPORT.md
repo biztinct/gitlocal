@@ -267,7 +267,9 @@ Combined risky release `pbrel-20261213-140022-98941` deployed commit `54c5632c56
 | `rize_website` | uninstalled | uninstalled | uninstalled | 19.0.1.4.3 | uninstalled |
 | **Seed rows filled** | 120 | 39 | 39 | 68 | 39 |
 
-The sign-in pages for payobook.com, p0clone.payobook.com, rize.payobook.com, sudima.payobook.com all returned HTTP 200 after restart.
+The sign-in pages for payobook.com, p0clone.payobook.com, rize.payobook.com, sudima.payobook.com all returned HTTP 200 after restart. The template database returned 200 on its internal check. All five database upgrades logged zero errors.
+
+The public webclient translation endpoint on payobook.com returned the same Hiring and Pay catalogue counts as the clone in both languages. Every distinct browser translation checked against the five module catalogues matched, including all 2,744 Vietnamese and 2,737 Indonesian Hiring entries.
 
 ## Owner questions
 
