@@ -140,6 +140,7 @@ class TestRecruitForms(InterviewCase):
     # ------------------------------------------------------------- test 4
     def test_form_names_follow_viewer_when_editing_a_different_language(self):
         template = self.tpl['standard']
+        self.facade.act('form_set_default', {'id': template.id})
         english = template.with_context(lang='en_US').name
         for lang in ('vi_VN', 'id_ID'):
             facade = self.facade.with_context(lang=lang)
