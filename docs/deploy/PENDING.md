@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Hiring in Vietnamese and Indonesian | In progress. Translation inventory, seed upgrade rehearsal, regression tests and Chrome checks outstanding. | Based on OPENROLE P8 | Hiring and affected dependent modules, five active databases where installed | 13 December 2026 |
 
 ## Released
 
