@@ -60,6 +60,8 @@ R14. Standing rules apply: never the word "Odoo" in anything a user sees; plain 
 Guided Studio standard; invented names only in demo data (no real customer names); EN + vi_VN +
 id_ID translations.
 
+R15. **Help for every question (13 Dec).** Give each approved question a plain explanation and a worked sample answer. Let readers show Examples and Details independently for the whole list and individually below each question. Opening help never fills an answer. See CS18 and design case T19.
+
 ## 4. Architecture decisions (Claude's calls — challenge in your report if wrong)
 
 A1. **Where it runs.** Inside the tenant's own database. `pb_client_setup` is installed like any

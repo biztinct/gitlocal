@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
+from render_question_bank import GUIDE, PROTOTYPE, questions, render, update_prototype
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BANK = (HERE / "CLIENTSETUP_QUESTION_BANK.md").read_text()
@@ -21,8 +23,23 @@ class QuestionBankCoverage(unittest.TestCase):
             with self.subTest(question=row[0]):
                 self.assertEqual(len(row), 4 if row[0].strip().startswith("AP-") else 5)
                 self.assertTrue(all(cell.strip() for cell in row))
-                self.assertTrue(row[1].strip().endswith("?"))
+                self.assertTrue(row[1].partition("<br>")[0].strip().endswith("?"))
                 self.assertNotRegex(row[1], r"(?i)odoo|\b(?:hr|pb|res)\.\w")
+
+    def test_question_help(self):
+        rows = list(questions(BANK))
+        self.assertCountEqual(IDS, [key for _, key, _, _, _ in rows])
+        self.assertEqual(len({example for *_, example, detail in rows}), len(rows))
+        self.assertEqual(len({detail for *_, detail in rows}), len(rows))
+        for _, key, question, example, detail in rows:
+            with self.subTest(key=key):
+                self.assertGreaterEqual(len(example.split()), 6)
+                self.assertGreaterEqual(len(detail.split()), 6)
+                self.assertNotIn(example, (question, detail))
+                self.assertNotRegex(example + " " + detail, r"(?i)\bodoo\b|\b(?:pb|res)\.\w")
+        self.assertEqual(GUIDE.read_text(), render(BANK))
+        prototype = PROTOTYPE.read_text()
+        self.assertEqual(prototype, update_prototype(BANK, prototype))
 
     def test_settings_steps_and_shortcuts(self):
         folder = ROOT / "pb_settings/static/src/js"

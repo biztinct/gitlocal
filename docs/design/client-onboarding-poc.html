@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client Set-up Options</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
@@ -265,6 +266,14 @@ div.area{cursor:default}
   .rowed b.k{flex-basis:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.plan-question{flex:1;min-width:0}
+.help-controls{margin:12px 16px 0;padding:6px 12px 10px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.help-controls legend,.help-controls label,.help-controls a{font-size:13px}
+.help-controls label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.help-controls a{margin-left:auto;color:var(--p)}
+.help-one{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:6px 0}
+.help-one .help-copy{flex-basis:100%;margin:0;padding:8px 12px;border-left:3px solid var(--p);background:var(--off-soft)}
+.help-one :focus-visible,.help-controls :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -570,16 +579,19 @@ function rScope(){
   h+=`<div class="studio" style="grid-template-columns:minmax(0,1fr) 300px"><div class="mid"><h3>What will they use?</h3><p class="lead">Tick what is needed now. More can be added later.</p>
   <div class="areas">${AREAS.map(a=>`<button class="area ${A.scope[a.id]?'on':''} ${a.fixed?'fixed':''}" data-area="${a.id}" aria-pressed="${!!A.scope[a.id]}">${I(a.icon)}<span><b>${a.n}</b><small>${a.fixed&&a.id!=='plat'?'Always needed':a.d}</small></span><i class="tick">${I('check')}</i></button>`).join('')}</div>
   <h3 style="font-size:18px;margin-top:12px">Questions in the plan</h3><p class="lead">Remove what does not apply to this client. It can be put back any time.</p>
+  ${planHelp.controls}
   <div class="chips">${on.map(a=>`<button class="chip ${a.id===A.qa?'on':''}" data-qa="${a.id}">${a.n} ${qcount(a)}</button>`).join('')}</div>
-  <div class="card panel">${cur.qs.map((x,j)=>{const g=A.rm[cur.id+':'+j];return`<div class="rowed"><span class="${g?'gone':''}">${x}</span>${g?`<button class="link" style="margin-left:auto" data-rm="${cur.id}:${j}">Put back</button>`:`<button class="x" data-rm="${cur.id}:${j}" aria-label="Remove question">×</button>`}</div>`}).join('')}<div class="rowed"><small>and ${cur.more} more in this area</small></div></div>
+  <div class="card panel">${cur.qs.map((x,j)=>{const g=A.rm[cur.id+':'+j];return`<div class="rowed"><div class="plan-question"><span class="${g?'gone':''}">${x}</span><div class="help-one">${planHelp.row(planQuestionIds[cur.id][j])}</div></div>${g?`<button class="link" style="margin-left:auto" data-rm="${cur.id}:${j}">Put back</button>`:`<button class="x" data-rm="${cur.id}:${j}" aria-label="Remove question">×</button>`}</div>`}).join('')}<div class="rowed"><small>and ${cur.more} more in this area</small></div></div>
   <div class="navrow"><button class="btn solid" data-view="client">See what the client gets ${I('arrow')}</button></div></div>
   <aside class="side"><div class="card sofar"><span class="eyebrow">The plan</span><h4 class="num">About ${q} questions</h4>
    <small>Who fills it in?</small><div class="seg" role="group" aria-label="Who fills it in"><button data-mode="client" class="${an?'':'on'}">The client</button><button data-mode="analyst" class="${an?'on':''}">Our analyst</button></div>
    <div class="facts">${Object.entries(ppl).map(([n,c])=>`<div class="fact"><span>${n}</span><b class="num">${c}</b></div>`).join('')}<div class="fact"><span>Who approves what</span><b class="num">${kinds().length} kinds</b></div></div></div>
    <div class="card sofar"><span class="eyebrow">Prefer a spreadsheet?</span><h4>Excel, out and back</h4><small>One sheet per area. The same questions, with an answer column and a notes column.</small><div class="prow"><button class="btn ghost sm" data-xl="down">${I('file')}Download</button><button class="btn ghost sm" data-xl="up">${I('upload')}Import filled sheet</button></div>${xl}</div></aside></div>`;
   $('#scope').innerHTML=h;
+  planHelp.sync();
 }
 $('#scope').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const d=b.dataset;
+  if(d.helpOne)return;
   if(d.area){const a=AREAS.find(x=>x.id===d.area);if(a.fixed)return;A.scope[a.id]=A.scope[a.id]?0:1;if(A.scope[a.id])A.qa=a.id}
   else if(d.qa)A.qa=d.qa;
   else if(d.rm)A.rm[d.rm]=!A.rm[d.rm];
@@ -597,33 +609,298 @@ function lanDay(){
   const lost=Math.max(0,...hit.map(r=>LOST[r.w]));
   return{name:s.n,in:clk(st+12),out:clk(en),normal:fmt(en-st-(+s.b||0)-lost),notes:hit.length?hit.map(r=>WHAT[r.w]):['no rule covers 12 minutes late, so nothing happens']};
 }
+const planQuestionIds = {"plat": ["WS-01", "WS-08", "WS-10", "WS-03", "WS-07", "WS-06"], "co": ["CO-01", "CO-02", "CO-05", "CO-06"], "ppl": ["PE-01", "PE-03", "PE-05", "PE-06", "WS-19"], "pay": ["PY-02", "PY-06", "PY-07", "PY-08", "PY-15", "PY-17", "PY-20", "PY-09"], "time": ["WF-01", "WF-02", "WF-05", "WF-07", "WF-11", "WF-15", "WF-21", "WF-25", "WF-28"], "leave": ["LV-02", "LV-05", "LV-09", "LV-07", "LV-04"], "claims": ["EX-01", "EX-02", "EX-04", "EX-06", "EX-07"], "hire": ["HI-02", "HI-04", "HI-11", "AP-22"], "talent": ["TA-04", "TA-03", "TA-01", "PE-19"], "learn": ["LE-01", "LE-08"]};
+const answerQuestionIds = {"hours": "WF-01", "late": "WF-07", "payday": "PY-02", "appr": "AR-01", "words": "IN-16"};
+const helpCopy = {
+  "WS-01": {
+    "example": "We would like the short name “orchid”. In an address like orchid.payobook.example, staff would type “orchid” first.",
+    "detail": "Think of the short name someone would type into their browser to reach your workspace. Give a second choice if you have one."
+  },
+  "WS-03": {
+    "example": "Mira Vale, our HR lead, will look after Payobook. Our payroll lead will cover when Mira is away.",
+    "detail": "Name the person who will help colleagues and manage the workspace once it opens. Include their work email and a backup contact."
+  },
+  "WS-06": {
+    "example": "We want staff to start using Payobook on 1 March. Our HR lead will confirm the date after the first test pay run.",
+    "detail": "Give the date you are aiming for and the person who can say the team is ready. A date here helps us plan the launch."
+  },
+  "WS-07": {
+    "example": "Bring payslips back to January last year. For leave, start with the days each person has left on launch day.",
+    "detail": "Think separately about pay, time off and clock records. For each, tell us the earliest date needed and who has those records."
+  },
+  "WS-08": {
+    "example": "Staff should use their existing work sign-in. Agency workers will use accounts we invite separately.",
+    "detail": "Describe what people already type or select when they sign in to work apps. Mention anyone who needs a different way in."
+  },
+  "WS-10": {
+    "example": "A payslip email should come from “Orchid Payroll” at payroll@orchid.example.",
+    "detail": "Picture the From line in an employee’s inbox. Give both the name they should recognise and the email address they should see."
+  },
+  "WS-19": {
+    "example": "Our payroll lead needs Payroll for both companies. A deputy needs the same access only during the lead’s two weeks away.",
+    "detail": "For each person, say what work they do, which companies they may open and whether their access ends on a particular date."
+  },
+  "CO-01": {
+    "example": "Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC-104 and tax number TAX-207.",
+    "detail": "Use the name and numbers from the company’s registration papers. List each legal company separately if you run more than one."
+  },
+  "CO-02": {
+    "example": "Use 12 Fern Lane, Example Town, Victoria 3000, Australia, as our registered address. The workshop has a separate street address.",
+    "detail": "Give the full official mailing address, including postcode and country, for each company that appears on documents."
+  },
+  "CO-05": {
+    "example": "Show “Orchid Works” in blue with our square flower logo while the app opens.",
+    "detail": "Describe what people should recognise as they open their workspace. Include the display name, colour, logo file and website if you use one."
+  },
+  "CO-06": {
+    "example": "Staff need Vietnamese on screen. Send offer letters in Vietnamese and English, and payslips in Vietnamese.",
+    "detail": "List each language and where people need it. A person can choose a screen language, and document templates can have translations. A company-wide language rule goes on the follow-up list."
+  },
+  "PE-01": {
+    "example": "Our departments are Packing, Maintenance and Finance. Packing has two teams, Day and Night.",
+    "detail": "List the departments you use today and any teams within them. If a department is missing from Payobook, we’ll record it for follow-up."
+  },
+  "PE-03": {
+    "example": "Packing has three jobs: packer, senior packer and shift lead. A senior packer is one level above a packer.",
+    "detail": "A job is the work someone does. A level shows how much responsibility it carries. Give the names your company uses for both."
+  },
+  "PE-05": {
+    "example": "Packers report to the shift lead. The shift lead reports to the site manager. Our site HR adviser handles staff questions.",
+    "detail": "For each team, name the manager and the person in HR who helps it. Include anyone who reports to a different manager."
+  },
+  "PE-06": {
+    "example": "Use the staff list from our February payroll. Match people by staff number, including people with the same name.",
+    "detail": "Identify the most reliable current list, its owner and the date it was last checked. Say which detail uniquely identifies each person."
+  },
+  "PE-19": {
+    "example": "New office staff have a three-month trial period. Their manager reviews progress two weeks before it ends.",
+    "detail": "Probation is the trial period after joining. Give its length, who checks progress and when the decision is due."
+  },
+  "WF-01": {
+    "example": "Day shift runs from 7 am to 3 pm with a 30-minute break. Night shift starts at 11 pm and ends at 7 am the next day.",
+    "detail": "Give each shift a name, start time, finish time and break length. Point out any shift that ends the next day."
+  },
+  "WF-02": {
+    "example": "Office staff work Monday to Friday, 9 am to 5 pm. Saturday and Sunday are rest days.",
+    "detail": "Describe one usual week for each group. Include the days off as well as the days worked."
+  },
+  "WF-05": {
+    "example": "Close Fern Yard on 12 June for its site holiday. The office stays open that day.",
+    "detail": "List the holiday or closure name, its date and which people or sites observe it."
+  },
+  "WF-07": {
+    "example": "Up to five minutes late is allowed. After that our supervisor checks the arrival before payroll closes.",
+    "detail": "Explain what happens for a small delay and a larger one. Give the exact minute where the rule changes."
+  },
+  "WF-11": {
+    "example": "For a worker on $20 an hour, our sample rates are $30 for weekday overtime, $40 on a rest day and $50 on a public holiday.",
+    "detail": "Give your own rate for each kind of day, including holidays. Say whether the number includes the ordinary pay or is added to it."
+  },
+  "WF-15": {
+    "example": "We pay complete 30-minute blocks. With no grace period, 44 extra minutes count as 30 and 60 count as 60.",
+    "detail": "Tell us whether each extra minute counts or whether people must finish a whole block. Give the block length and any minutes of leeway your policy allows."
+  },
+  "WF-21": {
+    "example": "The north entrance has clock A in Singapore time. The loading bay has clock B in the same time zone.",
+    "detail": "List each clock, where it is and the local time it uses. Use a short name the site team recognises."
+  },
+  "WF-25": {
+    "example": "A worker asks for a missing tap to be added. Their team lead checks it. Only the timekeeping lead may reopen a closed day.",
+    "detail": "Give the person who asks, the person who checks the change and who can unlock a day that was already approved."
+  },
+  "WF-28": {
+    "example": "Leave at least 12 hours between duties and schedule a rest day after six consecutive shifts under our site policy.",
+    "detail": "List each rule separately. Say how long people must rest, how many days they may work in a row and which team the rule covers."
+  },
+  "LV-02": {
+    "example": "We offer annual leave, sick leave and unpaid leave. Staff call annual leave “holiday leave”.",
+    "detail": "List the names people know and a short description of when each type is used."
+  },
+  "LV-04": {
+    "example": "Staff may take holiday leave by the half day and medical appointments by the hour.",
+    "detail": "Tell us the smallest amount someone can request for each type and whether the rule differs by team."
+  },
+  "LV-05": {
+    "example": "Our team earns one day of holiday leave at the end of each month worked.",
+    "detail": "Give the amount and when it appears in the balance. Say if staff get it all at once or earn it a little at a time."
+  },
+  "LV-07": {
+    "example": "After three completed years, our office team earns two extra days each year.",
+    "detail": "Give each length-of-service milestone and what changes when a person reaches it."
+  },
+  "LV-09": {
+    "example": "Carry up to five unused days into January. Any of those days still unused after 31 March expire.",
+    "detail": "Describe what happens to unused days when a new leave year starts. Include any limit and the last date they can be used."
+  },
+  "PY-02": {
+    "example": "Pay monthly on the 25th. If the 25th is a weekend, pay on the preceding workday.",
+    "detail": "Give the usual pay date and what happens when it falls on a weekend or holiday."
+  },
+  "PY-06": {
+    "example": "Our packers receive hourly pay, shift allowance and overtime. Their payslips also show deductions.",
+    "detail": "List the amounts that add to or come out of pay. Use the names staff see on their payslips."
+  },
+  "PY-07": {
+    "example": "The site allowance is 8 currency units for each shift worked at Fern Yard. Office days do not earn it.",
+    "detail": "An allowance is extra pay for a cost or condition. Give the amount, who gets it and what earns one payment."
+  },
+  "PY-08": {
+    "example": "Take the agreed loan repayment after tax. If too little pay remains, send the case to payroll for checking.",
+    "detail": "List each amount taken from pay, its order and what to do if a person’s pay does not cover them all."
+  },
+  "PY-09": {
+    "example": "In December we pay eligible staff an extra month of base salary, reduced for anyone who joined during the year.",
+    "detail": "Give the payment month, who qualifies and how the amount is worked out for a partial year."
+  },
+  "PY-15": {
+    "example": "Put the logo at the top, earnings above deductions and the final amount in a box at the bottom.",
+    "detail": "Share a blank payslip or describe the layout. Point out headings, totals and any words that must stay the same."
+  },
+  "PY-17": {
+    "example": "The bank accepts a comma-separated file with one payment per row. Treasury has a blank template from the bank.",
+    "detail": "Ask the person who uploads salary payments which file format the bank accepts. A blank template is enough to show the layout."
+  },
+  "PY-20": {
+    "example": "Under our example staff agreement, the company contributes 4% on the first $2,000 of monthly base pay from July. Finance supplies the signed agreement.",
+    "detail": "Tell us about exceptions to the usual table. Give the value, dates, people covered and the document Finance uses to check it."
+  },
+  "EX-01": {
+    "example": "Staff may claim work travel, meals on overnight trips and approved office supplies.",
+    "detail": "List the expense types your company repays. Include any groups, places or purchases that have different rules."
+  },
+  "EX-02": {
+    "example": "Books have a yearly limit of SGD 200 per person, starting on 1 January. Work travel has its own limit.",
+    "detail": "Give a separate amount and currency for each kind of expense. Say when the yearly limit starts again."
+  },
+  "EX-04": {
+    "example": "A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every hotel stay needs a receipt.",
+    "detail": "Tell us the threshold and exceptions your team uses. Payobook can record this requirement for follow-up because it has no amount-based receipt setting today."
+  },
+  "EX-06": {
+    "example": "For an overnight trip we pay a daily meal allowance of 40. For a half day we pay 20.",
+    "detail": "List the daily amount, currency and whether the destination, length of stay or part days change it."
+  },
+  "EX-07": {
+    "example": "Pay approved staff claims with the next salary. Urgent travel claims go by separate bank transfer.",
+    "detail": "Describe how people get their money, when payment happens and which claims follow a different route."
+  },
+  "HI-02": {
+    "example": "For an office role we screen the application, hold a phone interview, run a team interview and then prepare an offer.",
+    "detail": "Describe the steps from application to offer in the order a candidate experiences them. Mention roles with a different path."
+  },
+  "HI-04": {
+    "example": "For a safety question, score 1 to 5. A score of 5 means the candidate identifies the hazard and explains how to make it safe.",
+    "detail": "Give the topic, scoring scale and a short description of a strong answer. Include any score needed to continue."
+  },
+  "HI-11": {
+    "example": "Our offer states the job title, starting pay, start date and work site. The HR director signs.",
+    "detail": "Describe the wording or share a blank offer. Name the signing role and any details that change by country."
+  },
+  "TA-01": {
+    "example": "Our goal year runs from April to March. Staff write goals in April and managers agree them by 15 May.",
+    "detail": "Give the start and end dates of the period and any deadlines for writing, reviewing and approving goals."
+  },
+  "TA-03": {
+    "example": "On our five-point scale, an overall score from 3.0 up to 4.0 means “Meets expectations”. A score of 4.0 starts the next rating.",
+    "detail": "Give the scoring scale, the words for each rating and exactly where one rating changes to the next."
+  },
+  "TA-04": {
+    "example": "Staff describe one achievement and one area to improve. Managers add comments and an overall rating.",
+    "detail": "Give the questions each person sees, who answers first and which answers are required."
+  },
+  "LE-01": {
+    "example": "All new workshop staff in Singapore take the local safety course. Office staff take the general induction course.",
+    "detail": "List the country or site, each required course and the people who need it. A course pack is a group of courses offered together."
+  },
+  "LE-08": {
+    "example": "Team leads may assign courses to their teams. Trainers mark attendance and HR checks certificates.",
+    "detail": "Name who may give a person a course, record who attended and confirm that someone passed."
+  },
+  "IN-16": {
+    "example": "At our coastal site, the closing shift changes when the last ferry timetable changes. Our site lead can explain the dates.",
+    "detail": "Think of an exception a new colleague would probably get wrong. Describe what happens, who it affects and one occasion when it matters."
+  },
+  "AR-01": {
+    "example": "For an expense claim, the team lead checks the reason first and Finance approves the amount second.",
+    "detail": "An approval path is the order people decide in. For each request type, give the roles in sequence, including the final decision maker."
+  },
+  "AP-22": {
+    "example": "The recruiter drafts the offer. Finance checks the pay and the hiring director approves sending it to the candidate.",
+    "detail": "Say who checks the proposed terms and who gives permission to offer the job. Include any extra check above budget."
+  }
+};
+function makeHelp(root, ids) {
+  const shown = new Map(ids.map(id => [id, {example:false, detail:false}]));
+  function sync() {
+    for (const kind of ['example','detail']) {
+      const check = root.querySelector('[data-help-all="' + kind + '"]');
+      if (!check) continue;
+      const count = [...shown.values()].filter(row => row[kind]).length;
+      check.checked = count === shown.size;
+      check.indeterminate = count > 0 && count < shown.size;
+      for (const button of root.querySelectorAll('[data-help-one="' + kind + '"]')) {
+        const open = shown.get(button.dataset.helpKey)[kind];
+        button.setAttribute('aria-expanded', String(open));
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+      }
+    }
+  }
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-help-one]');
+    if (!button) return;
+    const row = shown.get(button.dataset.helpKey);
+    row[button.dataset.helpOne] = !row[button.dataset.helpOne];
+    sync();
+  });
+  root.addEventListener('change', event => {
+    const kind = event.target.dataset.helpAll;
+    if (!kind) return;
+    for (const row of shown.values()) row[kind] = event.target.checked;
+    sync();
+  });
+  return {
+    sync,
+    controls: '<fieldset class="help-controls"><legend>Show for all questions</legend><label><input type="checkbox" data-help-all="example"> Examples</label><label><input type="checkbox" data-help-all="detail"> Details</label><a href="../handovers/clientsetup/CLIENTSETUP_QUESTIONS.html">View all questions</a></fieldset>',
+    row(key) {
+      return ['example','detail'].map(kind => {
+        const label = kind === 'example' ? 'Example' : 'Details';
+        const id = root.id + '-' + key + '-' + kind;
+        return `<button type="button" class="link" data-help-one="${kind}" data-help-key="${key}" aria-controls="${id}">${label}</button>
+          <p class="help-copy" id="${id}" hidden>${esc(helpCopy[key][kind])}</p>`;
+      }).join('');
+    }
+  };
+}
+const planHelp = makeHelp($('#scope'), Object.values(planQuestionIds).flat());
+const answerHelp = makeHelp($('#ans'), Object.values(answerQuestionIds));
 function rAns(){
   const t=A.t,i=TOP.findIndex(x=>x[0]===t);
-  let h=`<div class="ftop"><span class="crumb">${I('building')}<b>Lotus Garments</b> · Getting set up</span><span class="pill def">Client screen, no menus</span><span class="prog">Step 2 of 5</span></div><div class="studio"><nav class="rail" aria-label="Topics"><div class="rg">Five examples</div>
+  let h=`<div class="ftop"><span class="crumb">${I('building')}<b>Lotus Garments</b> · Getting set up</span><span class="pill def">Client screen, no menus</span><span class="prog">Step 2 of 5</span></div>
+  ${answerHelp.controls}<div class="studio"><nav class="rail" aria-label="Topics"><div class="rg">Five examples</div>
   ${TOP.map(x=>`<button class="step ${x[0]===t?'cur':''}" data-t="${x[0]}"><i>${I(x[3])}</i><span><b>${x[1]}</b><small>${A.skip[x[0]]?'Not relevant, skipped':x[2]}</small></span></button>`).join('')}</nav><div class="mid">`;
   let side='';
   if(A.skip[t]){h+=`<span class="eyebrow">${TOP[i][1]}</span><h3>Marked as not relevant</h3><div class="flag soft">${I('help')}No settings are made for this topic. Your Payobook contact can see it was skipped.</div><div class="prow"><button class="btn ghost sm" data-skip="1">Put it back</button></div>`}
   else if(t==='hours'){
-    h+=`<span class="eyebrow">Shifts and attendance</span><h3>Which shifts do you run?</h3><p class="lead">Change the times, rename, add as many as you have.</p>
+    h+=`<span class="eyebrow">Shifts and attendance</span><h3>Which shifts do you run?</h3><div class="help-one">${answerHelp.row(answerQuestionIds[t])}</div><p class="lead">Change the times, rename, add as many as you have.</p>
     <div class="card panel">${A.shifts.map((s,j)=>`<div class="rowed"><input class="nm" id="sh-n-${j}" data-sh="${j}" data-f="n" value="${esc(s.n)}" aria-label="Shift name"><input type="time" id="sh-s-${j}" data-sh="${j}" data-f="s" value="${s.s}" aria-label="Starts"><span class="arrow">to</span><input type="time" id="sh-e-${j}" data-sh="${j}" data-f="e" value="${s.e}" aria-label="Ends"><span>break</span><input class="n2" type="number" min="0" id="sh-b-${j}" data-sh="${j}" data-f="b" value="${s.b}" aria-label="Unpaid break in minutes"><span>min</span><button class="x" data-delsh="${j}" aria-label="Remove shift">×</button></div>`).join('')||'<div class="rowed"><small>No shifts yet.</small></div>'}</div>
     <div class="prow"><button class="btn ghost sm" data-addsh="1">${I('plus')}Add a shift</button><button class="link">${I('upload')}Or send your shift table</button></div>`;
   }else if(t==='late'){
-    h+=`<span class="eyebrow">Shifts and attendance</span><h3>What happens when someone is late?</h3><p class="lead">One line per rule. Leave "to" empty for "or more".</p>
+    h+=`<span class="eyebrow">Shifts and attendance</span><h3>What happens when someone is late?</h3><div class="help-one">${answerHelp.row(answerQuestionIds[t])}</div><p class="lead">One line per rule. Leave "to" empty for "or more".</p>
     <div class="card panel">${A.late.map((r,j)=>`<div class="rowed"><span>From</span><input class="n2" type="number" min="0" id="lt-f-${j}" data-lt="${j}" data-f="f" value="${r.f}" aria-label="From minutes"><span>to</span><input class="n2" type="number" min="0" id="lt-t-${j}" data-lt="${j}" data-f="t" value="${r.t??''}" aria-label="To minutes" placeholder="more"><span>min late,</span><select id="lt-w-${j}" data-lt="${j}" data-f="w" aria-label="What happens">${Object.entries(WHAT).map(([k,v])=>`<option value="${k}" ${r.w===k?'selected':''}>${v}</option>`).join('')}</select><span>for</span><select id="lt-o-${j}" data-lt="${j}" data-f="who" aria-label="For whom">${WHO.map(w=>`<option ${r.who===w?'selected':''}>${w}</option>`).join('')}</select><button class="x" data-dellt="${j}" aria-label="Remove rule">×</button></div>`).join('')||'<div class="rowed"><small>No rules. Lateness has no effect.</small></div>'}</div>
     <div class="prow"><button class="btn ghost sm" data-addlt="1">${I('plus')}Add a rule</button><button class="link" data-t="words">${I('chat')}Easier to explain in words?</button></div>`;
   }else if(t==='payday'){
-    h+=`<span class="eyebrow">Payroll</span><h3>When do people get paid?</h3>
+    h+=`<span class="eyebrow">Payroll</span><h3>When do people get paid?</h3><div class="help-one">${answerHelp.row(answerQuestionIds[t])}</div>
     <div class="tiles">${PAYDAY.map((o,j)=>`<button class="tile ${A.payday===j?'on':''}" data-pd="${j}"><span>${o}</span>${j===1?'<em>Usual</em>':''}</button>`).join('')}<button class="tile ${A.payday===9?'on':''}" data-pd="9"><span>Something else</span></button></div>
     ${A.payday===9?`<div class="prow"><input class="wide" id="pd-own" value="${esc(A.payown)}" placeholder="For example: workers on the 15th and the last day, office staff on the 5th" aria-label="Your own pay day"></div><div class="flag soft">${I('spark')}Written in your own words. We turn it into a pay schedule and show you.</div>`:''}`;
   }else if(t==='appr'){
-    h+=`<span class="eyebrow">Across everything you use</span><h3>Who says yes to what?</h3><p class="lead">One line per kind of request, steps in order. The list follows the areas you ticked.</p>
+    h+=`<span class="eyebrow">Across everything you use</span><h3>Who says yes to what?</h3><div class="help-one">${answerHelp.row(answerQuestionIds[t])}</div><p class="lead">One line per kind of request, steps in order. The list follows the areas you ticked.</p>
     <div class="card panel">${kinds().map(k=>`<div class="rowed"><b class="k">${k[1]}</b>${A.appr[k[0]].map((s,j)=>`${j?'<span class="arrow">then</span>':''}<span class="chipstep">${s}<button data-delst="${k[0]}" data-j="${j}" aria-label="Remove step">×</button></span>`).join('')||'<small>No approval needed</small>'}<select id="ap-${k[0]}" data-addst="${k[0]}" aria-label="Add a step to ${k[1]}"><option value="">Add a step</option>${STEPS.map(s=>`<option>${s}</option>`).join('')}<option>A named person</option><option>Only above an amount</option></select></div>`).join('')}</div>
     <div class="prow"><button class="link" data-same="1">${I('list')}Make all the same as Time off</button></div>`;
     const first=kinds()[0];
     if(first)side=`<div class="tryit"><span class="eyebrow">How it will run</span><h4>${first[1]} from Lan</h4><div class="out">${A.appr[first[0]].map((s,j)=>`<div><span>Step ${j+1}</span><b>${s}</b></div>`).join('')||'<div><span>Approved at once</span><b>No step</b></div>'}</div><p>Each person gets it in their Approvals inbox. A stand-in covers anyone on leave.</p></div>`;
   }else{
     const W=A.words;
-    h+=`<span class="eyebrow">Any topic</span><h3>Tell us in your own words</h3><p class="lead">Write as you would in an email. Paste a message, or attach a notice or handbook page.</p>`;
+    h+=`<span class="eyebrow">Any topic</span><h3>Tell us in your own words</h3><div class="help-one">${answerHelp.row(answerQuestionIds[t])}</div><p class="lead">Write as you would in an email. Paste a message, or attach a notice or handbook page.</p>`;
     if(W.stage!=='done'){
       h+=`<textarea id="words-box" aria-label="Your rules in your own words">Workers who come 10 minutes late or more lose 4 hours. Managers only lose 1 hour.
 Leave of more than 5 days also needs the director.
@@ -654,6 +931,7 @@ Overtime after 8:30 pm is checked against the workshop book and paid in cash, no
    <li>${I('check')}<span>${kinds().length} approval paths</span></li>
    ${Object.values(A.words.res).some(v=>v==='no')?`<li class="w">${I('chat')}<span>1 or more to talk through</span></li>`:''}</ul></div>${side}</aside></div>`;
   $('#ans').innerHTML=h;
+  answerHelp.sync();
 }
 const FOUND=[
  {id:'late',pill:'ok',to:'Fits: Late arrivals',say:'From 10 minutes late, workers lose 4 hours and managers lose 1 hour.',q:'<mark>Workers</mark> who come <mark>10 minutes late or more lose 4 hours</mark>. <mark>Managers only lose 1 hour</mark>.'},
@@ -668,7 +946,9 @@ function applyFound(){ // confirmed plain-word rules join their topics
   A.appr.leave=A.appr.leave.filter(s=>s!=='Director · more than 5 days');
   if(R.dir==='yes')A.appr.leave.push('Director · more than 5 days');
 }
-$('#ans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const d=b.dataset;A.applied=false;
+$('#ans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go)return;const d=b.dataset;
+  if(d.helpOne)return;
+  A.applied=false;
   if(d.t)A.t=d.t;
   else if(d.skip)A.skip[A.t]=!A.skip[A.t];
   else if(d.edit)A.words.edit=d.edit;
@@ -686,7 +966,9 @@ $('#ans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(d.again){A.words={stage:'write',res:{},txt:{},edit:null};applyFound()}
   else return;
   rAns()});
-$('#ans').addEventListener('change',e=>{const el=e.target,d=el.dataset;A.applied=false;
+$('#ans').addEventListener('change',e=>{const el=e.target,d=el.dataset;
+  if(d.helpAll)return;
+  A.applied=false;
   if(d.sh!==undefined)A.shifts[+d.sh][d.f]=el.value;
   else if(d.lt!==undefined){A.late[+d.lt][d.f]=el.value;delete A.late[+d.lt].auto}
   else if(d.addst){if(el.value)A.appr[d.addst].push(el.value==='Only above an amount'?'Finance · above 5,000,000 ₫':el.value==='A named person'?'Ms Hoa':el.value)}

@@ -22,3 +22,4 @@ and say what replaced it.
 | CS15 | 2026-12-13 | Owner: use restricted client accounts with a handover at launch. | Supersedes the internal-user premise in A3. Keep sign-in, menu-free welcome, assignment limits and a separately authorised handover. |
 | CS16 | 2026-12-13 | Existing settings do not always carry a source. | P1 shows unknown history explicitly. Do not infer the person or the date from today's values, or display superseded provenance after a private update. |
 | CS17 | 2026-12-13 | The owner requested changes to the 352-question bank. The detailed amendments are pending. | Keep the review open and hold P3 question data until the revised bank is approved. |
+| CS18 | 2026-12-13 | Owner approved all 352 questions and requested a sample answer and simple explanation under every question. | Resolves CS17. Keep Examples and Details independent globally and per question. Help is guidance only. |

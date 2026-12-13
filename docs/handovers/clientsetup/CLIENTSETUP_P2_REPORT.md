@@ -6,4 +6,4 @@ Build one engagement per company and a plan that a platform administrator can tr
 
 ## Dependencies
 
-The owner requested changes to the reviewed bank. P2 can exercise the loader and assignment rules with invented test fixtures. P3 client-facing question data waits for approval of the revised bank.
+The owner approved all 352 questions in CS18. P2 can exercise the loader and assignment rules with invented test fixtures. P3 can use the approved questions and must implement the two help controls in all product languages.

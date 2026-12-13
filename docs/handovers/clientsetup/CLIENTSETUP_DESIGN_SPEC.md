@@ -70,7 +70,7 @@ Prototype: `rScope()`, admin branch.
   The starting areas are the ten in the prototype's `AREAS`; the final list comes from P0.
 - **Stage, block 2 "Questions in the plan".** A chip per ticked area with its count; below, that
   area's questions, one per row, with a remove cross. A removed question is struck through with
-  "Put back". Nothing is deleted. Counts update at once.
+  "Put back". Nothing is deleted. Counts update at once. The list also has the Examples and Details controls described in §4.1; opening help preserves all Plan choices.
 - **Right column, card "The plan":** "About N questions"; "Who fills it in?" segment "The client |
   Our analyst"; a line per person with their count; "Who approves what — N kinds".
 - **Right column, card "Excel, out and back":** "Download" and "Import filled sheet". After
@@ -105,6 +105,8 @@ Prototype: `rAns()`. Guided studio.
 4.1 **Rail.** Topics grouped by area. Small line = live status: "3 questions", "2 of 3 answered",
 the answer itself when short, "1 to talk through" (amber), "With a colleague", "Not relevant,
 skipped". The prototype shows five example topics; the product shows every question in the plan.
+
+**Optional help for every question (owner ruling CS18).** At the top, label two independent checkboxes “Show for all questions” with “Examples” and “Details”. Both start off. Below each question, before its answer fields, give it its own “Example” and “Details” disclosure controls. Example shows a made-up sample answer. Details explains unfamiliar words and what to include in everyday language. Neither changes an answer or becomes a source for PayAI. A local change affects only that question. A global change applies only the selected type of help across the list, including other topics. A partly selected list shows a mixed checkbox. Preserve the reader’s choices while they move between topics. Translate both pieces of help alongside each question for the product.
 
 4.2 **The six answer shapes** (each question in the bank names one):
 
@@ -340,3 +342,5 @@ T16 Settings: no mode switch; strip visible on a not-live page, absent on a live
 count correctly; source line shows after an Update.
 T17 No user-visible string contains "Odoo"; vi_VN and id_ID exist for every new string.
 T18 Live tenant: stage 4's button is disabled with the reason.
+
+T19 For every question, both kinds of help can be hidden, either one shown, or both shown. Test all four global choices, independent local overrides, mixed state, topic navigation, keyboard access, narrow width and unchanged answers.
