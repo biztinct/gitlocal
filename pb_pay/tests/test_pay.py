@@ -486,6 +486,13 @@ class TestPayBands(TransactionCase):
     def test_t07_the_printed_statement_is_self_contained(self):
         self._gender_fixture()
         html = self.Fair.print_statement('company', self.company.id)
+        for lang, title in [('vi_VN', 'Báo cáo công bằng tiền lương'),
+                            ('id_ID', 'Laporan kesetaraan gaji')]:
+            self.env['res.lang']._activate_lang(lang)
+            statement = self.Fair.with_context(lang=lang).print_statement(
+                'company', self.company.id)
+            self.assertIn('<title>%s</title>' % title, statement)
+            self.assertIn('lang="%s"' % lang.replace('_', '-'), statement)
         self.assertIn('<!doctype html>', html)
         self.assertNotIn('<script', html.lower())
         self.assertNotIn('<link', html.lower())

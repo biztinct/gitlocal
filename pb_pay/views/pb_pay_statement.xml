@@ -17,7 +17,7 @@
          prints those five characters and does not turn the page bold. -->
 
     <template id="fairness_statement" name="Fairness statement">
-        <html t-att-lang="board.get('lang') or 'en'">
+        <html t-att-lang="document_lang">
         <head>
             <meta charset="utf-8"/>
             <title t-esc="title"/>

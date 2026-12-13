@@ -834,6 +834,7 @@ class PbPayFairness(models.AbstractModel):
             count=board.get('people') or 0)
         html = self.env['ir.qweb']._render('pb_pay.fairness_statement', {
             'title': _('Pay fairness statement'),
+            'document_lang': (self.env.lang or 'en').replace('_', '-'),
             'board': board,
             'scope_name': (board.get('scope') or {}).get('label') or '',
             'stamp': stamp,
