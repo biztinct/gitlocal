@@ -977,13 +977,13 @@ class PbHiringForms(models.AbstractModel):
     def _form_row(self, form, missing=None):
         missing = missing if missing is not None else form._pb_missing()
         return {
-            'id': form.id, 'name': form.with_context(lang='en_US').name or '',
+            'id': form.id, 'name': form.name or '',
             'is_template': bool(form.is_template), 'is_default': bool(form.is_default),
             'template_key': form.template_key or '',
             'requisition_id': form.requisition_id.id or False,
             'role': form.requisition_id.title or '',
             'role_state': form.requisition_id.state or '',
-            'origin': form.origin_template_id.with_context(lang='en_US').name or '',
+            'origin': form.origin_template_id.name or '',
             'n_fields': len(form.field_ids),
             'missing': {lg: len(rows) for lg, rows in missing.items()},
             'languages': form._pb_langs(),
@@ -1016,7 +1016,7 @@ class PbHiringForms(models.AbstractModel):
             'role_forms': [self._form_row(f) for f in roles],
             'roles': [{'id': r.id, 'title': r.title or '', 'state': r.state,
                        'form_id': r.pb_form_id.id or False,
-                       'form_name': r.pb_form_id.with_context(lang='en_US').name or ''}
+                       'form_name': r.pb_form_id.name or ''}
                       for r in reqs],
             'languages': self._forms_langs(),
             'brand': self.env.company._hiring_brand(),
@@ -1043,6 +1043,8 @@ class PbHiringForms(models.AbstractModel):
         read_lang = lang if lang in installed else 'en_US'
         loc = form.with_context(lang=read_lang)
         en = form.with_context(lang='en_US')
+        kind_field = self.env['pb.hiring.form.field']._fields['kind']
+        kind_labels = dict(kind_field._description_selection(self.env))
         flds = []
         present = set()
         for f_loc, f_en in zip(loc.field_ids.sorted('sequence'), en.field_ids.sorted('sequence')):
@@ -1050,7 +1052,7 @@ class PbHiringForms(models.AbstractModel):
             label_icon = CUSTOM_KINDS.get(f_en.kind, (None, None, None))[2]
             flds.append({
                 'id': f_en.id, 'key': f_en.key, 'kind': f_en.kind, 'widget': f_en.widget,
-                'kind_label': ('Built-in' if f_en.builtin else CUSTOM_KINDS[f_en.kind][0]),
+                'kind_label': ('Built-in' if f_en.builtin else kind_labels[f_en.kind]),
                 'icon': label_icon or _builtin_icon(f_en.kind),
                 'label': f_loc.label or '', 'label_en': f_en.label or '',
                 'help': f_loc.help or '', 'help_en': f_en.help or '',
@@ -1071,10 +1073,11 @@ class PbHiringForms(models.AbstractModel):
         return {
             'form': {
                 'id': form.id, 'name': loc.name or '', 'name_en': en.name or '',
+                'reader_name': form.name or '',
                 'is_template': bool(form.is_template), 'is_default': bool(form.is_default),
                 'template_key': form.template_key or '', 'active': bool(form.active),
                 'requisition_id': req.id or False, 'role': req.title or '',
-                'origin': form.origin_template_id.with_context(lang='en_US').name or '',
+                'origin': form.origin_template_id.name or '',
                 'languages': form._pb_langs(),
                 'consent_text': loc.consent_text or '', 'consent_text_en': en.consent_text or '',
                 'consent_missing': {lg: ((False, 'consent_text') in ids) for lg, ids in miss_ids.items()},
@@ -1087,7 +1090,7 @@ class PbHiringForms(models.AbstractModel):
             'missing_list': {lg: rows for lg, rows in missing.items()},
             'addable_builtins': [{'key': k, 'label': _(BUILTINS[k]['label']), 'icon': _builtin_icon(k)}
                                  for k in BUILTIN_ORDER if k not in present],
-            'kinds': [{'key': k, 'label': _(v[0]), 'icon': v[2]} for k, v in CUSTOM_KINDS.items()],
+            'kinds': [{'key': k, 'label': kind_labels[k], 'icon': v[2]} for k, v in CUSTOM_KINDS.items()],
             'can_edit': self._can_write(),
         }
 
@@ -1280,7 +1283,7 @@ class PbHiringForms(models.AbstractModel):
         new, old = req._pb_use_form(src)
         return {'id': new.id, 'old_id': old.id or False,
                 'note': _('%(role)s now uses a copy of %(form)s. Answers already given are kept.',
-                          role=req.title or '', form=src.with_context(lang='en_US').name)}
+                          role=req.title or '', form=src.name)}
 
     def _act_form_restore_role(self, payload):
         """Undo "Use this form for…": the role's previous form comes back."""
@@ -1310,7 +1313,7 @@ class PbHiringForms(models.AbstractModel):
         form.write({'is_default': True})
         return {'old_id': before[:1].id or False,
                 'note': _('New roles start with %s from now on. Roles that already have a form keep it.',
-                          form.with_context(lang='en_US').name)}
+                          form.name)}
 
     def _act_form_new_template(self, payload):
         """{name, from_id} — a new template, copied from any form."""
@@ -1460,7 +1463,7 @@ class PbHiringForms(models.AbstractModel):
     def get_requisition(self, requisition_id):
         row = super().get_requisition(requisition_id)
         req = self.env['pb.hiring.requisition'].sudo().browse(as_id(requisition_id))
-        form = req.pb_form_id.with_context(lang='en_US')
+        form = req.pb_form_id
         row['app_form'] = {
             'id': form.id, 'name': form.name or '',
             'origin': form.origin_template_id.name or '',
@@ -1468,7 +1471,7 @@ class PbHiringForms(models.AbstractModel):
             'preview_url': '/hiring/preview/%s' % form.id,
         } if form else None
         if self._can_write():
-            row['form_templates'] = [{'id': t.id, 'name': t.with_context(lang='en_US').name or ''}
+            row['form_templates'] = [{'id': t.id, 'name': t.name or ''}
                                      for t in self.env['pb.hiring.form'].sudo().search(
                                          [('company_id', '=', req.company_id.id),
                                           ('is_template', '=', True)])]
@@ -1497,7 +1500,7 @@ class PbHiringForms(models.AbstractModel):
                                ('is_default', '=', True)], limit=1)
         text = _('%(t)s templates · %(r)s roles with their own form', t=n_tpl, r=n_roles)
         if default:
-            text += ' · ' + _('new roles start with %s', default.with_context(lang='en_US').name)
+            text += ' · ' + _('new roles start with %s', default.name)
         return text
 
 

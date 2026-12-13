@@ -97,7 +97,7 @@
               <div class="pbhr-ff-title">
                 <input t-if="state.editingName" class="pbhr-in pbhr-ff-name-in" t-model="state.nameDraft" t-on-keydown="onNameKey" t-on-blur="saveName" maxlength="80"/>
                 <button t-else="" type="button" class="pbhr-ff-name" t-att-disabled="!canEdit or !form.is_template" t-on-click="startName" t-att-title="canEdit and form.is_template ? tr('Click to rename') : ''">
-                  <t t-if="form.is_template" t-esc="form.name_en"/><t t-else="" t-esc="form.role"/>
+                  <t t-if="form.is_template" t-esc="form.reader_name"/><t t-else="" t-esc="form.role"/>
                   <t t-if="canEdit and form.is_template" t-out="ic('pencil',12)"/>
                 </button>
                 <span t-if="state.saving" class="pbhr-ff-saving"><span class="pbim-spin"/> Saving</span>
