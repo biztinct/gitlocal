@@ -35562,3 +35562,2273 @@ msgstr "Quản trị viên tuyển dụng quản lý liên kết nguồn tin."
 #: code:addons/pb_hiring/static/src/xml/linkedin_job_slots.xml:0
 msgid "could occupy a slot if all contracted slots are available."
 msgstr "có thể dùng một chỗ nếu còn đủ số chỗ theo hợp đồng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "+ New meeting"
+msgstr "+ Buổi gặp mới"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "15 minutes"
+msgstr "15 phút"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "2 hours"
+msgstr "2 giờ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "30 minutes"
+msgstr "30 phút"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "45 minutes"
+msgstr "45 phút"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "90 minutes"
+msgstr "90 phút"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__is_later_claim
+msgid "A later claim"
+msgstr "Lượt ghi nhận sau"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__annual_total
+msgid "A year of this"
+msgstr "Giá trị cả năm"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "About the role"
+msgstr "Giới thiệu về vị trí"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+msgid "Add a comment"
+msgstr "Thêm ý kiến"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__posting_id
+msgid "Advert email"
+msgstr "Email đăng tin"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Advertise it"
+msgstr "Đăng tin tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.actions.act_window,name:pb_hiring.action_pb_hiring_posting
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__posting_ids
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_posting_list
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Adverts"
+msgstr "Tin tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__delay_hours
+msgid "After (hours)"
+msgstr "Sau (giờ)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "Agenda"
+msgstr "Lịch làm việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__store_to
+msgid "Also saved to"
+msgstr "Cũng lưu vào"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__answer_json
+msgid "Answer Json"
+msgstr "Câu trả lời (JSON)"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv_item__checked_by_id
+msgid "Answered by"
+msgstr "Người trả lời"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__arrangement
+msgid "Arrangement"
+msgstr "Cách sắp xếp"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_feedback_search
+msgid "Asked of me"
+msgstr "Việc được hỏi ý kiến"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq__sent_on
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__sent_at
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__asked_on
+msgid "Asked on"
+msgstr "Ngày hỏi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__audience
+msgid "Audience"
+msgstr "Đối tượng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__score_avg
+msgid "Average score"
+msgstr "Điểm trung bình"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_note
+msgid "Board Note"
+msgstr "Ghi chú trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_remote_id
+msgid "Board Remote"
+msgstr "Mã tham chiếu bên trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_state
+msgid "Board State"
+msgstr "Trạng thái trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_task_id
+msgid "Board Task"
+msgstr "Tác vụ trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__board_token
+msgid "Board Token"
+msgstr "Mã truy cập trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_values
+msgid "Board Values"
+msgstr "Dữ liệu trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking_slot__booking_id
+msgid "Booking"
+msgstr "Đặt lịch"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking__booking_url
+msgid "Booking Url"
+msgstr "Địa chỉ đặt lịch"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__builtin
+msgid "Builtin"
+msgstr "Có sẵn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Busy times"
+msgstr "Giờ bận"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_education
+msgid "CV education"
+msgstr "Học vấn trong CV"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "CV profile"
+msgstr "Hồ sơ CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_cost_at
+msgid "Calculated on"
+msgstr "Ngày tính"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Calendar date"
+msgstr "Ngày trên lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Calendar view"
+msgstr "Dạng xem lịch"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_channel_id
+msgid "Came through"
+msgstr "Nguồn tiếp nhận"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__chased_at
+msgid "Chased At"
+msgstr "Thời điểm nhắc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__urgent_sent_at
+msgid "Chased on"
+msgstr "Ngày nhắc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__chat_mode
+msgid "Chat Mode"
+msgstr "Hình thức trao đổi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__check_note
+msgid "Check Note"
+msgstr "Ghi chú kiểm tra"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__check_ok
+msgid "Check Ok"
+msgstr "Kiểm tra đạt"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__checked_at
+msgid "Checked At"
+msgstr "Thời điểm kiểm tra"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__location
+msgid "City, country"
+msgstr "Thành phố, quốc gia"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Close it"
+msgstr "Đóng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__coarse_label
+msgid "Coarse Label"
+msgstr "Nhãn tóm tắt"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover
+msgid "Cover dates"
+msgstr "Thời gian phụ trách thay"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__cover_id
+msgid "Covered by"
+msgstr "Người phụ trách thay"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_employment_review__current
+msgid "Current job"
+msgstr "Công việc hiện tại"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__days
+msgid "Days waiting"
+msgstr "Số ngày chờ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__drop_note
+msgid "Drop Note"
+msgstr "Ghi chú hủy"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__dropped_on
+msgid "Dropped On"
+msgstr "Ngày hủy"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__entered_by_user_id
+msgid "Entered by"
+msgstr "Người nhập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__entered_on
+msgid "Entered on"
+msgstr "Ngày nhập"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Event details"
+msgstr "Chi tiết sự kiện"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.applicant_connections_form
+msgid "Extract CV"
+msgstr "Trích xuất CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_calendar_google_channel__failures
+msgid "Failures"
+msgstr "Lần thất bại"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__feed_expires
+msgid "Feed Expires"
+msgstr "Ngày hết hạn nguồn tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__feed_selected
+msgid "Feed Selected"
+msgstr "Đã chọn nguồn tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__feed_started
+msgid "Feed Started"
+msgstr "Ngày bắt đầu nguồn tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__feed_token
+msgid "Feed Token"
+msgstr "Mã truy cập nguồn tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__file_kinds
+msgid "File kinds"
+msgstr "Loại tệp"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__filled_on
+msgid "Filled on"
+msgstr "Ngày tuyển đủ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Find a time"
+msgstr "Tìm giờ phù hợp"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_form
+msgid "Finish it"
+msgstr "Hoàn tất"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_first_touch
+msgid "First touch"
+msgstr "Liên hệ đầu tiên"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_join_ask__round_date
+msgid "For the date"
+msgstr "Cho ngày"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__filled_count
+msgid "Have joined"
+msgstr "Đã nhận việc"
+
+#. module: pb_hiring
+#: model:res.groups,name:pb_hiring.group_hiring_only
+msgid "Hiring only"
+msgstr "Chỉ dành cho tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_country_rule
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_country_rule_form
+msgid "Hiring rule"
+msgstr "Quy tắc tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_step
+msgid "Hiring stage"
+msgstr "Giai đoạn tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__state
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq__state
+msgid "How it stands"
+msgstr "Tình hình hiện tại"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_jd_filename
+msgid "JD filename"
+msgstr "Tên tệp mô tả công việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd_comment__jd_id
+msgid "Jd"
+msgstr "Mô tả công việc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Job boards →"
+msgstr "Trang đăng tin →"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_recruitment_stage__pb_family
+msgid "Kind of stage"
+msgstr "Loại giai đoạn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__last_run_at
+msgid "Last ran"
+msgstr "Lần chạy gần nhất"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq__last_reminder_on
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__last_reminded_at
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__last_reminded_on
+msgid "Last reminded"
+msgstr "Lần nhắc gần nhất"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq__token
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__token
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__token
+msgid "Link key"
+msgstr "Khóa liên kết"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__invited_at
+msgid "Link sent"
+msgstr "Đã gửi liên kết"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__approved_by
+msgid "Made final by"
+msgstr "Người chốt"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__approved_on
+msgid "Made final on"
+msgstr "Ngày chốt"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_form
+msgid "Make it final"
+msgstr "Chốt"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+msgid "Monthly offer"
+msgstr "Mức đề nghị mỗi tháng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_reschedule__by_user_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_log__by_user_id
+msgid "Moved by"
+msgstr "Người chuyển"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_reschedule__at
+msgid "Moved on"
+msgstr "Ngày chuyển"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__rescheduled_to_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_reschedule__new_interview_id
+msgid "Moved to"
+msgstr "Chuyển đến"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+msgid "My calendar"
+msgstr "Lịch của tôi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_join_change__new_date
+msgid "New Date"
+msgstr "Ngày mới"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+msgid "New record"
+msgstr "Bản ghi mới"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_calendar_google_channel__next_sync
+msgid "Next Sync"
+msgstr "Lần đồng bộ tiếp theo"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_calendar_google_channel__next_watch
+msgid "Next Watch"
+msgstr "Lần theo dõi tiếp theo"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Next period"
+msgstr "Kỳ tiếp theo"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_join_change__old_date
+msgid "Old Date"
+msgstr "Ngày cũ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_editor
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_criterion_editor
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_editor
+msgid "Order and use"
+msgstr "Thứ tự và cách dùng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking__organiser_id
+msgid "Organiser"
+msgstr "Người tổ chức"
+
+#. module: pb_hiring
+#: model:ir.actions.act_window,name:pb_hiring.action_payroll_calendar_dates
+msgid "Payroll dates"
+msgstr "Ngày trả lương"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__pb_agenda
+msgid "Pb Agenda"
+msgstr "Lịch Payobook"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_board_url
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_share__pb_board_url
+msgid "Pb Board Url"
+msgstr "Địa chỉ bảng tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_result
+msgid "Pb Cv Result"
+msgstr "Kết quả xử lý CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__pb_delivery_ids
+msgid "Pb Delivery"
+msgstr "Việc gửi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_drop_words
+msgid "Pb Drop Words"
+msgstr "Mô tả lý do hủy"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__pb_due_local
+msgid "Pb Due Local"
+msgstr "Hạn theo giờ địa phương"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__pb_due_words
+msgid "Pb Due Words"
+msgstr "Mô tả thời hạn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__pb_join_url
+msgid "Pb Join Url"
+msgstr "Liên kết tham gia"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_join_ask__pb_join_words
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_join_words
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__pb_join_words
+msgid "Pb Join Words"
+msgstr "Mô tả ngày nhận việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_recruitment_stage__pb_key
+msgid "Pb Key"
+msgstr "Khóa Payobook"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__pb_late_days
+msgid "Pb Late Days"
+msgstr "Số ngày trễ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_join_ask__pb_link_url
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__pb_link_url
+msgid "Pb Link Url"
+msgstr "Địa chỉ liên kết"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_share__pb_role_title
+msgid "Pb Role Title"
+msgstr "Tên vị trí"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__pb_share_url
+msgid "Pb Share Url"
+msgstr "Liên kết chia sẻ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_sign_hash
+msgid "Pb Sign Hash"
+msgstr "Mã băm chữ ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__pb_when_local
+msgid "Pb When Local"
+msgstr "Giờ địa phương"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__pb_when_words
+msgid "Pb When Words"
+msgstr "Mô tả thời gian"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__portfolio_mode
+msgid "Portfolio as"
+msgstr "Hồ sơ năng lực dưới dạng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__posted_by
+msgid "Posted by"
+msgstr "Người đăng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__override_on
+msgid "Pressed on"
+msgstr "Ngày quyết định tiếp tục"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__override_user_id
+msgid "Pressed on by"
+msgstr "Người quyết định tiếp tục"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__provider
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking__provider
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__provider
+msgid "Provider"
+msgstr "Nhà cung cấp"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Queue advert"
+msgstr "Đưa tin vào hàng chờ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Queue closure"
+msgstr "Đưa việc đóng vào hàng chờ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Queue update"
+msgstr "Đưa cập nhật vào hàng chờ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_run__ran_at
+msgid "Ran at"
+msgstr "Thời điểm chạy"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover
+msgid "Recruiters"
+msgstr "Chuyên viên tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_referral_journey
+msgid "Referrer"
+msgstr "Người giới thiệu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Refreshing…"
+msgstr "Đang tải lại…"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_message_delivery__reminder
+msgid "Reminder"
+msgstr "Lời nhắc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__request_token
+msgid "Request Token"
+msgstr "Mã truy cập yêu cầu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
+msgid "Review check"
+msgstr "Xem lại kết quả kiểm tra"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_event__role_channel_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__role_channel_id
+msgid "Role Channel"
+msgstr "Kênh tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Role and pay"
+msgstr "Vị trí và thu nhập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_role_country_id
+msgid "Role country"
+msgstr "Quốc gia làm việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd_template__family
+msgid "Role family"
+msgstr "Nhóm vị trí"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_screen_by
+msgid "Screened by"
+msgstr "Người sàng lọc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_screen_on
+msgid "Screened on"
+msgstr "Ngày sàng lọc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd_template__seed_key
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_scorecard__seed_key
+msgid "Seed Key"
+msgstr "Khóa dữ liệu mẫu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__seed_key
+msgid "Seeded as"
+msgstr "Tạo từ mẫu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_join_ask__sent_at
+msgid "Sent At"
+msgstr "Thời điểm gửi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
+#: code:addons/pb_hiring/static/src/js/hiring_palette.js:0
+msgid "Set-up"
+msgstr "Thiết lập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__share_token
+msgid "Share Token"
+msgstr "Mã chia sẻ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__shared_on
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_share__granted_on
+msgid "Shared on"
+msgstr "Ngày chia sẻ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__signoff_by_id
+msgid "Sign-off by"
+msgstr "Người duyệt"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__signoff_note
+msgid "Sign-off note"
+msgstr "Ghi chú phê duyệt"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__signoff_on
+msgid "Sign-off on"
+msgstr "Ngày duyệt"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Signed files"
+msgstr "Tệp đã ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking__slot_ids
+msgid "Slot"
+msgstr "Khung giờ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_form
+msgid "Start it now"
+msgstr "Bắt đầu ngay"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__joined_on
+msgid "Started on"
+msgstr "Ngày bắt đầu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_run__stay_key
+msgid "Stay"
+msgstr "Ở lại"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_search
+msgid "Still going"
+msgstr "Đang tiếp tục"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_search
+msgid "Still live"
+msgstr "Vẫn đang hoạt động"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__closed_on
+msgid "Taken down on"
+msgstr "Ngày gỡ tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__answers_json
+msgid "The answers"
+msgstr "Câu trả lời"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "The debrief"
+msgstr "Trao đổi sau phỏng vấn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__interview_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_reschedule__interview_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_feedback_form
+msgid "The interview"
+msgstr "Buổi phỏng vấn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "The opinions"
+msgstr "Ý kiến đánh giá"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__ratings_json
+msgid "The scores"
+msgstr "Điểm đánh giá"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_posting__platform_email
+msgid "Their address"
+msgstr "Địa chỉ của họ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__login_user_id
+msgid "Their login"
+msgstr "Tài khoản của họ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__candidate_phone
+msgid "Their phone"
+msgstr "Điện thoại của họ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__run_count
+msgid "Times it ran"
+msgstr "Số lần chạy"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_calendar_google_channel__token_hash
+msgid "Token Hash"
+msgstr "Mã băm của mã truy cập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__source_id
+msgid "Tracked link"
+msgstr "Liên kết có theo dõi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_message_delivery__updated_at
+msgid "Updated At"
+msgstr "Thời điểm cập nhật"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__videocall_url
+msgid "Videocall Url"
+msgstr "Liên kết gọi video"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__webhook_key
+msgid "Webhook Key"
+msgstr "Khóa webhook"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__week_answer
+msgid "Week Answer"
+msgstr "Phản hồi trước ngày nhận việc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_posting_form
+msgid "What goes out"
+msgstr "Nội dung gửi đi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_run__result
+msgid "What it did"
+msgstr "Việc đã thực hiện"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_editor
+msgid "What to check"
+msgstr "Nội dung cần kiểm tra"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__step_id
+msgid "Which stage"
+msgstr "Giai đoạn nào"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__answered_by
+msgid "Who answered"
+msgstr "Người trả lời"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cover__approver_source
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__panel_employee_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_feedback_search
+msgid "Who was asked"
+msgstr "Người được hỏi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_why
+msgid "Why join us"
+msgstr "Lý do gia nhập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_motivation
+msgid "Why join us?"
+msgstr "Vì sao nên gia nhập?"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__widget
+msgid "Widget"
+msgstr "Tiện ích"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__work_type
+msgid "Work Type"
+msgstr "Loại công việc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "· Busy"
+msgstr "· Bận"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_scorecard_part__help
+msgid "A line under it"
+msgstr "Dòng hướng dẫn bên dưới"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__monthly_total
+msgid "A month of this"
+msgstr "Giá trị mỗi tháng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_about
+msgid "About the company"
+msgstr "Giới thiệu về công ty"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_hiring_brand
+msgid "Acknowledgement"
+msgstr "Xác nhận đã nhận"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__jd_template_id
+msgid "Advert template"
+msgstr "Mẫu tin tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_feedback_search
+msgid "Already chased"
+msgstr "Đã nhắc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv_item__attachment_ids
+msgid "Anything on paper"
+msgstr "Giấy tờ liên quan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_application_touch
+msgid "Application touch"
+msgstr "Lượt tiếp xúc khi ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/cover_routing.py:0
+msgid "Approver needed"
+msgstr "Cần người duyệt"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_docreq_form
+msgid "Ask them again"
+msgstr "Hỏi lại"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__asked_user_id
+msgid "Asked of (login)"
+msgstr "Người được hỏi (tài khoản)"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cover__approver_user_id
+msgid "Asked to agree it"
+msgstr "Đã yêu cầu phê duyệt"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__min_words
+msgid "At least (words)"
+msgstr "Tối thiểu (từ)"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__max_words
+msgid "At most (words)"
+msgstr "Tối đa (từ)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Available times ·"
+msgstr "Giờ còn trống ·"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_other_job_id
+msgid "Better suited to"
+msgstr "Phù hợp hơn với"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_connection_id
+msgid "Board Connection"
+msgstr "Kết nối trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_idempotency
+msgid "Board Idempotency"
+msgstr "Khóa tránh lặp thao tác đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_operation
+msgid "Board Operation"
+msgstr "Thao tác trên trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_reference
+msgid "Board Reference"
+msgstr "Mã tham chiếu trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__board_token_until
+msgid "Board Token Until"
+msgstr "Mã truy cập trang đăng tin hết hạn lúc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__budget_flag_sig
+msgid "Budget Flag Sig"
+msgstr "Mã cảnh báo ngân sách"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__budget_checked_on
+msgid "Budget last read"
+msgstr "Lần đọc ngân sách gần nhất"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_reviewed_by
+msgid "CV reviewed by"
+msgstr "Người xem xét CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_reviewed_at
+msgid "CV reviewed on"
+msgstr "Ngày xem xét CV"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Calendar timezone"
+msgstr "Múi giờ của lịch"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.booking_form
+msgid "Cancel invitation"
+msgstr "Hủy lời mời"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+msgid "Candidate card"
+msgstr "Thẻ ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate_quick
+msgid "Candidate details"
+msgstr "Thông tin ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Candidate signer"
+msgstr "Ứng viên ký"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_editor
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_criterion_editor
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_editor
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_editor
+msgid "Check and save"
+msgstr "Kiểm tra và lưu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset__stage_ids
+msgid "Columns it shows"
+msgstr "Các cột hiển thị"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate
+msgid "Contact and role"
+msgstr "Người liên hệ và vị trí"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Country and dates"
+msgstr "Quốc gia và ngày"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_location
+msgid "Current location"
+msgstr "Nơi ở hiện tại"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__delivery_state
+msgid "Delivery State"
+msgstr "Trạng thái gửi"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_docreq
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq_item__docreq_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__docreq_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_docreq_form
+msgid "Document request"
+msgstr "Yêu cầu giấy tờ"
+
+#. module: pb_hiring
+#: model:ir.actions.act_window,name:pb_hiring.action_pb_hiring_docreq
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__docreq_ids
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_docreq_list
+msgid "Document requests"
+msgstr "Yêu cầu giấy tờ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__due_offset_days
+msgid "Due Offset Days"
+msgstr "Số ngày đến hạn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__custom_emails
+msgid "Email addresses"
+msgstr "Địa chỉ email"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
+msgid "Evidence attached"
+msgstr "Đã đính kèm minh chứng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_review__text
+#: model_terms:ir.ui.view,arch_db:pb_hiring.cv_review_form
+msgid "Extracted text"
+msgstr "Nội dung đã trích xuất"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_google_service
+msgid "Google Service"
+msgstr "Dịch vụ Google"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_search
+msgid "Has been moved"
+msgstr "Đã chuyển"
+
+#. module: pb_hiring
+#: model:res.groups,name:pb_hiring.group_hiring_admin
+msgid "Head of hiring"
+msgstr "Trưởng bộ phận tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_automation_rule
+msgid "Hiring automation"
+msgstr "Tự động hóa tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_connection
+msgid "Hiring connection"
+msgstr "Kết nối tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__state
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_docreq_form
+msgid "How it is going"
+msgstr "Tiến độ hiện tại"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__connector
+msgid "How it is posted"
+msgstr "Cách đăng tin"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_search
+msgid "I am on the panel"
+msgstr "Tôi thuộc hội đồng phỏng vấn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_search
+msgid "I asked for it"
+msgstr "Tôi đã yêu cầu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "If nobody came"
+msgstr "Nếu không có ai đến"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__intake_summary
+msgid "Intake Summary"
+msgstr "Tóm tắt tiếp nhận"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__group_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_search
+msgid "Internal group"
+msgstr "Nhóm nội bộ"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_reschedule
+msgid "Interview moved"
+msgstr "Đã dời lịch phỏng vấn"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_feedback
+msgid "Interview opinion"
+msgstr "Ý kiến sau phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/shared_calendar.py:0
+msgid "Interview · %s"
+msgstr "Phỏng vấn · %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Interviews view"
+msgstr "Dạng xem phỏng vấn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__invites_pending
+msgid "Invites Pending"
+msgstr "Lời mời đang chờ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__invites_sent_at
+msgid "Invites Sent At"
+msgstr "Thời điểm gửi lời mời"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__platform_id
+msgid "Job board record"
+msgstr "Hồ sơ trên trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__max_mb
+msgid "Largest file (MB)"
+msgstr "Tệp lớn nhất (MB)"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Letter and signer"
+msgstr "Thư và người ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__linkedin_slots
+msgid "Linkedin Slots"
+msgstr "Chỗ đăng tin LinkedIn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_local_currency_id
+msgid "Local currency"
+msgstr "Đồng tiền địa phương"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Mark it filled"
+msgstr "Đánh dấu đã tuyển đủ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Meeting length"
+msgstr "Thời lượng buổi gặp"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer_document__label
+msgid "Name on screen"
+msgstr "Tên hiển thị"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
+msgid "No current setup"
+msgstr "Chưa có thiết lập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__onboarding_note
+msgid "Onboarding Note"
+msgstr "Ghi chú thiết lập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__onboarding_stage
+msgid "Onboarding Stage"
+msgstr "Giai đoạn thiết lập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__attachments
+msgid "Other attachments"
+msgstr "Tệp đính kèm khác"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Payroll planning"
+msgstr "Lập kế hoạch tiền lương"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_agency_name
+msgid "Pb Agency Name"
+msgstr "Tên đối tác tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__pb_answer_words
+msgid "Pb Answer Words"
+msgstr "Mô tả câu trả lời"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_attachment_id
+msgid "Pb Cv Attachment"
+msgstr "Tệp CV đính kèm"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_checksum
+msgid "Pb Cv Checksum"
+msgstr "Mã kiểm tra CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_employment
+msgid "Pb Cv Employment"
+msgstr "Kinh nghiệm ghi trong CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_revision
+msgid "Pb Cv Revision"
+msgstr "Phiên bản CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_search_text
+msgid "Pb Cv Search Text"
+msgstr "Nội dung CV để tìm kiếm"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cost_profile__pb_input_catalog
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_input_catalog
+msgid "Pb Input Catalog"
+msgstr "Danh mục đầu vào"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_old_join_words
+msgid "Pb Old Join Words"
+msgstr "Mô tả ngày nhận việc cũ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_share__pb_parts_words
+msgid "Pb Parts Words"
+msgstr "Mô tả các phần"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_request_url
+msgid "Pb Request Url"
+msgstr "Địa chỉ yêu cầu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__pb_round_label
+msgid "Pb Round Label"
+msgstr "Nhãn vòng phỏng vấn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cost_profile__pb_sample_result
+msgid "Pb Sample Result"
+msgstr "Kết quả mẫu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_sign_attempt
+msgid "Pb Sign Attempt"
+msgstr "Lần thử ký"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_connector_manual
+msgid "Posted by hand"
+msgstr "Đã đăng thủ công"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Previous period"
+msgstr "Kỳ trước"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form__template_key
+msgid "Product template"
+msgstr "Mẫu có sẵn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_editor
+msgid "Profile and files"
+msgstr "Hồ sơ và tệp"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__submitted_by_user_id
+msgid "Put forward by"
+msgstr "Người giới thiệu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__submitted_on
+msgid "Put forward on"
+msgstr "Ngày giới thiệu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Reading the roles"
+msgstr "Đang tải các vị trí"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq__deadline_todo_on
+msgid "Recruiter told on"
+msgstr "Ngày thông báo cho chuyên viên tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__pb_referrer_email
+msgid "Referrer email"
+msgstr "Email người giới thiệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_request
+msgid "Refresh budget"
+msgstr "Cập nhật ngân sách"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__request_is_agreed
+msgid "Request Is Agreed"
+msgstr "Yêu cầu đã được duyệt"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Review and send"
+msgstr "Kiểm tra và gửi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
+msgid "Review check →"
+msgstr "Xem lại kết quả kiểm tra →"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_search
+msgid "Roles I recruit"
+msgstr "Vị trí tôi phụ trách"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Salary currency"
+msgstr "Đồng tiền trả lương"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Save advert draft"
+msgstr "Lưu bản nháp tin tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate_quick
+msgid "Save candidate"
+msgstr "Lưu ứng viên"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_users__pb_scheduling_link
+msgid "Scheduling link"
+msgstr "Liên kết đặt lịch"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Search calendar"
+msgstr "Tìm trong lịch"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__signoff_revision
+msgid "Sign-off version"
+msgstr "Phiên bản phê duyệt"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_envelope_id
+msgid "Signing envelope"
+msgstr "Bộ hồ sơ cần ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_sign_status
+msgid "Signing status"
+msgstr "Trạng thái ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_sign_note
+msgid "Signing update"
+msgstr "Cập nhật chữ ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_employment_review__source
+msgid "Source evidence"
+msgstr "Minh chứng về nguồn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__utm_source_id
+msgid "Source it tags"
+msgstr "Nguồn được gắn thẻ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_search
+msgid "Still to happen"
+msgstr "Chưa diễn ra"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__lead_told_at
+msgid "Talent lead told"
+msgstr "Đã báo trưởng nhóm tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__jd_current_id
+msgid "The advert in use"
+msgstr "Tin tuyển dụng đang dùng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__event_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "The diary entry"
+msgstr "Mục trong lịch"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__is_current
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_search
+msgid "The one in use"
+msgstr "Mẫu đang dùng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__selected_applicant_id
+msgid "The one we want"
+msgstr "Ứng viên được chọn"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__signed_attachment_id
+msgid "The signed copy"
+msgstr "Bản đã ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__contract_id
+msgid "Their contract"
+msgstr "Hợp đồng của họ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__decided_on
+msgid "They answered on"
+msgstr "Ngày trả lời"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Track signatures"
+msgstr "Theo dõi chữ ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__video_link_sent_at
+msgid "Video link sent"
+msgstr "Đã gửi liên kết video"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_calendar_google_channel__watch_failures
+msgid "Watch Failures"
+msgstr "Lần theo dõi thất bại"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__week_answered_at
+msgid "Week Answered At"
+msgstr "Thời điểm trả lời trước ngày nhận việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__week_answered_by
+msgid "Week Answered By"
+msgstr "Người trả lời trước ngày nhận việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__join_ask_ids
+msgid "Week-before asks"
+msgstr "Câu hỏi một tuần trước ngày nhận việc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "When and where"
+msgstr "Thời gian và địa điểm"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_operate
+msgid "Where we operate"
+msgstr "Nơi làm việc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Who is involved"
+msgstr "Người liên quan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__recommendation
+msgid "Would you hire"
+msgstr "Bạn có tuyển ứng viên này không?"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
+msgid "Write the letter"
+msgstr "Soạn thư"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__ask_sent_at
+msgid "\"How did it go?\" sent"
+msgstr "Đã gửi câu hỏi “Buổi phỏng vấn thế nào?”"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_role_channel
+msgid "A role on one channel"
+msgstr "Một vị trí trên một kênh"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_agency_submission_ids
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_agency_submission_ids
+msgid "Agency submissions"
+msgstr "Hồ sơ do đối tác giới thiệu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_form_id
+msgid "Application form used"
+msgstr "Mẫu đơn ứng tuyển đã dùng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Application intake"
+msgstr "Tiếp nhận hồ sơ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_applicant_journey
+msgid "Application profile"
+msgstr "Hồ sơ ứng tuyển"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_ir_attachment__pb_form_key
+#: model:ir.model.fields,field_description:pb_hiring.field_product_document__pb_form_key
+msgid "Application question"
+msgstr "Câu hỏi cho ứng viên"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/shared_calendar.py:0
+msgid "Approved time off."
+msgstr "Đã duyệt nghỉ phép."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__requested_by_user_id
+msgid "Asked for by (login)"
+msgstr "Người yêu cầu (tài khoản)"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_editor
+msgid "Assessment and pay"
+msgstr "Đánh giá và thu nhập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_assignment_file
+msgid "Assignment attachment"
+msgstr "Tệp bài tập đính kèm"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_assignment_filename
+msgid "Assignment filename"
+msgstr "Tên tệp bài tập"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_vendor__hiring_avg_days
+msgid "Average days to fill"
+msgstr "Số ngày trung bình để tuyển đủ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_role_channel__board_close_requested
+msgid "Board Close Requested"
+msgstr "Đã yêu cầu gỡ tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__board_provision_note
+msgid "Board Provision Note"
+msgstr "Ghi chú thiết lập trang đăng tin"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_connection__board_provision_state
+msgid "Board Provision State"
+msgstr "Trạng thái thiết lập trang đăng tin"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.applicant_connections_form
+msgid "CV and connections"
+msgstr "CV và kết nối"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_experience
+msgid "CV employment history"
+msgstr "Kinh nghiệm làm việc trong CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_state
+msgid "CV extraction status"
+msgstr "Trạng thái trích xuất CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_note
+msgid "CV extraction update"
+msgstr "Cập nhật trích xuất CV"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Calculation inputs"
+msgstr "Dữ liệu đầu vào để tính"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__pb_nationality
+msgid "Candidate nationality"
+msgstr "Quốc tịch của ứng viên"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_stage_log
+msgid "Candidate stage move"
+msgstr "Chuyển giai đoạn cho ứng viên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Check my availability"
+msgstr "Kiểm tra giờ trống của tôi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Check signing status"
+msgstr "Kiểm tra trạng thái ký"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Choose a candidate"
+msgstr "Chọn ứng viên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Close event details"
+msgstr "Đóng chi tiết sự kiện"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_linkedin
+msgid "Company LinkedIn URL"
+msgstr "Địa chỉ LinkedIn của công ty"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_payroll_calendar_date__company_wide
+msgid "Company payroll team"
+msgstr "Nhóm phụ trách tiền lương"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__scorecards
+msgid "Completed scorecards"
+msgstr "Phiếu đánh giá đã hoàn tất"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_cost_profile_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Country calculation"
+msgstr "Cách tính theo quốc gia"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cost_profile__letter_template_id
+msgid "Country offer letter"
+msgstr "Thư mời theo quốc gia"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_country_id
+msgid "Country they live in"
+msgstr "Quốc gia đang sinh sống"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin_template__due_offset_days
+msgid "Days before joining"
+msgstr "Số ngày trước khi nhận việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__days_expected
+msgid "Days it should take"
+msgstr "Số ngày dự kiến"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form__is_default
+msgid "Default for new roles"
+msgstr "Mặc định cho vị trí mới"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_docreq_item
+msgid "Document asked for"
+msgstr "Giấy tờ được yêu cầu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate
+msgid "Education and salary"
+msgstr "Học vấn và thu nhập"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Electronic signing"
+msgstr "Ký điện tử"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Employment evidence"
+msgstr "Minh chứng quá trình làm việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_review__employment_ids
+msgid "Employment records"
+msgstr "Hồ sơ quá trình làm việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking__hour_to
+msgid "End of working day"
+msgstr "Cuối ngày làm việc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
+msgid "Evidence checklist"
+msgstr "Danh sách minh chứng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cost_profile__pb_sample_pay
+msgid "Example monthly pay"
+msgstr "Ví dụ về thu nhập hằng tháng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__expected_join_date
+msgid "Expected to join on"
+msgstr "Ngày dự kiến nhận việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__cover_hr_fallback_id
+msgid "Head of HR fallback"
+msgstr "Người thay trưởng phòng nhân sự"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv_item__adverse_told_on
+msgid "Head of HR told on"
+msgstr "Ngày thông báo cho trưởng phòng nhân sự"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_search
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_search
+msgid "I am recruiting it"
+msgstr "Tôi phụ trách tuyển vị trí này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_search
+msgid "I put them forward"
+msgstr "Tôi đã giới thiệu ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "If it was called off"
+msgstr "Nếu buổi phỏng vấn bị hủy"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
+msgid "In their own words"
+msgstr "Theo lời ứng viên"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__join_change_ids
+msgid "Joining date changes"
+msgstr "Thay đổi ngày nhận việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_sign_checked_at
+msgid "Last signing check"
+msgstr "Lần kiểm tra chữ ký gần nhất"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__linkedin_source_stage
+msgid "Linkedin Source Stage"
+msgstr "Giai đoạn kết nối nguồn tin LinkedIn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Manage payroll dates"
+msgstr "Quản lý ngày trả lương"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_editor
+msgid "Monthly employer cost"
+msgstr "Chi phí công ty mỗi tháng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cost_profile__gross_input_id
+msgid "Monthly offer input"
+msgstr "Giá trị đề nghị hằng tháng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "My Google calendar"
+msgstr "Lịch Google của tôi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_hold_until
+msgid "Next candidate update"
+msgstr "Lần cập nhật tiếp theo cho ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
+msgid "No evidence attached"
+msgstr "Chưa có minh chứng đính kèm"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_rule__once_per_candidate
+msgid "Once per candidate"
+msgstr "Một lần cho mỗi ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Open signing provider"
+msgstr "Mở dịch vụ ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__feedback_due_at
+msgid "Opinions wanted by"
+msgstr "Hạn gửi ý kiến"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+msgid "Payroll calendar view"
+msgstr "Xem lịch trả lương"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/shared_calendar.py:0
+msgid "Payroll input cut-off"
+msgstr "Hạn chốt dữ liệu tính lương"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_agency_portal_url
+msgid "Pb Agency Portal Url"
+msgstr "Liên kết cổng đối tác tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_users_settings__pb_google_last_sync
+msgid "Pb Google Last Sync"
+msgstr "Lần đồng bộ Google gần nhất"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_sign_connection_id
+msgid "Pb Sign Connection"
+msgstr "Kết nối dịch vụ ký"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Prepare signing draft"
+msgstr "Chuẩn bị bản nháp để ký"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+msgid "Prepare the document"
+msgstr "Chuẩn bị tài liệu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_agency_vendor_id
+msgid "Put forward by agency"
+msgstr "Do đối tác tuyển dụng giới thiệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Read the budget again"
+msgstr "Đọc lại ngân sách"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__pb_department
+msgid "Referrer department"
+msgstr "Phòng ban người giới thiệu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__pb_designation
+msgid "Referrer designation"
+msgstr "Chức danh người giới thiệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.applicant_connections_form
+msgid "Reminder preference"
+msgstr "Tùy chọn nhắc hẹn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
+msgid "Retry failed intake"
+msgstr "Thử tiếp nhận lại hồ sơ bị lỗi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Review API publishing"
+msgstr "Kiểm tra việc đăng tin qua API"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.applicant_connections_form
+msgid "Review extracted CV"
+msgstr "Kiểm tra CV đã trích xuất"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_cv_skill_ids
+msgid "Reviewed CV skills"
+msgstr "Kỹ năng trong CV đã xem xét"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_scheduling_sent_at
+msgid "Scheduling link sent"
+msgstr "Đã gửi liên kết đặt lịch"
+
+#. module: pb_hiring
+#: model:ir.model,name:pb_hiring.model_pb_hiring_scorecard_part
+msgid "Scorecard question"
+msgstr "Câu hỏi trên phiếu đánh giá"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate
+msgid "Screening decision"
+msgstr "Quyết định sàng lọc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Send the request in"
+msgstr "Gửi yêu cầu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_recruitment_stage__pb_always_on
+msgid "Shown on every role"
+msgstr "Hiển thị trên mọi vị trí"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_applicant_journey
+msgid "Source attribution"
+msgstr "Ghi nhận nguồn ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_editor
+msgid "Stage and audience"
+msgstr "Giai đoạn và người được xem"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_stage_reason
+msgid "Stage decision reason"
+msgstr "Lý do quyết định ở giai đoạn này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_form
+msgid "Start a new version"
+msgstr "Tạo phiên bản mới"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking__hour_from
+msgid "Start of working day"
+msgstr "Đầu ngày làm việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__ta_absent_from
+msgid "TA Lead absent from"
+msgstr "Trưởng nhóm tuyển dụng vắng từ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__ta_absent_until
+msgid "TA Lead absent until"
+msgstr "Trưởng nhóm tuyển dụng vắng đến"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_docreq__escalated_on
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__escalated_on
+msgid "Talent lead told on"
+msgstr "Ngày thông báo cho trưởng nhóm tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__note
+msgid "The agency's note"
+msgstr "Ghi chú của đối tác tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__employee_id
+msgid "The employee record"
+msgstr "Hồ sơ nhân viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_bgv_form
+msgid "The hiring request"
+msgstr "Yêu cầu tuyển dụng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__attachment_id
+msgid "The letter as a PDF"
+msgstr "Thư ở dạng PDF"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__ask_message
+msgid "The line sent with it"
+msgstr "Lời nhắn gửi kèm"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__comp_id
+msgid "Their pay package"
+msgstr "Gói thu nhập của ứng viên"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__reschedule_ids
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "Times it has moved"
+msgstr "Số lần đã dời"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_cv_employment_review__end
+msgid "To (YYYY or YYYY-MM)"
+msgstr "Đến (YYYY hoặc YYYY-MM)"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_told
+msgid "Told about this role"
+msgstr "Người được báo về vị trí này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.offer_connections_form
+msgid "Use country setup"
+msgstr "Dùng thiết lập theo quốc gia"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_portfolio
+msgid "Website / portfolio"
+msgstr "Trang web / hồ sơ năng lực"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__week_before_sent_at
+msgid "Week Before Sent At"
+msgstr "Thời điểm gửi câu hỏi trước ngày nhận việc"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__item_ids
+msgid "What is being checked"
+msgstr "Nội dung kiểm tra"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_criterion__name
+msgid "What is being judged"
+msgstr "Nội dung đánh giá"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__budget_note
+msgid "What the budget says"
+msgstr "Tình hình ngân sách"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "What the panel said"
+msgstr "Ý kiến của hội đồng"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_building
+msgid "What we are building"
+msgstr "Điều chúng tôi đang xây dựng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_delivery_form
+msgid "WhatsApp delivery"
+msgstr "Gửi qua WhatsApp"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__coarse_stage
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_agency_submission_form
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_agency_submission_list
+msgid "Where they are now"
+msgstr "Giai đoạn hiện tại"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_stage_log_ids
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_hr_applicant_form_pb_interviews
+msgid "Where they have been"
+msgstr "Các giai đoạn đã qua"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+msgid "Who is filling it"
+msgstr "Người đang điền"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_referral__employee_id
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_search
+msgid "Who put them forward"
+msgstr "Người giới thiệu ứng viên"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_feedback__panel_user_id
+msgid "Who was asked (login)"
+msgstr "Người được hỏi (tài khoản)"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__join_date_reason
+msgid "Why the date moved"
+msgstr "Lý do dời ngày"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__override_note
+msgid "Why we went ahead"
+msgstr "Lý do tiếp tục"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_relocation
+msgid "Willing to relocate"
+msgstr "Sẵn sàng chuyển nơi ở"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition_a3.py:0
+msgid "people have signed"
+msgstr "người đã ký"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition_a3.py:0
+msgid "person has signed"
+msgstr "người đã ký"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_recruitment_stage__pb_meaning
+msgid "What this stage means"
+msgstr "Ý nghĩa của giai đoạn này"
