@@ -32405,3 +32405,1217 @@ msgstr "Zoho có tài liệu về tích hợp qua tài khoản. Quyền truy c�
 #: code:addons/pb_hiring/models/board_catalogue.py:0
 msgid "Zoho documents client credentials, job management and applicant capture."
 msgstr "Zoho có tài liệu về thông tin xác thực ứng dụng, quản lý tin tuyển dụng và tiếp nhận hồ sơ."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid ". Change anything and send it again — it counts until the recruiter decides."
+msgstr ". Bạn có thể sửa rồi gửi lại cho đến khi chuyên viên tuyển dụng quyết định."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid ". If that is not right, write to"
+msgstr ". Nếu thông tin chưa đúng, hãy viết cho"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid ". It is\n                still worth sending them."
+msgstr ". Bạn vẫn nên gửi hồ sơ."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid ". One answer from anybody who got the email is enough."
+msgstr ". Chỉ cần một người nhận được email trả lời."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid ". Read it and say what should change — nothing needs your signature."
+msgstr ". Hãy đọc và góp ý những chỗ cần sửa. Bạn không cần ký."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid ". Read it, take your time, and tell\n              us either way."
+msgstr ". Bạn cứ thong thả đọc rồi cho chúng tôi biết quyết định của bạn."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid ". Send us these and we can put\n              the offer in front of you. You can do the whole thing from your\n              phone."
+msgstr ". Hãy gửi những giấy tờ này để chúng tôi có thể gửi thư mời cho bạn. Bạn có thể làm tất cả trên điện thoại."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid ". The recruiter has been told, and it will be on their welcome checklist from day one."
+msgstr ". Chuyên viên tuyển dụng đã được thông báo. Thông tin này sẽ có trong danh sách đón nhân viên mới từ ngày đầu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid ". To change it, write to"
+msgstr ". Để thay đổi, hãy viết cho"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "1 candidate"
+msgstr "1 ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "1 person put forward"
+msgstr "Đã giới thiệu 1 người"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "1 to find"
+msgstr "Cần tìm 1 người"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "<b>Still on</b><small>Nothing has changed.</small>"
+msgstr "<b>Vẫn theo kế hoạch</b><small>Chưa có thay đổi.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "<b>The 6-month rule.</b> We cannot accept somebody who is already a candidate with us, or who applied to us in the last six months. If that happens you are told the date, and nothing is sent."
+msgstr "<b>Quy tắc 6 tháng.</b> Chúng tôi không thể nhận giới thiệu người đang là ứng viên hoặc đã ứng tuyển trong sáu tháng qua. Nếu gặp trường hợp này, bạn sẽ thấy ngày ứng tuyển và hồ sơ sẽ không được gửi."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "<b>The date changed</b><small>Say the new date.</small>"
+msgstr "<b>Đã đổi ngày</b><small>Cho biết ngày mới.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "<b>They will not join</b><small>Say why, if you know.</small>"
+msgstr "<b>Sẽ không nhận việc</b><small>Cho biết lý do nếu bạn biết.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<option value=\"\">Choose a person…</option>"
+msgstr "<option value=\"\">Chọn một người…</option>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<option value=\"\">Choose…</option>"
+msgstr "<option value=\"\">Chọn…</option>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<option value=\"\">Pick a role…</option>"
+msgstr "<option value=\"\">Chọn vị trí…</option>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<small>Off the careers page and off referrals, and seen only by the hiring team, you and who they will report to. Use it when somebody is being replaced quietly.</small>"
+msgstr "<small>Vị trí này sẽ không xuất hiện trên trang tuyển dụng hay danh sách giới thiệu. Chỉ nhóm tuyển dụng, bạn và quản lý trực tiếp của người mới có thể xem. Dùng khi cần tuyển người thay thế một cách kín đáo.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<small>PDF or Word, up to 5 MB.</small>"
+msgstr "<small>Tệp PDF hoặc Word, tối đa 5 MB.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<small>With the country code.</small>"
+msgstr "<small>Kèm mã quốc gia.</small>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbhr-hint\">PDF or Word, up to 5 MB. Optional.</span>"
+msgstr "<span class=\"pbhr-hint\">Có thể đính kèm tệp PDF hoặc Word, tối đa 5 MB.</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span class=\"pbiv-q-label\">Your decision <span class=\"pbiv-req\">Required</span></span>"
+msgstr "<span class=\"pbiv-q-label\">Quyết định của bạn <span class=\"pbiv-req\">Bắt buộc</span></span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Their CV</span>"
+msgstr "<span class=\"pbme-flabel\">CV của ứng viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Their email</span>"
+msgstr "<span class=\"pbme-flabel\">Email của ứng viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Their name</span>"
+msgstr "<span class=\"pbme-flabel\">Tên ứng viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Their phone</span>"
+msgstr "<span class=\"pbme-flabel\">Số điện thoại ứng viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Which role</span>"
+msgstr "<span class=\"pbme-flabel\">Vị trí tuyển dụng</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span class=\"pbme-flabel\">Why they would be good</span>"
+msgstr "<span class=\"pbme-flabel\">Vì sao ứng viên phù hợp</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<span class=\"pbrq-l\">Country</span>"
+msgstr "<span class=\"pbrq-l\">Quốc gia</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<span class=\"pbrq-l\">Department</span>"
+msgstr "<span class=\"pbrq-l\">Phòng ban</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<span class=\"pbrq-l\">Role name</span>"
+msgstr "<span class=\"pbrq-l\">Tên vị trí</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "<span class=\"pbrq-saved\" id=\"pbrq-saved\">Saves as you type</span>"
+msgstr "<span class=\"pbrq-saved\" id=\"pbrq-saved\">Tự lưu khi bạn nhập</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span id=\"pbiv-count\" class=\"pbiv-progress-tx\">Answer the questions, then choose</span>"
+msgstr "<span id=\"pbiv-count\" class=\"pbiv-progress-tx\">Trả lời các câu hỏi rồi chọn</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span id=\"pbiv-draft\">Your answers are kept on this device until you send them.</span>\n                  This link is yours alone. Only the hiring team reads what you write."
+msgstr "<span id=\"pbiv-draft\">Câu trả lời được lưu trên thiết bị này cho đến khi bạn gửi.</span> Liên kết này chỉ dành cho bạn. Chỉ nhóm tuyển dụng mới đọc được nội dung bạn viết."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "<span id=\"pbjn-send-tx\">Name the buddy</span>"
+msgstr "<span id=\"pbjn-send-tx\">Chọn người đồng hành</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_people
+msgid "<span><b>In review</b> the recruiter is reading their CV</span>\n          <span><b>Interviewing</b> they are talking to us</span>\n          <span><b>Offer</b> an offer is being made or was made</span>\n          <span><b>Joined</b> they started</span>\n          <span><b>Not selected</b> not taken forward this time</span>"
+msgstr "<span><b>Đang xem xét</b> chuyên viên tuyển dụng đang đọc CV</span> <span><b>Đang phỏng vấn</b> ứng viên đang trao đổi với chúng tôi</span> <span><b>Thư mời nhận việc</b> đang chuẩn bị hoặc đã gửi thư mời</span> <span><b>Đã nhận việc</b> ứng viên đã bắt đầu làm việc</span> <span><b>Không được chọn</b> ứng viên dừng ở đợt này</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "<span>A buddy is the colleague they can ask the small questions. Pick one person, or a couple — the first you pick is their buddy on day one.</span>"
+msgstr "<span>Người đồng hành là đồng nghiệp giúp nhân viên mới giải đáp những thắc mắc hằng ngày. Bạn có thể chọn một hoặc hai người. Người được chọn đầu tiên sẽ đồng hành trong ngày đầu đi làm.</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "<span>Based at</span>"
+msgstr "<span>Nơi làm việc</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Candidate LinkedIn profile URL</span>"
+msgstr "<span>Liên kết hồ sơ LinkedIn của ứng viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Candidate current location</span>"
+msgstr "<span>Nơi ở hiện tại của ứng viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Candidate nationality</span>"
+msgstr "<span>Quốc tịch của ứng viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>Full name</span>"
+msgstr "<span>Họ và tên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Has the candidate consented to this referral?</span><select name=\"consent\" required=\"required\" class=\"pbhr-in\"><option value=\"\">Choose one</option><option value=\"yes\">Yes</option><option value=\"no\">No — obtain consent before submitting</option></select>"
+msgstr "<span>Ứng viên đã đồng ý để bạn giới thiệu chưa?</span><select name=\"consent\" required=\"required\" class=\"pbhr-in\"><option value=\"\">Chọn một mục</option><option value=\"yes\">Rồi</option><option value=\"no\">Chưa — hãy xin phép ứng viên trước khi gửi</option></select>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span>No</span>"
+msgstr "<span>Không</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>Phone</span>"
+msgstr "<span>Điện thoại</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "<span>Relationship with candidate</span>"
+msgstr "<span>Quan hệ với ứng viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "<span>Send my answer</span>"
+msgstr "<span>Gửi câu trả lời</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "<span>Starting on</span>"
+msgstr "<span>Ngày bắt đầu</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "<span>Team</span>"
+msgstr "<span>Nhóm</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>The candidate agreed to be put forward for this role.</span>"
+msgstr "<span>Ứng viên đã đồng ý được giới thiệu cho vị trí này.</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>Where they are <em>optional</em></span>"
+msgstr "<span>Nơi ở hiện tại <em>không bắt buộc</em></span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "<span>Why they fit <em>optional</em></span>"
+msgstr "<span>Vì sao ứng viên phù hợp <em>không bắt buộc</em></span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span>Yes</span>"
+msgstr "<span>Có</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "<span>Your answers stay hidden from the other panellists until everyone is in.</span>"
+msgstr "<span>Các thành viên khác trong hội đồng chỉ xem được câu trả lời của bạn sau khi mọi người đã gửi.</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "<span>not accepted (6-month rule)</span>"
+msgstr "<span>không được tiếp nhận (quy tắc 6 tháng)</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "A few things we need from you"
+msgstr "Những giấy tờ cần bạn cung cấp"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "A question, a date that would suit you better, or nothing at all."
+msgstr "Bạn có thể đặt câu hỏi, đề xuất ngày phù hợp hơn hoặc để trống."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_agency
+msgid "A role"
+msgstr "Một vị trí"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "A role appears here once it has been agreed and opened to\n            referrals. Come back in a week — or, if you know somebody who\n            would be right for us whatever we are hiring for, tell your HR\n            team and they can open one."
+msgstr "Vị trí sẽ hiện ở đây khi đã được duyệt và mở nhận giới thiệu. Hãy quay lại sau một tuần. Nếu bạn biết ai đó phù hợp dù chưa có vị trí đang tuyển, hãy báo cho bộ phận nhân sự để họ xem xét mở vị trí."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "A week before they join"
+msgstr "Một tuần trước ngày nhận việc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Accepting here is not a signature — your recruiter will send you\n              a copy to sign. If you would rather talk first, reply to the\n              email that brought you here."
+msgstr "Khi bạn bấm chấp nhận, chuyên viên tuyển dụng sẽ gửi bản để bạn ký. Nếu muốn trao đổi trước, hãy trả lời email có liên kết đến trang này."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Add to my calendar"
+msgstr "Thêm vào lịch của tôi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_agency
+msgid "Agency portal"
+msgstr "Cổng thông tin đối tác tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Anything else <span class=\"pbiv-opt\">optional</span>"
+msgstr "Nội dung khác <span class=\"pbiv-opt\">không bắt buộc</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Anything else, in your own words <span class=\"pbiv-opt\">optional</span>"
+msgstr "Điều khác bạn muốn chia sẻ <span class=\"pbiv-opt\">không bắt buộc</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Anything you want to say"
+msgstr "Điều bạn muốn chia sẻ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "As on their CV"
+msgstr "Như ghi trên CV"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Ask"
+msgstr "Hỏi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_none
+msgid "Ask the recruiter who invited you to send the invitation again, to the address you signed in with."
+msgstr "Hãy nhờ chuyên viên tuyển dụng gửi lại lời mời đến địa chỉ email bạn đã dùng để đăng nhập."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Attach"
+msgstr "Đính kèm"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Attached:"
+msgstr "Đã đính kèm:"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Book this time"
+msgstr "Đặt lịch giờ này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Change my answers"
+msgstr "Sửa câu trả lời của tôi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Choose your interview time"
+msgstr "Chọn giờ phỏng vấn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Close by"
+msgstr "Hạn hoàn tất"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Comments so far"
+msgstr "Các ý kiến đã nhận"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Everyone else"
+msgstr "Những người còn lại"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_people
+msgid "Everyone, newest first, with where they are now."
+msgstr "Danh sách mọi người và tiến độ hiện tại, mới nhất xếp trước."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Expected cost a year"
+msgstr "Chi phí dự kiến mỗi năm"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Filled by"
+msgstr "Người điền"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate_quick
+msgid "First and last name"
+msgstr "Họ và tên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Hello"
+msgstr "Xin chào"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Ho Chi Minh City, the Jakarta office, working from home…"
+msgstr "TP. Hồ Chí Minh, văn phòng Jakarta, làm việc tại nhà…"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "I accept"
+msgstr "Tôi chấp nhận"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "I confirm that I have declared any personal or familial relationship with the candidate above. I understand that I must not be part of the interview panel if I have referred this candidate."
+msgstr "Tôi xác nhận đã khai báo mọi quan hệ cá nhân hoặc gia đình với ứng viên nêu trên. Tôi hiểu rằng nếu đã giới thiệu ứng viên này, tôi không được tham gia hội đồng phỏng vấn."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "If that is not right, write to"
+msgstr "Nếu thông tin chưa đúng, hãy viết cho"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Interviews you are on, the next two weeks"
+msgstr "Các buổi phỏng vấn bạn tham gia trong hai tuần tới"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Is"
+msgstr "Liệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "It has been replaced, or the role has moved on. Reply to the\n              email that brought you here and your recruiter will sort it out."
+msgstr "Liên kết đã được thay thế hoặc vị trí đã chuyển sang bước tiếp theo. Hãy trả lời email có liên kết này để chuyên viên tuyển dụng giúp bạn."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "It takes a minute"
+msgstr "Chỉ mất một phút"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Junior, experienced, team lead, head of…"
+msgstr "Mới vào nghề, có kinh nghiệm, trưởng nhóm, trưởng bộ phận…"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Keep this role confidential"
+msgstr "Giữ kín vị trí này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_home_hiring
+msgid "Know somebody good? Put their name forward for a role we are hiring for"
+msgstr "Bạn biết ai phù hợp? Hãy giới thiệu họ cho một vị trí đang tuyển."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_home_hiring_mine
+msgid "My hiring"
+msgstr "Việc tuyển dụng của tôi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "No future slots remain. Please ask your recruiter for a new link."
+msgstr "Đã hết khung giờ trống. Hãy nhờ chuyên viên tuyển dụng gửi liên kết mới."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "No roles are open for you right now"
+msgstr "Hiện chưa có vị trí dành cho bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "No roles are open to referrals just now"
+msgstr "Hiện chưa có vị trí nhận giới thiệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Nobody is listed for this company yet. Tell the recruiter who you have in mind."
+msgstr "Công ty này chưa có ai trong danh sách. Hãy báo cho chuyên viên tuyển dụng biết bạn muốn chọn ai."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Nobody matches. Try part of a name."
+msgstr "Không tìm thấy ai. Hãy thử nhập một phần tên."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "Nobody put forward yet"
+msgstr "Chưa giới thiệu ai"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "Nobody yet. Open a role above and put someone forward — you will see how far they get here."
+msgstr "Chưa có ai. Hãy mở một vị trí ở trên và giới thiệu ứng viên. Bạn có thể theo dõi tiến độ của họ ở đây."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_people
+msgid "Nobody yet. Open a role and put someone forward."
+msgstr "Chưa có ai. Hãy mở một vị trí và giới thiệu ứng viên."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Noted —"
+msgstr "Đã ghi nhận —"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Nothing here for you just now"
+msgstr "Hiện chưa có việc nào dành cho bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Nothing to answer"
+msgstr "Không có câu hỏi cần trả lời"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Nothing was sent. You can put forward somebody else."
+msgstr "Chưa gửi hồ sơ. Bạn có thể giới thiệu người khác."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "One fewer"
+msgstr "Bớt một người"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "One real example beats three adjectives. What have you seen them do?"
+msgstr "Hãy nêu một ví dụ cụ thể về việc bạn đã thấy họ làm."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Optional if you gave an email"
+msgstr "Không bắt buộc nếu bạn đã cung cấp email"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Or attach a job description (PDF or Word, up to 10 MB)"
+msgstr "Hoặc đính kèm bản mô tả công việc (PDF hoặc Word, tối đa 10 MB)"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "People you have put forward"
+msgstr "Những người bạn đã giới thiệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_people
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_agency
+msgid "People you put forward"
+msgstr "Người bạn đã giới thiệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Please keep the interview invitation for the time and joining details."
+msgstr "Hãy giữ lại thư mời phỏng vấn để xem giờ và cách tham gia."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Put someone forward"
+msgstr "Giới thiệu một người"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Put them forward"
+msgstr "Giới thiệu ứng viên này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Read the full letter"
+msgstr "Đọc toàn bộ thư"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Recorded. The hiring manager, the talent lead and HR have been told; the role stays open."
+msgstr "Đã ghi nhận và thông báo cho quản lý tuyển dụng, trưởng nhóm tuyển dụng và bộ phận nhân sự. Vị trí vẫn đang mở."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Refer for this role"
+msgstr "Giới thiệu ứng viên cho vị trí này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_breadcrumbs_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_home_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Refer someone"
+msgstr "Giới thiệu ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Refer someone instead"
+msgstr "Giới thiệu người khác"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Replace"
+msgstr "Thay thế"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "Replace it"
+msgstr "Thay tệp này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Reply to the email that brought you here and the hiring team will sort it out."
+msgstr "Hãy trả lời email có liên kết đến trang này để nhóm tuyển dụng hỗ trợ."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "Roles you are working on"
+msgstr "Các vị trí bạn đang phụ trách"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Roles you asked for"
+msgstr "Các vị trí bạn đã yêu cầu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Roles you can put somebody forward for"
+msgstr "Các vị trí bạn có thể giới thiệu ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Search by name, job or team"
+msgstr "Tìm theo tên, công việc hoặc nhóm"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Search people"
+msgstr "Tìm người"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "See all"
+msgstr "Xem tất cả"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Send in"
+msgstr "Gửi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Send my changes"
+msgstr "Gửi thay đổi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Send my comment"
+msgstr "Gửi ý kiến của tôi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Send my scorecard"
+msgstr "Gửi phiếu đánh giá của tôi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Sending it in is your agreement to the role. HR agrees it next; the recruiter can start meeting people meanwhile."
+msgstr "Khi gửi, bạn xác nhận đồng ý tuyển vị trí này. Bộ phận nhân sự sẽ duyệt tiếp. Trong lúc chờ, chuyên viên tuyển dụng có thể bắt đầu gặp ứng viên."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Sent in. Thank you."
+msgstr "Đã gửi. Xin cảm ơn bạn."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Show times in"
+msgstr "Hiển thị giờ theo"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Sits next to them, knows the territory, was new here last year."
+msgstr "Ngồi gần nhân viên mới, hiểu rõ công việc, năm ngoái cũng từng là người mới."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "Somebody is waiting on you"
+msgstr "Có người đang chờ bạn trả lời"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Still to answer:"
+msgstr "Còn cần trả lời:"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "Thank you for telling us"
+msgstr "Cảm ơn bạn đã cho chúng tôi biết"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Thank you —"
+msgstr "Cảm ơn bạn —"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Thank you — your comment is with"
+msgstr "Cảm ơn bạn. Ý kiến của bạn đã được gửi đến"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "That is everything"
+msgstr "Đã đầy đủ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "The advert for this role is being written. The recruiter will send it to you."
+msgstr "Tin tuyển dụng cho vị trí này đang được soạn. Chuyên viên tuyển dụng sẽ gửi cho bạn."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "The best people we hire usually come from somebody who already works here. If you know one, this takes a minute."
+msgstr "Nhiều nhân viên giỏi đến với chúng tôi qua lời giới thiệu của đồng nghiệp. Nếu bạn biết người phù hợp, chỉ mất một phút để giới thiệu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "The hiring manager, the talent lead and HR are told, and the role stays open."
+msgstr "Quản lý tuyển dụng, trưởng nhóm tuyển dụng và bộ phận nhân sự sẽ được thông báo. Vị trí vẫn đang mở."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "The interview it was about did not go ahead, or the link has been replaced. Reply to the email that brought you here and the recruiter will sort it out."
+msgstr "Buổi phỏng vấn đã không diễn ra hoặc liên kết đã được thay thế. Hãy trả lời email có liên kết này để chuyên viên tuyển dụng hỗ trợ."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "The interviews you are sitting in, the views somebody is waiting on you for, and the roles you asked for."
+msgstr "Các buổi phỏng vấn bạn tham gia, ý kiến đang chờ bạn gửi và các vị trí bạn đã yêu cầu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_home_hiring_mine
+msgid "The interviews you are sitting in, the views you owe somebody, and the roles you asked for"
+msgstr "Các buổi phỏng vấn bạn tham gia, ý kiến bạn cần gửi và các vị trí bạn đã yêu cầu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "The new date is on their record. The hiring manager and HR have been told, and the plans for their first day moved with it."
+msgstr "Ngày nhận việc mới đã được ghi vào hồ sơ. Quản lý tuyển dụng và bộ phận nhân sự đã được thông báo. Kế hoạch cho ngày đầu đi làm cũng được dời theo."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "The new joining date"
+msgstr "Ngày nhận việc mới"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "The offer it was about has been replaced or withdrawn. Reply to\n              the email that brought you here and your recruiter will sort it\n              out."
+msgstr "Thư mời đã được thay thế hoặc thu hồi. Hãy trả lời email có liên kết này để chuyên viên tuyển dụng hỗ trợ."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "The recruiter for that role gets this straight away, and the\n                person you named goes into the pipeline tagged as your\n                referral. You will see how it is going on this page."
+msgstr "Chuyên viên tuyển dụng phụ trách vị trí sẽ nhận được ngay. Ứng viên sẽ được đưa vào quy trình tuyển dụng và ghi nhận là do bạn giới thiệu. Bạn có thể theo dõi tiến độ trên trang này."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "The recruiter sees them at once. Under the 6-month rule we cannot accept somebody who is already a candidate with us or applied in the last six months; you are told the date if so."
+msgstr "Chuyên viên tuyển dụng sẽ thấy hồ sơ ngay. Theo quy tắc 6 tháng, chúng tôi không thể nhận giới thiệu người đang là ứng viên hoặc đã ứng tuyển trong sáu tháng qua. Nếu gặp trường hợp này, bạn sẽ thấy ngày ứng tuyển."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "The role it was about has been closed, or the link was\n                replaced by a newer one."
+msgstr "Vị trí đã đóng hoặc liên kết đã được thay bằng liên kết mới."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "The role it was about has been filled or closed, or the link was replaced."
+msgstr "Vị trí đã tuyển đủ hoặc đã đóng, hoặc liên kết đã được thay thế."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Their CV"
+msgstr "CV của ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Their team"
+msgstr "Nhóm của ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "There is nothing to answer here any more — they may have started already, or the question was taken back. Reply to the email that brought you here if that looks wrong."
+msgstr "Không còn gì cần trả lời ở đây. Có thể nhân viên đã bắt đầu làm việc hoặc câu hỏi đã được rút lại. Nếu thông tin chưa đúng, hãy trả lời email có liên kết này."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "There is nothing to answer here. Reply to the email that brought you here if that looks wrong."
+msgstr "Không còn gì cần trả lời ở đây. Nếu thông tin chưa đúng, hãy trả lời email có liên kết này."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "These times work for the interview panel. Availability is checked again when you book."
+msgstr "Đây là các giờ hội đồng phỏng vấn có thể tham gia. Hệ thống sẽ kiểm tra lại khi bạn đặt lịch."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "This link is yours alone, and there is no sign-in. The recruiter is told the moment you send it."
+msgstr "Liên kết này chỉ dành cho bạn và không cần đăng nhập. Chuyên viên tuyển dụng sẽ nhận thông báo ngay khi bạn gửi."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "This link is yours alone. Only the hiring team can see what you\n              send, and nothing here is shared with anybody else."
+msgstr "Liên kết này chỉ dành cho bạn. Chỉ nhóm tuyển dụng mới xem được nội dung bạn gửi."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "This link is yours. Nothing changes until you press here."
+msgstr "Liên kết này dành cho bạn. Thông tin chỉ thay đổi sau khi bạn nhấn vào đây."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "This link is yours; there is nothing to sign in to. Questions? Ask"
+msgstr "Đây là liên kết riêng của bạn, không cần đăng nhập. Nếu có câu hỏi, hãy liên hệ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "This one needs an answer."
+msgstr "Cần trả lời câu này."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "This page fills in on its own. It shows an interview the moment\n            you are put on a panel, a short scoring form once you have sat in\n            one, and any role you have asked for while it is being agreed.\n            Nothing here means nothing is waiting on you."
+msgstr "Trang này tự cập nhật. Bạn sẽ thấy lịch phỏng vấn khi được thêm vào hội đồng, phiếu đánh giá ngắn sau buổi phỏng vấn và các vị trí bạn đã yêu cầu đang chờ duyệt. Nếu trang trống thì hiện bạn chưa có việc cần làm."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "This request was sent in. Here is where it has got to."
+msgstr "Yêu cầu đã được gửi. Đây là tiến độ hiện tại."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_none
+msgid "This sign-in is not linked to an agency"
+msgstr "Tài khoản này chưa liên kết với đối tác tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "To change something now, ask"
+msgstr "Để thay đổi thông tin lúc này, hãy liên hệ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Two lines the recruiter will read first."
+msgstr "Viết hai dòng để chuyên viên tuyển dụng đọc trước."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Update timezone"
+msgstr "Cập nhật múi giờ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Visit forty farms a month, keep the records honest, and train the new field officers…"
+msgstr "Mỗi tháng đến thăm 40 trang trại, ghi chép chính xác và hướng dẫn nhân viên hiện trường mới…"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "We asked for these by"
+msgstr "Hạn gửi chúng tôi đã đề nghị là"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "We have all of it, thank you. Your recruiter will be in touch\n              with what happens next — there is nothing left for you to do\n              here."
+msgstr "Chúng tôi đã nhận đủ, cảm ơn bạn. Chuyên viên tuyển dụng sẽ liên hệ để thông báo bước tiếp theo. Bạn đã hoàn tất ở đây."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "We have this. Send another and it replaces the first."
+msgstr "Chúng tôi đã nhận được. Nếu gửi tệp khác, tệp mới sẽ thay cho tệp trước."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "We would like you to join us"
+msgstr "Chúng tôi muốn mời bạn gia nhập đội ngũ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "What did you think of"
+msgstr "Bạn nhận xét thế nào về"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "What is wrong, missing or worth saying differently…"
+msgstr "Điều gì chưa đúng, còn thiếu hoặc cần diễn đạt lại…"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "What this round should find out"
+msgstr "Vòng này cần làm rõ điều gì"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "What you said:"
+msgstr "Ý kiến của bạn:"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "When the hiring team asks your agency to help with a role, it appears here and you get an email. Nothing to do until then."
+msgstr "Khi nhóm tuyển dụng nhờ đối tác của bạn hỗ trợ một vị trí, vị trí sẽ xuất hiện ở đây và bạn sẽ nhận được email. Hiện chưa cần làm gì."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Who do you have in mind?"
+msgstr "Bạn muốn giới thiệu ai?"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Who will look after"
+msgstr "Ai sẽ hỗ trợ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Why it moved <span class=\"pbiv-opt\">optional</span>"
+msgstr "Lý do dời ngày <span class=\"pbiv-opt\">không bắt buộc</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "Why them? <span class=\"pbiv-opt\">optional</span>"
+msgstr "Vì sao chọn người này? <span class=\"pbiv-opt\">không bắt buộc</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Why they will not join"
+msgstr "Lý do không nhận việc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "With"
+msgstr "Cùng với"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Would you take them forward?"
+msgstr "Bạn có muốn ứng viên vào vòng tiếp theo?"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "You accepted this offer, and your recruiter has been told.\n                They will send you a copy to sign and tell you what happens\n                before your first day."
+msgstr "Bạn đã chấp nhận thư mời và chuyên viên tuyển dụng đã được thông báo. Họ sẽ gửi bản để bạn ký và cho biết các bước trước ngày đầu đi làm."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "You can still change it until the recruiter decides."
+msgstr "Bạn vẫn có thể sửa cho đến khi chuyên viên tuyển dụng quyết định."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "You have said what you thought, and the recruiter has decided on this round, so the link has closed. If something has changed, tell the recruiter."
+msgstr "Bạn đã gửi nhận xét và chuyên viên tuyển dụng đã quyết định cho vòng này nên liên kết đã đóng. Nếu có thay đổi, hãy báo cho chuyên viên tuyển dụng."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "You put forward for this role"
+msgstr "Người bạn đã giới thiệu cho vị trí này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "You sent this on"
+msgstr "Bạn đã gửi vào"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "You turned this offer down. That is entirely your call and we\n                are glad you said so rather than leaving us wondering — it\n                means we can move on, and it means we can come back to you if\n                something better suited comes up."
+msgstr "Bạn đã từ chối thư mời. Cảm ơn bạn đã cho chúng tôi biết. Chúng tôi có thể tiếp tục tuyển dụng và sẽ liên hệ lại với bạn nếu có vị trí phù hợp hơn."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "You will see how far they get under People you put forward."
+msgstr "Bạn có thể theo dõi tiến độ trong mục Người bạn đã giới thiệu."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Your agreement is recorded and the request is agreed. There is\n                nothing else for you to do."
+msgstr "Đã ghi nhận sự đồng ý của bạn. Yêu cầu đã được duyệt và bạn đã hoàn tất."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "Your agreement is recorded. HR is asked to agree it next — you do\n                not need to do anything else, and the recruiter carries on\n                meanwhile."
+msgstr "Đã ghi nhận sự đồng ý của bạn và chuyển đến bộ phận nhân sự duyệt tiếp. Bạn đã hoàn tất. Chuyên viên tuyển dụng vẫn tiếp tục công việc trong lúc chờ."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "Your answer"
+msgstr "Câu trả lời của bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Your answers are kept below; files are not, so choose the CV again."
+msgstr "Câu trả lời của bạn được giữ lại bên dưới. Tệp đính kèm không được lưu, vui lòng chọn lại CV."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Your comment"
+msgstr "Ý kiến của bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_refer
+msgid "Your details"
+msgstr "Thông tin của bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.interview_booking_page
+msgid "Your interview is booked"
+msgstr "Đã đặt lịch phỏng vấn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "Your name"
+msgstr "Tên của bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "Your scorecard is with the hiring team. The other panellists cannot see it until everyone is in — and the candidate hears back sooner because you were quick."
+msgstr "Nhóm tuyển dụng đã nhận được phiếu đánh giá. Các thành viên khác trong hội đồng chỉ xem được khi tất cả đã gửi. Cảm ơn bạn đã phản hồi sớm để ứng viên sớm nhận được kết quả."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "a year"
+msgstr "mỗi năm"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "answered"
+msgstr "đã trả lời"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "answered:"
+msgstr "đã trả lời:"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "as"
+msgstr "với vai trò"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "asked you"
+msgstr "đã hỏi bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "candidates"
+msgstr "ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "if you still need it."
+msgstr "nếu bạn vẫn cần."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "is with the recruiter."
+msgstr "đã được gửi đến chuyên viên tuyển dụng."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "joins"
+msgstr "nhận việc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "joins on"
+msgstr "nhận việc vào"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "named"
+msgstr "đã chọn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "out of 5"
+msgstr "trên 5"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "people put forward"
+msgstr "người được giới thiệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "person put forward"
+msgstr "người được giới thiệu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "role open for you"
+msgstr "vị trí dành cho bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_home
+msgid "roles open for you"
+msgstr "vị trí dành cho bạn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "still joining on"
+msgstr "vẫn sẽ nhận việc vào"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "this was wanted by"
+msgstr "hạn gửi là"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "to complete this."
+msgstr "để hoàn tất."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "will look after"
+msgstr "sẽ hỗ trợ"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "· Agency portal"
+msgstr "· Cổng thông tin đối tác tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_buddy_page
+msgid "· Before they join"
+msgstr "· Trước ngày nhận việc"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+msgid "· Hiring request"
+msgstr "· Yêu cầu tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "· Interview scorecard"
+msgstr "· Phiếu đánh giá phỏng vấn"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "· The advert, for your input"
+msgstr "· Góp ý cho tin tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_week_page
+msgid "· asked of"
+msgstr "· người được hỏi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "· draft"
+msgstr "· bản nháp"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_jd_page
+msgid "· in use"
+msgstr "· đang sử dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.portal_my_hiring
+msgid "· starts"
+msgstr "· bắt đầu"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_offer_page
+msgid "— here is our offer\n              for"
+msgstr "— đây là thư mời của chúng tôi cho vị trí"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "— only if you have it"
+msgstr "— nếu bạn có"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
+msgid "— still worth sending"
+msgstr "— bạn vẫn nên gửi"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_documents_page
+msgid "— things are moving\n              on"
+msgstr "— quy trình đang tiếp tục"
