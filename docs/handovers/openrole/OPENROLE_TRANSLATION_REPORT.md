@@ -1,6 +1,6 @@
 # Hiring translations in Vietnamese and Indonesian
 
-Work in progress. P8 was released on all five databases on 13 December 2026 (run `pbrel-20261213-022453-35986`). The translation release is pending.
+P8 was released on all five databases on 13 December 2026 (run `pbrel-20261213-022453-35986`). The translation release completed in `pbrel-20261213-140022-98941`.
 
 ## Translation inventory
 
@@ -245,6 +245,29 @@ Tags overlap. The baseline column covers the released core Hiring suite. The can
 | `TestTheCover.test_t7_who_is_asked_to_agree_it_is_said_out_loud` | fail | fail | fail |
 | `TestTheOffer.test_t4_a_country_template_beats_the_generic_one` | fail | fail | pass |
 | `TestTheOffer.test_t4_the_letter_leaves_no_placeholder_behind` | fail | fail | pass |
+
+## Production release
+
+Combined risky release `pbrel-20261213-140022-98941` deployed commit `54c5632c5649` on all five active databases. The standard release reported OK. The following versions and changed-row counts were read back in read-only transactions.
+
+| Module | payobook | payobook_template | p0clone | rize | sudima |
+|---|---|---|---|---|---|
+| `pb_doc_studio_hiring` | 19.0.1.2.2 | 19.0.1.2.2 | 19.0.1.2.2 | 19.0.1.2.2 | 19.0.1.2.2 |
+| `pb_hiring` | 19.0.2.41.0 | 19.0.2.41.0 | 19.0.2.41.0 | 19.0.2.41.0 | 19.0.2.41.0 |
+| `pb_hiring_ai` | 19.0.1.0.1 | 19.0.1.0.1 | 19.0.1.0.1 | 19.0.1.0.1 | 19.0.1.0.1 |
+| `pb_hiring_internal` | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 |
+| `pb_joining` | 19.0.1.1.3 | 19.0.1.1.3 | 19.0.1.1.3 | 19.0.1.1.3 | 19.0.1.1.3 |
+| `pb_new_hire` | 19.0.1.10.6 | 19.0.1.10.6 | 19.0.1.10.6 | 19.0.1.10.6 | 19.0.1.10.6 |
+| `pb_org_structure` | 19.0.1.1.2 | 19.0.1.1.2 | 19.0.1.1.2 | 19.0.1.1.2 | 19.0.1.1.2 |
+| `pb_pay` | 19.0.3.10.5 | 19.0.3.10.5 | 19.0.3.10.5 | 19.0.3.10.5 | 19.0.3.10.5 |
+| `pb_pay_builder` | 19.0.1.2.3 | 19.0.1.2.3 | 19.0.1.2.3 | 19.0.1.2.3 | 19.0.1.2.3 |
+| `pb_pay_package` | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 |
+| `pb_pay_scales` | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 | 19.0.1.2.1 |
+| `pb_plan_hiring` | 19.0.1.0.1 | 19.0.1.0.1 | 19.0.1.0.1 | 19.0.1.0.1 | 19.0.1.0.1 |
+| `rize_website` | uninstalled | uninstalled | uninstalled | 19.0.1.4.3 | uninstalled |
+| **Seed rows filled** | 120 | 39 | 39 | 68 | 39 |
+
+The sign-in pages for payobook.com, p0clone.payobook.com, rize.payobook.com, sudima.payobook.com all returned HTTP 200 after restart.
 
 ## Owner questions
 
