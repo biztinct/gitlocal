@@ -1158,7 +1158,7 @@ msgstr "Jumlah lampiran"
 #: code:addons/pb_pay/models/pb_pay_bands.py:0
 #: code:addons/pb_pay/static/src/js/pay_hub.js:0
 msgid "B"
-msgstr "B"
+msgstr "M"
 
 #. module: pb_pay
 #. odoo-javascript
@@ -2313,7 +2313,7 @@ msgstr "Jabatan dalam rentang gaji ini"
 #: code:addons/pb_pay/models/pb_pay_bands.py:0
 #: code:addons/pb_pay/static/src/js/pay_hub.js:0
 msgid "K"
-msgstr "K"
+msgstr "rb"
 
 #. module: pb_pay
 #. odoo-javascript
@@ -2493,7 +2493,7 @@ msgstr "Posisi terendah dalam rentang gaji dahulu"
 #: code:addons/pb_pay/models/pb_pay_bands.py:0
 #: code:addons/pb_pay/static/src/js/pay_hub.js:0
 msgid "M"
-msgstr "M"
+msgstr "jt"
 
 #. module: pb_pay
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review__company_id
@@ -3104,7 +3104,7 @@ msgstr "Sekarang"
 #. module: pb_pay
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_apply__new_wage
 msgid "Now paid"
-msgstr "Now paid"
+msgstr "Gaji sekarang"
 
 #. module: pb_pay
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_band__message_needaction_counter
