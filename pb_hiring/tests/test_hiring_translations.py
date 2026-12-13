@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 
 from odoo.modules.module import get_module_path
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 
 from .test_interviews import InterviewCase
 from .test_offer import OfferCase
@@ -51,6 +51,39 @@ class TestHiringTranslations(OfferCase):
             facade = self.env['pb.hiring'].with_context(lang=lang)
             self.assertNotEqual(facade._docreq_payload(docs)['state_label'], 'Asked for')
 
+    def test_scorecard_families_and_parts_use_p8_words(self):
+        cards = self.env['pb.hiring.scorecard'].sudo()
+        cards._ensure_seeds()
+        for lang, business, sales, rounds, rating in (
+            ('vi_VN', 'Khối nghiệp vụ', 'Kinh doanh và tiếp thị', 'Mọi vòng', 'Chấm sao'),
+            ('id_ID', 'Peran bisnis', 'Penjualan dan pemasaran', 'Semua putaran', 'Penilaian bintang'),
+        ):
+            for key, expected in (('non_tech', business), ('gtm', sales)):
+                with self.subTest(lang=lang, key=key):
+                    card = cards.with_context(lang=lang).search([
+                        ('seed_key', '=', key), ('company_id', '=', self.company.id)], limit=1)
+                    self.assertTrue(card)
+                    row = card._payload()
+                    self.assertEqual(row['name'], expected)
+                    self.assertEqual(row['family_label'], expected)
+                    self.assertEqual(row['applies_label'], rounds)
+                    self.assertIn(rating, [part['kind_label'] for part in row['parts']])
+
+    def test_candidate_email_preview_uses_the_requested_language(self):
+        facade = self.env['pb.hiring'].sudo().with_context(lang='en_US')
+        template = self.env['pb.hiring.message.template'].sudo().search([
+            ('key', '=', 'received'), ('company_id', '=', self.company.id)], limit=1)
+        self.assertTrue(template)
+        previews = []
+        for lang in ('en_US', 'vi_VN', 'id_ID'):
+            preview = facade.get_email_preview(template.id, lang=lang)
+            self.assertTrue(preview['ok'])
+            self.assertTrue(preview['subject'])
+            self.assertTrue(preview['html'])
+            self.assertNotIn('{{', preview['html'])
+            previews.append(preview['subject'])
+        self.assertEqual(len(set(previews)), 3)
+
     def test_existing_seed_translations_and_custom_text_are_preserved(self):
         from odoo.addons.pb_hiring.models.seed_translations import fill_fields
         row = self.env['pb.hiring.prejoin.template'].create({
@@ -94,3 +127,22 @@ class TestInterviewTranslations(InterviewCase):
                 row = reader.env['pb.hiring']._interview_row(reader)
                 self.assertEqual((row['kind_label'], row['mode_label'], row['state_label']),
                                  (kind, mode, state))
+
+
+@tagged('post_install', '-at_install', 'hiring_translations')
+class TestHiringWebTranslations(HttpCase):
+
+    def test_browser_receives_editor_words(self):
+        for lang, edit, send in (
+            ('vi_VN', 'Sửa email', 'Gửi thử cho tôi'),
+            ('id_ID', 'Edit email', 'Kirim email uji ke saya'),
+        ):
+            with self.subTest(lang=lang):
+                response = self.url_open('/web/webclient/translations?lang=%s&mods=pb_hiring' % lang)
+                self.assertEqual(response.status_code, 200)
+                data = response.json()
+                self.assertEqual(data['lang'], lang)
+                messages = {item['id']: item['string']
+                            for item in data['modules']['pb_hiring']['messages']}
+                self.assertEqual(messages.get('Edit the email'), edit)
+                self.assertEqual(messages.get('Send me a test'), send)
