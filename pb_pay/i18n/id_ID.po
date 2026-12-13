@@ -6077,3 +6077,9 @@ msgstr "rating"
 #: code:addons/pb_pay/models/pb_pay_review_sheet.py:0
 msgid "state"
 msgstr "state"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_fairness.py:0
+msgid "Pay fairness statement"
+msgstr "Laporan kesetaraan gaji"

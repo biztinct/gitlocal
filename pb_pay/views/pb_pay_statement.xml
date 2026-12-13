@@ -20,7 +20,7 @@
         <html t-att-lang="board.get('lang') or 'en'">
         <head>
             <meta charset="utf-8"/>
-            <title>Pay fairness statement</title>
+            <title t-esc="title"/>
             <style>
                 @page { margin: 16mm 14mm; }
                 * { box-sizing: border-box; }
