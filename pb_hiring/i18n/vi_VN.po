@@ -997,6 +997,7 @@ msgstr "Đã diễn ra"
 #. odoo-javascript
 #: code:addons/pb_hiring/models/board_p1.py:0
 #: code:addons/pb_hiring/models/facade_p6.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Remind %s"
 msgstr "Nhắc %s"
 
@@ -1236,6 +1237,7 @@ msgstr "Người bạn muốn gửi lời mời. Gửi lời mời cần yêu c�
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
 msgid "Nobody is here yet."
 msgstr "Chưa có ai ở đây."
 
@@ -1469,6 +1471,7 @@ msgstr "Ẩn: %s"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_setup.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 msgid "Click to rename"
 msgstr "Bấm để đổi tên"
 
@@ -1742,6 +1745,7 @@ msgstr "Nơi ở"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/js/hiring_p5.js:0
 msgid "Email"
 msgstr "Email"
 
@@ -2246,6 +2250,7 @@ msgstr "Đã trả lời {n}/{m}"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_cards
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_cards
+#: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 msgid "Required"
 msgstr "Bắt buộc"
 
@@ -2258,6 +2263,7 @@ msgstr "Bắt buộc"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_background
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_cards
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_cards
+#: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 msgid "Optional"
 msgstr "Không bắt buộc"
 
@@ -5291,6 +5297,7 @@ msgstr "Mở Thiết lập tuyển dụng"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
 msgid "Nobody here matches."
 msgstr "Không có ai ở đây phù hợp."
 
@@ -7083,6 +7090,7 @@ msgstr "Đã kết nối Google Calendar"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
 msgid "Google"
 msgstr "Google"
 
@@ -41625,3 +41633,21 @@ msgstr "sau khoảng hai tháng"
 #: code:addons/pb_hiring/models/joining_p6.py:0
 msgid "now, in both languages"
 msgstr "ngay bây giờ, bằng cả hai ngôn ngữ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "All company stages are in use. Remove one you no longer need."
+msgstr "Tất cả các giai đoạn của công ty đều đang được dùng. Hãy gỡ một giai đoạn không còn cần thiết."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
+msgid "Remove %s?"
+msgstr "Gỡ %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
+msgid "Where every offer is"
+msgstr "Trạng thái của từng đề nghị"
