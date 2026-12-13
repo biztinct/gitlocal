@@ -14,12 +14,12 @@ Worktree `gitlocal-worktrees/openrole`, branch `openrole`, on `origin/19.1`
 | pb_leave_setup | 19.0.1.6.0 | **19.0.1.6.1** (dark) |
 | pb_new_hire | 19.0.1.10.4 | **19.0.1.10.5** (dark) |
 | pb_workforce_setup | 19.0.1.9.3 | **19.0.1.9.4** (dark) |
-| pb_settings | 19.0.1.20.4 | **19.0.1.20.5** (dark) |
+| pb_settings | 19.0.1.20.4 (19.0.1.21.0 on `19.1` at release) | **19.0.1.21.1** (dark) |
 | pb_attendance_policy | 19.0.1.4.4 | **19.0.1.4.5** (dark) |
 | pb_me_portal_comm | 19.0.1.2.0 | **19.0.1.2.1** (dark) |
 
-Tier `normal` (no stored field). Commits `a3636e67d` (D1/D3/D4/D6),
-`f7062a269` (D5), then the docs commits.
+Tier `normal` (no stored field). Commits (after the rebase) `3d63e7099` (D1/D3/D4/D6),
+`87d75d9a5` (D5), `1ca5fab07` (dark blocks above the screens' tidy-2 blocks), then the docs commits. `pb_settings` 19.0.1.21.0 → **19.0.1.21.1** after the rebase (the Client set-up change landed first).
 
 ## 1. What was built
 
@@ -261,7 +261,54 @@ keyboard behaviour (the shell's script did not change).
 
 ## 6. Release
 
-TBD
+`WHO=ClaudeOPENROLE tools/release.sh normal <ten modules> <ten modules>` at
+`8fd6ad264` (rebased onto `origin/19.1` `184381faa` and pushed first; the
+rebase met the Client set-up change to Settings — `pb_settings` 19.0.1.21.0 —
+in `settings_studio.scss` and the manifest: both kept, version 19.0.1.21.1;
+Settings' suite then re-run on the merged code: 205 of 209, the same 4
+pre-existing failures as `origin/19.1` alone; `openrole_p8` 11/11 and
+`openrole_p6b` 18/18 again; Settings walked again in dark at 1440 / 390 and its
+light look compared with `origin/19.1`'s: identical but for the top bar's
+counter). Sunday 13 December 2026, 1:24 pm Sydney — weekend, inside the window.
+`/opt/deploy-notes.md`: no open START. `PENDING.md`: the Client set-up row
+(ready, no hold, `pb_settings`) was taken in the same run, as the
+combined-release rule says.
+
+Run `pbrel-20261213-022453-35986`, **RESULT: OK**. Backup: last night's nightly
+(6 h old, all five). Stop 19 s; upgrades payobook 118 s, payobook_template 88 s,
+p0clone 90 s, rize 91 s, sudima 89 s (all `errors=0`); crons before = after on
+every database (67 / 45 / 54 / 97 / 95); warm 22 s; about **8½ minutes down**.
+
+| Database | pb_hiring | pb_guided_studio | pb_learn | pb_payroll_ai_insights | pb_leave_setup | pb_new_hire | pb_workforce_setup | pb_settings | pb_attendance_policy | pb_me_portal_comm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| payobook | 19.0.2.40.0 | 19.0.1.9.6 | 19.0.20.13.47 | 19.0.3.14.11 | 19.0.1.6.1 | 19.0.1.10.5 | 19.0.1.9.4 | 19.0.1.21.1 | 19.0.1.4.5 | 19.0.1.2.1 |
+| payobook_template | 19.0.2.40.0 | 19.0.1.9.6 | 19.0.20.13.47 | 19.0.3.14.11 | 19.0.1.6.1 | 19.0.1.10.5 | 19.0.1.9.4 | 19.0.1.21.1 | 19.0.1.4.5 | 19.0.1.2.1 |
+| p0clone | 19.0.2.40.0 | 19.0.1.9.6 | 19.0.20.13.47 | 19.0.3.14.11 | 19.0.1.6.1 | 19.0.1.10.5 | 19.0.1.9.4 | 19.0.1.21.1 | 19.0.1.4.5 | 19.0.1.2.1 |
+| rize | 19.0.2.40.0 | 19.0.1.9.6 | 19.0.20.13.47 | 19.0.3.14.11 | 19.0.1.6.1 | 19.0.1.10.5 | 19.0.1.9.4 | 19.0.1.21.1 | 19.0.1.4.5 | 19.0.1.2.1 |
+| sudima | 19.0.2.40.0 | 19.0.1.9.6 | 19.0.20.13.47 | 19.0.3.14.11 | 19.0.1.6.1 | 19.0.1.10.5 | 19.0.1.9.4 | 19.0.1.21.1 | 19.0.1.4.5 | 19.0.1.2.1 |
+
+**D6 and D4 on the five databases** (the release's own migration log, then
+read-only SQL):
+
+| Database | Starter plan rows added | Starters with a plan now | Seeded scorecards renamed |
+|---|---|---|---|
+| payobook | 27 (companies 1, 2, 6: 9 each) | 9 of 9 | 8 |
+| payobook_template | 9 | 3 of 3 | 2 |
+| p0clone | 9 | 3 of 3 | 2 |
+| rize | 18 (companies 1, 377: 9 each) | 6 of 6 | 4 |
+| sudima | 9 | 3 of 3 | 2 |
+
+Nothing created or changed by hand on rize or sudima (the two changes there are
+the release's migration); abm not touched.
+
+**Live check** (payobook.com, `demo.recruiter` and `demo.hiringmanager`, light
+and dark, headless Chrome, look only): the recruiter's Open a role step 1 shows
+the kinds "Business roles" and "Sales and marketing", the page and tiles follow
+the look (dark: page #14131C, tiles dark; light: as before); the team head's
+request mode opens on "What role do you need?" with "Where they would work"
+starred. Network: only `blank`, `request_check`, `budget_check` — no save, no
+send, no open; no role made in the last 40 minutes (database). Console clean.
+
 
 ## 7. New gotchas
 

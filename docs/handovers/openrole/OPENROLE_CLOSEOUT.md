@@ -2,7 +2,8 @@
 
 Programme started 2026-12-12 after the owner called opening a role "a very bad
 experience" (four set-up surfaces, no order, cryptic labels). Finished
-2026-12-13 with P7. Design pack: `OPENROLE_PROGRAM.md` (decisions OD1–OD4,
+2026-12-13 with P7; the owner's answers to five open questions were built
+the same day as P8 (`OPENROLE_P8_REPORT.md`). Design pack: `OPENROLE_PROGRAM.md` (decisions OD1–OD4,
 rulings DR1–DR8), `OPENROLE_FACTS.md`, rules and gotchas `OPENROLE_LEDGER.md`
 (R1–R16, OR1–OR52), one handover and one report per phase in this folder.
 Mock-up: `docs/design/open-role-studio-poc.html` (main checkout, not committed
@@ -24,6 +25,7 @@ was created or changed by hand on rize or sudima.
 | P6 | Sun 13 Dec, 3:17 am | pb_hiring 19.0.2.37.0, pb_guided_studio 19.0.1.9.4 | `pbrel-20261212-160858-59312` | edit mode (Edit the set-up, locks, Close / Open it again); old nine-step form off every door; Offers tab; Escape on the shell's question |
 | P6b | Sun 13 Dec, 4:32 am | pb_hiring 19.0.2.38.0, pb_learn 19.0.20.13.45 | `pbrel-20261212-172516-417` | team head's "Raise a hiring request" in the same screen (four steps); old 4-step pop-up retired |
 | P7 | Sun 13 Dec, 6:40 am | pb_hiring 19.0.2.39.0, pb_learn 19.0.20.13.46, pb_payroll_ai_insights 19.0.3.14.10, pb_guided_studio 19.0.1.9.5 | `pbrel-20261212-193150-73246` | lessons + helper follow the screens; role notes on Activity; sheet people search; Ctrl+Enter on Mac; catalogue tidy and vi/id pass |
+| P8 | Sun 13 Dec, 1:24 pm | pb_hiring 19.0.2.40.0, pb_guided_studio 19.0.1.9.6, pb_learn 19.0.20.13.47, pb_payroll_ai_insights 19.0.3.14.11, pb_leave_setup 19.0.1.6.1, pb_new_hire 19.0.1.10.5, pb_workforce_setup 19.0.1.9.4, pb_settings 19.0.1.21.1, pb_attendance_policy 19.0.1.4.5, pb_me_portal_comm 19.0.1.2.1 | `pbrel-20261213-022453-35986` | the owner's five answers: one press for a team head's request; boards posted by hand ready; "Business roles" / "Sales and marketing"; a dark look for every guided set-up screen; the usual interview plan on every untouched live starter template |
 
 ## 2. The screen as built
 
@@ -91,7 +93,7 @@ pop-up, the nine-step form, "Open the record".
 | 15 | The team head's budget check never shows what is left in the department | P6b deviation 10; owner 2026-12-13: keep |
 | 16 | "Add interview steps" stays on Details for managers who cannot open the guided screen | P6 |
 
-## 4. Open questions for the owner (P1–P7, de-duplicated)
+## 4. Open questions for the owner (P1–P8, de-duplicated)
 
 Each is one real-world question; "either way" says what changes.
 
@@ -110,6 +112,9 @@ Each is one real-world question; "either way" says what changes.
 13. **A question added in the form builder for one role** cannot be put back from the guided screen after it is taken out. Acceptable?
 14. **Indonesian for the rest of Hiring.** P7 translated the Indonesian words on the OPENROLE screens (role page, Details, Offers, board, set-up's template section). Parts of Hiring outside them (candidate CV extraction, consent and retention, some set-up cards) are still English for Indonesian users. Translate the rest of Hiring into Indonesian?
 15. **Labels shown in English in both languages** (role status filter on the board, role type and interview kind on Details, offer and check states on Offers — 11 in Vietnamese, 16 in Indonesian). Fix them in the code (a small engineering change across about 13 places)? Yes = those labels follow the reader's language; no = they stay English.
+
+16. **Screens shown inside Settings in the dark look** (P8). Settings goes dark; the other screens it shows inside a step (group of companies, suppliers, who can do what, pay formulas, AI providers…) keep their light look on a light panel. Make each of them dark too? Yes = about ten more screens changed one by one; no = the light panels stay.
+17. **Job sites that read the careers page by themselves** (P8). Careerjet, Jooble and Google job search still sit under "Not ready yet" on "Where it goes" ("Not set up for <company> yet") although nobody posts to them. Take them off that list, or keep them?
 
 Answered by the owner on 2026-12-13 and built in P8: dark look for every guided set-up screen; the two kind-of-role names; the usual interview plan on the live starter templates; boards posted by hand count as ready; one press for a team head's request. Answered, nothing to build: closing a role stays the talent lead's; a team head still does not see what is left in the department's budget. Resolved during the programme (not to ask again): Escape on the screen's own
 questions (P6), the 600-person interviewer list (P7), the role's message
@@ -134,6 +139,8 @@ history (P7), Ctrl+Enter on payobook.com (P7), where Confirm the sign-off lives
   - **pb_payroll_ai_insights** (3): TestEgressSeams.test_04e, TestOneChatConversation.test_1_17 (error), TestOneSession.test_01 (error)
 
 ## 6. Final test baseline
+
+**P8** (`OPENROLE_P8_REPORT.md` §3.3): the ten modules P8 changed, whole suites on one copy — old code 2,071 tests, 41 failed + 7 errors; new code 2,083 tests (+11 `openrole_p8`, +1 shell test), the identical failing list once the two "tidy 2" static tests were fixed (`1ca5fab07`). Every OPENROLE tag passes in full, `openrole_p8` 11/11. The P7 table below stays as the four-module record.
 
 | Module | Old code (`0aa4996b1`) | New code (`3dd6521a9`) |
 |---|---|---|
