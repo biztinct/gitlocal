@@ -130,3 +130,31 @@ class TestSetupAnswers(TransactionCase):
         reader = self.env['pb.cs.plan'].with_user(self.pay_owner.user_id)
         with self.assertRaises(AccessError):
             reader._answer_for(self.shifts.id)
+
+    def test_t19_localized_question_help_and_columns(self):
+        import polib
+        from odoo.tools import file_open
+
+        questions = self.env['pb.cs.question'].with_context(lang='en_US').search([('bank_key', '!=', False)])
+        xmlids = questions.get_external_id()
+        for lang in ('vi_VN', 'id_ID'):
+            with file_open('pb_client_setup/i18n/%s.po' % lang, mode='r') as source:
+                entries = {e.msgid: e for e in polib.pofile(source.read())}
+            for question in questions:
+                for field in ('name', 'example', 'detail', 'answer_hint'):
+                    english = question[field]
+                    if not english:
+                        continue
+                    translation = entries.get(english)
+                    self.assertTrue(translation and translation.msgstr.strip(), (lang, question.bank_key, field))
+                    self.assertIn(('model:pb.cs.question,%s:%s' % (field, xmlids[question.id]), ''),
+                                  translation.occurrences)
+                    self.assertEqual(len(translation.msgstr.splitlines()), len(english.splitlines()))
+
+    def test_answers_styles_compile_with_the_server_compiler(self):
+        import sass
+        from odoo.tools import file_open
+
+        with file_open('pb_client_setup/static/src/setup.scss', mode='r') as source:
+            css = sass.compile(string=source.read())
+        self.assertIn('.cs-all-questions', css)

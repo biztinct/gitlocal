@@ -6,6 +6,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
+from .question_editor import LATE
+
 
 class SetupAnswer(models.Model):
     _name = 'pb.cs.answer'
@@ -251,6 +253,10 @@ class SetupAnswers(models.Model):
                            [{'category': 'worker', 'minimum': 0, 'maximum': None, 'confirmed': True,
                              'hours': hours, 'pay_late_minutes': outcome != 'minutes'}], 'worker')
         if 'error' not in result:
-            card['text'] = self.env._('Linh arrives 12 minutes late and leaves at the end of the shift. Paid time: %(hours)s hours.',
-                                      hours=round(result['normal_hours'] + result['overtime_hours'], 2))
+            card['text'] = self.env._(
+                'Linh clocks in at %(arrival)s, 12 minutes late, and leaves at %(end)s. '
+                'The rule for this arrival is “%(rule)s”. Paid time: %(hours)s hours.',
+                arrival=(start + timedelta(minutes=12)).strftime('%H:%M'), end=end.strftime('%H:%M'),
+                rule=self.env._(dict(LATE)[outcome]),
+                hours=round(result['normal_hours'] + result['overtime_hours'], 2))
         return card

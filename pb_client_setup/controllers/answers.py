@@ -36,27 +36,41 @@ class ClientAnswers(http.Controller):
         rows = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
         by_question = {row.question_id.id: row for row in rows}
         rail = []
+        theme_icons = {'shield': 'shield-check', 'banknote': 'credit-card', 'fileText': 'file-text',
+                       'briefcase': 'id-card', 'graduationCap': 'book-open', 'link': 'globe'}
         for area in questions.area_id.sorted('sequence'):
             entries = []
             for q in questions.filtered(lambda q: q.area_id == area).sorted('sequence'):
                 saved = by_question.get(q.id)
                 entries.append({'id': q.id, 'name': q.name, 'state': saved.state if saved else 'open',
-                                'status': self._status(q, saved)})
-            rail.append({'name': area.name, 'entries': entries})
+                                'status': self._status(q, saved), 'example': q.example, 'detail': q.detail})
+            answered = sum(entry['state'] == 'answered' for entry in entries)
+            counts = (request.env._('%(done)s of %(total)s answered', done=answered, total=len(entries))
+                      if answered else request.env._('%(count)s questions', count=len(entries)))
+            rail.append({'name': area.name, 'icon': theme_icons.get(area.icon, area.icon),
+                         'entries': entries, 'counts': counts})
         languages = plan.env['res.lang'].search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
-        data = {'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'current': current, 'answer': answer,
+        own_words = questions.filtered(lambda q: q.bank_key == 'IN-16')
+        data = {'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'current': current, 'answer': answer,
                 'lang': request.env.lang, 'languages': languages, 'live': plan._is_live(),
                 'locked': plan._is_live() or bool(person and plan.mode == 'analyst' and answer.delegated_to != person) or bool(answer.delegated_to and answer.delegated_to != person),
                 'with_colleague': bool(answer.delegated_to and answer.delegated_to != person),
                 'colleagues': [(p.id, p.name) for p in plan.contact_ids if p != person] if not answer.delegated_to else [],
                 'help_keys': ','.join(str(q.id) for q in questions), 'reader_id': request.env.uid,
-                'understood': [{'id': row.question_id.id, 'text': row.question_id._summary(row.value or {}), 'state': row.state} for row in rows
-                               if row.state in ('answered', 'talk') and row.value],
+                'understood': [{'id': row.question_id.id, 'text': row.question_id._summary(row.value or {}) or row.question_id.name, 'state': row.state} for row in rows
+                               if row.state in ('answered', 'talk')],
                 'files': answer.file_ids if answer else [], 'choices': [], 'columns': [], 'rows': [],
                 'outcomes': [(k, request.env._(v)) for k, v in LATE],
                 'steps': [(k, request.env._(v)) for k, v in APPROVERS]}
         if current:
             ids = [entry['id'] for topic in rail for entry in topic['entries']]
+            if current.process_key:
+                path_questions = questions.filtered('process_key')
+                processes = plan.env['biz.approval.process'].search([('key', 'in', path_questions.mapped('process_key'))])
+                names = {process.key: process.name for process in processes}
+                data['paths'] = [{'id': q.id, 'name': names.get(q.process_key) or q.name,
+                                  'status': self._status(q, by_question.get(q.id))}
+                                 for q in path_questions.sorted('sequence') if q != current]
             at = ids.index(current.id)
             value = answer.value or {} if answer else {}
             data.update(value=value, columns=current._columns(), choices=current._choices(),
@@ -91,15 +105,16 @@ class ClientAnswers(http.Controller):
                 value = json.loads(value)
             except ValueError:
                 raise BadRequest() from None
-            if action == 'copy_leave':
-                service._copy_leave_steps(self._integer(question), self._integer(revision))
-                return self._response({'reload': True})
-            row = service._save_answer(self._integer(question), self._integer(revision), action, value)
-            plan, person, questions, q, current = service._answer_for(row.question_id.id)
-            visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
-            return self._response({'revision': row.revision, 'status': self._status(q, row), 'state': row.state,
-                                   'summary': q._summary(row.value or {}),
-                                   'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
+            with request.env.cr.savepoint():
+                if action == 'copy_leave':
+                    service._copy_leave_steps(self._integer(question), self._integer(revision))
+                    return self._response({'reload': True})
+                row = service._save_answer(self._integer(question), self._integer(revision), action, value)
+                plan, person, questions, q, current = service._answer_for(row.question_id.id)
+                visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
+                return self._response({'revision': row.revision, 'status': self._status(q, row), 'state': row.state,
+                                       'summary': (q._summary(row.value or {}) or q.name) if row.state in ('answered', 'talk') else '',
+                                       'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
         except AccessError:
             raise Forbidden() from None
         except UserError as error:
@@ -124,10 +139,11 @@ class ClientAnswers(http.Controller):
         if not file:
             raise BadRequest()
         try:
-            answer = service._attach_answer_file(self._integer(question), self._integer(revision),
-                                                  file.filename, file.read(10 * 1024 * 1024 + 1))
-            return self._response({'revision': answer.revision, 'name': answer.file_ids[-1].name,
-                                   'status': self._status(answer.question_id, answer)})
+            with request.env.cr.savepoint():
+                answer = service._attach_answer_file(self._integer(question), self._integer(revision),
+                                                      file.filename, file.read(10 * 1024 * 1024 + 1))
+                return self._response({'revision': answer.revision, 'name': answer.file_ids[-1].name,
+                                       'status': self._status(answer.question_id, answer)})
         except AccessError:
             raise Forbidden() from None
         except UserError as error:

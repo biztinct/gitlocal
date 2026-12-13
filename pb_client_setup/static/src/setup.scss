@@ -40,10 +40,45 @@
 }
 
 .pbim.pbgs.cs-answers {
-    .cs-answer-work { grid-template-columns: minmax(180px, 225px) minmax(0, 1fr) minmax(210px, 300px); max-width: 1480px; margin: auto; }
+    .cs-answer-work { grid-template-columns: minmax(180px, 225px) minmax(0, 1fr) minmax(210px, 300px); max-width: 1280px; margin: auto; }
     .pbgs-steps { max-height: calc(100vh - 100px); overflow-y: auto; }
+    .cs-answer-help { margin: 14px auto; width: calc(100% - 32px); max-width: 1240px; padding-inline: 14px; }
+    .cs-all-questions { color: var(--pbgs-ink); background: var(--pbgs-card); border: 1px solid var(--pbgs-line);
+        width: calc(100% - 24px); max-width: 640px; max-height: 85vh; padding: 0 20px 16px; border-radius: 14px; }
+    .cs-all-top { position: sticky; top: 0; background: var(--pbgs-card); display: flex; align-items: center;
+        justify-content: space-between; padding-block: 10px; border-bottom: 1px solid var(--pbgs-line); }
+    .cs-all-row { padding-block: 10px; border-bottom: 1px solid var(--pbgs-line); }
+    .cs-all-row > a { color: var(--pbgs-ink); font-weight: 600; }
+    .cs-all-questions::backdrop { background: rgba(22, 21, 42, .45); }
+    .pbgs-steps summary img { vertical-align: middle; margin-inline-end: 5px; }
+    .cs-other-paths { padding: 12px; }
+    .cs-other-paths h2 { font-size: 15px; margin: 0 0 8px; }
+    .cs-path-list { max-height: 18rem; overflow-y: auto; }
+    .cs-path-line { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; padding-block: 5px; }
+    .cs-path-line + .cs-path-line { border-top: 1px solid var(--pbgs-line); }
+    .cs-answer-editor[data-shape="choice"] textarea[name="words"] { min-height: 48px; }
+    [data-editor="late"] .cs-answer-row { align-items: center; }
+    [data-editor="late"] .cs-answer-row label { display: inline-flex; align-items: center; flex: initial; gap: 4px; }
+    [data-editor="late"] .cs-answer-row input[type="number"] { width: 4rem; }
+    [data-editor="late"] .cs-answer-row select { width: auto; max-width: 100%; }
+    .cs-add-row, [data-use-rows], [data-work-out] { align-self: flex-start; }
+    .cs-shift-table { padding: 6px 16px; }
+    .cs-shift-table .cs-answer-row { border: 0; border-radius: 0; box-shadow: none; padding: 10px 0; }
+    .cs-shift-table .cs-answer-row + .cs-answer-row { border-top: 1px solid var(--pbgs-line); }
+    .cs-upload label { position: relative; cursor: pointer; display: inline-flex; }
+    .cs-upload label:focus-within { outline: 2px solid var(--pbgs-p); outline-offset: 3px; }
+    .cs-upload .cs-file-input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+    .cs-upload ul:empty { display: none; }
+    .pbgs-nav a { text-decoration: none; }
+    .pbgs-steps summary small { display: block; margin-inline-start: 1em; color: var(--pbgs-ink); font-weight: 400; }
+    [data-state="talk"] { color: var(--pbgs-warn-ink); }
+    [data-understood] { list-style: none; padding-inline-start: 0; }
+    [data-understood] li { display: flex; gap: 6px; }
+    [data-understood] li::before { content: "✓"; color: var(--pbgs-ok); }
+    [data-understood] li[data-state="talk"]::before { content: "?"; color: var(--pbgs-warn-ink); }
     .pbgs-steps summary { padding: 8px; font-weight: 700; }
     .pbgs-step { text-decoration: none; color: inherit; }
+    .pbgs-step small:not([data-state="talk"]) { color: var(--pbgs-ink); }
     .pbgs-step b, .pbgs-step small { display: block; }
     .pbgs-step[aria-current="step"] { background: var(--pbgs-card); box-shadow: var(--pbgs-shadow); }
     .cs-answer-editor { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -66,6 +101,15 @@
     .pbgs-col h2 { font-size: 19px; }
     @media (max-width: 870px) {
         .cs-answer-work { grid-template-columns: minmax(0, 1fr); }
+        .pbgs-top { gap: 6px 10px; }
+        .pbgs-top .pbgs-sp { display: none; }
+        .pbgs-top form { flex-flow: row wrap; align-items: center; }
+        .pbgs-top form select { max-width: 150px; }
+        .cs-answer-row input[type="time"] { min-width: 106px; }
+        .cs-shift-table .cs-answer-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+        .cs-shift-table [data-remove-row] { justify-self: start; }
+        .cs-help.cs-answer-help { width: calc(100% - 24px); }
+        .cs-answer-help .cs-view-all { margin-inline-start: 0; }
         .pbgs-steps { position: static; max-height: 140px; display: flex; flex-direction: row; overflow: auto; gap: 12px; }
         .pbgs-steps details { min-width: 130px; }
         .pbgs-steps details[open] { min-width: 220px; }

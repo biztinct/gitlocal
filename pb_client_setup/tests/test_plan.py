@@ -192,7 +192,10 @@ class TestClientWelcome(HttpCase):
         token = login.xpath('//input[@name="csrf_token"]/@value')[0]
         self.url_open('/web/login', data={'login': 'orchid-http-case@example.invalid',
                                          'password': self.password, 'csrf_token': token, 'redirect': '/client-setup'})
-        question = self.env.ref('pb_client_setup.q_py_02')
+        question = self.env['pb.cs.question'].create({
+            'area_id': self.env.ref('pb_client_setup.area_pay').id, 'shape': 'choice',
+            'name': 'When does the training team get paid?', 'example': 'Each Friday.',
+            'detail': 'Give the usual pay day for the training team.'})
         url = '/client-setup/answers?question=%s' % question.id
         doc = html.fromstring(self.url_open(url).content)
         revision = doc.xpath('//body/@data-revision')

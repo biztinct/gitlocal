@@ -14,13 +14,16 @@
     } catch { /* The session can still use both controls when storage is unavailable. */ }
     function showHelp() {
         for (const kind of ["example", "detail"]) {
-            const visible = Boolean(help[kind][question]);
             const check = find('[data-help-all="' + kind + '"]');
             const count = ids.filter(id => help[kind][id]).length;
             check.checked = count > 0 && count === ids.length;
             check.indeterminate = count > 0 && count < ids.length;
-            find('[data-help="' + kind + '"]').setAttribute("aria-expanded", String(visible));
-            find('[data-help-copy="' + kind + '"]').hidden = !visible;
+            for (const button of all('[data-help="' + kind + '"]')) {
+                const id = button.closest("[data-help-id]")?.dataset.helpId || question;
+                const visible = Boolean(help[kind][id]);
+                button.setAttribute("aria-expanded", String(visible));
+                document.getElementById(button.getAttribute("aria-controls")).hidden = !visible;
+            }
         }
         try { sessionStorage.setItem(storeKey, JSON.stringify(help)); } catch { /* Optional on this device. */ }
     }
@@ -33,11 +36,15 @@
     for (const button of all("[data-help]")) {
         button.addEventListener("click", () => {
             const values = help[button.dataset.help];
-            values[question] = !values[question];
+            const id = button.closest("[data-help-id]")?.dataset.helpId || question;
+            values[id] = !values[id];
             showHelp();
         });
     }
     showHelp();
+    const questionList = find(".cs-all-questions");
+    find("[data-view-all]").addEventListener("click", () => questionList.showModal());
+    find("[data-close-all]").addEventListener("click", () => questionList.close());
 
     const editor = find(".cs-answer-editor");
     const csrf = find('[name="csrf_token"]').value;
@@ -82,7 +89,10 @@
             revision = result.revision;
             notice("");
             const status = find('[data-status-id="' + question + '"]');
-            if (status && result.status) status.textContent = result.status;
+            if (status && result.status) {
+                status.textContent = result.status;
+                status.dataset.state = result.state || "answered";
+            }
             if (result.worked) find("[data-worked]").textContent = result.worked.text;
             if (result.summary !== undefined) {
                 const summary = find("[data-understood]");
@@ -92,7 +102,10 @@
                     line.dataset.answerId = question;
                     summary.append(line);
                 }
-                if (line && result.summary) line.textContent = result.summary;
+                if (line && result.summary) {
+                    line.textContent = result.summary;
+                    line.dataset.state = result.state;
+                }
                 if (line && !result.summary) line.remove();
                 if (find("[data-no-answers]")) find("[data-no-answers]").hidden = summary.childElementCount > 0;
             }

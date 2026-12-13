@@ -112,8 +112,31 @@ class QuestionEditor(models.Model):
             return value.get('statement') or value.get('words', '')
         rows = value.get('rows', [])
         if self.shape == 'path':
-            return ' → '.join(str(row.get('name') or self.env._(dict(APPROVERS).get(row.get('kind'), 'A role')))
-                              for row in rows)
+            steps = []
+            for row in rows:
+                kind = row.get('kind')
+                label = self.env._(dict(APPROVERS).get(kind, 'A role'))
+                if kind in ('role', 'person') and row.get('name'):
+                    label = row['name']
+                if kind == 'amount' and row.get('amount'):
+                    label = self.env._('Only above %(amount)s', amount=' '.join(
+                        part for part in (row['amount'], row.get('currency')) if part))
+                steps.append(label)
+            return ' → '.join(steps)
         if self.editor == 'shifts':
-            return ', '.join(row.get('name', '') for row in rows if row.get('name'))
-        return self.env._('%(count)s lines', count=len(rows)) if rows else ''
+            lines = []
+            for row in rows[:3]:
+                name = row.get('name') or self.env._('Shift')
+                if row.get('start') and row.get('end'):
+                    name = self.env._('%(shift)s, %(start)s to %(end)s', shift=name,
+                                      start=row['start'], end=row['end'])
+                lines.append(name)
+        elif self.editor == 'late':
+            lines = [self.env._(dict(LATE)[row['outcome']]) for row in rows[:3]]
+        else:
+            columns = self._columns()
+            lines = [', '.join(self.env._('%(label)s: %(value)s', label=col['label'], value=row[col['key']])
+                               for col in columns if row.get(col['key'])) for row in rows[:3]]
+        if len(rows) > 3:
+            lines.append(self.env._('%(count)s more lines', count=len(rows) - 3))
+        return ' · '.join(line for line in lines if line)

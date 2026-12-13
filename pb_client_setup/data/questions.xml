@@ -8,6 +8,7 @@
     <field name="example">We would like the short name “orchid”. In an address like orchid.payobook.example, staff would type “orchid” first.</field>
     <field name="detail">Think of the short name someone would type into their browser to reach your workspace. Give a second choice if you have one.</field>
     <field name="shape">words</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_02" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -54,6 +55,7 @@ Trial end date if agreed</field>
     <field name="example">Send monthly bills in Australian dollars to accounts@orchid.example, addressed to Orchid Works.</field>
     <field name="detail">Tell us which company pays for Payobook, who checks its invoices and which currency they expect.</field>
     <field name="shape">words</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_06" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -63,6 +65,7 @@ Trial end date if agreed</field>
     <field name="example">We want staff to start using Payobook on 1 March. Our HR lead will confirm the date after the first test pay run.</field>
     <field name="detail">Give the date you are aiming for and the person who can say the team is ready. A date here helps us plan the launch.</field>
     <field name="shape">words</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_07" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -87,6 +90,7 @@ Who has them</field>
     <field name="detail">Describe what people already type or select when they sign in to work apps. Mention anyone who needs a different way in.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ws_08</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_09" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -111,6 +115,7 @@ Page after sign-in</field>
     <field name="detail">Picture the From line in an employee’s inbox. Give both the name they should recognise and the email address they should see.</field>
     <field name="shape">words</field>
     <field name="adapter_key">ws_10</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_11" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -121,6 +126,7 @@ Page after sign-in</field>
     <field name="detail">Tell us whether Payobook should send through a mail service your company already uses. Name the service and its owner. Enter passwords only in the protected connection screen.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ws_11</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_12" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -131,6 +137,7 @@ Page after sign-in</field>
     <field name="detail">Give the words and language a person should see when they forget their password. A blank copy of your usual message is enough.</field>
     <field name="shape">file</field>
     <field name="adapter_key">ws_12</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_13" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -141,6 +148,7 @@ Page after sign-in</field>
     <field name="detail">Say who can give support temporary permission, when they may do so and who should hear about the visit.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ws_13</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_14" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -151,6 +159,7 @@ Page after sign-in</field>
     <field name="detail">Tell us whether people need pretend records to practise with, where those records belong and who can approve adding them.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ws_14</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_15" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -179,6 +188,7 @@ Icon and enabled state</field>
     <field name="detail">Separate looking up information, preparing a change and making a decision. Say which actions people may ask for and which need confirmation.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ws_16</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_17" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -363,6 +373,7 @@ Website</field>
     <field name="detail">Provide the image your team has approved. Tell us which company and which documents each image belongs to.</field>
     <field name="shape">file</field>
     <field name="adapter_key">co_04</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_co_05" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
@@ -457,6 +468,7 @@ Units and order</field>
     <field name="shape">list</field>
     <field name="editor">shifts</field>
     <field name="adapter_key">wf_01</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_wf_02" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -541,6 +553,7 @@ Second break in minutes</field>
     <field name="shape">rules</field>
     <field name="editor">late</field>
     <field name="adapter_key">wf_07</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_wf_08" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -719,6 +732,7 @@ Overtime hours and required days</field>
     <field name="detail">A clock can report extra time even when the pay rule gives a different result. Say whether the team needs to see both numbers.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">wf_20</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_wf_21" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -774,6 +788,7 @@ Alert email</field>
     <field name="detail">Say which groups may record time themselves and which features each group may use.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">wf_24</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_wf_25" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -784,6 +799,7 @@ Alert email</field>
     <field name="detail">Give the person who asks, the person who checks the change and who can unlock a day that was already approved.</field>
     <field name="shape">path</field>
     <field name="adapter_key">wf_25</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_wf_26" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -850,6 +866,7 @@ Who receives notices</field>
     <field name="detail">Describe how staff should find time and scheduling tasks after launch. Say which roles need that menu.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">wf_30</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_lv_01" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -901,6 +918,7 @@ HR-only choice</field>
     <field name="detail">Tell us the smallest amount someone can request for each type and whether the rule differs by team.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">lv_04</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_lv_05" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -974,6 +992,7 @@ Months until they expire</field>
     <field name="detail">Say how far back someone may enter a request and who needs to hear about a late entry.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">lv_10</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_lv_11" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -1023,6 +1042,7 @@ Paid by another fund</field>
     <field name="detail">Describe the route a request follows for each leave type or part of the company. List people in the order they decide.</field>
     <field name="shape">path</field>
     <field name="adapter_key">lv_14</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_lv_15" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -1058,6 +1078,7 @@ Version dates and affected kinds</field>
     <field name="example">At the end of February one example worker has 6.5 holiday days left. HR will use the checked balance list from that date.</field>
     <field name="detail">An opening balance is what a person has left when the new system starts. Give the date of the balances and who can supply the approved list.</field>
     <field name="shape">file</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_lv_18" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -1093,6 +1114,7 @@ Tie margin</field>
     <field name="detail">Describe what should happen first when a whole day has no clock record. Think about someone who worked but forgot to clock in.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">at_02</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_at_03" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1116,6 +1138,7 @@ Days used in calculation</field>
     <field name="detail">Explain the two amounts separately: pay for the holiday itself and pay for working on it.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">at_04</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_at_05" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1126,6 +1149,7 @@ Days used in calculation</field>
     <field name="detail">Say which record supplies payable hours and what should happen if a manager has not checked it in time.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">at_05</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_at_06" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1175,6 +1199,7 @@ How lateness is counted</field>
     <field name="shape">choice</field>
     <field name="editor">payday</field>
     <field name="adapter_key">py_02</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_py_03" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
@@ -1214,6 +1239,7 @@ Reminder days</field>
     <field name="detail">Say how often each group gets paid and whether a second run pays an advance, a balance or a different group.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">py_05</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_in_16" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1223,6 +1249,7 @@ Reminder days</field>
     <field name="example">At our coastal site, the closing shift changes when the last ferry timetable changes. Our site lead can explain the dates.</field>
     <field name="detail">Think of an exception a new colleague would probably get wrong. Describe what happens, who it affects and one occasion when it matters.</field>
     <field name="shape">words</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ar_01" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1233,6 +1260,7 @@ Reminder days</field>
     <field name="detail">An approval path is the order people decide in. For each request type, give the roles in sequence, including the final decision maker.</field>
     <field name="shape">path</field>
     <field name="adapter_key">ar_01</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ar_02" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1343,6 +1371,7 @@ Time zone and holiday calendar</field>
     <field name="detail">Describe what a worker does at the shared device, how it recognises them and how long the result stays on screen.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_04</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ns_05" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1353,6 +1382,7 @@ Time zone and holiday calendar</field>
     <field name="detail">Say who may record attendance from the app and what location information your company has approved collecting.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_05</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ns_06" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1487,6 +1517,7 @@ Service owner</field>
     <field name="detail">If leave also appears on timesheets, name the project and task that should receive those hours.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_25</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ns_26" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1497,6 +1528,7 @@ Service owner</field>
     <field name="detail">Some outside users want software to connect to their portal account. Say whether you allow that and who approves it.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_26</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ns_27" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1507,6 +1539,7 @@ Service owner</field>
     <field name="detail">List the features people need and which roles should have them. An add-in lets staff use Payobook from their email app.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_27</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ns_30" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
@@ -1517,6 +1550,7 @@ Service owner</field>
     <field name="detail">Tell us when a payment by one company creates a cost for another. Name the companies and who checks that both sides agree.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_30</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ns_31" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1527,6 +1561,7 @@ Service owner</field>
     <field name="detail">This is the small visual effect people see after certain actions. Say whether your company wants it switched on or off.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_31</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_op_13" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1549,6 +1584,7 @@ Week and budget</field>
     <field name="detail">Encryption protects the clock readings while they travel. Ask IT what connections are allowed for each site.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">op_14</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_op_15" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1573,6 +1609,7 @@ Staff number</field>
     <field name="process_key">arrivals</field>
     <field name="applies_to_id" ref="area_connected" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_02" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1585,6 +1622,7 @@ Staff number</field>
     <field name="process_key">assets</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_03" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1597,6 +1635,7 @@ Staff number</field>
     <field name="process_key">awards</field>
     <field name="applies_to_id" ref="area_talent" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_04" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1609,6 +1648,7 @@ Staff number</field>
     <field name="process_key">backpay</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_05" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1621,6 +1661,7 @@ Staff number</field>
     <field name="process_key">bands</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_06" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1633,6 +1674,7 @@ Staff number</field>
     <field name="process_key">bankchange</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_07" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1645,6 +1687,7 @@ Staff number</field>
     <field name="process_key">bankfile</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_08" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1657,6 +1700,7 @@ Staff number</field>
     <field name="process_key">contract</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_09" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1669,6 +1713,7 @@ Staff number</field>
     <field name="process_key">correction</field>
     <field name="applies_to_id" ref="area_time" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_10" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1681,6 +1726,7 @@ Staff number</field>
     <field name="process_key">demo</field>
     <field name="applies_to_id" ref="area_plat" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_11" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1693,6 +1739,7 @@ Staff number</field>
     <field name="process_key">expense</field>
     <field name="applies_to_id" ref="area_claims" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_12" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1705,6 +1752,7 @@ Staff number</field>
     <field name="process_key">extension</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_13" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1717,6 +1765,7 @@ Staff number</field>
     <field name="process_key">filing</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_14" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1729,6 +1778,7 @@ Staff number</field>
     <field name="process_key">fnf</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_15" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1741,6 +1791,7 @@ Staff number</field>
     <field name="process_key">fundpay</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_16" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1753,6 +1804,7 @@ Staff number</field>
     <field name="process_key">fx</field>
     <field name="applies_to_id" ref="area_co" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_17" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1765,6 +1817,7 @@ Staff number</field>
     <field name="process_key">generic</field>
     <field name="applies_to_id" ref="area_plat" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_18" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1777,6 +1830,7 @@ Staff number</field>
     <field name="process_key">goal_change</field>
     <field name="applies_to_id" ref="area_talent" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_19" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1789,6 +1843,7 @@ Staff number</field>
     <field name="process_key">goal_set</field>
     <field name="applies_to_id" ref="area_talent" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_20" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1801,6 +1856,7 @@ Staff number</field>
     <field name="process_key">hiring_cover</field>
     <field name="applies_to_id" ref="area_hire" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_21" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1813,6 +1869,7 @@ Staff number</field>
     <field name="process_key">hiring_jd</field>
     <field name="applies_to_id" ref="area_hire" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_22" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1825,6 +1882,7 @@ Staff number</field>
     <field name="process_key">hiring_offer</field>
     <field name="applies_to_id" ref="area_hire" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_23" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1837,6 +1895,7 @@ Staff number</field>
     <field name="process_key">hiring_request</field>
     <field name="applies_to_id" ref="area_hire" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_24" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1849,6 +1908,7 @@ Staff number</field>
     <field name="process_key">hr_comm_post</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_25" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1861,6 +1921,7 @@ Staff number</field>
     <field name="process_key">jobchange</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_26" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1873,6 +1934,7 @@ Staff number</field>
     <field name="process_key">journal</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_27" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1885,6 +1947,7 @@ Staff number</field>
     <field name="process_key">leave</field>
     <field name="applies_to_id" ref="area_leave" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_28" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1897,6 +1960,7 @@ Staff number</field>
     <field name="process_key">letters</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_29" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1909,6 +1973,7 @@ Staff number</field>
     <field name="process_key">loads</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_30" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1921,6 +1986,7 @@ Staff number</field>
     <field name="process_key">loan</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_31" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1933,6 +1999,7 @@ Staff number</field>
     <field name="process_key">mappings</field>
     <field name="applies_to_id" ref="area_connected" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_32" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1945,6 +2012,7 @@ Staff number</field>
     <field name="process_key">master</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_33" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1957,6 +2025,7 @@ Staff number</field>
     <field name="process_key">me_certificate</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_34" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1969,6 +2038,7 @@ Staff number</field>
     <field name="process_key">me_details</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_35" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1981,6 +2051,7 @@ Staff number</field>
     <field name="process_key">month</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_36" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1993,6 +2064,7 @@ Staff number</field>
     <field name="process_key">newhire</field>
     <field name="applies_to_id" ref="area_hire" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_37" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2005,6 +2077,7 @@ Staff number</field>
     <field name="process_key">orgplan</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_38" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2017,6 +2090,7 @@ Staff number</field>
     <field name="process_key">overtime</field>
     <field name="applies_to_id" ref="area_time" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_39" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2029,6 +2103,7 @@ Staff number</field>
     <field name="process_key">paychange</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_40" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2041,6 +2116,7 @@ Staff number</field>
     <field name="process_key">payreview</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_41" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2053,6 +2129,7 @@ Staff number</field>
     <field name="process_key">payrun</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_42" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2065,6 +2142,7 @@ Staff number</field>
     <field name="process_key">payslips</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_43" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2077,6 +2155,7 @@ Staff number</field>
     <field name="process_key">recognition</field>
     <field name="applies_to_id" ref="area_talent" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_44" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2089,6 +2168,7 @@ Staff number</field>
     <field name="process_key">records</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_45" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2101,6 +2181,7 @@ Staff number</field>
     <field name="process_key">records_bank</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_46" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2113,6 +2194,7 @@ Staff number</field>
     <field name="process_key">release</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_47" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2125,6 +2207,7 @@ Staff number</field>
     <field name="process_key">reopen</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_48" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2137,6 +2220,7 @@ Staff number</field>
     <field name="process_key">resign</field>
     <field name="applies_to_id" ref="area_ppl" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_49" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2149,6 +2233,7 @@ Staff number</field>
     <field name="process_key">retro</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_50" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2161,6 +2246,7 @@ Staff number</field>
     <field name="process_key">roles</field>
     <field name="applies_to_id" ref="area_plat" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_51" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2173,6 +2259,7 @@ Staff number</field>
     <field name="process_key">runonly</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_52" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2185,6 +2272,7 @@ Staff number</field>
     <field name="process_key">scaleraise</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_53" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2197,6 +2285,7 @@ Staff number</field>
     <field name="process_key">scheme</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_54" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2209,6 +2298,7 @@ Staff number</field>
     <field name="process_key">schememap</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_55" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2221,6 +2311,7 @@ Staff number</field>
     <field name="process_key">statutory</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_56" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2233,6 +2324,7 @@ Staff number</field>
     <field name="process_key">support</field>
     <field name="applies_to_id" ref="area_plat" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_57" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2245,6 +2337,7 @@ Staff number</field>
     <field name="process_key">tenant</field>
     <field name="applies_to_id" ref="area_plat" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_58" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2257,6 +2350,7 @@ Staff number</field>
     <field name="process_key">timesheet</field>
     <field name="applies_to_id" ref="area_time" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_59" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2269,6 +2363,7 @@ Staff number</field>
     <field name="process_key">training_claim</field>
     <field name="applies_to_id" ref="area_learn" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_60" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2281,6 +2376,7 @@ Staff number</field>
     <field name="process_key">training_delay</field>
     <field name="applies_to_id" ref="area_learn" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_61" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2293,6 +2389,7 @@ Staff number</field>
     <field name="process_key">training_request</field>
     <field name="applies_to_id" ref="area_learn" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_62" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2305,6 +2402,7 @@ Staff number</field>
     <field name="process_key">trip</field>
     <field name="applies_to_id" ref="area_claims" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_63" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2317,6 +2415,7 @@ Staff number</field>
     <field name="process_key">tripadvance</field>
     <field name="applies_to_id" ref="area_claims" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_64" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2329,6 +2428,7 @@ Staff number</field>
     <field name="process_key">unlock</field>
     <field name="applies_to_id" ref="area_time" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_65" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2341,5 +2441,6 @@ Staff number</field>
     <field name="process_key">verdict</field>
     <field name="applies_to_id" ref="area_talent" />
     <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
   </record>
 </odoo>
