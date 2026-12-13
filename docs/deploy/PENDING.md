@@ -7,6 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Client set-up · one Settings page | Ready for the next combined release. Clone 201 passed, 8 known baseline failures, 0 errors. Desktop and phone Chrome passed. | `5cc3838f4` | pb_settings · five active databases | 13 December 2026, Sydney |
+| Hiring and every guided set-up screen (Opus OPENROLE P8, the owner's five answers): a team head's "Send the request" also sends it in for sign-off (one press); job boards posted by hand count as ready on "Where it goes"; "Business roles" and "Sales and marketing" replace "Non-tech" and "Go-to-market"; a dark look for every guided set-up screen (light look unchanged); the usual interview plan on the untouched starter templates | Ready. About 8–10 minutes down — the shared guided screen and nine modules. Local whole suites old vs new identical (2,071 → 2,083 tests); server clone upgrade clean (9 plan rows on p0clone's copy); browser walk light + dark, 1440 + 390, en / vi / id. Release takes the Client set-up row too (same pb_settings). | `1ca5fab07` | pb_hiring, pb_guided_studio, pb_learn, pb_payroll_ai_insights, pb_leave_setup, pb_new_hire, pb_workforce_setup, pb_settings, pb_attendance_policy, pb_me_portal_comm · five active databases | 13 December 2026, Sydney |
 
 ## Released
 

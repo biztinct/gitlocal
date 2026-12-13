@@ -4,7 +4,7 @@ Programme started 2026-12-12 after the owner called opening a role "a very bad
 experience" (four set-up surfaces, no order, cryptic labels). Finished
 2026-12-13 with P7. Design pack: `OPENROLE_PROGRAM.md` (decisions OD1–OD4,
 rulings DR1–DR8), `OPENROLE_FACTS.md`, rules and gotchas `OPENROLE_LEDGER.md`
-(R1–R16, OR1–OR47), one handover and one report per phase in this folder.
+(R1–R16, OR1–OR52), one handover and one report per phase in this folder.
 Mock-up: `docs/design/open-role-studio-poc.html` (main checkout, not committed
 on purpose — it quotes a client budget figure).
 
@@ -51,7 +51,7 @@ step 1 is left (DR2); nobody is emailed before Open.
 |---|---|---|
 | Set-up | hiring team, a role being set up | the nine steps above; Check and open |
 | Edit (live / ended) | hiring team, an open, filled or closed role | changes apply straight away; locked answers say why (`_edit_rule`); last step is **Summary** with **Close this role** / **Open it again** (talent lead) |
-| Request | a team head outside the hiring team | four steps: The role · What it will cost · Interviews · Check and send; nothing stored until **Send the request**; then **Send it in myself** on the request's page starts the sign-off |
+| Request | a team head outside the hiring team | four steps: The role · What it will cost · Interviews · Check and send; nothing stored until **Send the request**, which also sends it in for sign-off (P8: one press; "Sent for sign-off to …" / "Agreed — no sign-off is needed for …") |
 
 **Every door in**
 
@@ -79,57 +79,48 @@ pop-up, the nine-step form, "Open the record".
 | 1 | Nine steps, not ten (GS-5 allows eight) | DR1: After the offer is a read-only card on step 9; owner saw the grouped rail |
 | 2 | No per-role stage order and no role-only stage names (mock-up had move up/down) | DR5: order and names are company-wide; a role keeps a set |
 | 3 | The draft is a real role ("Being set up"), not a hidden draft | DR2; it shows on the board with Continue set-up |
-| 4 | The guided screen stays light in dark mode | OR1: the shared shell has no dark palette |
 | 5 | Agencies are not chosen in the studio | adding one emails people at once (P5) |
 | 6 | After the offer is read-only | nothing about it is stored per role (FACTS §8) |
-| 7 | A team head's half-written request lives in that browser tab only; one discussion is enough; Send the request does not also send it in | P6b deviations 1, 5, 7 (parity with the old pop-up) |
+| 7 | A team head's half-written request lives in that browser tab only; one discussion is enough | P6b deviations 1, 5 |
 | 8 | Opening a role with a written advert opens it to referrals at Open | P4: the advert becomes the one in use at Open |
 | 9 | Typical days on step 4 use the company's history until the role has its own | OR9 |
 | 10 | Starter templates were laid on rize and sudima too; payobook's DEMO templates were left without kinds | P2 (Fable's call, told to the owner) |
-| 11 | "Non-tech" and "Go-to-market" are shown in English in every language; scorecard names stay as seeded | owner decision pending |
 | 12 | Two dates ("Wanted by", "Target closing date"), the role page's Publish presses and label renames (mock-up finding 3, 15a, 22) unchanged | owner decision pending |
 | 13 | Lessons and the helper text moved from P6 to P7 | P6 was split into P6 / P6b (DR8 timing) |
 | 14 | Learn no longer teaches the Ask a manager window in L16 — asking the manager is step 2's first choice; `hi-askform` is reserved | P7 (the window still exists on the board and the role page) |
-| 15 | The team head's budget check never shows what is left in the department | P6b deviation 10 |
+| 15 | The team head's budget check never shows what is left in the department | P6b deviation 10; owner 2026-12-13: keep |
 | 16 | "Add interview steps" stays on Details for managers who cannot open the guided screen | P6 |
 
 ## 4. Open questions for the owner (P1–P7, de-duplicated)
 
 Each is one real-world question; "either way" says what changes.
 
-1. **Dark look for set-up screens.** Should every guided set-up screen (Open a role, Add employee, Leave policies…) get a dark look? Yes = one change to the shared screen, all of them turn dark together; no = they stay light inside dark Hiring.
-2. **Kind-of-role names.** Rename "Non-tech" and "Go-to-market" (shown in English in every language)? Yes = new names on the tiles, templates and set-up, translated; no = they stay as they are.
-3. **Scorecard names in Vietnamese and Indonesian.** Translate the seeded scorecard names ("Tech", "Recruiter review"…) and the seeded background-check and document names? Yes = translated where nobody renamed them; no = they stay English on those screens.
-4. **Interview settings on the live starter templates.** Give the starter templates already on the five databases the usual interview plan (30-minute phone review; 45-minute video or 60-minute in-person discussions)? Yes = new roles from them start with it; no = a talent lead adds it from a role with "Save it to the template".
-5. **Advert language.** The advert is written in the recruiter's own language (a Vietnamese recruiter gets the Vietnamese template). Fine, or should it follow the role's country?
-6. **Referrals at Open.** Opening a role with a written advert opens it to referrals at once. Keep, or should referrals wait for Publish?
-7. **Job boards you post to by hand.** Should LinkedIn-style boards count as "ready" on Where it goes? Yes = they are offered first even without a contact address; no = they wait until someone adds one in Hiring set-up.
-8. **Agencies.** Agencies are chosen only on the role's page after opening (adding one emails them). Keep, or add a quiet "choose now, tell them at Open"?
-9. **Careers-page title.** When an open role is renamed and it is the only role on its job, should the careers-page job be renamed too? Yes = the public title follows; no = it keeps the old title.
-10. **Who closes a role.** Closing and re-opening are the talent lead's. Should a recruiter close their own role?
-11. **Two dates.** Merge "Wanted by" and "Target closing date" into one "Fill it by" date? Yes = one date everywhere; no = two stay.
-12. **Publish presses and labels on the role page.** Remove the extra Publish presses and rename the confusing labels (mock-up findings 3, 22)? Yes = a tidier role page; no = every press that exists today stays.
-13. **Team head's request: one press.** Should "Send the request" also send it in for sign-off? Yes = one press; no = they still press "Send it in myself" on the request's page.
-14. **One discussion enough.** A team head's request needs one interview discussion (the old pop-up demanded three). Keep it so?
-15. **Half-written request on another device.** Keep a half-written request only in that browser tab, or let a team head continue on another device (needs a stored draft hidden from every hiring list)?
-16. **Department head and the budget.** Should a department's own head see what is left in their own department's budget on the request screen?
-17. **"Add interview steps" for managers.** Keep it on Details for managers who cannot open the guided screen, or fold it into the request screen?
-18. **A slow cancel.** Cancelling a set-up takes about 3.6 s on payobook.com with nothing moving on screen. Add a small "keep the buttons dimmed until Hiring is drawn"?
-19. **The publishing panel's first view.** Roles opened by the older doors can still show "A role is on each channel once" if the panel is opened twice at once on first view. Fix it in the panel itself?
-20. **A question added in the form builder for one role** cannot be put back from the guided screen after it is taken out. Acceptable?
-21. **Indonesian for the rest of Hiring.** P7 translated the Indonesian words on the OPENROLE screens (role page, Details, Offers, board, set-up's template section). Parts of Hiring outside them (candidate CV extraction, consent and retention, some set-up cards) are still English for Indonesian users. Translate the rest of Hiring into Indonesian?
-22. **Labels shown in English in both languages** (role status filter on the board, role type and interview kind on Details, offer and check states on Offers — 11 in Vietnamese, 16 in Indonesian). Fix them in the code (a small engineering change across about 13 places)? Yes = those labels follow the reader's language; no = they stay English.
+1. **Scorecard names in Vietnamese and Indonesian.** Translate the seeded scorecard names ("Tech", "Recruiter review"…) and the seeded background-check and document names? Yes = translated where nobody renamed them; no = they stay English on those screens.
+2. **Advert language.** The advert is written in the recruiter's own language (a Vietnamese recruiter gets the Vietnamese template). Fine, or should it follow the role's country?
+3. **Referrals at Open.** Opening a role with a written advert opens it to referrals at once. Keep, or should referrals wait for Publish?
+4. **Agencies.** Agencies are chosen only on the role's page after opening (adding one emails them). Keep, or add a quiet "choose now, tell them at Open"?
+5. **Careers-page title.** When an open role is renamed and it is the only role on its job, should the careers-page job be renamed too? Yes = the public title follows; no = it keeps the old title.
+6. **Two dates.** Merge "Wanted by" and "Target closing date" into one "Fill it by" date? Yes = one date everywhere; no = two stay.
+7. **Publish presses and labels on the role page.** Remove the extra Publish presses and rename the confusing labels (mock-up findings 3, 22)? Yes = a tidier role page; no = every press that exists today stays.
+8. **One discussion enough.** A team head's request needs one interview discussion (the old pop-up demanded three). Keep it so?
+9. **Half-written request on another device.** Keep a half-written request only in that browser tab, or let a team head continue on another device (needs a stored draft hidden from every hiring list)?
+10. **"Add interview steps" for managers.** Keep it on Details for managers who cannot open the guided screen, or fold it into the request screen?
+11. **A slow cancel.** Cancelling a set-up takes about 3.6 s on payobook.com with nothing moving on screen. Add a small "keep the buttons dimmed until Hiring is drawn"?
+12. **The publishing panel's first view.** Roles opened by the older doors can still show "A role is on each channel once" if the panel is opened twice at once on first view. Fix it in the panel itself?
+13. **A question added in the form builder for one role** cannot be put back from the guided screen after it is taken out. Acceptable?
+14. **Indonesian for the rest of Hiring.** P7 translated the Indonesian words on the OPENROLE screens (role page, Details, Offers, board, set-up's template section). Parts of Hiring outside them (candidate CV extraction, consent and retention, some set-up cards) are still English for Indonesian users. Translate the rest of Hiring into Indonesian?
+15. **Labels shown in English in both languages** (role status filter on the board, role type and interview kind on Details, offer and check states on Offers — 11 in Vietnamese, 16 in Indonesian). Fix them in the code (a small engineering change across about 13 places)? Yes = those labels follow the reader's language; no = they stay English.
 
-Resolved during the programme (not to ask again): Escape on the screen's own
+Answered by the owner on 2026-12-13 and built in P8: dark look for every guided set-up screen; the two kind-of-role names; the usual interview plan on the live starter templates; boards posted by hand count as ready; one press for a team head's request. Answered, nothing to build: closing a role stays the talent lead's; a team head still does not see what is left in the department's budget. Resolved during the programme (not to ask again): Escape on the screen's own
 questions (P6), the 600-person interviewer list (P7), the role's message
 history (P7), Ctrl+Enter on payobook.com (P7), where Confirm the sign-off lives
 (kept on the role page), the catalogue clean-up (P7).
 
 ## 5. Known limits
 
-- The guided screen is light-only (OR1).
 - Agencies are added after opening, on the role's page (P5).
-- Boards count as "ready" only when they can be emailed or their connection is checked (P5).
+- Feed and discovery boards (Careerjet, Jooble, Google job search) are never offered as ready on "Where it goes" — they are fed from the careers page (P8).
+- Inside a dark Settings page, screens shown inside a step that are not guided screens keep their own light look on a light panel; record forms drawn on the shell stay light (P8, OR48).
 - Labels read raw from selections stay English in vi/id (OR43); timeline notes and the stored budget note stay in the language they were written in (OR44).
 - A team head's half-written request is not kept across devices, and attached files are not kept across a reload (P6b).
 - Undo of a removed template brings back its name, kind and stages but not its interview plan (P3).
