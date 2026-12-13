@@ -282,31 +282,55 @@ def fill_shared_templates(env):
     return changed
 
 
-def fill_mail_templates(env):
-    """Only translate unedited fallback email fields using the shipped XML as the source."""
+def fill_xml_seed_translations(env):
+    """Fill missing translations only while the complete English field matches its XML seed."""
+    fields_by_model = {
+        'mail.template': ('subject', 'name', 'body_html'),
+        'pb.letter.template': ('subject', 'name', 'body_html'),
+        'pb.hiring.criterion': ('name', 'help_text'),
+        'biz.approval.process': ('description',),
+        'hr.applicant.refuse.reason': ('name',),
+    }
+    files = {'data/letter_template_offer.xml', 'data/hiring_criteria.xml',
+             'data/approval_process.xml', 'data/recruit_p6.xml'}
     languages = [code for code, _name in env['res.lang'].get_installed()
                  if code in ('vi_VN', 'id_ID')]
     for filename in get_manifest('pb_hiring')['data']:
-        if not filename.startswith('data/mail_template') or not filename.endswith('.xml'):
+        if filename not in files and not filename.startswith('data/mail_template'):
             continue
         with file_open('pb_hiring/' + filename, 'rb') as source:
-            records = etree.parse(source).xpath('//record[@model="mail.template"]')
-        for element in records:
-            record = env.ref('pb_hiring.' + element.get('id'), raise_if_not_found=False)
-            if not record or not record.active:
+            elements = etree.parse(source).xpath('//record')
+        for element in elements:
+            names = fields_by_model.get(element.get('model'))
+            if not names:
                 continue
-            for field in element.xpath('field[@name="subject" or @name="name" or @name="body_html"]'):
-                name = field.get('name')
-                english = (''.join(etree.tostring(child, encoding='unicode') for child in field)
-                           if len(field) else field.text)
-                if not english or record.with_context(lang='en_US')[name] != english:
+            record = env.ref('pb_hiring.' + element.get('id'), raise_if_not_found=False)
+            if not record or ('active' in record._fields and not record.active):
+                continue
+            for node in element.findall('field'):
+                name = node.get('name')
+                if name not in names or not record._fields[name].translate:
+                    continue
+                english = (''.join(etree.tostring(child, encoding='unicode') for child in node)
+                           if len(node) else node.text)
+                field = record._fields[name]
+                original = record.with_context(lang='en_US')
+                english = field.convert_to_cache(english, original)
+                if not english or original[name] != english:
                     continue
                 values = {}
                 for lang in languages:
                     local = record.with_context(lang=lang)
-                    if local[name] == english:
+                    if local[name] != english:
+                        continue
+                    if callable(field.translate):
+                        terms = {term: local.env._(term) for term in field.get_trans_terms(english)}
+                        translated = {a: b for a, b in terms.items() if a != b}
+                        if translated:
+                            values[lang] = translated
+                    else:
                         translated = local.env._(english)
                         if translated != english:
                             values[lang] = translated
                 if values:
-                    record.update_field_translations(name, values)
+                    original.update_field_translations(name, values)

@@ -85,20 +85,33 @@ class TestHiringTranslations(OfferCase):
         self.assertEqual(len(set(previews)), 3)
 
     def test_fallback_email_translates_only_the_original_company_text(self):
-        from odoo.addons.pb_hiring.models.seed_translations import fill_mail_templates
+        from odoo.addons.pb_hiring.models.seed_translations import fill_xml_seed_translations
 
         mail = self.env.ref('pb_hiring.mail_template_offer_signed')
         mail.update_field_translations('body_html', {'vi_VN': False, 'id_ID': False})
         mail.with_context(lang='en_US').subject = 'DEMO company subject'
         mail.update_field_translations('subject', {'vi_VN': False, 'id_ID': False})
-        fill_mail_templates(self.env)
+        fill_xml_seed_translations(self.env)
         for lang, label in (('vi_VN', 'Mở bảng tuyển dụng'), ('id_ID', 'Buka papan rekrutmen')):
             local = mail.with_context(lang=lang)
             self.assertIn(label, local.body_html)
             self.assertEqual(local.subject, 'DEMO company subject')
         mail.update_field_translations('body_html', {'vi_VN': '<p>DEMO company wording</p>'})
-        fill_mail_templates(self.env)
+        fill_xml_seed_translations(self.env)
         self.assertIn('DEMO company wording', mail.with_context(lang='vi_VN').body_html)
+
+    def test_offer_letter_follows_candidate_and_keeps_substitutions(self):
+        from odoo.addons.pb_hiring.models.seed_translations import fill_xml_seed_translations
+
+        fill_xml_seed_translations(self.env)
+        offer = self._offer().with_context(lang='en_US')
+        offer.letter_template_id = self.env.ref('pb_hiring.letter_template_offer_generic')
+        for lang, expected in (('vi_VN', 'Kính gửi'), ('id_ID', 'Yth.')):
+            offer.applicant_id.pb_lang = lang
+            offer.action_prepare_letter()
+            self.assertIn(expected, offer.rendered_html)
+            self.assertIn(offer.candidate_name, offer.rendered_html)
+            self.assertNotIn('${', offer.rendered_html)
 
     def test_existing_seed_translations_and_custom_text_are_preserved(self):
         from odoo.addons.pb_hiring.models.seed_translations import fill_fields

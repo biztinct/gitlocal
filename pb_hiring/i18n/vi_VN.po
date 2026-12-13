@@ -20181,6 +20181,7 @@ msgstr "Giải quyết vấn đề"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/scorecards_p5.py:0
+#: code:addons/pb_hiring/models/seed_translations.py:0
 msgid "Five: given a problem they had never seen, they asked the right question first."
 msgstr "Năm sao: gặp một vấn đề chưa từng thấy, họ đặt đúng câu hỏi ngay từ đầu."
 
@@ -20217,6 +20218,7 @@ msgstr "Giao tiếp"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/scorecards_p5.py:0
+#: code:addons/pb_hiring/models/seed_translations.py:0
 msgid "Five: a person outside their field would have followed every word."
 msgstr "Năm sao: một người ngoài ngành cũng hiểu được từng lời họ nói."
 
@@ -40442,3 +40444,385 @@ msgstr "Đã tuyển đủ cho vị trí {{ object.title }}"
 #: code:addons/pb_hiring/models/seed_translations.py:0
 msgid "{{ object.title }} is yours to recruit"
 msgstr "Bạn được giao phụ trách tuyển vị trí {{ object.title }}"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_requisition
+msgid "A recruiter opens a role; the manager completes the hiring\n               request from the link they are sent. Sending it in is their\n               agreement, and the Head of HR agrees it after."
+msgstr "Chuyên viên tuyển dụng mở vị trí. Quản lý điền yêu cầu qua liên kết được gửi. Khi gửi lại, quản lý xác nhận đồng ý. Sau đó trưởng bộ phận nhân sự phê duyệt."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_offer
+msgid "An offer starts from the panel's decision on the last\n               conversation. Pick somebody on the hiring board and the offer\n               opens from there — it cannot be raised on its own, because an\n               offer nobody decided to make is not an offer."
+msgstr "Thư mời được lập sau quyết định của hội đồng ở lần phỏng vấn cuối. Chọn ứng viên trên bảng tuyển dụng để bắt đầu lập thư mời."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_visibility_policy
+msgid "Choose the parts visible at each stage to the candidate’s hiring manager, interview panel or a group that already has access to the hiring request. A matching policy replaces individual shares at that stage. Agencies keep their restricted portal. No matching policy means existing shares apply."
+msgstr "Chọn thông tin mà quản lý tuyển dụng, hội đồng hoặc nhóm đã có quyền xem yêu cầu được thấy ở từng giai đoạn. Khi có chính sách phù hợp, chính sách sẽ thay quyền chia sẻ riêng ở giai đoạn đó. Đơn vị tuyển dụng vẫn dùng cổng riêng. Nếu không có chính sách phù hợp, quyền chia sẻ hiện tại vẫn áp dụng."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_doc_template
+msgid "Each line here appears on the candidate's own page with the\n               sentence under it. The sentence is the useful half: \"a\n               photograph of the page with your picture on it\" saves a week of\n               emails."
+msgstr "Mỗi mục xuất hiện trên trang của ứng viên cùng một câu hướng dẫn. Ví dụ, “Chụp trang có ảnh chân dung của bạn” giúp ứng viên gửi đúng giấy tờ ngay từ đầu."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_bgv_template
+msgid "Each line here records part of the background check. The check\n               runs alongside the offer and does not block drafting it. Leave the company empty and every company\n               uses it."
+msgstr "Mỗi dòng là một mục xác minh lý lịch. Việc xác minh diễn ra song song với việc soạn thư mời. Để trống công ty nếu mọi công ty đều dùng mục đó."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_jd
+msgid "Every advert is a numbered version on a hiring request. The\n               agreed one is what goes onto the careers page, and the older\n               ones stay here so a year later somebody can see what was\n               actually promised."
+msgstr "Mỗi tin tuyển dụng có số phiên bản trên yêu cầu tuyển dụng. Bản được duyệt sẽ đăng lên trang tuyển dụng. Các bản cũ được giữ lại để có thể xem lại nội dung đã đăng."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_referral
+msgid "Every employee has a \"Refer someone\" page listing the roles\n               that are open to referrals. What they send in becomes a real\n               candidate on the real role, and they can see how far it got."
+msgstr "Mỗi nhân viên có một trang Giới thiệu ứng viên với danh sách vị trí đang nhận giới thiệu. Người họ giới thiệu sẽ thành ứng viên của vị trí đã chọn. Nhân viên có thể theo dõi tiến độ."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_stage_log
+msgid "Every time a candidate moves from one stage to the next,\n               Payobook writes a line here. It is what makes \"how long do\n               people wait in each stage\" a question with an answer, rather\n               than a feeling."
+msgstr "Mỗi khi ứng viên chuyển giai đoạn, Payobook ghi lại tại đây. Nhờ đó, bạn có thể xem chính xác ứng viên đã chờ bao lâu ở mỗi giai đoạn."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_feedback
+msgid "Everybody who sits on an interview gets their own link\n               afterwards, and a day of working hours to use it. Anybody still\n               missing shows up here, and Payobook chases them once."
+msgstr "Sau phỏng vấn, mỗi thành viên nhận một liên kết riêng và có một ngày làm việc để gửi ý kiến. Những người chưa gửi sẽ xuất hiện tại đây và Payobook nhắc họ một lần."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_posting
+msgid "No adverts are ready yet"
+msgstr "Chưa có tin tuyển dụng nào sẵn sàng"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_jd
+msgid "No adverts have been written yet"
+msgstr "Chưa có tin tuyển dụng nào được soạn"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_country_rule
+msgid "No hiring rule has been written yet"
+msgstr "Chưa thiết lập quy tắc tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_interview
+msgid "No interview has been arranged yet"
+msgstr "Chưa xếp lịch phỏng vấn"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_requisition
+msgid "Nobody has asked for a new person yet"
+msgstr "Chưa có yêu cầu tuyển thêm người"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_stage_log
+msgid "Nobody has moved yet"
+msgstr "Chưa có ai chuyển giai đoạn"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_referral
+msgid "Nobody has put a name forward yet"
+msgstr "Chưa có ai giới thiệu ứng viên"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_cover
+msgid "Nobody is covering for\n               anybody"
+msgstr "Chưa có ai làm thay đồng nghiệp"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_feedback
+msgid "Nobody owes an opinion"
+msgstr "Đã nhận đủ các ý kiến cần gửi"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_doc_template
+msgid "Nothing is asked for\n               yet"
+msgstr "Chưa yêu cầu giấy tờ nào"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_bgv_template
+msgid "Nothing is checked yet"
+msgstr "Chưa có mục xác minh nào"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_criterion
+msgid "Nothing to score on yet"
+msgstr "Chưa có tiêu chí đánh giá"
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_country_rule
+msgid "One line per company and country: who picks a hiring request up\n               once it has been agreed, and who their manager is. A line with\n               no country covers everywhere else in that company. Until there\n               is one, an agreed role sits with nobody recruiting it."
+msgstr "Mỗi công ty và quốc gia có một dòng ghi người nhận yêu cầu sau khi được duyệt và quản lý của họ. Dòng để trống quốc gia áp dụng cho các quốc gia còn lại của công ty. Nếu chưa có quy tắc, yêu cầu vẫn được duyệt nhưng chưa có chuyên viên phụ trách."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_interview
+msgid "Open a hiring request on the Hiring board, find the candidate\n               and press Arrange. Everybody gets an invitation with a calendar\n               file, Payobook reminds them the day before and again half an\n               hour before, and afterwards each person on the panel gets their\n               own link to say what they thought."
+msgstr "Mở yêu cầu trên bảng tuyển dụng, chọn ứng viên rồi chọn Xếp lịch. Mọi người nhận thư mời kèm tệp lịch. Payobook nhắc trước một ngày và nửa giờ. Sau đó, từng thành viên hội đồng nhận liên kết riêng để gửi ý kiến."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_posting
+msgid "Pressing Advertise on an agreed hiring request puts the role\n               on the careers page and prepares one ready-to-send advert for\n               every job board the company uses."
+msgstr "Chọn Đăng tuyển trên yêu cầu đã duyệt để đưa vị trí lên trang tuyển dụng và chuẩn bị tin sẵn sàng gửi cho từng trang đăng tuyển công ty sử dụng."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_criterion
+msgid "These are the lines every panel member is asked to score, one to\n               five, after an interview. Five are shipped as a starting point;\n               change them, add your own, or switch one off and the next\n               interview asks the new questions. A line with no company set is\n               used by every company."
+msgstr "Sau phỏng vấn, mỗi thành viên hội đồng chấm từng mục từ một đến năm. Có sẵn năm mục ban đầu. Bạn có thể chỉnh, thêm hoặc tắt mục để áp dụng từ lần phỏng vấn sau. Mục không chọn công ty sẽ được dùng ở mọi công ty."
+
+#. module: pb_hiring
+#: model_terms:ir.actions.act_window,help:pb_hiring.action_pb_hiring_cover
+msgid "When a recruiter is away, one named colleague can pick up their\n               roles for a set number of days. The designated TA Lead or Head of HR fallback agrees it,\n               nothing about anybody's permissions changes, and it ends by\n               itself on the day it says."
+msgstr "Khi chuyên viên tuyển dụng vắng mặt, một đồng nghiệp được chỉ định có thể phụ trách thay trong số ngày đã định. Trưởng nhóm tuyển dụng hoặc trưởng bộ phận nhân sự dự phòng phê duyệt. Quyền truy cập khác giữ nguyên và việc thay mặt tự kết thúc đúng ngày."
+
+#. module: pb_hiring
+#: model:ir.model.fields,help:pb_hiring.field_pb_hiring_form_field__key
+msgid "Built-ins have a fixed key; own questions are q_<name>."
+msgstr "Câu hỏi có sẵn dùng khóa cố định. Câu hỏi tự tạo dùng q_<name>."
+
+#. module: pb_hiring
+#: model:ir.model.fields,help:pb_hiring.field_pb_hiring_channel__key
+msgid "careers, linkedin, jobstreet, vietnamworks, referral, agency, or a company's own (custom_<n>)."
+msgstr "Dùng careers, linkedin, jobstreet, vietnamworks, referral, agency hoặc mã riêng của công ty (custom_<n>)."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_cards
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_criterion_cards
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_cards
+msgid "<b>Edit →</b>"
+msgstr "<b>Chỉnh sửa →</b>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_profile_cards
+msgid "<b>Open setup →</b>"
+msgstr "<b>Mở thiết lập →</b>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_cards
+msgid "<b>Review access →</b>"
+msgstr "<b>Kiểm tra quyền truy cập →</b>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.report_hiring_offer_document
+msgid "<br/>\n                                <span style=\"color: #64748B;\">Authorised signatory</span>"
+msgstr "<br/> <span style=\"color: #64748B;\">Người ký được ủy quyền</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.report_hiring_offer_document
+msgid "<br/>\n                                <span style=\"color: #64748B;\">Signature and date</span>"
+msgstr "<br/> <span style=\"color: #64748B;\">Chữ ký và ngày ký</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
+msgid "<span class=\"o_stat_text\">Joining checklist</span>"
+msgstr "<span class=\"o_stat_text\">Danh sách chuẩn bị nhận việc</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
+msgid "<span class=\"o_stat_text\">Pay package</span>"
+msgstr "<span class=\"o_stat_text\">Gói lương</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
+msgid "<span class=\"o_stat_text\">Their record</span>"
+msgstr "<span class=\"o_stat_text\">Hồ sơ nhân viên</span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover_cards
+msgid "<span>Approver · </span>"
+msgstr "<span>Người duyệt · </span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_cover_cards
+msgid "<span>Covered by </span>"
+msgstr "<span>Người phụ trách thay: </span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_bgv_template_cards
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_criterion_cards
+#: model_terms:ir.ui.view,arch_db:pb_hiring.premium_doc_template_cards
+msgid "<span>Order </span>"
+msgstr "<span>Thứ tự </span>"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_cover_form
+msgid "<strong>Nobody can be asked to agree this yet.</strong>\n                        Set the designated TA Lead and Head of HR fallback\n                        in the country hiring rule."
+msgstr "<strong>Chưa có người để gửi yêu cầu phê duyệt.</strong> Hãy chọn trưởng nhóm tuyển dụng và trưởng bộ phận nhân sự duyệt thay trong quy tắc tuyển dụng của quốc gia."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_interview_form
+msgid "<strong>This was moved at short notice.</strong>\n                        Somebody may already have set off."
+msgstr "<strong>Lịch vừa thay đổi sát giờ.</strong> Có thể đã có người lên đường."
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_bgv_form
+msgid "<strong>We went ahead anyway.</strong>"
+msgstr "<strong>Đã quyết định tiếp tục.</strong>"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "A colleague picking up a recruiter's roles while they are away."
+msgstr "Đồng nghiệp phụ trách các vị trí trong thời gian chuyên viên tuyển dụng vắng mặt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Accepted the offer but did not join"
+msgstr "Đã đồng ý nhưng không nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Asking for a new person: the role, how many, and what it is expected to cost."
+msgstr "Yêu cầu tuyển người: vị trí, số người cần tuyển và chi phí dự kiến."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Can they do the job"
+msgstr "Khả năng đảm nhận công việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Dear ${candidate_name},"
+msgstr "Kính gửi ${candidate_name},"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Five: they have done this exact work well, and could start on Monday."
+msgstr "Điểm 5: đã làm tốt đúng công việc này và có thể bắt đầu ngay thứ Hai."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Five: they wanted this role at this company, and could say why without being asked twice."
+msgstr "Điểm 5: thực sự muốn làm vị trí này ở công ty và tự giải thích được lý do ngay khi được hỏi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Five: you would put them in front of a customer, or in a room with a difficult colleague, without worrying."
+msgstr "Điểm 5: bạn yên tâm để họ gặp khách hàng hoặc làm việc cùng một đồng nghiệp khó tính."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Following our conversations, ${company} is pleased to offer\n                    you the position of <strong>${job_title}</strong> in\n                    ${department}, based at ${location}, with a proposed start\n                    date of <strong>${start_date}</strong>."
+msgstr "Sau khi trao đổi, ${company} trân trọng mời bạn đảm nhận vị trí <strong>${job_title}</strong> tại ${department}, làm việc ở ${location}. Ngày bắt đầu dự kiến là <strong>${start_date}</strong>."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "How they explain things"
+msgstr "Cách trình bày vấn đề"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "How they think"
+msgstr "Cách tư duy"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "How they would be to work with"
+msgstr "Khả năng phối hợp với đồng nghiệp"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "If you are happy to accept, say so on the page in the email\n                    that brought you this letter, then sign a copy and send it\n                    back to your recruiter. If anything here is not what you\n                    expected, tell us — we would far rather talk about it than\n                    lose you over it."
+msgstr "Nếu đồng ý, vui lòng xác nhận qua liên kết trong email gửi kèm thư này, sau đó ký một bản và gửi lại cho chuyên viên tuyển dụng. Nếu có điều gì khác với mong đợi, hãy cho chúng tôi biết để cùng trao đổi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "In total that is <strong>${monthly_total}</strong> a month,\n                    or <strong>${annual_total}</strong> over a full year, in\n                    ${currency}."
+msgstr "Tổng cộng là <strong>${monthly_total}</strong> mỗi tháng, tương đương <strong>${annual_total}</strong> cho một năm, tính bằng ${currency}."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Offer letter — Vietnam"
+msgstr "Thư mời nhận việc — Việt Nam"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Retired: a job description is shared with the manager for input and made final by the recruiter. There is no sign-off."
+msgstr "Đã ngừng dùng: chuyên viên tuyển dụng chia sẻ mô tả công việc để quản lý góp ý rồi hoàn thiện. Quy trình này không cần phê duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "That is <strong>${monthly_total}</strong> a month and\n                    <strong>${annual_total}</strong> over a year."
+msgstr "Tổng cộng là <strong>${monthly_total}</strong> mỗi tháng và <strong>${annual_total}</strong> mỗi năm."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "This offer depends on the documents we have asked you for\n                    reaching us, and on your references."
+msgstr "Thư mời này phụ thuộc vào việc chúng tôi nhận đủ giấy tờ đã yêu cầu và kết quả tham khảo ý kiến người giới thiệu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "To accept, use the page in the email that brought you this\n                    letter, then sign a copy and return it to your recruiter.\n                    If anything here is not what you were expecting, please\n                    tell us."
+msgstr "Để nhận lời, hãy xác nhận qua liên kết trong email kèm thư này, ký một bản và gửi lại cho chuyên viên tuyển dụng. Vui lòng cho chúng tôi biết nếu có nội dung khác với mong đợi của bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "We are delighted to offer you the role of\n                    <strong>${job_title}</strong> in ${department} at\n                    ${company}, based at ${location}, starting on\n                    <strong>${start_date}</strong>."
+msgstr "Chúng tôi trân trọng mời bạn đảm nhận vị trí <strong>${job_title}</strong> tại ${department} của ${company}, làm việc ở ${location} từ ngày <strong>${start_date}</strong>."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "We hope you will join us."
+msgstr "Chúng tôi mong được chào đón bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "We very much hope you will join us."
+msgstr "Chúng tôi rất mong được chào đón bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "What a candidate is being offered: the pay, the day they would start, and the title on the letter."
+msgstr "Nội dung thư mời: mức lương, ngày bắt đầu và chức danh trên thư."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "What you would be paid:"
+msgstr "Các khoản thu nhập của bạn:"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Why they want this job"
+msgstr "Lý do muốn nhận công việc này"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "You would report to ${manager}. This offer is made on the\n                    understanding that the documents we have asked you for are\n                    in order and that your references confirm what you have\n                    told us."
+msgstr "Bạn sẽ báo cáo cho ${manager}. Thư mời này dựa trên điều kiện các giấy tờ được yêu cầu đều hợp lệ và người giới thiệu xác nhận thông tin bạn đã cung cấp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "You would report to ${manager}. Your employment would be on\n                    a labour contract signed on or before your first day, and\n                    the statutory insurances and personal income tax are\n                    handled by ${company} in the usual way. A probation period\n                    applies as set out in that contract."
+msgstr "Bạn sẽ báo cáo cho ${manager}. Hợp đồng lao động sẽ được ký trước hoặc vào ngày làm việc đầu tiên. ${company} thực hiện các thủ tục bảo hiểm bắt buộc và thuế thu nhập cá nhân theo thông lệ. Thời gian thử việc áp dụng theo hợp đồng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your pay would be made up as follows:"
+msgstr "Thu nhập của bạn gồm các khoản sau:"

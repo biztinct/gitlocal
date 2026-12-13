@@ -376,8 +376,8 @@ class PbHiringOffer(models.Model):
         match is not an error — the offer is drafted and the screen says a
         letter has not been chosen.
         """
-        Template = self.env['pb.letter.template'].sudo()
-        country = requisition.country_id or requisition.company_id.country_id
+        Template = self.env['pb.letter.template'].sudo().with_context(lang='en_US')
+        country = (requisition.country_id or requisition.company_id.country_id).with_context(lang='en_US')
         base = [('letter_type', '=', OFFER_LETTER_TYPE)]
         for domain in (
             base + [('company_id', '=', requisition.company_id.id),
@@ -472,7 +472,8 @@ class PbHiringOffer(models.Model):
         # secret. (A recruiter is also given read on the library in this
         # module's access list, so the native form can draw the picker; this
         # is the belt to that pair of braces.)
-        template = self.letter_template_id.sudo()
+        reader = self.with_context(lang=self.env['pb.hiring']._pb_candidate_lang(self.applicant_id))
+        template = reader.letter_template_id.sudo()
         if not template:
             raise UserError(_(
                 "No offer letter has been chosen yet. Pick one — the company's "
@@ -487,11 +488,11 @@ class PbHiringOffer(models.Model):
                 "There is nothing in this offer yet. Add what is being "
                 "offered — the basic pay at least — before the letter is "
                 "written."))
-        values = self._placeholder_values()
-        values['lines'] = str(self._lines_table())
+        values = reader._placeholder_values()
+        values['lines'] = str(reader._lines_table())
         body = Template(str(template.body_html)).safe_substitute(values)
         self.sudo().write({'rendered_html': Markup(body)})
-        self._make_pdf()
+        reader._make_pdf()
         return True
 
     def _make_pdf(self):
