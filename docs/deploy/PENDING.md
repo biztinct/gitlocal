@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Client set-up · one Settings page | In development. Eight baseline failures recorded. Clone tests and visual comparison pending. | P1 in progress | pb_settings · five active databases | 13 December 2026, Sydney |
 
 ## Released
 
