@@ -34,6 +34,9 @@ Start with Workspace, Company and People. Ask the administrator which further se
 | WS-20 | Who owns each access role and when should they review it? | List · role, abilities, owner, review date, automatic department | Access · `pb.access.profile`, `pb.role.ability` | IT lead |
 | WS-21 | Which suppliers and agencies will work with you? | List · service, countries, contact, internal owner, allowed access | Vendors · `pb.vendors.save_vendor` | Procurement |
 | WS-22 | Which agreements cover those suppliers? | List · dates, renewal, value, currency and agreement file | Vendors · `pb.vendors.save_agreement` | Procurement |
+| WS-23 | Which changes should your company keep a history of? | List · records, details to track, company and whether tracking is on | Audit rules · `biz.audit.rule`. An authorised administrator manages tracking. | Compliance lead |
+| WS-24 | Which columns should everyone see when they first open each list? | List · screen, columns, order, width and company | Shared list layout · `pb.list.layout`. Personal views are separate. | Team lead |
+| WS-25 | Which payroll shortcuts should appear on each country’s dashboard? | List · country, company, label, short description, icon, order, destination and whether shown | Payroll dashboard · `dashboard.tile.config`. Administrator selects an existing destination. | Payroll lead |
 
 ## Company, branding and groups
 
@@ -79,6 +82,7 @@ Start with Workspace, Company and People. Ask the administrator which further se
 | PE-23 | How should staff changes from another system be handled? | Rules · event, matching value, action and order | People integration · `pb.zoho.event.rule` | HR lead |
 | PE-24 | Which teams or jobs are paused for hiring and why? | List · team or job, reason and start date if known | Job structure · `pb.org.structure.set_pause` | HR lead |
 | PE-25 | How should temporary work in another company affect pay? | Rules · home and host company, division, scheme, period, pay split | Group · `pb.work.segment` and `pb.group.split_pay_policy` | Payroll lead |
+| PE-26 | Should staff keep a list of their skills, and which skills matter for each job? | Choice and list · enable skills, name the skills and levels for each role | Staff settings · skills feature and job skills. HR maintains the catalogue. | HR lead |
 
 ## Workforce, clocks and rostering
 
@@ -148,6 +152,8 @@ Start with Workspace, Company and People. Ask the administrator which further se
 | AT-04 | If someone works on a holiday, do they keep basic holiday pay as well? | Choice · keep holiday base pay | Overtime rules · `pb.work.rules.save_settings` | Timekeeping lead |
 | AT-05 | Which hours should payroll read and may a pay run start with missing approvals? | Choice · approved weeks or recorded hours, block an incomplete run | Settings · `res.config.settings.pb_save_section` (attendance_approvals) | Timekeeping lead |
 | AT-06 | What should payroll use for normal days and hours? | Rules · scheduled, attendance-based or fixed number, effective month, inputs to bring across | Formula Studio · `hr.formula.config`, guided scheme settings | Payroll lead |
+| AT-07 | When should a late arrival, early departure or missing clock-out be flagged? | Rules · late and early minutes, hours before a missing clock-out is flagged, how lateness is counted | Attendance · `pb.attendance.rule`, by company | Timekeeping lead |
+| AT-08 | How far may a day or a week differ from the roster before someone checks it? | Rules · minutes per clock reading and total hours per week | Attendance · `pb.attendance.rule.variance_minutes` and `variance_hours_week` | Timekeeping lead |
 
 ## Pay, pay day and deductions
 
@@ -308,7 +314,7 @@ Start with Workspace, Company and People. Ask the administrator which further se
 
 | ID | Question | Answer | Destination and handling | Usually knows |
 |---|---|---|---|---|
-| NS-01 | How should the company tell whether someone is at work? | Rules · sign-in, attendance, email activity, permitted office network ranges | Staff settings · `res.config.settings` presence controls | HR operations |
+| NS-01 | How should the company tell whether someone is at work? | Rules · sign-in, attendance, email activity, minimum email activity, permitted office network ranges | Staff settings · `res.config.settings` presence controls | HR operations |
 | NS-02 | How early should HR hear that a contract or work permit will expire? | Rules · separate notice periods in days | Staff settings · `contract_expiration_notice_period`, `work_permit_expiration_notice_period` | HR operations |
 | NS-03 | Which working-hours calendar is the usual one for the company? | List · days, times, hours, time zone and holiday calendar | Staff settings · `resource.calendar`, `res.company.resource_calendar_id` | HR operations |
 | NS-04 | How should staff identify themselves at a shared clock? | Choice · kiosk method, barcode source, PIN, confirmation display time and office clock location | Attendance settings · `attendance_kiosk_mode`, barcode, PIN and delay | HR operations |
@@ -330,6 +336,15 @@ Start with Workspace, Company and People. Ask the administrator which further se
 | NS-20 | Which tax calculations, payment formats and reporting controls affect payroll and expenses? | Rules · fiscal country, tax defaults, rounding, cash basis, analytical accounts, payment formats, audit trail | Finance settings · accounting and payment controls. Finance confirms each decision. | Finance |
 | NS-21 | Which people should receive scheduled summary emails and which figures should they see? | List · report template, recipients, frequency and figures | Summary email · `digest.digest`, `res.config.settings.digest_emails` | Finance |
 | NS-22 | May staff exchange documents, use live chat or join calls through another service? | List · allowed services, translation, calling provider, ownership and account setup | General and Mail settings · `res.config.settings` for enabled services. IT handles keys outside the questionnaire. | IT lead |
+| NS-23 | How should your public job or course forms check that a visitor is a person? | Choice · verification service, threshold and responsible person | Website settings · reCAPTCHA or Turnstile. IT connects the service privately. | IT lead |
+| NS-24 | Which address, location and picture services should staff use? | List · look up companies or street addresses, find locations, select stock photos, service owner | General settings · address completion, location provider and image library. IT enters credentials privately. | IT lead |
+| NS-25 | What should happen when someone records time off on a project timesheet? | Choice · internal project and time-off task | Timesheet settings · `internal_project_id` and `leave_timesheet_task_id` | Project lead |
+| NS-26 | May external users connect their own tools to their portal accounts? | Choice · yes or no for ordinary portal accounts | Portal settings · `portal_allow_api_keys`. Onboarding accounts stay restricted. | IT lead |
+| NS-27 | Should staff be able to import records, send text messages or use the mail add-in? | Choice for each · allowed tools, who uses them and who manages each service | General settings · import, SMS and mail plug-in. Administrator checks availability and access. | IT lead |
+| NS-28 | How should the jobs or courses site deliver large pictures and files? | List · whether to use a delivery service, its address, which files it serves | Website settings · content delivery settings. Site owner enters the service details. | IT lead |
+| NS-29 | Who should set up payments for courses that people buy? | List · payment provider, currencies and responsible person | Website payment settings · provider onboarding in the original protected screen. | Finance |
+| NS-30 | Should a payroll company also prepare accounting entries for another company in the group? | Choice · companies, transactions and finance owner | General settings · intercompany transactions feature. Finance confirms the accounting setup. | Finance |
+| NS-31 | Should people see an animation when they finish an action? | Choice · on or off | General settings · `show_effect` | Company administrator |
 
 ## More choices inside the setup screens
 
@@ -461,7 +476,7 @@ Each reference below comes from the main catalogue or a menu setting. An optiona
 | `form_builder` | PE-07–09 |
 | `payai_can_act` | WS-16 |
 | `demo_data` | WS-14 |
-| `native_apps` | NS-01–22 and the installed application scope below |
+| `native_apps` | NS-01–31 and the installed application scope below |
 | `hiring` | HI-01–19 |
 | `announcements` | CM-01–02 |
 | `attendance_calculation` | WF-01–30, AT-01–06 |
@@ -527,6 +542,77 @@ The main catalogue, the menu registrations and the Settings shortcuts feed the s
 | Personal preferences | Calendar consent, individual language, saved searches, personal list layouts and notification subscriptions belong to the individual. Shared layouts, course reminders and the company sender belong in the plan. |
 | Retired or duplicate doors | Salary Structures, Payroll defaults, the approval inbox and survey action plans are retired Settings cards. Their active configuration lives in the scheme studio, approval matrix and survey library. Operational inbox actions have no setting. |
 | Record history and generated values | Release notes, usage, counts, calculated totals, validation messages, sent-mail logs, generated tokens and audit dates have no client-entered setting. |
+
+### Original settings controls
+
+Each row below lists fields found in installed settings views and the question that collects the decision. Some rows give the reason a control belongs elsewhere. Connection keys and passwords are entered only in the service’s protected screen. The names here identify controls for the implementation team.
+
+| Module | Question or handling | Controls |
+|---|---|---|
+| `account` | NS-19 | `account_fiscal_country_id`, `account_journal_suspense_account_id`, `chart_template`, `currency_exchange_journal_id`, `currency_id`, `expense_currency_exchange_account_id`, `group_multi_currency`, `income_currency_exchange_account_id`, `module_currency_rate_live`, `transfer_account_id` |
+| `account` | NS-20 | `account_cash_basis_base_account_id`, `account_price_include`, `account_storno`, `group_analytic_accounting`, `module_account_bank_statement_import_qif`, `module_account_batch_payment`, `module_account_budget`, `module_account_check_printing`, `module_account_extract`, `module_account_iso20022`, `module_account_reports`, `purchase_tax_id`, `restrictive_audit_trail`, `sale_tax_id`, `tax_calculation_rounding_method`, `tax_cash_basis_journal_id`, `tax_exigibility` |
+| `account` | Read-only context · finance screen | `country_code`, `has_accounting_entries`, `has_chart_of_accounts`, `is_account_peppol_eligible`, `preview_ready` |
+| `account` | Outside payroll onboarding · commercial invoices, collections, product sales and supplier billing | `account_default_credit_limit`, `account_discount_expense_allocation_id`, `account_discount_income_allocation_id`, `account_journal_early_pay_discount_gain_account_id`, `account_journal_early_pay_discount_loss_account_id`, `account_use_credit_limit`, `autopost_bills`, `display_invoice_amount_total_words`, `display_invoice_tax_company_currency`, `expense_account_id`, `group_cash_rounding`, `group_sale_delivery_address`, `group_uom`, `income_account_id`, `incoterm_id`, `invoice_terms`, `link_qr_code`, `module_account_intrastat`, `module_account_payment`, `module_account_peppol`, `module_account_sepa_direct_debit`, `module_product_margin`, `module_snailmail_account`, `qr_code`, `quick_edit_mode`, `show_sale_receipts`, `terms_type`, `use_invoice_terms` |
+| `auth_signup` | NS-13 | `auth_signup_reset_password`, `auth_signup_uninvited` |
+| `auth_totp_mail` | NS-13 | `auth_totp_enforce`, `auth_totp_policy` |
+| `base_geolocalize` | NS-24 | `geoloc_provider_googlemap_key`, `geoloc_provider_id`, `geoloc_provider_techname` |
+| `base_setup` | CO-01 | `company_id`, `company_informations`, `company_name` |
+| `base_setup` | NS-15 | `external_report_layout_id`, `module_auth_ldap`, `module_auth_oauth`, `web_app_name` |
+| `base_setup` | NS-30 | `module_account_inter_company_rules` |
+| `base_setup` | NS-24 | `module_base_geolocalize`, `module_google_address_autocomplete`, `module_partner_autocomplete`, `module_web_unsplash` |
+| `base_setup` | NS-23 | `module_google_recaptcha`, `module_website_cf_turnstile` |
+| `base_setup` | NS-27 | `module_base_import`, `module_mail_plugin`, `module_sms` |
+| `base_setup` | NS-31 | `show_effect` |
+| `base_setup` | Operations · diagnostic switch | `profiling_enabled_until` |
+| `base_setup` | Read-only context · company, user and language counts | `active_user_count`, `company_count`, `is_root_company`, `language_count` |
+| `biz_debrand` | CO-05 | `biz_debrand_brand_name`, `biz_debrand_brand_website`, `biz_debrand_loader_logo`, `biz_debrand_loader_logo_url`, `biz_debrand_product_name`, `biz_debrand_theme_color` |
+| `calendar` | CM-04 | `module_google_calendar`, `module_microsoft_calendar` |
+| `crm` | Outside payroll onboarding · sales opportunities and lead assignment | `crm_auto_assignment_action`, `crm_auto_assignment_interval_number`, `crm_auto_assignment_interval_type`, `crm_auto_assignment_run_datetime`, `crm_use_auto_assignment`, `group_use_lead`, `group_use_recurring_revenues`, `is_membership_multi`, `lead_enrich_auto`, `module_crm_iap_enrich`, `module_crm_iap_mine`, `module_partnership`, `module_website_crm_iap_reveal`, `predictive_lead_scoring_field_labels`, `predictive_lead_scoring_fields_str`, `predictive_lead_scoring_start_date`, `predictive_lead_scoring_start_date_str` |
+| `digest` | NS-21 | `digest_emails`, `digest_id` |
+| `google_calendar` | CM-04 | `cal_client_id`, `cal_client_secret`, `cal_sync_paused` |
+| `google_gmail` | WS-11 | `google_gmail_client_identifier`, `google_gmail_client_secret` |
+| `google_recaptcha` | NS-23 | `enable_recaptcha`, `recaptcha_min_score`, `recaptcha_private_key`, `recaptcha_public_key` |
+| `hr` | NS-01 | `hr_presence_control_email`, `hr_presence_control_email_amount`, `hr_presence_control_ip`, `hr_presence_control_ip_list`, `hr_presence_control_login`, `module_hr_attendance`, `module_hr_presence` |
+| `hr` | NS-03 | `resource_calendar_id` |
+| `hr` | NS-02 | `contract_expiration_notice_period`, `work_permit_expiration_notice_period` |
+| `hr` | PE-26 | `module_hr_skills` |
+| `hr_attendance` | NS-04 | `attendance_barcode_source`, `attendance_kiosk_delay`, `attendance_kiosk_mode`, `attendance_kiosk_use_pin` |
+| `hr_attendance` | System-generated · existing clock address | `attendance_kiosk_url` |
+| `hr_attendance` | NS-05 | `attendance_device_tracking`, `attendance_from_systray` |
+| `hr_attendance` | NS-06 | `absence_management`, `auto_check_out`, `auto_check_out_tolerance` |
+| `hr_attendance` | NS-07 | `attendance_overtime_validation`, `hr_attendance_display_overtime`, `overtime_company_threshold`, `overtime_employee_threshold` |
+| `hr_expense` | NS-10 | `company_expense_allowed_payment_method_line_ids`, `expense_journal_id` |
+| `hr_expense` | NS-09 | `hr_expense_alias_domain_id`, `hr_expense_alias_prefix`, `hr_expense_use_mailgateway`, `module_hr_expense_extract`, `module_hr_expense_stripe`, `module_hr_payroll_expense` |
+| `hr_recruitment` | NS-11 | `module_hr_recruitment_extract`, `module_hr_recruitment_survey`, `module_website_hr_recruitment` |
+| `hr_timesheet` | NS-08 | `is_encode_uom_days`, `module_project_timesheet_holidays`, `project_time_mode_id`, `reminder_allow`, `reminder_user_allow`, `timesheet_encode_method` |
+| `mail` | NS-14 | `alias_domain_id`, `email_primary_color`, `email_secondary_color`, `external_email_server_default`, `module_google_gmail`, `module_microsoft_outlook`, `restrict_template_rendering` |
+| `mail` | NS-22 | `google_translate_api_key`, `sfu_server_key`, `sfu_server_url`, `tenor_api_key`, `twilio_account_sid`, `twilio_account_token`, `use_sfu_server`, `use_twilio_rtc_servers` |
+| `microsoft_calendar` | CM-04 | `cal_microsoft_client_id`, `cal_microsoft_client_secret`, `cal_microsoft_sync_paused` |
+| `microsoft_outlook` | WS-11 | `microsoft_outlook_client_identifier`, `microsoft_outlook_client_secret` |
+| `om_hr_payroll` | NS-12 | `module_om_hr_payroll_account`, `payroll_from_spreadsheet` |
+| `pb_ask_hr` | CM-03 | `pb_ask_hr_owner_id` |
+| `pb_ess_workforce` | WF-24 | `pb_ess_portal_clock` |
+| `pb_me_payai` | WS-17 | `pb_policy_ai_company_day`, `pb_policy_ai_on`, `pb_policy_ai_person_day` |
+| `pb_me_project_time` | WF-24 | `pb_me_project_time_enabled` |
+| `pb_payai_actions` | Read-only context · current company | `company_id` |
+| `pb_payai_actions` | WS-16 | `payai_tier_decide`, `payai_tier_look`, `payai_tier_prepare`, `payai_voice_go_ahead` |
+| `pb_payslip_review` | PY-12 | `pb_review_change_pct` |
+| `pb_timesheet_approval` | AT-05 | `pb_timesheet_block_run`, `pb_timesheet_payroll` |
+| `pb_zoho_sso` | WS-09 | `pb_zoho_sso_accounts_url`, `pb_zoho_sso_allowed_domains`, `pb_zoho_sso_auto_link_email`, `pb_zoho_sso_button_url`, `pb_zoho_sso_callback_url`, `pb_zoho_sso_client_id`, `pb_zoho_sso_client_secret`, `pb_zoho_sso_default_target`, `pb_zoho_sso_enabled`, `pb_zoho_sso_scope` |
+| `portal` | NS-26 | `portal_allow_api_keys` |
+| `product` | Outside payroll onboarding · weight and volume of stock | `product_volume_volume_in_cubic_feet`, `product_weight_in_lbs` |
+| `project` | NS-08 | `group_project_stages`, `module_hr_timesheet` |
+| `project_timesheet_holidays` | NS-25 | `internal_project_id`, `leave_timesheet_task_id` |
+| `snailmail_account` | Outside payroll onboarding · physical sales invoices | `snailmail_color`, `snailmail_cover`, `snailmail_duplex` |
+| `web_unsplash` | NS-24 | `unsplash_access_key`, `unsplash_app_id` |
+| `website` | NS-28 | `cdn_activated`, `cdn_filters`, `cdn_url` |
+| `website` | NS-13 | `auth_signup_uninvited` |
+| `website` | NS-16 | `favicon`, `language_ids`, `shared_user_account`, `website_company_id`, `website_default_lang_id`, `website_domain`, `website_id`, `website_name` |
+| `website` | NS-22 | `module_website_livechat` |
+| `website` | Read-only context · enabled languages | `website_language_count` |
+| `website` | NS-17 | `google_analytics_key`, `google_search_console`, `has_default_share_image`, `has_google_analytics`, `has_google_search_console`, `has_plausible_shared_key`, `plausible_shared_key`, `plausible_site`, `social_default_image`, `website_block_third_party_domains`, `website_cookies_bar` |
+| `website_payment` | NS-29 | `active_provider_id`, `onboarding_payment_module` |
+| `website_slides` | NS-18 | `module_mass_mailing_slides`, `module_website_sale_slides`, `module_website_slides_forum`, `module_website_slides_survey`, `website_slide_google_app_key` |
 
 ### Sources for updating this register
 

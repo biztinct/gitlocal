@@ -35,6 +35,29 @@ class QuestionBankCoverage(unittest.TestCase):
             for i in range(int(start), int(end or start) + 1):
                 self.assertIn(f"{prefix}-{i:02}", IDS)
 
+    def test_original_settings_controls(self):
+        table = BANK.split("### Original settings controls", 1)[1].split("### Sources", 1)[0]
+        inventory = {}
+        for mod, disposition, controls in re.findall(r"^\| `([\w]+)` \| ([^|]+) \| ([^|]+) \|$", table, re.M):
+            entries = re.findall(r"`(\w+)`", controls)
+            self.assertTrue(entries)
+            known = inventory.setdefault(mod, set())
+            self.assertFalse(known.intersection(entries), mod)
+            known.update(entries)
+            if disposition not in IDS:
+                self.assertRegex(disposition, r"^(Outside payroll onboarding|Read-only context|Operations|System-generated) · ")
+        # These modules own original configuration controls in the product checkout.
+        # Built-in views also differ by server edition. Compare their installed
+        # names-only inventory separately when updating the bank.
+        for mod in sorted(name for name in inventory if name.startswith(("pb_", "biz_"))):
+            fields = set()
+            for source in (ROOT / mod / "views").rglob("*.xml"):
+                for record in ElementTree.parse(source).findall(".//record"):
+                    if record.findtext("field[@name='model']") == "res.config.settings":
+                        fields.update(el.attrib["name"] for el in record.findall("field[@name='arch']//field")
+                                      if "name" in el.attrib and "position" not in el.attrib)
+            self.assertEqual(inventory[mod], fields, mod)
+
     def test_approval_processes(self):
         files = subprocess.check_output(["git", "grep", "-l", 'model="biz.approval.process"',
                                          "--", "*.xml"], cwd=ROOT, text=True)

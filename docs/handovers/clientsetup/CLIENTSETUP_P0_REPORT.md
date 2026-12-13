@@ -6,11 +6,11 @@ Trace the main Settings catalogue, menu-owned cards, shortcuts, optional cards, 
 
 ## Built
 
-The review copy contains 337 questions, including a separate approval-path question for each of the 65 shipped request kinds. The bank maps the 71 named Settings entries and the additional overtime card, and expands decisions within their studios. It records the usual owner, the shape of the answer, the destination and manual handoffs. Questions may be assigned independently. Source models identify destinations, including ones with no onboarding adapter yet.
+The review copy contains 352 questions, including a separate approval-path question for each of the 65 shipped request kinds. The bank maps the 71 named Settings entries and the additional overtime card, and expands decisions within their studios. It records the usual owner, the shape of the answer, the destination and manual handoffs. Questions may be assigned independently. Source models identify destinations, including ones with no onboarding adapter yet.
 
 ## Checks
 
-Ran `python3 docs/handovers/clientsetup/check_question_bank.py` against the checkout. All four tests passed. P0.1 checks unique IDs, row shape and question wording. P0.2 reconciles the named Settings rows, shortcuts, overtime card and cited question ranges. P0.3 compares the approval questions to the process keys in the shipped XML. P0.4 checks the explicit disposition of the four design gaps. These checks establish catalogue coverage. They do not independently prove that every sub-option in every optional studio has been identified. Baseline module tests are outside this read-only phase.
+Ran `python3 docs/handovers/clientsetup/check_question_bank.py` against the checkout. All five tests passed. P0.1 checks unique IDs, row shape and question wording. P0.2 reconciles the named Settings rows, shortcuts, overtime card and cited question ranges. P0.3 compares the approval questions to the process keys in the shipped XML. P0.4 checks the four design cases against the owner’s rulings. P0.5 compares the original settings controls in the product-owned settings views to the field crosswalk. The installed server inventory was checked separately against all 258 module/field pairs in 38 modules, including inherited views that insert fields outside a settings card. These checks establish catalogue coverage. They do not independently prove that every sub-option in every optional studio has been identified. Baseline module tests are outside this read-only phase.
 
 Read installed module names across all five databases and inspected the installed modules' original settings view definitions on the server. No tenant answers or customer files were read for the bank.
 
