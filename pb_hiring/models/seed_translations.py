@@ -289,10 +289,11 @@ def fill_xml_seed_translations(env):
         'pb.letter.template': ('subject', 'name', 'body_html'),
         'pb.hiring.criterion': ('name', 'help_text'),
         'biz.approval.process': ('description',),
+        'ir.actions.report': ('print_report_name',),
         'hr.applicant.refuse.reason': ('name',),
     }
     files = {'data/letter_template_offer.xml', 'data/hiring_criteria.xml',
-             'data/approval_process.xml', 'data/recruit_p6.xml'}
+             'data/approval_process.xml', 'data/recruit_p6.xml', 'report/hiring_offer_report.xml'}
     languages = [code for code, _name in env['res.lang'].get_installed()
                  if code in ('vi_VN', 'id_ID')]
     for filename in get_manifest('pb_hiring')['data']:

@@ -41651,3 +41651,9 @@ msgstr "Gỡ %s?"
 #: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
 msgid "Where every offer is"
 msgstr "Trạng thái của từng đề nghị"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "'Offer - %s' % (object.candidate_name or '')"
+msgstr "'Thư mời nhận việc - %s' % (object.candidate_name or '')"
