@@ -1,0 +1,944 @@
+# Client set-up translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: vi_VN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "<b>1 · Answer</b><span>Tap, type, or tell us in your own words.</span>"
+msgstr "<b>1 · Trả lời</b><span>Chạm, nhập hoặc kể bằng lời của bạn.</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid ""
+"<b>2 · Send what you have</b><span>Handbook, shift table, a payslip, "
+"chats.</span>"
+msgstr ""
+"<b>2 · Gửi tài liệu bạn có</b><span>Sổ tay, bảng ca làm, phiếu lương hoặc "
+"đoạn trò chuyện.</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid ""
+"<b>3 · Check examples</b><span>See real cases under your rules and confirm "
+"them.</span>"
+msgstr ""
+"<b>3 · Kiểm tra ví dụ</b><span>Xem cách áp dụng quy định vào các trường hợp "
+"thực tế rồi xác nhận.</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid ""
+"<small>Not sure about something? Skip it or pass it to a colleague.</small>"
+msgstr ""
+"<small>Bạn chưa chắc? Hãy bỏ qua hoặc chuyển câu hỏi cho đồng "
+"nghiệp.</small>"
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_plan_area_area_once
+msgid "A topic can appear only once in a plan."
+msgstr "Mỗi chủ đề chỉ xuất hiện một lần trong kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "About"
+msgstr "Khoảng"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__active
+msgid "Active"
+msgstr "Đang dùng"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__adapter_key
+msgid "Adapter Key"
+msgstr "Mã liên kết"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Add"
+msgstr "Thêm"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Add a person"
+msgstr "Thêm người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Add questions to the plan before sending it."
+msgstr "Hãy thêm câu hỏi trước khi gửi kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Add the main contact first."
+msgstr "Hãy thêm người liên hệ chính trước."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Administrator's plan"
+msgstr "Kế hoạch của quản trị viên"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__analyst_id
+msgid "Analyst"
+msgstr "Chuyên viên phân tích"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Analyst’s work login"
+msgstr "Tên đăng nhập công việc của chuyên viên"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Answering will open here when it is ready."
+msgstr "Khi mọi thứ sẵn sàng, bạn có thể trả lời tại đây."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Apply"
+msgstr "Áp dụng"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__path
+msgid "Approval path"
+msgstr "Các bước phê duyệt"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__area_ids
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__area_id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__area_id
+msgid "Area"
+msgstr "Mục"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Assign analyst"
+msgstr "Chọn chuyên viên"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__choice
+msgid "Choice"
+msgstr "Lựa chọn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a member of staff who can work in this company."
+msgstr "Hãy chọn nhân viên có quyền làm việc tại công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a password and open your welcome page"
+msgstr "Chọn mật khẩu và mở trang chào mừng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Choose a person"
+msgstr "Chọn một người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a person for each selected topic."
+msgstr "Hãy chọn người cho từng chủ đề đã đánh dấu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a person on this plan."
+msgstr "Hãy chọn một người trong kế hoạch này."
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_claims
+msgid "Claims and travel"
+msgstr "Chi phí và công tác"
+
+#. module: pb_client_setup
+#: model:ir.actions.client,name:pb_client_setup.action_plan
+#: model:ir.ui.menu,name:pb_client_setup.menu_plan
+msgid "Client set-up"
+msgstr "Thiết lập cho khách hàng"
+
+#. module: pb_client_setup
+#: model:res.groups,name:pb_client_setup.group_cs_client
+msgid "Client set-up contact"
+msgstr "Người liên hệ khi thiết lập"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_plan
+msgid "Client set-up plan"
+msgstr "Kế hoạch thiết lập cho khách hàng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Client's welcome page"
+msgstr "Trang chào mừng khách hàng"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_co
+msgid "Company and look"
+msgstr "Công ty và giao diện"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_connected
+msgid "Connected systems and reports"
+msgstr "Hệ thống kết nối và báo cáo"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__contact_ids
+msgid "Contact"
+msgstr "Người liên hệ"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__description
+msgid "Description"
+msgstr "Mô tả"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__detail
+msgid "Detail"
+msgstr "Giải thích"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Details"
+msgstr "Giải thích"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_ir_http__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_ir_model_access__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_res_users__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Download"
+msgstr "Tải xuống"
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_contact_user_once
+msgid "Each client sign-in belongs to one plan."
+msgstr "Mỗi tài khoản khách hàng chỉ thuộc một kế hoạch."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__email
+msgid "Email"
+msgstr "Email"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__enabled
+msgid "Enabled"
+msgstr "Đã bật"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Enter a name and a valid work email."
+msgstr "Nhập tên và địa chỉ email công việc hợp lệ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Enter the work login of a staff member in this company."
+msgstr "Nhập tên đăng nhập công việc của một nhân viên trong công ty này."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
+msgid "Example"
+msgstr "Ví dụ"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Examples"
+msgstr "Ví dụ"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Excel, out and back"
+msgstr "Xuất và nhập lại bằng Excel"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__file
+msgid "File"
+msgstr "Tệp"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_connected
+msgid "Files, connections and reports"
+msgstr "Tệp, kết nối và báo cáo"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__fixed
+msgid "Fixed"
+msgstr "Luôn bật"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/controllers/welcome.py:0
+msgid "Getting set up"
+msgstr "Bắt đầu thiết lập"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_ir_http
+msgid "HTTP Routing"
+msgstr "Định tuyến HTTP"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Hello %(name)s,"
+msgstr "Xin chào %(name)s,"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_hire
+msgid "Hiring"
+msgstr "Tuyển dụng"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_ir_http__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_ir_model_access__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_res_users__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__icon
+msgid "Icon"
+msgstr "Biểu tượng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Import filled sheet"
+msgstr "Nhập bảng đã điền"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__words
+msgid "In your own words"
+msgstr "Bằng lời của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Invitations are ready to send by email."
+msgstr "Thư mời đã sẵn sàng để gửi qua email."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__invited_at
+msgid "Invited At"
+msgstr "Thời điểm mời"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_ppl
+msgid "Jobs, sites, who runs what"
+msgstr "Công việc, nơi làm việc và người phụ trách"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_leave
+msgid "Kinds of leave, days a year"
+msgstr "Các loại nghỉ và số ngày mỗi năm"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__write_uid
+msgid "Last Updated by"
+msgstr "Người cập nhật gần nhất"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__write_date
+msgid "Last Updated on"
+msgstr "Lần cập nhật gần nhất"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_learn
+msgid "Learning"
+msgstr "Đào tạo"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Let's set up Payobook for"
+msgstr "Hãy cùng thiết lập Payobook cho"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__list
+msgid "List"
+msgstr "Danh sách"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__main_contact_id
+msgid "Main Contact"
+msgstr "Người liên hệ chính"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Main contact"
+msgstr "Người liên hệ chính"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__mode
+msgid "Mode"
+msgstr "Cách thực hiện"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_ir_model_access
+msgid "Model Access"
+msgstr "Quyền truy cập dữ liệu"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_learn
+msgid "Must-do courses"
+msgstr "Các khóa học bắt buộc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_co
+msgid "Name, logo, colours"
+msgstr "Tên, biểu trưng và màu sắc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid ""
+"One sheet per area. The same questions, with an answer column and a notes "
+"column."
+msgstr ""
+"Mỗi mục có một trang tính với cùng các câu hỏi, một cột trả lời và một cột "
+"ghi chú."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only a platform administrator can change the plan."
+msgstr "Chỉ quản trị viên nền tảng mới có thể sửa kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Opening your plan…"
+msgstr "Đang mở kế hoạch…"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__mode__analyst
+msgid "Our analyst"
+msgstr "Chuyên viên của chúng tôi"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__owner_id
+msgid "Owner"
+msgstr "Người phụ trách"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_pay
+msgid "Pay day, allowances, payslip"
+msgstr "Ngày trả lương, phụ cấp và phiếu lương"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_pay
+msgid "Payroll"
+msgstr "Tiền lương"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_ppl
+msgid "People and jobs"
+msgstr "Nhân sự và công việc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "People and topics"
+msgstr "Người phụ trách và chủ đề"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_approvals
+msgid "People who check and agree requests"
+msgstr "Người kiểm tra và duyệt yêu cầu"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__plan_id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__plan_id
+msgid "Plan"
+msgstr "Kế hoạch"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Please choose an action on the plan."
+msgstr "Hãy chọn một thao tác trong kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Please help set up Payobook for %(company)s. These are your topics:"
+msgstr ""
+"Vui lòng giúp thiết lập Payobook cho %(company)s. Đây là các chủ đề dành cho"
+" bạn:"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Prefer a spreadsheet?"
+msgstr "Bạn muốn dùng bảng tính?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Put back"
+msgstr "Đưa trở lại"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Questions in the plan"
+msgstr "Câu hỏi trong kế hoạch"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__omitted_ids
+msgid "Questions left out"
+msgstr "Câu hỏi đã bỏ qua"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Remove question"
+msgstr "Bỏ câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid ""
+"Remove what does not apply to this client. It can be put back any time."
+msgstr ""
+"Bỏ những câu không áp dụng cho khách hàng này. Bạn có thể đưa chúng trở lại "
+"bất cứ lúc nào."
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_talent
+msgid "Review cycle, rating scale"
+msgstr "Chu kỳ đánh giá và thang điểm"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_talent
+msgid "Reviews and goals"
+msgstr "Đánh giá và mục tiêu"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__rules
+msgid "Rules"
+msgstr "Quy định"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "See what the client gets"
+msgstr "Xem trang dành cho khách hàng"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__selected_by_default
+msgid "Selected By Default"
+msgstr "Được chọn sẵn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Send"
+msgstr "Gửi"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__sequence
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__sequence
+msgid "Sequence"
+msgstr "Thứ tự"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_plat
+msgid "Set by Payobook, with your input"
+msgstr "Payobook thiết lập dựa trên thông tin bạn cung cấp"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_contact
+msgid "Set-up contact"
+msgstr "Người liên hệ khi thiết lập"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Set-up plan"
+msgstr "Kế hoạch thiết lập"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_question
+msgid "Set-up question"
+msgstr "Câu hỏi thiết lập"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_area
+msgid "Set-up topic"
+msgstr "Chủ đề thiết lập"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__shape
+msgid "Shape"
+msgstr "Cách trả lời"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_time
+msgid "Shifts and attendance"
+msgstr "Ca làm và chấm công"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_time
+msgid "Shifts, late and overtime rules"
+msgstr "Ca làm, quy định đi muộn và làm thêm"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Show for all questions"
+msgstr "Hiện cho mọi câu hỏi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Sign out"
+msgstr "Đăng xuất"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Spreadsheet answers are not available yet."
+msgstr "Chưa thể trả lời bằng bảng tính."
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_hire
+msgid "Stages, forms, offer letter"
+msgstr "Các bước tuyển dụng, biểu mẫu và thư mời làm việc"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Start"
+msgstr "Bắt đầu"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__mode__client
+msgid "The client"
+msgstr "Khách hàng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "The plan"
+msgstr "Kế hoạch"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The restricted sign-in could not be created."
+msgstr "Chưa tạo được tài khoản giới hạn quyền."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "There are no questions in this topic yet."
+msgstr "Chủ đề này chưa có câu hỏi."
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_plan_company_once
+msgid "This company already has a set-up plan."
+msgstr "Công ty này đã có kế hoạch thiết lập."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid ""
+"This email already has a sign-in. Use a separate email for client set-up."
+msgstr "Email này đã có tài khoản. Hãy dùng email riêng cho phần thiết lập."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This invitation is not available."
+msgstr "Thư mời này không khả dụng."
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_contact_email_once
+msgid "This person is already on the plan."
+msgstr "Người này đã có trong kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This question is not on the plan."
+msgstr "Câu hỏi này không có trong kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This topic is always needed."
+msgstr "Chủ đề này luôn cần thiết."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This topic is not on the plan."
+msgstr "Chủ đề này không có trong kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Tick what is needed now. More can be added later."
+msgstr "Chọn những mục cần dùng lúc này. Bạn có thể thêm sau."
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_leave
+msgid "Time off"
+msgstr "Nghỉ phép"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_plan_area
+msgid "Topic in a set-up plan"
+msgstr "Chủ đề trong kế hoạch thiết lập"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Use a separate sign-in for client set-up and staff work."
+msgstr ""
+"Hãy dùng tài khoản riêng cho việc thiết lập và công việc của nhân viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Use your set-up page to make changes."
+msgstr "Hãy mở trang thiết lập của bạn để thay đổi."
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_res_users
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__user_id
+msgid "User"
+msgstr "Người dùng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "View"
+msgstr "Chế độ xem"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "We could not open the plan. Please try again."
+msgstr "Chưa mở được kế hoạch. Vui lòng thử lại."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Welcome"
+msgstr "Chào mừng bạn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Welcome,"
+msgstr "Chào mừng,"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_claims
+msgid "What can be claimed, limits"
+msgstr "Các khoản được hoàn và giới hạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "What will they use?"
+msgstr "Khách hàng sẽ dùng những gì?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:pb.cs.area,name:pb_client_setup.area_approvals
+msgid "Who approves what"
+msgstr "Ai duyệt việc gì"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Who fills it in?"
+msgstr "Ai sẽ điền?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Work email"
+msgstr "Email công việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Your Payobook set-up invitation"
+msgstr "Thư mời thiết lập Payobook"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_plat
+msgid "Your workspace"
+msgstr "Không gian làm việc của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "kinds"
+msgstr "loại"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "kinds of request"
+msgstr "loại yêu cầu"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "questions"
+msgstr "câu hỏi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "short questions, saved as you go. Here is what we will ask about."
+msgstr ""
+"câu hỏi ngắn. Câu trả lời được lưu khi bạn điền. Sau đây là những nội dung "
+"chúng tôi sẽ hỏi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "· Getting set up"
+msgstr "· Bắt đầu thiết lập"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "· Invitation sent"
+msgstr "· Đã gửi thư mời"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This company is already live. You can read its plan."
+msgstr "Công ty đã bắt đầu sử dụng hệ thống. Bạn có thể xem kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "This company is already live. It has no set-up plan."
+msgstr "Công ty đã bắt đầu sử dụng hệ thống và không có kế hoạch thiết lập."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Always needed"
+msgstr "Luôn cần thiết"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "View all questions"
+msgstr "Xem tất cả câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Previous questions"
+msgstr "Các câu hỏi trước"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Next questions"
+msgstr "Các câu hỏi tiếp theo"

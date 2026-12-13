@@ -1,0 +1,948 @@
+# Client set-up translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "<b>1 · Answer</b><span>Tap, type, or tell us in your own words.</span>"
+msgstr ""
+"<b>1 · Jawab</b><span>Ketuk, ketik, atau ceritakan dengan kata-kata Anda "
+"sendiri.</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid ""
+"<b>2 · Send what you have</b><span>Handbook, shift table, a payslip, "
+"chats.</span>"
+msgstr ""
+"<b>2 · Kirim yang Anda punya</b><span>Buku panduan, jadwal sif, slip gaji, "
+"atau percakapan.</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid ""
+"<b>3 · Check examples</b><span>See real cases under your rules and confirm "
+"them.</span>"
+msgstr ""
+"<b>3 · Periksa contoh</b><span>Lihat hasil aturan Anda pada kasus nyata, "
+"lalu konfirmasikan.</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid ""
+"<small>Not sure about something? Skip it or pass it to a colleague.</small>"
+msgstr ""
+"<small>Masih ragu? Lewati atau teruskan pertanyaannya kepada rekan "
+"kerja.</small>"
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_plan_area_area_once
+msgid "A topic can appear only once in a plan."
+msgstr "Setiap topik hanya boleh muncul sekali dalam rencana."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "About"
+msgstr "Sekitar"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__active
+msgid "Active"
+msgstr "Aktif"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__adapter_key
+msgid "Adapter Key"
+msgstr "Kode penghubung"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Add"
+msgstr "Tambah"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Add a person"
+msgstr "Tambah orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Add questions to the plan before sending it."
+msgstr "Tambahkan pertanyaan sebelum mengirim rencana."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Add the main contact first."
+msgstr "Tambahkan narahubung utama terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Administrator's plan"
+msgstr "Rencana administrator"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__analyst_id
+msgid "Analyst"
+msgstr "Analis"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Analyst’s work login"
+msgstr "Nama pengguna kerja analis"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Answering will open here when it is ready."
+msgstr "Anda dapat menjawab di sini setelah semuanya siap."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Apply"
+msgstr "Terapkan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__path
+msgid "Approval path"
+msgstr "Urutan persetujuan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__area_ids
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__area_id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__area_id
+msgid "Area"
+msgstr "Bagian"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Assign analyst"
+msgstr "Pilih analis"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__choice
+msgid "Choice"
+msgstr "Pilihan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a member of staff who can work in this company."
+msgstr "Pilih staf yang memiliki akses ke perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a password and open your welcome page"
+msgstr "Pilih kata sandi dan buka halaman sambutan Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Choose a person"
+msgstr "Pilih seseorang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a person for each selected topic."
+msgstr "Pilih seseorang untuk setiap topik yang dicentang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a person on this plan."
+msgstr "Pilih seseorang dalam rencana ini."
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_claims
+msgid "Claims and travel"
+msgstr "Klaim biaya dan perjalanan"
+
+#. module: pb_client_setup
+#: model:ir.actions.client,name:pb_client_setup.action_plan
+#: model:ir.ui.menu,name:pb_client_setup.menu_plan
+msgid "Client set-up"
+msgstr "Penyiapan klien"
+
+#. module: pb_client_setup
+#: model:res.groups,name:pb_client_setup.group_cs_client
+msgid "Client set-up contact"
+msgstr "Narahubung penyiapan klien"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_plan
+msgid "Client set-up plan"
+msgstr "Rencana penyiapan klien"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Client's welcome page"
+msgstr "Halaman sambutan klien"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__company_id
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_co
+msgid "Company and look"
+msgstr "Perusahaan dan tampilan"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_connected
+msgid "Connected systems and reports"
+msgstr "Sistem terhubung dan laporan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__contact_ids
+msgid "Contact"
+msgstr "Narahubung"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__create_uid
+msgid "Created by"
+msgstr "Dibuat oleh"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__create_date
+msgid "Created on"
+msgstr "Tanggal dibuat"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__description
+msgid "Description"
+msgstr "Keterangan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__detail
+msgid "Detail"
+msgstr "Penjelasan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Details"
+msgstr "Penjelasan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_ir_http__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_ir_model_access__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_res_users__display_name
+msgid "Display Name"
+msgstr "Nama tampilan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Download"
+msgstr "Unduh"
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_contact_user_once
+msgid "Each client sign-in belongs to one plan."
+msgstr "Setiap akun klien hanya terhubung ke satu rencana."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__email
+msgid "Email"
+msgstr "Email"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__enabled
+msgid "Enabled"
+msgstr "Aktif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Enter a name and a valid work email."
+msgstr "Masukkan nama dan alamat email kerja yang benar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Enter the work login of a staff member in this company."
+msgstr "Masukkan nama pengguna kerja seorang staf di perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
+msgid "Example"
+msgstr "Contoh"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Examples"
+msgstr "Contoh"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Excel, out and back"
+msgstr "Ekspor dan impor kembali dengan Excel"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__file
+msgid "File"
+msgstr "Berkas"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_connected
+msgid "Files, connections and reports"
+msgstr "Berkas, koneksi, dan laporan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__fixed
+msgid "Fixed"
+msgstr "Selalu aktif"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/controllers/welcome.py:0
+msgid "Getting set up"
+msgstr "Memulai penyiapan"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_ir_http
+msgid "HTTP Routing"
+msgstr "Perutean HTTP"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Hello %(name)s,"
+msgstr "Halo %(name)s,"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_hire
+msgid "Hiring"
+msgstr "Perekrutan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_ir_http__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_ir_model_access__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_res_users__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__icon
+msgid "Icon"
+msgstr "Ikon"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Import filled sheet"
+msgstr "Impor lembar yang sudah diisi"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__words
+msgid "In your own words"
+msgstr "Dengan kata-kata Anda sendiri"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Invitations are ready to send by email."
+msgstr "Undangan siap dikirim melalui email."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__invited_at
+msgid "Invited At"
+msgstr "Waktu undangan"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_ppl
+msgid "Jobs, sites, who runs what"
+msgstr "Jabatan, tempat kerja, dan penanggung jawab"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_leave
+msgid "Kinds of leave, days a year"
+msgstr "Jenis cuti dan jumlah hari per tahun"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Language"
+msgstr "Bahasa"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__write_uid
+msgid "Last Updated by"
+msgstr "Terakhir diperbarui oleh"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__write_date
+msgid "Last Updated on"
+msgstr "Terakhir diperbarui pada"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_learn
+msgid "Learning"
+msgstr "Pelatihan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Let's set up Payobook for"
+msgstr "Mari siapkan Payobook untuk"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__list
+msgid "List"
+msgstr "Daftar"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__main_contact_id
+msgid "Main Contact"
+msgstr "Narahubung utama"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Main contact"
+msgstr "Narahubung utama"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__mode
+msgid "Mode"
+msgstr "Cara pengisian"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_ir_model_access
+msgid "Model Access"
+msgstr "Hak akses data"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_learn
+msgid "Must-do courses"
+msgstr "Kursus wajib"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__name
+msgid "Name"
+msgstr "Nama"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_co
+msgid "Name, logo, colours"
+msgstr "Nama, logo, dan warna"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid ""
+"One sheet per area. The same questions, with an answer column and a notes "
+"column."
+msgstr ""
+"Satu lembar untuk setiap bagian. Pertanyaannya sama, dengan kolom jawaban "
+"dan kolom catatan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only a platform administrator can change the plan."
+msgstr "Hanya administrator platform yang dapat mengubah rencana."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Opening your plan…"
+msgstr "Membuka rencana…"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__mode__analyst
+msgid "Our analyst"
+msgstr "Analis kami"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__owner_id
+msgid "Owner"
+msgstr "Penanggung jawab"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_pay
+msgid "Pay day, allowances, payslip"
+msgstr "Hari gajian, tunjangan, dan slip gaji"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_pay
+msgid "Payroll"
+msgstr "Penggajian"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_ppl
+msgid "People and jobs"
+msgstr "Staf dan jabatan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "People and topics"
+msgstr "Orang dan topik"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_approvals
+msgid "People who check and agree requests"
+msgstr "Orang yang memeriksa dan menyetujui permintaan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__plan_id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__plan_id
+msgid "Plan"
+msgstr "Rencana"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Please choose an action on the plan."
+msgstr "Pilih tindakan pada rencana."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Please help set up Payobook for %(company)s. These are your topics:"
+msgstr "Mohon bantu siapkan Payobook untuk %(company)s. Berikut topik Anda:"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Prefer a spreadsheet?"
+msgstr "Lebih suka lembar kerja?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Put back"
+msgstr "Kembalikan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Questions in the plan"
+msgstr "Pertanyaan dalam rencana"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__omitted_ids
+msgid "Questions left out"
+msgstr "Pertanyaan yang disisihkan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Remove question"
+msgstr "Sisihkan pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid ""
+"Remove what does not apply to this client. It can be put back any time."
+msgstr ""
+"Sisihkan pertanyaan yang tidak berlaku untuk klien ini. Anda dapat "
+"mengembalikannya kapan saja."
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_talent
+msgid "Review cycle, rating scale"
+msgstr "Siklus penilaian dan skala nilai"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_talent
+msgid "Reviews and goals"
+msgstr "Penilaian dan sasaran"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__rules
+msgid "Rules"
+msgstr "Aturan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "See what the client gets"
+msgstr "Lihat yang akan dilihat klien"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__selected_by_default
+msgid "Selected By Default"
+msgstr "Dicentang sejak awal"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Send"
+msgstr "Kirim"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__sequence
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__sequence
+msgid "Sequence"
+msgstr "Urutan"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_plat
+msgid "Set by Payobook, with your input"
+msgstr "Diatur oleh Payobook dengan masukan Anda"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_contact
+msgid "Set-up contact"
+msgstr "Narahubung penyiapan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Set-up plan"
+msgstr "Rencana penyiapan"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_question
+msgid "Set-up question"
+msgstr "Pertanyaan penyiapan"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_area
+msgid "Set-up topic"
+msgstr "Topik penyiapan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__shape
+msgid "Shape"
+msgstr "Bentuk jawaban"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_time
+msgid "Shifts and attendance"
+msgstr "Sif dan kehadiran"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_time
+msgid "Shifts, late and overtime rules"
+msgstr "Sif, aturan keterlambatan dan lembur"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Show for all questions"
+msgstr "Tampilkan untuk semua pertanyaan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Sign out"
+msgstr "Keluar"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Spreadsheet answers are not available yet."
+msgstr "Jawaban lewat lembar kerja belum tersedia."
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_hire
+msgid "Stages, forms, offer letter"
+msgstr "Tahap perekrutan, formulir, dan surat penawaran kerja"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Start"
+msgstr "Mulai"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__mode__client
+msgid "The client"
+msgstr "Klien"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "The plan"
+msgstr "Rencana"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The restricted sign-in could not be created."
+msgstr "Akun dengan akses terbatas belum dapat dibuat."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "There are no questions in this topic yet."
+msgstr "Belum ada pertanyaan dalam topik ini."
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_plan_company_once
+msgid "This company already has a set-up plan."
+msgstr "Perusahaan ini sudah memiliki rencana penyiapan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid ""
+"This email already has a sign-in. Use a separate email for client set-up."
+msgstr ""
+"Email ini sudah memiliki akun. Gunakan email terpisah untuk penyiapan klien."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This invitation is not available."
+msgstr "Undangan ini tidak tersedia."
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_contact_email_once
+msgid "This person is already on the plan."
+msgstr "Orang ini sudah ada dalam rencana."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This question is not on the plan."
+msgstr "Pertanyaan ini tidak ada dalam rencana."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This topic is always needed."
+msgstr "Topik ini selalu diperlukan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This topic is not on the plan."
+msgstr "Topik ini tidak ada dalam rencana."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Tick what is needed now. More can be added later."
+msgstr ""
+"Centang yang diperlukan sekarang. Anda dapat menambah bagian lain nanti."
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_leave
+msgid "Time off"
+msgstr "Cuti"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_plan_area
+msgid "Topic in a set-up plan"
+msgstr "Topik dalam rencana penyiapan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Use a separate sign-in for client set-up and staff work."
+msgstr "Gunakan akun terpisah untuk penyiapan klien dan pekerjaan staf."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Use your set-up page to make changes."
+msgstr "Buka halaman penyiapan Anda untuk membuat perubahan."
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_res_users
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__user_id
+msgid "User"
+msgstr "Pengguna"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "View"
+msgstr "Tampilan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "We could not open the plan. Please try again."
+msgstr "Rencana belum dapat dibuka. Silakan coba lagi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Welcome"
+msgstr "Selamat datang"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Welcome,"
+msgstr "Selamat datang,"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,description:pb_client_setup.area_claims
+msgid "What can be claimed, limits"
+msgstr "Biaya yang boleh diklaim dan batasnya"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "What will they use?"
+msgstr "Apa yang akan mereka gunakan?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:pb.cs.area,name:pb_client_setup.area_approvals
+msgid "Who approves what"
+msgstr "Siapa menyetujui apa"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Who fills it in?"
+msgstr "Siapa yang mengisi?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Work email"
+msgstr "Email kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Your Payobook set-up invitation"
+msgstr "Undangan penyiapan Payobook Anda"
+
+#. module: pb_client_setup
+#: model:pb.cs.area,name:pb_client_setup.area_plat
+msgid "Your workspace"
+msgstr "Ruang kerja Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "kinds"
+msgstr "jenis"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "kinds of request"
+msgstr "jenis permintaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "questions"
+msgstr "pertanyaan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "short questions, saved as you go. Here is what we will ask about."
+msgstr ""
+"pertanyaan singkat. Jawaban tersimpan saat Anda mengisi. Berikut hal-hal "
+"yang akan kami tanyakan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "· Getting set up"
+msgstr "· Memulai penyiapan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "· Invitation sent"
+msgstr "· Undangan terkirim"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This company is already live. You can read its plan."
+msgstr ""
+"Perusahaan ini sudah menggunakan sistem. Anda dapat membaca rencananya."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "This company is already live. It has no set-up plan."
+msgstr ""
+"Perusahaan ini sudah menggunakan sistem dan tidak memiliki rencana "
+"penyiapan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Always needed"
+msgstr "Selalu diperlukan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "View all questions"
+msgstr "Lihat semua pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Previous questions"
+msgstr "Pertanyaan sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Next questions"
+msgstr "Pertanyaan berikutnya"

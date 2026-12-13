@@ -1,0 +1,39 @@
+<odoo>
+  <template id="welcome" name="Client welcome">
+    <html t-att-lang="lang.replace('_','-')">
+      <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
+      </head>
+      <body class="pbim pbgs cs-welcome">
+        <header t-if="not preview" class="pbgs-top"><div class="pbgs-crumb"><b t-out="welcome['company']"/> · Getting set up</div><div class="pbgs-sp"/>
+          <form method="post" action="/client-setup/language" class="cs-controls">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <label>Language <select name="lang"><option t-foreach="languages" t-as="language" t-att-value="language.code" t-att-selected="language.code == lang" t-out="language.name"/></select></label>
+            <button class="pbgs-btn pbgs-btn--sm">Apply</button>
+          </form><a class="cs-link" href="/web/session/logout">Sign out</a>
+        </header>
+        <main class="pbgs-stage cs-welcome-inner">
+          <div class="pbgs-q"><span class="pbgs-eyebrow" t-if="welcome['name']">Welcome, <t t-out="welcome['name']"/></span><span t-else="" class="pbgs-eyebrow">Welcome</span>
+          <h1>Let's set up Payobook for <t t-out="welcome['company']"/></h1>
+          <p>About <t t-out="welcome['total']"/> short questions, saved as you go. Here is what we will ask about.</p></div>
+          <div class="cs-grid">
+            <div class="cs-area" t-foreach="welcome['topics']" t-as="topic">
+              <span t-att-class="'cs-icon fa fa-' + icons.get(topic['icon'], 'list')" aria-hidden="true"></span>
+              <span><b t-out="topic['name']"/>
+                <small t-if="topic['approvals']"><t t-out="topic['paths']"/> kinds of request</small>
+                <small t-else=""><t t-out="topic['count']"/> questions <t t-if="topic['owner']">· <t t-out="topic['owner']"/></t></small>
+              </span>
+            </div>
+          </div>
+          <section class="pbgs-card pbgs-pad">
+            <div class="cs-row"><b>1 · Answer</b><span>Tap, type, or tell us in your own words.</span></div>
+            <div class="cs-row"><b>2 · Send what you have</b><span>Handbook, shift table, a payslip, chats.</span></div>
+            <div class="cs-row"><b>3 · Check examples</b><span>See real cases under your rules and confirm them.</span></div>
+          </section>
+          <div class="pbgs-nav"><small>Not sure about something? Skip it or pass it to a colleague.</small><button class="pbgs-btn pbgs-btn--pri" disabled="disabled">Start</button></div>
+          <p class="pbgs-sub">Answering will open here when it is ready.</p>
+        </main>
+      </body>
+    </html>
+  </template>
+</odoo>

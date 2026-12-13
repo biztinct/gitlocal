@@ -1,0 +1,20 @@
+<odoo>
+    <record id="group_cs_client" model="res.groups">
+        <field name="name">Client set-up contact</field>
+    </record>
+    <record id="plan_company" model="ir.rule">
+        <field name="name">Set-up plans in your companies</field>
+        <field name="model_id" ref="model_pb_cs_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="contact_company" model="ir.rule">
+        <field name="name">Contacts in your companies</field>
+        <field name="model_id" ref="model_pb_cs_contact"/>
+        <field name="domain_force">[('plan_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="topic_company" model="ir.rule">
+        <field name="name">Plan topics in your companies</field>
+        <field name="model_id" ref="model_pb_cs_plan_area"/>
+        <field name="domain_force">[('plan_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

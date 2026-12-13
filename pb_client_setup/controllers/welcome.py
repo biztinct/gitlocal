@@ -1,0 +1,68 @@
+from odoo import http
+from odoo.addons.auth_signup.controllers.main import AuthSignupHome
+from odoo.http import request
+from werkzeug.exceptions import Forbidden, abort
+
+from ..models.access import CLIENT_GROUP
+
+
+class ClientWelcome(http.Controller):
+    def _contact(self):
+        user = request.env.user
+        if not user._has_group(CLIENT_GROUP) or not user.share:
+            raise Forbidden()
+        # Derive company and membership from the authenticated account only.
+        contact = request.env['pb.cs.contact'].sudo().search([('user_id', '=', user.id),
+                        ('plan_id.company_id', '=', user.sudo().company_id.id)], limit=1)
+        if not contact:
+            raise Forbidden()
+        return contact
+
+    @http.route('/client-setup', auth='user', type='http', methods=['GET'], sitemap=False)
+    def welcome(self):
+        contact = self._contact()
+        lang = request.session.get('cs_language') or request.env.user.lang
+        contact = contact.with_context(lang=lang)
+        request.update_context(lang=lang)
+        data = contact.plan_id._welcome(contact)
+        return self._render_welcome(data, lang, preview=False)
+
+    @http.route('/client-setup/preview', auth='user', type='http', methods=['GET'], sitemap=False)
+    def preview(self):
+        plan = request.env['pb.cs.plan']._admin_plan()
+        if not plan:
+            return request.not_found()
+        if plan.main_contact_id:
+            data = plan._welcome(plan.main_contact_id)
+        else:
+            topics = plan._topics()
+            data = {'name': '', 'company': plan.company_id.name, 'topics': topics,
+                    'total': sum(t['count'] for t in topics), 'paths': sum(t['paths'] for t in topics)}
+        return self._render_welcome(data, request.env.lang, preview=True)
+
+    def _render_welcome(self, data, lang, *, preview):
+        languages = request.env['res.lang'].sudo().search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
+        response = request.render('pb_client_setup.welcome', {'welcome': data, 'languages': languages, 'lang': lang,
+            'preview': preview, 'page_title': request.env._('Getting set up') + ' · Payobook',
+            'icons': {'shield': 'shield', 'building': 'building', 'users': 'users',
+                'banknote': 'money', 'clock': 'clock-o', 'calendar': 'calendar', 'fileText': 'file-text-o',
+                'briefcase': 'briefcase', 'target': 'bullseye', 'graduationCap': 'graduation-cap', 'link': 'link'}})
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+
+    @http.route('/client-setup/language', auth='user', type='http', methods=['POST'], sitemap=False)
+    def language(self, lang=None):
+        self._contact()
+        if lang in ('en_US', 'vi_VN', 'id_ID') and request.env['res.lang'].sudo().search_count([('code', '=', lang)]):
+            request.session['cs_language'] = lang
+        return request.redirect('/client-setup', 303)
+
+
+class ClientSignup(AuthSignupHome):
+    def do_signup(self, qcontext, do_login=True):
+        result = super().do_signup(qcontext, do_login=do_login)
+        if do_login and request.session.uid and request.env.user._has_group(CLIENT_GROUP):
+            # The standard form has validated the token, set the password and completed sign-in.
+            # Finish before the website account page and its generic welcome email.
+            abort(request.redirect('/client-setup', 303))
+        return result

@@ -1,0 +1,8 @@
+<odoo>
+    <record id="action_plan" model="ir.actions.client">
+        <field name="name">Client set-up</field>
+        <field name="tag">pb_client_setup.plan</field>
+        <field name="path">client-setup-plan</field>
+    </record>
+    <menuitem id="menu_plan" name="Client set-up" action="action_plan" groups="base.group_system" sequence="95"/>
+</odoo>
