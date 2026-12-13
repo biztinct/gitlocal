@@ -185,3 +185,24 @@ class TestClientWelcome(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(urlsplit(response.url).path, '/client-setup')
         self.assertIn('Welcome, Mira', html.fromstring(response.content).text_content())
+
+    def test_first_answer_renders_a_revision_and_saves(self):
+        self.authenticate(None, None)
+        login = html.fromstring(self.url_open('/web/login').content)
+        token = login.xpath('//input[@name="csrf_token"]/@value')[0]
+        self.url_open('/web/login', data={'login': 'orchid-http-case@example.invalid',
+                                         'password': self.password, 'csrf_token': token, 'redirect': '/client-setup'})
+        question = self.env.ref('pb_client_setup.q_py_02')
+        url = '/client-setup/answers?question=%s' % question.id
+        doc = html.fromstring(self.url_open(url).content)
+        revision = doc.xpath('//body/@data-revision')
+        self.assertEqual(revision, ['0'])
+        token = doc.xpath('//input[@name="csrf_token"]/@value')[0]
+        saved = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': token, 'question': str(question.id), 'revision': revision[0],
+            'action': 'save', 'value': '{"choice":"other","words":"Each Friday"}'})
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json()['revision'], 1)
+        self.assertEqual(saved.json()['summary'], 'Each Friday')
+        doc = html.fromstring(self.url_open(url).content)
+        self.assertEqual(doc.xpath('//textarea[@name="words"]/text()'), ['Each Friday'])

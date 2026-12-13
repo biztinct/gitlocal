@@ -38,3 +38,36 @@
         .cs-welcome-inner .cs-row { flex-wrap: wrap; gap: 3px; }
     }
 }
+
+.pbim.pbgs.cs-answers {
+    .cs-answer-work { grid-template-columns: minmax(180px, 225px) minmax(0, 1fr) minmax(210px, 300px); max-width: 1480px; margin: auto; }
+    .pbgs-steps { max-height: calc(100vh - 100px); overflow-y: auto; }
+    .pbgs-steps summary { padding: 8px; font-weight: 700; }
+    .pbgs-step { text-decoration: none; color: inherit; }
+    .pbgs-step b, .pbgs-step small { display: block; }
+    .pbgs-step[aria-current="step"] { background: var(--pbgs-card); box-shadow: var(--pbgs-shadow); }
+    .cs-answer-editor { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .cs-answer-editor label { min-width: 0; }
+    .cs-answer-editor textarea, .cs-answer-editor input:not([type="radio"]):not([type="file"]), .cs-answer-editor select {
+        background: var(--pbgs-card); border: 1px solid var(--pbgs-line); border-radius: 8px;
+        padding: 8px; max-width: 100%; font: inherit;
+    }
+    .cs-answer-editor textarea { display: block; width: 100%; resize: vertical; }
+    .cs-answer-editor [name="words"] { min-height: 150px; }
+    .cs-answer-editor [hidden] { display: none; }
+    [data-rows] { display: grid; gap: 8px; }
+    .cs-answer-row { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; }
+    [data-shape="path"] [data-rows] { display: flex; flex-wrap: wrap; align-items: center; }
+    [data-shape="path"] .cs-answer-row { align-items: center; padding: 6px 10px; border-radius: 12px; }
+    .cs-answer-row:first-child .cs-step-then { display: none; }
+    .cs-answer-row label { flex: 1 1 100px; }
+    .cs-answer-row input, .cs-answer-row select { display: block; width: 100%; }
+    .cs-upload input[type="file"] { width: 100%; }
+    .pbgs-col h2 { font-size: 19px; }
+    @media (max-width: 870px) {
+        .cs-answer-work { grid-template-columns: minmax(0, 1fr); }
+        .pbgs-steps { position: static; max-height: 140px; display: flex; flex-direction: row; overflow: auto; gap: 12px; }
+        .pbgs-steps details { min-width: 130px; }
+        .pbgs-steps details[open] { min-width: 220px; }
+    }
+}

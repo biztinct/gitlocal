@@ -51,10 +51,16 @@ class ClientWelcome(http.Controller):
         return response
 
     @http.route('/client-setup/language', auth='user', type='http', methods=['POST'], sitemap=False)
-    def language(self, lang=None):
-        self._contact()
+    def language(self, lang=None, stage=None, question=None):
+        if stage == 'answers':
+            request.env['pb.cs.plan']._answer_actor()
+        else:
+            self._contact()
         if lang in ('en_US', 'vi_VN', 'id_ID') and request.env['res.lang'].sudo().search_count([('code', '=', lang)]):
             request.session['cs_language'] = lang
+        if stage == 'answers':
+            return request.redirect_query('/client-setup/answers',
+                                          query={'question': int(question)} if str(question).isdigit() else {}, code=303)
         return request.redirect('/client-setup', 303)
 
 

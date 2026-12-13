@@ -1,0 +1,119 @@
+from odoo import models
+from odoo.exceptions import UserError
+
+
+# Stored values are stable. Labels come from the same translation system as the questions.
+CHOICES = {
+    'WS-08': [('work', 'Use a work sign-in'), ('local', 'Use a Payobook password')],
+    'WS-16': [('read', 'Look things up'), ('prepare', 'Prepare a change for a person to check')],
+    'WF-24': [('clock', 'Clock in'), ('project', 'Record project time'), ('both', 'Both'), ('neither', 'Neither')],
+    'LV-04': [('day', 'Whole days'), ('half', 'Half days'), ('hours', 'Hours')],
+    'AT-02': [('absence', 'Flag an absence'), ('check', 'Ask a supervisor to check')],
+    'AT-05': [('approved', 'Approved weeks only'), ('recorded', 'Recorded hours')],
+    'PY-02': [('last_working', 'Last working day of the month'), ('next_5', '5th of the next month'),
+              ('next_10', '10th of the next month')],
+    'PY-05': [('monthly', 'Once a month'), ('split', 'More than one pay run')],
+    'NS-04': [('badge', 'A badge'), ('pin', 'A personal number'), ('both', 'A badge and a personal number')],
+    'NS-25': [('leave', 'Include the leave on the timesheet'), ('exclude', 'Keep leave off the timesheet')],
+}
+LATE = [('none', 'Nothing is taken off'), ('minutes', 'The minutes late are not paid'),
+        ('half_hour', '30 minutes are not paid'), ('hour', '1 hour is not paid'),
+        ('four_hours', '4 hours are not paid'), ('bonus', 'The attendance bonus is lost for that day')]
+APPROVERS = [('manager', 'Their manager'), ('manager2', 'Manager’s manager'), ('role', 'A role'),
+             ('person', 'A named person'), ('amount', 'Only above an amount')]
+
+
+class QuestionEditor(models.Model):
+    _inherit = 'pb.cs.question'
+
+    def _choices(self):
+        self.ensure_one()
+        options = CHOICES.get(self.bank_key, [('yes', 'Yes'), ('no', 'No')])
+        return [{'key': key, 'label': self.env._(label), 'usual': self.editor == 'payday' and key == 'next_5'}
+                for key, label in options]
+
+    def _columns(self):
+        self.ensure_one()
+        if self.editor == 'shifts':
+            return [{'key': key, 'label': self.env._(label), 'type': kind} for key, label, kind in
+                    [('name', 'Shift name', 'text'), ('start', 'Start', 'time'), ('end', 'End', 'time'),
+                     ('break', 'Unpaid break in minutes', 'number')]]
+        # Each translated label retains the stable position of its English field.
+        hint = self.answer_hint or self.env._('Your answer')
+        return [{'key': str(i), 'label': part.strip()[:1].upper() + part.strip()[1:], 'type': 'text'}
+                for i, part in enumerate(hint.splitlines()) if part.strip()]
+
+    def _clean_answer(self, value):
+        self.ensure_one()
+        bad = UserError(self.env._('Check the answer and try again.'))
+        if not isinstance(value, dict):
+            raise bad
+
+        def text(value, limit=12000):
+            if not isinstance(value, str) or len(value) > limit:
+                raise bad
+            return value
+
+        if self.shape == 'choice':
+            key = value.get('choice', '')
+            if not key:
+                return {}
+            if key not in {'other', *(item['key'] for item in self._choices())}:
+                raise bad
+            return {'choice': key, 'words': text(value.get('words', ''))}
+        if self.shape == 'words':
+            words = text(value.get('words', ''))
+            result = {'words': words} if words else {}
+            if value.get('confirmed'):
+                statement = text(value.get('statement', ''))
+                if not words.strip() or not statement.strip():
+                    raise bad
+                result.update(confirmed=True, statement=statement, quote=words, edited=statement != words)
+            return result
+        if self.shape == 'file':
+            return {}
+        rows = value.get('rows', [])
+        if not isinstance(rows, list) or len(rows) > 600:
+            raise bad
+        if self.shape == 'path':
+            keys = {'kind', 'name', 'amount', 'currency'}
+        elif self.editor == 'late':
+            keys = {'from', 'to', 'outcome', 'who'}
+        else:
+            keys = {col['key'] for col in self.with_context(lang='en_US')._columns()}
+        clean = []
+        for row in rows:
+            if not isinstance(row, dict) or set(row) - keys:
+                raise bad
+            item = {key: text(val, 1500) for key, val in row.items()}
+            if any(val.strip() for val in item.values()):
+                clean.append(item)
+        if self.shape == 'path' and any(row.get('kind') not in dict(APPROVERS) for row in clean):
+            raise bad
+        if self.editor == 'late':
+            if any(row.get('outcome') not in dict(LATE) or row.get('who') not in self._audiences() for row in clean):
+                raise bad
+        return {'rows': clean} if clean else {}
+
+    def _audiences(self):
+        result = {'all': self.env._('Everyone')}
+        if 'hr.employee' in self.env and 'pb_attendance_category' in self.env['hr.employee']._fields:
+            field = self.env['hr.employee']._fields['pb_attendance_category']
+            result.update(dict(field._description_selection(self.env)))
+        return result
+
+    def _summary(self, value):
+        if not value:
+            return ''
+        if self.shape == 'choice':
+            choice = next((c['label'] for c in self._choices() if c['key'] == value.get('choice')), '')
+            return value.get('words', '') if value.get('choice') == 'other' else choice
+        if self.shape == 'words':
+            return value.get('statement') or value.get('words', '')
+        rows = value.get('rows', [])
+        if self.shape == 'path':
+            return ' → '.join(str(row.get('name') or self.env._(dict(APPROVERS).get(row.get('kind'), 'A role')))
+                              for row in rows)
+        if self.editor == 'shifts':
+            return ', '.join(row.get('name', '') for row in rows if row.get('name'))
+        return self.env._('%(count)s lines', count=len(rows)) if rows else ''

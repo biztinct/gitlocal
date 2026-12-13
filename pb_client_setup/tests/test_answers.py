@@ -1,0 +1,132 @@
+from odoo import Command
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestSetupAnswers(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
+        cls.company = cls.env['res.company'].create({'name': 'Orchid Lake Studio'})
+        cls.plan = cls.env['pb.cs.plan'].with_company(cls.company)._admin_plan()
+        cls.people = cls.env['pb.cs.contact']
+        for name, login in [('Linden North', 'north-answers@example.invalid'), ('Mira Brook', 'brook-answers@example.invalid')]:
+            user = cls.env['res.users'].with_context(no_reset_password=True).create({
+                'name': name, 'login': login, 'company_id': cls.company.id, 'company_ids': [Command.set(cls.company.ids)],
+                'group_ids': [Command.set(cls.env.ref('pb_client_setup.group_cs_client').ids)]})
+            cls.people |= cls.env['pb.cs.contact'].create({'plan_id': cls.plan.id, 'name': name,
+                                                          'email': login, 'user_id': user.id})
+        cls.main, cls.pay_owner = cls.people
+        cls.plan.main_contact_id = cls.main
+        cls.plan.area_ids.filtered('enabled').owner_id = cls.main
+        cls.plan.area_ids.filtered(lambda row: row.area_id == cls.env.ref('pb_client_setup.area_pay')).owner_id = cls.pay_owner
+        cls.service = cls.env['pb.cs.plan'].with_user(cls.main.user_id)
+        cls.shifts = cls.env.ref('pb_client_setup.q_wf_01')
+        cls.late = cls.env.ref('pb_client_setup.q_wf_07')
+        cls.payday = cls.env.ref('pb_client_setup.q_py_02')
+
+    def test_t1_t3_overnight_shifts_restore(self):
+        shifts = {'rows': [{'name': name, 'start': start, 'end': end, 'break': '30'}
+                           for name, start, end in [('Morning', '07:30', '16:30'), ('Evening', '12:00', '21:00'),
+                                                   ('Night', '19:30', '04:30')]]}
+        saved = self.service._save_answer(self.shifts.id, 0, 'save', shifts)
+        self.assertEqual(saved.value, shifts)
+        self.plan.change_plan('include_question', self.shifts.id, False)
+        with self.assertRaises(AccessError):
+            self.service._answer_for(self.shifts.id)
+        self.plan.change_plan('include_question', self.shifts.id, True)
+        self.assertEqual(self.service._answer_for(self.shifts.id)[-1].value, shifts)
+        with self.assertRaises(UserError):
+            self.service._save_answer(self.shifts.id, 0, 'save', {'rows': []})
+        self.assertEqual(saved.value, shifts)
+
+    def test_t4_t5_other_and_skip(self):
+        own = {'choice': 'other', 'words': 'The Wednesday after the boat returns.'}
+        saved = self.service._save_answer(self.payday.id, 0, 'save', own)
+        self.assertEqual(saved.value, own)
+        self.service._save_answer(self.payday.id, saved.revision, 'skip')
+        self.assertEqual(saved.state, 'skipped')
+        self.service._save_answer(self.payday.id, saved.revision, 'restore')
+        self.assertEqual((saved.state, saved.value), ('answered', own))
+
+    def test_t2_scoped_answers(self):
+        reader = self.env['pb.cs.plan'].with_user(self.pay_owner.user_id)
+        self.assertEqual(reader._answer_for(self.payday.id)[3], self.payday)
+        with self.assertRaises(AccessError):
+            reader._save_answer(self.shifts.id, 0, 'save', {'rows': []})
+        with self.assertRaises(AccessError):
+            reader._attach_answer_file(self.shifts.id, 0, 'sample.txt', b'sample')
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        with self.assertRaises(UserError):
+            reader._save_answer(self.payday.id, 0, 'talk')
+
+    def test_t19_help_is_separate(self):
+        questions = self.service._answer_for(False)[2]
+        self.assertTrue(questions)
+        self.assertTrue(all(q.example and q.detail for q in questions))
+        self.assertFalse(self.env['pb.cs.answer'].search_count([('plan_id', '=', self.plan.id)]))
+
+    def test_words_and_private_file(self):
+        question = self.env.ref('pb_client_setup.q_in_16')
+        words = 'We check the paper sheet every Friday.'
+        row = self.service._save_answer(question.id, 0, 'save',
+            {'words': words, 'statement': 'Check the paper sheet on Friday.', 'confirmed': True})
+        self.assertEqual(row.value['quote'], words)
+        self.assertTrue(row.value['edited'])
+        self.service._attach_answer_file(question.id, row.revision, 'orchid-notice.txt', words.encode())
+        self.assertEqual(row.file_ids.name, 'orchid-notice.txt')
+        self.assertFalse(row.file_ids.attachment_id.public)
+
+
+    def test_invalid_or_skipped_answer_keeps_previous_state(self):
+        with self.assertRaises(UserError):
+            self.service._save_answer(self.payday.id, 0, 'save', {'choice': 'invalid'})
+        self.assertFalse(self.service._answer_for(self.payday.id)[-1])
+        skipped = self.service._save_answer(self.payday.id, 0, 'skip')
+        with self.assertRaises(UserError):
+            self.service._attach_answer_file(self.payday.id, skipped.revision, 'example.txt', b'example')
+        with self.assertRaises(UserError):
+            self.service._save_answer(self.payday.id, skipped.revision, 'save', {'choice': 'next_5'})
+        self.assertEqual(skipped.state, 'skipped')
+        self.assertFalse(skipped.file_ids)
+
+    def test_worked_example_uses_real_shift_and_rule(self):
+        if 'pb.attendance.policy' not in self.env:
+            self.skipTest('Attendance is optional on this database.')
+        shift = self.service._save_answer(self.shifts.id, 0, 'save', {
+            'rows': [{'name': 'Night', 'start': '21:00', 'end': '06:00', 'break': '60'}]})
+        rule = {'from': '10', 'to': '', 'who': 'all', 'outcome': 'half_hour'}
+        late = self.service._save_answer(self.late.id, 0, 'save', {'rows': [rule]})
+        rows = {self.shifts.id: shift, self.late.id: late}
+        self.assertIn('7.5 hours', self.plan._worked_example(self.shifts, rows)['text'])
+        self.service._save_answer(self.late.id, late.revision, 'save', {'rows': [dict(rule, **{'from': '15'})]})
+        self.assertIn('No rule covers', self.plan._worked_example(self.shifts, rows)['text'])
+        self.service._save_answer(self.late.id, late.revision, 'save', {'rows': [rule, rule]})
+        self.assertIn('Two rules cover', self.plan._worked_example(self.shifts, rows)['text'])
+
+    def test_pass_one_blank_question_to_a_new_colleague(self):
+        self.service._pass_question(self.shifts.id, 0, 0, 'Sol Moss', 'sol-questions@example.invalid')
+        contact = self.plan.contact_ids.filtered(lambda c: c.email == 'sol-questions@example.invalid')
+        self.assertTrue(contact.user_id.share)
+        self.assertTrue(contact.user_id._has_group('pb_client_setup.group_cs_client'))
+        reader = self.env['pb.cs.plan'].with_user(contact.user_id)
+        self.assertEqual(reader._answer_for(False)[2], self.shifts)
+        self.assertEqual(self.plan._welcome(contact)['total'], 1)
+        with self.assertRaises(AccessError):
+            reader._answer_for(self.payday.id)
+        with self.assertRaises(UserError):
+            self.service._save_answer(self.shifts.id, 1, 'talk')
+        reader._save_answer(self.shifts.id, 1, 'save', {'rows': [{'name': 'Night'}]})
+        self.assertEqual(self.service._answer_for(self.shifts.id)[-1].value['rows'][0]['name'], 'Night')
+        self.assertEqual(self.env['mail.mail'].search_count([('email_to', '=', contact.email),
+                                                            ('subject', '=', 'A set-up question for you')]), 1)
+
+    def test_existing_files_and_answers_stay_private_when_passing(self):
+        self.service._attach_answer_file(self.shifts.id, 0, 'example.txt', b'Invented example')
+        with self.assertRaises(UserError):
+            self.service._pass_question(self.shifts.id, 1, self.pay_owner.id, None, None)
+        reader = self.env['pb.cs.plan'].with_user(self.pay_owner.user_id)
+        with self.assertRaises(AccessError):
+            reader._answer_for(self.shifts.id)

@@ -4,3 +4,5 @@ access_cs_question_admin,Set-up question administrator,model_pb_cs_question,base
 access_cs_contact_admin,Set-up contact administrator,model_pb_cs_contact,base.group_system,1,1,1,1
 access_cs_plan_admin,Set-up plan administrator,model_pb_cs_plan,base.group_system,1,1,1,1
 access_cs_plan_area_admin,Set-up plan_area administrator,model_pb_cs_plan_area,base.group_system,1,1,1,1
+access_pb_cs_answer_admin,Client answers,model_pb_cs_answer,base.group_system,1,1,1,1
+access_pb_cs_answer_file_admin,Files for a question,model_pb_cs_answer_file,base.group_system,1,1,1,1

@@ -45,6 +45,9 @@ class Routing(models.AbstractModel):
         method = request.httprequest.method
         if path in ('/client-setup', '/client-setup/language', '/web/session/logout', '/pb_tenancy/paused'):
             return
+        if path in ('/client-setup/answers', '/client-setup/answers/save', '/client-setup/answers/file',
+                    '/client-setup/answers/pass'):
+            return
         if path.startswith('/web/assets/') and method in ('GET', 'HEAD'):
             return
         if uid and request.env['res.users'].sudo().browse(uid)._has_group(CLIENT_GROUP):

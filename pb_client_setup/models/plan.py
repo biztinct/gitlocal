@@ -34,6 +34,24 @@ class SetupQuestion(models.Model):
                               ('path', 'Approval path'), ('file', 'File'), ('words', 'In your own words')],
                              required=True)
     adapter_key = fields.Char()
+    bank_key = fields.Char(index=True)
+    answer_hint = fields.Text(translate=True)
+    editor = fields.Selection([('shifts', 'Shifts'), ('late', 'Late arrivals'), ('payday', 'Pay day')])
+    process_key = fields.Char(index=True)
+    applies_to_id = fields.Many2one('pb.cs.area', ondelete='restrict')
+    _bank_key_once = models.Constraint('unique(bank_key)', 'Each catalogue question needs its own place.')
+
+    @api.model
+    def _in_plan(self, plan, areas):
+        questions = self.search([('area_id', 'in', areas.ids)])
+        paths = questions.filtered('process_key')
+        available = set()
+        if paths and 'biz.approval.process' in self.env:
+            available = set(self.env['biz.approval.process'].sudo().search([
+                ('key', 'in', paths.mapped('process_key'))]).mapped('key'))
+        enabled = plan.area_ids.filtered('enabled').area_id
+        return questions.filtered(lambda q: not q.process_key or (q.process_key in available and
+                                  (not q.applies_to_id or q.applies_to_id in enabled)))
 
 
 class SetupContact(models.Model):
@@ -48,6 +66,22 @@ class SetupContact(models.Model):
     invited_at = fields.Datetime(readonly=True, copy=False)
     _email_once = models.Constraint('unique(plan_id, email)', 'This person is already on the plan.')
     _user_once = models.Constraint('unique(user_id)', 'Each client sign-in belongs to one plan.')
+
+    def _make_sign_in(self, destination):
+        self.ensure_one()
+        users = self.env['res.users'].sudo().with_context(no_reset_password=True)
+        if self.user_id or users.with_context(active_test=False).search_count([('login', '=ilike', self.email)], limit=1):
+            raise UserError(self.env._('This email already has a sign-in. Use a separate email for client set-up.'))
+        group = self.env.ref('pb_client_setup.group_cs_client')
+        company = self.plan_id.company_id
+        user = users.create({'login': self.email, 'email': self.email, 'name': self.name,
+                             'company_id': company.id, 'company_ids': [Command.set(company.ids)],
+                             'group_ids': [Command.set(group.ids)], 'lang': self.env.lang})
+        if not user.share or user._has_group('base.group_user'):
+            raise ValidationError(self.env._('The restricted sign-in could not be created.'))
+        self.user_id = user
+        user.partner_id.signup_prepare(signup_type='signup')
+        return user.partner_id._get_signup_url_for_action(url=destination)[user.partner_id.id]
 
 
 class PlanArea(models.Model):
@@ -78,6 +112,7 @@ class SetupPlan(models.Model):
     company_id = fields.Many2one('res.company', required=True, ondelete='cascade', index=True)
     mode = fields.Selection([('client', 'The client'), ('analyst', 'Our analyst')], required=True, default='client')
     analyst_id = fields.Many2one('res.users', ondelete='restrict')
+    notified_analyst_id = fields.Many2one('res.users', ondelete='set null', copy=False)
     main_contact_id = fields.Many2one('pb.cs.contact', ondelete='restrict')
     contact_ids = fields.One2many('pb.cs.contact', 'plan_id')
     area_ids = fields.One2many('pb.cs.plan.area', 'plan_id')
@@ -133,9 +168,11 @@ class SetupPlan(models.Model):
         areas = self.area_ids.sorted(lambda row: (row.area_id.sequence, row.id))
         if not editing:
             areas = areas.filtered('enabled')
-            if contact and contact != self.main_contact_id:
-                areas = areas.filtered(lambda row: self.mode == 'client' and row.owner_id == contact)
-        questions = self.env['pb.cs.question'].search([('area_id', 'in', areas.area_id.ids)])
+        questions = self.env['pb.cs.question']._in_plan(self, areas.area_id)
+        if contact and not editing and contact != self.main_contact_id:
+            questions = self._question_scope(contact)
+            areas = areas.filtered(lambda row: (self.mode == 'client' and row.owner_id == contact)
+                                   or row.area_id in questions.area_id)
         omitted = set(self.omitted_ids.ids)
         grouped = questions.grouped('area_id')
         approvals = self.env.ref('pb_client_setup.area_approvals')
@@ -147,7 +184,7 @@ class SetupPlan(models.Model):
             owner = self.analyst_id if self.mode == 'analyst' else row.owner_id
             topic = {'id': area.id, 'name': area.name, 'description': area.description, 'icon': area.icon,
                      'count': len(selected), 'approvals': area == approvals,
-                     'paths': len(selected.filtered(lambda q: q.shape == 'path')) if area == approvals else 0,
+                     'paths': len(selected.filtered('process_key')),
                      'owner': owner.name or '', 'enabled': row.enabled}
             if editing:
                 topic.update(fixed=area.fixed, owner_id=row.owner_id.id,
@@ -174,6 +211,7 @@ class SetupPlan(models.Model):
     def _snapshot(self):
         self.ensure_one()
         return {'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode, 'analyst': self.analyst_id.name or '',
+                'my_assignment': self.mode == 'analyst' and self.analyst_id.id == self.env.uid,
                 'topics': self._topics(editing=True), 'main': self.main_contact_id.id,
                 'people': [{'id': c.id, 'name': c.name, 'sent': bool(c.invited_at)} for c in self.contact_ids],
                 'welcome': self._welcome(self.main_contact_id) if self.main_contact_id else False}
@@ -236,21 +274,11 @@ class SetupPlan(models.Model):
         people = plan.main_contact_id
         if plan.mode == 'client':
             people |= topics.owner_id
-        Users = self.env['res.users'].sudo().with_context(no_reset_password=True)
-        group = self.env.ref('pb_client_setup.group_cs_client')
         for contact in people.filtered(lambda c: not c.invited_at):
-            if Users.with_context(active_test=False).search_count([('login', '=ilike', contact.email)], limit=1):
-                raise UserError(self.env._('This email already has a sign-in. Use a separate email for client set-up.'))
-            user = Users.create({'login': contact.email, 'email': contact.email, 'name': contact.name,
-                                 'company_id': plan.company_id.id, 'company_ids': [Command.set(plan.company_id.ids)],
-                                 'group_ids': [Command.set(group.ids)], 'lang': self.env.lang})
-            if not user.share or user._has_group('base.group_user'):
-                raise ValidationError(self.env._('The restricted sign-in could not be created.'))
-            contact.user_id = user
+            link = contact._make_sign_in('/client-setup')
+            user = contact.user_id
             recipient = contact.with_context(lang=user.lang)
             welcome = plan.with_context(lang=user.lang)._welcome(recipient)
-            user.partner_id.signup_prepare(signup_type='signup')
-            link = user.partner_id._get_signup_url_for_action(url='/client-setup')[user.partner_id.id]
             body = Markup('<p>%s</p><p>%s</p><ul>%s</ul><p><a href="%s">%s</a></p>') % (
                 self.env._('Hello %(name)s,', name=contact.name),
                 self.env._('Please help set up Payobook for %(company)s. These are your topics:', company=plan.company_id.name),
@@ -259,4 +287,16 @@ class SetupPlan(models.Model):
             self.env['mail.mail'].sudo().create({'subject': self.env._('Your Payobook set-up invitation'),
                                                  'body_html': body, 'email_to': contact.email, 'auto_delete': True})
             contact.invited_at = fields.Datetime.now()
+        if plan.mode == 'analyst' and plan.analyst_id != plan.notified_analyst_id:
+            analyst = plan.analyst_id
+            if not analyst.email:
+                raise UserError(self.env._('Add a work email for the analyst before sending the plan.'))
+            link = plan.company_id.get_base_url().rstrip('/') + '/client-setup/answers'
+            translated = self.with_context(lang=analyst.lang).env
+            body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (
+                translated._('Please fill in the set-up questions with %(company)s.', company=plan.company_id.name),
+                link, translated._('Open my questions'))
+            self.env['mail.mail'].sudo().create({'subject': translated._('Your client set-up questions'),
+                                                 'email_to': analyst.email, 'body_html': body, 'auto_delete': True})
+            plan.notified_analyst_id = analyst
         return plan._snapshot()
