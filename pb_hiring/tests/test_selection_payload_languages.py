@@ -2,15 +2,15 @@
 
 import ast
 import json
-from inspect import unwrap
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 from lxml import html
 
 from odoo import fields
+from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.exceptions import UserError
+from odoo.http import Response
 from odoo.modules.module import get_module_path
 from odoo.tests import tagged
 
@@ -333,9 +333,11 @@ class TestSelectionPayloadLanguages(SelectionAssertions, OfferCase):
         for lang in LANGUAGES:
             with self.subTest(lang=lang):
                 local = offer.with_context(lang=lang)
-                request = SimpleNamespace(env=local.env, render=lambda template, values: values)
-                with patch.object(joining_pages, 'request', request):
-                    values = unwrap(type(page).hiring_week_view)(page, ask.token)
+                with MockRequest(local.env, path=f'/hiring/w/{ask.token}', context={'lang': lang}) as request:
+                    request.render.return_value = Response()
+                    page.hiring_week_view(ask.token)
+                    template, values = request.render.call_args.args
+                self.assertEqual(template, 'pb_hiring.hiring_week_page')
                 reasons = self.labels(local, local._name, 'drop_reason')
                 self.assertEqual(values['facts']['answer'], self.labels(local, local._name, 'week_answer')['still_on'])
                 self.assertEqual(dict(values['reasons']), reasons)
