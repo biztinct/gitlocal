@@ -144,6 +144,14 @@ Locations below are from the P8 source. Key-only checks validate stored choices 
 
 The draft covers 65 distinct texts across five scorecards, their prompts and help, four pre-joining tasks, six background checks and six document requests. The migration checks the English value and each existing translation. It skips archived rows. The XML IDs identify the product check and document lines. Company markers preserve deleted starter rows on upgrade.
 
+## What still matches English
+
+Country and brand names, currency and file codes, addresses used as examples, numeric badges, punctuation and strings composed entirely of substitutions keep their original spelling. Indonesian also uses *status*, *video* and *agenda*. The inventory includes technical field names captured by extraction. Product-owned document and background-check seed values are counted in the raw catalogue inventory and translated on the stored row. Historical mail or company-edited text with no exact match in the shipping XML is preserved. Stored notes keep the language in which they were written.
+
+The shared Pay review covered 955 visible keys in Pay, 157 in Pay Builder, 103 in Pay Packages and 532 in Pay Scales. The Indonesian Pay catalogue initially lacked translations for all 955 visible keys. Twelve now legitimately match English. In Vietnamese, nine of those 955 match English. The module table also includes technical keys.
+
+The browser registration audit checked 2,643 distinct frontend strings in Hiring. It found two Indonesian labels that previously appeared only as Python or model translations and corrected eight missing source references in each language.
+
 ## Verification and release
 
 On the isolated p0clone copy, released P8 passed 778 of 784 Hiring tests (five failures and one error). The P8 handover recorded 771 of 784 on its fixture. The candidate migration filled 39 rows on the p0clone copy. All four active stage presets, four seeded adverts and six active application forms there had names in both languages after upgrade.

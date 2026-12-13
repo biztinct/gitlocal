@@ -104,6 +104,8 @@ Most likely to bite in P1:
 | OR51 | P8 | **A route's "your turn" notice is queued in `biz.approval.outbox`** (delivered by its cron as a message + to-do), not made as a `mail.activity` at send-in — count the outbox to prove "one notice". |
 | OR52 | P8 | **Module-level `_()` reads the REQUEST's language** (OR30): an RPC made right after `res.users.write({'lang': …})` in the same session still answers in the session's earlier language (seeded scorecard names came back in the previous run's language in the walk script). Reload / re-authenticate before judging; `_description_selection(env)` follows the call's context. |
 | OR53 | Hiring translations | On a private clone owned by postgres, HTTP tests need the explicit clone database with an empty database filter, a loopback bind and database listing disabled. A nonempty filter made new anonymous sessions look for databases owned by the application user. Valid public links then returned 404 before reaching the Hiring controller. |
+| OR54 | Hiring translations | For editable records with a product XML ID, a catalogue model reference can install words even after the company has changed the English. Compare the current English with the complete shipped field before filling each missing language via `update_field_translations`. Apply the same guard during installation and migration. |
+| OR55 | Hiring translations | When a staff or agency notice specifies the reader address, the mail renderer can still select a different language from the business record. Pass the resolved reader language to the template language classification as well as the record context. Exercise the queued message with an English sender. |
 
 ## Phase log
 
