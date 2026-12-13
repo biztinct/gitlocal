@@ -1,0 +1,214 @@
+"""Compare translated payloads with the field metadata a client sees in the same language."""
+
+from odoo import fields
+from odoo.exceptions import UserError
+from odoo.tests import tagged
+
+from .test_interviews import InterviewCase
+from .test_offer import OfferCase
+
+
+LANGUAGES = ('en_US', 'vi_VN', 'id_ID')
+
+
+class SelectionAssertions:
+
+    def labels(self, reader, model, field):
+        metadata = reader.env[model].fields_get([field], attributes=['selection'])
+        return dict(metadata[field]['selection'])
+
+    def assertOptions(self, reader, options, model, field):
+        expected = self.labels(reader, model, field)
+        self.assertEqual([(row['key'], row['label']) for row in options], list(expected.items()))
+
+
+@tagged('post_install', '-at_install', 'hiring_translations')
+class TestSelectionPayloadLanguages(SelectionAssertions, OfferCase):
+
+    def test_board_filter_options_and_setup(self):
+        options = (
+            ('states', 'pb.hiring.requisition', 'state'),
+            ('role_types', 'pb.hiring.requisition', 'role_type'),
+            ('budget_states', 'pb.hiring.requisition', 'budget_status'),
+            ('request_states', 'pb.hiring.requisition', 'request_state'),
+            ('screen_tags', 'hr.applicant', 'pb_screen'),
+            ('interview_states', 'pb.hiring.interview', 'state'),
+            ('modes', 'pb.hiring.interview', 'mode'),
+            ('step_kinds', 'pb.hiring.interview', 'kind'),
+            ('no_show_reasons', 'pb.hiring.interview', 'no_show_by'),
+            ('delay_kinds', 'pb.hiring.reschedule', 'delay_kind'),
+            ('decisions', 'pb.hiring.interview', 'decision'),
+            ('recommendations', 'pb.hiring.feedback', 'recommendation'),
+            ('offer_states', 'pb.hiring.offer', 'state'),
+            ('bgv_results', 'pb.hiring.bgv.item', 'result'),
+            ('offer_kinds', 'pb.hiring.offer.line', 'kind'),
+            ('offer_periods', 'pb.hiring.offer.line', 'period'),
+        )
+        for lang in LANGUAGES:
+            reader = self.env['pb.hiring'].sudo().with_context(lang=lang)
+            board = reader.get_board(limit=1)
+            for key, model, field in options:
+                with self.subTest(lang=lang, key=key):
+                    self.assertOptions(reader, board[key], model, field)
+            setup = reader.get_setup()
+            for section, key, model, field in (
+                ('scorecards', 'families', 'pb.hiring.scorecard', 'family'),
+                ('scorecards', 'rounds', 'pb.hiring.scorecard', 'applies_to'),
+                ('scorecards', 'kinds', 'pb.hiring.scorecard.part', 'kind'),
+                ('scorecards', 'decisions', 'pb.hiring.feedback', 'decision'),
+                ('prejoin', 'kinds', 'pb.hiring.prejoin', 'kind'),
+                ('prejoin', 'owners', 'pb.hiring.prejoin', 'owner'),
+            ):
+                with self.subTest(lang=lang, key=key):
+                    self.assertOptions(reader, setup[section][key], model, field)
+
+    def test_role_request_candidate_and_export(self):
+        self.applicant.pb_screen = 'shortlisted'
+        self.req._ensure_advert()
+        self.env['pb.hiring.step'].sudo().create({
+            'requisition_id': self.req.id, 'name': 'DEMO interview', 'kind': 'interview',
+        })
+        for lang in LANGUAGES:
+            with self.subTest(lang=lang):
+                req = self.req.with_context(lang=lang)
+                facade = req.env['pb.hiring'].sudo()
+                role = facade.get_requisition(req.id)
+                for key, field in (('state_label', 'state'), ('role_type_label', 'role_type'),
+                                   ('budget_label', 'budget_status')):
+                    self.assertEqual(role[key], self.labels(req, req._name, field)[req[field]])
+                for key, model, field in (('steps', 'pb.hiring.step', 'kind'),
+                                          ('jds', 'pb.hiring.jd', 'state')):
+                    self.assertTrue(role[key])
+                    choices = self.labels(req, model, field)
+                    for row in role[key]:
+                        self.assertEqual(row[field + '_label'], choices[row[field]])
+                self.assertOptions(req, role['role_families'], req._name, 'scorecard_family')
+                scheduling = facade.get_schedule_defaults(self.applicant.id)
+                families = self.labels(req, 'pb.hiring.scorecard', 'family')
+                rounds = self.labels(req, 'pb.hiring.scorecard', 'applies_to')
+                schedule_cards = {item['id']: item['family'] for item in scheduling['scorecards']}
+                for item in role['scorecard_choices']:
+                    card = req.env['pb.hiring.scorecard'].browse(item['id'])
+                    self.assertEqual(item['family'], families[card.family])
+                    self.assertEqual(item['applies'], rounds[card.applies_to])
+                    self.assertEqual(schedule_cards[card.id], item['family'])
+                request = facade._request_block(req)
+                self.assertEqual(request['label'], self.labels(req, req._name, 'request_state')[req.request_state])
+                self.assertOptions(req, request['budget_agreements'], req._name, 'budget_agreement')
+                budget = req._approval_detail(False)['chips'][-1]['value']
+                self.assertEqual(budget, role['budget_label'])
+                _, rows = req.env['pb.hiring.analytics']._roles_sheet({'department_id': self.dept.id})
+                exported = next(item for item in rows if item[0] == req.title)
+                self.assertEqual(exported[3:5], [role['state_label'], request['label']])
+                candidate = next(item for item in facade._candidates(req) if item['id'] == self.applicant.id)
+                screen = self.labels(req, 'hr.applicant', 'pb_screen')['shortlisted']
+                self.assertEqual(candidate['screen_label'], screen)
+                self.assertEqual(facade.get_candidate(self.applicant.id)['screen_label'], screen)
+
+    def test_offer_approval_journey_prejoin_and_documents(self):
+        offer = self._offer()
+        offer.write({'week_answer': 'still_on', 'join_status': 'pending', 'drop_reason': 'other_offer'})
+        for lang in LANGUAGES:
+            with self.subTest(lang=lang):
+                local = offer.with_context(lang=lang)
+                facade = local.env['pb.hiring'].sudo()
+                reason = self.labels(local, local._name, 'drop_reason')[local.drop_reason]
+                self.assertEqual(local.pb_drop_words, reason)
+                row = facade._offer_row(local, full=True)
+                self.assertEqual(row['drop_words'], reason)
+                panel = facade._joining_payload(local, can_recruit=True)
+                self.assertEqual(panel['dropped_words'], reason)
+                self.assertEqual(panel['join_status_label'], self.labels(local, local._name, 'join_status')['pending'])
+                self.assertEqual(panel['week']['answer_label'], self.labels(local, local._name, 'week_answer')['still_on'])
+                self.assertOptions(local, panel['drop_reasons'], local._name, 'drop_reason')
+                document_model = 'pb.hiring.offer.document'
+                self.assertOptions(local, panel['doc_kinds'], document_model, 'kind')
+                doc_kinds = self.labels(local, document_model, 'kind')
+                for item in local._doc_set()['rows']:
+                    self.assertEqual(item['label'], doc_kinds[item['kind']])
+                document = local.env[document_model].new({'offer_id': local.id, 'kind': 'employment_agreement'})
+                self.assertEqual(document.display_name, doc_kinds[document.kind])
+                self.assertIn(document.display_name, document._vault_name())
+                periods = self.labels(local, 'pb.hiring.offer.line', 'period')
+                kinds = self.labels(local, 'pb.hiring.offer.line', 'kind')
+                approval = local._approval_detail(False)['rows']
+                for item, approval_item in zip(row['lines'], approval, strict=True):
+                    self.assertEqual(item['kind_label'], kinds[item['kind']])
+                    self.assertEqual(item['period_label'], periods[item['period']])
+                    self.assertEqual(approval_item[2], item['period_label'])
+                    self.assertIn(item['period_label'], str(local._lines_table()))
+                chips = {c['key']: c['note'] for c in facade._journey(local.requisition_id)['chips']}
+                self.assertEqual(chips['offer'], row['state_label'])
+                self.assertEqual(chips['candidate'], row['decision_label'])
+                bgv = local.requisition_id.bgv_ids[:1]
+                self.assertEqual(chips['bgv'], self.labels(local, bgv._name, 'state')[bgv.state])
+                state = self.labels(local, local._name, 'state')[local.state]
+                for action in (local.action_record_signed, local.action_change_join_date,
+                               local.action_did_not_join, local.action_confirm_joined):
+                    with self.subTest(action=action.__name__), self.assertRaises(UserError) as caught:
+                        if action.__name__ == 'action_change_join_date':
+                            action(fields.Date.today())
+                        else:
+                            action()
+                    self.assertIn(state, str(caught.exception))
+
+    def test_channel_publish_panel_connector_and_agency_states(self):
+        channel_model = self.env['pb.hiring.channel'].sudo()
+        channel_model._ensure_for(self.company)
+        channel = channel_model.search([('company_id', '=', self.company.id), ('key', '=', 'linkedin')], limit=1)
+        self.assertTrue(channel)
+        channel.feed_enabled = True
+        for lang in LANGUAGES:
+            with self.subTest(lang=lang):
+                local = channel.with_context(lang=lang)
+                facade = local.env['pb.hiring'].sudo()
+                info = local._payload()
+                kind = self.labels(local, local._name, 'kind')[local.kind]
+                self.assertEqual(info['kind_label'], kind)
+                self.assertEqual(info['connector_label'], self.labels(local, local._name, 'connector')[local.connector])
+                catalogue = next(row for row in facade.job_board_catalogue()['boards'] if row['key'] == local.key)
+                self.assertEqual(catalogue['status'], self.labels(local, local._name, 'linkedin_source_stage')[
+                    local.linkedin_source_stage or 'draft'])
+                self.assertEqual(catalogue['onboarding_label'], self.labels(local, local._name, 'onboarding_stage')[
+                    local.onboarding_stage or 'not_started'])
+                role = self.req.with_context(lang=lang)
+                role_channel = local.env['pb.hiring.role.channel'].new({
+                    'requisition_id': role.id, 'channel_id': local.id, 'state': 'posted',
+                })
+                status = self.labels(local, role_channel._name, 'state')[role_channel.state]
+                self.assertEqual(local.env['pb.hiring.channel.connector'].status(role_channel)['note'], status)
+                panel = facade._p7_row_payload(role, role_channel, {}, False, False)
+                self.assertEqual((panel['kind_label'], panel['state_label']), (kind, status))
+                submission_model = local.env['pb.hiring.agency.submission']
+                for value in ('refused_rule', 'withdrawn', 'accepted'):
+                    submission = submission_model.new({'state': value, 'requisition_id': role.id})
+                    expected = (self.labels(local, submission._name, 'coarse_stage')['not_selected']
+                                if value == 'accepted' else self.labels(local, submission._name, 'state')[value])
+                    self.assertEqual(submission.coarse_label, expected)
+                referral = local.env['pb.hiring.referral'].new({'requisition_id': role.id})
+                self.assertEqual(referral.state_label, self.labels(local, referral._name, 'state')[referral.state])
+
+
+@tagged('post_install', '-at_install', 'hiring_translations')
+class TestInterviewSelectionPayloadLanguages(SelectionAssertions, InterviewCase):
+
+    def test_scorecard_verdict_and_interview_calendar(self):
+        interview = self._schedule(kind='interview')
+        feedback = interview.feedback_ids[:1]
+        self.assertTrue(feedback)
+        feedback.write({'decision': False, 'recommendation': 'strong_yes'})
+        for lang in LANGUAGES:
+            with self.subTest(lang=lang):
+                local = interview.with_context(lang=lang)
+                facade = local.env['pb.hiring'].sudo()
+                kind = self.labels(local, local._name, 'kind')[local.kind]
+                self.assertIn(kind, local._event_title())
+                form = feedback.with_context(lang=lang).page_facts()
+                self.assertOptions(local, form['decisions'], feedback._name, 'decision')
+                proxy_form = facade.get_feedback_form(feedback.id)
+                self.assertEqual(proxy_form['decisions'], form['decisions'])
+                self.assertOptions(local, form['recommendations'], feedback._name, 'recommendation')
+                block = facade._scorecard_block(local, fields.Datetime.now(), can_recruit=True)
+                row = next(item for item in block['rows'] if item['id'] == feedback.id)
+                verdict = self.labels(local, feedback._name, 'recommendation')['strong_yes']
+                self.assertEqual((row['decision_label'], row['verdict']), (verdict, verdict))
