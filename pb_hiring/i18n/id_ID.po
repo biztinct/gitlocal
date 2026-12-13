@@ -2867,6 +2867,7 @@ msgstr "Manajer perekrutan"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_f2.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 msgid "Interviewer"
 msgstr "Pewawancara"
