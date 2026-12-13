@@ -29657,8 +29657,10 @@ msgstr "Vẫn theo kế hoạch"
 
 #. module: pb_hiring
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__docreq_remind
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
 msgid "Still waiting on a document or two"
-msgstr "Còn thiếu một vài giấy tờ"
+msgstr "Vẫn còn một vài giấy tờ cần gửi"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_booking_slot__stop
@@ -39684,3 +39686,759 @@ msgstr "Số thứ tự vòng phỏng vấn của ứng viên. Đổi ngày ph�
 #: model:ir.model.fields,help:pb_hiring.field_res_users__pb_scheduling_link
 msgid "Your own Calendly (or similar) link. Moving a candidate into Recruiter review sends it to them in the \"Let's chat\" email."
 msgstr "Nhập liên kết Calendly hoặc trang đặt lịch riêng. Khi chuyển ứng viên sang bước chuyên viên tuyển dụng xét hồ sơ, email mời trao đổi sẽ gửi liên kết này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong> has signed the\n                    offer for <t t-out=\"object.job_title or ''\"/> and is expected to join on\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Until they start they are still a candidate: nothing is set up on the\n                    employee side yet. The recruiter is running the \"Before they join\"\n                    list — a buddy, their laptop and a first chat with the team — and you\n                    may get a short question about the buddy.\n                </p>\n                <p style=\"color:#64748B;\">Nothing is needed from you today. This is the heads-up.</p>\n                <p><a t-att-href=\"object.pb_board_url\" style=\"color:#4F46E5; font-weight:600;\">Open the hiring board</a></p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong> đã ký thư mời cho vị trí <t t-out=\"object.job_title or ''\"/> và dự kiến nhận việc vào\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Trước ngày bắt đầu, họ vẫn là ứng viên. Hồ sơ nhân viên chưa được thiết lập. Chuyên viên tuyển dụng đang chuẩn bị người hướng dẫn, máy tính và buổi gặp đầu tiên với nhóm. Có thể bạn sẽ nhận được câu hỏi ngắn về người hướng dẫn.\n                </p>\n                <p style=\"color:#64748B;\">Hôm nay bạn chưa cần làm gì. Chúng tôi gửi để bạn biết trước.</p>\n                <p><a t-att-href=\"object.pb_board_url\" style=\"color:#4F46E5; font-weight:600;\">Mở bảng tuyển dụng</a></p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong> signed the offer\n                    for <t t-out=\"object.job_title or ''\"/> but will not join.\n                </p>\n                <p t-if=\"object.pb_drop_words\" style=\"padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\">\n                    <t t-out=\"object.pb_drop_words\"/>\n                </p>\n                <p>\n                    The role stays open and counts this as an offer drop. The recruiter\n                    will look at the other finalists.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong> đã ký thư mời cho vị trí <t t-out=\"object.job_title or ''\"/> nhưng sẽ không nhận việc.\n                </p>\n                <p t-if=\"object.pb_drop_words\" style=\"padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\">\n                    <t t-out=\"object.pb_drop_words\"/>\n                </p>\n                <p>\n                    Vị trí vẫn đang mở. Trường hợp này được ghi nhận là đã ký nhưng không nhận việc. Chuyên viên tuyển dụng sẽ xem xét các ứng viên còn lại ở vòng cuối.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>'s joining date has\n                    moved<t t-if=\"object.pb_old_join_words\"> from <t t-out=\"object.pb_old_join_words\"/></t>\n                    to <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.join_date_reason\" style=\"padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\">\n                    <t t-out=\"object.join_date_reason\"/>\n                </p>\n                <p style=\"color:#64748B;\">Plans for their first day move with it.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>đã đổi ngày nhận việc<t t-if=\"object.pb_old_join_words\"> từ <t t-out=\"object.pb_old_join_words\"/></t>\n                    sang <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.join_date_reason\" style=\"padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\">\n                    <t t-out=\"object.join_date_reason\"/>\n                </p>\n                <p style=\"color:#64748B;\">Kế hoạch cho ngày làm việc đầu tiên cũng được chuyển theo.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong> joins\n                    your team as <t t-out=\"object.offer_id.job_title or ''\"/> on\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    A buddy is the colleague they can ask the small questions — where things\n                    are, who to talk to, how things are really done. Name one person, or a\n                    couple if you like; the first one you choose is their buddy on day one.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Name a buddy</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    It takes a minute and there is no sign-in. Please answer by\n                    <t t-out=\"object.pb_due_words or ''\"/>.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong> sẽ gia nhập nhóm bạn ở vị trí <t t-out=\"object.offer_id.job_title or ''\"/> vào ngày\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Người hướng dẫn là đồng nghiệp giúp người mới làm quen với nơi làm việc, biết hỏi ai và cách làm việc trong nhóm. Bạn có thể chọn một vài người. Người đầu tiên sẽ đón họ vào ngày đầu.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Chọn người hướng dẫn</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    Chỉ mất một phút và bạn không cần đăng nhập. Vui lòng trả lời trước\n                    <t t-out=\"object.pb_due_words or ''\"/>.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong> joins as\n                    <t t-out=\"object.offer_id.job_title or ''\"/> on\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>. Is that still right?\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url + '?a=still_on'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#15803D; color:#ffffff; text-decoration:none; font-weight:700;\">Still on</a>\n                    <a t-att-href=\"object.pb_link_url + '?a=changed'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#EEF2FF; color:#3730A3; text-decoration:none; font-weight:700;\">The date changed</a>\n                    <a t-att-href=\"object.pb_link_url + '?a=dropped'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#FFF1F2; color:#BE123C; text-decoration:none; font-weight:700;\">They will not join</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    One answer from any of you is enough; the others will see it. Each button\n                    opens a short page to confirm — nothing changes until you press there.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong> sẽ nhận việc ở vị trí\n                    <t t-out=\"object.offer_id.job_title or ''\"/> vào ngày\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>. Ngày này vẫn đúng chứ?\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url + '?a=still_on'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#15803D; color:#ffffff; text-decoration:none; font-weight:700;\">Vẫn đúng lịch</a>\n                    <a t-att-href=\"object.pb_link_url + '?a=changed'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#EEF2FF; color:#3730A3; text-decoration:none; font-weight:700;\">Ngày nhận việc đã đổi</a>\n                    <a t-att-href=\"object.pb_link_url + '?a=dropped'\" style=\"display:inline-block; margin:0 6px 8px 0; padding:11px 18px; border-radius:10px; background:#FFF1F2; color:#BE123C; text-decoration:none; font-weight:700;\">Sẽ không nhận việc</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    Chỉ cần một người trả lời. Những người khác sẽ thấy câu trả lời. Mỗi nút mở một trang xác nhận. Thay đổi chỉ có hiệu lực khi bạn xác nhận ở đó.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> is ticked on\n                    <t t-out=\"object.offer_id.candidate_name or ''\"/>'s Before they join list.\n                </p>\n                <p style=\"white-space:pre-line; padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\"><t t-out=\"object.pb_answer_words or ''\"/></p>\n                <p style=\"color:#64748B;\">They join on <t t-out=\"object.pb_join_words or ''\"/>.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> đã được đánh dấu hoàn tất cho\n                    <t t-out=\"object.offer_id.candidate_name or ''\"/>trong danh sách chuẩn bị nhận việc.\n                </p>\n                <p style=\"white-space:pre-line; padding:10px 14px; border-left:3px solid #E2E8F0; color:#334155;\"><t t-out=\"object.pb_answer_words or ''\"/></p>\n                <p style=\"color:#64748B;\">Ngày nhận việc là <t t-out=\"object.pb_join_words or ''\"/>.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    would like <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> to help find\n                    a <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object.country_id\"> in <t t-out=\"object.country_id.name or ''\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">We would like to close it by <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Open the role and put someone forward</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Put candidates forward on the portal, with their CV and their\n                    agreement. We cannot accept somebody who is already a candidate\n                    with us or who applied in the last six months; the portal tells\n                    you the date if so.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    muốn nhờ <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> hỗ trợ tuyển <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object.country_id\"> tại <t t-out=\"object.country_id.name or ''\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">Chúng tôi muốn tuyển xong trước <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Mở vị trí và giới thiệu ứng viên</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Hãy gửi hồ sơ ứng viên qua cổng thông tin, kèm CV và sự đồng ý của họ. Chúng tôi không thể tiếp nhận lại người đang là ứng viên hoặc đã ứng tuyển trong sáu tháng qua. Cổng thông tin sẽ hiển thị ngày nếu gặp trường hợp này.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    A first hello before <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong>\n                    starts as <t t-out=\"object.offer_id.job_title or ''\"/> on\n                    <t t-out=\"object.pb_join_words or ''\"/>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:14px 0; font-size:14px;\">\n                    <tr><td style=\"padding:4px 14px 4px 0; color:#64748B;\">When</td>\n                        <td style=\"padding:4px 0; font-weight:600;\"><t t-out=\"object.pb_when_words or ''\"/> · <t t-out=\"object.chat_minutes or 30\"/> minutes</td></tr>\n                    <tr><td style=\"padding:4px 14px 4px 0; color:#64748B;\">With</td>\n                        <td style=\"padding:4px 0;\"><t t-out=\"', '.join(object.chat_people_ids.mapped('name'))\"/></td></tr>\n                    <tr t-if=\"object.videocall_url or object.chat_where\"><td style=\"padding:4px 14px 4px 0; color:#64748B;\">Where</td>\n                        <td style=\"padding:4px 0;\"><t t-out=\"object.videocall_url or object.chat_where or ''\"/></td></tr>\n                </table>\n                <p>Nothing to prepare. The calendar file is attached — open it to put the chat in your diary.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    Buổi làm quen trước khi <strong><t t-out=\"object.offer_id.candidate_name or ''\"/></strong>\n                    bắt đầu ở vị trí <t t-out=\"object.offer_id.job_title or ''\"/> vào ngày\n                    <t t-out=\"object.pb_join_words or ''\"/>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:14px 0; font-size:14px;\">\n                    <tr><td style=\"padding:4px 14px 4px 0; color:#64748B;\">Thời gian</td>\n                        <td style=\"padding:4px 0; font-weight:600;\"><t t-out=\"object.pb_when_words or ''\"/> · <t t-out=\"object.chat_minutes or 30\"/> phút</td></tr>\n                    <tr><td style=\"padding:4px 14px 4px 0; color:#64748B;\">Cùng với</td>\n                        <td style=\"padding:4px 0;\"><t t-out=\"', '.join(object.chat_people_ids.mapped('name'))\"/></td></tr>\n                    <tr t-if=\"object.videocall_url or object.chat_where\"><td style=\"padding:4px 14px 4px 0; color:#64748B;\">Địa điểm</td>\n                        <td style=\"padding:4px 0;\"><t t-out=\"object.videocall_url or object.chat_where or ''\"/></td></tr>\n                </table>\n                <p>Bạn không cần chuẩn bị gì. Mở tệp lịch đính kèm để thêm buổi trò chuyện vào lịch cá nhân.</p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>Hello <t t-out=\"ctx.get('pb_person') or ''\"/>,</p>\n                <p>\n                    <t t-out=\"(object.company_id or user.company_id).pb_hiring_brand or (object.company_id or user.company_id).name or ''\"/>\n                    has given <strong><t t-out=\"object.name or ''\"/></strong> its own agency portal.\n                    There you see the roles we ask you to help with, put candidates\n                    forward with their CV, and follow how far each one gets.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"ctx.get('pb_signup_url') or ctx.get('pb_portal_url')\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Set your password and open the portal</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    The link works for a few days. After that, open\n                    <a t-att-href=\"ctx.get('pb_portal_url')\" style=\"color:#4F46E5;\"><t t-out=\"ctx.get('pb_portal_url') or ''\"/></a>\n                    and choose \"Reset password\" with this email address.\n                </p>\n                <p style=\"color:#64748B;\">\n                    One rule to know: we cannot accept somebody who is already a\n                    candidate with us or who applied to us in the last six months.\n                    If that happens, the portal tells you the date and nothing is sent.\n                </p>\n                <t t-out=\"(object.company_id or user.company_id).name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>Xin chào <t t-out=\"ctx.get('pb_person') or ''\"/>,</p>\n                <p>\n                    <t t-out=\"(object.company_id or user.company_id).pb_hiring_brand or (object.company_id or user.company_id).name or ''\"/>\n                    đã cấp cho <strong><t t-out=\"object.name or ''\"/></strong> một cổng thông tin riêng. Tại đây, bạn có thể xem các vị trí chúng tôi cần hỗ trợ, giới thiệu ứng viên kèm CV và theo dõi tiến độ của từng người.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"ctx.get('pb_signup_url') or ctx.get('pb_portal_url')\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Đặt mật khẩu và mở cổng thông tin</a>\n                </p>\n                <p style=\"color:#64748B;\">\n                    Liên kết có hiệu lực trong vài ngày. Sau đó, hãy mở\n                    <a t-att-href=\"ctx.get('pb_portal_url')\" style=\"color:#4F46E5;\"><t t-out=\"ctx.get('pb_portal_url') or ''\"/></a>\n                    rồi chọn “Đặt lại mật khẩu” bằng địa chỉ email này.\n                </p>\n                <p style=\"color:#64748B;\">\n                    Chúng tôi không thể tiếp nhận lại người đang là ứng viên hoặc đã ứng tuyển trong sáu tháng qua. Trong trường hợp đó, cổng thông tin sẽ hiển thị ngày và không gửi hồ sơ.\n                </p>\n                <t t-out=\"(object.company_id or user.company_id).name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>Hello <t t-out=\"object.user_id.name or ''\"/>,</p>\n                <p>\n                    <strong><t t-out=\"object.granted_by_id.name or 'The hiring team'\"/></strong>\n                    gave you access to <strong><t t-out=\"object.applicant_id.partner_name or ''\"/></strong>,\n                    a candidate for <t t-out=\"object.pb_role_title or ''\"/>.\n                </p>\n                <p t-if=\"object.pb_parts_words\">You can see: <t t-out=\"object.pb_parts_words\"/>.</p>\n                <p t-if=\"object.note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\"><t t-out=\"object.note\"/></p>\n                <p style=\"color:#64748B;\">Only what was shared with you is open to you; everything else stays with the hiring team.</p>\n                <p style=\"margin:20px 0;\">\n                    <a t-att-href=\"object.pb_board_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Open the hiring board</a>\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>Xin chào <t t-out=\"object.user_id.name or ''\"/>,</p>\n                <p>\n                    <strong><t t-out=\"object.granted_by_id.name or 'The hiring team'\"/></strong>\n                    đã cho phép bạn xem hồ sơ của <strong><t t-out=\"object.applicant_id.partner_name or ''\"/></strong>, ứng viên cho vị trí <t t-out=\"object.pb_role_title or ''\"/>.\n                </p>\n                <p t-if=\"object.pb_parts_words\">Bạn có thể xem: <t t-out=\"object.pb_parts_words\"/>.</p>\n                <p t-if=\"object.note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\"><t t-out=\"object.note\"/></p>\n                <p style=\"color:#64748B;\">Bạn chỉ xem được những mục đã chia sẻ với bạn. Các mục còn lại chỉ nhóm tuyển dụng xem được.</p>\n                <p style=\"margin:20px 0;\">\n                    <a t-att-href=\"object.pb_board_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Mở bảng tuyển dụng</a>\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    has answered the offer for\n                    <t t-out=\"object.job_title or ''\"/>.\n                </p>\n                <p style=\"font-size:16px;\">\n                    <t t-if=\"object.candidate_decision == 'accepted'\">They have accepted.</t>\n                    <t t-else=\"\">They have turned it down.</t>\n                </p>\n                <p t-if=\"object.candidate_comment\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.candidate_comment or ''\"/>\n                </p>\n                <p t-if=\"object.candidate_decision == 'accepted'\">\n                    Get the signed copy back and record it on the offer — that\n                    is what turns them into a joiner.\n                </p>\n                <p t-else=\"\" style=\"color:#4A5568;\">\n                    Nothing has changed on the board: the role is still open\n                    and they are still a candidate. It is worth asking why —\n                    it is usually the money or the notice period.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    đã trả lời thư mời nhận việc cho vị trí\n                    <t t-out=\"object.job_title or ''\"/>.\n                </p>\n                <p style=\"font-size:16px;\">\n                    <t t-if=\"object.candidate_decision == 'accepted'\">Ứng viên đã đồng ý.</t>\n                    <t t-else=\"\">Ứng viên đã từ chối.</t>\n                </p>\n                <p t-if=\"object.candidate_comment\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.candidate_comment or ''\"/>\n                </p>\n                <p t-if=\"object.candidate_decision == 'accepted'\">\n                    Nhận lại bản đã ký và lưu vào thư mời để chuyển ứng viên sang danh sách người sắp nhận việc.\n                </p>\n                <p t-else=\"\" style=\"color:#4A5568;\">\n                    Trên bảng tuyển dụng, vị trí vẫn mở và họ vẫn là ứng viên. Bạn nên hỏi lý do. Thường là do mức lương hoặc thời gian báo trước khi nghỉ việc.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    has started as\n                    <t t-out=\"object.job_title or ''\"/> on\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Their record, their contract and their pay package are all\n                    ready, and their welcome checklist has started. You will be\n                    asked for the few things only you can do — a desk, an\n                    introduction, their first week.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Nothing is needed from you today. This is the heads-up.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    đã bắt đầu làm việc ở vị trí\n                    <t t-out=\"object.job_title or ''\"/> vào ngày\n                    <strong><t t-out=\"object.pb_join_words or ''\"/></strong>.\n                </p>\n                <p>\n                    Hồ sơ, hợp đồng và gói lương đã sẵn sàng. Danh sách chào đón nhân viên mới cũng đã bắt đầu. Bạn sẽ được nhờ chuẩn bị chỗ ngồi, giới thiệu với đồng nghiệp và sắp xếp tuần làm việc đầu tiên.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Hôm nay bạn chưa cần làm gì. Chúng tôi gửi để bạn biết trước.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.pb_agency_name or ''\"/></strong>\n                    is now working on\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.name or ''\"/>).\n                </p>\n                <p style=\"color:#4A5568;\">\n                    They see the role on their own agency portal. Candidates\n                    they put forward arrive on the same board as everybody\n                    else's, tagged Agency, and what they deliver is counted on\n                    their own card — so in a year you will be able to say\n                    whether it was worth it.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.pb_agency_name or ''\"/></strong>\n                    hiện đang hỗ trợ tuyển vị trí\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.name or ''\"/>).\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Họ có thể xem vị trí trên cổng riêng. Ứng viên họ giới thiệu sẽ xuất hiện trên cùng bảng với các ứng viên khác, có nhãn Đơn vị tuyển dụng. Kết quả được ghi vào thẻ của đơn vị để bạn có thể đánh giá hiệu quả sau một năm.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.name or ''\"/>) is filled.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">People asked for</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.headcount or 1\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">People who joined</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.filled_count or 0\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Opened</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.opened_on or ''\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Filled</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.filled_on or ''\"/></td>\n                    </tr>\n                </table>\n                <p style=\"color:#4A5568;\">\n                    The advert has come off the careers page and the role is no\n                    longer open to referrals.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.name or ''\"/>) đã tuyển đủ.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Số người cần tuyển</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.headcount or 1\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Số người đã nhận việc</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.filled_count or 0\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Ngày mở tuyển</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.opened_on or ''\"/></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Ngày tuyển đủ</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.filled_on or ''\"/></td>\n                    </tr>\n                </table>\n                <p style=\"color:#4A5568;\">\n                    Tin tuyển dụng đã được gỡ khỏi trang tuyển dụng. Vị trí không còn nhận giới thiệu ứng viên.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.asked_employee_id.name or ''\"/>,</p>\n                <p t-if=\"ctx.get('pb_reminder')\" style=\"color:#92400E;\">\n                    A friendly reminder — this is reminder\n                    <t t-out=\"ctx.get('pb_reminder')\"/>.\n                </p>\n                <p>\n                    <strong><t t-out=\"object.asked_by_id.name or 'The hiring team'\"/></strong>\n                    asked you to complete the hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/>).\n                </p>\n                <p t-if=\"object.ask_message\" style=\"border-left:3px solid #4F46E5; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.ask_message\"/>\n                </p>\n                <p>\n                    It is one page. It saves as you type, so you can stop and\n                    come back. Pressing <strong>Send in</strong> at the end is\n                    your agreement to the role.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"object.pb_request_url\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Open the request\n                    </a>\n                </p>\n                <p style=\"color:#4A5568; font-size:13px;\">\n                    The link is yours; there is nothing to sign in to. The\n                    role can already be advertised and candidates met — the\n                    request only has to be agreed before an offer is sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.asked_employee_id.name or ''\"/>,</p>\n                <p t-if=\"ctx.get('pb_reminder')\" style=\"color:#92400E;\">\n                    Xin nhắc bạn, đây là lời nhắc lần thứ\n                    <t t-out=\"ctx.get('pb_reminder')\"/>.\n                </p>\n                <p>\n                    <strong><t t-out=\"object.asked_by_id.name or 'The hiring team'\"/></strong>\n                    đã nhờ bạn hoàn tất yêu cầu tuyển dụng cho vị trí\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/>).\n                </p>\n                <p t-if=\"object.ask_message\" style=\"border-left:3px solid #4F46E5; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.ask_message\"/>\n                </p>\n                <p>\n                    Chỉ có một trang và nội dung được lưu khi bạn nhập, nên bạn có thể quay lại sau. Khi bạn chọn <strong>Gửi yêu cầu</strong> ở cuối trang, bạn xác nhận đồng ý mở vị trí này.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"object.pb_request_url\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Mở yêu cầu\n                    </a>\n                </p>\n                <p style=\"color:#4A5568; font-size:13px;\">\n                    Liên kết dành riêng cho bạn và không cần đăng nhập. Nhóm tuyển dụng đã có thể đăng tin và gặp ứng viên. Yêu cầu chỉ cần được duyệt trước khi gửi thư mời nhận việc.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Good news — things are moving on\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                    Before we can put the offer in front of you we need a few\n                    documents. There is a page below with the list on it: you\n                    can do the whole thing from your phone and you do not need\n                    an account or a password.\n                </p>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Send my documents</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Or paste this into your browser:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p>\n                    We would like these by\n                    <strong><t t-out=\"object.deadline or ''\"/></strong>. If\n                    something is going to be difficult to find, reply to this\n                    email and say so — it is almost never a problem, and it is\n                    much better than going quiet.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Tin vui về hồ sơ ứng tuyển của bạn cho vị trí\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>. Trước khi gửi thư mời, chúng tôi cần một số giấy tờ. Hãy mở liên kết dưới đây để xem danh sách và gửi giấy tờ ngay trên điện thoại. Bạn không cần tài khoản hay mật khẩu.\n                </p>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Gửi giấy tờ của tôi</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Hoặc dán liên kết sau vào trình duyệt:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p>\n                    Vui lòng gửi trước\n                    <strong><t t-out=\"object.deadline or ''\"/></strong>. Nếu có giấy tờ khó tìm, hãy trả lời email này để chúng tôi biết. Thường chúng ta có thể cùng tìm cách giải quyết.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Thank you for your interest in\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                    We would like to meet you.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">When</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">How long</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.duration_minutes or 45\"/> minutes</td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Where</td>\n                        <td style=\"padding:6px 0;\">\n                            <a t-if=\"object.pb_join_url\" t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\">Join the video call</a>\n                            <t t-else=\"\" t-out=\"object.location or 'We will confirm this separately'\"/>\n                        </td>\n                    </tr>\n                </table>\n                <p t-if=\"object.pb_join_url\" style=\"color:#4A5568;\">\n                    The video link: <t t-out=\"object.pb_join_url\"/>\n                </p>\n                <p>\n                    A calendar file is attached — open it and the time\n                    will be in your own diary.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    If that time does not work, reply to this email and say so.\n                    Moving it is easy and it is far better than not coming.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Cảm ơn bạn đã quan tâm đến\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>. Chúng tôi muốn gặp bạn để trao đổi.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Thời gian</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Thời lượng</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.duration_minutes or 45\"/> phút</td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Địa điểm</td>\n                        <td style=\"padding:6px 0;\">\n                            <a t-if=\"object.pb_join_url\" t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\">Tham gia cuộc gọi video</a>\n                            <t t-else=\"\" t-out=\"object.location or 'We will confirm this separately'\"/>\n                        </td>\n                    </tr>\n                </table>\n                <p t-if=\"object.pb_join_url\" style=\"color:#4A5568;\">\n                    Liên kết gọi video: <t t-out=\"object.pb_join_url\"/>\n                </p>\n                <p>\n                    Hãy mở tệp lịch đính kèm để thêm lịch hẹn vào lịch cá nhân.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Nếu thời gian này chưa phù hợp, hãy trả lời email để chúng tôi sắp xếp lại. Chúng tôi rất mong nhận được phản hồi của bạn.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    We have <strong><t t-out=\"object.in_count or 0\"/></strong>\n                    of the <t t-out=\"object.wanted_count or 0\"/> things we\n                    asked you for. Your page is still open and it takes a\n                    minute:\n                </p>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Finish sending my documents</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Or paste this into your browser:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    If something is holding you up, just reply to this email.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Chúng tôi đã nhận được <strong><t t-out=\"object.in_count or 0\"/></strong>\n                    trong số <t t-out=\"object.wanted_count or 0\"/> mục đã yêu cầu. Trang của bạn vẫn mở và chỉ mất ít phút để hoàn tất:\n                </p>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Gửi nốt giấy tờ của tôi</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Hoặc dán liên kết sau vào trình duyệt:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Nếu bạn gặp khó khăn, hãy trả lời email này để chúng tôi hỗ trợ.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    We would like you to join us as\n                    <strong><t t-out=\"object.job_title or ''\"/></strong>,\n                    starting on\n                    <strong><t t-out=\"object.start_date or ''\"/></strong>.\n                    The full letter is attached to this email.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">A month</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.monthly_total or 0\"/> <t t-out=\"object.currency_id.name or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">A year</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.annual_total or 0\"/> <t t-out=\"object.currency_id.name or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Starting</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.start_date or ''\"/></td>\n                    </tr>\n                </table>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Read it and answer</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Or paste this into your browser:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Take your time, and ask us anything. If something here is\n                    not what you were expecting we would far rather talk about\n                    it than lose you over it.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.candidate_name or ''\"/>,</p>\n                <p>\n                    Chúng tôi mong bạn gia nhập ở vị trí\n                    <strong><t t-out=\"object.job_title or ''\"/></strong>, bắt đầu từ\n                    <strong><t t-out=\"object.start_date or ''\"/></strong>. Thư mời đầy đủ được đính kèm email này.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Mỗi tháng</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.monthly_total or 0\"/> <t t-out=\"object.currency_id.name or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Mỗi năm</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.annual_total or 0\"/> <t t-out=\"object.currency_id.name or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Bắt đầu từ</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.start_date or ''\"/></td>\n                    </tr>\n                </table>\n                <p style=\"margin:18px 0;\">\n                    <a t-att-href=\"object._token_url()\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">Đọc và trả lời</a>\n                </p>\n                <p style=\"font-size:13px; color:#64748B;\">\n                    Hoặc dán liên kết sau vào trình duyệt:<br/>\n                    <t t-out=\"object._token_url()\"/>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Hãy dành thời gian xem kỹ và hỏi chúng tôi những điều bạn muốn biết. Nếu có điểm nào khác với mong đợi, chúng tôi rất sẵn lòng trao đổi.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    (<t t-out=\"object.interview_id.requisition_id.title or ''\"/>,\n                    <t t-out=\"object.pb_round_label or ''\"/>) is waiting to hear\n                    from us, and we are waiting on your scorecard.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Fill in your scorecard\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    You will get one reminder a day until it is in. If you did\n                    not end up interviewing them, tell the recruiter and they\n                    will take you off.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    (<t t-out=\"object.interview_id.requisition_id.title or ''\"/>,\n                    <t t-out=\"object.pb_round_label or ''\"/>) đang chờ phản hồi và chúng tôi đang đợi phiếu đánh giá của bạn.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Điền phiếu đánh giá\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Bạn sẽ nhận được một lời nhắc mỗi ngày cho đến khi gửi phiếu. Nếu bạn không tham gia phỏng vấn, hãy báo cho chuyên viên tuyển dụng để họ bỏ tên bạn.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    How did it go? You have just interviewed\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    for\n                    <strong><t t-out=\"object.interview_id.requisition_id.title or ''\"/></strong>.\n                    Fill in your scorecard while it is fresh.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Fill in your scorecard\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    It is wanted by\n                    <strong><t t-out=\"object.pb_due_local or ''\"/></strong>\n                    — a day of working hours. No sign-in is needed, and your\n                    answers stay hidden from the other panellists until everyone\n                    is in.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    Buổi phỏng vấn thế nào? Bạn vừa phỏng vấn\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    cho vị trí\n                    <strong><t t-out=\"object.interview_id.requisition_id.title or ''\"/></strong>. Vui lòng điền phiếu đánh giá khi bạn còn nhớ rõ.\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Điền phiếu đánh giá\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Vui lòng hoàn tất trước\n                    <strong><t t-out=\"object.pb_due_local or ''\"/></strong>\n                    — tương đương một ngày làm việc. Bạn không cần đăng nhập. Các thành viên khác chỉ thấy câu trả lời khi mọi người đã gửi phiếu.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    You are on the panel for\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>,\n                    <t t-out=\"object.pb_round_label or ''\"/>, for\n                    <strong><t t-out=\"object.interview_id.requisition_id.title or ''\"/></strong>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">When</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.interview_id.pb_when_local or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Where</td>\n                        <td style=\"padding:6px 0;\">\n                            <a t-if=\"object.interview_id.pb_join_url\" t-att-href=\"object.interview_id.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.interview_id.pb_join_url\"/></a>\n                            <t t-else=\"\" t-out=\"object.interview_id.location or '—'\"/>\n                        </td>\n                    </tr>\n                    <tr t-if=\"object.pb_due_local\">\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Your view, by</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.pb_due_local\"/></td>\n                    </tr>\n                </table>\n                <div t-if=\"object.interview_id.pb_agenda\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568; white-space:pre-wrap;\">\n                    <t t-out=\"object.interview_id.pb_agenda\"/>\n                </div>\n                <p style=\"margin:22px 0 8px;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Your scorecard\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Open it after the interview — or keep it open during it. It\n                    takes a few minutes, needs no sign-in, and your answers stay\n                    hidden from the other panellists until everyone is in. The\n                    calendar file is attached.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.panel_employee_id.name or ''\"/>,</p>\n                <p>\n                    Bạn sẽ tham gia hội đồng phỏng vấn ứng viên\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>,\n                    <t t-out=\"object.pb_round_label or ''\"/>, cho vị trí\n                    <strong><t t-out=\"object.interview_id.requisition_id.title or ''\"/></strong>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Thời gian</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.interview_id.pb_when_local or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Địa điểm</td>\n                        <td style=\"padding:6px 0;\">\n                            <a t-if=\"object.interview_id.pb_join_url\" t-att-href=\"object.interview_id.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.interview_id.pb_join_url\"/></a>\n                            <t t-else=\"\" t-out=\"object.interview_id.location or '—'\"/>\n                        </td>\n                    </tr>\n                    <tr t-if=\"object.pb_due_local\">\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Hạn gửi nhận xét</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.pb_due_local\"/></td>\n                    </tr>\n                </table>\n                <div t-if=\"object.interview_id.pb_agenda\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568; white-space:pre-wrap;\">\n                    <t t-out=\"object.interview_id.pb_agenda\"/>\n                </div>\n                <p style=\"margin:22px 0 8px;\">\n                    <a t-att-href=\"object.pb_link_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Phiếu đánh giá của bạn\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Bạn có thể mở phiếu sau hoặc trong buổi phỏng vấn. Chỉ mất vài phút và không cần đăng nhập. Thành viên khác chỉ thấy câu trả lời khi mọi người đã gửi phiếu. Tệp lịch được đính kèm email này.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.partner_name or ''\"/>,</p>\n                <p>\n                    Thank you for applying for\n                    <strong><t t-out=\"object.job_id.name or ''\"/></strong>,\n                    and for the time you gave us.\n                </p>\n                <p>\n                    We are not taking your application further this time. That\n                    is a decision about one role on one day and nothing more —\n                    we would be glad to hear from you again.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    We wish you well with what comes next.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.partner_name or ''\"/>,</p>\n                <p>\n                    Cảm ơn bạn đã ứng tuyển vào vị trí\n                    <strong><t t-out=\"object.job_id.name or ''\"/></strong>và đã dành thời gian cho chúng tôi.\n                </p>\n                <p>\n                    Lần này, chúng tôi chưa thể mời bạn vào vòng tiếp theo. Quyết định này chỉ dành cho vị trí đang tuyển ở thời điểm hiện tại. Chúng tôi rất mong có dịp nhận lại hồ sơ của bạn.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Chúc bạn nhiều thuận lợi trong chặng đường sắp tới.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.partner_name or ''\"/>,</p>\n                <p>\n                    Thank you for the time you have given us so far. We would\n                    like to take your application for\n                    <strong><t t-out=\"object.job_id.name or ''\"/></strong>\n                    to the next stage.\n                </p>\n                <p>\n                    Somebody will be in touch shortly to arrange it. If there\n                    are days or times that are difficult for you, reply and say\n                    so — it is much easier to work around than to undo.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.partner_name or ''\"/>,</p>\n                <p>\n                    Cảm ơn bạn đã dành thời gian cho chúng tôi. Chúng tôi muốn mời bạn tiếp tục ứng tuyển vị trí\n                    <strong><t t-out=\"object.job_id.name or ''\"/></strong>\n                    ở vòng tiếp theo.\n                </p>\n                <p>\n                    Chúng tôi sẽ sớm liên hệ để sắp lịch. Nếu có ngày hoặc giờ nào không thuận tiện, bạn hãy trả lời email để chúng tôi tìm lịch phù hợp ngay từ đầu.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello <t t-out=\"object.shared_with_id.name or ''\"/>,</p>\n                <p>\n                    Here is version <t t-out=\"object.version or 1\"/> of the\n                    advert for <strong><t t-out=\"object.title or ''\"/></strong>.\n                    Read it and leave a comment if anything should change —\n                    nothing needs your signature.\n                </p>\n                <div style=\"border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin:16px 0;\">\n                    <t t-out=\"object.body or ''\"/>\n                </div>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"object.pb_share_url\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Leave a comment\n                    </a>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào <t t-out=\"object.shared_with_id.name or ''\"/>,</p>\n                <p>\n                    Đây là phiên bản <t t-out=\"object.version or 1\"/> của tin tuyển dụng cho vị trí <strong><t t-out=\"object.title or ''\"/></strong>. Hãy đọc và để lại ý kiến nếu bạn muốn sửa điểm nào. Bạn không cần ký.\n                </p>\n                <div style=\"border:1px solid #E2E8F0; border-radius:8px; padding:16px; margin:16px 0;\">\n                    <t t-out=\"object.body or ''\"/>\n                </div>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"object.pb_share_url\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Góp ý\n                    </a>\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.asked_employee_id.name or ''\"/></strong>\n                    was asked on <t t-out=\"object.asked_on and object.asked_on.strftime('%d %b') or ''\"/>\n                    to complete the hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    and has not sent it in.\n                    <t t-if=\"object.remind_count == 1\">They have been reminded once.</t>\n                    <t t-elif=\"object.remind_count\">They have been reminded\n                    <t t-out=\"object.remind_count\"/> times.</t>\n                </p>\n                <p>\n                    A short call usually settles it. The role carries on\n                    meanwhile; only the offer waits for an agreed request.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    <strong><t t-out=\"object.asked_employee_id.name or ''\"/></strong>\n                    đã được nhờ vào ngày <t t-out=\"object.asked_on and object.asked_on.strftime('%d %b') or ''\"/>\n                    hoàn tất yêu cầu tuyển dụng cho vị trí\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    và chưa gửi lại yêu cầu.\n                    <t t-if=\"object.remind_count == 1\">Đã nhắc một lần.</t>\n                    <t t-elif=\"object.remind_count\">Số lần đã nhắc:\n                    <t t-out=\"object.remind_count\"/> lần.</t>\n                </p>\n                <p>\n                    Một cuộc gọi ngắn thường sẽ giúp giải quyết việc này. Vẫn có thể tiếp tục tuyển. Chỉ cần yêu cầu được duyệt trước khi gửi thư mời nhận việc.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    was asked for their papers and the deadline\n                    (<t t-out=\"object.deadline or ''\"/>) has passed with\n                    some still missing. The recruiter has a to-do; this is so\n                    it does not sit unnoticed. Nothing is blocked.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    đã được nhờ gửi giấy tờ. Hạn nộp (<t t-out=\"object.deadline or ''\"/>) đã qua nhưng vẫn còn thiếu. Chuyên viên tuyển dụng đã có việc cần theo dõi. Đây là lời nhắc để mọi người biết, quy trình vẫn tiếp tục.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.employee_id.name or ''\"/></strong>\n                    has put\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    forward for\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.note or ''\"/>\n                </p>\n                <p>\n                    They are already in the pipeline for that role, tagged as\n                    a referral, with whatever was attached. A referral that is\n                    answered in a week is worth ten that are answered in a\n                    month — the person who sent it is watching.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    <strong><t t-out=\"object.employee_id.name or ''\"/></strong>\n                    đã giới thiệu\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    cho vị trí\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.note or ''\"/>\n                </p>\n                <p>\n                    Hồ sơ đã có trên bảng của vị trí này, kèm nhãn Giới thiệu và các tệp đính kèm. Hãy phản hồi trong tuần nếu có thể. Người giới thiệu cũng đang theo dõi kết quả.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.panel_employee_id.name or ''\"/></strong>\n                    interviewed\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    for <t t-out=\"object.interview_id.requisition_id.title or ''\"/>\n                    (<t t-out=\"object.pb_round_label or ''\"/>) and has not said what\n                    they thought. It was wanted by <t t-out=\"object.pb_due_local or ''\"/>.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    They are reminded every day. The candidate is not held up —\n                    the recruiter can move them on, and can enter the opinion for\n                    them if it arrived another way.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    <strong><t t-out=\"object.panel_employee_id.name or ''\"/></strong>\n                    đã phỏng vấn\n                    <strong><t t-out=\"object.interview_id.candidate_name or ''\"/></strong>\n                    cho vị trí <t t-out=\"object.interview_id.requisition_id.title or ''\"/>\n                    (<t t-out=\"object.pb_round_label or ''\"/>) nhưng chưa gửi nhận xét. Hạn gửi là <t t-out=\"object.pb_due_local or ''\"/>.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Họ nhận được lời nhắc hằng ngày. Ứng viên vẫn có thể đi tiếp. Chuyên viên tuyển dụng có thể chuyển giai đoạn hoặc ghi nhận xét thay nếu đã nhận được qua cách khác.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.headcount or 1\"/> to find, in\n                    <t t-out=\"object.department_id.name or ''\"/>) is being\n                    recruited by\n                    <strong><t t-out=\"object.recruiter_id.name or ''\"/></strong>.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    You are told at the same time so that the role is not\n                    invisible if they are away.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.headcount or 1\"/> người cần tuyển ở\n                    <t t-out=\"object.department_id.name or ''\"/>) đang được phụ trách bởi\n                    <strong><t t-out=\"object.recruiter_id.name or ''\"/></strong>.\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Bạn cũng được thông báo ngay để có thể theo dõi vị trí khi chuyên viên tuyển dụng vắng mặt.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> is on your\n                    desk: the hiring rule for its country names you as the\n                    recruiter.\n                </p>\n                <ul>\n                    <li>Part of the business:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>How many:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object.location or object.country_id\">Where:\n                        <strong><t t-out=\"object.location or object.country_id.name or ''\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Wanted by:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">For:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Open <strong>Hiring</strong> in Payobook; the role is on\n                    the home page. You can publish it and meet candidates\n                    straight away — the hiring request only has to be agreed\n                    before an offer is sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> được giao cho bạn theo quy tắc tuyển dụng của quốc gia này.\n                </p>\n                <ul>\n                    <li>Đơn vị:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>Số người:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object.location or object.country_id\">Địa điểm:\n                        <strong><t t-out=\"object.location or object.country_id.name or ''\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Cần tuyển trước:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">Tuyển cho:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Mở <strong>Tuyển dụng</strong> trong Payobook. Vị trí nằm trên trang chính. Bạn có thể đăng tin và gặp ứng viên ngay. Chỉ cần duyệt yêu cầu trước khi gửi thư mời nhận việc.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    A reminder that the interview for\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>\n                    is tomorrow, at\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    Video link: <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.pb_join_url\"/></a>\n                </p>\n                <p t-elif=\"object.location\">\n                    Where: <strong><t t-out=\"object.location or ''\"/></strong>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    If something has changed, say so today rather than\n                    tomorrow — somebody on the other side is rearranging their\n                    day for this.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Xin nhắc bạn rằng buổi phỏng vấn cho vị trí\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>\n                    sẽ diễn ra ngày mai, lúc\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    Liên kết gọi video: <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.pb_join_url\"/></a>\n                </p>\n                <p t-elif=\"object.location\">\n                    Địa điểm: <strong><t t-out=\"object.location or ''\"/></strong>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Nếu có thay đổi, vui lòng báo trong hôm nay để người tham gia kịp sắp xếp lịch.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    Here is the link for the interview on\n                    <strong><t t-out=\"object.pb_when_local or ''\"/></strong>\n                    (<t t-out=\"object.requisition_id.title or ''\"/>).\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_join_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Join the video call\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    <t t-out=\"object.pb_join_url or ''\"/><br/>\n                    An updated calendar file is attached.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Đây là liên kết cho buổi phỏng vấn ngày\n                    <strong><t t-out=\"object.pb_when_local or ''\"/></strong>\n                    (<t t-out=\"object.requisition_id.title or ''\"/>).\n                </p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_join_url\" style=\"background:#4F46E5; color:#FFFFFF; text-decoration:none; padding:11px 20px; border-radius:9px; font-weight:600; display:inline-block;\">\n                        Tham gia cuộc gọi video\n                    </a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    <t t-out=\"object.pb_join_url or ''\"/><br/>\n                    Email có đính kèm tệp lịch mới.\n                </p>\n                <br/>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    Round <t t-out=\"object.round_no or 1\"/> with\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    is arranged for\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                    Everybody on the panel has been invited, each with their own\n                    scorecard link.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    Video link: <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.pb_join_url\"/></a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Their views are wanted a working day after it ends. Anybody\n                    who is late is reminded every day, and the talent lead is\n                    told at two days late.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Vòng <t t-out=\"object.round_no or 1\"/> với\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    đã được xếp lịch vào\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>. Mọi thành viên hội đồng đã được mời và nhận được liên kết riêng đến phiếu đánh giá.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    Liên kết gọi video: <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\"><t t-out=\"object.pb_join_url\"/></a>\n                </p>\n                <p style=\"color:#4A5568;\">\n                    Hạn gửi nhận xét là một ngày làm việc sau phỏng vấn. Người gửi muộn sẽ được nhắc hằng ngày. Khi chậm hai ngày, trưởng nhóm tuyển dụng sẽ được báo.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The background check for\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    (<t t-out=\"object.requisition_id.title or ''\"/>) came back\n                    with something on\n                    <strong><t t-out=\"ctx.get('pb_item') or ''\"/></strong>.\n                </p>\n                <p>\n                    Nothing is blocked: the check runs alongside the offer.\n                    Read the line on the role's Offer &amp; joining tab and\n                    decide with the recruiter.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Kết quả xác minh lý lịch của\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    (<t t-out=\"object.requisition_id.title or ''\"/>) có điểm cần xem lại ở mục\n                    <strong><t t-out=\"ctx.get('pb_item') or ''\"/></strong>.\n                </p>\n                <p>\n                    Việc xác minh vẫn tiến hành song song với thư mời. Xem mục này trên thẻ Thư mời và nhận việc của vị trí rồi trao đổi với chuyên viên tuyển dụng để quyết định.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.headcount or 1\"/> ×,\n                    <t t-out=\"object.department_id.name or ''\"/>) asks for\n                    more than the budget.\n                </p>\n                <p style=\"border-left:3px solid #E11D48; padding-left:12px;\">\n                    <t t-out=\"object.budget_note or ''\"/>\n                </p>\n                <p>\n                    You are told because you watch the budget. Nothing is\n                    waiting for you and nothing is blocked; if the figure\n                    needs a conversation, reply to the recruiter\n                    (<t t-out=\"object.recruiter_id.name or 'the hiring team'\"/>).\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Yêu cầu tuyển dụng cho vị trí\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.headcount or 1\"/> ×,\n                    <t t-out=\"object.department_id.name or ''\"/>) vượt ngân sách.\n                </p>\n                <p style=\"border-left:3px solid #E11D48; padding-left:12px;\">\n                    <t t-out=\"object.budget_note or ''\"/>\n                </p>\n                <p>\n                    Bạn nhận được thông báo vì đang theo dõi ngân sách. Quy trình vẫn tiếp tục và không cần chờ bạn. Nếu cần trao đổi về số tiền, hãy trả lời chuyên viên tuyển dụng (<t t-out=\"object.recruiter_id.name or 'the hiring team'\"/>).\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong> has been\n                    sent in<t t-if=\"object.manager_agreed_by_id\"> by\n                    <strong><t t-out=\"object.manager_agreed_by_id.name\"/></strong>,\n                    which is their agreement</t>. The Head of HR is asked to\n                    agree it now.\n                </p>\n                <p t-if=\"object.budget_status == 'over'\" style=\"color:#9F1239;\">\n                    <t t-out=\"object.budget_note or ''\"/>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Yêu cầu tuyển dụng cho vị trí\n                    <strong><t t-out=\"object.title or ''\"/></strong> đã được gửi<t t-if=\"object.manager_agreed_by_id\"> bởi\n                    <strong><t t-out=\"object.manager_agreed_by_id.name\"/></strong>, đồng thời xác nhận người gửi đã đồng ý</t>. Bước tiếp theo là xin ý kiến trưởng bộ phận nhân sự.\n                </p>\n                <p t-if=\"object.budget_status == 'over'\" style=\"color:#9F1239;\">\n                    <t t-out=\"object.budget_note or ''\"/>\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The hiring request for\n                    <strong><t t-out=\"object.title or ''\"/></strong> is\n                    agreed. When you have the person you want, the offer can\n                    be sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Yêu cầu tuyển dụng cho vị trí\n                    <strong><t t-out=\"object.title or ''\"/></strong> đã được duyệt. Bạn có thể gửi thư mời khi chọn được ứng viên phù hợp.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The interview at\n                    <strong><t t-out=\"object.start or ''\"/></strong>\n                    for\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>\n                    is not going ahead. Please take it out of your diary.\n                </p>\n                <p t-if=\"object.cancel_note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.cancel_note or ''\"/>\n                </p>\n                <p t-if=\"object.rescheduled_to_id\">\n                    It has moved to\n                    <strong><t t-out=\"object.rescheduled_to_id.start or ''\"/></strong>.\n                    A fresh invitation is on its way, with a calendar file.\n                </p>\n                <p t-else=\"\" style=\"color:#4A5568;\">\n                    We will be in touch about a new time.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Buổi phỏng vấn lúc\n                    <strong><t t-out=\"object.start or ''\"/></strong>\n                    cho vị trí\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>\n                    sẽ không diễn ra. Vui lòng xóa lịch hẹn này khỏi lịch của bạn.\n                </p>\n                <p t-if=\"object.cancel_note\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;\">\n                    <t t-out=\"object.cancel_note or ''\"/>\n                </p>\n                <p t-if=\"object.rescheduled_to_id\">\n                    Lịch mới là\n                    <strong><t t-out=\"object.rescheduled_to_id.start or ''\"/></strong>. Chúng tôi sẽ gửi thư mời mới kèm tệp lịch.\n                </p>\n                <p t-else=\"\" style=\"color:#4A5568;\">\n                    Chúng tôi sẽ liên hệ để sắp lịch mới.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    The interview with\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    starts at\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\">Join the video call</a>\n                </p>\n                <p t-elif=\"object.location\">\n                    <t t-out=\"object.location or ''\"/>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Buổi phỏng vấn với\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>\n                    bắt đầu lúc\n                    <strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong>.\n                </p>\n                <p t-if=\"object.pb_join_url\">\n                    <a t-att-href=\"object.pb_join_url\" style=\"color:#4F46E5;\">Tham gia cuộc gọi video</a>\n                </p>\n                <p t-elif=\"object.location\">\n                    <t t-out=\"object.location or ''\"/>\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    We are hiring\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object.location or object.country_id\">,\n                    <t t-out=\"object.location or object.country_id.name or ''\"/></t>).\n                    If you know somebody good, put them forward — it takes a\n                    minute and you can follow how far they get.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Refer someone\n                    </a>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Chúng tôi đang tuyển\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object.location or object.country_id\">,\n                    <t t-out=\"object.location or object.country_id.name or ''\"/></t>). Nếu biết người phù hợp, hãy giới thiệu họ. Chỉ mất một phút và bạn có thể theo dõi tiến độ của họ.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Giới thiệu ứng viên\n                    </a>\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    You are on the panel for\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>,\n                    round <t t-out=\"object.round_no or 1\"/> for\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">When</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Where</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.pb_join_url or object.location or '—'\"/></td>\n                    </tr>\n                    <tr t-if=\"object.feedback_due_at\">\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Your view, by</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.feedback_due_at or ''\"/></td>\n                    </tr>\n                </table>\n                <div t-if=\"object.pb_agenda\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568; white-space:pre-wrap;\">\n                    <t t-out=\"object.pb_agenda\"/>\n                </div>\n                <p>\n                    The calendar file is attached. You will get your own link\n                    to the scorecard — it takes a few minutes, and the candidate\n                    is waiting on the slowest of us.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Bạn sẽ tham gia hội đồng phỏng vấn ứng viên\n                    <strong><t t-out=\"object.candidate_name or ''\"/></strong>, vòng <t t-out=\"object.round_no or 1\"/> cho vị trí\n                    <strong><t t-out=\"object.requisition_id.title or ''\"/></strong>.\n                </p>\n                <table style=\"border-collapse:collapse; margin:16px 0; font-size:14px;\">\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Thời gian</td>\n                        <td style=\"padding:6px 0;\"><strong><t t-out=\"object.pb_when_local or object.start or ''\"/></strong></td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Địa điểm</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.pb_join_url or object.location or '—'\"/></td>\n                    </tr>\n                    <tr t-if=\"object.feedback_due_at\">\n                        <td style=\"padding:6px 16px 6px 0; color:#64748B;\">Hạn gửi nhận xét</td>\n                        <td style=\"padding:6px 0;\"><t t-out=\"object.feedback_due_at or ''\"/></td>\n                    </tr>\n                </table>\n                <div t-if=\"object.pb_agenda\" style=\"border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568; white-space:pre-wrap;\">\n                    <t t-out=\"object.pb_agenda\"/>\n                </div>\n                <p>\n                    Tệp lịch được đính kèm. Bạn sẽ nhận liên kết riêng để điền phiếu đánh giá. Chỉ mất vài phút. Ứng viên sẽ nhận được phản hồi sớm hơn khi mọi người đều gửi phiếu đúng hạn.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "A few documents for {{ object.requisition_id.title }}"
+msgstr "Giấy tờ cần gửi cho vị trí {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "A new role for your team to fill: {{ object.title }}"
+msgstr "Vị trí mới cần nhóm bạn tuyển: {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "A role for {{ object.pb_agency_name }}: {{ object.title }}"
+msgstr "Vị trí dành cho {{ object.pb_agency_name }}: {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "About your application for {{ object.job_id.name }}"
+msgstr "Về hồ sơ ứng tuyển của bạn cho vị trí {{ object.job_id.name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "An agency is now working on {{ object.title }}"
+msgstr "Một đơn vị tuyển dụng đang hỗ trợ vị trí {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Background check: something came back for {{ object.candidate_name or '' }}"
+msgstr "Có kết quả xác minh lý lịch cần xem lại cho {{ object.candidate_name or '' }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Called off: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+msgstr "Đã hủy phỏng vấn: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Feedback overdue: {{ object.panel_employee_id.name }} on {{ object.interview_id.candidate_name }}"
+msgstr "Nhận xét quá hạn: {{ object.panel_employee_id.name }} về {{ object.interview_id.candidate_name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Good news about {{ object.job_id.name }}"
+msgstr "Tin vui về vị trí {{ object.job_id.name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a background check came back with something"
+msgstr "Tuyển dụng: có kết quả xác minh lý lịch cần xem lại"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a candidate goes through"
+msgstr "Tuyển dụng: ứng viên vào vòng tiếp theo"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a hiring request has not been completed"
+msgstr "Tuyển dụng: yêu cầu tuyển dụng chưa hoàn tất"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a hiring request is agreed"
+msgstr "Tuyển dụng: yêu cầu tuyển dụng đã được duyệt"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a hiring request was sent in"
+msgstr "Tuyển dụng: đã gửi yêu cầu tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a joining date changed"
+msgstr "Tuyển dụng: ngày nhận việc đã thay đổi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a meet-the-team chat before somebody joins"
+msgstr "Tuyển dụng: gặp gỡ nhóm trước khi nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a request is over budget"
+msgstr "Tuyển dụng: yêu cầu vượt ngân sách"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a role for an agency"
+msgstr "Tuyển dụng: giao vị trí cho đơn vị tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a role is open to referrals"
+msgstr "Tuyển dụng: vị trí đang nhận giới thiệu ứng viên"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a role is yours to recruit"
+msgstr "Tuyển dụng: vị trí giao cho bạn phụ trách"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a role is yours to recruit (manager's copy)"
+msgstr "Tuyển dụng: giao vị trí cho chuyên viên tuyển dụng (bản gửi quản lý)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: a week before somebody joins"
+msgstr "Tuyển dụng: còn một tuần trước ngày nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an advert for a job board"
+msgstr "Tuyển dụng: tin gửi đến trang đăng tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an advert shared for input"
+msgstr "Tuyển dụng: chia sẻ tin để lấy ý kiến"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an agency is invited to its portal"
+msgstr "Tuyển dụng: mời đơn vị tuyển dụng vào cổng thông tin"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an agency is working on this role"
+msgstr "Tuyển dụng: đơn vị tuyển dụng đang phụ trách vị trí này"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an answer arrived for Before they join"
+msgstr "Tuyển dụng: có phản hồi về việc chuẩn bị nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interview has been called off"
+msgstr "Tuyển dụng: buổi phỏng vấn đã hủy"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interview in half an hour"
+msgstr "Tuyển dụng: còn nửa giờ đến giờ phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interview is in the diary (recruiter's copy)"
+msgstr "Tuyển dụng: đã xếp lịch phỏng vấn (bản gửi chuyên viên tuyển dụng)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interview tomorrow"
+msgstr "Tuyển dụng: buổi phỏng vấn ngày mai"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an interviewer's opinion is overdue (to the talent lead)"
+msgstr "Tuyển dụng: nhận xét phỏng vấn quá hạn (gửi trưởng nhóm tuyển dụng)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an offer is signed"
+msgstr "Tuyển dụng: thư mời nhận việc đã được ký"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: an opinion is late"
+msgstr "Tuyển dụng: nhận xét đã quá hạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: name a buddy for a new joiner"
+msgstr "Tuyển dụng: chọn người hướng dẫn cho nhân viên mới"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: not this time"
+msgstr "Tuyển dụng: chưa phù hợp trong đợt này"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: our offer to you"
+msgstr "Tuyển dụng: thư mời nhận việc dành cho bạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: papers still missing after the deadline"
+msgstr "Tuyển dụng: quá hạn nhưng vẫn còn thiếu giấy tờ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: please complete the hiring request"
+msgstr "Tuyển dụng: vui lòng hoàn tất yêu cầu tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: please send us a few documents"
+msgstr "Tuyển dụng: vui lòng gửi một số giấy tờ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: somebody is joining"
+msgstr "Tuyển dụng: có người sắp nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: somebody put a name forward"
+msgstr "Tuyển dụng: có người giới thiệu ứng viên"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: somebody who signed will not join"
+msgstr "Tuyển dụng: ứng viên đã ký nhưng không nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: still waiting on a document or two"
+msgstr "Tuyển dụng: vẫn còn thiếu giấy tờ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: the candidate has answered the offer"
+msgstr "Tuyển dụng: ứng viên đã trả lời thư mời"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: the role is filled"
+msgstr "Tuyển dụng: vị trí đã tuyển đủ"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: what did you think"
+msgstr "Tuyển dụng: xin ý kiến sau phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: you are on an interview panel"
+msgstr "Tuyển dụng: bạn tham gia hội đồng phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: you are on an interview panel (with your scorecard link)"
+msgstr "Tuyển dụng: mời bạn tham gia hội đồng phỏng vấn (kèm liên kết phiếu đánh giá)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: you were given access to a candidate"
+msgstr "Tuyển dụng: bạn được quyền xem hồ sơ ứng viên"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: your interview is arranged"
+msgstr "Tuyển dụng: đã xếp lịch phỏng vấn của bạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Hiring: your video link"
+msgstr "Tuyển dụng: liên kết gọi video của bạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "How did it go with {{ object.interview_id.candidate_name }}?"
+msgstr "Buổi phỏng vấn với {{ object.interview_id.candidate_name }} thế nào?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "In half an hour: {{ object.candidate_name }}"
+msgstr "Nửa giờ nữa: {{ object.candidate_name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "In the diary: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+msgstr "Đã xếp lịch: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Know someone for {{ object.title }}?"
+msgstr "Bạn có biết ai phù hợp với vị trí {{ object.title }} không?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Meet the team: {{ object.offer_id.candidate_name }} — {{ object.pb_when_words }}"
+msgstr "Gặp gỡ nhóm: {{ object.offer_id.candidate_name }} — {{ object.pb_when_words }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Our offer: {{ object.job_title }}"
+msgstr "Thư mời nhận việc: {{ object.job_title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Over budget: {{ object.title }}"
+msgstr "Vượt ngân sách: {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Papers still missing: {{ object.candidate_name or '' }}"
+msgstr "Giấy tờ còn thiếu: {{ object.candidate_name or '' }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Still waiting on you: {{ object.interview_id.candidate_name }} ({{ object.pb_round_label }})"
+msgstr "Đang chờ nhận xét của bạn: {{ object.interview_id.candidate_name }} ({{ object.pb_round_label }})"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "The request for {{ object.title }} is agreed"
+msgstr "Yêu cầu tuyển vị trí {{ object.title }} đã được duyệt"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "The request for {{ object.title }} is sent in"
+msgstr "Đã gửi yêu cầu tuyển vị trí {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Tomorrow: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+msgstr "Ngày mai: {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Who will look after {{ object.offer_id.candidate_name }} in their first weeks?"
+msgstr "Ai sẽ hỗ trợ {{ object.offer_id.candidate_name }} trong những tuần đầu?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "You are interviewing {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+msgstr "Bạn sẽ phỏng vấn {{ object.candidate_name }} — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "You are interviewing {{ object.interview_id.candidate_name }} — {{ object.interview_id.requisition_id.title }}"
+msgstr "Bạn sẽ phỏng vấn {{ object.interview_id.candidate_name }} — {{ object.interview_id.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "You were given access to {{ object.applicant_id.partner_name }} on {{ object.pb_role_title }}"
+msgstr "Bạn được quyền xem hồ sơ {{ object.applicant_id.partner_name }} cho vị trí {{ object.pb_role_title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your input on the advert for {{ object.title }}"
+msgstr "Xin ý kiến của bạn về tin tuyển dụng cho vị trí {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your interview for {{ object.requisition_id.title }}"
+msgstr "Buổi phỏng vấn của bạn cho vị trí {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your sign-in to the {{ (object.company_id or user.company_id).pb_hiring_brand or (object.company_id or user.company_id).name }} agency portal"
+msgstr "Thông tin đăng nhập cổng đơn vị tuyển dụng của {{ (object.company_id or user.company_id).pb_hiring_brand or (object.company_id or user.company_id).name }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "Your video link — {{ object.requisition_id.title }}"
+msgstr "Liên kết gọi video của bạn — {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ ctx.get('pb_reminder') and 'Reminder: ' or '' }}Please complete the hiring request for {{ object.title }}"
+msgstr "{{ ctx.get('pb_reminder') and 'Reminder: ' or '' }}Vui lòng hoàn tất yêu cầu tuyển vị trí {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.asked_employee_id.name or 'The manager' }} has not completed the request for {{ object.title }}"
+msgstr "{{ object.asked_employee_id.name or 'The manager' }} chưa hoàn tất yêu cầu tuyển vị trí {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} has answered the offer"
+msgstr "{{ object.candidate_name }} đã trả lời thư mời nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} has started — {{ object.pb_join_words }}"
+msgstr "{{ object.candidate_name }} đã bắt đầu làm việc — {{ object.pb_join_words }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} now joins on {{ object.pb_join_words }}"
+msgstr "Ngày nhận việc mới của {{ object.candidate_name }} là {{ object.pb_join_words }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} signed — joining {{ object.pb_join_words }}"
+msgstr "{{ object.candidate_name }} đã ký — ngày nhận việc {{ object.pb_join_words }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.candidate_name }} will not join"
+msgstr "{{ object.candidate_name }} sẽ không nhận việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.employee_id.name }} put someone forward for {{ object.requisition_id.title }}"
+msgstr "{{ object.employee_id.name }} đã giới thiệu ứng viên cho vị trí {{ object.requisition_id.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.offer_id.candidate_name }} joins on {{ object.pb_join_words }} — still on?"
+msgstr "{{ object.offer_id.candidate_name }} dự kiến nhận việc ngày {{ object.pb_join_words }} — ngày này còn đúng chứ?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.offer_id.candidate_name }}: {{ object.title }} — done"
+msgstr "{{ object.offer_id.candidate_name }}: đã hoàn tất {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.title }} is filled"
+msgstr "Đã tuyển đủ cho vị trí {{ object.title }}"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/seed_translations.py:0
+msgid "{{ object.title }} is yours to recruit"
+msgstr "Bạn được giao phụ trách tuyển vị trí {{ object.title }}"

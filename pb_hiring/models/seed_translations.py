@@ -1,5 +1,11 @@
 """Translations of product-owned Hiring seed text."""
 
+from lxml import etree
+
+from odoo.modules.module import get_manifest
+from odoo.tools import file_open
+
+
 WORDS = {
     'Recruiter review': (
         'Chuyên viên tuyển dụng xem xét',
@@ -274,3 +280,33 @@ def fill_shared_templates(env):
         if record and record.active:
             changed += fill_fields(record, expected)
     return changed
+
+
+def fill_mail_templates(env):
+    """Only translate unedited fallback email fields using the shipped XML as the source."""
+    languages = [code for code, _name in env['res.lang'].get_installed()
+                 if code in ('vi_VN', 'id_ID')]
+    for filename in get_manifest('pb_hiring')['data']:
+        if not filename.startswith('data/mail_template') or not filename.endswith('.xml'):
+            continue
+        with file_open('pb_hiring/' + filename, 'rb') as source:
+            records = etree.parse(source).xpath('//record[@model="mail.template"]')
+        for element in records:
+            record = env.ref('pb_hiring.' + element.get('id'), raise_if_not_found=False)
+            if not record or not record.active:
+                continue
+            for field in element.xpath('field[@name="subject" or @name="name" or @name="body_html"]'):
+                name = field.get('name')
+                english = (''.join(etree.tostring(child, encoding='unicode') for child in field)
+                           if len(field) else field.text)
+                if not english or record.with_context(lang='en_US')[name] != english:
+                    continue
+                values = {}
+                for lang in languages:
+                    local = record.with_context(lang=lang)
+                    if local[name] == english:
+                        translated = local.env._(english)
+                        if translated != english:
+                            values[lang] = translated
+                if values:
+                    record.update_field_translations(name, values)
