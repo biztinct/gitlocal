@@ -28,6 +28,7 @@ class ApplicantCV(models.Model):
     @api.depends('pb_cv_employment')
     @api.depends_context('lang')
     def _compute_cv_employment(self):
+        present = self.env._('Present')
         headings = Markup('').join(Markup('<th>%s</th>') % label
                                    for label in (_('Employer'), _('Role'), _('From'), _('To')))
         for app in self:
@@ -38,7 +39,7 @@ class ApplicantCV(models.Model):
             body = Markup('').join(
                 Markup('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>') % (
                     row.get('employer', ''), row.get('title', ''), row.get('start', ''),
-                    _('Present') if row.get('current') else row.get('end', ''))
+                    present if row.get('current') else row.get('end', ''))
                 for row in rows)
             app.pb_cv_employment_html = Markup(
                 '<table class="table"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
