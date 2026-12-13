@@ -17,6 +17,7 @@ The table counts unique source strings whose translation is absent, empty or ide
 | `pb_org_structure` | 10 | 13 | 4 | 6 |
 | `pb_pay` | 19 | 964 | 18 | 21 |
 | `pb_pay_builder` | 6 | 6 | 2 | 2 |
+| `pb_pay_builder_change` | 0 | 0 | 0 | 0 |
 | `pb_pay_package` | 4 | 5 | 1 | 2 |
 | `pb_pay_scales` | 66 | 67 | 5 | 6 |
 | `pb_plan_hiring` | 5 | 5 | 1 | 1 |
@@ -155,7 +156,7 @@ The draft covers 65 distinct texts across five scorecards, their prompts and hel
 
 Country and brand names, currency and file codes, addresses used as examples, numeric badges, punctuation and strings composed entirely of substitutions keep their original spelling. Indonesian also uses *status*, *video* and *agenda*. The inventory includes technical field names captured by extraction. Product-owned document and background-check seed values are counted in the raw catalogue inventory and translated on the stored row. Historical mail or company-edited text with no exact match in the shipping XML is preserved. Stored notes keep the language in which they were written.
 
-The shared Pay review covered 955 visible keys in Pay, 157 in Pay Builder, 103 in Pay Packages and 532 in Pay Scales. The Indonesian Pay catalogue initially lacked translations for all 955 visible keys. Twelve now legitimately match English. In Vietnamese, nine of those 955 match English. The module table also includes technical keys.
+The contract drawer’s Change pay dialog already translated all 21 of its source strings in both languages. The shared Pay review covered 955 visible keys in Pay, 157 in Pay Builder, 103 in Pay Packages and 532 in Pay Scales. The Indonesian Pay catalogue initially lacked translations for all 955 visible keys. Twelve now legitimately match English. In Vietnamese, nine of those 955 match English. The module table also includes technical keys.
 
 The browser registration audit checked 2,643 distinct frontend strings in Hiring. It found two Indonesian labels that previously appeared only as Python or model translations and corrected eight missing source references in each language.
 
