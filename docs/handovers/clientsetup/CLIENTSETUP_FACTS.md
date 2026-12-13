@@ -143,8 +143,7 @@ roles route is live). Journey checklists `pb.journey.template` (+ `.step`). Lett
 
 ## 5. Gaps found — these are `todo` lines, not adapters
 
-G1 No overtime rounding / block-size field or logic anywhere (`pb_attendance_policy/engine.py`
-has none).
+G1 ~~No overtime rounding / block-size field or logic anywhere.~~ WRONG — corrected by Codex in ledger CS12: full-block overtime exists in the dated Workforce rules and is applied in `pb_attendance_policy/work_rules_engine.py`. Overtime blocks get an adapter, not a to-do line, once the owner settles the T7 mismatch.
 G2 No company "languages" setting.
 G3 Receipt rules are hard-coded in `check_receipt` (`pb_me_expense/models/me_expense.py:192`):
 no setting for "receipt needed above an amount".
