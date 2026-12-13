@@ -7,7 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Client set-up plan and restricted client welcome | Ready. Ten module tests passed. First sign-in, direct links, topic assignment and phone layout passed in Chrome. The Sunday combined release has run. | 06f3dc911 | Install +pb_client_setup on all five active databases, risky tier for sign-in changes | 13 December 2026, 4:42 pm Sydney |
-| Hiring in Vietnamese and Indonesian | In progress. Five initial localization tests passed. The private p0clone copy filled 39 product seed rows on upgrade. Catalogue review, full regression comparison and both Chrome walks are still open. | Draft `parked/hiring-translation-codex`, through `1c6bef936` | Risky, Hiring and affected dependent modules on the five active databases where installed | 13 December 2026, 5:16 pm Sydney |
+| Hiring in Vietnamese and Indonesian | In progress. Nine localization tests passed on the populated P8 clone. Chrome rendered ten public pages and three guided modes in both languages. The private p0clone copy filled 39 seed rows. The full candidate run exposed an outdated P8 version assertion, now corrected and being retested. Final catalogue, email and baseline checks are pending. | Draft `parked/hiring-translation-codex`, through `a04fd7486` | Risky, Hiring and affected dependent modules on the five active databases where installed | 13 December 2026, 5:55 pm Sydney |
 
 ## Released
 
