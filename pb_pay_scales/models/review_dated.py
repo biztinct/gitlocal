@@ -208,8 +208,8 @@ class PbPayApplyDated(models.Model):
         if review.state != 'approved':
             raise UserError(_(
                 "Only an approved review can be applied. This one is "
-                "%(state)s.", state=dict(review._fields['state'].selection)
-                .get(review.state, review.state)))
+                "%(state)s.", state=dict(review._fields['state']._description_selection(
+                    review.env)).get(review.state, review.state)))
         if review.apply_ids.filtered(lambda a: a.state in ('applied', 'scheduled')):
             raise UserError(_(
                 "This review has already been applied. Take it back first if "

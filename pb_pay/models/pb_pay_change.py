@@ -121,13 +121,16 @@ class PbPayChange(models.Model):
     # ------------------------------------------------------------- the name
     @api.depends('employee_id', 'kind', 'effective_date')
     def _compute_name(self):
-        labels = dict(KINDS)
+        source_kinds = dict(KINDS)
         for change in self:
-            change.name = _(
-                '%(kind)s · %(who)s · %(when)s',
-                kind=labels.get(change.kind, _('Pay change')),
-                who=change.employee_id.name or _('somebody'),
-                when=fields.Date.to_string(change.effective_date) or '')
+            change.name = change._change_label(source_kinds)
+
+    def _change_label(self, kind_labels):
+        return _(
+            '%(kind)s · %(who)s · %(when)s',
+            kind=kind_labels.get(self.kind, _('Pay change')),
+            who=self.employee_id.name or _('somebody'),
+            when=fields.Date.to_string(self.effective_date) or '')
 
     def _approval_steps(self):
         steps = [
@@ -482,15 +485,17 @@ class PbPayChange(models.Model):
         self.ensure_one()
         money = self.env['pb.pay.bands']
         currency = self.currency_id or self.company_id.currency_id
+        kinds = dict(self._fields['kind']._description_selection(self.env))
+        states = dict(self._fields['state']._description_selection(self.env))
         return {
             'id': self.id,
-            'name': self.name or '',
+            'name': self._change_label(kinds),
             'employee_id': self.employee_id.id,
             'employee': self.employee_id.name or '',
             'kind': self.kind,
-            'kind_label': dict(KINDS).get(self.kind, ''),
+            'kind_label': kinds.get(self.kind, ''),
             'state': self.state,
-            'state_label': dict(STATES).get(self.state, ''),
+            'state_label': states.get(self.state, ''),
             'current_wage': float(self.current_wage or 0.0),
             'current_label': money._money(self.current_wage, currency),
             'new_wage': float(self.new_wage or 0.0),

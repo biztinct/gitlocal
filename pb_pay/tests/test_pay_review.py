@@ -806,6 +806,40 @@ class TestPayReview(TransactionCase):
             review.unlink()
 
     # ================================================================== T7
+    def test_pay_labels_follow_the_reader(self):
+        change = self.Change.create({
+            'employee_id': self.bob.id, 'kind': 'promotion',
+            'new_wage': 3100, 'effective_date': date.today(),
+        })
+        review = self._review()
+        for lang, kind, state in [('vi_VN', 'Thăng chức', 'Đang soạn'),
+                                  ('id_ID', 'Promosi', 'Sedang ditulis')]:
+            with self.subTest(lang=lang):
+                self.env['res.lang']._activate_lang(lang)
+                row = change.with_context(lang=lang).payload()
+                self.assertEqual(row['kind_label'], kind)
+                self.assertEqual(row['state_label'], state)
+                self.assertTrue(row['name'].startswith(kind))
+                translated = review.with_context(lang=lang)
+                card = self.Reviews.with_context(lang=lang)._card(translated)
+                self.assertEqual(card['state_label'], state)
+                apply = self.Apply.with_context(lang=lang)
+                with self.assertRaisesRegex(UserError, state):
+                    apply.apply_review(review.id)
+                if hasattr(apply, '_pbs_schedule'):
+                    with self.assertRaisesRegex(UserError, state):
+                        apply._pbs_schedule(translated)
+
+    def test_pay_label_builders_read_translated_selections(self):
+        import inspect
+        from ..models.pb_pay_apply import PbPayApply
+        for method in (type(self.Change).payload, type(self.Reviews)._card,
+                       PbPayApply.apply_review):
+            self.assertNotRegex(inspect.getsource(method),
+                                r'dict\([^)]*(?:\.selection\b|KINDS|STATES)')
+        if hasattr(self.Apply, '_pbs_schedule'):
+            self.assertNotIn('.selection)', inspect.getsource(self.Apply._pbs_schedule))
+
     def test_t07_a_pay_change_carries_the_guidance_and_the_limits(self):
         self.settings.limit_ids = [(0, 0, {
             'kind': 'max_raise_pct', 'value': 5.0, 'enforcement': 'block'})]

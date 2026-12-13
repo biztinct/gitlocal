@@ -4,6 +4,11 @@ msgstr ""
 "Project-Id-Version: Payobook 19.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: vi_VN\n"
+"Language-Team: Vietnamese\n"
+"Last-Translator: Payobook\n"
+"PO-Revision-Date: 2026-12-13 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
 
 #. module: pb_pay_builder
 #. odoo-python
@@ -158,6 +163,7 @@ msgstr "Kiểm tra kết nối rồi thử lại."
 #. module: pb_pay_builder
 #. odoo-python
 #: code:addons/pb_pay_builder/models/scheme_ext.py:0
+#: code:addons/pb_pay_builder/models/studio.py:0
 msgid "Choose a per-person money amount from this pay scheme."
 msgstr "Chọn một khoản tiền nhập riêng cho từng người trong chế độ lương này."
 
@@ -368,6 +374,7 @@ msgstr "Thực nhận %s mỗi tháng"
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
+#: code:addons/pb_pay_builder/static/src/js/pay_builder.js:0
 msgid "Take-home wanted each month"
 msgstr "Lương thực nhận mong muốn mỗi tháng"
 
@@ -682,6 +689,7 @@ msgstr "trung bình của"
 #. module: pb_pay_builder
 #. odoo-python
 #: code:addons/pb_pay_builder/models/builder.py:0
+#: code:addons/pb_pay_builder/models/studio.py:0
 msgid "the connected system"
 msgstr "hệ thống kết nối"
 
@@ -700,6 +708,7 @@ msgstr "giá trị ngược lại của"
 #. module: pb_pay_builder
 #. odoo-python
 #: code:addons/pb_pay_builder/models/builder.py:0
+#: code:addons/pb_pay_builder/models/studio.py:0
 msgid "the pay data file"
 msgstr "tệp dữ liệu lương"
 
@@ -712,6 +721,7 @@ msgstr "giá trị nhỏ hơn giữa"
 #. module: pb_pay_builder
 #. odoo-python
 #: code:addons/pb_pay_builder/models/builder.py:0
+#: code:addons/pb_pay_builder/models/studio.py:0
 msgid "the timesheet"
 msgstr "bảng chấm công"
 
@@ -851,6 +861,7 @@ msgstr "Giữ như hiện tại"
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/studio.xml:0
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_rule__pbpb_period
 msgid "Typed per"
 msgstr "Nhập theo"
 
@@ -858,6 +869,7 @@ msgstr "Nhập theo"
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/studio.xml:0
+#: model:ir.model.fields.selection,name:pb_pay_builder.selection__hr_formula_rule__pbpb_period__month
 msgid "Month"
 msgstr "Tháng"
 
@@ -865,6 +877,7 @@ msgstr "Tháng"
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/studio.xml:0
+#: model:ir.model.fields.selection,name:pb_pay_builder.selection__hr_formula_rule__pbpb_period__year
 msgid "Year"
 msgstr "Năm"
 
@@ -872,6 +885,7 @@ msgstr "Năm"
 #. module: pb_pay_builder
 #. odoo-javascript
 #: code:addons/pb_pay_builder/static/src/xml/studio.xml:0
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_config__pbpb_main_rule_id
 msgid "Main pay amount"
 msgstr "Khoản lương chính"
 
@@ -977,3 +991,32 @@ msgstr "Tổng gói thu nhập cố định"
 #: code:addons/pb_pay_builder/static/src/xml/pay_builder.xml:0
 msgid "Annual target CTC (fixed + variable)"
 msgstr "Tổng CTC mục tiêu năm (cố định + biến đổi)"
+
+#. module: pb_pay_builder
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_config__display_name
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_rule__display_name
+#: model:ir.model.fields,field_description:pb_pay_builder.field_pb_formula_studio__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: pb_pay_builder
+#: model:ir.model,name:pb_pay_builder.model_hr_formula_config
+msgid "Excel Formula Configuration"
+msgstr "Cấu hình công thức Excel"
+
+#. module: pb_pay_builder
+#: model:ir.model,name:pb_pay_builder.model_hr_formula_rule
+msgid "Excel Formula Salary Rule"
+msgstr "Excel Công thức Quy tắc lương"
+
+#. module: pb_pay_builder
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_config__id
+#: model:ir.model.fields,field_description:pb_pay_builder.field_hr_formula_rule__id
+#: model:ir.model.fields,field_description:pb_pay_builder.field_pb_formula_studio__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pb_pay_builder
+#: model:ir.model,name:pb_pay_builder.model_pb_formula_studio
+msgid "Payobook Formula Studio data layer (wraps the formula engine)"
+msgstr "Lớp dữ liệu của Xưởng công thức"

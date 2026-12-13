@@ -1149,7 +1149,7 @@ msgstr "Áp dụng mức lương mới"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_change__approval_widget_json
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review__approval_widget_json
 msgid "Approval Widget Json"
-msgstr "Approval Widget Json"
+msgstr "Tiện ích phê duyệt Json"
 
 #. module: pb_pay
 #. odoo-javascript
@@ -1254,6 +1254,9 @@ msgstr "Quay lại bảng tính"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_change__band_id
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_position__band_id
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__band_id
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
 msgid "Band"
 msgstr "Khoảng lương"
 
@@ -1456,6 +1459,7 @@ msgstr "Đã đóng."
 
 #. module: pb_pay
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review__company_ids
+#: model:ir.model,name:pb_pay.model_res_company
 msgid "Companies"
 msgstr "Các công ty"
 
@@ -1469,6 +1473,7 @@ msgstr "Các công ty"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_rating__company_id
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__company_id
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_settings__company_id
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__company_id
 msgid "Company"
 msgstr "Công ty"
 
@@ -1540,6 +1545,7 @@ msgstr "Phạm vi"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_limit__create_uid
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__create_uid
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_settings__create_uid
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -1557,6 +1563,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_limit__create_date
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__create_date
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_settings__create_date
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__create_date
 msgid "Created on"
 msgstr "Tạo lúc"
 
@@ -1567,6 +1574,7 @@ msgstr "Tạo lúc"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_position__currency_id
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review__currency_id
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__currency_id
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__currency_id
 msgid "Currency"
 msgstr "Loại tiền"
 
@@ -1603,6 +1611,9 @@ msgstr "Bỏ qua"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__display_name
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_reviews__display_name
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_settings__display_name
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__display_name
+#: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_sheet__display_name
+#: model:ir.model.fields,field_description:pb_pay.field_res_company__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -2009,6 +2020,8 @@ msgstr "Có khoảng lương"
 #: code:addons/pb_pay/static/src/xml/pay.xml:0
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_band__max_amount
 #: model_terms:ir.ui.view,arch_db:pb_pay.fairness_statement
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Highest"
 msgstr "Cao nhất"
 
@@ -2110,6 +2123,9 @@ msgstr "Mỗi khoảng lương đã rộng ra bao nhiêu"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__id
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_reviews__id
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_settings__id
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__id
+#: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_sheet__id
+#: model:ir.model.fields,field_description:pb_pay.field_res_company__id
 msgid "ID"
 msgstr "ID"
 
@@ -2221,6 +2237,8 @@ msgstr "Là người theo dõi"
 #. odoo-javascript
 #: code:addons/pb_pay/static/src/xml/pay.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_pay.fairness_statement
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Job"
 msgstr "Chức danh"
 
@@ -2295,6 +2313,7 @@ msgstr "Theo kịp thị trường"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_limit__write_uid
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__write_uid
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_settings__write_uid
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
@@ -2312,6 +2331,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_limit__write_date
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_line__write_date
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_settings__write_date
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối lúc"
 
@@ -2429,6 +2449,8 @@ msgstr ""
 #: code:addons/pb_pay/static/src/xml/pay.xml:0
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_band__min_amount
 #: model_terms:ir.ui.view,arch_db:pb_pay.fairness_statement
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Lowest"
 msgstr "Thấp nhất"
 
@@ -2484,6 +2506,8 @@ msgstr "Tin nhắn"
 #: code:addons/pb_pay/static/src/xml/pay.xml:0
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_band__mid_amount
 #: model_terms:ir.ui.view,arch_db:pb_pay.fairness_statement
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Middle"
 msgstr "Giữa"
 
@@ -3019,11 +3043,15 @@ msgstr ""
 
 #. module: pb_pay
 #: model:ir.model.fields.selection,name:pb_pay.selection__pb_pay_review__scope_kind__company
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
 msgid "One company"
 msgstr "Một công ty"
 
 #. module: pb_pay
 #: model:ir.model.fields.selection,name:pb_pay.selection__pb_pay_review__scope_kind__division
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
 msgid "One division"
 msgstr "Một khối"
 
@@ -3034,6 +3062,8 @@ msgstr "Một khối không được chi quá"
 
 #. module: pb_pay
 #: model:ir.model.fields.selection,name:pb_pay.selection__pb_pay_review__scope_kind__scheme
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
 msgid "One payroll scheme"
 msgstr "Một phương án lương"
 
@@ -3305,11 +3335,10 @@ msgstr "Bạn không được mở phần đợt xét lương."
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_reviews.py:0
+#: code:addons/pb_pay/models/pb_pay_review_sheet.py:0
 msgid ""
 "Pay reviews are read by the pay roles. Your account holds none of them."
-msgstr ""
-"Đợt xét lương chỉ dành cho các vai trò về lương. Tài khoản của bạn không "
-"giữ vai trò nào trong đó."
+msgstr "Đợt xét lương chỉ dành cho các vai trò về lương. Tài khoản của bạn không giữ vai trò nào trong đó."
 
 #. module: pb_pay
 #. odoo-python
@@ -3342,6 +3371,8 @@ msgstr "Payobook: tính vị trí của mọi người trong khoảng lương c�
 #: model_terms:ir.ui.view,arch_db:pb_pay.fairness_statement
 #: model_terms:ir.ui.view,arch_db:pb_pay.view_pb_pay_band_list
 #: model_terms:ir.ui.view,arch_db:pb_pay.view_pb_pay_review_form
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
 msgid "People"
 msgstr "Người"
 
@@ -3491,6 +3522,8 @@ msgstr "Thăng chức"
 
 #. module: pb_pay
 #: model_terms:ir.ui.view,arch_db:pb_pay.view_pb_pay_review_list
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
 msgid "Proposed"
 msgstr "Đề xuất"
 
@@ -3625,6 +3658,8 @@ msgstr "Dòng"
 
 #. module: pb_pay
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review__lines_blocked
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
 msgid "Rows that stop approval"
 msgstr "Các dòng chặn duyệt"
 
@@ -5132,6 +5167,8 @@ msgstr "Bấm Áp dụng sẽ đổi những gì"
 
 #. module: pb_pay
 #: model:ir.model.fields,field_description:pb_pay.field_pb_pay_review_limit__enforcement
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
 msgid "What happens"
 msgstr "Điều gì xảy ra"
 
@@ -5235,6 +5272,7 @@ msgstr ""
 #. module: pb_pay
 #. odoo-javascript
 #: code:addons/pb_pay/static/src/xml/pay.xml:0
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__scope_label
 msgid "Where"
 msgstr "Ở đâu"
 
@@ -5299,6 +5337,7 @@ msgstr "Phạm vi gồm những ai"
 #: model_terms:ir.ui.view,arch_db:pb_pay.view_pb_pay_change_form
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_approval.py:0
+#: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__note
 msgid "Why"
 msgstr "Lý do"
 
@@ -5836,6 +5875,7 @@ msgstr "Hướng dẫn · %s"
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/tests/test_pay_review.py:0
+#: code:addons/pb_pay/models/pb_pay_approval.py:0
 msgid "HR lead"
 msgstr "Trưởng nhân sự"
 
@@ -5909,12 +5949,14 @@ msgstr "Hạn mức đó không còn tồn tại."
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/tests/test_pay_review.py:0
+#: code:addons/pb_pay/models/pb_pay_bands.py:0
 msgid "highest"
 msgstr "cao nhất"
 
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/tests/test_pay.py:0
+#: code:addons/pb_pay/models/pb_pay_bands.py:0
 msgid "lowest"
 msgstr "thấp nhất"
 
@@ -5929,6 +5971,8 @@ msgstr "dải lương mới"
 # ===================================================================
 
 #. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
 msgid "A guidance grid is created and used by every review from now on"
 msgstr "Một bảng hướng dẫn được tạo và mọi đợt xét lương từ nay sẽ dùng nó"
 
@@ -5947,6 +5991,7 @@ msgstr "Số dải lương được đề xuất"
 #. module: pb_pay
 #. odoo-python
 #: code:addons/pb_pay/models/pb_pay_guidance.py:0
+#: code:addons/pb_pay/models/bands_approval.py:0
 msgid "Square"
 msgstr "Ô"
 
@@ -6669,3 +6714,57 @@ msgstr "Liên quan đến ai (JSON)"
 #: model:ir.model.fields,field_description:pb_pay.field_pb_bands_proposal__block_note
 msgid "Why it could not be carried out"
 msgstr "Lý do không thực hiện được"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_review_sheet.py:0
+msgid "has_band"
+msgstr "has_band"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_review_sheet.py:0
+msgid "manager_id"
+msgstr "manager_id"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "max"
+msgstr "max"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "max_amount"
+msgstr "max_amount"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "mid"
+msgstr "mid"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/bands_approval.py:0
+msgid "mid_amount"
+msgstr "mid_amount"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_review_sheet.py:0
+msgid "proposal_pct"
+msgstr "proposal_pct"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_review_sheet.py:0
+msgid "rating"
+msgstr "rating"
+
+#. module: pb_pay
+#. odoo-python
+#: code:addons/pb_pay/models/pb_pay_review_sheet.py:0
+msgid "state"
+msgstr "state"
