@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Client onboarding answers, examples and details | In progress on a private test copy. Hold for the completed browser, language and access checks. | P3 draft | pb_client_setup 19.0.2.0.0 on all five active databases | 14 December 2026 |
+| Client onboarding answers, examples and details | 188 questions with examples and details in three languages. All 22 tests and the desktop and phone checks passed on the private copy. Release awaits the decision about sharing earlier answers and files with a colleague. | [P3 draft](https://github.com/biztinct/gitlocal/commit/fa4927fecbe894c79005a1f8ab0c7ba24942774a) | pb_client_setup 19.0.2.0.0 on all five active databases | 14 December 2026 |
 
 ## Released
 
