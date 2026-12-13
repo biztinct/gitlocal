@@ -1457,12 +1457,16 @@ msgid "Joining board"
 msgstr "Bảng nhận việc"
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_code
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining code"
 msgstr "Mã nhận việc"
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_back
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining details to fix"
 msgstr "Thông tin nhận việc cần sửa"
 
@@ -1475,12 +1479,16 @@ msgid "Joining is looked after by the hiring team"
 msgstr "Nhóm tuyển dụng phụ trách phần nhận việc"
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_link
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining link"
 msgstr "Liên kết nhận việc"
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_reminder
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining reminder"
 msgstr "Lời nhắc nhận việc"
 

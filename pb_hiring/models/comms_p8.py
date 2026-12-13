@@ -39,7 +39,9 @@ from .comms_i18n_p8 import (
     COMMON_TOKENS, EMAIL_KEYS, EXTRA, NEW_EMAILS, NEW_I18N, OLD_I18N,
     OPTIONAL_TOKENS, SAMPLE, TOKEN_WORDS, WHEN, WORDS,
 )
+from .form_seed_i18n import LAPTOP_EMAIL
 from .hiring_common import P_CANDIDATE_MAIL, as_id, flag, leg
+from .staff_i18n_f3 import STAFF_NAME
 
 _logger = logging.getLogger(__name__)
 
@@ -98,6 +100,14 @@ def _json_seed():
     return {e['key']: e for e in json.loads(path.read_text())['emails']}
 
 
+SEED_TEMPLATE_NAMES = {
+    **{key: row['name'] for key, row in _json_seed().items()},
+    **{key: row['name'] for key, row in NEW_EMAILS.items()},
+    'laptop': LAPTOP_EMAIL['name'],
+    **STAFF_NAME,
+}
+
+
 def lang_installed(env):
     return [lg for lg in LANGS
             if env['res.lang'].sudo().search_count([('code', '=', lg), ('active', '=', True)])]
@@ -108,6 +118,13 @@ def lang_installed(env):
 # =========================================================================
 class HiringMessageTemplateP8(models.Model):
     _inherit = 'pb.hiring.message.template'
+
+    def _pb_editor_name(self):
+        self.ensure_one()
+        name = self.name or ''
+        if name and name == SEED_TEMPLATE_NAMES.get(self.key):
+            return self.env._(name)
+        return name
 
     key = fields.Selection(selection_add=[
         ('next_round', 'Through to the next round'),
@@ -317,11 +334,12 @@ class PbHiringComms(models.AbstractModel):
 
     @api.model
     def _pb_note_sent(self, app, template, subject, used, wanted):
-        lang_word = {'en_US': 'English', 'vi_VN': 'Vietnamese', 'id_ID': 'Bahasa Indonesia'}.get
+        lang_word = {'en_US': _('English'), 'vi_VN': _('Vietnamese'),
+                     'id_ID': _('Bahasa Indonesia')}.get
         if used != wanted:
             text = _('The email went out in English: “%(s)s”. The “%(n)s” email has no '
                      '%(l)s version yet, so English went instead.', s=subject,
-                     n=template.with_context(lang='en_US').name or '', l=lang_word(wanted))
+                     n=template.with_context(lang=self.env.lang)._pb_editor_name(), l=lang_word(wanted))
         elif used != 'en_US':
             text = _('Email sent in %(l)s: “%(s)s”.', l=lang_word(used), s=subject)
         else:
@@ -375,7 +393,7 @@ class PbHiringComms(models.AbstractModel):
             for lg in langs if lg in std for f in ('subject', 'body'))
         return {
             'id': tpl.id, 'key': tpl.key,
-            'name': tpl.with_context(lang='en_US').name or '',
+            'name': tpl._pb_editor_name(),
             'when': _(WHEN[tpl.key]) if WHEN.get(tpl.key) else '',
             'langs': {lg: ('ok' if lg == 'en_US' or tpl._pb_has_lang(lg) else 'missing')
                       for lg in langs},

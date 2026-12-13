@@ -1455,12 +1455,16 @@ msgid "Joining board"
 msgstr "Papan persiapan kerja"
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_code
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining code"
 msgstr "Kode persiapan kerja"
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_back
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining details to fix"
 msgstr "Data persiapan kerja yang perlu diperbaiki"
 
@@ -1473,12 +1477,16 @@ msgid "Joining is looked after by the hiring team"
 msgstr "Persiapan kerja dikelola oleh tim perekrutan"
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_link
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining link"
 msgstr "Tautan persiapan kerja"
 
 #. module: pb_joining
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_joining.selection__pb_hiring_message_template__key__joining_reminder
+#: code:addons/pb_joining/models/messages.py:0
 msgid "Joining reminder"
 msgstr "Pengingat persiapan kerja"
 

@@ -232,6 +232,7 @@ msgstr "Berkas tidak disimpan saat pengiriman gagal — silakan pilih lagi."
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__received
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Application received"
 msgstr "Lamaran diterima"
 
@@ -562,6 +563,7 @@ msgstr "Bahasa Inggris (Inggris)"
 #. odoo-python
 #: code:addons/pb_hiring/models/joining_p6.py:0
 #: code:addons/pb_hiring/controllers/joining_pages.py:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Vietnamese"
 msgstr "Bahasa Vietnam"
 
@@ -2458,6 +2460,7 @@ msgstr "Portofolio"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__hr_recruitment_stage__pb_key__assignment
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__assignment
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_cards
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Assignment"
 msgstr "Tugas"
 
@@ -3148,6 +3151,7 @@ msgstr "Pendapat terlambat"
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_feedback_lead
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "An opinion is late (talent lead)"
 msgstr "Pendapat terlambat (ketua tim rekrutmen)"
 
@@ -3155,6 +3159,7 @@ msgstr "Pendapat terlambat (ketua tim rekrutmen)"
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_feedback_no_email
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "A panellist cannot be reminded"
 msgstr "Pewawancara tidak bisa diingatkan"
 
@@ -3774,6 +3779,7 @@ msgstr "Seperti yang diterima rekan Anda"
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_requisition_recruiter_manager
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "A new role for your team"
 msgstr "Posisi baru untuk tim Anda"
 
@@ -3787,6 +3793,7 @@ msgstr "Saat sebuah posisi diserahkan ke perekrut, kepada ketua tim rekrutmen �
 #. odoo-python
 #: code:addons/pb_hiring/models/staff_mail_f3.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__mail_template_requisition_filled
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "A role is filled"
 msgstr "Sebuah posisi sudah terisi"
 
@@ -10241,7 +10248,9 @@ msgid "Before they join"
 msgstr "Sebelum mulai bekerja"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__laptop
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Before you join: your laptop"
 msgstr "Sebelum mulai bekerja: laptop Anda"
 
@@ -11104,8 +11113,10 @@ msgid "Ended"
 msgstr "Berakhir"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "English"
 msgstr "Bahasa Inggris"
 
@@ -12296,7 +12307,9 @@ msgid "Not selected"
 msgstr "Tidak terpilih"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_reject
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Not this time, after an interview"
 msgstr "Belum terpilih setelah wawancara"
 
@@ -12459,7 +12472,9 @@ msgid "Order"
 msgstr "Urutan"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__offer
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Our offer to you"
 msgstr "Tawaran kerja untuk Anda"
 
@@ -12592,7 +12607,9 @@ msgid "Pick one…"
 msgstr "Pilih satu…"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__docreq_ask
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Please send us a few documents"
 msgstr "Mohon kirimkan beberapa dokumen"
 
@@ -13251,6 +13268,7 @@ msgstr "Tetap sesuai jadwal"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__docreq_remind
 #. odoo-python
 #: code:addons/pb_hiring/models/seed_translations.py:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Still waiting on a document or two"
 msgstr "Beberapa dokumen masih diperlukan"
 
@@ -13518,7 +13536,9 @@ msgid "This week"
 msgstr "Minggu ini"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__next_round
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Through to the next round"
 msgstr "Lolos ke putaran berikutnya"
 
@@ -13915,22 +13935,30 @@ msgid "Your decision"
 msgstr "Keputusan Anda"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_off
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your interview has changed"
 msgstr "Jadwal wawancara Anda berubah"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_invite
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your interview is arranged"
 msgstr "Wawancara Anda sudah dijadwalkan"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_soon
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your interview is in half an hour"
 msgstr "Wawancara Anda dimulai setengah jam lagi"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_tomorrow
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your interview is tomorrow"
 msgstr "Wawancara Anda besok"
 
@@ -13995,7 +14023,9 @@ msgid "Your own stage 9"
 msgstr "Tahap khusus 9"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_template__key__interview_video
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Your video link"
 msgstr "Tautan video Anda"
 
@@ -27496,8 +27526,10 @@ msgid "Offer & joining"
 msgstr "Penawaran dan mulai kerja"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "On hold / delay"
 msgstr "Ditunda"
 
@@ -31553,8 +31585,10 @@ msgid "Application form question"
 msgstr "Pertanyaan formulir lamaran"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Application not progressing"
 msgstr "Lamaran tidak dilanjutkan"
 
@@ -41532,3 +41566,15 @@ msgstr "Status setiap penawaran"
 #: code:addons/pb_hiring/models/seed_translations.py:0
 msgid "'Offer - %s' % (object.candidate_name or '')"
 msgstr "'Surat penawaran - %s' % (object.candidate_name or '')"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Let's chat"
+msgstr "Mari berbincang"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Bahasa Indonesia"
+msgstr "Bahasa Indonesia"

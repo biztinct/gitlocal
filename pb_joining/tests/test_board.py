@@ -122,6 +122,11 @@ class TestBoard(TransactionCase):
         templates._joining_seed(self.j.company_id)
         link = templates.search([('key', '=', 'joining_link'), ('company_id', '=', self.j.company_id.id)])
         code = templates.search([('key', '=', 'joining_code'), ('company_id', '=', self.j.company_id.id)])
+        for lang, title in (('vi_VN', 'Liên kết nhận việc'), ('id_ID', 'Tautan persiapan kerja')):
+            self.env['res.lang']._activate_lang(lang)
+            self.assertEqual(link.with_context(lang=lang)._pb_editor_name(), title)
+        link.name = 'DEMO custom label'
+        self.assertEqual(link.with_context(lang='vi_VN')._pb_editor_name(), link.name)
         link.with_context(lang='en_US').subject = 'DEMO custom subject'
         link.update_field_translations('subject', {'id_ID': False})
         link.update_field_translations('body', {'id_ID': 'DEMO personal message'})

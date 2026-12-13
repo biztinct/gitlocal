@@ -494,7 +494,6 @@ class PbHiringStaffMail(models.AbstractModel):
             return row
         row.update({
             'audience': 'staff',
-            'name': _(STAFF_NAME.get(tpl.key) or row['name']),
             'when': _(STAFF_WHEN[tpl.key]) if STAFF_WHEN.get(tpl.key) else '',
             'tokens': [{'key': t, 'words': _(STAFF_TOKEN_WORDS.get(t) or TOKEN_WORDS.get(t, t))}
                        for t in STAFF_COMMON + STAFF_EXTRA.get(tpl.key, [])],
