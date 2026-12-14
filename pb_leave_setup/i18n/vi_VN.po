@@ -6911,3 +6911,33 @@ msgstr "Đang chờ, nhưng chưa ai được hỏi."
 #: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
 msgid "Who agreed to this?"
 msgstr "Ai đã đồng ý việc này?"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Online approval for earlier leave: %s"
+msgstr "Duyệt trực tuyến cho đơn nghỉ trước ngày: %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Accept online approval for leave starting before %s?"
+msgstr "Chấp nhận duyệt trực tuyến cho kỳ nghỉ bắt đầu trước %s?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Use the original document rules again?"
+msgstr "Dùng lại quy định giấy tờ ban đầu?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Accept online approval for leave starting before"
+msgstr "Chấp nhận duyệt trực tuyến cho kỳ nghỉ bắt đầu trước"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For policies online on this date, approval in the app replaces the email and signed form for earlier leave. This includes pending requests. Other documents and leave limits still apply."
+msgstr "Với chính sách trực tuyến vào ngày này, duyệt trên ứng dụng thay cho email và đơn có chữ ký cho kỳ nghỉ trước đó, kể cả đơn đang chờ. Các giấy tờ khác và giới hạn nghỉ vẫn áp dụng."

@@ -194,6 +194,48 @@ class TestLeaveUnify(LeaveSetupCase):
             self.fac().fix_request(row['key'])
 
     # ================================================================= 4
+    def test_earlier_pending_and_later_submission_keep_original_rules(self):
+        original = self.policy()
+        kind = self.annual_kind('both')
+        leave = self.leave(kind)
+        setup = self.fac()
+        date = str(self.monday(5))
+        setup.set_policy_asking(original.id, True, date, 'DEMO HR')
+        with self.assertRaises(AccessError):
+            self.fac(self.officer).set_online_before(self.company.id, date, False)
+        with self.assertRaises(AccessError):
+            setup.set_online_before(self.company.id + 1, date, False)
+        with self.assertRaises(UserError):
+            setup.set_online_before(self.company.id, str(self.monday(4)), False)
+        setup.set_online_before(self.company.id, date, False)
+        with self.assertRaisesRegex(UserError, 'signed leave form'):
+            leave.sudo()._pb_validate_policy()
+        leave.sudo()._pb_validate_policy(preview=True)
+        leave.with_user(self.boss).action_approve()
+        self.assertEqual(self.request(leave).state, 'pending')
+        leave.with_user(self.hr).action_approve()
+        self.assertEqual(self.request(leave).state, 'applied')
+        self.assertEqual(leave.sudo().pb_policy_rule_id.edition_id, original)
+        self.assertFalse(leave.sudo().pb_policy_evidence_ref)
+        one = self.leave(self.annual_kind(), weeks=2)
+        one.with_user(self.boss).action_approve()
+        self.assertEqual(self.request(one).state, 'applied')
+        setup.set_online_before(self.company.id, False, date)
+        self.assertEqual(one.state, 'validate')
+        self.assertFalse(setup.get_asking()['earlier'])
+
+    def test_earlier_online_still_requires_eligibility(self):
+        original = self.policy()
+        setup = self.fac()
+        date = str(self.monday(3))
+        setup.set_policy_asking(original.id, True, date, 'DEMO HR')
+        setup.set_online_before(self.company.id, date, False)
+        leave = self.leave(self.annual_kind())
+        self.e_staff.pb_policy_full_time_confirmed = False
+        leave.with_user(self.boss).action_approve()
+        self.assertIn('full-time', self.request(leave).block_reason)
+        self.assertFalse(leave.sudo().pb_policy_evidence_ref)
+
     def test_04_how_people_ask_changes_in_place_from_a_date(self):
         policy = self.policy('email_form')
         kind = self.annual_kind('manager')

@@ -116,7 +116,7 @@ class PbLeaveSetUpAttention(models.AbstractModel):
         leave = leave.sudo()
         rule = leave.pb_policy_rule_id if 'pb_policy_rule_id' in leave._fields \
             else False
-        if not rule or leave.pb_policy_evidence_ref:
+        if not rule or leave.pb_policy_evidence_ref or leave._pb_online_earlier():
             return False
         edition = rule.edition_id
         if edition.workflow_mode == 'email_form':
@@ -373,10 +373,32 @@ class PbLeaveSetUpAttention(models.AbstractModel):
         """Step "How people ask": one row per leave policy version in force
         today or later."""
         self._require_read()
-        return {'policies': self._la_policies(self._ls_company()),
+        company = self._ls_company()
+        return {'policies': self._la_policies(company),
+                'earlier': self.env['hr.leave']._pb_online_cutoff(company),
                 'can_change': self._la_can_change_policy(),
                 'today': fields.Date.to_string(
                     fields.Date.context_today(self))}
+
+    @api.model
+    def set_online_before(self, company_id, cutoff, previous):
+        self._require_write()
+        company = self._ls_company()
+        if company.id != company_id or not self._la_can_change_policy():
+            raise AccessError(_('Only an HR manager or a leave administrator can change leave policies.'))
+        company.lock_for_update()
+        old = self.env['hr.leave']._pb_online_cutoff(company)
+        if (old or False) != (fields.Date.to_date(previous) or False):
+            raise UserError(_('This request was already fixed or it changed. Read the list again.'))
+        if cutoff and not any(p['online'] and p['from'] == cutoff for p in self._la_policies(company)):
+            raise UserError(_('That leave policy could not be found. Read the page again.'))
+        self.env['ir.config_parameter'].sudo().set_param(
+            'pb_timeoff.online_before.%s' % company.id, cutoff or False)
+        self.env['biz.approval.event']._log('setting_changed',
+            _('Online approval for earlier leave: %s', cutoff or _('Off')),
+            company=company, res_model='res.company', res_id=company.id,
+            payload={'before': str(old or ''), 'after': cutoff or ''})
+        return self.get_asking()
 
     @api.model
     def set_policy_asking(self, edition_id, online, start, agreed_by=''):

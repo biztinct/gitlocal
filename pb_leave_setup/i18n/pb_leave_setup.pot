@@ -6705,3 +6705,33 @@ msgstr ""
 #: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
 msgid "Who agreed to this?"
 msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Online approval for earlier leave: %s"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Accept online approval for leave starting before %s?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Use the original document rules again?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Accept online approval for leave starting before"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For policies online on this date, approval in the app replaces the email and signed form for earlier leave. This includes pending requests. Other documents and leave limits still apply."
+msgstr ""

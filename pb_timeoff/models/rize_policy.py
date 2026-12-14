@@ -1178,7 +1178,43 @@ class LeavePolicyRequest(models.Model):
                 super(LeavePolicyRequest, leave).write({'pb_policy_rule_id': rule.id})
         return True
 
-    def _pb_validate_policy(self):
+    @api.model
+    def _pb_online_cutoff(self, company):
+        value = self.env['ir.config_parameter'].sudo().get_param(
+            'pb_timeoff.online_before.%s' % company.id)
+        return fields.Date.to_date(value) if value else False
+
+    def _pb_online_earlier(self, preview=False):
+        """Only substitute evidence, never replace the historical rule or approve a request."""
+        self.ensure_one()
+        leave = self.sudo()
+        company = leave.employee_id.company_id
+        edition = leave.pb_policy_rule_id.edition_id
+        cutoff = leave._pb_online_cutoff(company)
+        if not (cutoff and leave.request_date_from and leave.request_date_from < cutoff
+                and edition.company_id == company and edition.workflow_mode == 'email_form'
+                and leave.state in ('confirm', 'validate1')):
+            return False
+        successor = leave.employee_id._pb_policy_for_date(cutoff)
+        if not (successor and successor.code == edition.code and successor.country_id == edition.country_id
+                and successor.workflow_mode == 'portal' and successor.workflow_authority_ref):
+            return False
+        if preview:
+            return (leave.holiday_status_id.leave_validation_type != 'no_validation'
+                    and leave._leave_engine_managed())
+        request = leave.approval_request_id
+        if not (request and request.company_id == company and request.state == 'approved'
+                and request.source_revision and request.source_revision == leave._approval_context()['source_revision']
+                and set(request.subject_uids or []) == set(leave.employee_id.user_id.ids)):
+            return False
+        steps = request.step_ids.filtered(lambda s: s.included and s.kind in ('approve', 'joint', 'any'))
+        decisions = request.decision_ids.filtered(lambda d: d.action == 'approve'
+            and d.source_revision == request.source_revision and d.seat_id.status == 'approved'
+            and d.seat_id.step_id == d.step_id and d.seat_id.acting_user_id == d.user_id
+            and d.user_id != leave.employee_id.user_id and d.user_id != request.submitter_uid)
+        return bool(steps and all(s.status == 'done' and s in decisions.step_id for s in steps))
+
+    def _pb_validate_policy(self, preview=False):
         for leave in self:
             rule = leave.pb_policy_rule_id
             if not rule:
@@ -1202,7 +1238,8 @@ class LeavePolicyRequest(models.Model):
             exception = bool(facts.pb_policy_exception_by and facts.pb_policy_exception_ref)
             if edition.full_time_only and not leave.employee_id.sudo().pb_policy_full_time_confirmed:
                 raise UserError(_('HR must verify full-time policy eligibility.'))
-            if edition.workflow_mode == 'email_form' and not leave.pb_policy_evidence_ref:
+            online = edition.workflow_mode == 'portal' or leave._pb_online_earlier(preview=preview)
+            if not online and not leave.pb_policy_evidence_ref:
                 raise UserError(_('This leave policy asks for the manager\'s email and the signed leave form. '
                                   'HR adds them to the request, then it can be recorded.'))
             if rule.review_reason and not exception:
@@ -1249,7 +1286,7 @@ class LeavePolicyRequest(models.Model):
             # request itself, sent in ahead and approved on screen, is the
             # notice on record. Only the email-and-form way asks for more.
             if (rule.category == 'annual' and edition.notice_from_days
-                    and edition.workflow_mode != 'portal'
+                    and not online
                     and leave.number_of_days >= edition.notice_from_days and not leave.pb_policy_evidence_ref):
                 raise UserError(_('Advance manager notice is required for annual leave of %s days or more.',
                                   _number(edition.notice_from_days)))

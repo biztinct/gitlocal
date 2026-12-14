@@ -6934,3 +6934,33 @@ msgstr "Menunggu, tetapi belum ada yang ditanya."
 #: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
 msgid "Who agreed to this?"
 msgstr "Siapa yang menyetujui ini?"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Online approval for earlier leave: %s"
+msgstr "Persetujuan online untuk cuti sebelum: %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Accept online approval for leave starting before %s?"
+msgstr "Terima persetujuan online untuk cuti yang dimulai sebelum %s?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Use the original document rules again?"
+msgstr "Gunakan kembali aturan dokumen semula?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Accept online approval for leave starting before"
+msgstr "Terima persetujuan online untuk cuti mulai sebelum"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "For policies online on this date, approval in the app replaces the email and signed form for earlier leave. This includes pending requests. Other documents and leave limits still apply."
+msgstr "Untuk kebijakan online pada tanggal ini, persetujuan di aplikasi menggantikan email dan formulir bertanda tangan untuk cuti sebelumnya, termasuk yang masih menunggu. Dokumen lain dan batas cuti tetap berlaku."

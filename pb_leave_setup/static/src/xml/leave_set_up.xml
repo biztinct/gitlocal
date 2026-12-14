@@ -187,7 +187,15 @@
             </div>
           </div>
         </section>
-        <p class="pblsu-quiet">The approvers on step 2 always decide. Online, their yes on screen is the proof. No extra email or form is needed.</p>
+        <section t-if="cutoffs.length" class="pbgs-card pbgs-pad pbgs-stack" data-coach="ls-earlier">
+          <label class="pbgs-f"><span>Accept online approval for leave starting before</span>
+            <select t-att-disabled="!canChange or !!state.busy" t-on-change="changeCutoff">
+              <option value="" t-att-selected="!state.asking.earlier">Off</option>
+              <option t-foreach="cutoffs" t-as="day" t-key="day" t-att-value="day" t-att-selected="state.asking.earlier === day" t-esc="day"/>
+            </select>
+          </label>
+          <p>For policies online on this date, approval in the app replaces the email and signed form for earlier leave. This includes pending requests. Other documents and leave limits still apply.</p>
+        </section>
       </t>
     </div>
   </t>

@@ -700,7 +700,7 @@ class PbTimeoffRequest(models.AbstractModel):
                 if hasattr(leave, '_pb_validate_policy'):
                     try:
                         with self.env.cr.savepoint():
-                            leave.sudo()._pb_validate_policy()
+                            leave.sudo()._pb_validate_policy(preview=True)
                     except (UserError, ValidationError) as exc:
                         msg = (exc.args and exc.args[0]) or ''
                         if lt.leave_validation_type == 'no_validation':

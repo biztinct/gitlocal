@@ -103,6 +103,29 @@ export class LsRules extends Component {
     }
     approvedWords(row) { return row.approved_by.length ? _t("Approved by %s", row.approved_by.join(", ")) : ""; }
 
+    get cutoffs() {
+        const dates = this.rows.filter(r => r.online).map(r => r.from);
+        if (this.state.asking.earlier) dates.push(this.state.asking.earlier);
+        return [...new Set(dates)].sort();
+    }
+    async changeCutoff(ev) {
+        const date = ev.target.value || false;
+        const old = this.state.asking.earlier || false;
+        ev.target.value = old || "";
+        if (this.state.busy || old === date) return;
+        const company = this.d.company;
+        if (!await this.props.studio.confirm({title: company.name,
+            line: date ? _t("Accept online approval for leave starting before %s?", date)
+                : _t("Use the original document rules again?"),
+            ok: _t("Save"), safe: "cancel"})) return;
+        this.state.busy = "cutoff";
+        try {
+            await this.props.run(async () => {
+                this.state.asking = await this.orm.call(MODEL, "set_online_before", [company.id, date, old]);
+            });
+        } finally { this.state.busy = ""; }
+    }
+
     // ------------------------------------------------------------ how people ask
     open(row) {
         this.state.edit = row.id;
