@@ -12,10 +12,11 @@ export class SetupPlan extends Component {
     setup() {
         this.orm = useService("orm");
         this.notify = useService("notification");
+        this.file = useRef("file");
         this.example = useRef("examples");
         this.detail = useRef("details");
         this.state = useState({ plan: null, topicId: null, allTopics: false, page: 0, preview: false, busy: false, error: "",
-            name: "", email: "", login: "", adding: false, example: {}, detail: {} });
+            sheet: null, name: "", email: "", login: "", adding: false, example: {}, detail: {} });
         onWillStart(() => this.load());
         useEffect(() => {
             for (const key of ["example", "detail"]) {
@@ -77,6 +78,46 @@ export class SetupPlan extends Component {
             Object.assign(this.state, { name: "", email: "", adding: false });
         }
     }
+    async sheet(file = null) {
+        if (this.state.busy || (file && this.state.plan.live)) return;
+        this.state.busy = true;
+        this.state.sheet = null;
+        this.state.error = "";
+        try {
+            if (file) {
+                if (!file.size || file.size > 10 * 1024 * 1024) {
+                    this.state.error = _t("Choose a file with some content, up to 10 MB.");
+                    return;
+                }
+                const data = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result.split(",")[1]);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+                this.state.sheet = await this.orm.call("pb.cs.plan", "import_questions", [data]);
+            } else {
+                const res = await this.orm.call("pb.cs.plan", "download_questions", []);
+                const bytes = Uint8Array.from(atob(res.file_b64), c => c.charCodeAt(0));
+                const url = URL.createObjectURL(new Blob([bytes], { type: res.mimetype }));
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = res.filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                this.state.sheet = { filename: res.filename, questions: res.questions, sheets: res.sheets };
+            }
+        } catch (error) {
+            this.state.error = error.data?.name?.match(/\.(UserError|ValidationError|AccessError)$/)
+                ? error.data.message : _t("We could not open the spreadsheet. Try a fresh download.");
+        } finally {
+            this.state.busy = false;
+            if (this.file.el) this.file.el.value = "";
+        }
+    }
+
     async send() {
         if (await this.load("send_invitations")) {
             this.notify.add(_t("Invitations are ready to send by email."), { type: "success" });

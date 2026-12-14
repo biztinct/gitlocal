@@ -741,6 +741,239 @@ class StarterLeave(Leave):
         return ids
 
 
+class Reviewed(SettingAdapter):
+    """Require a person even for a complete answer. Never infer missing values."""
+    review = True
+
+    def one_row(self, payload):
+        rows = payload.get('rows', [])
+        if len(rows) != 1:
+            raise UserError(self.env._('Use one row for this setting.'))
+        return [rows[0].get(str(i), '').strip() for i in range(len(self.question._columns()))]
+
+    def number(self, text):
+        text = text.strip()
+        if not text.isdecimal() or len(text) > 8:
+            raise UserError(self.env._('Enter a whole number.'))
+        return int(text)
+
+    def yes(self, value):
+        v = value.casefold()
+        if v in ('yes', 'có', 'ya'):
+            return True
+        if v in ('no', 'không', 'tidak'):
+            return False
+        raise UserError(self.env._('Enter Yes or No.'))
+
+    def staff(self, name):
+        users = self.env['res.users'].search([
+            ('company_ids', 'in', self.env.company.ids), ('share', '=', False), ('active', '=', True),
+            '|', ('name', '=', name), ('login', '=', name)], limit=2)
+        if not name or len(users) != 1:
+            raise UserError(self.env._('Enter the work login of one staff member in this company.'))
+        return users.id
+
+    def validate(self, payload):
+        try:
+            self.changes(payload)
+        except UserError as exc:
+            return [str(exc)]
+        return []
+
+
+class ClaimPayment(Reviewed):
+    ref = 'pb_expense_payroll.action_pb_expense_pay_setup'
+
+    @property
+    def label(self):
+        return self.env._('Expenses › How claims are paid')
+
+    def link(self):
+        return dict(super().link(), context={'pb_lens': 'expenses'})
+
+    def changes(self, payload):
+        choice = payload.get('choice')
+        if self.key == 'EX-03' and choice in ('yes', 'no'):
+            return {'allow_over': choice == 'yes'}
+        if self.key == 'EX-07' and choice in ('finance', 'payrun'):
+            return {'paid_by': choice}
+        raise UserError(self.env._('Choose how to handle claims.'))
+
+    def _save(self, payload):
+        self.env['pb.settings'].claims_pay_save(self.changes(payload))
+        return self.env.company.ids
+
+
+class ChangeAlert(Reviewed):
+    ref = 'pay_run_review'
+
+    @property
+    def label(self):
+        return self.env._('Payroll › Changes in take-home pay')
+
+    def changes(self, payload):
+        value, = self.one_row(payload)
+        if value.casefold() in ('off', 'tắt', 'nonaktif'):
+            return {'pb_review_change_pct': 0}
+        return {'pb_review_change_pct': self.number(value.removesuffix('%'))}
+
+    def _save(self, payload):
+        self.env['res.config.settings'].pb_save_section(self.ref, self.changes(payload), in_place=True)
+        return self.env.company.ids
+
+
+class CostCentres(Reviewed):
+    action = ref = 'pb_org_structure.action_pb_org_jobs'
+
+    @property
+    def label(self):
+        return self.env._('People › Cost centres')
+
+    def changes(self, payload):
+        seen = set()
+        values = []
+        for row in payload.get('rows', []):
+            name, code, company, team = [row.get(str(i), '').strip() for i in range(4)]
+            self.company_matches(company)
+            if not code or not name or code.casefold() in seen:
+                raise UserError(self.env._('Give each cost centre a name and a different code.'))
+            seen.add(code.casefold())
+            values.append(dict(name=name, code=code, company_id=self.env.company.id, note=team))
+        if not values:
+            raise UserError(self.env._('Add an answer before updating this setting.'))
+        return values
+
+    def preview(self, payload):
+        return super().preview(payload) + '\n' + self.env._('The team is a note. Assign people to cost centres separately.')
+
+    def _save(self, payload):
+        ids = []
+        for vals in self.changes(payload):
+            domain = [('company_id', '=', self.env.company.id), ('code', '=', vals['code'])]
+            model = self.env['pb.cost.centre'].with_context(active_test=False)
+            if model.search_count(domain):
+                raise UserError(self.env._('This cost centre already exists. Check it in People.'))
+            self.env['pb.org.structure'].save_cost_centre(vals)
+            ids.extend(model.search(domain).ids)
+        return ids
+
+
+class HiringPeople(Reviewed):
+    ref = 'hiring/hiring_rules'
+
+    @property
+    def label(self):
+        return self.env._('Hiring › Countries')
+
+    def changes(self, payload):
+        changes = {}
+        for row in payload.get('rows', []):
+            country, recruiter, lead, cover, dates = [row.get(str(i), '').strip() for i in range(5)]
+            if not country or '%' in country or '_' in country:
+                raise UserError(self.env._('Choose one country listed in Settings.'))
+            cid = self.country(country).id
+            if cid in changes:
+                raise UserError(self.env._('Use one row per country.'))
+            values = {'recruiter': self.staff(recruiter)}
+            if lead:
+                values['lead'] = self.staff(lead)
+            if cover:
+                values['standin'] = self.staff(cover)
+            if dates:
+                try:
+                    start, end = [date.fromisoformat(d.strip()) for d in dates.split('/')]
+                    if start > end or not cover:
+                        raise ValueError
+                except ValueError:
+                    raise UserError(self.env._('Name the stand-in and enter dates like 2027-04-01 / 2027-04-10.')) from None
+                values['away'] = {'from': str(start), 'until': str(end)}
+            changes[cid] = values
+        if not changes:
+            raise UserError(self.env._('Add an answer before updating this setting.'))
+        return changes
+
+    def _save(self, payload):
+        board = self.env['pb.hiring']
+        result = []
+        for cid, values in self.changes(payload).items():
+            rule = self.env['pb.hiring.country.rule'].with_context(active_test=False).search([
+                ('company_id', '=', self.env.company.id), ('country_id', '=', cid)])
+            if rule and not rule.active:
+                raise UserError(self.env._('Check the inactive country in Hiring before continuing.'))
+            rule_id = rule.id or board.act('country_add', {
+                'country_id': cid, 'recruiter_id': values.pop('recruiter')})['id']
+            for field, value in values.items():
+                board.act('country_save', {'id': rule_id, 'field': field, 'value': value})
+            result.append(rule_id)
+        return result
+
+
+class ReviewWeights(Reviewed):
+    ref = 'reviews/review_forms'
+
+    @property
+    def label(self):
+        return self.env._('Reviews › Review form')
+
+    def changes(self, payload):
+        labels = {'goals': 'share_goals', 'mục tiêu': 'share_goals', 'sasaran': 'share_goals',
+                  'skills': 'share_skills', 'kỹ năng': 'share_skills', 'keterampilan': 'share_skills',
+                  'questions': 'share_questions', 'câu hỏi': 'share_questions', 'pertanyaan': 'share_questions'}
+        values = {}
+        for row in payload.get('rows', []):
+            key = labels.get(row.get('0', '').strip().casefold())
+            if not key or key in values:
+                break
+            values[key] = self.number(row.get('1', '').strip().removesuffix('%'))
+        if len(values) != 3 or len(payload.get('rows', [])) != 3 or sum(values.values()) != 100:
+            raise UserError(self.env._('Enter Goals, Skills and Questions on separate rows. The percentages must add up to 100.'))
+        return values
+
+    def _save(self, payload):
+        cycle = self.env['pb.goal.cycle'].search([('company_id', '=', self.env.company.id), ('state', '!=', 'closed')])
+        if len(cycle) != 1:
+            raise UserError(self.env._('Choose one goal year in Reviews first.'))
+        form = self.env['pb.review.form'].search([('cycle_id', '=', cycle.id)])
+        if form and (form.locked_at or form.state != 'draft'):
+            raise UserError(self.env._('Check the published review form in Reviews.'))
+        self.env['pb.review.forms'].studio_save(cycle.id, self.changes(payload))
+        return cycle.ids
+
+
+class Learning(Reviewed):
+    @property
+    def ref(self):
+        return {'LE-11': 'learning/reminders', 'LE-12': 'learning/feedback', 'LE-13': 'learning/report_pack'}[self.key]
+
+    @property
+    def label(self):
+        return self.env._('Learning › Settings')
+
+    def changes(self, payload):
+        if self.key == 'LE-11':
+            return {'enforce_cap': self.number(payload.get('words', ''))}
+        a, b, c = self.one_row(payload)
+        if self.key == 'LE-12':
+            return {'feedback_on': self.yes(a), 'followup_on': self.yes(b), 'followup_days': self.number(c)}
+        period = {'weekly': 'weekly', 'hằng tuần': 'weekly', 'mingguan': 'weekly',
+                  'monthly': 'monthly', 'hằng tháng': 'monthly', 'bulanan': 'monthly'}.get(b.casefold())
+        if not period or not c:
+            raise UserError(self.env._('Enter Weekly or Monthly and a work email address.'))
+        return {'report_pack': self.yes(a), 'report_pack_period': period, 'report_pack_email': c}
+
+    def _save(self, payload):
+        self.env['pb.training'].settings_set(self.changes(payload))
+        return self.env.company.ids
+
+
+MORE = {
+    'EX-03': ('pb.expense.pay.setup', ClaimPayment), 'EX-07': ('pb.expense.pay.setup', ClaimPayment),
+    'PE-04': ('pb.org.structure', CostCentres), 'HI-01': ('pb.hiring', HiringPeople),
+    'PY-12': ('res.config.settings', ChangeAlert), 'TA-05': ('pb.review.forms', ReviewWeights),
+    'LE-11': ('pb.training', Learning), 'LE-12': ('pb.training', Learning), 'LE-13': ('pb.training', Learning),
+}
+
+
 ADAPTERS = {
     'WF-12': Ceilings, 'WF-14': DatedAttendance, 'AT-01': DatedAttendance,
     'AT-02': DatedAttendance, 'AT-04': DatedAttendance,
@@ -756,4 +989,12 @@ ADAPTERS = {
 
 def adapter_for(env, question):
     adapter = Approval if question.process_key else ADAPTERS.get(question.bank_key)
+    if question.bank_key in MORE:
+        model, adapter = MORE[question.bank_key]
+        if model not in env:
+            return None
+        if question.bank_key == 'EX-03' and 'allow_over' not in env[model]._fields:
+            return None
+        if question.bank_key == 'PY-12' and 'pb_review_change_pct' not in env[model]._fields:
+            return None
     return adapter(env, question) if adapter else None

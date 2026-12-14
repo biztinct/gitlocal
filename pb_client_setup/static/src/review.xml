@@ -51,6 +51,7 @@
                       <p t-if="row.amount_help">An amount applies to the approver just before it. The first approver checks every request.</p>
                       <t t-if="state.edit">
                         <label t-if="row.needs_date">Start date<input type="date" t-model="state.edit.start"/></label>
+                        <label t-if="!row.choices.length and state.edit.words !== undefined">Your answer<input type="text" t-model="state.edit.words"/></label>
                         <select t-if="row.choices.length" t-model="state.edit.choice" aria-label="Choose a setting">
                           <option t-if="row.value.choice === 'other'" value="other">Something else</option>
                           <option t-foreach="row.choices" t-as="choice" t-key="choice.key" t-att-value="choice.key" t-esc="choice.label"/>

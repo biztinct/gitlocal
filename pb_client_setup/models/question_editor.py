@@ -4,6 +4,8 @@ from odoo.exceptions import UserError
 
 # Stored values are stable. Labels come from the same translation system as the questions.
 CHOICES = {
+    'EX-07': [('payrun', 'In the next pay run'), ('finance', 'By finance')],
+    'TA-06': [('complete', 'When the review is complete'), ('release', 'When it is shared'), ('date', 'On a chosen date')],
     'WS-08': [('work', 'Use a work sign-in'), ('local', 'Use a Payobook password')],
     'WS-16': [('read', 'Look things up'), ('prepare', 'Prepare a change for a person to check')],
     'WF-24': [('clock', 'Clock in'), ('project', 'Record project time'), ('both', 'Both'), ('neither', 'Neither')],

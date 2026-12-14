@@ -252,8 +252,10 @@ msgstr "Penjelasan"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Details"
 msgstr "Penjelasan"
 
@@ -308,9 +310,11 @@ msgstr "Masukkan nama pengguna kerja seorang staf di perusahaan ini."
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Example"
 msgstr "Contoh"
 
@@ -499,6 +503,7 @@ msgstr "Kursus wajib"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Name"
 msgstr "Nama"
 
@@ -547,12 +552,16 @@ msgid "Pay day, allowances, payslip"
 msgstr "Hari gajian, tunjangan, dan slip gaji"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:pb.cs.area,name:pb_client_setup.area_pay
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Payroll"
 msgstr "Penggajian"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:pb.cs.area,name:pb_client_setup.area_ppl
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "People and jobs"
 msgstr "Staf dan jabatan"
 
@@ -1059,11 +1068,14 @@ msgstr "Ditambahkan oleh"
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Amount"
 msgstr "Jumlah uang"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_file__answer_id
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Answer"
 msgstr "Jawaban"
 
@@ -1146,8 +1158,11 @@ msgstr "Periksa kalimat ini sebelum menggunakannya."
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/collection.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "Choose a file with some content, up to 10 MB."
 msgstr "Pilih berkas yang ada isinya, maksimal 10 MB."
 
@@ -1172,6 +1187,7 @@ msgstr "Jawaban klien"
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Currency"
 msgstr "Mata uang"
 
@@ -1376,6 +1392,7 @@ msgstr "Urutkan langkah sesuai urutan orang memeriksa permintaan."
 #. odoo-python
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__question_id
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Question"
 msgstr "Pertanyaan"
 
@@ -1524,6 +1541,7 @@ msgstr "Jawaban belum tersimpan. Periksa sambungan internet lalu coba lagi."
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "What happens"
 msgstr "Apa yang terjadi"
 
@@ -1926,7 +1944,9 @@ msgstr "Pendamping Anda sedang mengisi rencana ini."
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Your answer"
 msgstr "Jawaban Anda"
 
@@ -8410,6 +8430,7 @@ msgstr "Sampai"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Who"
 msgstr "Siapa"
 
@@ -8881,6 +8902,7 @@ msgstr "Anda tidak dapat membuka file ini."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/collection.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Open the set-up plan first."
 msgstr "Buka rencana penyiapan terlebih dahulu."
 
@@ -8949,6 +8971,7 @@ msgstr "Formulir"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Own words"
 msgstr "Kata-kata sendiri"
 
@@ -9747,3 +9770,6162 @@ msgid ""
 msgstr ""
 "Kami tidak menemukan aturan baru yang sesuai dengan tulisan Anda. Jawaban "
 "Anda tetap tersimpan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_01
+msgid "Which departments do people work in?"
+msgstr "Di bagian mana saja karyawan bekerja?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_01
+msgid ""
+"Our departments are Packing, Maintenance and Finance. Packing has two teams,"
+" Day and Night."
+msgstr ""
+"Ada bagian Pengemasan, Pemeliharaan dan Keuangan. Pengemasan punya tim siang"
+" dan malam."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_01
+msgid ""
+"List the departments you use today and any teams within them. If a "
+"department is missing from Payobook, we’ll record it for follow-up."
+msgstr ""
+"Sebutkan bagian dan tim di dalamnya. Kami akan mencatat bagian yang belum "
+"ada di Payobook untuk ditindaklanjuti."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_01
+msgid ""
+"Department\n"
+"Parent department"
+msgstr ""
+"Bagian\n"
+"Bagian induk"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_02
+msgid "Where do people work on each day of the week?"
+msgstr "Di mana karyawan bekerja setiap hari dalam seminggu?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_02
+msgid ""
+"The office team works at Fern House Monday to Thursday and from home on "
+"Friday."
+msgstr ""
+"Tim kantor bekerja di Gedung Fern dari Senin sampai Kamis dan di rumah pada "
+"Jumat."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_02
+msgid ""
+"List the workplaces, the teams that use them and which days people go there."
+" Include home working if it follows a pattern."
+msgstr ""
+"Tulis tempat kerja, tim dan harinya. Sertakan jadwal kerja dari rumah dan "
+"tempat pengganti."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_02
+msgid ""
+"Team\n"
+"Workplace\n"
+"Days\n"
+"Other location"
+msgstr ""
+"Tim\n"
+"Tempat kerja\n"
+"Hari\n"
+"Tempat lain"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_03
+msgid "Which jobs and levels exist?"
+msgstr "Apa saja jabatan dan tingkatnya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_03
+msgid ""
+"Packing has three jobs: packer, senior packer and shift lead. A senior "
+"packer is one level above a packer."
+msgstr ""
+"Di bagian Pengemasan ada pengemas, pengemas senior dan kepala sif. Pengemas "
+"senior satu tingkat di atas pengemas."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_03
+msgid ""
+"A job is the work someone does. A level shows how much responsibility it "
+"carries. Give the names your company uses for both."
+msgstr ""
+"Jabatan menjelaskan pekerjaan seseorang. Tingkat menunjukkan besarnya "
+"tanggung jawab. Gunakan istilah perusahaan Anda."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_03
+msgid ""
+"Job title\n"
+"Level\n"
+"Order\n"
+"Job family"
+msgstr ""
+"Jabatan\n"
+"Tingkat\n"
+"Urutan\n"
+"Kelompok jabatan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_04
+msgid "Which cost centre pays for each team?"
+msgstr "Pusat biaya mana yang membayar tiap tim?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_04
+msgid ""
+"Packing wages go to “Factory operations”. Delivery wages go to "
+"“Distribution”."
+msgstr ""
+"Upah pengemas masuk biaya operasi pabrik. Upah pengantar masuk biaya "
+"distribusi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_04
+msgid ""
+"A cost centre is the part of the budget that pays for a team. Give its name "
+"or accounting number and the team it covers."
+msgstr ""
+"Pusat biaya adalah bagian anggaran yang membiayai tim. Berikan nama atau "
+"nomor akuntansi dan tim yang dibiayai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_04
+msgid ""
+"Name\n"
+"Code\n"
+"Company\n"
+"Team"
+msgstr ""
+"Nama\n"
+"Kode\n"
+"Perusahaan\n"
+"Tim"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_05
+msgid "Who reports to whom and who handles HR for each team?"
+msgstr ""
+"Siapa melapor kepada siapa dan siapa yang mengurus personalia tiap tim?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_05
+msgid ""
+"Packers report to the shift lead. The shift lead reports to the site "
+"manager. Our site HR adviser handles staff questions."
+msgstr ""
+"Pengemas melapor ke kepala sif. Kepala sif melapor ke kepala lokasi. Staf "
+"personalia setempat menjawab pertanyaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_05
+msgid ""
+"For each team, name the manager and the person in HR who helps it. Include "
+"anyone who reports to a different manager."
+msgstr ""
+"Sebutkan atasan dan petugas personalia tiap tim. Cantumkan orang yang "
+"melapor ke atasan lain."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_05
+msgid ""
+"Person\n"
+"Manager\n"
+"Country\n"
+"Team\n"
+"HR contact"
+msgstr ""
+"Karyawan\n"
+"Atasan\n"
+"Negara\n"
+"Tim\n"
+"Petugas personalia"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_06
+msgid "Which employee list should we start from?"
+msgstr "Daftar karyawan mana yang kita pakai untuk memulai?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_06
+msgid ""
+"Use the staff list from our February payroll. Match people by staff number, "
+"including people with the same name."
+msgstr ""
+"Gunakan daftar gaji Februari. Cocokkan nomor karyawan agar orang yang "
+"namanya sama bisa dibedakan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_06
+msgid ""
+"Identify the most reliable current list, its owner and the date it was last "
+"checked. Say which detail uniquely identifies each person."
+msgstr ""
+"Pilih daftar terbaru yang paling tepercaya. Beri tahu siapa pengelolanya, "
+"kapan terakhir diperiksa dan cara membedakan tiap orang."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_07
+msgid "Which extra details do you keep for each person or contract?"
+msgstr "Data tambahan apa yang disimpan untuk tiap karyawan atau kontrak?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_07
+msgid ""
+"For drivers, record licence class and expiry date. On contracts, record "
+"whether a work phone is included."
+msgstr ""
+"Untuk sopir, catat golongan dan masa berlaku SIM. Pada kontrak, catat apakah"
+" ada ponsel kantor."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_07
+msgid ""
+"Think of information your existing form asks for that a basic staff record "
+"might miss. Give each item a name and one made-up value."
+msgstr ""
+"Periksa data pada formulir sekarang yang mungkin belum ada di data dasar. "
+"Beri nama tiap data dan contoh rekaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_07
+msgid ""
+"Detail and translations\n"
+"Type and choices\n"
+"Required\n"
+"Countries\n"
+"Who can see it"
+msgstr ""
+"Data dan terjemahan\n"
+"Jenis dan pilihan\n"
+"Wajib\n"
+"Negara\n"
+"Siapa yang boleh melihat"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_08
+msgid "Which details may staff see or change on their own page?"
+msgstr "Data apa yang boleh dilihat atau diubah karyawan di halaman sendiri?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_08
+msgid ""
+"Staff may update their phone number. They can see their job title, but only "
+"HR can change it."
+msgstr ""
+"Karyawan boleh mengubah nomor telepon. Mereka bisa melihat jabatan, tetapi "
+"hanya personalia yang boleh mengubahnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_08
+msgid ""
+"For each detail, say who may read it and who may edit it. Mention changes "
+"someone must approve."
+msgstr ""
+"Untuk tiap data, sebutkan siapa yang boleh melihat atau mengubahnya dan "
+"perubahan mana yang perlu persetujuan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_08
+msgid ""
+"Section\n"
+"Detail\n"
+"Order\n"
+"Who can see it\n"
+"Who can edit or approve it"
+msgstr ""
+"Bagian\n"
+"Data\n"
+"Urutan\n"
+"Yang boleh melihat\n"
+"Yang boleh mengubah atau menyetujui"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_09
+msgid ""
+"Which details should appear in lists or be available for pay calculations?"
+msgstr ""
+"Data apa yang perlu tampil di daftar atau dipakai untuk menghitung gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_09
+msgid ""
+"Show work site in the employee list. Payroll needs the person’s shift group "
+"to calculate the night allowance."
+msgstr ""
+"Tampilkan lokasi kerja di daftar karyawan. Gunakan kelompok sif untuk "
+"menghitung tunjangan malam."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_09
+msgid ""
+"Name the details people need on a list, then name any used to work out pay. "
+"Explain how payroll uses each one."
+msgstr ""
+"Sebutkan data yang dibutuhkan di daftar dan saat menghitung gaji. Jelaskan "
+"pemakaian setiap data."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_09
+msgid ""
+"Detail\n"
+"Country\n"
+"Use in lists\n"
+"Use in pay"
+msgstr ""
+"Data\n"
+"Negara\n"
+"Penggunaan di daftar\n"
+"Penggunaan untuk gaji"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_10
+msgid "Which documents do you keep and when do they expire?"
+msgstr "Dokumen apa yang disimpan dan kapan masa berlakunya habis?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_10
+msgid ""
+"Keep forklift licences with their expiry dates. HR needs a reminder one "
+"month before renewal."
+msgstr ""
+"Simpan izin mengemudi forklift dan tanggal kedaluwarsanya. Ingatkan "
+"personalia sebulan sebelum perpanjangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_10
+msgid ""
+"List document types, who supplies them and whether they expire. Say when "
+"someone needs a reminder."
+msgstr ""
+"Sebutkan jenis dokumen, siapa yang menyerahkan, masa berlaku dan kapan perlu"
+" pengingat."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_10
+msgid ""
+"Document\n"
+"Provided by\n"
+"Expiry\n"
+"Reminder"
+msgstr ""
+"Dokumen\n"
+"Pemberi\n"
+"Masa berlaku\n"
+"Pengingat"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_11
+msgid "What letters do you send, and in which language?"
+msgstr "Surat apa yang dikirim dan dalam bahasa apa?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_11
+msgid ""
+"We send offer letters in English and Vietnamese. We send a confirmation "
+"letter after probation."
+msgstr ""
+"Surat penawaran kerja dikirim dalam bahasa Inggris dan Vietnam. Setelah masa"
+" percobaan kami mengirim surat konfirmasi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_11
+msgid ""
+"List each type of letter, when you send it and which language the recipient "
+"needs."
+msgstr ""
+"Sebutkan tiap jenis surat, kapan dikirim dan bahasa yang dibutuhkan "
+"penerima."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_12
+msgid "What should each letter look like and who signs it?"
+msgstr "Bagaimana tampilan tiap surat dan siapa yang menandatanganinya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_12
+msgid ""
+"Our offer letter uses the company logo at the top, the job title in the "
+"first paragraph and the HR lead’s signature."
+msgstr ""
+"Surat penawaran memuat logo di atas, jabatan di paragraf pertama dan tanda "
+"tangan kepala personalia."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_12
+msgid ""
+"Share a blank sample or describe it from top to bottom. Say which details "
+"change for each person and who is allowed to sign."
+msgstr ""
+"Bagikan contoh kosong atau jelaskan dari atas ke bawah. Sebutkan data yang "
+"berubah menurut penerima dan siapa yang boleh menandatangani."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_12
+msgid ""
+"Letter\n"
+"Layout and page\n"
+"When to use\n"
+"Country and language\n"
+"Signer\n"
+"Filing category"
+msgstr ""
+"Surat\n"
+"Tata letak dan halaman\n"
+"Kapan dipakai\n"
+"Negara dan bahasa\n"
+"Penanda tangan\n"
+"Kategori arsip"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_13
+msgid "What needs to happen when someone joins, changes jobs or leaves?"
+msgstr ""
+"Apa yang perlu dilakukan saat seseorang bergabung, pindah tugas atau keluar?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_13
+msgid ""
+"For a new starter, HR prepares the contract, IT sets up email and the "
+"manager organises first-day training."
+msgstr ""
+"Untuk karyawan baru, personalia menyiapkan kontrak, tim teknologi membuat "
+"email dan atasan mengatur pelatihan hari pertama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_13
+msgid ""
+"Describe the tasks in order. For each, tell us who does it and when it is "
+"due. Give separate lists for joining, moving and leaving."
+msgstr ""
+"Urutkan tugas, penanggung jawab dan tenggatnya. Pisahkan daftar untuk masuk,"
+" pindah tugas dan keluar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_13
+msgid ""
+"Checklist\n"
+"Task in order\n"
+"Person responsible\n"
+"Due date\n"
+"Instructions"
+msgstr ""
+"Daftar\n"
+"Tugas berurutan\n"
+"Penanggung jawab\n"
+"Tenggat\n"
+"Petunjuk"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_14
+msgid "Are any joining or leaving checklists already under way?"
+msgstr "Apakah ada proses masuk atau keluar yang masih berjalan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_14
+msgid ""
+"Two people are halfway through joining. Their contracts are signed, and IT "
+"still needs to issue laptops."
+msgstr ""
+"Dua karyawan baru sudah menandatangani kontrak dan masih menunggu laptop "
+"dari tim teknologi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_14
+msgid ""
+"Tell us which checklists have already started, what is complete and what "
+"work is still due. This helps the team pick up where it left off."
+msgstr ""
+"Sebutkan proses yang dimulai, tugas yang selesai dan tenggat pekerjaan yang "
+"tersisa agar tim bisa melanjutkan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_15
+msgid "What should new joiners bring, and where should they go on day one?"
+msgstr ""
+"Apa yang perlu dibawa karyawan baru dan ke mana mereka pergi pada hari "
+"pertama?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_15
+msgid ""
+"Ask new starters to bring their signed forms to the front desk at 9 am and "
+"ask for the shift lead."
+msgstr ""
+"Bawa formulir yang sudah ditandatangani ke meja penerima tamu pukul 9 pagi "
+"dan temui kepala sif."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_15
+msgid ""
+"Think about what you would tell someone the evening before their first day. "
+"Include time, place, contact and anything to bring."
+msgstr ""
+"Bayangkan pesan Anda malam sebelum hari pertama. Cantumkan waktu, tempat, "
+"orang yang ditemui dan barang bawaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_16
+msgid "Which equipment should a new joiner get?"
+msgstr "Peralatan apa yang diterima karyawan baru?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_16
+msgid ""
+"Office staff receive a laptop and charger on day one. Warehouse staff "
+"receive a locker key and work boots."
+msgstr ""
+"Staf kantor menerima laptop dan pengisi daya pada hari pertama. Staf gudang "
+"mendapat kunci loker dan sepatu kerja."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_16
+msgid ""
+"List items by job or team. Say who provides them and whether they must be "
+"returned."
+msgstr ""
+"Buat daftar per pekerjaan atau tim. Beri tahu siapa yang menyerahkan dan "
+"apakah barang harus dikembalikan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_16
+msgid ""
+"Team\n"
+"Equipment\n"
+"When to provide\n"
+"Company\n"
+"Return required"
+msgstr ""
+"Tim\n"
+"Peralatan\n"
+"Waktu pemberian\n"
+"Perusahaan\n"
+"Harus dikembalikan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_17
+msgid "Which contract types and benefits do you use?"
+msgstr "Apa saja jenis kontrak dan manfaat yang ditawarkan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_17
+msgid ""
+"We use permanent full-time contracts and six-month project contracts. Only "
+"the permanent contract includes our transport benefit."
+msgstr ""
+"Ada kontrak tetap penuh waktu dan kontrak proyek enam bulan. Hanya karyawan "
+"tetap mendapat tunjangan transportasi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_17
+msgid ""
+"Give the names of the agreements you offer and the benefits attached to "
+"each. A blank contract can help explain the differences."
+msgstr ""
+"Tulis nama tiap kontrak beserta manfaatnya. Contoh kontrak kosong dapat "
+"membantu menjelaskan perbedaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_17
+msgid ""
+"Contract type\n"
+"Benefit\n"
+"Unit\n"
+"Amount"
+msgstr ""
+"Jenis kontrak\n"
+"Manfaat\n"
+"Satuan\n"
+"Jumlah"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_18
+msgid "What limits apply to fixed-term contracts?"
+msgstr "Apa batas untuk kontrak waktu tertentu?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_18
+msgid ""
+"Our project contracts run for six months. HR reviews any request to renew "
+"before the end date."
+msgstr ""
+"Kontrak proyek berlaku enam bulan. Personalia memeriksa permintaan "
+"perpanjangan sebelum kontrak berakhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_18
+msgid ""
+"Describe your company’s approved rules for contracts with an end date. Say "
+"how long they can last and who checks renewals."
+msgstr ""
+"Jelaskan aturan perusahaan untuk kontrak yang punya tanggal berakhir, durasi"
+" maksimum dan pemeriksa perpanjangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_18
+msgid ""
+"Country\n"
+"Contracts in a row\n"
+"Months each\n"
+"Total months\n"
+"Time between contracts"
+msgstr ""
+"Negara\n"
+"Kontrak berturut-turut\n"
+"Bulan per kontrak\n"
+"Total bulan\n"
+"Jeda antarkontrak"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_19
+msgid "How long is probation and who reviews it?"
+msgstr "Berapa lama masa percobaan dan siapa yang menilai?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_19
+msgid ""
+"New office staff have a three-month trial period. Their manager reviews "
+"progress two weeks before it ends."
+msgstr ""
+"Staf kantor menjalani masa percobaan tiga bulan. Atasan menilai dua minggu "
+"sebelum masa itu berakhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_19
+msgid ""
+"Probation is the trial period after joining. Give its length, who checks "
+"progress and when the decision is due."
+msgstr ""
+"Ini masa awal untuk melihat hasil kerja orang baru. Sebutkan durasi, penilai"
+" dan tenggat keputusan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_19
+msgid ""
+"Country\n"
+"Months\n"
+"When to review\n"
+"Time for feedback\n"
+"Number of colleagues\n"
+"Reviewers"
+msgstr ""
+"Negara\n"
+"Bulan\n"
+"Waktu penilaian\n"
+"Waktu memberi masukan\n"
+"Jumlah rekan\n"
+"Penilai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_20
+msgid "What happens if probation is extended?"
+msgstr "Apa yang terjadi jika masa percobaan diperpanjang?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_20
+msgid ""
+"If the first review is delayed, HR has five days to arrange it. An approved "
+"extension lasts one month."
+msgstr ""
+"Jika penilaian pertama terlambat, personalia punya lima hari untuk "
+"menjadwalkannya. Perpanjangan yang disetujui berlaku satu bulan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_20
+msgid ""
+"Say who can extend the trial period, how much extra time they can give and "
+"when the next review takes place."
+msgstr ""
+"Sebutkan siapa yang boleh memperpanjang, berapa lama tambahannya dan kapan "
+"penilaian berikutnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_20
+msgid ""
+"Extra days\n"
+"Extension in months"
+msgstr ""
+"Hari tambahan\n"
+"Perpanjangan dalam bulan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_21
+msgid "How much notice must someone give when leaving?"
+msgstr "Berapa lama sebelumnya karyawan harus memberi tahu jika ingin keluar?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_21
+msgid ""
+"Our office team follows the notice period in each signed contract. HR checks"
+" the last working day with the manager."
+msgstr ""
+"Tim kantor mengikuti masa pemberitahuan dalam kontrak. Personalia memastikan"
+" hari terakhir dengan atasan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_21
+msgid ""
+"Notice is the time between saying you will leave and your last day. List the"
+" periods your approved policy uses for different groups."
+msgstr ""
+"Hitung dari hari memberi tahu sampai hari kerja terakhir. Sebutkan ketentuan"
+" yang berlaku untuk tiap kelompok."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_21
+msgid ""
+"Country\n"
+"Days of notice"
+msgstr ""
+"Negara\n"
+"Hari pemberitahuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_22
+msgid "Which benefit plans are offered and who is covered automatically?"
+msgstr "Program manfaat apa yang tersedia dan siapa yang otomatis ikut?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_22
+msgid ""
+"Permanent employees join our health plan after probation. Other staff can "
+"ask HR about joining."
+msgstr ""
+"Karyawan tetap ikut program kesehatan setelah masa percobaan. Karyawan lain "
+"dapat bertanya kepada personalia."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_22
+msgid ""
+"Name each benefit, who qualifies and when it starts. Say whether the person "
+"must ask to join."
+msgstr ""
+"Sebutkan tiap manfaat, siapa yang berhak, kapan mulai dan apakah perlu "
+"mendaftar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_22
+msgid ""
+"Benefit\n"
+"Provider\n"
+"Country\n"
+"Cover\n"
+"Who qualifies\n"
+"Link"
+msgstr ""
+"Manfaat\n"
+"Penyedia\n"
+"Negara\n"
+"Cakupan\n"
+"Yang berhak\n"
+"Tautan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_23
+msgid "How should staff changes from another system be handled?"
+msgstr "Bagaimana menangani perubahan data karyawan dari sistem lain?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_23
+msgid ""
+"A job title change from our staff system goes to HR for checking before the "
+"employee record changes."
+msgstr ""
+"Personalia memeriksa perubahan jabatan dari sistem karyawan sebelum catatan "
+"diubah."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_23
+msgid ""
+"Tell us which system sends changes, which details it sends and whether a "
+"person must check them first."
+msgstr ""
+"Sebutkan sistem pengirim, data yang dikirim dan apakah perlu diperiksa "
+"terlebih dahulu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_23
+msgid ""
+"Change\n"
+"How to match\n"
+"Action\n"
+"Order"
+msgstr ""
+"Perubahan\n"
+"Cara mencocokkan\n"
+"Tindakan\n"
+"Urutan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_24
+msgid "Which teams or jobs are paused for hiring and why?"
+msgstr "Tim atau jabatan mana yang sementara berhenti merekrut dan mengapa?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_24
+msgid ""
+"Pause recruitment for the evening packing team until the new line opens. The"
+" site manager can lift the pause."
+msgstr ""
+"Tunda perekrutan pengemas malam hingga lini baru dibuka. Kepala lokasi boleh"
+" memulai lagi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_24
+msgid ""
+"List the affected teams or jobs, the reason for the pause and who may let "
+"hiring start again."
+msgstr ""
+"Sebutkan tim atau jabatan, alasannya dan siapa yang boleh memulai perekrutan"
+" kembali."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_24
+msgid ""
+"Team or job\n"
+"Reason\n"
+"Start date"
+msgstr ""
+"Tim atau jabatan\n"
+"Alasan\n"
+"Tanggal mulai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_25
+msgid "How should temporary work in another company affect pay?"
+msgstr "Bagaimana tugas sementara di perusahaan lain memengaruhi gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_25
+msgid ""
+"For a two-month transfer, the home company keeps paying base salary. The "
+"host company pays the site allowance."
+msgstr ""
+"Selama dua bulan penugasan, perusahaan asal membayar gaji pokok dan "
+"perusahaan penerima membayar tunjangan lokasi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_25
+msgid ""
+"Describe who pays which part while someone works temporarily elsewhere. "
+"Include the start and end dates and what changes when they return."
+msgstr ""
+"Jelaskan siapa yang membayar tiap bagian, tanggal mulai dan selesai serta "
+"perubahan saat kembali."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_25
+msgid ""
+"Home company\n"
+"Host company\n"
+"Division\n"
+"Pay plan\n"
+"Period\n"
+"Who pays what"
+msgstr ""
+"Perusahaan asal\n"
+"Perusahaan penerima\n"
+"Divisi\n"
+"Skema gaji\n"
+"Periode\n"
+"Pembagian pembayaran"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_pe_26
+msgid ""
+"Should staff keep a list of their skills, and which skills matter for each "
+"job?"
+msgstr ""
+"Perlukah daftar keterampilan dan apa yang diperlukan untuk tiap pekerjaan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_pe_26
+msgid ""
+"Record forklift driving for warehouse jobs. Use three levels: learning, "
+"working alone and able to train others."
+msgstr ""
+"Catat kemampuan mengemudi forklift di gudang dengan tingkat belajar, mandiri"
+" dan bisa melatih orang lain."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_pe_26
+msgid ""
+"Say whether you want a skills list. For each job, list the skills you look "
+"for and how people describe their level."
+msgstr ""
+"Sebutkan apakah daftar diperlukan. Untuk tiap pekerjaan, tulis keterampilan "
+"dan arti tiap tingkat."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_pe_26
+msgid ""
+"Use a skills list\n"
+"Job\n"
+"Skill\n"
+"Levels"
+msgstr ""
+"Gunakan daftar\n"
+"Pekerjaan\n"
+"Keterampilan\n"
+"Tingkat"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_01
+msgid "Which groups need a different pay scheme?"
+msgstr "Kelompok mana yang perlu aturan gaji berbeda?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_01
+msgid ""
+"Our salaried office staff and hourly workshop staff need separate pay rules."
+msgstr ""
+"Staf kantor bergaji bulanan dan pekerja bengkel dibayar per jam. Aturannya "
+"berbeda."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_01
+msgid ""
+"A pay scheme is a set of rules for working out pay. List groups whose pay "
+"dates, calculations or benefits differ."
+msgstr ""
+"Kelompokkan orang dengan cara hitung gaji yang sama. Tulis lokasi, mata uang"
+" dan tanggal mulai tiap kelompok."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_01
+msgid ""
+"Company\n"
+"Country\n"
+"Division\n"
+"Group\n"
+"Currency\n"
+"Pay plan\n"
+"Start date"
+msgstr ""
+"Perusahaan\n"
+"Negara\n"
+"Divisi\n"
+"Kelompok\n"
+"Mata uang\n"
+"Skema gaji\n"
+"Tanggal mulai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_06
+msgid "What makes up a person's pay?"
+msgstr "Apa saja bagian gaji seseorang?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_06
+msgid ""
+"Our packers receive hourly pay, shift allowance and overtime. Their payslips"
+" also show deductions."
+msgstr ""
+"Pengemas menerima upah per jam, tunjangan sif dan uang lembur. Slip gaji "
+"juga menampilkan potongan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_06
+msgid ""
+"List the amounts that add to or come out of pay. Use the names staff see on "
+"their payslips."
+msgstr ""
+"Tulis tiap tambahan dan potongan, siapa yang mendapatnya, jumlah tetap atau "
+"cara menghitungnya serta sumber angka."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_06
+msgid ""
+"Pay item\n"
+"Amount or calculation\n"
+"Unit\n"
+"Who qualifies\n"
+"Source\n"
+"When it applies"
+msgstr ""
+"Komponen\n"
+"Jumlah atau perhitungan\n"
+"Satuan\n"
+"Penerima\n"
+"Sumber\n"
+"Kapan berlaku"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_07
+msgid "Which allowances do people get and what earns each one?"
+msgstr "Apa saja tunjangan dan syarat untuk mendapatkannya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_07
+msgid ""
+"The site allowance is 8 currency units for each shift worked at Fern Yard. "
+"Office days do not earn it."
+msgstr ""
+"Setiap sif di lokasi Fern mendapat tambahan 8 satuan uang. Hari di kantor "
+"tidak dihitung."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_07
+msgid ""
+"An allowance is extra pay for a cost or condition. Give the amount, who gets"
+" it and what earns one payment."
+msgstr ""
+"Tunjangan adalah pembayaran tambahan. Jelaskan penerima, kapan dihitung dan "
+"batas tiap tunjangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_07
+msgid ""
+"Allowance\n"
+"Group\n"
+"Days or hours\n"
+"Amount\n"
+"Limit\n"
+"Tax\n"
+"Start date"
+msgstr ""
+"Tunjangan\n"
+"Kelompok\n"
+"Hari atau jam\n"
+"Jumlah\n"
+"Batas\n"
+"Pajak\n"
+"Tanggal mulai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_08
+msgid "What deductions should payroll take and in what order?"
+msgstr "Apa saja potongan gaji dan bagaimana urutannya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_08
+msgid ""
+"Take the agreed loan repayment after tax. If too little pay remains, send "
+"the case to payroll for checking."
+msgstr ""
+"Potong angsuran yang disepakati setelah pajak. Jika sisanya terlalu kecil, "
+"minta tim gaji memeriksa."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_08
+msgid ""
+"List each amount taken from pay, its order and what to do if a person’s pay "
+"does not cover them all."
+msgstr ""
+"Urutkan potongan, jumlah atau persentase, dasar perhitungan dan kapan "
+"pemotongan berhenti."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_08
+msgid ""
+"Reason\n"
+"Amount or percentage\n"
+"Pay used\n"
+"Limit\n"
+"When and in what order"
+msgstr ""
+"Alasan\n"
+"Jumlah atau persentase\n"
+"Dasar gaji\n"
+"Batas\n"
+"Waktu dan urutan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_09
+msgid "Do you pay a bonus or an extra month's salary?"
+msgstr "Apakah ada bonus atau tambahan satu bulan gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_09
+msgid ""
+"In December we pay eligible staff an extra month of base salary, reduced for"
+" anyone who joined during the year."
+msgstr ""
+"Pada Desember karyawan yang memenuhi syarat mendapat tambahan satu bulan "
+"gaji pokok. Yang masuk tengah tahun mendapat lebih sedikit."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_09
+msgid ""
+"Give the payment month, who qualifies and how the amount is worked out for a"
+" partial year."
+msgstr ""
+"Tulis siapa yang berhak, bulan pembayaran, perhitungan untuk masa kerja "
+"kurang dari setahun dan acuan aturannya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_09
+msgid ""
+"Who qualifies\n"
+"Amount\n"
+"Month\n"
+"Part of a year\n"
+"Source"
+msgstr ""
+"Penerima\n"
+"Jumlah\n"
+"Bulan\n"
+"Sebagian tahun\n"
+"Sumber"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_10
+msgid "How do you pay someone who joins or leaves part way through a period?"
+msgstr "Bagaimana menghitung gaji jika masuk atau keluar di tengah periode?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_10
+msgid ""
+"Someone who joins halfway through a month gets base salary for the scheduled"
+" workdays from their start date."
+msgstr ""
+"Orang yang masuk tengah bulan dibayar sesuai hari kerja terjadwal sejak "
+"tanggal mulai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_10
+msgid ""
+"Explain how you divide a full period’s pay. Say which days or hours count "
+"and how rounding works."
+msgstr ""
+"Sebutkan komponen yang dibagi per hari, apakah memakai hari kerja atau hari "
+"kalender, serta cara pembulatannya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_10
+msgid ""
+"Pay items\n"
+"Days to count\n"
+"Rounding"
+msgstr ""
+"Komponen\n"
+"Hari yang dihitung\n"
+"Pembulatan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_11
+msgid "How should earlier pay changes appear in a later pay run?"
+msgstr ""
+"Bagaimana perubahan gaji periode lalu ditampilkan pada penggajian "
+"berikutnya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_11
+msgid ""
+"Show a March increase agreed in April as its own “March pay adjustment” line"
+" on April’s payslip."
+msgstr ""
+"Kenaikan Maret yang disetujui April tampil sebagai “Penyesuaian gaji Maret” "
+"di slip April."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_11
+msgid ""
+"Tell us how payroll should pay or recover a difference from an earlier "
+"period and how staff should see it."
+msgstr ""
+"Jelaskan apakah selisih dihitung otomatis, nama baris, waktu pembayaran dan "
+"pemberi persetujuan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_11
+msgid ""
+"Earlier change\n"
+"Pay item\n"
+"When to include\n"
+"Approval"
+msgstr ""
+"Perubahan lalu\n"
+"Komponen\n"
+"Waktu pembayaran\n"
+"Persetujuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_12
+msgid "When should a change in take-home pay be flagged for review?"
+msgstr "Kapan perubahan gaji bersih perlu diperiksa?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_12
+msgid ""
+"Ask a reviewer to check when take-home pay changes by more than 15% from the"
+" previous pay run."
+msgstr ""
+"Minta pemeriksaan jika gaji bersih berubah lebih dari 15% dari periode lalu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_12
+msgid ""
+"Take-home pay is the amount left after deductions. Give the size of change "
+"that needs checking and what to compare it with."
+msgstr ""
+"Gaji bersih adalah sisa setelah potongan. Beri persentase perubahan untuk "
+"diperiksa atau tulis bahwa peringatan dimatikan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_12
+msgid "Percentage or off"
+msgstr "Persentase atau nonaktif"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_13
+msgid "Which pay values come from a file, staff records or another system?"
+msgstr ""
+"Angka gaji apa yang berasal dari berkas, data karyawan atau sistem lain?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_13
+msgid ""
+"Read base salary from the contract, overtime from approved hours and "
+"commission from the monthly sales sheet."
+msgstr ""
+"Gaji pokok dari kontrak, lembur dari jam yang disetujui dan komisi dari "
+"lembar penjualan bulanan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_13
+msgid ""
+"For each pay item, name the record or file it comes from. Say how to match a"
+" row to a person and what a blank value means."
+msgstr ""
+"Sebutkan sumber tiap angka, sumber yang diutamakan dan tindakan jika data "
+"kosong atau nol."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_13
+msgid ""
+"Pay item\n"
+"Source\n"
+"Column\n"
+"Priority\n"
+"Usual value\n"
+"Can it be zero"
+msgstr ""
+"Komponen\n"
+"Sumber\n"
+"Kolom\n"
+"Prioritas\n"
+"Nilai biasa\n"
+"Boleh nol"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_14
+msgid "Which employee or pay details should appear on payslips?"
+msgstr "Data karyawan dan gaji apa yang perlu tampil di slip gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_14
+msgid ""
+"Show staff number, pay period, base pay, overtime, deductions and the final "
+"amount. Hide a bonus line when it is zero."
+msgstr ""
+"Tampilkan nomor karyawan, periode, gaji pokok, lembur, potongan dan gaji "
+"bersih. Sembunyikan bonus jika nol."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_14
+msgid ""
+"List the information employees need to check their pay. Mention the order, "
+"labels, languages and lines that appear only sometimes."
+msgstr ""
+"Urutkan baris, tulis judul yang dilihat penerima, jumlah angka desimal dan "
+"kapan baris disembunyikan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_14
+msgid ""
+"Item\n"
+"Order\n"
+"Label\n"
+"When to hide\n"
+"Decimal places\n"
+"Language"
+msgstr ""
+"Komponen\n"
+"Urutan\n"
+"Judul\n"
+"Kapan disembunyikan\n"
+"Angka desimal\n"
+"Bahasa"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_15
+msgid "What should the payslip look like?"
+msgstr "Bagaimana tampilan slip gaji yang diinginkan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_15
+msgid ""
+"Put the logo at the top, earnings above deductions and the final amount in a"
+" box at the bottom."
+msgstr ""
+"Letakkan logo di atas, penghasilan sebelum potongan dan gaji bersih dalam "
+"kotak di bawah."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_15
+msgid ""
+"Share a blank payslip or describe the layout. Point out headings, totals and"
+" any words that must stay the same."
+msgstr ""
+"Kirim contoh kosong yang menunjukkan bagian atas dan bawah, kelompok "
+"pembayaran dan total. Hapus data karyawan asli."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_16
+msgid "Which bank and account identifier should each pay run use?"
+msgstr "Bank dan penanda rekening mana untuk tiap penggajian?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_16
+msgid ""
+"Use our main salary account for monthly office pay and the workshop account "
+"for weekly wages."
+msgstr ""
+"Pakai rekening gaji utama untuk kantor setiap bulan dan rekening bengkel "
+"untuk upah mingguan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_16
+msgid ""
+"Name the bank and the account nickname for each group. The authorised "
+"finance person can enter bank numbers in the protected banking screen."
+msgstr ""
+"Sebutkan bank, negara, mata uang dan nama pengenal rekening. Jangan tulis "
+"kata sandi atau nomor rekening lengkap."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_16
+msgid ""
+"Pay run\n"
+"Bank\n"
+"Country\n"
+"Currency\n"
+"Account label"
+msgstr ""
+"Penggajian\n"
+"Bank\n"
+"Negara\n"
+"Mata uang\n"
+"Nama rekening"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_17
+msgid "What payment file does the bank accept?"
+msgstr "Berkas pembayaran seperti apa yang diterima bank?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_17
+msgid ""
+"The bank accepts a comma-separated file with one payment per row. Treasury "
+"has a blank template from the bank."
+msgstr ""
+"Bank menerima berkas dengan pemisah koma dan satu pembayaran per baris. "
+"Bagian keuangan punya contoh kosong."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_17
+msgid ""
+"Ask the person who uploads salary payments which file format the bank "
+"accepts. A blank template is enough to show the layout."
+msgstr ""
+"Kirim contoh kosong dari bank. Tunjukkan pemisah kolom, baris awal dan "
+"akhir, format tanggal dan jumlah."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_18
+msgid "Which columns does the bank need?"
+msgstr "Kolom apa yang diperlukan bank?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_18
+msgid ""
+"Our file starts with staff reference, account number, amount and payment "
+"date. The amount needs two decimal places."
+msgstr ""
+"Berkas dimulai dengan nomor karyawan, nomor rekening, jumlah dan tanggal "
+"bayar. Jumlah memakai dua angka desimal."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_18
+msgid ""
+"List the columns in order, what goes in each one and any rule about length, "
+"dates or decimals. Use invented values in examples."
+msgstr ""
+"Urutkan judul kolom. Jelaskan sumber, panjang isi dan apa yang wajib "
+"diperiksa sebelum dikirim."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_18
+msgid ""
+"Heading\n"
+"Source or fixed text\n"
+"Order\n"
+"Width\n"
+"What fills gaps\n"
+"Required checks"
+msgstr ""
+"Judul\n"
+"Sumber atau teks tetap\n"
+"Urutan\n"
+"Lebar\n"
+"Isian ruang kosong\n"
+"Pemeriksaan wajib"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_19
+msgid "Which funds and tax tables apply to each country and scheme?"
+msgstr "Dana dan tabel pajak apa untuk tiap negara dan skema gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_19
+msgid ""
+"For our Singapore team, use the retirement contribution and income-tax "
+"tables our payroll lead approved for January. Keep the previous tables for "
+"pay earned in December."
+msgstr ""
+"Tim Singapura memakai tabel pensiun dan pajak yang disetujui untuk Januari. "
+"Penghasilan Desember tetap memakai tabel lama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_19
+msgid ""
+"Name the funds and published tables used by payroll, the groups covered and "
+"when each version starts."
+msgstr ""
+"Sebutkan tabel yang disetujui, negara, awal tahun pajak dan kapan tabel "
+"berubah."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_19
+msgid ""
+"Country\n"
+"Start date\n"
+"Tax year starts\n"
+"Tax table\n"
+"Fund and policy"
+msgstr ""
+"Negara\n"
+"Tanggal mulai\n"
+"Awal tahun pajak\n"
+"Tabel pajak\n"
+"Dana dan aturan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_20
+msgid ""
+"What rates, thresholds, exemptions or limits differ from the standard "
+"country tables?"
+msgstr ""
+"Tarif, batas atau pengecualian apa yang berbeda dari tabel umum negara?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_20
+msgid ""
+"Under our example staff agreement, the company contributes 4% on the first "
+"$2,000 of monthly base pay from July. Finance supplies the signed agreement."
+msgstr ""
+"Dalam contoh perjanjian, mulai Juli perusahaan membayar 4% dari 2.000 dolar "
+"pertama gaji pokok bulanan. Keuangan menyimpan perjanjian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_20
+msgid ""
+"Tell us about exceptions to the usual table. Give the value, dates, people "
+"covered and the document Finance uses to check it."
+msgstr ""
+"Tulis perbedaannya, siapa yang membayar berapa, dasar perhitungan dan "
+"dokumen pendukung."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_20
+msgid ""
+"Pay range\n"
+"Amount or rate\n"
+"Start date\n"
+"Employee share\n"
+"Company share\n"
+"Pay used\n"
+"Document"
+msgstr ""
+"Rentang gaji\n"
+"Jumlah atau tarif\n"
+"Tanggal mulai\n"
+"Bagian karyawan\n"
+"Bagian perusahaan\n"
+"Dasar gaji\n"
+"Dokumen"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_21
+msgid "Who receives each fund payment and what should the payment say?"
+msgstr "Siapa penerima pembayaran tiap dana dan apa keterangannya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_21
+msgid ""
+"Send the retirement fund payment to our approved fund provider. Use the pay "
+"month and employer reference in the payment description."
+msgstr ""
+"Kirim iuran pensiun ke pengelola yang disetujui. Cantumkan bulan gaji dan "
+"nomor pemberi kerja."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_21
+msgid ""
+"For each payment, give the recipient, due date, currency and reference. Name"
+" the person who can confirm the bank details securely."
+msgstr ""
+"Tulis penerima, tenggat, komponen yang digabung dan keterangan untuk "
+"mengenali pembayaran."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_21
+msgid ""
+"Recipient\n"
+"Currency\n"
+"Due day\n"
+"Pay items\n"
+"Payment wording"
+msgstr ""
+"Penerima\n"
+"Mata uang\n"
+"Jatuh tempo\n"
+"Komponen\n"
+"Keterangan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_22
+msgid "Which employer details and pay totals go on each government return?"
+msgstr "Data pemberi kerja dan total gaji apa untuk tiap laporan pemerintah?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_22
+msgid ""
+"The monthly return needs our employer registration number, staff count, "
+"taxable wages and total tax withheld."
+msgstr ""
+"Laporan bulanan memerlukan nomor pendaftaran, jumlah karyawan, upah kena "
+"pajak dan total pajak dipotong."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_22
+msgid ""
+"Use a blank copy of the return. Point out which company detail or payroll "
+"total belongs on each line."
+msgstr ""
+"Tulis nama formulir, wilayah dan komponen yang ditambah atau dikurangi di "
+"tiap baris. Pakai nama jenis nomor sebagai contoh."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_22
+msgid ""
+"Form\n"
+"Region\n"
+"Employer reference\n"
+"Line\n"
+"Pay item\n"
+"Add or subtract\n"
+"Share"
+msgstr ""
+"Formulir\n"
+"Wilayah\n"
+"Referensi perusahaan\n"
+"Baris\n"
+"Komponen\n"
+"Tambah atau kurang\n"
+"Porsi"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_23
+msgid "Which accounts should payroll post to?"
+msgstr "Ke akun mana gaji dibukukan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_23
+msgid ""
+"Base wages go to our Wages account. Employer contributions go to Staff "
+"benefits, and net pay goes to Salaries payable."
+msgstr ""
+"Gaji pokok masuk akun Upah, iuran perusahaan masuk Manfaat Karyawan dan gaji"
+" bersih masuk Utang Gaji."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_23
+msgid ""
+"Ask Finance which accounts receive each part of a pay run. Include the "
+"account names or numbers used in your books."
+msgstr ""
+"Minta tim akuntansi menyebutkan jurnal, akun debit dan kredit tiap komponen "
+"serta waktu pencatatan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_23
+msgid ""
+"Journal\n"
+"Debit account\n"
+"Credit account\n"
+"Pay plan\n"
+"When to record"
+msgstr ""
+"Jurnal\n"
+"Akun debit\n"
+"Akun kredit\n"
+"Skema gaji\n"
+"Waktu pencatatan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_24
+msgid "Which pay ranges do you use for each job level?"
+msgstr "Berapa rentang gaji untuk tiap tingkat jabatan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_24
+msgid ""
+"Grade B office roles have a monthly range of 3,000 to 4,200 in our payroll "
+"currency."
+msgstr ""
+"Jabatan kantor tingkat B berkisar 3.000 sampai 4.200 per bulan dalam mata "
+"uang penggajian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_24
+msgid ""
+"For each job level, give the lowest and highest usual salary, currency and "
+"pay period. Include a middle amount if you use one."
+msgstr ""
+"Tulis gaji terendah, tengah dan tertinggi tiap kelompok jabatan, mata uang "
+"dan tanggal berlaku."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_24
+msgid ""
+"Job family\n"
+"Level\n"
+"Country\n"
+"Minimum\n"
+"Middle\n"
+"Maximum\n"
+"Currency\n"
+"Start date"
+msgstr ""
+"Kelompok jabatan\n"
+"Tingkat\n"
+"Negara\n"
+"Terendah\n"
+"Tengah\n"
+"Tertinggi\n"
+"Mata uang\n"
+"Tanggal mulai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_25
+msgid "Do you use grades and pay steps?"
+msgstr "Apakah ada golongan dan jenjang gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_25
+msgid ""
+"Grade B has three salary steps. A person moves to the next step only after "
+"an approved review."
+msgstr ""
+"Golongan B punya tiga jenjang. Karyawan naik setelah hasil penilaian "
+"disetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_25
+msgid ""
+"A grade groups similar jobs. A step is a set pay amount within a grade. List"
+" the steps and the rule for moving up."
+msgstr ""
+"Golongan mengelompokkan pekerjaan setara. Jenjang adalah tingkat gaji di "
+"dalamnya. Jelaskan jumlah dan cara naik."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_25
+msgid ""
+"Grade\n"
+"Jobs\n"
+"Range\n"
+"Step\n"
+"Start date\n"
+"Base pay\n"
+"Other amounts"
+msgstr ""
+"Golongan\n"
+"Pekerjaan\n"
+"Rentang\n"
+"Jenjang\n"
+"Tanggal mulai\n"
+"Gaji pokok\n"
+"Jumlah lain"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_26
+msgid ""
+"What rises are usual for each performance rating and position in the pay "
+"band?"
+msgstr ""
+"Berapa kenaikan biasa menurut penilaian dan posisi dalam rentang gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_26
+msgid ""
+"For a strong rating, someone below the middle of the pay range is normally "
+"considered for a 4% rise."
+msgstr ""
+"Orang dengan nilai baik dan gaji di bawah titik tengah biasanya "
+"dipertimbangkan untuk kenaikan 4%."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_26
+msgid ""
+"Show how the usual rise depends on both the review rating and the person’s "
+"current pay within the range."
+msgstr ""
+"Tulis nilai kinerja, posisi gaji saat ini dalam rentang dan persentase yang "
+"disarankan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_26
+msgid ""
+"Country\n"
+"Rating\n"
+"Position in range\n"
+"Usual rise"
+msgstr ""
+"Negara\n"
+"Nilai\n"
+"Posisi dalam rentang\n"
+"Kenaikan biasa"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_27
+msgid "What limits apply to pay reviews and which changes need Finance?"
+msgstr "Apa batas peninjauan gaji dan kapan perlu bagian Keuangan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_27
+msgid ""
+"Each division has a total pay-rise budget. A rise over 6% goes to Finance "
+"for a second check."
+msgstr ""
+"Setiap divisi punya anggaran kenaikan. Di atas 6% perlu pemeriksaan kedua "
+"oleh Keuangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_27
+msgid ""
+"Give the budget or limit, who it applies to and whether exceeding it should "
+"show a warning or stop the change."
+msgstr ""
+"Tulis batas total, tindakan bila terlampaui, siapa yang menyetujui dan apa "
+"yang terlihat oleh karyawan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_27
+msgid ""
+"Division\n"
+"Budget\n"
+"Warning or stop\n"
+"Finance threshold\n"
+"What staff see"
+msgstr ""
+"Divisi\n"
+"Anggaran\n"
+"Peringatan atau hentikan\n"
+"Ambang Keuangan\n"
+"Yang dilihat karyawan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_28
+msgid ""
+"Which components should appear in payroll workbooks and on staff input "
+"screens?"
+msgstr "Apa yang muncul di lembar gaji dan layar input karyawan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_28
+msgid ""
+"The input sheet starts with staff number and name. Payroll can enter "
+"overtime hours, but the calculated overtime amount is locked."
+msgstr ""
+"Kolom awal berisi nomor dan nama karyawan. Jam lembur dapat diisi, tetapi "
+"hasil perhitungan lembur terkunci."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_28
+msgid ""
+"Describe what the payroll team types, what the sheet works out for them and "
+"the order they expect to see."
+msgstr ""
+"Urutkan kolom, format, mana yang wajib, diisi sendiri atau dihitung "
+"otomatis."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_28
+msgid ""
+"Heading\n"
+"Order\n"
+"Format\n"
+"Can edit\n"
+"Required\n"
+"Identifies a person"
+msgstr ""
+"Judul\n"
+"Urutan\n"
+"Format\n"
+"Boleh diubah\n"
+"Wajib\n"
+"Pengenal karyawan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_29
+msgid "Which items make up final pay when someone leaves?"
+msgstr "Apa saja bagian gaji terakhir saat keluar?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_29
+msgid ""
+"Final pay includes salary through the last workday, approved unused leave "
+"and any outstanding advance repayment."
+msgstr ""
+"Gaji sampai hari terakhir ditambah sisa cuti yang disetujui, lalu dikurangi "
+"sisa uang muka."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_29
+msgid ""
+"List the items that can add to or reduce someone’s last payment. Say who "
+"checks the final figures."
+msgstr ""
+"Tulis pembayaran tersisa, uang yang harus dikembalikan, perhitungan cuti dan"
+" pemberi persetujuan akhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_29
+msgid ""
+"Pay still due\n"
+"Loans\n"
+"Leave\n"
+"Deductions\n"
+"Approval"
+msgstr ""
+"Sisa upah\n"
+"Pinjaman\n"
+"Cuti\n"
+"Potongan\n"
+"Persetujuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_30
+msgid "How is each loan or pay advance repaid?"
+msgstr "Bagaimana pinjaman atau uang muka gaji dilunasi?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_30
+msgid ""
+"Recover a 600-unit advance in six monthly repayments of 100. Payroll checks "
+"the balance if the employee leaves early."
+msgstr ""
+"Uang muka 600 dicicil enam kali, masing-masing 100 per bulan. Tim gaji "
+"memeriksa saldo jika karyawan keluar lebih awal."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_30
+msgid ""
+"Give the starting amount, repayment size or schedule, and what happens if a "
+"payment is missed or the person leaves."
+msgstr ""
+"Tulis besar angsuran, bulan pertama dan cara menangani sisa utang ketika "
+"keluar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_30
+msgid ""
+"Loan or advance\n"
+"Amount per payment\n"
+"Number of payments\n"
+"First month\n"
+"Balance on leaving"
+msgstr ""
+"Pinjaman atau uang muka\n"
+"Per pembayaran\n"
+"Jumlah pembayaran\n"
+"Bulan pertama\n"
+"Saldo saat keluar"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ex_01
+msgid "What can a person claim back?"
+msgstr "Biaya apa yang bisa diminta kembali?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ex_01
+msgid ""
+"Staff may claim work travel, meals on overnight trips and approved office "
+"supplies."
+msgstr ""
+"Karyawan dapat meminta penggantian perjalanan dinas, makan saat menginap dan"
+" alat kantor yang disetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ex_01
+msgid ""
+"List the expense types your company repays. Include any groups, places or "
+"purchases that have different rules."
+msgstr ""
+"Sebutkan jenis biaya, nama yang dikenal, mata uang dan siapa yang boleh "
+"meminta penggantian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_01
+msgid ""
+"Kind\n"
+"Name\n"
+"Currency\n"
+"Who may claim"
+msgstr ""
+"Jenis\n"
+"Nama\n"
+"Mata uang\n"
+"Yang berhak"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ex_02
+msgid "What is the yearly limit for each kind of expense?"
+msgstr "Berapa batas tahunan tiap jenis biaya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ex_02
+msgid ""
+"Books have a yearly limit of SGD 200 per person, starting on 1 January. Work"
+" travel has its own limit."
+msgstr ""
+"Batas buku 200 SGD per orang per tahun mulai 1 Januari. Perjalanan dinas "
+"punya batas sendiri."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ex_02
+msgid ""
+"Give a separate amount and currency for each kind of expense. Say when the "
+"yearly limit starts again."
+msgstr ""
+"Tuliskan tahun, penerima dan jumlah maksimum tiap jenis. Jelaskan alasan "
+"untuk pengecualian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_02
+msgid ""
+"Year\n"
+"Kind\n"
+"Person or everyone\n"
+"Amount\n"
+"Currency\n"
+"Reason"
+msgstr ""
+"Tahun\n"
+"Jenis\n"
+"Orang atau semua\n"
+"Jumlah\n"
+"Mata uang\n"
+"Alasan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ex_03
+msgid "Can someone claim more than their limit?"
+msgstr "Bolehkah meminta penggantian melebihi batas?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ex_03
+msgid ""
+"A claim above the book allowance needs the department head’s written "
+"approval."
+msgstr "Biaya buku di atas batas perlu persetujuan tertulis kepala bagian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ex_03
+msgid ""
+"Tell us whether a person can submit more than the allowance and who decides "
+"what happens to the extra amount."
+msgstr ""
+"Jelaskan apakah boleh melebihi batas. Jika perlu izin, sebutkan siapa yang "
+"menyetujui dan bukti yang diperlukan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ex_04
+msgid "Above what amount do you require a receipt?"
+msgstr "Di atas jumlah berapa perlu kuitansi?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ex_04
+msgid ""
+"A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every"
+" hotel stay needs a receipt."
+msgstr ""
+"Makan di atas 20 SGD perlu kuitansi. Tepat 20 SGD tidak perlu. Hotel selalu "
+"perlu kuitansi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ex_04
+msgid ""
+"Tell us the threshold and exceptions your team uses. Payobook can record "
+"this requirement for follow-up because it has no amount-based receipt "
+"setting today."
+msgstr ""
+"Sebutkan batas tiap jenis, apakah nilai yang tepat sama termasuk dan "
+"pengecualiannya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_04
+msgid ""
+"Amount\n"
+"Currency\n"
+"Kind\n"
+"Exceptions"
+msgstr ""
+"Jumlah\n"
+"Mata uang\n"
+"Jenis\n"
+"Pengecualian"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ex_05
+msgid "Which trip costs should people be able to choose?"
+msgstr "Biaya perjalanan apa yang dapat dipilih?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ex_05
+msgid ""
+"Offer train, taxi, hotel and meals when someone reports business trip costs."
+msgstr "Saat melaporkan perjalanan, pilih kereta, taksi, hotel atau makan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ex_05
+msgid ""
+"Give the names travellers should see when they choose a cost type. Mention "
+"any type that only applies to certain trips."
+msgstr ""
+"Tulis nama kategori sesuai urutan tampilan dan tandai yang masih digunakan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_05
+msgid ""
+"Category\n"
+"Order\n"
+"In use"
+msgstr ""
+"Kategori\n"
+"Urutan\n"
+"Dipakai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ex_06
+msgid "How much does a day of travel pay?"
+msgstr "Berapa uang harian perjalanan dinas?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ex_06
+msgid ""
+"For an overnight trip we pay a daily meal allowance of 40. For a half day we"
+" pay 20."
+msgstr "Jika menginap, uang makan 40 per hari. Setengah hari mendapat 20."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ex_06
+msgid ""
+"List the daily amount, currency and whether the destination, length of stay "
+"or part days change it."
+msgstr ""
+"Sebutkan jumlah per hari menurut lokasi, mata uang, cara membayar dan tarif "
+"setengah hari."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_06
+msgid ""
+"Country\n"
+"City group\n"
+"Daily amount\n"
+"Currency\n"
+"How to pay"
+msgstr ""
+"Negara\n"
+"Kelompok kota\n"
+"Jumlah harian\n"
+"Mata uang\n"
+"Cara bayar"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ex_07
+msgid "How are approved claims paid back?"
+msgstr "Bagaimana biaya yang disetujui diganti?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ex_07
+msgid ""
+"Pay approved staff claims with the next salary. Urgent travel claims go by "
+"separate bank transfer."
+msgstr ""
+"Bayar bersama gaji berikutnya. Biaya perjalanan mendesak ditransfer "
+"terpisah."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ex_07
+msgid ""
+"Describe how people get their money, when payment happens and which claims "
+"follow a different route."
+msgstr ""
+"Pilih bersama gaji atau terpisah. Untuk pengecualian, sebutkan jenis biaya "
+"dan kapan berlaku."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ex_08
+msgid "Who approves trips, advances, expense claims and their settlement?"
+msgstr ""
+"Siapa yang menyetujui perjalanan, uang muka, klaim dan penyelesaiannya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ex_08
+msgid ""
+"The manager approves the trip, Finance approves the advance and Accounts "
+"checks receipts when the traveller returns."
+msgstr ""
+"Atasan menyetujui perjalanan, Keuangan menyetujui uang muka dan Akuntansi "
+"memeriksa kuitansi saat pulang."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ex_08
+msgid ""
+"Separate permission to travel, money given before the trip, expenses claimed"
+" and the final check of money spent."
+msgstr ""
+"Urutkan pemeriksa tiap jenis, batas nilai dan penggantinya. Penyelesaian "
+"berarti mencocokkan uang muka dengan biaya sebenarnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_01
+msgid "Who looks after hiring and who covers the recruiter in each country?"
+msgstr "Siapa yang merekrut dan menggantikannya di tiap negara?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_01
+msgid ""
+"Our Singapore recruiter handles new roles there. The regional hiring lead "
+"covers when that recruiter is away."
+msgstr ""
+"Perekrut Singapura menangani posisi baru di sana. Kepala regional "
+"menggantikannya saat absen."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_01
+msgid ""
+"Name the person responsible for hiring in each country and who can take over"
+" their work."
+msgstr ""
+"Tulis perekrut, kepala tim dan pengganti tiap negara. Tambahkan tanggal jika"
+" sudah tahu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_01
+msgid ""
+"Country\n"
+"Recruiter\n"
+"Lead\n"
+"Stand-in\n"
+"Dates"
+msgstr ""
+"Negara\n"
+"Perekrut\n"
+"Kepala tim\n"
+"Pengganti\n"
+"Tanggal"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_02
+msgid "What steps does a candidate usually go through?"
+msgstr "Tahap apa saja yang biasanya dilalui pelamar?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_02
+msgid ""
+"For an office role we screen the application, hold a phone interview, run a "
+"team interview and then prepare an offer."
+msgstr ""
+"Untuk staf kantor, seleksi lamaran, wawancara telepon, wawancara tim lalu "
+"siapkan penawaran."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_02
+msgid ""
+"Describe the steps from application to offer in the order a candidate "
+"experiences them. Mention roles with a different path."
+msgstr ""
+"Urutkan tahap sejak lamaran masuk sampai penawaran. Sebutkan peserta tiap "
+"tahap."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_02
+msgid ""
+"Job\n"
+"Steps in order\n"
+"People involved"
+msgstr ""
+"Jabatan\n"
+"Urutan tahap\n"
+"Peserta"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_03
+msgid "Which interviews does each role normally need?"
+msgstr "Wawancara apa yang dibutuhkan tiap jabatan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_03
+msgid ""
+"Packers have a practical skills interview. Shift leads also meet the site "
+"manager for a leadership interview."
+msgstr ""
+"Pengemas menjalani tes praktik. Kepala sif juga bertemu kepala lokasi untuk "
+"membahas kepemimpinan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_03
+msgid ""
+"List the interviews for each job, who joins them and what each interview "
+"should check."
+msgstr ""
+"Untuk tiap jabatan, tulis jenis wawancara, lama, pewawancara dan lembar "
+"penilaian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_03
+msgid ""
+"Job and stage\n"
+"Interview type\n"
+"Minutes\n"
+"Interviewer\n"
+"Score sheet"
+msgstr ""
+"Jabatan dan tahap\n"
+"Jenis wawancara\n"
+"Menit\n"
+"Pewawancara\n"
+"Lembar nilai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_04
+msgid ""
+"What should an interviewer score and what does a good answer look like?"
+msgstr "Apa yang dinilai dan seperti apa jawaban yang baik?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_04
+msgid ""
+"For a safety question, score 1 to 5. A score of 5 means the candidate "
+"identifies the hazard and explains how to make it safe."
+msgstr ""
+"Beri nilai 1 sampai 5 untuk keselamatan. Nilai 5 jika pelamar mengenali "
+"bahaya dan cara mengatasinya dengan aman."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_04
+msgid ""
+"Give the topic, scoring scale and a short description of a strong answer. "
+"Include any score needed to continue."
+msgstr ""
+"Tulis tiap kriteria, skala dan contoh jawaban yang baik. Tandai yang lebih "
+"penting."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_04
+msgid ""
+"What to score\n"
+"Order\n"
+"Good answer\n"
+"Score sheet\n"
+"Weight"
+msgstr ""
+"Kriteria\n"
+"Urutan\n"
+"Jawaban baik\n"
+"Lembar nilai\n"
+"Bobot"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_05
+msgid "What do applicants need to tell you?"
+msgstr "Data apa yang perlu diberikan pelamar?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_05
+msgid ""
+"Ask for contact details, the role applied for and preferred work location. "
+"Applicants can attach a résumé."
+msgstr ""
+"Minta kontak, posisi yang dilamar dan pilihan lokasi kerja. Pelamar bisa "
+"melampirkan riwayat hidup."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_05
+msgid ""
+"List what someone must fill in and what they may leave blank. Mention any "
+"questions that change by role or country."
+msgstr ""
+"Urutkan pertanyaan per posisi, bahasa, jenis jawaban dan mana yang wajib."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_05
+msgid ""
+"Job\n"
+"Question\n"
+"Language\n"
+"Answer type\n"
+"Order\n"
+"Required\n"
+"Choices"
+msgstr ""
+"Posisi\n"
+"Pertanyaan\n"
+"Bahasa\n"
+"Jenis jawaban\n"
+"Urutan\n"
+"Wajib\n"
+"Pilihan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_06
+msgid "What words should applicants see about your company and your jobs?"
+msgstr "Apa yang perlu dibaca pelamar tentang perusahaan dan pekerjaan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_06
+msgid ""
+"Start our adverts with “Join our workshop team”. Show the shift times, work "
+"location and how to apply."
+msgstr ""
+"Awali iklan dengan “Bergabunglah dengan tim bengkel kami”. Tampilkan jam "
+"kerja, lokasi dan cara melamar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_06
+msgid ""
+"Provide the approved company description and any wording that should appear "
+"on every job advert."
+msgstr ""
+"Bagikan pengenalan perusahaan, contoh iklan dan uraian pekerjaan yang akan "
+"dibaca pelamar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_07
+msgid "Where should roles be advertised and who looks after each channel?"
+msgstr "Di mana lowongan dipasang dan siapa yang mengurus tiap saluran?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_07
+msgid ""
+"Post office roles on our careers page. Our recruiter handles job-board posts"
+" for workshop vacancies."
+msgstr ""
+"Pasang lowongan kantor di laman karier. Perekrut memasang lowongan bengkel "
+"di situs pencari kerja."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_07
+msgid ""
+"List the places people hear about jobs and who publishes or removes each "
+"advert."
+msgstr ""
+"Sebutkan situs, pemberi rujukan atau agen, negara, kontak dan cara memasang "
+"iklan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_07
+msgid ""
+"Channel\n"
+"Countries\n"
+"Contact\n"
+"Posting rules"
+msgstr ""
+"Saluran\n"
+"Negara\n"
+"Kontak\n"
+"Aturan pemasangan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_08
+msgid "Which candidate details may each person see at each stage?"
+msgstr "Data pelamar apa yang boleh dilihat tiap orang di setiap tahap?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_08
+msgid ""
+"Interviewers see the résumé and their own interview notes. Only the hiring "
+"lead sees the proposed salary."
+msgstr ""
+"Pewawancara melihat riwayat hidup dan catatan sendiri. Hanya kepala "
+"perekrutan melihat usulan gaji."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_08
+msgid ""
+"For each stage, say which roles need to see contact details, scores, notes "
+"or pay information."
+msgstr ""
+"Untuk tiap peran dan tahap, tulis siapa boleh melihat profil, karya, "
+"jawaban, gaji dan nilai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_08
+msgid ""
+"Role\n"
+"Stage\n"
+"Details visible\n"
+"Details hidden"
+msgstr ""
+"Peran\n"
+"Tahap\n"
+"Data terlihat\n"
+"Data tersembunyi"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_09
+msgid "Which checks must finish before someone receives an offer?"
+msgstr "Apa yang harus diperiksa sebelum memberi penawaran?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_09
+msgid ""
+"Before a driver gets an offer, HR checks their driving licence and obtains a"
+" reference."
+msgstr ""
+"Sebelum memberi penawaran kepada sopir, personalia memeriksa SIM dan meminta"
+" referensi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_09
+msgid ""
+"List the checks for each type of job, who does them and which ones must "
+"finish before the offer goes out."
+msgstr ""
+"Sebutkan setiap pemeriksaan, mana yang wajib dan bukti bahwa pemeriksaan "
+"selesai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_09
+msgid ""
+"Country\n"
+"Check\n"
+"Required\n"
+"Proof of completion"
+msgstr ""
+"Negara\n"
+"Pemeriksaan\n"
+"Wajib\n"
+"Bukti selesai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_10
+msgid "Which documents must a new joiner send?"
+msgstr "Dokumen apa yang harus dikirim karyawan baru?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_10
+msgid ""
+"New joiners upload proof of their right to work and send signed forms before"
+" their first day."
+msgstr ""
+"Sebelum hari pertama, unggah bukti hak bekerja dan kirim formulir yang sudah"
+" ditandatangani."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_10
+msgid ""
+"List the documents your approved process asks for, which roles need each one"
+" and when they are due."
+msgstr "Urutkan dokumen, tandai yang wajib dan berikan petunjuk pengiriman."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_10
+msgid ""
+"Document\n"
+"Required\n"
+"Instructions\n"
+"Order"
+msgstr ""
+"Dokumen\n"
+"Wajib\n"
+"Petunjuk\n"
+"Urutan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_11
+msgid "What should the offer say and who signs for the company?"
+msgstr "Apa isi penawaran dan siapa yang menandatangani untuk perusahaan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_11
+msgid ""
+"Our offer states the job title, starting pay, start date and work site. The "
+"HR director signs."
+msgstr ""
+"Surat berisi jabatan, gaji awal, tanggal mulai dan lokasi kerja. Direktur "
+"personalia menandatanganinya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_11
+msgid ""
+"Describe the wording or share a blank offer. Name the signing role and any "
+"details that change by country."
+msgstr ""
+"Kirim contoh kosong untuk tiap negara. Sebutkan bagian yang berubah per "
+"orang dan siapa yang boleh menandatangani."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_12
+msgid "How do you estimate the total cost of an offer?"
+msgstr "Bagaimana memperkirakan total biaya penawaran kerja?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_12
+msgid ""
+"For each offer, add base pay, the agreed allowance and the employer’s "
+"contributions to get the monthly cost."
+msgstr ""
+"Jumlahkan gaji pokok, tunjangan yang disepakati dan iuran perusahaan untuk "
+"mendapat biaya bulanan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_12
+msgid ""
+"List the amounts Finance includes when deciding what hiring someone will "
+"cost. Tell us whether to show a monthly or yearly total."
+msgstr ""
+"Tulis gaji sebelum potongan, biaya tambahan perusahaan dan tanggal mulai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_12
+msgid ""
+"Country\n"
+"Pay plan\n"
+"Pay before deductions\n"
+"Company costs\n"
+"Usual values\n"
+"Start date"
+msgstr ""
+"Negara\n"
+"Skema gaji\n"
+"Gaji sebelum potongan\n"
+"Biaya perusahaan\n"
+"Nilai biasa\n"
+"Tanggal mulai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_13
+msgid "Who must be told when an offer or request exceeds budget?"
+msgstr ""
+"Siapa yang diberi tahu jika tawaran atau permintaan melebihi anggaran?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_13
+msgid ""
+"If the proposed offer costs more than the approved amount, notify the "
+"finance lead and wait for the hiring director’s decision."
+msgstr ""
+"Jika melebihi jumlah yang disetujui, beri tahu kepala keuangan dan tunggu "
+"keputusan direktur perekrutan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_13
+msgid ""
+"Say what amount to compare, who receives the notice and who decides whether "
+"the request continues."
+msgstr ""
+"Sebutkan batas tiap perusahaan, penerima kabar dan urutan pengambil "
+"keputusan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_14
+msgid "Which emails or messages should applicants and interviewers receive?"
+msgstr "Email atau pesan apa untuk pelamar dan pewawancara?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_14
+msgid ""
+"Send a confirmation when an application arrives. Send interviewers the date,"
+" role and questions the day before the meeting."
+msgstr ""
+"Kirim konfirmasi saat lamaran masuk. Sehari sebelum wawancara, kirim "
+"tanggal, posisi dan pertanyaan kepada pewawancara."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_14
+msgid ""
+"List the message, what causes it to be sent, who receives it and the wording"
+" or language to use."
+msgstr "Bagikan contoh judul, isi, penerima, bahasa dan waktu kirim."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_15
+msgid "Which hiring tasks or reminders should happen automatically?"
+msgstr "Tugas atau pengingat perekrutan apa yang perlu berjalan otomatis?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_15
+msgid ""
+"If interview feedback is missing after two workdays, remind the interviewer."
+" Tell the hiring lead after four."
+msgstr ""
+"Ingatkan pewawancara jika belum memberi masukan setelah dua hari kerja. Beri"
+" tahu kepala tim setelah empat hari."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_15
+msgid ""
+"For each automatic task, tell us what starts it, how long to wait and what "
+"should happen next."
+msgstr ""
+"Sebutkan pemicu, waktu tunggu, tindakan, penerima dan apakah diulang untuk "
+"pelamar yang sama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_15
+msgid ""
+"Event\n"
+"Delay\n"
+"Stage\n"
+"Team and country\n"
+"Action\n"
+"Recipient\n"
+"Message\n"
+"Repeat"
+msgstr ""
+"Peristiwa\n"
+"Jeda\n"
+"Tahap\n"
+"Tim dan negara\n"
+"Tindakan\n"
+"Penerima\n"
+"Pesan\n"
+"Ulangi"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_16
+msgid ""
+"Which steps should happen between accepting an offer and starting work?"
+msgstr "Apa yang dilakukan setelah tawaran diterima sampai mulai bekerja?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_16
+msgid ""
+"Once the offer is accepted, HR collects documents, IT prepares equipment and"
+" the manager sends first-day instructions."
+msgstr ""
+"Personalia mengumpulkan dokumen, tim teknologi menyiapkan alat dan atasan "
+"mengirim petunjuk hari pertama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_16
+msgid ""
+"List the tasks between accepting and arriving. Give the owner and due date "
+"of each task."
+msgstr ""
+"Sebutkan tugas, penanggung jawab dan tenggat berapa hari sebelum atau "
+"sesudah mulai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_16
+msgid ""
+"Task\n"
+"Person responsible\n"
+"Days before or after starting"
+msgstr ""
+"Tugas\n"
+"Penanggung jawab\n"
+"Hari sebelum atau sesudah mulai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_17
+msgid "How long should applicant details be kept in each country?"
+msgstr "Berapa lama data pelamar disimpan di tiap negara?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_17
+msgid ""
+"Under our example policy, HR reviews unsuccessful applications 12 months "
+"after the final decision. Our privacy lead confirms the period for each "
+"country."
+msgstr ""
+"Dalam contoh kebijakan, personalia meninjau lamaran yang ditolak setelah 12 "
+"bulan. Petugas privasi memastikan batas tiap negara."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_17
+msgid ""
+"Retention means how long you keep someone’s details. Say when the period "
+"starts, what happens at the end and who approves exceptions."
+msgstr ""
+"Tulis jangka waktu yang disetujui, cara menghapus dan pemberitahuan kepada "
+"pelamar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_17
+msgid ""
+"Country\n"
+"Months\n"
+"How to remove\n"
+"Approved notice"
+msgstr ""
+"Negara\n"
+"Bulan\n"
+"Cara menghapus\n"
+"Pemberitahuan disetujui"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_18
+msgid ""
+"Which calendar, interview, job board or signing services may recruiters use?"
+msgstr ""
+"Layanan kalender, wawancara, lowongan atau tanda tangan apa yang boleh "
+"digunakan perekrut?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_18
+msgid ""
+"Use our company calendar for interview invites and our approved signing "
+"service for offers. IT connects both."
+msgstr ""
+"Gunakan kalender perusahaan untuk undangan dan layanan tanda tangan yang "
+"disetujui untuk penawaran. Tim teknologi menghubungkan keduanya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_18
+msgid ""
+"List the services recruiters use, the task each handles and who manages the "
+"account."
+msgstr ""
+"Tulis layanan, negara, pengelola dan tujuannya. Jangan kirim kata sandi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_18
+msgid ""
+"Service\n"
+"Countries\n"
+"Account owner\n"
+"Sender\n"
+"Purpose"
+msgstr ""
+"Layanan\n"
+"Negara\n"
+"Pemilik akun\n"
+"Pengirim\n"
+"Tujuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_19
+msgid "Who may approve a request for a new role?"
+msgstr "Siapa yang boleh menyetujui permintaan posisi baru?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_19
+msgid ""
+"A team manager requests a new role. Finance checks the cost and the division"
+" head gives final approval."
+msgstr ""
+"Manajer tim mengajukan, Keuangan memeriksa biaya dan kepala divisi memberi "
+"persetujuan akhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_19
+msgid ""
+"Describe who may ask to add a job and whose approval is needed before "
+"recruiting starts."
+msgstr "Urutkan pemeriksa dan sebutkan pengecualian menurut negara."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_01
+msgid ""
+"When does each goal year run and how long do people have to write their "
+"goals?"
+msgstr ""
+"Kapan tahun sasaran berlangsung dan berapa lama untuk menulis sasaran?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_01
+msgid ""
+"Our goal year runs from April to March. Staff write goals in April and "
+"managers agree them by 15 May."
+msgstr ""
+"Dari April sampai Maret. Karyawan menulis pada April dan atasan menyepakati "
+"paling lambat 15 Mei."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_01
+msgid ""
+"Give the start and end dates of the period and any deadlines for writing, "
+"reviewing and approving goals."
+msgstr ""
+"Tuliskan awal, pertengahan, akhir periode dan waktu yang diberikan untuk "
+"menyerahkan sasaran."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_01
+msgid ""
+"Cycle\n"
+"Start\n"
+"End\n"
+"Midpoint\n"
+"Days to submit"
+msgstr ""
+"Periode\n"
+"Mulai\n"
+"Selesai\n"
+"Pertengahan\n"
+"Hari untuk mengirim"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_02
+msgid "Which goals should new goal sheets start with?"
+msgstr "Sasaran apa yang langsung ada pada lembar baru?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_02
+msgid ""
+"All shift leads start with a safety goal. Each adds one improvement goal "
+"with their manager."
+msgstr ""
+"Semua kepala sif punya sasaran keselamatan. Masing-masing menambah sasaran "
+"perbaikan bersama atasan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_02
+msgid ""
+"List the goals people should see when they open a new goal sheet and which "
+"roles each goal fits."
+msgstr ""
+"Sebutkan kelompok pengguna, sasaran, hasil yang diharapkan dan urutan "
+"tampilan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_02
+msgid ""
+"Jobs and teams\n"
+"Goal\n"
+"Description\n"
+"Results\n"
+"Note\n"
+"Order"
+msgstr ""
+"Jabatan dan tim\n"
+"Sasaran\n"
+"Uraian\n"
+"Hasil\n"
+"Catatan\n"
+"Urutan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_03
+msgid "Which score ranges mean each rating?"
+msgstr "Rentang nilai mana untuk tiap peringkat?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_03
+msgid ""
+"On our five-point scale, an overall score from 3.0 up to 4.0 means “Meets "
+"expectations”. A score of 4.0 starts the next rating."
+msgstr ""
+"Pada skala 5, nilai 3 sampai kurang dari 4 berarti “Sesuai harapan”. Nilai 4"
+" masuk tingkat berikutnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_03
+msgid ""
+"Give the scoring scale, the words for each rating and exactly where one "
+"rating changes to the next."
+msgstr ""
+"Tulis nama tiap tingkat, nilai awal dan akhir serta ke mana nilai tepat di "
+"batas masuk."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_03
+msgid ""
+"Cycle\n"
+"Rating\n"
+"Lowest score\n"
+"Upper limit\n"
+"Meaning"
+msgstr ""
+"Periode\n"
+"Peringkat\n"
+"Nilai terendah\n"
+"Batas atas\n"
+"Arti"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_04
+msgid "What should people and managers answer at review time?"
+msgstr "Apa yang dijawab karyawan dan atasan saat penilaian?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_04
+msgid ""
+"Staff describe one achievement and one area to improve. Managers add "
+"comments and an overall rating."
+msgstr ""
+"Karyawan menulis satu pencapaian dan satu hal untuk diperbaiki. Atasan "
+"memberi komentar dan nilai akhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_04
+msgid ""
+"Give the questions each person sees, who answers first and which answers are"
+" required."
+msgstr ""
+"Sebutkan formulir, pertanyaan, siapa yang menjawab, cara menjawab dan mana "
+"yang wajib."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_04
+msgid ""
+"Form\n"
+"Skill\n"
+"Question\n"
+"Answer type\n"
+"Choices\n"
+"Who answers\n"
+"Required"
+msgstr ""
+"Formulir\n"
+"Keterampilan\n"
+"Pertanyaan\n"
+"Jenis jawaban\n"
+"Pilihan\n"
+"Penjawab\n"
+"Wajib"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_05
+msgid "How much of the review score comes from goals, skills and questions?"
+msgstr "Berapa bagian nilai dari sasaran, keterampilan dan pertanyaan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_05
+msgid "Our review score is 60% goals, 30% job skills and 10% team feedback."
+msgstr "Sasaran 60%, keterampilan kerja 30% dan masukan tim 10%."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_05
+msgid ""
+"List the parts of the final score and the share each contributes. If you use"
+" percentages, check that they add to 100."
+msgstr ""
+"Tulis persentase tiap bagian dalam nilai akhir. Pastikan jumlahnya 100%."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_05
+msgid ""
+"Part\n"
+"Percentage"
+msgstr ""
+"Bagian\n"
+"Persentase"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_06
+msgid "When may a person see their manager's review?"
+msgstr "Kapan karyawan boleh melihat penilaian atasannya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_06
+msgid ""
+"Staff can read the manager’s comments after the manager and HR finish the "
+"review."
+msgstr ""
+"Karyawan membaca komentar setelah atasan dan personalia menyelesaikan "
+"penilaian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_06
+msgid ""
+"Tell us the event or date that makes the review visible and which parts the "
+"person may read."
+msgstr ""
+"Pilih saat selesai, saat diumumkan atau pada tanggal tertentu. Untuk tanggal"
+" tertentu, tulis tanggalnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_07
+msgid "What should a performance improvement plan contain?"
+msgstr "Apa isi rencana perbaikan kinerja?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_07
+msgid ""
+"Our improvement plan records the agreed goal, weekly check-ins, support "
+"offered and a review after six weeks."
+msgstr ""
+"Catat sasaran bersama, pertemuan mingguan, dukungan dan penilaian setelah "
+"enam minggu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_07
+msgid ""
+"Describe what a manager and employee need to agree on, how progress is "
+"recorded and when someone reviews the result."
+msgstr ""
+"Rencana ini membantu seseorang memperbaiki hasil kerja. Jelaskan fokus, lama"
+" dan cara memantau kemajuan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_07
+msgid ""
+"Focus\n"
+"Length\n"
+"How often to meet\n"
+"Support"
+msgstr ""
+"Fokus\n"
+"Durasi\n"
+"Frekuensi bertemu\n"
+"Dukungan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_08
+msgid "Which questions should appear in staff surveys?"
+msgstr "Pertanyaan apa dalam survei karyawan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_08
+msgid ""
+"Ask “Do you have the tools you need?” on a five-point scale, then offer a "
+"space for comments."
+msgstr ""
+"Tanyakan “Apakah alat yang Anda perlukan tersedia?” dengan skala 5 lalu beri"
+" ruang komentar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_08
+msgid ""
+"Give the wording, answer choices and which teams should receive the survey. "
+"Mention whether names are collected."
+msgstr "Tulis pertanyaan lengkap, topik, jenis jawaban dan urutannya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_08
+msgid ""
+"Question\n"
+"Topic\n"
+"Answer type\n"
+"Choices\n"
+"Order"
+msgstr ""
+"Pertanyaan\n"
+"Topik\n"
+"Jenis jawaban\n"
+"Pilihan\n"
+"Urutan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_09
+msgid "Which company values and recognition periods do you use?"
+msgstr "Nilai perusahaan apa yang dihargai dan kapan periodenya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_09
+msgid ""
+"We recognise teamwork and customer care. Nominations close on the last "
+"Friday of each quarter."
+msgstr ""
+"Kami menghargai kerja sama dan layanan pelanggan. Pencalonan ditutup Jumat "
+"terakhir tiap triwulan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_09
+msgid ""
+"List what people can be recognised for and when they can nominate or receive"
+" recognition."
+msgstr ""
+"Sebutkan nilai, perilaku yang mencerminkannya serta tanggal buka dan tutup "
+"pencalonan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_09
+msgid ""
+"Value\n"
+"Description\n"
+"Order\n"
+"Icon\n"
+"Dates\n"
+"Company"
+msgstr ""
+"Nilai\n"
+"Uraian\n"
+"Urutan\n"
+"Ikon\n"
+"Tanggal\n"
+"Perusahaan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_10
+msgid "Should birthdays and work anniversaries appear on the staff wall?"
+msgstr "Apakah ulang tahun dan hari jadi kerja muncul di papan karyawan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_10
+msgid ""
+"Show work anniversaries on the staff wall. Show birthdays only when the "
+"person has agreed."
+msgstr "Tampilkan hari jadi kerja. Ulang tahun hanya jika orangnya setuju."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_10
+msgid ""
+"The staff wall is a shared page colleagues can read. Say which occasions "
+"appear there and who can choose whether to take part."
+msgstr "Tulis pilihan untuk tiap peristiwa dan apakah perlu izin."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_10
+msgid ""
+"Event\n"
+"Show it\n"
+"Permission needed"
+msgstr ""
+"Peristiwa\n"
+"Tampilkan\n"
+"Izin diperlukan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_01
+msgid "Which country course packs apply and who should take each course?"
+msgstr "Paket kursus negara mana dan siapa yang perlu mengikuti tiap kursus?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_01
+msgid ""
+"All new workshop staff in Singapore take the local safety course. Office "
+"staff take the general induction course."
+msgstr ""
+"Staf bengkel baru di Singapura mengikuti pelatihan keselamatan setempat. "
+"Staf kantor mengikuti orientasi umum."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_01
+msgid ""
+"List the country or site, each required course and the people who need it. A"
+" course pack is a group of courses offered together."
+msgstr ""
+"Sebutkan kursus per negara serta peserta menurut pekerjaan, lokasi dan "
+"kelompok keselamatan, termasuk kontraktor."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_01
+msgid ""
+"Country\n"
+"Course\n"
+"Job or team\n"
+"Site\n"
+"Staff or contractors\n"
+"Safety group"
+msgstr ""
+"Negara\n"
+"Kursus\n"
+"Jabatan atau tim\n"
+"Lokasi\n"
+"Karyawan atau kontraktor\n"
+"Kelompok keselamatan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_02
+msgid "How can someone meet each training requirement?"
+msgstr "Bagaimana memenuhi tiap syarat pelatihan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_02
+msgid ""
+"Staff can finish safety training in class or show a valid certificate from "
+"an approved provider."
+msgstr ""
+"Ikuti kelas keselamatan atau tunjukkan sertifikat yang masih berlaku dari "
+"lembaga yang disetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_02
+msgid ""
+"Describe what counts as completing each requirement and who checks proof of "
+"completion."
+msgstr ""
+"Sebutkan kursus, tes, sertifikat atau jumlah jam yang diakui dan "
+"penerbitnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_02
+msgid ""
+"Requirement\n"
+"Accepted proof\n"
+"Name\n"
+"Hours\n"
+"Who issued it"
+msgstr ""
+"Syarat\n"
+"Bukti yang diterima\n"
+"Nama\n"
+"Jam\n"
+"Penerbit"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_03
+msgid "How soon is a course due, and when must people renew it?"
+msgstr "Kapan tenggat kursus dan kapan harus diperbarui?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_03
+msgid ""
+"Complete induction within ten days of starting. Renew the forklift "
+"certificate every two years."
+msgstr ""
+"Selesaikan orientasi dalam sepuluh hari sejak masuk. Perbarui sertifikat "
+"forklift tiap dua tahun."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_03
+msgid ""
+"Give the first deadline and any later renewal period. Say which date starts "
+"the clock."
+msgstr ""
+"Beri tenggat pertama, jarak perpanjangan, tambahan waktu dan pelatihan "
+"ulang."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_03
+msgid ""
+"Course\n"
+"Days until due\n"
+"Months between renewals\n"
+"Extra time\n"
+"Refresher"
+msgstr ""
+"Kursus\n"
+"Hari hingga tenggat\n"
+"Bulan antarperpanjangan\n"
+"Waktu tambahan\n"
+"Penyegaran"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_04
+msgid "Do any sites need a minimum number of trained people on duty?"
+msgstr ""
+"Apakah tiap lokasi perlu jumlah minimum petugas terlatih saat bertugas?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_04
+msgid ""
+"Each evening shift at Fern Yard needs at least one person with current "
+"first-aid training."
+msgstr ""
+"Tiap sif malam di Fern perlu satu orang dengan sertifikat pertolongan "
+"pertama yang berlaku."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_04
+msgid ""
+"Tell us the site, skill and minimum number of qualified people needed at the"
+" same time."
+msgstr ""
+"Sebutkan lokasi, pelatihan dan jumlah petugas terlatih menurut ukuran tim."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_04
+msgid ""
+"Site or team\n"
+"Training\n"
+"Minimum on duty\n"
+"Team size"
+msgstr ""
+"Lokasi atau tim\n"
+"Pelatihan\n"
+"Minimum bertugas\n"
+"Ukuran tim"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_05
+msgid "Which courses should new joiners receive on day one?"
+msgstr "Kursus apa yang diberikan pada hari pertama?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_05
+msgid ""
+"Assign the welcome course to everyone on day one. Assign machine safety only"
+" to workshop starters."
+msgstr ""
+"Semua mengikuti kursus pengenalan. Hanya staf bengkel baru belajar "
+"keselamatan mesin."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_05
+msgid ""
+"List the courses a new person should receive automatically and which jobs or"
+" sites each course covers."
+msgstr ""
+"Tulis peserta, tenggat dan apakah hasilnya diperhitungkan dalam masa "
+"percobaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_05
+msgid ""
+"Course\n"
+"Job or department\n"
+"Days until due\n"
+"Counts for probation"
+msgstr ""
+"Kursus\n"
+"Jabatan atau bagian\n"
+"Hari hingga tenggat\n"
+"Dihitung untuk masa percobaan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_06
+msgid "Which courses belong together and in what order?"
+msgstr "Kursus apa yang satu rangkaian dan bagaimana urutannya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_06
+msgid ""
+"Complete “Safe lifting” before “Moving stock”. Both belong to our warehouse "
+"induction."
+msgstr ""
+"Selesaikan “Mengangkat dengan aman” sebelum “Memindahkan stok”. Keduanya "
+"bagian orientasi gudang."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_06
+msgid ""
+"Group the courses into a learning path. Tell us whether one must be finished"
+" before the next starts."
+msgstr ""
+"Kelompokkan kursus dalam urutan belajar. Tulis peserta, tenggat dan yang "
+"dihitung untuk masa percobaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_06
+msgid ""
+"Course group\n"
+"Steps\n"
+"Deadlines\n"
+"Job or team\n"
+"Counts for probation"
+msgstr ""
+"Kelompok kursus\n"
+"Tahap\n"
+"Tenggat\n"
+"Jabatan atau tim\n"
+"Dihitung untuk masa percobaan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_07
+msgid "Which courses repeat and when should the next group start?"
+msgstr "Kursus mana yang berulang dan kapan kelompok berikutnya mulai?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_07
+msgid ""
+"Run the supervisor course every three months. Start the next group on 5 "
+"April."
+msgstr ""
+"Adakan kursus pengawas tiap tiga bulan. Kelompok berikutnya mulai 5 April."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_07
+msgid ""
+"Give the course, repeat interval, next start date and who should be included"
+" each time."
+msgstr ""
+"Tulis kursus, peserta, jarak dalam bulan, tanggal berikutnya dan hari untuk "
+"menyelesaikan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_07
+msgid ""
+"Course\n"
+"Job or team\n"
+"Repeat every few months\n"
+"Next start\n"
+"Days to finish"
+msgstr ""
+"Kursus\n"
+"Jabatan atau tim\n"
+"Jarak dalam bulan\n"
+"Mulai berikutnya\n"
+"Hari untuk selesai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_08
+msgid "Who may assign courses and manage attendance or certificates?"
+msgstr ""
+"Siapa yang boleh memberi kursus, mencatat kehadiran atau mengurus "
+"sertifikat?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_08
+msgid ""
+"Team leads may assign courses to their teams. Trainers mark attendance and "
+"HR checks certificates."
+msgstr ""
+"Kepala tim memberi kursus ke tim sendiri. Pelatih mencatat kehadiran dan "
+"personalia mengecek sertifikat."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_08
+msgid ""
+"Name who may give a person a course, record who attended and confirm that "
+"someone passed."
+msgstr ""
+"Sebutkan peran, nama untuk tiap tugas, perusahaan dan pengganti saat absen."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_08
+msgid ""
+"Role\n"
+"Person\n"
+"Company\n"
+"Tasks\n"
+"Stand-in"
+msgstr ""
+"Peran\n"
+"Orang\n"
+"Perusahaan\n"
+"Tugas\n"
+"Pengganti"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_09
+msgid "Should people be reminded about unfinished courses?"
+msgstr "Perlukah mengingatkan kursus yang belum selesai?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_09
+msgid ""
+"Remind the learner two days before the deadline. Tell their manager if it is"
+" five days overdue."
+msgstr ""
+"Ingatkan peserta dua hari sebelum tenggat. Beri tahu atasan jika terlambat "
+"lima hari."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_09
+msgid ""
+"Say who should get a reminder, when it should arrive and when reminders "
+"should stop."
+msgstr ""
+"Tulis kapan mengingatkan peserta dan berapa hari terlambat sebelum memberi "
+"tahu atasan dan personalia."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_09
+msgid ""
+"Reminders on\n"
+"When to remind learner\n"
+"Days late for manager\n"
+"Days late for HR"
+msgstr ""
+"Aktifkan pengingat\n"
+"Waktu pengingat peserta\n"
+"Hari terlambat untuk atasan\n"
+"Hari terlambat untuk personalia"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_10
+msgid "When should people hear that a certificate will expire?"
+msgstr "Kapan perlu memberi tahu bahwa sertifikat akan habis?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_10
+msgid ""
+"Email the certificate holder 60 days before expiry. Tell their manager with "
+"14 days remaining."
+msgstr ""
+"Kirim email kepada pemegang 60 hari sebelumnya dan kepada atasan saat "
+"tersisa 14 hari."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_10
+msgid ""
+"Give the number of days before expiry for each notice and the person who "
+"needs to act."
+msgstr ""
+"Tulis penerima, berapa hari sebelumnya dan kapan perpanjangan boleh dimulai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_10
+msgid ""
+"Certificate\n"
+"Who to tell\n"
+"Days before expiry\n"
+"Days to renew"
+msgstr ""
+"Sertifikat\n"
+"Penerima\n"
+"Hari sebelum kedaluwarsa\n"
+"Hari untuk memperbarui"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_11
+msgid "How many required courses can be assigned in one morning?"
+msgstr "Berapa banyak kursus wajib yang dapat ditugaskan dalam satu pagi?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_11
+msgid ""
+"Assign up to 50 required courses each morning and leave the rest for the "
+"following day."
+msgstr ""
+"Berikan paling banyak 50 penugasan kursus wajib tiap pagi. Sisanya esok "
+"hari."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_11
+msgid ""
+"If many people become due for training at once, give the most assignments "
+"the team can handle in a day."
+msgstr ""
+"Tulis jumlah maksimum penugasan dalam satu pagi agar tidak terlalu banyak "
+"sekaligus."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_12
+msgid ""
+"Should learners give feedback, and should their manager be asked later?"
+msgstr "Perlukah meminta masukan peserta dan menanyai atasan kemudian?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_12
+msgid ""
+"Ask learners about the course the next day. Ask their manager a month later "
+"whether they used the skill."
+msgstr ""
+"Tanya peserta esok hari. Sebulan kemudian tanya atasan apakah keterampilan "
+"sudah dipakai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_12
+msgid ""
+"Say who should provide feedback, the questions you want answered and how "
+"long to wait before asking."
+msgstr ""
+"Sebutkan siapa yang ditanya dan berapa hari setelah selesai untuk masing-"
+"masing orang."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_12
+msgid ""
+"Ask learner\n"
+"Ask manager\n"
+"Days after finishing"
+msgstr ""
+"Tanya peserta\n"
+"Tanya atasan\n"
+"Hari setelah selesai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_13
+msgid "Who should receive the training report and how often?"
+msgstr "Siapa yang menerima laporan pelatihan dan seberapa sering?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_13
+msgid ""
+"Send a monthly training report to the HR lead with overdue courses and "
+"certificates about to expire."
+msgstr ""
+"Kirim laporan bulanan kursus terlambat dan sertifikat yang hampir habis "
+"kepada kepala personalia."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_13
+msgid ""
+"Name the recipients, the figures they need and how often to send the report."
+msgstr ""
+"Tulis apakah dikirim lewat email, tiap minggu atau bulan dan siapa "
+"penerimanya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_13
+msgid ""
+"Send email\n"
+"How often\n"
+"Recipients"
+msgstr ""
+"Kirim email\n"
+"Frekuensi\n"
+"Penerima"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_14
+msgid "How much may someone spend on outside training?"
+msgstr "Berapa biaya pelatihan luar yang diperbolehkan per orang?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_14
+msgid ""
+"Each person can spend up to 500 a year on outside courses with manager "
+"approval."
+msgstr ""
+"Tiap orang boleh memakai hingga 500 per tahun dengan persetujuan atasan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_14
+msgid ""
+"Give the amount, currency and period, which costs it covers and who can "
+"approve spending it."
+msgstr ""
+"Tulis batas per tahun, mata uang, apakah berlaku umum atau per orang dan "
+"siapa yang menyetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_14
+msgid ""
+"Person or company\n"
+"Year\n"
+"Currency\n"
+"Amount\n"
+"Reason"
+msgstr ""
+"Orang atau perusahaan\n"
+"Tahun\n"
+"Mata uang\n"
+"Jumlah\n"
+"Alasan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_15
+msgid "Which tests and questions should learners see?"
+msgstr "Tes dan pertanyaan apa untuk peserta?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_15
+msgid ""
+"End the safety course with five questions. Learners need four correct and "
+"can try again the following day."
+msgstr ""
+"Akhiri kursus keselamatan dengan lima soal. Empat harus benar dan boleh "
+"mencoba lagi esok hari."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_15
+msgid ""
+"Give the questions, correct answers, pass mark and what happens if a learner"
+" needs another try."
+msgstr "Tulis topik, soal, jawaban benar, syarat lulus dan waktu mengulang."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_15
+msgid ""
+"Topic\n"
+"Questions\n"
+"Answers\n"
+"What counts as passing"
+msgstr ""
+"Topik\n"
+"Soal\n"
+"Jawaban\n"
+"Syarat lulus"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_16
+msgid "What learning help should staff see inside Payobook?"
+msgstr "Bantuan belajar apa yang perlu tersedia dalam Payobook?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_16
+msgid ""
+"Give new payroll staff a short guide when they first open Payroll. "
+"Experienced staff can open the guide when they need it."
+msgstr ""
+"Staf gaji baru melihat panduan singkat saat pertama membuka Penggajian. Staf"
+" lama bisa membukanya saat perlu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_16
+msgid ""
+"Describe who needs help using Payobook, where the help should appear and "
+"which tasks it should explain."
+msgstr ""
+"Tulis tim, isi panduan dan kapan panduan muncul sendiri atau dibuka sesuai "
+"kebutuhan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_16
+msgid ""
+"Team\n"
+"Guide\n"
+"When to show"
+msgstr ""
+"Tim\n"
+"Panduan\n"
+"Kapan tampil"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_01
+msgid "Which announcements should be ready to send?"
+msgstr "Pengumuman apa yang perlu disiapkan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_01
+msgid ""
+"Keep a welcome announcement and a planned office-closure notice ready for HR"
+" to fill in."
+msgstr ""
+"Siapkan sambutan dan pengumuman penutupan kantor agar personalia tinggal "
+"melengkapi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_01
+msgid ""
+"List messages you send regularly. Give their usual wording, who receives "
+"them and what information changes each time."
+msgstr ""
+"Tulis nama contoh, subjek, isi, gambar dan perusahaan. Tandai bagian yang "
+"diisi saat mengirim."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_01
+msgid ""
+"Template\n"
+"Subject\n"
+"Text\n"
+"Pictures\n"
+"Order\n"
+"Company"
+msgstr ""
+"Contoh\n"
+"Subjek\n"
+"Isi\n"
+"Gambar\n"
+"Urutan\n"
+"Perusahaan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_02
+msgid "Who writes announcements for each company?"
+msgstr "Siapa yang menulis pengumuman tiap perusahaan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_02
+msgid ""
+"The local HR lead writes site announcements. The communications manager "
+"handles messages for all companies."
+msgstr ""
+"Kepala personalia setempat menulis berita lokasi. Manajer komunikasi "
+"menangani berita lintas perusahaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_02
+msgid ""
+"Name the person or team responsible for each company and who covers when "
+"they are away."
+msgstr "Tulis nama penulis tiap perusahaan dan lingkup tanggung jawabnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_02
+msgid ""
+"Person\n"
+"Company\n"
+"Note"
+msgstr ""
+"Orang\n"
+"Perusahaan\n"
+"Catatan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_03
+msgid "Who should answer questions from staff?"
+msgstr "Siapa yang menjawab pertanyaan karyawan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_03
+msgid ""
+"Send staff policy questions to the HR help team. The HR lead covers urgent "
+"questions."
+msgstr ""
+"Tim bantuan personalia menjawab soal kebijakan. Kepala personalia menangani "
+"yang mendesak."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_03
+msgid ""
+"Tell us who first receives a question and who should take over if that "
+"person is away or cannot answer it."
+msgstr ""
+"Pilih tim personalia atau satu orang. Tulis nama dan pengganti jika perlu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_03
+msgid ""
+"Team or person\n"
+"Name\n"
+"Backup"
+msgstr ""
+"Tim atau orang\n"
+"Nama\n"
+"Pengganti"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_04
+msgid "Which calendar services may staff connect?"
+msgstr "Layanan kalender apa yang boleh dihubungkan karyawan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_04
+msgid ""
+"Let staff connect their company Microsoft calendars. Pause calendar updates "
+"during our move to a new account."
+msgstr "Izinkan kalender Microsoft kantor. Jeda pembaruan saat pindah akun."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_04
+msgid ""
+"List the calendar services your company allows and who can turn each "
+"connection on, off or back on."
+msgstr "Tulis layanan kalender, apakah aktif atau dijeda dan pengelolanya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_04
+msgid ""
+"Calendar service\n"
+"Connect or pause\n"
+"Person responsible"
+msgstr ""
+"Layanan kalender\n"
+"Hubungkan atau jeda\n"
+"Penanggung jawab"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_05
+msgid "Who needs to connect their own calendar?"
+msgstr "Siapa yang perlu menghubungkan kalender sendiri?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_05
+msgid ""
+"Each recruiter connects their own work calendar before scheduling "
+"interviews."
+msgstr ""
+"Tiap perekrut menghubungkan kalender kerja sebelum menjadwalkan wawancara."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_05
+msgid ""
+"Identify the people who need calendar access and tell us which calendar each"
+" person will use. Each person gives permission for their own calendar."
+msgstr ""
+"Sebutkan orang dan layanan yang dipakai. Jangan kirim data masuk akun."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_05
+msgid ""
+"Person\n"
+"Calendar service"
+msgstr ""
+"Orang\n"
+"Layanan kalender"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_06
+msgid "Which processes have their own forms and steps?"
+msgstr "Proses apa yang punya formulir dan langkah sendiri?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_06
+msgid ""
+"Our equipment request asks for the item, reason and cost, then goes through "
+"a manager check and an IT check."
+msgstr ""
+"Permintaan alat berisi barang, alasan dan biaya. Atasan lalu tim teknologi "
+"memeriksanya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_06
+msgid ""
+"Name each process that needs a form of its own. Give the information to "
+"collect and the steps that follow."
+msgstr ""
+"Tulis pemicu, data yang diisi, tiap langkah, kapan alur berubah dan kapan "
+"selesai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_06
+msgid ""
+"Process\n"
+"What starts it\n"
+"Company\n"
+"Version\n"
+"Steps\n"
+"Conditions\n"
+"Finish"
+msgstr ""
+"Proses\n"
+"Pemicu\n"
+"Perusahaan\n"
+"Versi\n"
+"Langkah\n"
+"Syarat\n"
+"Selesai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_07
+msgid "Who handles each step and what happens if it runs late?"
+msgstr "Siapa menangani tiap langkah dan bagaimana jika terlambat?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_07
+msgid ""
+"A manager checks an equipment request in two workdays. If it is late, remind"
+" the manager and alert IT the next day."
+msgstr ""
+"Atasan memeriksa permintaan alat dalam dua hari kerja. Jika terlambat, "
+"ingatkan atasan dan beri tahu tim teknologi esok hari."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_07
+msgid ""
+"For each step, say who does the work, when it is due and where an overdue "
+"item should go."
+msgstr ""
+"Urutkan penanggung jawab. Tulis tenggat, waktu pengingat dan siapa yang "
+"diberi tahu jika belum selesai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_08
+msgid "Which team owns each stage and how long should it take?"
+msgstr "Tim mana menangani tiap tahap dan berapa lama?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_08
+msgid ""
+"HR owns the document check for new starters and has three workdays. IT owns "
+"account setup and has one workday."
+msgstr ""
+"Personalia punya tiga hari kerja untuk memeriksa dokumen karyawan baru. Tim "
+"teknologi punya satu hari membuat akun."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_08
+msgid ""
+"Give the team responsible for each stage and the time they normally have to "
+"finish it."
+msgstr "Urutkan tahap, syarat mulai, tim penanggung jawab dan batas jam."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_08
+msgid ""
+"Stage\n"
+"When it starts\n"
+"Team\n"
+"Hours allowed"
+msgstr ""
+"Tahap\n"
+"Waktu mulai\n"
+"Tim\n"
+"Batas jam"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_09
+msgid "Which conduct issues and letters should managers use?"
+msgstr "Masalah perilaku dan surat apa yang digunakan atasan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_09
+msgid ""
+"Managers choose “Repeated lateness” or “Workplace conduct”. HR supplies the "
+"approved meeting and outcome letters."
+msgstr ""
+"Atasan memilih “Sering terlambat” atau “Perilaku di tempat kerja”. "
+"Personalia menyediakan surat rapat dan hasil yang disetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_09
+msgid ""
+"Give the terms and blank letters your team already uses for conduct cases. "
+"Say which letter belongs to which step."
+msgstr "Tulis alasan, panduan tiap negara, langkah dan surat yang disetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_09
+msgid ""
+"Reason\n"
+"Country guidance\n"
+"Steps\n"
+"Letter"
+msgstr ""
+"Alasan\n"
+"Panduan negara\n"
+"Langkah\n"
+"Surat"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_10
+msgid "Which policy documents may staff read?"
+msgstr "Dokumen kebijakan apa yang boleh dibaca karyawan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_10
+msgid ""
+"Publish the leave handbook to all staff. Limit the manager guide to team "
+"leads and HR."
+msgstr ""
+"Semua boleh membaca panduan cuti. Panduan manajer hanya untuk kepala tim dan"
+" personalia."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_10
+msgid ""
+"List the approved policies, who may read each one and who keeps the current "
+"version up to date."
+msgstr ""
+"Kirim salinan yang disetujui. Tulis judul, bagian, perusahaan, tanggal "
+"terbit dan pembaca yang diizinkan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_01
+msgid "Which systems send information to Payobook or receive it back?"
+msgstr ""
+"Sistem mana yang mengirim data ke Payobook atau menerima data darinya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_01
+msgid ""
+"Our time clock sends attendance to Payobook. Payobook sends approved wage "
+"totals to our accounting system."
+msgstr ""
+"Mesin absensi mengirim kehadiran ke Payobook. Payobook mengirim total upah "
+"yang disetujui ke sistem akuntansi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_01
+msgid ""
+"Name each system and the information that moves between it and Payobook. Say"
+" which direction the information travels."
+msgstr ""
+"Tulis pengelola, data yang dikirim atau diterima dan perusahaan pengguna "
+"tiap sistem."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_01
+msgid ""
+"System\n"
+"Company\n"
+"Country\n"
+"Send or receive\n"
+"Owner\n"
+"Information"
+msgstr ""
+"Sistem\n"
+"Perusahaan\n"
+"Negara\n"
+"Kirim atau terima\n"
+"Pengelola\n"
+"Data"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_02
+msgid "When should each connection run?"
+msgstr "Kapan tiap koneksi dijalankan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_02
+msgid ""
+"Import clock readings every night at 10 pm local time. Send payroll totals "
+"only after Finance approves the run."
+msgstr ""
+"Ambil data absensi tiap malam pukul 22 waktu setempat. Kirim total gaji "
+"setelah Keuangan menyetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_02
+msgid ""
+"Tell us how often each transfer should happen, its time zone and whether a "
+"person must start it."
+msgstr ""
+"Sebutkan jadwal kirim atau terima, hari, jam setempat dan apa yang harus "
+"selesai sebelumnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_02
+msgid ""
+"Connection\n"
+"Action\n"
+"How often\n"
+"Day\n"
+"Local time"
+msgstr ""
+"Koneksi\n"
+"Tindakan\n"
+"Frekuensi\n"
+"Hari\n"
+"Waktu setempat"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_03
+msgid "Where in each file or system do the records come from?"
+msgstr "Dari mana data diambil dalam tiap berkas atau sistem?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_03
+msgid ""
+"Read approved hours from the “Weekly totals” sheet. The first row has "
+"headings and staff numbers are in the first column."
+msgstr ""
+"Jam yang disetujui ada di lembar “Total mingguan”. Baris pertama berisi "
+"judul dan kolom pertama nomor karyawan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_03
+msgid ""
+"Describe where the information sits in the source file or system. A blank "
+"file with headings is enough to explain the layout."
+msgstr ""
+"Tulis sumber, lembar, baris judul, awal data dan cara membedakan orang."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_03
+msgid ""
+"Source\n"
+"Information\n"
+"Sheet\n"
+"Heading row\n"
+"First record\n"
+"Staff identifier"
+msgstr ""
+"Sumber\n"
+"Data\n"
+"Lembar\n"
+"Baris judul\n"
+"Data pertama\n"
+"Pengenal karyawan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_04
+msgid "How should we match and convert each incoming value?"
+msgstr "Bagaimana mencocokkan dan mengubah tiap nilai masuk?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_04
+msgid ""
+"Match “Worker No.” to staff number. Read dates as day, month, year, and turn"
+" 90 minutes into 1.5 hours."
+msgstr ""
+"Cocokkan “No. pekerja” dengan nomor karyawan. Baca tanggal sebagai hari, "
+"bulan, tahun dan ubah 90 menit menjadi 1,5 jam."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_04
+msgid ""
+"Say which detail identifies each person, which columns belong together and "
+"how to translate dates, units or labels."
+msgstr ""
+"Tulis tujuan tiap kolom, cara membaca angka dan tanggal, mengubah satuan "
+"serta mengatasi data kosong."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_04
+msgid ""
+"Source column\n"
+"Destination\n"
+"Format\n"
+"How to match\n"
+"If missing\n"
+"Conversion"
+msgstr ""
+"Kolom sumber\n"
+"Tujuan\n"
+"Format\n"
+"Cara mencocokkan\n"
+"Jika kosong\n"
+"Konversi"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_05
+msgid "What happens when two sources provide the same pay value?"
+msgstr ""
+"Bagaimana jika dua sumber memberi angka untuk komponen gaji yang sama?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_05
+msgid ""
+"Use the signed contract for base salary when the staff sheet shows a "
+"different amount. Ask payroll to review the mismatch."
+msgstr ""
+"Jika daftar karyawan berbeda, gunakan gaji pokok dari kontrak yang "
+"ditandatangani dan minta tim gaji memeriksa."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_05
+msgid ""
+"For each pay item, tell us which source wins if two disagree and which "
+"differences need a person to check."
+msgstr ""
+"Tulis sumber utama, kapan nol boleh dipakai, tindakan jika kosong dan "
+"pemeriksa pengecualian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_05
+msgid ""
+"Pay item\n"
+"Preferred source\n"
+"If missing\n"
+"Is zero allowed\n"
+"Who checks"
+msgstr ""
+"Komponen\n"
+"Sumber utama\n"
+"Jika kosong\n"
+"Boleh nol\n"
+"Pemeriksa"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_06
+msgid "Which columns should import and update sheets use?"
+msgstr "Kolom apa untuk lembar impor dan pembaruan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_06
+msgid ""
+"Our staff update sheet needs staff number, change date and new team. The "
+"note column can stay blank."
+msgstr ""
+"Lembar pembaruan memerlukan nomor karyawan, tanggal perubahan dan tim baru. "
+"Catatan boleh kosong."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_06
+msgid ""
+"List the sheet names, required headings and optional columns. Give an "
+"example of one row with made-up details."
+msgstr ""
+"Kirim contoh kosong berisi nama lembar, urutan judul, pengenal orang dan "
+"kolom wajib."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_07
+msgid ""
+"May routine changes from the staff details sheet take effect straight away?"
+msgstr "Bolehkah perubahan rutin dari lembar karyawan langsung berlaku?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_07
+msgid ""
+"A work phone change can be accepted after checking the staff number. A pay "
+"change needs payroll approval."
+msgstr ""
+"Telepon kantor boleh diubah setelah nomor karyawan diperiksa. Perubahan gaji"
+" perlu persetujuan tim gaji."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_07
+msgid ""
+"Give examples of a routine change and a sensitive one. Tell us who must "
+"check each before the record changes."
+msgstr ""
+"Sebutkan data yang langsung berlaku setelah dicocokkan dan yang tetap harus "
+"disetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_08
+msgid "Which reports should be ready to open?"
+msgstr "Laporan apa yang perlu siap dibuka?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_08
+msgid ""
+"We need a monthly headcount report by site with team, job and number of "
+"active staff."
+msgstr ""
+"Kami perlu jumlah karyawan bulanan per lokasi, berisi tim, jabatan dan "
+"jumlah karyawan aktif."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_08
+msgid ""
+"Describe what the report should help someone find. List the columns, filters"
+" and people who may open it."
+msgstr ""
+"Tulis angka yang dibutuhkan, cara menyaring, mengelompokkan dan mengurutkan,"
+" pembaca dan pengelola."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_08
+msgid ""
+"Report\n"
+"Numbers and columns\n"
+"Filters\n"
+"Grouping and order\n"
+"Readers\n"
+"Owner"
+msgstr ""
+"Laporan\n"
+"Angka dan kolom\n"
+"Filter\n"
+"Kelompok dan urutan\n"
+"Pembaca\n"
+"Pengelola"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_09
+msgid "Who should receive each report, how often, and in what format?"
+msgstr "Siapa menerima tiap laporan, seberapa sering dan dalam bentuk apa?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_09
+msgid ""
+"Send site managers a PDF of their own headcount report on the first workday "
+"of each month."
+msgstr ""
+"Kirim PDF jumlah karyawan lokasi masing-masing kepada manajer lokasi pada "
+"hari kerja pertama tiap bulan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_09
+msgid ""
+"Give the recipient, date or frequency, file type and how much of the company"
+" each person may see."
+msgstr ""
+"Tulis penerima, jadwal, data yang boleh dilihat dan tampilan berkas atau "
+"halaman bersama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_09
+msgid ""
+"Report\n"
+"Recipients\n"
+"Day\n"
+"How often\n"
+"Format and layout"
+msgstr ""
+"Laporan\n"
+"Penerima\n"
+"Hari\n"
+"Frekuensi\n"
+"Format dan tata letak"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_10
+msgid "Which payroll changes deserve an alert and who receives it?"
+msgstr "Perubahan gaji mana yang perlu peringatan dan siapa penerimanya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_10
+msgid ""
+"Alert the payroll lead when total overtime pay is more than 20% above last "
+"month for the same site."
+msgstr ""
+"Beri tahu kepala penggajian jika total lembur suatu lokasi naik lebih dari "
+"20% dibanding bulan lalu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_10
+msgid ""
+"Name the figure to watch, the comparison period and the size of change that "
+"should trigger a message."
+msgstr ""
+"Tulis komponen, periode pembanding, besar perubahan yang memicu peringatan "
+"dan penerima."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_10
+msgid ""
+"Pay item\n"
+"Change to flag\n"
+"Report or email\n"
+"Recipients"
+msgstr ""
+"Komponen\n"
+"Perubahan untuk ditandai\n"
+"Laporan atau email\n"
+"Penerima"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_11
+msgid "Which staffing needs and skills should planning track?"
+msgstr "Kebutuhan tenaga dan keterampilan apa yang direncanakan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_11
+msgid ""
+"Track how many forklift drivers and packers each shift needs at each site."
+msgstr ""
+"Catat jumlah sopir forklift dan pengemas yang diperlukan tiap sif di tiap "
+"lokasi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_11
+msgid ""
+"List the jobs or skills planners must cover, how many people are needed and "
+"the dates or shifts involved."
+msgstr ""
+"Tulis jabatan, keterampilan, lokasi, jumlah orang, waktu dan perkiraan gaji."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_11
+msgid ""
+"Role\n"
+"Site\n"
+"Skills\n"
+"People needed\n"
+"Dates\n"
+"Expected pay"
+msgstr ""
+"Jabatan\n"
+"Lokasi\n"
+"Keterampilan\n"
+"Jumlah orang\n"
+"Tanggal\n"
+"Perkiraan gaji"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_12
+msgid "What should planners assume for pay, overtime, hiring and turnover?"
+msgstr ""
+"Apa perkiraan gaji, lembur, perekrutan dan karyawan keluar untuk rencana?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_12
+msgid ""
+"For our April plan, assume two new packers start and overtime averages three"
+" hours per person each week."
+msgstr ""
+"Pada April diperkirakan dua pengemas baru masuk dan lembur rata-rata tiga "
+"jam per orang tiap minggu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_12
+msgid ""
+"A planning assumption is a number used to estimate future needs. Give the "
+"value, time period and team for each estimate."
+msgstr ""
+"Tulis angka perkiraan biaya. Bedakan wilayah, tunjangan dan biaya saat orang"
+" masuk atau keluar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_12
+msgid ""
+"Company or region\n"
+"Workdays\n"
+"Pay and extras\n"
+"Hiring\n"
+"People leaving\n"
+"Cost assumptions"
+msgstr ""
+"Perusahaan atau wilayah\n"
+"Hari kerja\n"
+"Gaji dan tambahan\n"
+"Perekrutan\n"
+"Karyawan keluar\n"
+"Perkiraan biaya"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_13
+msgid "What limits should a plan check before approval?"
+msgstr "Batas apa yang diperiksa sebelum rencana disetujui?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_13
+msgid ""
+"Warn the division manager if planned staff costs reach 95% of budget. "
+"Finance must approve a plan above budget."
+msgstr ""
+"Peringatkan kepala divisi saat biaya staf mencapai 95% anggaran. Jika "
+"melebihi anggaran perlu persetujuan Keuangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_13
+msgid ""
+"Give each limit and what happens at that point. Say who can approve a plan "
+"that goes over."
+msgstr ""
+"Tulis tim, jumlah atau persentase, kapan memperingatkan atau menghentikan "
+"dan siapa yang menyetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_13
+msgid ""
+"Team or grade\n"
+"Limit\n"
+"Warning or stop\n"
+"Approval steps"
+msgstr ""
+"Tim atau golongan\n"
+"Batas\n"
+"Peringatan atau hentikan\n"
+"Langkah persetujuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_14
+msgid "Which pay rises should planners model?"
+msgstr "Kenaikan gaji apa yang perlu disimulasikan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_14
+msgid ""
+"Model a 3% rise for office staff from July and a separate increase for shift"
+" leads in October."
+msgstr ""
+"Simulasikan kenaikan 3% untuk staf kantor mulai Juli dan kenaikan terpisah "
+"untuk kepala sif pada Oktober."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_14
+msgid ""
+"Give the amount or percentage, the people it applies to and the effective "
+"date. These figures are for planning."
+msgstr ""
+"Sebutkan tim, kenaikan, tanggal mulai serta syarat nilai, masa kerja atau "
+"masa percobaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_14
+msgid ""
+"Team or grade\n"
+"Rating\n"
+"Pay range\n"
+"Rise\n"
+"Start date\n"
+"Who qualifies"
+msgstr ""
+"Tim atau golongan\n"
+"Nilai\n"
+"Rentang gaji\n"
+"Kenaikan\n"
+"Tanggal mulai\n"
+"Yang berhak"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_15
+msgid "Which accounting, payroll and bank layouts do you need to export?"
+msgstr "Format ekspor akuntansi, gaji dan bank apa yang diperlukan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_15
+msgid ""
+"Finance needs a monthly wages file for accounting and a separate salary "
+"payment file for the bank."
+msgstr ""
+"Keuangan perlu berkas upah bulanan untuk akuntansi dan berkas pembayaran "
+"gaji terpisah untuk bank."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_15
+msgid ""
+"Name who receives each file and what they use it for. A blank layout or list"
+" of headings shows what they expect."
+msgstr ""
+"Kirim tiap contoh kosong. Tulis total, referensi, mata uang dan kapan berkas"
+" diperlukan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_02
+msgid "How early should HR hear that a contract or work permit will expire?"
+msgstr ""
+"Berapa hari sebelum kontrak atau izin kerja habis personalia perlu diberi "
+"tahu?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_02
+msgid ""
+"Tell HR 60 days before a work permit ends and 30 days before a contract "
+"ends."
+msgstr ""
+"Beri tahu 60 hari sebelum izin kerja habis dan 30 hari sebelum kontrak "
+"berakhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_02
+msgid ""
+"Give a separate notice period for each document so the person responsible "
+"has time to act."
+msgstr ""
+"Hitung mundur dari tanggal berakhir. Pisahkan waktu pemberitahuan untuk "
+"masing-masing."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_02
+msgid ""
+"Days before contract ends\n"
+"Days before permit ends"
+msgstr ""
+"Hari sebelum kontrak habis\n"
+"Hari sebelum izin habis"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_09
+msgid "May people send claims by email or use a company expense card?"
+msgstr "Bolehkah mengirim klaim lewat email atau memakai kartu perusahaan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_09
+msgid ""
+"Allow receipts by email to claims@orchid.example. Staff with a company card "
+"mark the cost as already paid."
+msgstr ""
+"Kirim kuitansi ke claims@orchid.example. Pemakai kartu perusahaan menandai "
+"biaya sudah dibayar."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_09
+msgid ""
+"Describe the ways people submit purchases and which costs the company has "
+"already paid. Mention whether you use receipt scanning."
+msgstr ""
+"Tulis alamat penerima, apakah kuitansi dibaca otomatis dan cara menangani "
+"kartu atau pembayaran bersama gaji."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_09
+msgid ""
+"Claims email\n"
+"Read receipts\n"
+"Company card\n"
+"Pay with salary"
+msgstr ""
+"Email klaim\n"
+"Baca kuitansi\n"
+"Kartu perusahaan\n"
+"Bayar bersama gaji"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_10
+msgid "Which journal and payment methods should staff claims use?"
+msgstr "Jurnal dan metode pembayaran apa untuk klaim karyawan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_10
+msgid ""
+"Record approved claims in our Staff Expenses book. Pay staff by bank "
+"transfer."
+msgstr ""
+"Catat klaim yang disetujui di buku Biaya Karyawan. Bayar melalui transfer "
+"bank."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_10
+msgid ""
+"A journal is the accounting book for these costs. Ask Finance for its name "
+"and the ways they pay people back."
+msgstr ""
+"Tanyakan nama jurnal pencatatan klaim dan cara bayar yang diizinkan kepada "
+"akuntansi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_10
+msgid ""
+"Journal\n"
+"Payment methods"
+msgstr ""
+"Jurnal\n"
+"Metode pembayaran"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_11
+msgid ""
+"Should your careers page post openings, send interview surveys or read CVs?"
+msgstr ""
+"Apakah laman karier memasang lowongan, mengirim survei wawancara atau "
+"membaca riwayat hidup?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_11
+msgid ""
+"Publish jobs on our careers page and let applicants upload a résumé. "
+"Recruiters enter interview scores themselves."
+msgstr ""
+"Pasang lowongan dan izinkan unggahan riwayat hidup. Perekrut mengisi nilai "
+"wawancara sendiri."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_11
+msgid ""
+"Tell us whether you want online adverts, interview surveys or automatic "
+"reading of résumés. Explain which steps people do by hand."
+msgstr ""
+"Tulis ya atau tidak secara terpisah untuk pemasangan, survei dan pembacaan "
+"otomatis."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_11
+msgid ""
+"Publish openings\n"
+"Interview surveys\n"
+"Read résumés"
+msgstr ""
+"Pasang lowongan\n"
+"Survei wawancara\n"
+"Baca riwayat hidup"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_12
+msgid "Should payroll accept spreadsheet inputs and post accounting entries?"
+msgstr ""
+"Apakah penggajian menerima lembar kerja dan membuat catatan akuntansi?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_12
+msgid ""
+"Import monthly commission from a checked spreadsheet. After the pay run, "
+"create a wages entry for Finance."
+msgstr ""
+"Impor komisi bulanan dari lembar yang diperiksa. Setelah penggajian buat "
+"catatan upah untuk Keuangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_12
+msgid ""
+"Say whether payroll uses spreadsheet inputs and whether approved totals "
+"should also appear in the accounts."
+msgstr ""
+"Pisahkan data yang boleh diimpor dan apakah hasil penggajian dibukukan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_12
+msgid ""
+"Use spreadsheets\n"
+"Record in accounts"
+msgstr ""
+"Pakai lembar kerja\n"
+"Catat di pembukuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_16
+msgid "Which public site should show jobs or courses, and in which languages?"
+msgstr ""
+"Situs publik mana menampilkan pekerjaan atau kursus dan dalam bahasa apa?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_16
+msgid ""
+"List vacancies on jobs.orchid.example in English and Vietnamese, with "
+"English shown first."
+msgstr ""
+"Pasang lowongan di jobs.orchid.example dalam bahasa Inggris dan Vietnam, "
+"dengan bahasa Inggris lebih dulu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_16
+msgid ""
+"Give the public web address, the company behind the site, its name or logo "
+"and the languages visitors can choose."
+msgstr ""
+"Tulis nama situs, alamat, perusahaan, ikon, bahasa pertama dan apakah akun "
+"dipakai lintas situs."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_16
+msgid ""
+"Site\n"
+"Address\n"
+"Company\n"
+"Icon\n"
+"Languages\n"
+"First language\n"
+"Shared sign-in"
+msgstr ""
+"Situs\n"
+"Alamat\n"
+"Perusahaan\n"
+"Ikon\n"
+"Bahasa\n"
+"Bahasa awal\n"
+"Akun bersama"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_17
+msgid ""
+"Which notices and pictures should visitors see, and may the site use "
+"analytics?"
+msgstr ""
+"Pemberitahuan dan gambar apa yang dilihat pengunjung, dan bolehkah situs "
+"menganalisis kunjungan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_17
+msgid ""
+"Show our privacy notice before optional tracking starts. Use the blue "
+"company logo when someone shares a job post."
+msgstr ""
+"Tampilkan pemberitahuan privasi sebelum pelacakan opsional. Gunakan logo "
+"biru saat lowongan dibagikan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_17
+msgid ""
+"Tell us what visitors should read, what they can choose about tracking, and "
+"which picture appears when a page is shared."
+msgstr ""
+"Tulis pemberitahuan data yang disimpan di peramban, gambar untuk berbagi dan"
+" layanan luar yang diizinkan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_17
+msgid ""
+"Notice\n"
+"Outside services\n"
+"Shared picture\n"
+"Search\n"
+"Visitor statistics"
+msgstr ""
+"Pemberitahuan\n"
+"Layanan luar\n"
+"Gambar berbagi\n"
+"Pencarian\n"
+"Statistik pengunjung"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_18
+msgid "Which learning features do you use on the public site?"
+msgstr "Fitur belajar apa yang dipakai di situs publik?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_18
+msgid ""
+"Staff courses need quizzes and completion certificates. Public courses also "
+"need a way to take payment."
+msgstr ""
+"Kursus karyawan perlu kuis dan sertifikat. Kursus umum juga perlu "
+"pembayaran."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_18
+msgid ""
+"List which learning features people will use, such as tests, discussion, "
+"course emails, slides or payment."
+msgstr ""
+"Tulis pilihan untuk tes, sertifikat, pembayaran, pesan, diskusi dan "
+"penyimpanan materi presentasi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_18
+msgid ""
+"Feature\n"
+"Use it\n"
+"Who can use it"
+msgstr ""
+"Fitur\n"
+"Dipakai\n"
+"Pengguna"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_20
+msgid ""
+"Which tax calculations, payment formats and reporting controls affect "
+"payroll and expenses?"
+msgstr ""
+"Aturan pajak, format pembayaran dan kontrol laporan apa yang memengaruhi "
+"gaji dan biaya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_20
+msgid ""
+"Our Finance team rounds tax per line, tracks expenses by team and sends bank"
+" payments in the format its bank accepts."
+msgstr ""
+"Keuangan membulatkan pajak per baris, melacak biaya per tim dan memakai "
+"format pembayaran bank."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_20
+msgid ""
+"Describe the finance rules that affect wages or staff expenses. A blank "
+"example Finance has already checked is a good starting point."
+msgstr ""
+"Tanyakan aturan pajak, waktu pembukuan, cara melacak biaya dan menyimpan "
+"riwayat perubahan kepada Keuangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_20
+msgid ""
+"Country\n"
+"Tax and rounding\n"
+"When to record\n"
+"Cost tracking\n"
+"Payment format\n"
+"Change history"
+msgstr ""
+"Negara\n"
+"Pajak dan pembulatan\n"
+"Waktu pencatatan\n"
+"Pelacakan biaya\n"
+"Format pembayaran\n"
+"Riwayat perubahan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_21
+msgid ""
+"Which people should receive scheduled summary emails and which figures "
+"should they see?"
+msgstr ""
+"Siapa menerima email ringkasan berkala dan angka apa yang ditampilkan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_21
+msgid ""
+"Send our finance lead a Monday summary of staff costs and unpaid claims."
+msgstr ""
+"Kirim ringkasan biaya karyawan dan klaim belum dibayar ke kepala keuangan "
+"tiap Senin."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_21
+msgid ""
+"A summary email groups a few figures into one message. Give the figures, "
+"recipients and timing."
+msgstr "Tulis nama laporan, penerima, jadwal dan angka yang diperlukan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_21
+msgid ""
+"Report\n"
+"Recipients\n"
+"How often\n"
+"Figures"
+msgstr ""
+"Laporan\n"
+"Penerima\n"
+"Frekuensi\n"
+"Angka"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_23
+msgid ""
+"How should your public job or course forms check that a visitor is a person?"
+msgstr ""
+"Bagaimana formulir kerja atau kursus publik memastikan pengunjung manusia?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_23
+msgid ""
+"Check the public job application form before it sends an application. If a "
+"visitor’s check is uncertain, ask them to complete an extra check. IT "
+"manages this service."
+msgstr ""
+"Periksa sebelum lamaran dikirim. Jika belum pasti, minta pemeriksaan "
+"tambahan. Tim teknologi mengelolanya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_23
+msgid ""
+"Some public forms check whether a real person is filling them in. Say which "
+"forms need that check and which service IT supports."
+msgstr ""
+"Tulis layanan pemeriksaan, kapan perlu mengecek lagi dan penanggung jawab. "
+"Jangan kirim kunci rahasia."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_23
+msgid ""
+"Check to use\n"
+"When to check again\n"
+"Person responsible"
+msgstr ""
+"Pemeriksaan\n"
+"Kapan memeriksa lagi\n"
+"Penanggung jawab"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_28
+msgid "How should the jobs or courses site deliver large pictures and files?"
+msgstr ""
+"Bagaimana situs kerja atau kursus menampilkan gambar dan berkas besar?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_28
+msgid ""
+"Serve course videos from media.orchid.example. Keep ordinary careers pages "
+"on our main site."
+msgstr ""
+"Sajikan video dari media.orchid.example. Halaman karier biasa tetap di situs"
+" utama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_28
+msgid ""
+"Large files can be sent through a separate service so they load faster. Ask "
+"the site owner which service and files to use."
+msgstr ""
+"Jelaskan apakah layanan terpisah dipakai untuk mempercepat pemuatan berkas "
+"besar. Tulis alamat dan jenis berkas."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_28
+msgid ""
+"Use a delivery service\n"
+"Address\n"
+"Files"
+msgstr ""
+"Pakai layanan terpisah\n"
+"Alamat\n"
+"Berkas"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_29
+msgid "Who should set up payments for courses that people buy?"
+msgstr "Siapa menyiapkan pembayaran kursus berbayar?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_29
+msgid ""
+"Our finance lead manages the payment provider for paid courses and accepts "
+"Singapore dollars."
+msgstr ""
+"Kepala keuangan mengelola penyedia pembayaran kursus dan menerima dolar "
+"Singapura."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_29
+msgid ""
+"Name the person responsible for course payments, the payment service and the"
+" currencies customers can use."
+msgstr ""
+"Sebutkan layanan penerimaan uang, mata uang yang diterima dan orang yang "
+"menyiapkan koneksi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_29
+msgid ""
+"Payment service\n"
+"Currencies\n"
+"Person responsible"
+msgstr ""
+"Layanan pembayaran\n"
+"Mata uang\n"
+"Penanggung jawab"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_01
+msgid ""
+"How long should a recruiter wait before chasing a job description or an open"
+" role?"
+msgstr ""
+"Berapa lama menunggu sebelum menagih uraian kerja atau menanyakan lowongan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_01
+msgid ""
+"Chase a missing job description after three workdays. Ask the recruiter "
+"about a role that has not moved for two weeks."
+msgstr ""
+"Ingatkan setelah tiga hari kerja jika uraian belum ada. Tanya perekrut jika "
+"dua minggu tanpa kemajuan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_01
+msgid ""
+"Give one deadline for a missing document and another for a role waiting too "
+"long. Say who should get each reminder."
+msgstr ""
+"Sebutkan lama menunggu untuk tiap keadaan dan siapa penerima pengingat."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_01
+msgid ""
+"What is missing\n"
+"Days before reminder\n"
+"Days without progress\n"
+"Recipient"
+msgstr ""
+"Yang kurang\n"
+"Hari sebelum pengingat\n"
+"Hari tanpa kemajuan\n"
+"Penerima"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_02
+msgid ""
+"Who may move an applicant, share interview notes or finish an interview "
+"without all scores?"
+msgstr ""
+"Siapa boleh memindahkan pelamar, berbagi catatan atau mengakhiri wawancara "
+"sebelum nilai lengkap?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_02
+msgid ""
+"Managers can move applicants on their own vacancies. Interview notes stay "
+"private unless shared, and all scores are due before the final decision."
+msgstr ""
+"Manajer boleh memindahkan pelamar lowongannya. Catatan bersifat pribadi "
+"hingga dibagikan. Nilai harus lengkap sebelum keputusan akhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_02
+msgid ""
+"Describe who may move a candidate, who may read notes and what must be "
+"finished before an interview or offer can move on."
+msgstr ""
+"Tulis izin tiap peran dan tindakan yang harus menunggu nilai lengkap atau "
+"persetujuan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_02
+msgid ""
+"Role\n"
+"Move applicants\n"
+"Share notes\n"
+"Finish with missing scores\n"
+"Who signs off"
+msgstr ""
+"Peran\n"
+"Pindahkan pelamar\n"
+"Bagikan catatan\n"
+"Selesai tanpa nilai lengkap\n"
+"Pemberi persetujuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_03
+msgid ""
+"When do interview reminders, feedback chasers and urgent notices go out?"
+msgstr ""
+"Kapan pengingat wawancara, masukan dan pemberitahuan mendesak dikirim?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_03
+msgid ""
+"Remind an interviewer one day before the interview. If feedback is still "
+"missing two days later, remind them once more and tell the hiring lead."
+msgstr ""
+"Ingatkan sehari sebelum wawancara. Jika dua hari kemudian belum ada masukan,"
+" ingatkan lagi dan beri tahu kepala tim."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_03
+msgid ""
+"List each message, when it should go out, whether to repeat it and when to "
+"stop."
+msgstr ""
+"Tulis durasi pertemuan, tenggat masukan, kapan mendesak, jarak pengingat dan"
+" kapan berhenti."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_03
+msgid ""
+"Meeting minutes\n"
+"Feedback deadline\n"
+"Urgent after\n"
+"Repeat interval\n"
+"When to stop\n"
+"Who to tell"
+msgstr ""
+"Menit pertemuan\n"
+"Tenggat masukan\n"
+"Mendesak setelah\n"
+"Jeda pengingat\n"
+"Kapan berhenti\n"
+"Penerima"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_04
+msgid ""
+"Which recruiting messages go to candidates, referrers, managers and "
+"agencies?"
+msgstr "Pesan apa untuk pelamar, pemberi rujukan, atasan dan agen?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_04
+msgid ""
+"Send candidates the interview invitation, tell the referring employee when "
+"the role closes and send offer letters from our hiring inbox."
+msgstr ""
+"Undang pelamar wawancara, beri tahu pemberi rujukan saat lowongan ditutup "
+"dan kirim penawaran dari email perekrutan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_04
+msgid ""
+"For each event, list who gets a message and who appears as the sender. "
+"Include any messages you prefer to send by hand."
+msgstr "Untuk tiap peristiwa, tulis pengirim, penerima, isi dan waktu kirim."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_04
+msgid ""
+"Event\n"
+"Sender\n"
+"Recipient\n"
+"Message\n"
+"When to send"
+msgstr ""
+"Peristiwa\n"
+"Pengirim\n"
+"Penerima\n"
+"Pesan\n"
+"Waktu kirim"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_05
+msgid ""
+"When should joiners be asked for documents and when should a contract be "
+"prepared?"
+msgstr "Kapan meminta dokumen karyawan baru dan menyiapkan kontrak?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_05
+msgid ""
+"Ask for joining documents after the checks are complete. Give the new hire "
+"five days to send them, then prepare the contract for review."
+msgstr ""
+"Setelah pemeriksaan, beri lima hari untuk mengirim dokumen lalu siapkan "
+"kontrak untuk ditinjau."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_05
+msgid ""
+"Say what starts each task, how long the person has to respond, when to "
+"remind them and who prepares the contract."
+msgstr ""
+"Tulis pemicu, tenggat, pengingat dokumen dan hari pertama serta kapan "
+"membuat kontrak."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_05
+msgid ""
+"When to ask\n"
+"Days to respond\n"
+"Reminder days\n"
+"First-day reminder\n"
+"When to prepare contract"
+msgstr ""
+"Kapan meminta\n"
+"Hari untuk menjawab\n"
+"Hari pengingat\n"
+"Pengingat hari pertama\n"
+"Waktu membuat kontrak"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_06
+msgid "How soon should an unanswered joining question be passed on?"
+msgstr "Kapan pertanyaan karyawan baru yang belum dijawab diteruskan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_06
+msgid ""
+"If a new starter’s question has no reply after two workdays, send it to the "
+"HR lead."
+msgstr ""
+"Jika belum dijawab setelah dua hari kerja, teruskan ke kepala personalia."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_06
+msgid ""
+"Tell us how long to wait for the first person to reply and who takes over "
+"after that."
+msgstr ""
+"Tulis lama menunggu, apakah memakai hari kerja atau kalender dan "
+"penerimanya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_06
+msgid ""
+"Time to wait\n"
+"Person to contact"
+msgstr ""
+"Waktu tunggu\n"
+"Orang yang dihubungi"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_07
+msgid "When may an agency submit someone who applied before?"
+msgstr "Kapan agen boleh mengajukan kembali pelamar lama?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_07
+msgid ""
+"An agency may put someone forward again six months after their last "
+"application, if the hiring lead checks the earlier record."
+msgstr ""
+"Enam bulan setelah lamaran terakhir jika kepala perekrutan sudah memeriksa "
+"catatan lama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_07
+msgid ""
+"Describe how long the agency must wait, how you recognise the same applicant"
+" and who decides which agency gets credit."
+msgstr ""
+"Tulis masa tunggu, saluran lamaran dan siapa yang menangani pelamar saat "
+"diajukan kembali."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_07
+msgid ""
+"Months to wait\n"
+"Channel\n"
+"Who handles it"
+msgstr ""
+"Bulan menunggu\n"
+"Saluran\n"
+"Penanggung jawab"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_08
+msgid "Should managers be able to pause hiring across the company?"
+msgstr ""
+"Bolehkah manajer menghentikan sementara perekrutan seluruh perusahaan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_08
+msgid ""
+"Only the hiring director can pause recruitment across all teams. Site "
+"managers can ask for a pause at their own site."
+msgstr ""
+"Hanya direktur perekrutan boleh menghentikan semua tim. Kepala lokasi boleh "
+"meminta jeda untuk lokasinya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_08
+msgid ""
+"Say who may stop new hiring, what the pause covers and who can let hiring "
+"resume."
+msgstr "Tulis siapa yang boleh menghentikan, cakupan dan alasan yang dicatat."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_08
+msgid ""
+"Where to pause\n"
+"Who can pause\n"
+"Reason"
+msgstr ""
+"Cakupan\n"
+"Yang boleh menghentikan\n"
+"Alasan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_09
+msgid ""
+"Should someone receive a completion email, and what happens after a failed "
+"course test?"
+msgstr "Perlukah email saat selesai dan bagaimana jika gagal tes?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_09
+msgid ""
+"Email learners when they finish. If someone fails the final test, keep their"
+" course open so they can try again."
+msgstr ""
+"Kirim email setelah selesai. Jika gagal tes akhir, biarkan kursus terbuka "
+"agar bisa mencoba lagi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_09
+msgid ""
+"Describe what a learner should see after passing or failing, and whether "
+"their course access should continue."
+msgstr ""
+"Tulis apakah perlu pemberitahuan dan apakah peserta boleh mengulang atau "
+"harus mendaftar lagi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_09
+msgid ""
+"Email on completion\n"
+"What happens after failing"
+msgstr ""
+"Email saat selesai\n"
+"Tindakan jika gagal"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_10
+msgid ""
+"What is the usual course deadline and when do managers hear about expiring "
+"certificates?"
+msgstr ""
+"Berapa tenggat biasa kursus dan kapan atasan diberi tahu tentang sertifikat "
+"yang hampir habis?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_10
+msgid ""
+"New assignments are usually due in 14 days. Managers hear about expiring "
+"certificates two weeks before expiry."
+msgstr ""
+"Tugas baru biasanya selesai dalam 14 hari. Beri tahu atasan dua minggu "
+"sebelum sertifikat habis."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_10
+msgid ""
+"Give the normal completion deadline and the warning period a manager needs "
+"before a qualification runs out."
+msgstr ""
+"Tulis jumlah hari sejak penugasan hingga tenggat dan berapa hari sebelum "
+"kedaluwarsa untuk mengingatkan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_10
+msgid ""
+"Days to finish\n"
+"Days before expiry"
+msgstr ""
+"Hari untuk selesai\n"
+"Hari sebelum kedaluwarsa"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_11
+msgid "May someone claim more than their training allowance?"
+msgstr "Bolehkah meminta penggantian melebihi tunjangan pelatihan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_11
+msgid ""
+"For a course over the training allowance, staff must get the training lead’s"
+" approval before booking."
+msgstr "Jika melebihi batas, minta izin kepala pelatihan sebelum memesan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_11
+msgid ""
+"Say whether someone can ask for more than the usual amount and who decides "
+"if the extra cost is allowed."
+msgstr ""
+"Sebutkan apakah boleh melebihi batas, siapa menanggung selisih dan apakah "
+"perlu izin sebelumnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_12
+msgid "Should course pages be available only to staff?"
+msgstr "Apakah halaman kursus hanya untuk karyawan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_12
+msgid ""
+"Only signed-in staff may view our internal induction courses. Our public "
+"course catalogue can be read by visitors."
+msgstr ""
+"Hanya karyawan yang masuk akun boleh melihat orientasi internal. Pengunjung "
+"boleh membaca katalog umum."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_12
+msgid ""
+"Tell us who may open the course pages and whether the rule changes for "
+"courses intended for the public."
+msgstr ""
+"Bedakan materi yang perlu masuk akun dan yang boleh dilihat pengunjung."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_16
+msgid "May a bank payment go into an account in another person's name?"
+msgstr "Bolehkah pembayaran masuk ke rekening atas nama orang lain?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_16
+msgid ""
+"Pay only into an account in the employee’s own name. Finance must review any"
+" request to use a joint account."
+msgstr ""
+"Bayar hanya ke rekening karyawan sendiri. Keuangan harus meninjau permintaan"
+" memakai rekening bersama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_16
+msgid ""
+"Say what your approved payment policy allows and who can check exceptions. "
+"Give examples without real bank numbers."
+msgstr ""
+"Jelaskan apakah pembayaran ini masuk daftar transfer dan siapa yang "
+"memeriksa pengecualian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_17
+msgid ""
+"Which insurance contributions apply, on which pay base, and up to what "
+"ceiling?"
+msgstr "Apa saja iuran asuransi, dasar gaji dan batasnya?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_17
+msgid ""
+"In our example staff plan, the employee pays 2% and the company pays 3% of "
+"the first $1,000 of monthly base pay. On $1,200 of pay, their shares are $20"
+" and $30."
+msgstr ""
+"Contohnya karyawan membayar 2% dan perusahaan 3% atas 1.000 dolar pertama "
+"gaji pokok bulanan. Jika gaji 1.200, bagiannya 20 dan 30."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_17
+msgid ""
+"For each fund, say which pay items count, who contributes, the rates and the"
+" highest pay amount used. Include the date the rule starts."
+msgstr ""
+"Tulis tiap dana, tarif kedua pihak, dasar gaji, batas dan masa berlaku."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_17
+msgid ""
+"Fund\n"
+"Company rate\n"
+"Staff rate\n"
+"Maximum\n"
+"Pay used\n"
+"Include in costs\n"
+"Dates"
+msgstr ""
+"Dana\n"
+"Tarif perusahaan\n"
+"Tarif karyawan\n"
+"Batas\n"
+"Dasar gaji\n"
+"Masuk biaya\n"
+"Tanggal"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_18
+msgid "Which workers are exempt from each fund, and for how long?"
+msgstr "Kelompok mana yang bebas iuran tiap dana dan berapa lama?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_18
+msgid ""
+"Staff covered by our approved temporary waiver are excluded from the named "
+"fund from April through June. Payroll checks the waiver before applying it."
+msgstr ""
+"Karyawan dengan surat pembebasan sementara tidak ikut dana tersebut dari "
+"April sampai Juni. Tim gaji memeriksa surat terlebih dahulu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_18
+msgid ""
+"An exemption means a fund rule does not apply to a person for a time. Give "
+"the fund, the people covered, dates and required proof."
+msgstr ""
+"Tulis dana, kelompok, alasan serta tanggal mulai dan akhir sesuai surat yang"
+" disetujui."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_18
+msgid ""
+"Fund\n"
+"Group\n"
+"Reason\n"
+"Start\n"
+"End"
+msgstr ""
+"Dana\n"
+"Kelompok\n"
+"Alasan\n"
+"Mulai\n"
+"Selesai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_19
+msgid "What deductions and tax bands should this tax year use?"
+msgstr "Pengurang dan lapisan pajak apa yang dipakai tahun ini?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_19
+msgid ""
+"Our practice table uses 0% on the first $1,000 and 5% on the next $500. A "
+"practice worker with $1,200 of taxable pay owes $10 under this made-up "
+"table."
+msgstr ""
+"Tabel rekaan memakai 0% untuk 1.000 dolar pertama dan 5% untuk 500 "
+"berikutnya. Penghasilan kena pajak 1.200 menghasilkan pajak 10."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_19
+msgid ""
+"Provide the approved year’s figures or name the person who can supply them. "
+"Explain which workers each table or deduction covers."
+msgstr ""
+"Gunakan tabel yang sudah diperiksa perusahaan. Tulis tiap pengurang dan "
+"rentang penghasilan untuk tiap tarif."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_19
+msgid ""
+"Tax year\n"
+"Personal deduction\n"
+"Dependant deduction\n"
+"Insurance exemption\n"
+"From\n"
+"To\n"
+"Rate"
+msgstr ""
+"Tahun pajak\n"
+"Pengurang pribadi\n"
+"Pengurang tanggungan\n"
+"Pembebasan asuransi\n"
+"Dari\n"
+"Sampai\n"
+"Tarif"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_20
+msgid "How should a mapped pay amount be calculated from several source rows?"
+msgstr "Bagaimana menghitung satu komponen gaji dari beberapa baris sumber?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_20
+msgid ""
+"If a worker has three commission rows for the month, add them together and "
+"bring one commission total into pay."
+msgstr ""
+"Jika ada tiga baris komisi bulanan untuk seorang karyawan, jumlahkan menjadi"
+" satu komisi dalam gaji."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_20
+msgid ""
+"When the same person appears more than once, say whether to add, select or "
+"ignore rows. Give a small example the team can check."
+msgstr ""
+"Tentukan baris, pengelompokan per orang atau periode, perhitungan dan cara "
+"menangani data kosong."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_20
+msgid ""
+"Which rows\n"
+"Period\n"
+"Group by\n"
+"Calculation\n"
+"If missing\n"
+"Preferred source"
+msgstr ""
+"Baris\n"
+"Periode\n"
+"Kelompokkan menurut\n"
+"Perhitungan\n"
+"Jika kosong\n"
+"Sumber utama"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_21
+msgid "Which trial payslips should be used to confirm a scheme?"
+msgstr "Slip gaji uji mana untuk memastikan skema?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_21
+msgid ""
+"Try one new starter, one person with overtime and one person leaving. "
+"Compare each trial payslip with Finance’s checked example."
+msgstr ""
+"Coba satu karyawan baru, satu yang lembur dan satu yang keluar. Bandingkan "
+"dengan contoh yang diperiksa Keuangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_21
+msgid ""
+"Choose representative cases and include an unusual one. Tell us who has "
+"checked the expected result and which items should match."
+msgstr ""
+"Kirim contoh rekaan atau yang diizinkan, periode dan jumlah yang diharapkan."
+" Sertakan contoh dekat batas."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_22
+msgid ""
+"Which changes need a new contract, and which pay items appear on the "
+"contract?"
+msgstr ""
+"Perubahan apa yang perlu kontrak baru dan komponen gaji apa yang tercantum?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_22
+msgid ""
+"A permanent change to base salary needs a new contract letter. A one-off "
+"travel repayment stays off the contract."
+msgstr ""
+"Perubahan tetap gaji pokok perlu surat kontrak baru. Penggantian perjalanan "
+"satu kali tidak dicantumkan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_22
+msgid ""
+"List the events that need a new agreement and which pay items the agreement "
+"must show."
+msgstr ""
+"Tulis perubahan yang perlu dokumen baru, komponen berkala dan tanggal "
+"berlaku."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_22
+msgid ""
+"Change\n"
+"Pay items\n"
+"How often\n"
+"Start date"
+msgstr ""
+"Perubahan\n"
+"Komponen\n"
+"Frekuensi\n"
+"Tanggal mulai"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_23
+msgid "How should a workbook look when your payroll team opens it?"
+msgstr "Bagaimana tampilan buku kerja saat dibuka tim gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_23
+msgid ""
+"Keep staff number and name visible when scrolling. Show hours to two decimal"
+" places and put overtime next to basic hours."
+msgstr ""
+"Pertahankan nomor dan nama saat menggulir. Tampilkan jam dengan dua desimal "
+"dan letakkan lembur di samping jam biasa."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_23
+msgid ""
+"Describe the spreadsheet layout your payroll team can read easily, including"
+" column size, number formats and headings."
+msgstr ""
+"Tulis urutan, ukuran, kolom yang tetap terlihat, format angka serta "
+"kebutuhan logo, garis atau bilah rumus."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_23
+msgid ""
+"Column\n"
+"Order and width\n"
+"Keep visible\n"
+"Row height\n"
+"Number format\n"
+"Other layout choices"
+msgstr ""
+"Kolom\n"
+"Urutan dan lebar\n"
+"Tetap terlihat\n"
+"Tinggi baris\n"
+"Format angka\n"
+"Tata letak lain"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_24
+msgid ""
+"What evidence will you use to check attendance, rosters, payroll, time off, "
+"claims and approvals?"
+msgstr ""
+"Bukti apa untuk memeriksa kehadiran, jadwal, gaji, cuti, klaim dan "
+"persetujuan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_24
+msgid ""
+"Use last month’s checked overtime totals for attendance and payroll. Use "
+"made-up cases for leave and claims because those records are not ready."
+msgstr ""
+"Gunakan total lembur bulan lalu yang sudah diperiksa untuk kehadiran dan "
+"gaji. Pakai kasus rekaan untuk cuti dan klaim karena datanya belum siap."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_24
+msgid ""
+"For each of the six areas, say whether you have checked past records or want"
+" to test with examples. Give the period and who will confirm the result."
+msgstr ""
+"Untuk tiap bagian pilih data lama atau kasus dari aturan, periode "
+"pemeriksaan dan orang yang mengesahkan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_24
+msgid ""
+"Area\n"
+"Past data or test cases\n"
+"Period\n"
+"Who signs off"
+msgstr ""
+"Bagian\n"
+"Data lama atau kasus uji\n"
+"Periode\n"
+"Pemberi pengesahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Expenses › How claims are paid"
+msgstr "Pengeluaran › Cara membayar klaim"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Payroll › Changes in take-home pay"
+msgstr "Penggajian › Perubahan gaji bersih"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "People › Cost centres"
+msgstr "Karyawan › Pusat biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Hiring › Countries"
+msgstr "Perekrutan › Negara"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Reviews › Review form"
+msgstr "Penilaian › Formulir penilaian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Learning › Settings"
+msgstr "Pelatihan › Pengaturan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Enter Yes or No."
+msgstr "Masukkan Ya atau Tidak."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Choose how to handle claims."
+msgstr "Pilih cara menangani klaim."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "The team is a note. Assign people to cost centres separately."
+msgstr ""
+"Nama tim hanya catatan. Tempatkan karyawan di pusat biaya secara terpisah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Use one row for this setting."
+msgstr "Gunakan satu baris untuk pengaturan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Enter a whole number."
+msgstr "Masukkan bilangan bulat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Enter the work login of one staff member in this company."
+msgstr "Masukkan nama akun kerja satu karyawan di perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid ""
+"Enter Goals, Skills and Questions on separate rows. The percentages must add"
+" up to 100."
+msgstr ""
+"Masukkan Sasaran, Keterampilan dan Pertanyaan pada baris terpisah. Jumlah "
+"persentasenya harus 100%."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Choose one goal year in Reviews first."
+msgstr "Pilih satu tahun sasaran di Penilaian terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Check the published review form in Reviews."
+msgstr "Periksa formulir yang sudah diterbitkan di Penilaian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Enter Weekly or Monthly and a work email address."
+msgstr "Masukkan Mingguan atau Bulanan dan alamat email kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Give each cost centre a name and a different code."
+msgstr "Beri tiap pusat biaya nama dan kode berbeda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "This cost centre already exists. Check it in People."
+msgstr "Pusat biaya ini sudah ada. Periksa di Karyawan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Use one row per country."
+msgstr "Gunakan satu baris per negara."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Check the inactive country in Hiring before continuing."
+msgstr "Periksa negara yang tidak aktif di Perekrutan sebelum melanjutkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Name the stand-in and enter dates like 2027-04-01 / 2027-04-10."
+msgstr "Tulis pengganti dan tanggal seperti 2027-04-01 / 2027-04-10."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "How to fill in"
+msgstr "Cara mengisi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Notes"
+msgstr "Catatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "How to answer"
+msgstr "Cara menjawab"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Attach the file in Answers. Leave this cell blank."
+msgstr "Lampirkan berkas di Jawaban. Kosongkan sel ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Write in your own words."
+msgstr "Tulis dengan kata-kata sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid ""
+"Use the Excel file from this plan. Keep the headings and use plain text "
+"without formulas."
+msgstr ""
+"Pakai berkas Excel dari rencana ini. Biarkan judul kolom dan gunakan teks "
+"biasa tanpa rumus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Set-up questions for %(company)s"
+msgstr "Pertanyaan penyiapan untuk %(company)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid ""
+"Open a tab for each area. Type in the coloured Answer and Notes columns. "
+"Leave the other columns as they are."
+msgstr ""
+"Buka lembar untuk tiap bagian. Isi kolom berwarna Jawaban dan Catatan. "
+"Biarkan kolom lain apa adanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid ""
+"Use the words in How to answer for a choice. For a list, put a | between the"
+" parts. Start a new line for each item."
+msgstr ""
+"Untuk pilihan, gunakan kata di Cara menjawab. Untuk daftar, pisahkan bagian "
+"dengan tanda |. Buat baris baru tiap item."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid ""
+"For example, enter a shift as Day | 07:30 | 16:30 | 60. The last number is "
+"the break in minutes."
+msgstr ""
+"Misalnya, masukkan sif Siang | 07:30 | 16:30 | 60. Angka terakhir adalah "
+"menit istirahat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid ""
+"Leave unknown answers blank. Add a note if you want to discuss something. "
+"Notes go in Requirements."
+msgstr ""
+"Kosongkan jika belum tahu. Tambahkan catatan untuk dibahas. Catatan masuk ke"
+" Kebutuhan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid ""
+"Use plain text. Leave out passwords, personal bank details and formulas. "
+"Save as an Excel workbook."
+msgstr ""
+"Gunakan teks biasa. Jangan masukkan kata sandi, data bank pribadi atau "
+"rumus. Simpan sebagai buku kerja Excel."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Set-up questions"
+msgstr "Pertanyaan penyiapan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Who checks it"
+msgstr "Pemeriksa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "From minute"
+msgstr "Dari menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "To minute"
+msgstr "Sampai menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid ""
+"An answer is for a colleague or was marked as not relevant. Clear its cells "
+"and try again."
+msgstr ""
+"Ada pertanyaan untuk rekan atau ditandai tidak relevan. Kosongkan sel "
+"jawabannya lalu coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Please check this answer. %(question)s %(answer)s"
+msgstr "Periksa jawaban ini. %(question)s %(answer)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid ""
+"A question has changed or left the plan. Download a fresh copy and check the"
+" answers."
+msgstr ""
+"Pertanyaan berubah atau dikeluarkan dari rencana. Unduh salinan baru dan "
+"periksa jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Excel"
+msgstr "Excel"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask the person checking claims to check the receipt amount by hand."
+msgstr "Minta pemeriksa klaim mengecek sendiri jumlah pada kuitansi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid ""
+"Ask the people team to check and add missing departments before importing "
+"staff."
+msgstr ""
+"Minta personalia memeriksa dan menambah bagian yang belum ada sebelum "
+"mengimpor karyawan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "We could not open the spreadsheet. Try a fresh download."
+msgstr "Lembar kerja tidak dapat dibuka. Unduh lagi."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "questions on"
+msgstr "pertanyaan di"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "sheets"
+msgstr "lembar"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "answers read from the sheet"
+msgstr "jawaban dibaca dari lembar kerja"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "matched a question and are filled in"
+msgstr "jawaban cocok dan telah diisi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "unclear, turned into questions for the client"
+msgstr "jawaban kurang jelas dijadikan pertanyaan untuk klien"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "extra remark, added to Requirements"
+msgstr "catatan tambahan masuk ke Kebutuhan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "extra remarks, added to Requirements"
+msgstr "catatan tambahan masuk ke Kebutuhan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Questions to check"
+msgstr "Pertanyaan untuk diperiksa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "In the next pay run"
+msgstr "Dalam penggajian berikutnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "By finance"
+msgstr "Oleh bagian keuangan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "When the review is complete"
+msgstr "Ketika penilaian selesai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "When it is shared"
+msgstr "Ketika dibagikan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "On a chosen date"
+msgstr "Pada tanggal yang dipilih"

@@ -117,6 +117,8 @@ class Review(models.Model):
             context = {'pb_ls_step': step}
         elif key.startswith('AR-'):
             action, label = 'pb_approval_config.action_pb_approval_matrix', self.env._('Settings › Approvals')
+        elif key.startswith('PY-') and key not in ('PY-02', 'PY-03'):
+            action, label = 'pb_blueprint.action_pb_blueprint', self.env._('Payroll')
         elif key.startswith('PY-'):
             action, label = 'pb_blueprint.action_pb_blueprint', self.env._('Payroll › Pay calendar')
         elif key in ('WS-18', 'WS-20'):
@@ -126,6 +128,11 @@ class Review(models.Model):
             context = {'pb_wfs_step': {'WF-03': 'weeks', 'WF-06': 'rules'}.get(key, 'clocks')}
         elif key.startswith('AT-') or key in ('WF-13', 'WF-14', 'WF-16', 'WF-17', 'WF-18', 'WF-19'):
             label, context = self.env._('Settings › Overtime rules'), {'pb_lens': 'work_overtime'}
+        elif key.startswith('PE-'):
+            action, label = 'pb_org_structure.action_pb_org_jobs', self.env._('People and jobs')
+        elif key.startswith(('HI-', 'EX-', 'TA-', 'LE-')):
+            label = q.area_id.name
+            context = {'pb_lens': {'HI': 'hiring', 'EX': 'expenses', 'TA': 'reviews', 'LE': 'learning'}[key[:2]]}
         elif key in ('WS-08', 'WS-09'):
             context = {'pb_lens': 'zoho_sso'}
         elif key in ('WS-10', 'WS-11', 'NS-14'):
@@ -183,6 +190,8 @@ class Review(models.Model):
                       'source': self.env._('Set-up form, %(person)s', person=answer.answered_by.name or plan.company_id.name),
                       'issue': requirement.problem or '', 'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
+            if answer.sheet_revision and answer.sheet_revision == answer.revision:
+                review['source'] = self.env._('Excel')
             if answer.id in proposed:
                 review['source'] = plan._document_types().get(proposed[answer.id].source, self.env._('Own words'))
             if status == 'pending':
@@ -190,7 +199,7 @@ class Review(models.Model):
             if status == 'draft' or requirement.problem:
                 review['fields'] = self._edit_fields(q)
                 review['choices'] = q._choices() if q.shape == 'choice' else []
-                review['single'] = q.bank_key in ('CO-01', 'CO-02', 'CO-03', 'CO-05', 'WS-19')
+                review['single'] = q.bank_key in ('CO-01', 'CO-02', 'CO-03', 'CO-05', 'WS-19', 'PY-12', 'LE-12', 'LE-13')
                 review['needs_date'] = adapter.needs_date
                 review['value'] = payload
                 review['amount_help'] = bool(q.process_key)
@@ -199,6 +208,10 @@ class Review(models.Model):
 
     @api.model
     def _suggestion(self, question):
+        if question.bank_key == 'EX-04':
+            return self.env._('Ask the person checking claims to check the receipt amount by hand.')
+        if question.bank_key == 'PE-01':
+            return self.env._('Ask the people team to check and add missing departments before importing staff.')
         if question.bank_key == 'CO-06':
             return self.env._('Choose a language for each person and check translated documents separately.')
         if question.bank_key == 'WF-28':
@@ -212,7 +225,7 @@ class Review(models.Model):
             return 'ask'
         if requirement.decision in ('updated', 'rejected', 'pending'):
             return requirement.decision
-        if q.bank_key in ('CO-06', 'WF-28'):
+        if q.bank_key in ('CO-06', 'WF-28', 'PE-01', 'EX-04'):
             return 'todo'
         if not adapter:
             return 'manual'

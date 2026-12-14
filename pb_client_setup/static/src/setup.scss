@@ -4,7 +4,7 @@
     .cs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(unquote("min(235px, 100%)"), 1fr)); gap: 8px; }
     .cs-area { display: flex; align-items: center; gap: 10px; text-align: start; padding: 11px 12px; background: var(--pbgs-card); border: 1px solid var(--pbgs-line); border-radius: 10px; }
     .cs-area small, .cs-area b { display: block; }
-    .cs-area small { color: var(--pbgs-muted); }
+    .cs-area small { color: var(--pbgs-ink); }
     .cs-area svg, .cs-icon { color: var(--pbgs-p); flex: none; }
     .cs-area:disabled { cursor: default; }
     [aria-pressed="true"] { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); }
@@ -19,6 +19,8 @@
     input[type="checkbox"] { accent-color: var(--pbgs-p); }
     .cs-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 8px; }
     .cs-row + .cs-row { border-top: 1px solid var(--pbgs-line); }
+    .cs-sheet > div { display: flex; align-items: flex-start; gap: 6px; padding: 4px 0; }
+    .cs-sheet svg { flex: none; color: var(--pbgs-p); }
     .cs-question > button { flex: none; }
     .cs-link { border: 0; background: transparent; color: var(--pbgs-p); text-decoration: underline; padding: 2px 0; }
     .cs-copy { border-inline-start: 3px solid var(--pbgs-p); background: var(--pbgs-soft); padding: 7px 12px; margin-top: 5px; }

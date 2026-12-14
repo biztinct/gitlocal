@@ -88,8 +88,23 @@
           <a t-if="state.plan.my_assignment" class="pbgs-btn pbgs-btn--out" href="/client-setup/answers">Open my questions</a>
           <section class="pbgs-card pbgs-pad pbgs-col"><span class="pbgs-eyebrow">Prefer a spreadsheet?</span><h3>Excel, out and back</h3>
             <p>One sheet per area. The same questions, with an answer column and a notes column.</p>
-            <div class="cs-controls"><button class="pbgs-btn pbgs-btn--sm" disabled="disabled">Download</button><button class="pbgs-btn pbgs-btn--sm" disabled="disabled">Import filled sheet</button></div>
-            <small>Spreadsheet answers are not available yet.</small>
+            <div class="cs-controls">
+              <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy" t-on-click="() => this.sheet()"><t t-out="icon('file')"/> Download</button>
+              <input type="file" hidden="hidden" t-ref="file" accept=".xlsx" t-on-change="ev => ev.target.files[0] &amp;&amp; this.sheet(ev.target.files[0])"/>
+              <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy || state.plan.live" t-on-click="() => this.file.el.click()"><t t-out="icon('upload')"/> Import filled sheet</button>
+            </div>
+            <div aria-live="polite" t-if="state.sheet" class="cs-sheet">
+              <small t-if="state.sheet.filename"><t t-esc="state.sheet.filename"/> · <t t-esc="state.sheet.questions"/> questions on <t t-esc="state.sheet.sheets"/> sheets</small>
+              <t t-else="">
+                <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.read"/> answers read from the sheet</span></div>
+                <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.matched"/> matched a question and are filled in</span></div>
+                <div><t t-out="icon('helpCircle')"/><span><t t-esc="state.sheet.unclear"/> unclear, turned into questions for the client</span></div>
+                <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.remarks"/><t t-if="state.sheet.remarks === 1"> extra remark, added to Requirements</t><t t-else=""> extra remarks, added to Requirements</t></span></div>
+                <details t-if="state.sheet.unclear"><summary>Questions to check</summary>
+                  <ul><li t-foreach="state.sheet.questions" t-as="name" t-key="name_index" t-esc="name"/></ul>
+                </details>
+              </t>
+            </div>
           </section>
         </aside>
       </div>

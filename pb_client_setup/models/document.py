@@ -60,7 +60,7 @@ class Document(models.Model):
         return self.env['pb.cs.line'].search(domain)
 
     def _document_types(self):
-        return {'form': self.env._('Form'), **self._source_kinds(), 'own': self.env._('Own words')}
+        return {'form': self.env._('Form'), 'sheet': self.env._('Excel'), **self._source_kinds(), 'own': self.env._('Own words')}
 
     def _document_numbers(self):
         # All revisions, including superseded answers and dropped statements,
@@ -153,6 +153,8 @@ class Document(models.Model):
                 revision=answer.revision, statement=statement, kind=kind, source='own' if own else 'form',
                 origin=row['source'], quote=quote or q.name, note=note, url=url, question=q.id,
                 edited=bool(decision.reviewed and decision.reviewed != answer.value), entry=0))
+            if answer.sheet_revision and answer.revision == answer.sheet_revision:
+                rows[-1]['source'] = 'sheet'
             dates.append(answer.write_date)
         written = plan._written(person)
         accepted = plan.env['pb.cs.line'].search([('plan_id', '=', plan.id), ('accepted_id', 'in', [a.id for _, a, _, _ in form])])

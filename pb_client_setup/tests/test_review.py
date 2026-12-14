@@ -274,3 +274,58 @@ class TestReview(TransactionCase):
         self.assertEqual(data['calendar']['cutoff_day'], 21)
         self.assertEqual(data['calendar']['late_inputs'], 'off_cycle')
         self.assertEqual(data['calendar']['payday_rule'], 'last_working')
+
+    def test_t7_no_setting_for_departments_or_receipts(self):
+        for key in ('pe_01', 'ex_04'):
+            self.answer(key, {'rows': [{'0': 'Packing'}]})
+        self.assertEqual([row['kind'] for row in self.change()['rows']], ['todo', 'todo'])
+
+    def test_more_reviewed_settings(self):
+        self.env.user.write({'company_ids': [Command.link(self.company.id)]})
+        def rows(*values):
+            return {'rows': [{str(i): v for i, v in enumerate(values)}]}
+
+        answers = []
+        if 'pb.expense.pay.setup' in self.env:
+            answers.append(self.answer('ex_07', {'choice': 'payrun'}))
+            if 'allow_over' in self.env['pb.expense.pay.setup']._fields:
+                answers.append(self.answer('ex_03', {'choice': 'yes'}))
+        if 'pb_review_change_pct' in self.env['res.config.settings']._fields:
+            answers.append(self.answer('py_12', rows('15%')))
+        if 'pb.training' in self.env:
+            answers.append(self.answer('le_11', {'words': '73'}))
+            answers.append(self.answer('le_12', rows('Yes', 'Yes', '30')))
+            answers.append(self.answer('le_13', rows('No', 'Monthly', 'training@example.invalid')))
+        if 'pb.org.structure' in self.env:
+            answers.append(self.answer('pe_04', rows('Plant', 'PLANT', self.company.name, 'West')))
+        if 'pb.review.forms' in self.env:
+            cycle = self.env['pb.goal.cycle'].create({'name': 'Learning year', 'company_id': self.company.id,
+                'date_start': '2027-01-01', 'date_end': '2027-12-31'})
+            answers.append(self.answer('ta_05', {'rows': [{'0': k, '1': v} for k, v in
+                [('Goals', '60'), ('Skills', '30'), ('Questions', '10')]]}))
+        if 'pb.hiring' in self.env:
+            recruiter = self.env['res.users'].with_context(no_reset_password=True).create({
+                'login': 'meadow-recruiter@example.invalid', 'name': 'Fern Hill', 'company_id': self.company.id,
+                'company_ids': [Command.set(self.company.ids)], 'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+            answers.append(self.answer('hi_01', rows('SG', recruiter.login)))
+        start = self.change()['rows']
+        self.assertEqual(len(start), len(answers))
+        self.assertTrue(all(r['kind'] == 'draft' for r in start), [(r['name'], r['kind']) for r in start])
+        for answer in answers:
+            self.change('accept', answer)
+        self.assertFalse(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]))
+        result = self.change()['rows']
+        self.assertEqual([(r['name'], r['issue']) for r in result if r['kind'] != 'updated'], [])
+        self.assertEqual(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]), len(answers))
+        if 'pb.training' in self.env:
+            self.assertEqual(self.env['pb.training'].settings_get()['values']['enforce_cap'], 73)
+        if 'pb.expense.pay.setup' in self.env:
+            self.assertEqual(self.company.pb_claims_paid_by, 'payrun')
+        if 'pb.review.forms' in self.env:
+            self.assertEqual(self.env['pb.review.form'].search([('cycle_id', '=', cycle.id)]).share_goals, 60)
+        if 'pb.org.structure' in self.env:
+            self.assertEqual(self.env['pb.cost.centre'].search([('company_id', '=', self.company.id),
+                                                               ('code', '=', 'PLANT')]).name, 'Plant')
+        if 'pb.hiring' in self.env:
+            self.assertEqual(self.env['pb.hiring.country.rule'].search([('company_id', '=', self.company.id),
+                                   ('country_id.code', '=', 'SG')]).recruiter_id, recruiter)
