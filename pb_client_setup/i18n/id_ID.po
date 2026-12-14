@@ -111,6 +111,7 @@ msgstr "Anda dapat menjawab di sini setelah semuanya siap."
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Apply"
 msgstr "Terapkan"
 
@@ -123,6 +124,7 @@ msgstr "Urutan persetujuan"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__area_ids
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__area_id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__area_id
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Area"
 msgstr "Bagian"
 
@@ -282,6 +284,7 @@ msgstr "Setiap akun klien hanya terhubung ke satu rencana."
 
 #. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__email
+#: model:pb.cs.channel,name:pb_client_setup.chat_email
 msgid "Email"
 msgstr "Email"
 
@@ -418,6 +421,7 @@ msgstr "Jenis cuti dan jumlah hari per tahun"
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Language"
 msgstr "Bahasa"
 
@@ -709,6 +713,7 @@ msgstr "Tampilkan untuk semua pertanyaan"
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Sign out"
 msgstr "Keluar"
 
@@ -840,6 +845,7 @@ msgstr "Pengguna"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "View"
 msgstr "Tampilan"
 
@@ -1087,6 +1093,7 @@ msgstr "Dijawab oleh"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Answers"
 msgstr "Jawaban"
 
@@ -1140,6 +1147,7 @@ msgstr "Periksa kalimat ini sebelum menggunakannya."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/collection.py:0
 msgid "Choose a file with some content, up to 10 MB."
 msgstr "Pilih berkas yang ada isinya, maksimal 10 MB."
 
@@ -1187,6 +1195,7 @@ msgstr "Setiap pertanyaan hanya boleh muncul sekali dalam daftar."
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Edit"
 msgstr "Sunting"
 
@@ -1217,6 +1226,7 @@ msgstr "Dari"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/collection.py:0
 msgid "Give the file a name and try again."
 msgstr "Beri nama berkas lalu coba lagi."
 
@@ -1363,7 +1373,9 @@ msgid "Put the steps in the order people check the request."
 msgstr "Urutkan langkah sesuai urutan orang memeriksa permintaan."
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__question_id
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Question"
 msgstr "Pertanyaan"
 
@@ -1386,6 +1398,7 @@ msgstr "Sudah benar"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Save"
 msgstr "Simpan"
 
@@ -3246,6 +3259,7 @@ msgstr "Kirim pertanyaan ini"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Cancel"
 msgstr "Batal"
 
@@ -7670,6 +7684,7 @@ msgstr "Rekan Anda akan menerima pertanyaan yang belum dijawab. Jawaban dan berk
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Ask the team to check this by hand until it can be set up."
 msgstr "Minta tim memeriksanya secara manual sampai bisa diatur."
 
@@ -7693,6 +7708,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Choose a current row and try again."
 msgstr "Pilih baris yang masih ada dan coba lagi."
 
@@ -8137,6 +8153,7 @@ msgstr "No."
 #. odoo-javascript
 #: code:addons/pb_client_setup/controllers/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Requirement"
 msgstr "Kebutuhan"
 
@@ -8214,6 +8231,7 @@ msgstr "Langkah 4 dari 5"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Reload"
 msgstr "Muat ulang"
 
@@ -8237,7 +8255,9 @@ msgstr "Pemeriksaan belum tersedia."
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Setting"
 msgstr "Pengaturan"
 
@@ -8280,7 +8300,9 @@ msgstr "Pengaturan diperbarui"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Updates the setting"
 msgstr "Memperbarui pengaturan"
 
@@ -8364,6 +8386,7 @@ msgstr ""
 #: model:ir.actions.client,name:pb_client_setup.action_review
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Into the system"
 msgstr "Terapkan ke sistem"
 
@@ -8789,3 +8812,775 @@ msgid "For late changes, enter next pay, extra pay run or reopen."
 msgstr ""
 "Untuk perubahan terlambat, masukkan periode berikutnya, penggajian tambahan "
 "atau buka kembali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Files"
+msgstr "File"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Call notes"
+msgstr "Catatan telepon"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Notepad"
+msgstr "Buku catatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose a PDF, Excel or Word file, or a JPG, PNG or WebP picture."
+msgstr "Pilih file PDF, Excel, Word atau gambar JPG, PNG, WebP."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose a JPG, PNG or WebP picture."
+msgstr "Pilih gambar JPG, PNG atau WebP."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose where this came from."
+msgstr "Pilih sumber informasi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Split this text into smaller parts and try again."
+msgstr "Bagi teks menjadi beberapa bagian yang lebih pendek, lalu coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "New page"
+msgstr "Halaman baru"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Use a short name on one line."
+msgstr "Gunakan nama singkat dalam satu baris."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "You cannot open this file."
+msgstr "Anda tidak dapat membuka file ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Open the set-up plan first."
+msgstr "Buka rencana penyiapan terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "This company is already live. You can read its document."
+msgstr ""
+"Perusahaan ini sudah menggunakan sistem. Anda dapat membaca dokumennya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Picture"
+msgstr "Gambar"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "You cannot use this picture."
+msgstr "Anda tidak dapat menggunakan gambar ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Use Picture to add an image from your device."
+msgstr "Pilih Gambar untuk menambahkan gambar dari perangkat Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "You cannot change this page."
+msgstr "Anda tidak dapat mengubah halaman ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "This page changed. Copy your words before opening it again."
+msgstr "Halaman ini sudah berubah. Salin teks Anda sebelum membukanya lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Enter who said it and add a message or screenshot."
+msgstr "Masukkan nama pengirim dan tambahkan pesan atau tangkapan layar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose a file first."
+msgstr "Pilih file terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose a date for this message."
+msgstr "Pilih tanggal pesan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Form"
+msgstr "Formulir"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Own words"
+msgstr "Kata-kata sendiri"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "%(place)s, %(person)s, %(date)s"
+msgstr "%(place)s, %(person)s, %(date)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Questions for you"
+msgstr "Pertanyaan untuk Anda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Please check the requirements document"
+msgstr "Silakan periksa dokumen kebutuhan"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+#: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "Requirements document"
+msgstr "Dokumen kebutuhan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Draft in: %(place)s"
+msgstr "Draf di: %(place)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Setting: %(place)s"
+msgstr "Pengaturan: %(place)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "%(name)s: %(answer)s"
+msgstr "%(name)s: %(answer)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "This needs a person to check it."
+msgstr "Bagian ini perlu diperiksa oleh seseorang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Draft"
+msgstr "Draf"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "To-do"
+msgstr "Tugas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Invite the main contact before sending the document."
+msgstr "Undang kontak utama sebelum mengirim dokumen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "The document changed. Open it again before continuing."
+msgstr "Dokumen sudah berubah. Buka kembali sebelum melanjutkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Write up to 6,000 characters."
+msgstr "Tulis hingga 6.000 karakter."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "The client needs to answer this question."
+msgstr "Klien perlu menjawab pertanyaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "You cannot make that change to this document."
+msgstr "Anda tidak dapat membuat perubahan itu pada dokumen ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "There are no new questions to send."
+msgstr "Tidak ada pertanyaan baru untuk dikirim."
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Requirements"
+msgstr "Kebutuhan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "Nothing from %(kind)s yet. Paste the first one below."
+msgstr "Belum ada pesan dari %(kind)s. Tempel pesan pertama di bawah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "Paste the %(kind)s chat here. Several messages at once is fine."
+msgstr ""
+"Tempel percakapan %(kind)s di sini. Anda dapat menempel beberapa pesan "
+"sekaligus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid ""
+"%(files)s files, %(chats)s chat messages and emails, %(pages)s pages of "
+"notes."
+msgstr "%(files)s file, %(chats)s pesan dan email, %(pages)s halaman catatan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 file"
+msgstr "1 file"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s files"
+msgstr "%(count)s file"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 message"
+msgstr "1 pesan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s messages"
+msgstr "%(count)s pesan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 page"
+msgstr "1 halaman"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s pages"
+msgstr "%(count)s halaman"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "· Requirements"
+msgstr "· Kebutuhan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "Collect"
+msgstr "Kumpulkan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "We could not save that. Check your connection and try again."
+msgstr "Gagal menyimpan. Periksa koneksi Anda dan coba lagi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Where it came from"
+msgstr "Asal informasi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Sources"
+msgstr "Sumber"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "PDF, Excel, Word, photos and scans."
+msgstr "PDF, Excel, Word, foto dan hasil pindai."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "No files yet."
+msgstr "Belum ada file."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<i class=\"fa fa-upload\" aria-hidden=\"true\"/> Add files"
+msgstr "<i class=\"fa fa-upload\" aria-hidden=\"true\"/> Tambah file"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"<small>Or drop them anywhere on this page.</small><small>Up to 10 MB "
+"each.</small>"
+msgstr ""
+"<small>Atau letakkan file di mana saja di halaman "
+"ini.</small><small>Maksimal 10 MB per file.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"Paste as much as you like. New messages are added under the old ones, with "
+"date and sender."
+msgstr ""
+"Tempel sebanyak yang Anda inginkan. Pesan baru ditambahkan di bawah pesan "
+"lama beserta tanggal dan pengirimnya."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Screenshot"
+msgstr "Tangkapan layar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Who said it"
+msgstr "Pengirim"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Date"
+msgstr "Tanggal"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Paste chat"
+msgstr "Tempel percakapan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "+ Add to the thread"
+msgstr "+ Tambahkan ke percakapan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Add a screenshot"
+msgstr "Tambah tangkapan layar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"Write freely, one page per call or topic. Headings, lists and pictures are "
+"kept."
+msgstr ""
+"Tulis dengan bebas, satu halaman untuk tiap panggilan atau topik. Judul, "
+"daftar dan gambar tetap tersimpan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "+ New page"
+msgstr "+ Halaman baru"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Page title"
+msgstr "Judul halaman"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<b>B</b> Bold"
+msgstr "<b>B</b> Tebal"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Heading"
+msgstr "Judul"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<i class=\"fa fa-list-ul\" aria-hidden=\"true\"/> List"
+msgstr "<i class=\"fa fa-list-ul\" aria-hidden=\"true\"/> Daftar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<i class=\"fa fa-upload\" aria-hidden=\"true\"/> Picture"
+msgstr "<i class=\"fa fa-upload\" aria-hidden=\"true\"/> Gambar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Formatting"
+msgstr "Pemformatan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Page text"
+msgstr "Isi halaman"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"<small role=\"status\"><span data-ready=\"\">Saved as you type.</span><span "
+"data-saving=\"\" hidden=\"hidden\">Saving…</span></small>"
+msgstr ""
+"<small role=\"status\"><span data-ready=\"\">Disimpan saat Anda "
+"mengetik.</span><span data-saving=\"\" "
+"hidden=\"hidden\">Menyimpan…</span></small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<span class=\"pbgs-eyebrow\">Ready to read</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Siap dibaca</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Read everything"
+msgstr "Baca semua"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"<small>No AI service is connected. Ask your administrator.</small>\n"
+"          <small>Only what changed is updated. Your edits are kept.</small>"
+msgstr ""
+"<small>Belum ada layanan AI yang terhubung. Hubungi administrator Anda.</small>\n"
+"          <small>Hanya bagian yang berubah yang diperbarui. Perubahan Anda tetap tersimpan.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<span class=\"pbgs-eyebrow\">What PayAI does with it</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Cara PayAI mengolah informasi</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Four outcomes"
+msgstr "Empat hasil"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"Matches a setting: an administrator checks it before updating. We can do it "
+"but did not ask: a draft is made. Unclear, or two sources disagree: a "
+"question for the client. We can’t do it yet: the to-do list."
+msgstr ""
+"Jika cocok dengan pengaturan, administrator memeriksanya sebelum "
+"memperbarui. Jika bisa dilakukan tetapi belum ditanyakan, dibuat draf. Jika "
+"belum jelas atau dua sumber berbeda, klien akan ditanya. Jika belum bisa "
+"dilakukan, masukkan ke daftar tugas."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Contents"
+msgstr "Daftar isi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<b>Whole document</b>"
+msgstr "<b>Seluruh dokumen</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "requirements"
+msgstr "kebutuhan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid ", question open"
+msgstr ", ada pertanyaan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Areas"
+msgstr "Bagian"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span class=\"pbgs-eyebrow\">Requirements document</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Dokumen kebutuhan</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "requirements ·"
+msgstr "kebutuhan ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "linked to a setting · updated"
+msgstr "terhubung ke pengaturan · diperbarui"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span>From</span>"
+msgstr "<span>Dari</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Everything"
+msgstr "Semua sumber"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span>Show</span>"
+msgstr "<span>Tampilkan</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "All"
+msgstr "Semua"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid ""
+"Files, chats and notes have not been read yet. Only answers from the form "
+"are shown."
+msgstr ""
+"File, percakapan dan catatan belum dibaca. Hanya jawaban dari formulir yang "
+"ditampilkan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Files, chats and notes have not been read yet."
+msgstr "File, percakapan dan catatan belum dibaca."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Go to Collect"
+msgstr "Buka Kumpulkan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Nothing matches these filters."
+msgstr "Tidak ada yang cocok dengan filter ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "No requirements yet."
+msgstr "Belum ada kebutuhan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "No requirements in this area yet."
+msgstr "Belum ada kebutuhan di bagian ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "(edited)"
+msgstr "(diedit)"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Sent"
+msgstr "Terkirim"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Open the setting"
+msgstr "Buka pengaturan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Change in the form"
+msgstr "Ubah di formulir"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Ask the client"
+msgstr "Tanya klien"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Comment"
+msgstr "Komentar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Not a requirement"
+msgstr "Bukan kebutuhan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "+ Add a requirement"
+msgstr "+ Tambah kebutuhan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<option value=\"own\">Own words</option>"
+msgstr "<option value=\"own\">Kata-kata sendiri</option>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Source"
+msgstr "Sumber"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid ""
+"<select name=\"kind\" aria-label=\"What happens next\"><option value=\"manual\">Needs you</option>\n"
+"                <option value=\"ask\">Question for the client</option><option value=\"todo\">To-do</option></select>"
+msgstr ""
+"<select name=\"kind\" aria-label=\"Langkah berikutnya\"><option value=\"manual\">Perlu Anda periksa</option>\n"
+"                <option value=\"ask\">Pertanyaan untuk klien</option><option value=\"todo\">Tugas</option></select>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid ""
+"<small>Press a source tag to see the original words. The icons at the end of"
+" a line open the setting, edit the line, or drop it.</small>"
+msgstr ""
+"<small>Tekan label sumber untuk melihat kata-kata asli. Gunakan ikon di "
+"akhir baris untuk membuka pengaturan, mengedit atau menghapus baris.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span class=\"pbgs-eyebrow\">At a glance</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Sekilas</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "See them as settings →"
+msgstr "Lihat sebagai pengaturan →"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span class=\"pbgs-eyebrow\">Questions for the client</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Pertanyaan untuk klien</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "No open questions."
+msgstr "Tidak ada pertanyaan terbuka."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Send all"
+msgstr "Kirim semua"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "to the client"
+msgstr "ke klien"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span class=\"pbgs-eyebrow\">Share</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Bagikan</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Download as Word"
+msgstr "Unduh sebagai Word"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Confirmed by the client"
+msgstr "Dikonfirmasi oleh klien"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Send to confirm"
+msgstr "Kirim untuk dikonfirmasi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Looks right"
+msgstr "Sudah benar"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(files)s, %(chats)s, %(pages)s."
+msgstr "%(files)s, %(chats)s, %(pages)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 requirement"
+msgstr "1 kebutuhan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s requirements"
+msgstr "%(count)s kebutuhan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 chat message or email"
+msgstr "1 pesan atau email"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s chat messages and emails"
+msgstr "%(count)s pesan dan email"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 page of notes"
+msgstr "1 halaman catatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s pages of notes"
+msgstr "%(count)s halaman catatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "We can do this"
+msgstr "Bisa dilakukan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Question for the client"
+msgstr "Pertanyaan untuk klien"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "We can’t do this yet"
+msgstr "Belum bisa dilakukan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "Step 3 of 5"
+msgstr "Langkah 3 dari 5"

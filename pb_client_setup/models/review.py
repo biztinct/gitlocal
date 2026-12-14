@@ -136,7 +136,11 @@ class Review(models.Model):
     def _review_lines(self, plan):
         if not plan:
             return [], []
-        questions = plan._question_scope(plan.main_contact_id).sorted('sequence')
+        return self._form_lines(plan, plan._question_scope(plan.main_contact_id))
+
+    @api.model
+    def _form_lines(self, plan, questions):
+        questions = questions.sorted('sequence')
         answers = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id),
             ('question_id', 'in', questions.ids), ('state', 'in', ['answered', 'talk', 'skipped'])])
         saved = {a.question_id.id: a for a in answers}
@@ -249,9 +253,9 @@ class Review(models.Model):
                 continue
             if row['kind'] == 'todo' and action == 'todo' and value in ('new', 'planned', 'done'):
                 changes = {'todo': value}
-            elif (row['kind'] == 'draft' or requirement.problem) and action == 'reject':
+            elif (row['kind'] == 'draft' or row['issue']) and action == 'reject':
                 changes = {'decision': 'rejected', 'problem': False}
-            elif (row['kind'] == 'draft' or requirement.problem) and action == 'accept':
+            elif (row['kind'] == 'draft' or row['issue']) and action == 'accept':
                 payload = answer.question_id._clean_answer(value) if value is not None else answer.value or {}
                 if adapter.needs_date:
                     payload['start'] = (value or {}).get('start')

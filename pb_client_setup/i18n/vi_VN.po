@@ -109,6 +109,7 @@ msgstr "Khi mọi thứ sẵn sàng, bạn có thể trả lời tại đây."
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -121,6 +122,7 @@ msgstr "Các bước phê duyệt"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__area_ids
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__area_id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__area_id
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Area"
 msgstr "Mục"
 
@@ -280,6 +282,7 @@ msgstr "Mỗi tài khoản khách hàng chỉ thuộc một kế hoạch."
 
 #. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__email
+#: model:pb.cs.channel,name:pb_client_setup.chat_email
 msgid "Email"
 msgstr "Email"
 
@@ -416,6 +419,7 @@ msgstr "Các loại nghỉ và số ngày mỗi năm"
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Language"
 msgstr "Ngôn ngữ"
 
@@ -709,6 +713,7 @@ msgstr "Hiện cho mọi câu hỏi"
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Sign out"
 msgstr "Đăng xuất"
 
@@ -839,6 +844,7 @@ msgstr "Người dùng"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "View"
 msgstr "Chế độ xem"
 
@@ -1081,6 +1087,7 @@ msgstr "Người trả lời"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Answers"
 msgstr "Câu trả lời"
 
@@ -1134,6 +1141,7 @@ msgstr "Kiểm tra cách diễn đạt này trước khi dùng."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/collection.py:0
 msgid "Choose a file with some content, up to 10 MB."
 msgstr "Chọn tệp có nội dung, dung lượng tối đa 10 MB."
 
@@ -1181,6 +1189,7 @@ msgstr "Mỗi câu hỏi chỉ xuất hiện một lần trong danh sách."
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Edit"
 msgstr "Sửa"
 
@@ -1211,6 +1220,7 @@ msgstr "Từ"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/collection.py:0
 msgid "Give the file a name and try again."
 msgstr "Đặt tên cho tệp rồi thử lại."
 
@@ -1356,7 +1366,9 @@ msgid "Put the steps in the order people check the request."
 msgstr "Sắp xếp các bước theo thứ tự mọi người kiểm tra yêu cầu."
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__question_id
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Question"
 msgstr "Câu hỏi"
 
@@ -1379,6 +1391,7 @@ msgstr "Đúng rồi"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Save"
 msgstr "Lưu"
 
@@ -3182,6 +3195,7 @@ msgstr "Gửi câu hỏi này"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -7534,6 +7548,7 @@ msgstr "Đồng nghiệp của bạn sẽ nhận một câu hỏi chưa có câu
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Ask the team to check this by hand until it can be set up."
 msgstr "Nhờ nhóm kiểm tra thủ công cho đến khi có thể thiết lập."
 
@@ -7554,6 +7569,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Choose a current row and try again."
 msgstr "Chọn một dòng hiện có và thử lại."
 
@@ -7992,6 +8008,7 @@ msgstr "STT"
 #. odoo-javascript
 #: code:addons/pb_client_setup/controllers/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Requirement"
 msgstr "Yêu cầu"
 
@@ -8069,6 +8086,7 @@ msgstr "Bước 4 trong 5"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Reload"
 msgstr "Tải lại"
 
@@ -8092,7 +8110,9 @@ msgstr "Chưa thể kiểm tra."
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Setting"
 msgstr "Cài đặt"
 
@@ -8134,7 +8154,9 @@ msgstr "Đã cập nhật cài đặt"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Updates the setting"
 msgstr "Cập nhật cài đặt"
 
@@ -8214,6 +8236,7 @@ msgstr ""
 #: model:ir.actions.client,name:pb_client_setup.action_review
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Into the system"
 msgstr "Đưa vào hệ thống"
 
@@ -8630,3 +8653,772 @@ msgstr "Nhập ngày trong tháng hoặc số ngày làm việc trước ngày t
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "For late changes, enter next pay, extra pay run or reopen."
 msgstr "Đối với thay đổi muộn, hãy nhập kỳ sau, kỳ bổ sung hoặc mở lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Files"
+msgstr "Tệp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Call notes"
+msgstr "Ghi chú cuộc gọi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Notepad"
+msgstr "Sổ tay"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose a PDF, Excel or Word file, or a JPG, PNG or WebP picture."
+msgstr "Chọn tệp PDF, Excel, Word hoặc ảnh JPG, PNG, WebP."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose a JPG, PNG or WebP picture."
+msgstr "Chọn ảnh JPG, PNG hoặc WebP."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose where this came from."
+msgstr "Chọn nguồn thông tin."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Split this text into smaller parts and try again."
+msgstr "Chia nội dung thành các phần ngắn hơn rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "New page"
+msgstr "Trang mới"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Use a short name on one line."
+msgstr "Nhập tên ngắn trên một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "You cannot open this file."
+msgstr "Bạn không thể mở tệp này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Open the set-up plan first."
+msgstr "Hãy mở kế hoạch thiết lập trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "This company is already live. You can read its document."
+msgstr "Công ty này đã bắt đầu sử dụng hệ thống. Bạn có thể đọc tài liệu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Picture"
+msgstr "Hình ảnh"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "You cannot use this picture."
+msgstr "Bạn không thể dùng ảnh này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Use Picture to add an image from your device."
+msgstr "Chọn Hình ảnh để thêm ảnh từ thiết bị của bạn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "You cannot change this page."
+msgstr "Bạn không thể thay đổi trang này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "This page changed. Copy your words before opening it again."
+msgstr "Trang đã thay đổi. Hãy sao chép nội dung của bạn trước khi mở lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Enter who said it and add a message or screenshot."
+msgstr "Nhập tên người nói và thêm tin nhắn hoặc ảnh chụp màn hình."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose a file first."
+msgstr "Hãy chọn tệp trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/collection.py:0
+msgid "Choose a date for this message."
+msgstr "Chọn ngày gửi tin nhắn này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Form"
+msgstr "Biểu mẫu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Own words"
+msgstr "Lời của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "%(place)s, %(person)s, %(date)s"
+msgstr "%(place)s, %(person)s, %(date)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Questions for you"
+msgstr "Câu hỏi dành cho bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Please check the requirements document"
+msgstr "Vui lòng kiểm tra tài liệu yêu cầu"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+#: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "Requirements document"
+msgstr "Tài liệu yêu cầu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Draft in: %(place)s"
+msgstr "Bản nháp tại: %(place)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Setting: %(place)s"
+msgstr "Cài đặt: %(place)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "%(name)s: %(answer)s"
+msgstr "%(name)s: %(answer)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "This needs a person to check it."
+msgstr "Cần có người kiểm tra mục này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Draft"
+msgstr "Bản nháp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "To-do"
+msgstr "Việc cần làm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Invite the main contact before sending the document."
+msgstr "Mời người liên hệ chính trước khi gửi tài liệu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "The document changed. Open it again before continuing."
+msgstr "Tài liệu đã thay đổi. Hãy mở lại trước khi tiếp tục."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Write up to 6,000 characters."
+msgstr "Viết tối đa 6.000 ký tự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "The client needs to answer this question."
+msgstr "Khách hàng cần trả lời câu hỏi này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "You cannot make that change to this document."
+msgstr "Bạn không thể thay đổi tài liệu theo cách này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "There are no new questions to send."
+msgstr "Không có câu hỏi mới để gửi."
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Requirements"
+msgstr "Yêu cầu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "Nothing from %(kind)s yet. Paste the first one below."
+msgstr "Chưa có nội dung từ %(kind)s. Dán tin đầu tiên bên dưới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "Paste the %(kind)s chat here. Several messages at once is fine."
+msgstr ""
+"Dán nội dung trò chuyện trên %(kind)s vào đây. Bạn có thể dán nhiều tin nhắn"
+" cùng lúc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid ""
+"%(files)s files, %(chats)s chat messages and emails, %(pages)s pages of "
+"notes."
+msgstr "%(files)s tệp, %(chats)s tin nhắn và email, %(pages)s trang ghi chú."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 file"
+msgstr "1 tệp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s files"
+msgstr "%(count)s tệp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 message"
+msgstr "1 tin nhắn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s messages"
+msgstr "%(count)s tin nhắn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 page"
+msgstr "1 trang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s pages"
+msgstr "%(count)s trang"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "· Requirements"
+msgstr "· Yêu cầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "Collect"
+msgstr "Thu thập"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "We could not save that. Check your connection and try again."
+msgstr "Không lưu được. Hãy kiểm tra kết nối và thử lại."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Where it came from"
+msgstr "Nguồn thông tin"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Sources"
+msgstr "Các nguồn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "PDF, Excel, Word, photos and scans."
+msgstr "PDF, Excel, Word, ảnh và bản quét."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "No files yet."
+msgstr "Chưa có tệp."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<i class=\"fa fa-upload\" aria-hidden=\"true\"/> Add files"
+msgstr "<i class=\"fa fa-upload\" aria-hidden=\"true\"/> Thêm tệp"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"<small>Or drop them anywhere on this page.</small><small>Up to 10 MB "
+"each.</small>"
+msgstr ""
+"<small>Hoặc thả tệp vào bất kỳ đâu trên trang này.</small><small>Mỗi tệp tối"
+" đa 10 MB.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"Paste as much as you like. New messages are added under the old ones, with "
+"date and sender."
+msgstr ""
+"Dán bao nhiêu tin nhắn cũng được. Tin mới được thêm dưới tin cũ, kèm ngày và"
+" tên người gửi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Screenshot"
+msgstr "Ảnh chụp màn hình"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Who said it"
+msgstr "Người nói"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Date"
+msgstr "Ngày"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Paste chat"
+msgstr "Dán tin nhắn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "+ Add to the thread"
+msgstr "+ Thêm vào cuộc trò chuyện"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Add a screenshot"
+msgstr "Thêm ảnh chụp màn hình"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"Write freely, one page per call or topic. Headings, lists and pictures are "
+"kept."
+msgstr ""
+"Ghi tùy ý, mỗi cuộc gọi hoặc chủ đề một trang. Tiêu đề, danh sách và hình "
+"ảnh được giữ lại."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "+ New page"
+msgstr "+ Trang mới"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Page title"
+msgstr "Tiêu đề trang"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<b>B</b> Bold"
+msgstr "<b>B</b> In đậm"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Heading"
+msgstr "Tiêu đề"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<i class=\"fa fa-list-ul\" aria-hidden=\"true\"/> List"
+msgstr "<i class=\"fa fa-list-ul\" aria-hidden=\"true\"/> Danh sách"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<i class=\"fa fa-upload\" aria-hidden=\"true\"/> Picture"
+msgstr "<i class=\"fa fa-upload\" aria-hidden=\"true\"/> Hình ảnh"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Formatting"
+msgstr "Định dạng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Page text"
+msgstr "Nội dung trang"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"<small role=\"status\"><span data-ready=\"\">Saved as you type.</span><span "
+"data-saving=\"\" hidden=\"hidden\">Saving…</span></small>"
+msgstr ""
+"<small role=\"status\"><span data-ready=\"\">Tự động lưu khi bạn "
+"nhập.</span><span data-saving=\"\" hidden=\"hidden\">Đang "
+"lưu…</span></small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<span class=\"pbgs-eyebrow\">Ready to read</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Sẵn sàng để đọc</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Read everything"
+msgstr "Đọc tất cả"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"<small>No AI service is connected. Ask your administrator.</small>\n"
+"          <small>Only what changed is updated. Your edits are kept.</small>"
+msgstr ""
+"<small>Chưa kết nối dịch vụ AI. Hãy hỏi quản trị viên.</small>\n"
+"          <small>Chỉ cập nhật phần đã thay đổi. Các chỉnh sửa của bạn được giữ lại.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<span class=\"pbgs-eyebrow\">What PayAI does with it</span>"
+msgstr "<span class=\"pbgs-eyebrow\">PayAI xử lý thông tin thế nào</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Four outcomes"
+msgstr "Bốn kết quả"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid ""
+"Matches a setting: an administrator checks it before updating. We can do it "
+"but did not ask: a draft is made. Unclear, or two sources disagree: a "
+"question for the client. We can’t do it yet: the to-do list."
+msgstr ""
+"Nếu phù hợp với cài đặt, quản trị viên kiểm tra trước khi cập nhật. Nếu làm "
+"được nhưng chưa hỏi, tạo bản nháp. Nếu chưa rõ hoặc có thông tin trái nhau, "
+"hỏi khách hàng. Nếu chưa làm được, thêm vào danh sách việc cần làm."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Contents"
+msgstr "Mục lục"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<b>Whole document</b>"
+msgstr "<b>Toàn bộ tài liệu</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "requirements"
+msgstr "yêu cầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid ", question open"
+msgstr ", còn câu hỏi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Areas"
+msgstr "Các phần"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span class=\"pbgs-eyebrow\">Requirements document</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Tài liệu yêu cầu</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "requirements ·"
+msgstr "yêu cầu ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "linked to a setting · updated"
+msgstr "liên kết với cài đặt · cập nhật"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span>From</span>"
+msgstr "<span>Nguồn</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Everything"
+msgstr "Tất cả"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span>Show</span>"
+msgstr "<span>Hiển thị</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "All"
+msgstr "Tất cả"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid ""
+"Files, chats and notes have not been read yet. Only answers from the form "
+"are shown."
+msgstr ""
+"Chưa đọc tệp, tin nhắn và ghi chú. Hiện chỉ có câu trả lời từ biểu mẫu."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Files, chats and notes have not been read yet."
+msgstr "Chưa đọc tệp, tin nhắn và ghi chú."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Go to Collect"
+msgstr "Đến phần Thu thập"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Nothing matches these filters."
+msgstr "Không có kết quả phù hợp với các bộ lọc này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "No requirements yet."
+msgstr "Chưa có yêu cầu."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "No requirements in this area yet."
+msgstr "Phần này chưa có yêu cầu."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "(edited)"
+msgstr "(đã chỉnh sửa)"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Sent"
+msgstr "Đã gửi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Open the setting"
+msgstr "Mở cài đặt"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Change in the form"
+msgstr "Thay đổi trong biểu mẫu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Ask the client"
+msgstr "Hỏi khách hàng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Comment"
+msgstr "Bình luận"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Not a requirement"
+msgstr "Không phải yêu cầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "+ Add a requirement"
+msgstr "+ Thêm yêu cầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<option value=\"own\">Own words</option>"
+msgstr "<option value=\"own\">Lời của bạn</option>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Source"
+msgstr "Nguồn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid ""
+"<select name=\"kind\" aria-label=\"What happens next\"><option value=\"manual\">Needs you</option>\n"
+"                <option value=\"ask\">Question for the client</option><option value=\"todo\">To-do</option></select>"
+msgstr ""
+"<select name=\"kind\" aria-label=\"Bước tiếp theo\"><option value=\"manual\">Bạn cần kiểm tra</option>\n"
+"                <option value=\"ask\">Câu hỏi cho khách hàng</option><option value=\"todo\">Việc cần làm</option></select>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid ""
+"<small>Press a source tag to see the original words. The icons at the end of"
+" a line open the setting, edit the line, or drop it.</small>"
+msgstr ""
+"<small>Nhấn vào nhãn nguồn để xem nguyên văn. Dùng các biểu tượng cuối dòng "
+"để mở cài đặt, sửa hoặc bỏ dòng.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span class=\"pbgs-eyebrow\">At a glance</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Tổng quan</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "See them as settings →"
+msgstr "Xem dưới dạng cài đặt →"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span class=\"pbgs-eyebrow\">Questions for the client</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Câu hỏi cho khách hàng</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "No open questions."
+msgstr "Không còn câu hỏi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Send all"
+msgstr "Gửi cả"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "to the client"
+msgstr "cho khách hàng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<span class=\"pbgs-eyebrow\">Share</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Chia sẻ</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Download as Word"
+msgstr "Tải xuống bản Word"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Confirmed by the client"
+msgstr "Khách hàng đã xác nhận"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Send to confirm"
+msgstr "Gửi để xác nhận"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Looks right"
+msgstr "Đúng rồi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(files)s, %(chats)s, %(pages)s."
+msgstr "%(files)s, %(chats)s, %(pages)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 requirement"
+msgstr "1 yêu cầu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s requirements"
+msgstr "%(count)s yêu cầu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 chat message or email"
+msgstr "1 tin nhắn hoặc email"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s chat messages and emails"
+msgstr "%(count)s tin nhắn và email"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "1 page of notes"
+msgstr "1 trang ghi chú"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/requirements.py:0
+msgid "%(count)s pages of notes"
+msgstr "%(count)s trang ghi chú"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "We can do this"
+msgstr "Có thể thực hiện"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Question for the client"
+msgstr "Câu hỏi cho khách hàng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "We can’t do this yet"
+msgstr "Chưa thể thực hiện"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "Step 3 of 5"
+msgstr "Bước 3 trên 5"

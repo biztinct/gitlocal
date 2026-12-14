@@ -210,3 +210,29 @@ class TestClientWelcome(HttpCase):
         self.assertEqual(saved.json()['summary'], 'Each Friday')
         doc = html.fromstring(self.url_open(url).content)
         self.assertEqual(doc.xpath('//textarea[@name="words"]/text()'), ['Each Friday'])
+
+    def test_t2_document_and_sources(self):
+        self.authenticate(None, None)
+        login = html.fromstring(self.url_open('/web/login').content)
+        csrf = login.xpath('//input[@name="csrf_token"]/@value')[0]
+        self.url_open('/web/login', data={'login': 'orchid-http-case@example.invalid',
+            'password': self.password, 'csrf_token': csrf, 'redirect': '/client-setup'})
+        chats = ['chat-%s' % c.id for c in self.env['pb.cs.channel'].search([])]
+        for kind in ['files', 'note', 'call'] + chats:
+            page = self.url_open('/client-setup/requirements?kind=' + kind)
+            self.assertEqual(page.status_code, 200)
+            self.assertEqual(page.headers['Cache-Control'], 'no-store')
+            content = html.fromstring(page.content)
+            self.assertTrue(content.xpath('//main'))
+            self.assertFalse(content.xpath('//a[contains(@href,"/bizapp/")]'))
+            self.assertNotIn('Odoo', content.xpath('//body')[0].text_content())
+        token = content.xpath('//input[@name="csrf_token"]/@value')[0]
+        saved = self.url_open('/client-setup/collect', data={'kind': 'note', 'name': 'Demo', 'body': '<h2>Pay</h2>', 'csrf_token': token})
+        self.assertTrue(saved.json()['ok'])
+        page = self.url_open('/client-setup/requirements?view=document')
+        self.assertEqual(page.status_code, 200)
+        content = html.fromstring(page.content)
+        self.assertFalse(content.xpath('//a[contains(@href,"/bizapp/")]'))
+        doc = self.url_open('/client-setup/requirements.docx')
+        self.assertEqual(doc.status_code, 200)
+        self.assertTrue(doc.content.startswith(b'PK'))

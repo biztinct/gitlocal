@@ -30,7 +30,7 @@
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
             t-att-data-revision="str(answer.revision or 0)" t-att-data-locked="'1' if locked else '0'">
         <header class="pbgs-top"><div class="pbgs-crumb"><b t-out="plan.company_id.name"/> · Getting set up</div>
-          <span>Step 2 of 5</span>
+          <span>Step 2 of 5</span><a class="cs-link" data-question-link="" href="/client-setup/requirements">Requirements</a>
           <span role="status" data-save-state=""><span data-saved="">Saved</span><span data-saving="" hidden="hidden">Saving…</span></span>
           <div class="pbgs-sp"/><form class="cs-controls" action="/client-setup/language" method="post" data-language="">
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

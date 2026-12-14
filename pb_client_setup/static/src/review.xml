@@ -3,7 +3,7 @@
     <div class="pbim pbgs cs-plan cs-review">
       <header class="pbgs-top">
         <span class="pbgs-crumb"><b t-if="state.data" t-esc="state.data.company"/> · Settings from the set-up</span>
-        <div class="pbgs-sp"/><span class="pbgs-prog">Step 4 of 5</span>
+        <div class="pbgs-sp"/><a class="cs-link" href="/client-setup/requirements?view=document">Requirements document</a><span class="pbgs-prog">Step 4 of 5</span>
       </header>
       <main class="pbgs-col">
         <div t-if="state.error" role="alert" class="pbgs-hint pbgs-hint--warn">

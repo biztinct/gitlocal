@@ -1,0 +1,255 @@
+"""The requirements document and the private history of edits and decisions."""
+from collections import Counter, defaultdict
+import hashlib
+import json
+
+from markupsafe import Markup
+
+from odoo import api, fields, models
+from odoo.exceptions import AccessError, UserError
+from odoo.tools import format_date
+
+
+class DocumentLine(models.Model):
+    _name = 'pb.cs.line'
+    _description = 'Written requirement'
+    _order = 'id'
+
+    plan_id = fields.Many2one('pb.cs.plan', required=True, index=True, ondelete='cascade')
+    area_id = fields.Many2one('pb.cs.area', required=True, ondelete='restrict')
+    author_id = fields.Many2one('res.users', required=True, ondelete='restrict')
+    statement = fields.Text(required=True)
+    source = fields.Char(required=True)
+    quote = fields.Text(required=True)
+    kind = fields.Selection([('ask', 'Question'), ('todo', 'To-do'), ('manual', 'Needs you')], required=True)
+    revision = fields.Integer(default=1)
+    dropped = fields.Boolean()
+    todo = fields.Selection([('new', 'Not started'), ('planned', 'Planned'), ('done', 'Done')], default='new')
+
+
+class DocumentEvent(models.Model):
+    _name = 'pb.cs.document.event'
+    _description = 'Requirements document history'
+    _order = 'id'
+
+    plan_id = fields.Many2one('pb.cs.plan', required=True, index=True, ondelete='cascade')
+    user_id = fields.Many2one('res.users', required=True, ondelete='restrict')
+    number = fields.Char()
+    revision = fields.Integer()
+    action = fields.Char(required=True)
+    text = fields.Text()
+    token = fields.Char()
+
+
+class Document(models.Model):
+    _inherit = 'pb.cs.plan'
+
+    def _line_scope(self, person):
+        enabled = self.area_ids.filtered('enabled')
+        if person and person != self.main_contact_id:
+            enabled = enabled.filtered(lambda a: a.owner_id == person and self.mode == 'client')
+        return enabled.area_id.sorted('sequence')
+
+    def _written(self, person):
+        domain = [('plan_id', '=', self.id), ('dropped', '=', False),
+                  ('area_id', 'in', self._line_scope(person).ids)]
+        if person and person != self.main_contact_id:
+            domain.append(('author_id', '=', person.user_id.id))
+        return self.env['pb.cs.line'].search(domain)
+
+    def _document_types(self):
+        return {'form': self.env._('Form'), **self._source_kinds(), 'own': self.env._('Own words')}
+
+    def _document_numbers(self):
+        # All revisions, including superseded answers and dropped statements,
+        # retain their places. Never renumber by area, filter, or reader.
+        answers = self.env['pb.cs.answer'].with_context(active_test=False).search(
+            [('plan_id', '=', self.id)], order='id')
+        own = self.env.ref('pb_client_setup.q_in_16')
+        written = self.env['pb.cs.line'].search([('plan_id', '=', self.id)], order='id')
+        counts = Counter()
+        numbers = {}
+        for answer in answers:
+            prefix = 'W' if answer.question_id == own else 'F'
+            counts[prefix] += 1
+            numbers[answer.id] = '%s-%02d' % (prefix, counts[prefix])
+        for i, entry in enumerate(written, 1):
+            numbers[-entry.id] = 'R-%02d' % i
+        return numbers
+
+    def _written_row(self, entry, types, numbers):
+        source = types.get(entry.source, self.env._('Own words'))
+        return {'id': -entry.id, 'number': numbers[-entry.id], 'revision': entry.revision,
+                'area': entry.area_id.name, 'name': entry.statement, 'text': entry.statement,
+                'source': self.env._('%(place)s, %(person)s, %(date)s', place=source,
+                    person=entry.author_id.name, date=format_date(self.env, entry.create_date.date())),
+                'kind': entry.kind, 'link': {'label': self.env._('Requirements document'), 'action': False},
+                'todo': entry.todo, 'issue': '', 'suggestion': self.env._('Ask the team to check this by hand until it can be set up.')}
+
+    @api.model
+    def _review_lines(self, plan):
+        rows, skipped = super()._review_lines(plan)
+        if plan:
+            types = plan._document_types()
+            numbers = plan._document_numbers()
+            for line in plan._written(plan.main_contact_id):
+                rows.append((plan._written_row(line, types, numbers), plan.env['pb.cs.answer'], line, None))
+        return rows, skipped
+
+    @api.model
+    def _save_review(self, answer, requirement, changes):
+        if requirement._name == 'pb.cs.line':
+            if set(changes) != {'todo'} or requirement.kind != 'todo':
+                raise AccessError(self.env._('Choose a current row and try again.'))
+            requirement.write(changes)
+            return requirement
+        return super()._save_review(answer, requirement, changes)
+
+    @api.model
+    def _document(self, plan, person):
+        questions = plan._question_scope(person)
+        areas = (plan._line_scope(person) | questions.area_id).sorted('sequence')
+        types = plan._document_types()
+        numbers = plan._document_numbers()
+        rows = []
+        # Use the scoped current answers only. Earlier records never contribute
+        # a summary, a filename, a comment, or an export row after a referral.
+        form, _skips = self._form_lines(plan, questions)
+        dates = []
+        for row, answer, decision, adapter in form:
+            q = answer.question_id
+            kind = row['kind']
+            if kind in ('manual', 'rejected'):
+                kind = 'draft'
+            if kind in ('updated', 'pending'):
+                kind = 'set'
+            own = q.bank_key == 'IN-16'
+            value = answer.value or {}
+            quote = value.get('words') or '\n'.join(
+                q._summary({'rows': [r]}) for r in value.get('rows', [])) or q._summary(value)
+            if answer.file_ids:
+                quote = '\n'.join(filter(None, [quote, ', '.join(answer.file_ids.mapped('name'))]))
+            target = row['link']
+            label = target['label']
+            url = ''
+            if not person and target.get('action') and kind in ('set', 'draft'):
+                action = self.env.ref(target['action'], raise_if_not_found=False)
+                if action:
+                    url = '/bizapp/' + (action.sudo().path or 'action-%s' % action.id)
+            note = self.env._('Draft in: %(place)s', place=label) if kind == 'draft' else self.env._('Setting: %(place)s', place=label)
+            if kind == 'todo':
+                note = row['suggestion']
+            elif kind == 'ask':
+                note = self.env._('The client needs to answer this question.')
+            statement = row['text']
+            if statement != q.name and not own:
+                if row['name'].endswith('?'):
+                    statement = row['name'] + ' ' + statement
+                else:
+                    statement = self.env._('%(name)s: %(answer)s', name=row['name'], answer=statement)
+            rows.append(dict(number=numbers[answer.id], area=q.area_id.id,
+                revision=answer.revision, statement=statement, kind=kind, source='own' if own else 'form',
+                origin=row['source'], quote=quote or q.name, note=note, url=url, question=q.id,
+                edited=bool(decision.reviewed and decision.reviewed != answer.value), entry=0))
+            dates.append(answer.write_date)
+        for entry in plan._written(person):
+            row = plan._written_row(entry, types, numbers)
+            note = row['suggestion'] if entry.kind == 'todo' else self.env._('This needs a person to check it.')
+            rows.append(dict(number=row['number'], area=entry.area_id.id, revision=entry.revision,
+                statement=entry.statement, kind='draft' if entry.kind == 'manual' else entry.kind,
+                source=entry.source, origin=row['source'], quote=entry.quote, note=note, url='',
+                question=0, edited=entry.revision > 1, entry=entry.id))
+            dates.append(entry.write_date)
+        # The digest must agree for readers using different languages.
+        token = hashlib.sha256(json.dumps([plan.id, plan.main_contact_id.id,
+            sorted((r['number'], r['revision'], r['area']) for r in rows),
+            sorted((a.id, d.id, d.decision or '') for _, a, d, _ in form)]).encode()).hexdigest()
+        by_area = defaultdict(list)
+        indexed = {}
+        for row in rows:
+            row.update(sent=False, comments=[])
+            indexed[row['number']] = row
+            by_area[row['area']].append(row)
+        confirmation = ''
+        history = plan.env['pb.cs.document.event'].search([('plan_id', '=', plan.id),
+            ('action', 'in', ['comment', 'send', 'share', 'confirm'])])
+        for event in history:
+            if event.action in ('share', 'confirm') and event.token == token:
+                confirmation = event.action
+            row = indexed.get(event.number)
+            if not row or event.revision != row['revision']:
+                continue
+            if event.action == 'send':
+                row['sent'] = True
+            if event.action == 'comment':
+                row['comments'].append((event.user_id.name, event.text))
+        sources = Counter(r['source'] for r in rows)
+        counts = Counter(r['kind'] for r in rows)
+        writable = set(plan._line_scope(person).ids)
+        sections = [{'area': a, 'rows': by_area[a.id], 'open': any(r['kind'] == 'ask' for r in by_area[a.id]),
+                     'add': a.id in writable} for a in areas]
+        return {'outcomes': {'set': self.env._('Updates the setting'), 'draft': self.env._('We can do this'),
+                    'ask': self.env._('Question for the client'), 'todo': self.env._('We can’t do this yet')},
+                'lines': rows, 'sections': sections, 'token': token, 'confirmation': confirmation,
+                'types': types, 'sources': sources, 'counts': counts, 'updated': format_date(plan.env,
+                    max(dates).date() if dates else fields.Date.context_today(plan)),
+                'kinds': {'set': self.env._('Setting'), 'draft': self.env._('Draft'),
+                          'ask': self.env._('Question'), 'todo': self.env._('To-do')},
+                'asks': [r for r in rows if r['kind'] == 'ask'],
+                'unsent': [r for r in rows if r['kind'] == 'ask' and not r['sent']]}
+
+    def _send_document(self, questions):
+        person = self.main_contact_id
+        if not person.user_id.active or not person.user_id.share or not person.user_id._has_group('pb_client_setup.group_cs_client'):
+            raise UserError(self.env._('Invite the main contact before sending the document.'))
+        language = self.with_context(lang=person.user_id.lang).env
+        title = language._('Questions for you') if questions else language._('Please check the requirements document')
+        link = self.company_id.get_base_url().rstrip('/') + '/client-setup/requirements?view=document'
+        body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (title, link, language._('Requirements document'))
+        self.env['mail.mail'].create({'email_to': person.user_id.login, 'subject': title,
+                                     'body_html': body, 'auto_delete': True})
+
+    @api.model
+    def _change_document(self, action, token, number='', statement='', area=0, source='', kind='manual'):
+        plan, person = self._document_actor(changing=True)
+        doc = self._document(plan, person)
+        if token != doc['token']:
+            raise UserError(self.env._('The document changed. Open it again before continuing.'))
+        statement = statement.strip()
+        if action in ('add', 'edit', 'comment') and (not statement or len(statement) > 6000 or '\x00' in statement):
+            raise UserError(self.env._('Write up to 6,000 characters.'))
+        row = next((r for r in doc['lines'] if r['number'] == number), None)
+
+        def record(selected=None, text=''):
+            plan.env['pb.cs.document.event'].create({'plan_id': plan.id, 'user_id': self.env.uid,
+                'action': action, 'number': selected['number'] if selected else False, 'token': token,
+                'revision': selected['revision'] if selected else 0, 'text': text})
+
+        if action == 'add' and area in plan._line_scope(person).ids and source in doc['types'] and (
+                source != 'form' and kind in ('ask', 'manual', 'todo')):
+            plan.env['pb.cs.line'].create({'plan_id': plan.id, 'area_id': area, 'author_id': self.env.uid,
+                'statement': statement, 'source': source, 'quote': statement, 'kind': kind})
+        elif action in ('edit', 'drop') and row and row['entry']:
+            entry = plan.env['pb.cs.line'].browse(row['entry'])
+            record(row, entry.statement)
+            entry.write({'revision': entry.revision + 1, **(
+                {'statement': statement} if action == 'edit' else {'dropped': True})})
+        elif action == 'comment' and row:
+            record(row, statement)
+            if doc['confirmation'] == 'confirm':
+                plan.env['pb.cs.document.event'].create({'plan_id': plan.id, 'user_id': self.env.uid,
+                    'action': 'share', 'token': token})
+        elif action == 'confirm' and person and person == plan.main_contact_id and doc['confirmation'] == 'share':
+            record()
+        elif action == 'share' and not person and doc['lines'] and doc['confirmation'] != 'share':
+            plan._send_document(False)
+            record()
+        elif action == 'send' and not person:
+            selected = [r for r in doc['unsent'] if not number or r['number'] == number]
+            if not selected:
+                raise UserError(self.env._('There are no new questions to send.'))
+            plan._send_document(True)
+            for question in selected:
+                record(question)
+        else:
+            raise AccessError(self.env._('You cannot make that change to this document.'))

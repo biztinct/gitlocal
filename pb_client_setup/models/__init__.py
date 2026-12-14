@@ -1,2 +1,2 @@
 from . import plan, access, answers, question_editor
-from . import review
+from . import review, collection, document

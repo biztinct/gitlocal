@@ -28,7 +28,7 @@ class ReviewDownload(http.Controller):
             for column, width in enumerate([10, 54, 30, 52, 20]):
                 sheet.set_column(column, column, width)
             for index, row in enumerate((r for r in review['rows'] if r['kind'] == 'todo'), 1):
-                sheet.write_row(index, 0, [row['id'], row['text'], row['source'], row['suggestion'], statuses[row['todo']]], text)
+                sheet.write_row(index, 0, [row.get('number') or row['id'], row['text'], row['source'], row['suggestion'], statuses[row['todo']]], text)
         return request.make_response(out.getvalue(), headers=[
             ('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
             ('Content-Disposition', 'attachment; filename="to-do.xlsx"'), ('Cache-Control', 'no-store')])

@@ -7,3 +7,4 @@ access_cs_plan_area_admin,Set-up plan_area administrator,model_pb_cs_plan_area,b
 access_pb_cs_answer_admin,Client answers,model_pb_cs_answer,base.group_system,1,1,1,1
 access_pb_cs_answer_file_admin,Files for a question,model_pb_cs_answer_file,base.group_system,1,1,1,1
 access_cs_review_admin,Review set-up requirements,model_pb_cs_requirement,base.group_system,1,0,0,0
+access_cs_channel_admin,Conversation types,model_pb_cs_channel,base.group_system,1,1,1,0
