@@ -562,18 +562,57 @@ class Payday(SettingAdapter):
     def label(self):
         return self.env._('Payroll › Pay calendar')
 
+    @property
+    def review(self):
+        return self.key == 'PY-03'
+
+    def _schemes(self):
+        return self.env['pb.formula.blueprint'].search([
+            ('company_id', '=', self.env.company.id), ('config_id.state', '=', 'draft')], limit=2)
+
+    def link(self):
+        link = super().link()
+        link['label'] = self.env._('Payroll › Set up pay')
+        if 'pb.formula.blueprint' in self.env and self.env['pb.formula.blueprint'].has_access('read'):
+            schemes = self._schemes()
+            if len(schemes) == 1:
+                link.update(label=self.label,
+                            context={'config_id': schemes.config_id.id, 'mode': 'edit', 'step': 'rules'})
+        return link
+
     def validate(self, payload):
+        if self.key == 'PY-03':
+            return super().validate(payload)
         if payload.get('choice') != 'last_working':
             return [self.env._('This calendar needs a pay day in the same month. Check the client’s wording before choosing a date.')]
         return []
 
+    def _calendar(self, payload):
+        if self.key == 'PY-02':
+            return {'payday_rule': 'last_working'}
+        if len(payload['rows']) != 1:
+            raise UserError(self.env._('Choose a single draft pay scheme in Payroll first.'))
+        row = payload['rows'][0]
+        day, before, late = [row.get(str(i), '').strip().casefold() for i in range(3)]
+        if bool(day) == bool(before):
+            raise UserError(self.env._('Enter a day of the month or the number of working days before pay day.'))
+        calendar = ({'cutoff_rule': 'fixed', 'cutoff_day': int(day)} if day else
+                    {'cutoff_rule': 'before_payday', 'cutoff_days_before': int(before)})
+        if late:
+            options = {'next pay': 'next_cycle', 'next month': 'next_cycle', 'kỳ sau': 'next_cycle',
+                       'periode berikutnya': 'next_cycle', 'extra pay run': 'off_cycle', 'kỳ bổ sung': 'off_cycle',
+                       'penggajian tambahan': 'off_cycle', 'reopen': 'reopen', 'mở lại': 'reopen', 'buka kembali': 'reopen'}
+            if late not in options:
+                raise UserError(self.env._('For late changes, enter next pay, extra pay run or reopen.'))
+            calendar['late_inputs'] = options[late]
+        return calendar
+
     def _save(self, payload):
-        schemes = self.env['pb.formula.blueprint'].search([
-            ('company_id', '=', self.env.company.id), ('config_id.state', '=', 'draft')])
+        schemes = self._schemes()
         if len(schemes) != 1:
             raise UserError(self.env._('Choose a single draft pay scheme in Payroll first.'))
         saved = self.env['pb.blueprint.studio'].bp_calendar_save(schemes.config_id.id,
-            calendar={'payday_rule': 'last_working'}, revision=schemes.revision)
+            calendar=self._calendar(payload), revision=schemes.revision)
         if not saved.get('ok'):
             raise UserError(saved['reason'])
         return [schemes.id]
@@ -711,7 +750,7 @@ ADAPTERS = {
     'CO-01': Company, 'CO-02': Company, 'CO-03': Company, 'CO-04': Company,
     'WS-19': Access, 'CO-05': Section, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
     'WF-01': Shifts, 'WF-02': Weeks, 'WF-05': Holidays, 'WF-07': Late,
-    'WF-15': Overtime, 'LV-02': Leave, 'PY-02': Payday,
+    'WF-15': Overtime, 'LV-02': Leave, 'PY-02': Payday, 'PY-03': Payday,
 }
 
 

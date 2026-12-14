@@ -29,3 +29,4 @@ and say what replaced it.
 | CS22 | 2026-12-14 | The calendar’s fixed day is in the pay month. | Keep the fifth and tenth of the following month for review. Never move a pay day into the wrong month to fit a choice. |
 | CS23 | 2026-12-14 | The normal Roles screen can send a grant to Approvals. | Use the same screen service. Record the source only after a grant takes effect. Refuse a delayed onboarding approval after launch or after the form answer changes. |
 | CS24 | 2026-12-14 | An amount after an extra approval applies to that step. | The original approver always sees the request. A second approver for amounts above 500 sees 501 and does not see 500. |
+| CS25 | 2026-12-14 | The pay calendar belongs to one draft scheme. | Open that draft in Pay rules when it is the only visible one. Require a single draft to save a cut-off or pay day. Never choose the first of several. |

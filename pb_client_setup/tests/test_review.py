@@ -254,3 +254,23 @@ class TestReview(TransactionCase):
         caps = self.env['pb.settings'].with_company(self.company).ot_ceiling()['caps']
         self.assertEqual(caps['weekly_cap'], 12)
         self.assertEqual(caps['annual_cap_special'], 220)
+
+    def test_pay_calendar_preserves_the_selected_scheme(self):
+        if 'pb.blueprint.studio' not in self.env:
+            self.skipTest('Pay calendar is optional.')
+        studio = self.env['pb.blueprint.studio'].with_company(self.company)
+        self.answer('py_02', {'choice': 'last_working'})
+        self.assertEqual(self.service.review_settings()['rows'][0]['link']['context'], {})
+        created = studio.bp_start({'name': 'Fern Hollow monthly', 'country_code': 'VN',
+            'cycle_type': 'regular', 'template_key': 'blank', 'situations': {}}, 'fern-hollow-calendar')
+        self.assertTrue(created.get('ok'), created)
+        cutoff = self.answer('py_03', {'rows': [{'0': '21', '2': 'extra pay run'}]})
+        self.change('accept', cutoff)
+        result = self.change()
+        for row in result['rows']:
+            self.assertEqual(row['kind'], 'updated', result)
+            self.assertEqual(row['link']['context']['config_id'], created['config_id'])
+        data = studio.bp_calendar_data(created['config_id'])
+        self.assertEqual(data['calendar']['cutoff_day'], 21)
+        self.assertEqual(data['calendar']['late_inputs'], 'off_cycle')
+        self.assertEqual(data['calendar']['payday_rule'], 'last_working')

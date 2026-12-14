@@ -17,7 +17,7 @@ Open **Client set-up → Into the system** as a platform administrator. The assi
 
 ## Implementation
 
-The module is `pb_client_setup` 19.0.3.0.0. It uses the existing `biz_access` module, verified installed on all five databases. No other module changed. There are 31 explicit form mappings and a common handler for the 65 named approval routes. An individual route must be connected, company-wide, unique and editable in Approvals. Existing drafts, specialised leave paths, shared routes and publication checks keep their protections. No warning is confirmed on someone's behalf.
+The module is `pb_client_setup` 19.0.3.0.1. It uses the existing `biz_access` module, verified installed on all five databases. No other module changed. There are 32 explicit form mappings and a common handler for the 65 named approval routes. An individual route must be connected, company-wide, unique and editable in Approvals. Existing drafts, specialised leave paths, shared routes and publication checks keep their protections. No warning is confirmed on someone's behalf.
 
 Each decision belongs to a revision of an answer. A transaction locks the plan, checks the list the administrator saw and uses a separate savepoint for each setting. The result and source are saved together. A repeat click, resubmission of an unchanged answer or delayed access request cannot apply a second copy. Launch serializes with these changes. The service reads the current answer only. Files and earlier answers retained for a sender do not enter a colleague's review.
 
@@ -38,11 +38,13 @@ The first focused run exposed a company mismatch. The first full run exposed an 
 | T4, T5 | Free-text pay day stayed a draft. A skipped topic appeared below the table and did not create a setting. |
 | T6 | Published a two-person approval path on the seeded generic request. Real requests for 500 and 501 reached one and two approvers respectively. Each was decided through the inbox. |
 | T7 | Accepted full blocks still left the rule unchanged until Update. The dated rule then counted 30 of 44 extra minutes. The receipt threshold from a document needs the requirements phase. |
-| T17 | Both catalogues have 1,156 distinct entries and no blank translations. The test reads localised setting, link and source text. |
+| T17 | Both catalogues have 1,159 distinct entries and no blank translations. The test reads localised setting, link and source text. |
 | T18 | The browser explained the live lock and disabled Update, draft decisions and task status. The server rejected writes and a delayed role approval. |
 | Further checks | A working week was assigned to an employee. Previously shown lists went stale after another save. The Roles service returned a real request and a second click kept the same request. |
 
 The next run used the command above with the final argument changed to `--logfile=/tmp/cs-zr-onboard/p4dates.log`. All 35 tests passed with no failures or errors. The additional checks cover the missing clock policy, minimum overtime, holiday pay, the required start date and weekly and annual limits.
+
+The final run used the same command with `--logfile=/tmp/cs-zr-onboard/p4calendar.log`. All 36 tests passed with zero errors. The additional test creates a blank monthly draft, sets the cut-off to the 21st, chooses an extra pay run for late changes, sets pay day to the last working day and reads all three choices back from the same calendar.
 
 ## Browser and prototype comparison
 
@@ -50,11 +52,15 @@ The private Chrome session used synthetic companies, staff, a training note, day
 
 Chrome opened the review from Plan, opened and closed a draft, added and removed an edit row, changed a phone number, accepted that draft, rejected a city, cycled all three task statuses, downloaded the workbook, applied the number and shifts together, and reopened the review. The workbook returned HTTP 200 and a ZIP signature. This review uses an authenticated, non-cacheable download route for the normal download link. The existing Updates desk returns workbook bytes through a model call. The saved phone number 555 0194 appeared under **Your company** in the new tab. Planned persisted after reload. The invalid pay day showed its explanation. Reload recovered. The open question and skipped summary were visible. No application error appeared in the browser console. The existing brand icon size warning also appeared on Plan. Clone asset generation retried concurrent writes during warm-up.
 
+Chrome required a start date for **Missing clock times** and accepted 12 January 2027. The company, late rule and approval links opened their respective screens in separate tabs. Minimum measured caption contrast was 4.76 to 1. The primary button measured 6.84 to 1 at rest and 8.75 to 1 on hover and keyboard focus, with a two-pixel outline. Extra room at the foot of the page lets a phone user scroll the last row clear of the help bubble.
+
+The first pay link went to a new configuration. After the correction Chrome opened **Cloud Lake Monthly**, the existing draft, in Pay rules with no console error. Choose **Calendar** there. The test administrator also needed Formula Manager access to create a draft. With no visible draft or several, the link reads **Payroll › Set up pay**. The update needs one draft and the usual write permission. Screenshots from these checks were removed.
+
 The side-by-side comparison in Chrome used the approved stage four and the populated clone. The real page has the shared product navigation, help bubble, sticky company bar and the private copy's test banner. The prototype has a presentation frame, explanatory heading and sample tabs. The real content is slightly wider and the cards and table headings are taller. The product uses studio colours, underlined destination links, higher contrast captions and status dots. The actual company, counts, names, locations, source lines and decisions replace the sample ones. Shift details wrap to separate lines. Questions without a short setting title take more room. The review adds inline draft controls, real errors, rejected and pending statuses, a collapsed question list and an empty state. The phone stacks each row and moves the action below two pairs of counters. The existing welcome tour may appear on first sign-in. Parts of that separate tour remained in English on the Indonesian sign-in. Its module is unchanged.
 
 ## Deviations and remaining work
 
-- Of 188 phase questions, 96 have a direct or conditional save path, two go to the to-do list and 90 require administrator action. The latter include apex changes, answers covering several controls without enough scope to apply them safely, imports, policy choices and settings without a suitable screen service. These show **Needs you**. Some open the parent settings page. Only the supported subset can be applied with the button.
+- Of 188 phase questions, 97 have a direct or conditional save path, two go to the to-do list and 89 require administrator action. The latter include apex changes, answers covering several controls without enough scope to apply them safely, imports, policy choices and settings without a suitable screen service. These show **Needs you**. Some open the parent settings page. Only the supported subset can be applied with the button.
 - A case asking for the fifth or tenth of the following month cannot use the current fixed-day choice. Changing it to the last working day requires an explicit edit.
 - The disabled **Start the checks** action awaits P8. The form review precedes hand-entered and extracted requirements. The source of a step reflects the last successful operation on that step, as in the existing Settings service.
 - The roster planner must still check minimum rest and consecutive days. The language to-do explains how to choose each user's language. No missing product feature was added.
@@ -73,4 +79,4 @@ The side-by-side comparison in Chrome used the approved stage four and the popul
 
 ## Ledger and release
 
-CS21–CS24 cover the company check, pay month, pending roles and conditional approval. The previous combined release already ran on Monday 14 December. This phase has not been deployed to the five active databases.
+CS21–CS25 cover the company check, pay month, pending roles and conditional approval. The previous combined release already ran on Monday 14 December. This phase has not been deployed to the five active databases.

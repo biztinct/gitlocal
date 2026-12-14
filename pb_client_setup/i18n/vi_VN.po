@@ -8612,3 +8612,21 @@ msgstr "Chọn tất cả hoặc phần vượt, rồi chọn có hoặc không 
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Start date"
 msgstr "Ngày bắt đầu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Payroll › Set up pay"
+msgstr "Bảng lương › Thiết lập lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Enter a day of the month or the number of working days before pay day."
+msgstr "Nhập ngày trong tháng hoặc số ngày làm việc trước ngày trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "For late changes, enter next pay, extra pay run or reopen."
+msgstr "Đối với thay đổi muộn, hãy nhập kỳ sau, kỳ bổ sung hoặc mở lại."

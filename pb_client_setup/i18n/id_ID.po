@@ -8768,3 +8768,24 @@ msgstr ""
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Start date"
 msgstr "Tanggal mulai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Payroll › Set up pay"
+msgstr "Penggajian › Siapkan gaji"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Enter a day of the month or the number of working days before pay day."
+msgstr ""
+"Masukkan tanggal dalam bulan atau jumlah hari kerja sebelum tanggal gajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "For late changes, enter next pay, extra pay run or reopen."
+msgstr ""
+"Untuk perubahan terlambat, masukkan periode berikutnya, penggajian tambahan "
+"atau buka kembali."
