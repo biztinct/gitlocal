@@ -1393,6 +1393,7 @@ msgstr "Revisi"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Right"
 msgstr "Sudah benar"
 
@@ -1919,6 +1920,7 @@ msgstr "Anda tidak memiliki pertanyaan untuk dijawab dalam rencana ini."
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/models/reading.py:0
 msgid "Your analyst is filling in this plan."
 msgstr "Pendamping Anda sedang mengisi rencana ini."
 
@@ -3202,6 +3204,7 @@ msgstr "Lebih mudah dijelaskan dengan kata-kata?"
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/models/reading.py:0
 msgid "Your colleague is answering this question."
 msgstr "Rekan Anda sedang menjawab pertanyaan ini."
 
@@ -8308,7 +8311,9 @@ msgstr "Memperbarui pengaturan"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "We can do this: draft ready for checking"
 msgstr "Dapat dilakukan: draf siap diperiksa"
 
@@ -9026,6 +9031,7 @@ msgstr "Dokumen sudah berubah. Buka kembali sebelum melanjutkan."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/reading.py:0
 msgid "Write up to 6,000 characters."
 msgstr "Tulis hingga 6.000 karakter."
 
@@ -9268,7 +9274,9 @@ msgid "<span class=\"pbgs-eyebrow\">Ready to read</span>"
 msgstr "<span class=\"pbgs-eyebrow\">Siap dibaca</span>"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+#: code:addons/pb_client_setup/models/reading.py:0
 msgid "Read everything"
 msgstr "Baca semua"
 
@@ -9571,6 +9579,7 @@ msgstr "Bisa dilakukan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Question for the client"
 msgstr "Pertanyaan untuk klien"
 
@@ -9584,3 +9593,157 @@ msgstr "Belum bisa dilakukan"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Step 3 of 5"
 msgstr "Langkah 3 dari 5"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "No AI service is connected. Ask your administrator."
+msgstr "Belum ada layanan AI yang terhubung. Hubungi administrator Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Read again: %(count)s new"
+msgstr "Baca lagi: %(count)s baru"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "We could not read %(count)s items. Paste the missing text in Notepad."
+msgstr ""
+"Kami tidak dapat membaca %(count)s bagian. Tempel teks yang belum terbaca di"
+" Buku catatan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Today’s reading limit has been reached. Try again tomorrow."
+msgstr "Batas bacaan hari ini sudah tercapai. Coba lagi besok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Read everything again"
+msgstr "Baca semua lagi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Add a file, message or note first."
+msgstr "Tambahkan file, pesan atau catatan terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "We could not read the text. Paste the words in Notepad and try again."
+msgstr "Teks tidak dapat dibaca. Tempel teks di Buku catatan dan coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Open the question that was sent to you."
+msgstr "Buka pertanyaan yang dikirim kepada Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "The reader did not finish. Your work is safe. Try again."
+msgstr "Pembacaan belum selesai. Pekerjaan Anda tetap tersimpan. Coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Which rule should we use? %(first)s / %(second)s"
+msgstr "Aturan mana yang harus digunakan? %(first)s / %(second)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Check this requirement in the form."
+msgstr "Periksa kebutuhan ini di formulir."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "You changed the wording. Enter the matching answer in the form."
+msgstr "Anda mengubah kalimatnya. Masukkan jawaban yang sesuai di formulir."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Check the existing answer in the form first."
+msgstr "Periksa dulu jawaban yang ada di formulir."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Open the document again before deciding."
+msgstr "Buka dokumen lagi sebelum memutuskan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Save your words before reading them."
+msgstr "Simpan teks sebelum membacanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "This rule is already in the form."
+msgstr "Aturan ini sudah ada di formulir."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Fits: %(topic)s"
+msgstr "Sesuai dengan: %(topic)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "We can't do this yet: on the to-do list"
+msgstr "Belum bisa dilakukan: masuk daftar tugas"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Reading everything…"
+msgstr "Membaca semuanya…"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "<span class=\"pbgs-prog\">Step 3 of 5</span>"
+msgstr "<span class=\"pbgs-prog\">Langkah 3 dari 5</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<progress/> Reading everything…"
+msgstr "<progress/> Membaca semuanya…"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<small>Only what changed is updated. Your edits are kept.</small>"
+msgstr ""
+"<small>Hanya bagian yang berubah yang diperbarui. Perubahan Anda tetap "
+"tersimpan.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid ""
+"<span role=\"status\" data-save-state=\"\"><span data-"
+"saved=\"\">Saved</span><span data-saving=\"\" "
+"hidden=\"hidden\">Saving…</span></span>"
+msgstr ""
+"<span role=\"status\" data-save-state=\"\"><span data-"
+"saved=\"\">Tersimpan</span><span data-saving=\"\" "
+"hidden=\"hidden\">Menyimpan…</span></span>"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid ""
+"We found no new rules we could match to your words. Your answers are safe."
+msgstr ""
+"Kami tidak menemukan aturan baru yang sesuai dengan tulisan Anda. Jawaban "
+"Anda tetap tersimpan."

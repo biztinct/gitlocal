@@ -1386,6 +1386,7 @@ msgstr "Lần sửa"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Right"
 msgstr "Đúng rồi"
 
@@ -1881,6 +1882,7 @@ msgstr "Bạn không có câu hỏi nào cần trả lời trong kế hoạch n�
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/models/reading.py:0
 msgid "Your analyst is filling in this plan."
 msgstr "Người phụ trách đang trả lời giúp bạn trong kế hoạch này."
 
@@ -3138,6 +3140,7 @@ msgstr "Bạn muốn giải thích bằng lời?"
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/models/reading.py:0
 msgid "Your colleague is answering this question."
 msgstr "Đồng nghiệp đang trả lời câu hỏi này."
 
@@ -8162,7 +8165,9 @@ msgstr "Cập nhật cài đặt"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "We can do this: draft ready for checking"
 msgstr "Có thể thực hiện: bản nháp sẵn sàng để kiểm tra"
 
@@ -8866,6 +8871,7 @@ msgstr "Tài liệu đã thay đổi. Hãy mở lại trước khi tiếp tục.
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/reading.py:0
 msgid "Write up to 6,000 characters."
 msgstr "Viết tối đa 6.000 ký tự."
 
@@ -9108,7 +9114,9 @@ msgid "<span class=\"pbgs-eyebrow\">Ready to read</span>"
 msgstr "<span class=\"pbgs-eyebrow\">Sẵn sàng để đọc</span>"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+#: code:addons/pb_client_setup/models/reading.py:0
 msgid "Read everything"
 msgstr "Đọc tất cả"
 
@@ -9409,6 +9417,7 @@ msgstr "Có thể thực hiện"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Question for the client"
 msgstr "Câu hỏi cho khách hàng"
 
@@ -9422,3 +9431,154 @@ msgstr "Chưa thể thực hiện"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Step 3 of 5"
 msgstr "Bước 3 trên 5"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "No AI service is connected. Ask your administrator."
+msgstr "Chưa kết nối dịch vụ AI. Hãy hỏi quản trị viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Read again: %(count)s new"
+msgstr "Đọc lại: %(count)s mục mới"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "We could not read %(count)s items. Paste the missing text in Notepad."
+msgstr "Không đọc được %(count)s mục. Dán nội dung còn thiếu vào Sổ tay."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Today’s reading limit has been reached. Try again tomorrow."
+msgstr "Đã hết lượt đọc hôm nay. Hãy thử lại vào ngày mai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Read everything again"
+msgstr "Đọc lại tất cả"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Add a file, message or note first."
+msgstr "Trước tiên, hãy thêm tệp, tin nhắn hoặc ghi chú."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "We could not read the text. Paste the words in Notepad and try again."
+msgstr "Không đọc được nội dung. Hãy dán nội dung vào Sổ tay rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Open the question that was sent to you."
+msgstr "Mở câu hỏi đã gửi cho bạn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "The reader did not finish. Your work is safe. Try again."
+msgstr "Chưa đọc xong. Nội dung của bạn vẫn còn. Hãy thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Which rule should we use? %(first)s / %(second)s"
+msgstr "Nên dùng quy tắc nào? %(first)s / %(second)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Check this requirement in the form."
+msgstr "Kiểm tra yêu cầu này trong biểu mẫu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "You changed the wording. Enter the matching answer in the form."
+msgstr "Bạn đã sửa nội dung. Hãy nhập câu trả lời tương ứng trong biểu mẫu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Check the existing answer in the form first."
+msgstr "Trước tiên, hãy kiểm tra câu trả lời hiện tại trong biểu mẫu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Open the document again before deciding."
+msgstr "Hãy mở lại tài liệu trước khi quyết định."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Save your words before reading them."
+msgstr "Hãy lưu nội dung trước khi đọc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "This rule is already in the form."
+msgstr "Quy tắc này đã có trong biểu mẫu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Fits: %(topic)s"
+msgstr "Phù hợp với: %(topic)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "We can't do this yet: on the to-do list"
+msgstr "Chưa thể thực hiện: đã đưa vào danh sách việc cần làm"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Reading everything…"
+msgstr "Đang đọc tất cả…"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "<span class=\"pbgs-prog\">Step 3 of 5</span>"
+msgstr "<span class=\"pbgs-prog\">Bước 3 trên 5</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<progress/> Reading everything…"
+msgstr "<progress/> Đang đọc tất cả…"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<small>Only what changed is updated. Your edits are kept.</small>"
+msgstr ""
+"<small>Chỉ cập nhật phần đã thay đổi. Các chỉnh sửa của bạn được giữ "
+"lại.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid ""
+"<span role=\"status\" data-save-state=\"\"><span data-"
+"saved=\"\">Saved</span><span data-saving=\"\" "
+"hidden=\"hidden\">Saving…</span></span>"
+msgstr ""
+"<span role=\"status\" data-save-state=\"\"><span data-saved=\"\">Đã "
+"lưu</span><span data-saving=\"\" hidden=\"hidden\">Đang lưu…</span></span>"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid ""
+"We found no new rules we could match to your words. Your answers are safe."
+msgstr ""
+"Chúng tôi chưa tìm thấy quy tắc mới nào khớp với lời bạn viết. Câu trả lời "
+"của bạn vẫn được giữ nguyên."

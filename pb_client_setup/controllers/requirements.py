@@ -44,7 +44,11 @@ def word_document(company, title, document):
         for row in section['rows']:
             paragraph('%s   %s' % (row['number'], row['statement']), bold=True)
             paragraph(document['kinds'][row['kind']] + ' · ' + row['origin'], 19)
-            paragraph('“%s”' % row['quote'], 19)
+            if row.get('proof'):
+                for ref in row['proof']:
+                    paragraph(ref['name'] + ' — “%s”' % ref['quote'], 19)
+            else:
+                paragraph('“%s”' % row['quote'], 19)
             paragraph(row['note'], 19)
             for author, comment in row['comments']:
                 paragraph(author + ' — ' + comment, 19)
@@ -81,6 +85,7 @@ class Requirements(http.Controller):
                     document=view == 'document', title=translate('Requirements'),
                     can_answer=bool(person or (plan.mode == 'analyst' and plan.analyst_id.id == request.env.uid)),
                     date_label=lambda d: format_date(plan.env, d, date_format='d MMM'))
+        data.update(plan._read_status(person))
         if data['document']:
             data.update(service._document(plan, person))
             data['line_count'] = lambda n: (translate('1 requirement') if n == 1 else
@@ -183,3 +188,25 @@ class Requirements(http.Controller):
         return request.make_response(data, headers=[('Cache-Control', 'no-store'),
             ('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
             ('Content-Disposition', content_disposition(title + '.docx'))])
+
+    @http.route('/client-setup/read', type='http', auth='user', methods=['POST'], sitemap=False)
+    def read_sources(self, question=0, revision=0):
+        try:
+            with request.env.cr.savepoint():
+                values = self._start()._read_collection(self._integer(question), self._integer(revision))
+            return self._response(values, 409 if values.get('error') else 200)
+        except AccessError:
+            raise Forbidden() from None
+        except UserError as error:
+            return self._response({'error': str(error)}, 409)
+
+    @http.route('/client-setup/proposal', type='http', auth='user', methods=['POST'], sitemap=False)
+    def decide(self, item, revision, action, statement=''):
+        try:
+            with request.env.cr.savepoint():
+                self._start()._decide_proposal(self._integer(item), self._integer(revision), action, statement)
+            return self._response({'ok': True})
+        except AccessError:
+            raise Forbidden() from None
+        except UserError as error:
+            return self._response({'error': str(error)}, 409)

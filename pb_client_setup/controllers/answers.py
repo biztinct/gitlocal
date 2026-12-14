@@ -6,6 +6,7 @@ from odoo.http import request
 from werkzeug.exceptions import BadRequest, Forbidden
 
 from ..models.question_editor import APPROVERS, LATE
+from ..models.setting_adapters import adapter_for
 
 
 class ClientAnswers(http.Controller):
@@ -65,6 +66,15 @@ class ClientAnswers(http.Controller):
         prior = answer.prior_answer_id if answer and answer.passed_by.id == request.env.uid else None
         data['prior_text'] = current._summary(prior.value or {}) if prior else ''
         data['prior_files'] = prior.file_ids if prior else []
+        if current and current.shape == 'words':
+            data.update(plan._read_status(person))
+            data['found'] = []
+            for line in plan._written(person).filtered(lambda r: r.from_question_id == current and not r.confirmed):
+                adapter = adapter_for(plan.env, line.target_id) if line.target_id else None
+                data['found'].append({'row': line, 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
+                    if line.target_id else {'todo': request.env._("We can't do this yet: on the to-do list"),
+                    'ask': request.env._('Question for the client'),
+                    'manual': request.env._('We can do this: draft ready for checking')}[line.kind]})
         if current:
             ids = [entry['id'] for topic in rail for entry in topic['entries']]
             if current.process_key:

@@ -96,8 +96,8 @@
               <tbody>
                 <tr t-if="!rows('todo').length"><td colspan="4">Nothing yet. Requirements with no matching setting are listed here.</td></tr>
                 <tr t-foreach="rows('todo').slice(0, state.todos)" t-as="row" t-key="row.id">
-                  <td class="pbgs-num" t-esc="row.id"/>
-                  <td><b t-esc="row.name"/><span class="cs-sentence" t-esc="row.text"/><small>From: <t t-esc="row.source"/></small></td>
+                  <td class="pbgs-num" t-esc="row.number || row.id"/>
+                  <td><b t-if="row.name !== row.text" t-esc="row.name"/><span class="cs-sentence" t-esc="row.text"/><small>From: <t t-esc="row.source"/></small></td>
                   <td t-esc="row.suggestion"/>
                   <td><select t-att-aria-label="row.name" t-att-disabled="locked" t-on-change="ev => this.load('todo', row.id, ev.target.value)">
                     <option value="new" t-att-selected="row.todo === 'new'">Not started</option>

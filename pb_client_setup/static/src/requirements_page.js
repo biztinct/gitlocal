@@ -61,7 +61,7 @@
                 const selected = filters.section === section.dataset.area;
                 let count = 0;
                 for (const row of rows) {
-                    row.hidden = (filters.from !== "all" && row.dataset.source !== filters.from) ||
+                    row.hidden = (filters.from !== "all" && !row.dataset.fromKeys.split(" ").includes(filters.from)) ||
                         (filters.show !== "all" && row.dataset.outcome !== filters.show);
                     if (!row.hidden) count++;
                 }
@@ -108,7 +108,7 @@
             } else if (toggle === "quote") {
                 const detail = line.querySelector(".cs-copy");
                 detail.hidden = !detail.hidden;
-                button.setAttribute("aria-expanded", String(!detail.hidden));
+                for (const tag of line.querySelectorAll(".cs-tag")) tag.setAttribute("aria-expanded", String(!detail.hidden));
             } else if (toggle) {
                 writer.reset();
                 writer.hidden = false;
@@ -175,6 +175,19 @@
         active.textContent = result.name + " · " + result.day;
         return true;
     }
+    find("[data-read]")?.addEventListener("click", () => once(async () => {
+        if (!(await flush())) return;
+        const progress = find("[data-reading]");
+        progress.hidden = false;
+        const result = await post("read", {});
+        progress.hidden = true;
+        if (!result) return;
+        if (result.warning) {
+            fail(result.warning);
+            return;
+        }
+        location.assign("?view=document");
+    }));
     if (editor) {
         const queue = () => {
             dirty = true;

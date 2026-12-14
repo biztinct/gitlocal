@@ -153,3 +153,179 @@ class TestDocument(TransactionCase):
             self.client._collect('note', 'Live')
         with self.assertRaises(UserError):
             self.add()
+
+    def _reader(self, result):
+        from unittest.mock import patch
+        import json
+        if not self.env['payroll.ai.config'].search_count([('company_id', '=', self.company.id)]):
+            self.env['payroll.ai.config'].create({'provider_type': 'ollama', 'company_id': self.company.id,
+                                                  'purpose': 'client_setup', 'is_active': True})
+        return patch.object(type(self.client), '_request_reading', return_value=json.dumps({'requirements': result}))
+
+    def _proposal(self, source, statement, **values):
+        return dict({'topic': 'pay_day', 'kind': 'draft', 'area': self.area, 'source': 's%s' % source.id,
+                     'quote': statement, 'statement': statement}, **values)
+
+    def test_t8_verbatim_only_and_redaction(self):
+        source = self.client._collect('note', 'Pay', body='<p>Send to Maple Lake at maple@example.invalid.</p><p>Pay on Friday.</p>')
+        good = self._proposal(source, 'Pay on Friday.')
+        bad = self._proposal(source, 'Pay on Fridays.')
+        with self._reader([bad, good, dict(good, source='unknown'), dict(good, statement='')]) as provider:
+            result = self.client._read_collection()
+        prompt = provider.call_args.args[-1][1]['content']
+        self.assertNotIn('Maple Lake', prompt)
+        self.assertNotIn('maple@example.invalid', prompt)
+        self.assertEqual(len(result['ids']), 1)
+        rows = self.doc()['lines']
+        self.assertEqual(rows[0]['quote'], 'Pay on Friday.')
+        self.assertEqual(len(rows[0]['proof']), 1)
+        self.assertFalse(self.doc(self.guest)['lines'])
+
+    def test_t9_protect_edited_and_dropped_on_reread(self):
+        source = self.client._collect(self.zalo, 'Lou', body='Pay on Friday.')
+        p = self._proposal(source, 'Pay on Friday.')
+        with self._reader([p]):
+            self.client._read_collection()
+            row = self.doc()['lines'][0]
+            self.client._change_document('edit', self.doc()['token'], row['number'], 'Friday before noon.')
+            self.client._read_collection()
+            edited = self.doc()['lines'][0]
+            self.assertEqual(edited['statement'], 'Friday before noon.')
+            self.assertEqual(edited['number'], row['number'])
+            self.client._change_document('drop', self.doc()['token'], edited['number'])
+            self.client._read_collection()
+            self.assertFalse(self.doc()['lines'])
+
+    def test_t10_agreement_conflict_and_send(self):
+        left = self.client._collect(self.zalo, 'Lou', body='Pay on Friday.')
+        right = self.client._collect('note', 'Pay', body='Pay on Friday.')
+        rows = [self._proposal(source, 'Pay on Friday.') for source in (left, right)]
+        with self._reader(rows):
+            self.client._read_collection()
+        doc = self.doc()
+        self.assertEqual(len(doc['lines']), 1)
+        self.assertEqual(len(doc['lines'][0]['proof']), 2)
+        self.assertEqual(doc['sources']['note'], 1)
+        self.client._collect('note', 'Pay', body='Pay on Monday.', item=right.id, revision=1)
+        rows[1] = self._proposal(right, 'Pay on Monday.')
+        with self._reader(rows):
+            self.client._read_collection()
+        doc = self.doc()
+        self.assertEqual(len(doc['asks']), 1)
+        self.assertEqual([r['quote'] for r in doc['asks'][0]['proof']], ['Pay on Friday.', 'Pay on Monday.'])
+        self.admin._change_document('send', doc['token'])
+        self.assertTrue(self.doc()['asks'][0]['sent'])
+
+    def test_t7_requires_a_person_and_an_administrator(self):
+        text = 'Pay on the last working day.'
+        source = self.client._collect(self.zalo, 'Lou', body=text)
+        proposal = self._proposal(source, text, target='PY-02', payload={'choice': 'last_working'}, kind='set')
+        with self._reader([proposal]):
+            result = self.client._read_collection()
+        self.assertFalse(self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)]))
+        preview = self.doc()['lines'][0]
+        self.assertTrue(preview['proposal'])
+        self.assertIn('working day', preview['preview'])
+        self.assertEqual(self.admin.review_settings()['rows'][0]['kind'], 'manual')
+        with self.assertRaises(AccessError):
+            self.guest._decide_proposal(result['ids'][0], 1, 'accept')
+        self.client._decide_proposal(result['ids'][0], 1, 'accept')
+        review = self.admin.review_settings()['rows']
+        self.assertEqual(len(review), 1)
+        self.assertEqual(review[0]['kind'], 'draft')
+        self.assertEqual(self.doc()['lines'][0]['proof'][0]['quote'], text)
+        self.assertEqual(self.doc()['lines'][0]['number'], preview['number'])
+        with self.assertRaises(AccessError):
+            self.client._decide_proposal(result['ids'][0], 1, 'accept')
+
+    def test_disconnected_failure_budget_and_live(self):
+        self.client._collect('call', 'Schedule', body='Pay on Tuesday.')
+        with self.assertRaises(UserError):
+            self.client._read_collection()
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('pb_client_setup.daily_reads', 1)
+        with self._reader([]) as provider:
+            provider.side_effect = TimeoutError()
+            self.assertTrue(self.client._read_collection().get('error'))
+            with self.assertRaises(UserError):
+                self.client._read_collection()
+            params.set_param('pb_settings.live', 'yes')
+            with self.assertRaises(UserError):
+                self.client._read_collection()
+            provider.assert_called_once()
+
+    def test_word_file_read_back(self):
+        from ..models.reader import file_text
+        self.add('Friday is a working day.')
+        file = word_document('Training company', 'Requirements', self.doc())
+        item = self.client._collect('files', upload=('training.docx', file))
+        self.assertIn('Friday is a working day.', file_text(item.attachment_id))
+
+    def test_words_private_after_referral(self):
+        q = self.env.ref('pb_client_setup.q_in_16')
+        answer = self.client._save_answer(q.id, 0, 'save', {'words': 'Use the back door at noon.'})
+        proposal = self._proposal(answer, 'Use the back door at noon.', source_key='own')
+        proposal['source'] = 'w%s' % answer.id
+        with self._reader([proposal]):
+            self.client._read_collection(q.id, answer.revision)
+        self.assertTrue(any(line.get('proof') for line in self.doc()['lines']))
+        self.client._pass_question(q.id, answer.revision, self.other.id, None, None)
+        self.assertFalse(self.doc(self.guest)['lines'])
+        self.assertFalse(self.doc()['lines'])
+
+    def test_t9_dropped_line_stays_dropped_even_if_provider_renames_topic(self):
+        source = self.client._collect(self.zalo, 'Lou', body='Pay on Friday.')
+        rule = self._proposal(source, 'Pay on Friday.')
+        with self._reader([rule]):
+            self.client._read_collection()
+        doc = self.doc()
+        self.client._change_document('drop', doc['token'], doc['lines'][0]['number'])
+        with self._reader([dict(rule, topic='friday_policy')]):
+            self.client._read_collection()
+        self.assertFalse(self.doc()['lines'])
+
+    def test_t7_receipt_amount_cannot_become_a_pay_setting(self):
+        words = 'A receipt is needed above 500.'
+        item = self.client._collect('note', 'Expenses', body=words)
+        rule = self._proposal(item, words, kind='set', target='PY-02', payload={'choice': 'last_working'})
+        with self._reader([rule]):
+            self.client._read_collection()
+        self.assertEqual(self.doc()['lines'][0]['kind'], 'todo')
+        self.assertEqual(self.admin.review_settings()['rows'][0]['kind'], 'todo')
+
+    def test_t8_missing_source_never_reads_a_screen_example(self):
+        with self._reader([]) as provider:
+            with self.assertRaises(UserError):
+                self.client._read_collection()
+            provider.assert_not_called()
+        self.client._collect('note', 'Schedule', body='Meet after lunch.')
+        with self._reader([{'source': 's0', 'quote': 'Meet after lunch.', 'statement': 'Another request.'}]):
+            result = self.client._read_collection()
+            self.assertFalse(result['ids'])
+
+    def test_unquoted_late_threshold_does_not_fill_the_answer(self):
+        text = 'Arrive late and lose one hour.'
+        item = self.client._collect('call', 'Time', body=text)
+        rule = self._proposal(item, text, target='WF-07', payload={
+            'rows': [{'from': '10', 'to': '', 'who': 'all', 'outcome': 'hour'}]})
+        with self._reader([rule]):
+            result = self.client._read_collection()
+        self.assertFalse(self.doc()['lines'][0]['proposal'])
+        self.client._decide_proposal(result['ids'][0], 1, 'accept')
+        self.assertFalse(self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)]))
+
+    def test_t20_individual_words_show_only_the_recipients_own_proposal(self):
+        q = self.env.ref('pb_client_setup.q_ws_01')
+        private = self.client._save_answer(q.id, 0, 'save', {'words': 'Keep this answer private.'})
+        self.client._pass_question(q.id, private.revision, self.other.id, None, None)
+        text = 'Use the name mint.'
+        answer = self.guest._save_answer(q.id, 2, 'save', {'words': text})
+        proposal = dict(self._proposal(answer, text, area=q.area_id.id), source='w%s' % answer.id)
+        with self._reader([proposal]) as provider:
+            result = self.guest._read_collection(q.id, answer.revision)
+        self.assertNotIn('Keep this answer private.', str(provider.call_args))
+        self.assertNotIn('w%s' % answer.id, self.plan._inventory(self.other))
+        self.assertFalse(self.plan._read_status(self.other)['has_read'])
+        self.assertTrue(any(row.get('proof') for row in self.doc(self.guest)['lines']))
+        self.guest._decide_proposal(result['ids'][0], 1, 'drop')
+        self.assertFalse(any(row.get('proof') for row in self.doc(self.guest)['lines']))

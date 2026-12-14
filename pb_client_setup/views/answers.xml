@@ -97,7 +97,24 @@
               </t>
               <t t-elif="current.shape == 'words'">
                 <label>Tell us in your own words<textarea rows="7" name="words" t-out="value.get('words', '')"/></label>
-                <button class="pbgs-btn" type="button" data-work-out="">Work out my rules</button>
+                <button class="pbgs-btn pbgs-btn--pri" type="button" data-work-out="" t-att-data-reader="'manual' if read_reason else 'connected'">Work out my rules</button>
+                <small t-if="read_reason" t-out="read_reason"/>
+                <div data-working="" hidden="hidden" role="status"><progress/> Reading everything…</div>
+                <article t-foreach="found" t-as="item" class="pbgs-card pbgs-pad pbgs-col"
+                         t-att-data-found="item['row'].id" t-att-data-version="item['row'].revision">
+                  <small class="cs-match" t-out="item['label']"/>
+                  <p data-result-text="" t-if="item['row'].statement != item['row'].quote" t-out="item['row'].statement"/>
+                  <small t-if="item['row'].user_edited">Edited by you</small>
+                  <blockquote t-foreach="item['row'].evidence" t-as="ref"><mark t-out="ref['quote']"/></blockquote>
+                  <p t-if="item['preview']" class="cs-copy" t-out="item['preview']"/>
+                  <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
+                  <div class="cs-controls">
+                    <button type="button" class="pbgs-btn pbgs-btn--pri" data-decision="accept">Right</button>
+                    <button type="button" class="cs-link" data-decision="reword">Edit</button>
+                    <button type="button" class="cs-link" data-decision="drop">Not quite</button>
+                    <button type="button" class="pbgs-btn" data-decision="edit" hidden="hidden">Save</button>
+                  </div>
+                </article>
                 <div class="pbgs-card pbgs-pad" data-proposal="" t-att-hidden="not value.get('confirmed')">
                   <p>Check this wording before you use it.</p><blockquote data-quote=""><mark t-out="value.get('quote', '')"/></blockquote>
                   <p data-statement="" t-out="value.get('statement', '')"/><textarea data-edit-statement="" hidden="hidden" rows="3"/>

@@ -150,7 +150,7 @@
     find("[data-retry]")?.addEventListener("click", () => retry?.());
     editor?.addEventListener("input", event => {
         const field = event.target;
-        if (field.closest("[data-pass-panel]") || field.matches("[data-edit-statement], [data-upload]")) return;
+        if (field.closest("[data-pass-panel], [data-found]") || field.matches("[data-edit-statement], [data-upload]")) return;
         if (field.matches('[name="words"]') && editor.dataset.shape === "words") {
             find('[name="confirmed"]').value = "0";
             find("[data-proposal]").hidden = true;
@@ -179,7 +179,49 @@
     find("[data-add-row]")?.addEventListener("click", () => appendRow());
     for (const step of all("[data-step-kind]")) step.addEventListener("click", () => appendRow(step));
     find("[data-use-rows]")?.addEventListener("click", () => { mark(); save(); });
-    find("[data-work-out]")?.addEventListener("click", () => {
+    async function readWords(button, row) {
+        if (!(await save())) return;
+        const data = new FormData();
+        data.set("csrf_token", csrf);
+        if (row) {
+            data.set("item", row.dataset.found);
+            data.set("revision", row.dataset.version);
+            data.set("action", button.dataset.decision);
+            data.set("statement", row.querySelector("textarea").value);
+        } else {
+            data.set("revision", revision);
+            data.set("question", question);
+        }
+        button.disabled = true;
+        find("[data-working]").hidden = false;
+        try {
+            const response = await fetch(row ? "/client-setup/proposal" : "/client-setup/read", {method: "POST", body: data});
+            const result = await response.json();
+            if (!result.ok || result.warning) return notice(result.error || result.warning || networkMessage);
+            location.reload();
+        } catch {
+            notice(networkMessage);
+        } finally {
+            button.disabled = false;
+            find("[data-working]").hidden = true;
+        }
+    }
+    for (const button of all("[data-decision]")) button.addEventListener("click", () => {
+        const row = button.closest("[data-found]");
+        if (button.dataset.decision === "reword") {
+            const text = row.querySelector("[data-result-text]");
+            if (text) text.hidden = true;
+            row.querySelector("textarea").hidden = false;
+            row.querySelector("[data-decision=accept]").hidden = true;
+            button.hidden = true;
+            row.querySelector("[data-decision=edit]").hidden = false;
+            row.querySelector("textarea").focus();
+            return;
+        }
+        readWords(button, row);
+    });
+    find("[data-work-out]")?.addEventListener("click", event => {
+        if (event.currentTarget.dataset.reader === "connected") return readWords(event.currentTarget);
         const words = find('[name="words"]').value;
         if (!words.trim()) { find('[name="words"]').focus(); return; }
         find("[data-quote] mark").textContent = words;

@@ -9,6 +9,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
+from .setting_adapters import adapter_for
+
 
 class DocumentLine(models.Model):
     _name = 'pb.cs.line'
@@ -80,11 +82,11 @@ class Document(models.Model):
     def _written_row(self, entry, types, numbers):
         source = types.get(entry.source, self.env._('Own words'))
         return {'id': -entry.id, 'number': numbers[-entry.id], 'revision': entry.revision,
-                'area': entry.area_id.name, 'name': entry.statement, 'text': entry.statement,
+                'area': entry.area_id.name, 'name': entry.statement if entry.kind != 'manual' else self.env._('Requirements document'), 'text': entry.statement,
                 'source': self.env._('%(place)s, %(person)s, %(date)s', place=source,
                     person=entry.author_id.name, date=format_date(self.env, entry.create_date.date())),
                 'kind': entry.kind, 'link': {'label': self.env._('Requirements document'), 'action': False},
-                'todo': entry.todo, 'issue': '', 'suggestion': self.env._('Ask the team to check this by hand until it can be set up.')}
+                'todo': entry.todo, 'issue': '', 'suggestion': entry.suggestion or self.env._('Ask the team to check this by hand until it can be set up.')}
 
     @api.model
     def _review_lines(self, plan):
@@ -152,13 +154,29 @@ class Document(models.Model):
                 origin=row['source'], quote=quote or q.name, note=note, url=url, question=q.id,
                 edited=bool(decision.reviewed and decision.reviewed != answer.value), entry=0))
             dates.append(answer.write_date)
-        for entry in plan._written(person):
+        written = plan._written(person)
+        accepted = plan.env['pb.cs.line'].search([('plan_id', '=', plan.id), ('accepted_id', 'in', [a.id for _, a, _, _ in form])])
+        items = plan._inventory(person, lookup=True) if accepted or written.filtered('evidence') else {}
+        by_answer = {a.id: row for (_, a, _, _), row in zip(form, rows)}
+        for entry in accepted:
+            if entry.accepted_revision == entry.accepted_id.revision and plan._evidence_current(entry, items):
+                row = by_answer[entry.accepted_id.id]
+                proof = plan._proof(entry, items, types)
+                row.update(number=numbers[-entry.id], proof=proof, origin=proof[0]['name'], quote=proof[0]['quote'], source=entry.source)
+        for entry in written:
             row = plan._written_row(entry, types, numbers)
             note = row['suggestion'] if entry.kind == 'todo' else self.env._('This needs a person to check it.')
             rows.append(dict(number=row['number'], area=entry.area_id.id, revision=entry.revision,
                 statement=entry.statement, kind='draft' if entry.kind == 'manual' else entry.kind,
                 source=entry.source, origin=row['source'], quote=entry.quote, note=note, url='',
-                question=0, edited=entry.revision > 1, entry=entry.id))
+                question=0, edited=entry.user_edited if entry.evidence else entry.revision > 1, entry=entry.id))
+            if entry.evidence:
+                proof = plan._proof(entry, items, types)
+                rows[-1].update(proof=proof, origin=proof[0]['name'], proposal=bool(entry.target_id))
+                if entry.target_id:
+                    adapter = adapter_for(self.env, entry.target_id)
+                    rows[-1]['note'] = self.env._('Draft in: %(place)s', place=adapter.label)
+                    rows[-1]['preview'] = adapter.preview(entry.proposal)
             dates.append(entry.write_date)
         # The digest must agree for readers using different languages.
         token = hashlib.sha256(json.dumps([plan.id, plan.main_contact_id.id,
@@ -183,7 +201,10 @@ class Document(models.Model):
                 row['sent'] = True
             if event.action == 'comment':
                 row['comments'].append((event.user_id.name, event.text))
-        sources = Counter(r['source'] for r in rows)
+        sources = Counter()
+        for row in rows:
+            row['from_keys'] = sorted({p['source'] for p in row.get('proof', [])} or {row['source']})
+            sources.update(row['from_keys'])
         counts = Counter(r['kind'] for r in rows)
         writable = set(plan._line_scope(person).ids)
         sections = [{'area': a, 'rows': by_area[a.id], 'open': any(r['kind'] == 'ask' for r in by_area[a.id]),
@@ -229,6 +250,8 @@ class Document(models.Model):
                 source != 'form' and kind in ('ask', 'manual', 'todo')):
             plan.env['pb.cs.line'].create({'plan_id': plan.id, 'area_id': area, 'author_id': self.env.uid,
                 'statement': statement, 'source': source, 'quote': statement, 'kind': kind})
+        elif action in ('edit', 'drop', 'accept') and row and row['entry'] and row.get('proof'):
+            self._decide_proposal(row['entry'], row['revision'], action, statement)
         elif action in ('edit', 'drop') and row and row['entry']:
             entry = plan.env['pb.cs.line'].browse(row['entry'])
             record(row, entry.statement)

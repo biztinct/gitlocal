@@ -147,6 +147,8 @@ class Review(models.Model):
         decisions = plan.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)])
         by_revision = {(r.answer_id.id, r.revision): r for r in decisions}
         latest = {r.answer_id.id: r for r in decisions.sorted('revision') if r.fingerprint}
+        proposed = {entry.accepted_id.id: entry for entry in plan.env['pb.cs.line'].search([
+            ('plan_id', '=', plan.id), ('accepted_id', 'in', answers.ids)]) if entry.accepted_revision == entry.accepted_id.revision}
         labels = self._setting_names(questions)
         actions = {}
         lines, skipped = [], []
@@ -164,6 +166,8 @@ class Review(models.Model):
             if prior and requirement.decision != 'rejected' and prior.fingerprint == self._fingerprint(answer, payload):
                 requirement = prior
             status = self._review_kind(answer, requirement, adapter, payload)
+            if answer.id in proposed and status == 'set' and not requirement.decision:
+                status = 'draft'
             sentence = adapter.preview(payload) if adapter else q._summary(payload)
             if answer.file_ids:
                 sentence = '\n'.join(filter(None, [sentence, ', '.join(answer.file_ids.mapped('name'))]))
@@ -179,6 +183,8 @@ class Review(models.Model):
                       'source': self.env._('Set-up form, %(person)s', person=answer.answered_by.name or plan.company_id.name),
                       'issue': requirement.problem or '', 'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
+            if answer.id in proposed:
+                review['source'] = plan._document_types().get(proposed[answer.id].source, self.env._('Own words'))
             if status == 'pending':
                 review['request'] = requirement.request_ref
             if status == 'draft' or requirement.problem:

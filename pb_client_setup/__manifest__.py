@@ -1,9 +1,9 @@
 {
     'name': 'Client set-up',
     'summary': 'Plan how a company gets ready and welcome the people helping with set-up',
-    'version': '19.0.4.0.0',
+    'version': '19.0.5.0.0',
     'license': 'LGPL-3',
-    'depends': ['pb_settings', 'pb_guided_studio', 'auth_signup', 'pb_sidebar', 'biz_access', 'pb_doc_studio'],
+    'depends': ['pb_settings', 'pb_guided_studio', 'auth_signup', 'pb_sidebar', 'biz_access', 'pb_doc_studio', 'pb_payroll_ai_insights'],
     'data': [
         'security/access.xml',
         'security/ir.model.access.csv',
