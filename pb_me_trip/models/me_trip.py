@@ -215,16 +215,6 @@ class PbMeTrip(models.AbstractModel):
 
     # =============================================================== policy
     @api.model
-    def _tier1_exists(self, country, company):
-        if not country:
-            return False
-        return bool(self.env['pb.trip.policy'].sudo().search_count([
-            ('active', '=', True), ('country_id', '=', country.id),
-            ('city_tier', '=', 'tier1'),
-            ('company_id', 'in', [company.id, False] if company else [False]),
-        ]))
-
-    @api.model
     def _policy_dict(self, policy, company):
         currency = policy.currency_id if policy and policy.currency_id else company.currency_id
         return {
@@ -236,20 +226,23 @@ class PbMeTrip(models.AbstractModel):
         }
 
     @api.model
-    def policy_for(self, emp, country_id, tier=False):
-        """The per-diem policy a trip of ``emp`` to ``country_id`` gets (D2):
-        `pb.trip.policy._match(country, company, tier)` under sudo. ``tier``
-        counts only when a tier-1 policy exists for that country (company or
-        global, ledger E7). ``{'policy', 'rate', 'currency', 'channel'
-        ('payroll' | 'expense' | 'none'), 'has_tier1', 'tier'}``."""
+    def policy_for(self, emp, country_id, tier=False, start=None):
         emp = self._own_emp(emp)
         company = emp.company_id
         country = self.env['res.country'].sudo().browse(int(country_id or 0)).exists()
-        has_tier1 = self._tier1_exists(country, company)
-        use_tier = 'tier1' if (tier and has_tier1) else False
-        policy = self.env['pb.trip.policy'].sudo()._match(country, company, use_tier)
-        out = self._policy_dict(policy, company)
-        out.update(has_tier1=has_tier1, tier=use_tier)
+        Policy = self.env['pb.trip.policy'].sudo()
+        home = Policy._home_country(emp)
+        try:
+            day = fields.Date.to_date(start) or fields.Date.context_today(self)
+        except (TypeError, ValueError):
+            day = fields.Date.context_today(self)
+        rules = Policy._rules(company, home)._eligible(country, home, day)
+        has_tier1 = any(r.city_tier for r in rules)
+        use_tier = 'tier1' if tier and has_tier1 else False
+        out = self._policy_dict(rules._for_city(use_tier), company)
+        out.update(has_tier1=has_tier1, tier=use_tier,
+                   trip_type=(self.env._('Domestic') if home == country else self.env._('International'))
+                   if home and country else '')
         return out
 
     @api.model
@@ -262,8 +255,9 @@ class PbMeTrip(models.AbstractModel):
         emp = self._own_emp(emp)
         company = emp.company_id
         Policy = self.env['pb.trip.policy'].sudo()
-        policies = Policy.search([('active', '=', True),
-                                  ('company_id', 'in', [company.id, False])])
+        home = Policy._home_country(emp)
+        policies = Policy._rules(company, home)
+        today = fields.Date.context_today(self)
         currencies = {}
 
         def pack(policy):
@@ -276,14 +270,19 @@ class PbMeTrip(models.AbstractModel):
 
         countries = {}
         for country in policies.mapped('country_id'):
+            eligible = policies._eligible(country, home, today)
             countries[str(country.id)] = {
-                'base': pack(Policy._match(country, company, False)),
-                'tier1': (pack(Policy._match(country, company, 'tier1'))
-                          if self._tier1_exists(country, company) else None),
+                'base': pack(eligible._for_city()),
+                'tier1': pack(eligible._for_city('tier1')) if any(r.city_tier for r in eligible) else None,
             }
         return {
-            'countries': countries,
-            'fallback': pack(Policy._match(self.env['res.country'], company, False)),
+            'countries': countries, 'home': home.id, 'today': str(today),
+            'domestic': self.env._('Domestic'), 'international': self.env._('International'),
+            'rules': [dict(pack(r), destination=r.country_id.id, kind=r.trip_type, tier=r.city_tier,
+                           start=fields.Date.to_string(r.valid_from), end=fields.Date.to_string(r.valid_to))
+                      for r in policies],
+            'fallback': pack(policies._eligible(self.env['res.country'], home, today)._for_city()),
+            'empty': pack(Policy),
             'currencies': currencies,
         }
 
@@ -382,7 +381,7 @@ class PbMeTrip(models.AbstractModel):
         if advance > AMOUNT_MAX:
             raise UserError(_("That cash advance is too large. Check the number."))
         notes = (values.get('notes') or '').strip()[:PURPOSE_MAX] or False
-        policy = self.policy_for(emp, country.id, values.get('tier'))
+        policy = self.policy_for(emp, country.id, values.get('tier'), date_from)
         if 'display_currency_id' in values and str(policy['currency'].id) != str(values['display_currency_id']):
             raise UserError(_("The trip currency changed. Check the currency and enter the costs again."))
         vals = {
@@ -553,6 +552,11 @@ class PbMeTrip(models.AbstractModel):
                 "You already have a trip waiting for approval on some of these days: "
                 "%(where)s, %(when)s. Pick other dates, or take that trip back first.",
                 where=where, when=when))
+        policy = self.policy_for(trip.employee_id, trip.destination_country_id.id,
+                                 trip.policy_id.city_tier == 'tier1', trip.date_from)
+        if (policy['policy'] != trip.policy_id or policy['currency'] != trip.currency_id
+                or trip.currency_id.compare_amounts(policy['rate'], trip.per_diem_rate)):
+            raise UserError(_("The daily allowance changed. Open the trip and save it again to check the new amount."))
         trip.action_submit()
         return trip
 
@@ -718,11 +722,11 @@ class PbMeTrip(models.AbstractModel):
         except Exception:               # noqa: BLE001 — a preview is never fatal
             _logger.info('pb_me_trip: no route preview for %s', emp.id, exc_info=True)
         if titles is None:
-            titles = [(w, 'manager' if i == 0 else 'role')
+            titles = [(w, 'manager' if i == 0 else 'role', '')
                       for i, w in enumerate(_LADDER_WORDS)]
-        for index, (title, mode) in enumerate(titles):
+        for index, (title, mode, trip_type) in enumerate(titles):
             steps.append({'key': 'p%s' % index, 'name': self._engine_word(title),
-                          'who': manager if mode == 'manager' else '',
+                          'who': manager if mode == 'manager' else '', 'trip_type': trip_type,
                           'state': 'todo', 'when': False})
         steps.append({'key': '_done', 'name': _('Approved'), 'who': '', 'state': 'todo',
                       'when': False})
@@ -730,7 +734,7 @@ class PbMeTrip(models.AbstractModel):
 
     @api.model
     def _route_titles(self, emp):
-        """``[(title, who-mode)]`` of the published trip route for ``emp``,
+        """``[(title, who-mode, trip type)]`` of the published trip route for ``emp``,
         or ``None`` when no route is bound (the fixed ladder runs)."""
         if 'biz.approval.engine' not in self.env:
             return None
@@ -751,7 +755,12 @@ class PbMeTrip(models.AbstractModel):
             emp.company_id, process, keys + [''], 'any')
         if error or not binding or not version:
             return None
-        return [(step.get('title') or '', (step.get('who') or {}).get('mode') or 'role')
+        def trip_type(step):
+            condition = step.get('condition') or {}
+            if condition.get('fact') == 'work_abroad':
+                return 'international' if condition['value'] else 'domestic'
+            return ''
+        return [(step.get('title') or '', (step.get('who') or {}).get('mode') or 'role', trip_type(step))
                 for step in D.normalise(version.definition)['steps']
                 if step.get('kind') not in ('notify', 'fast')]
 
@@ -791,6 +800,10 @@ class PbMeTrip(models.AbstractModel):
             steps = []
         elif trip.state == 'draft' and key != 'returned':
             steps = self.route_preview(trip.employee_id)
+            home = getattr(trip.employee_id, 'payroll_country', False)
+            if home and trip.destination_country_id:
+                kind = 'domestic' if home == trip.destination_country_id.code else 'international'
+                steps = [s for s in steps if not s.get('trip_type') or s['trip_type'] == kind]
         elif matches:
             steps = self._route_steps(trip, req)
         else:
@@ -851,7 +864,7 @@ class PbMeTrip(models.AbstractModel):
             'id': trip.id,
             'ref': trip.name,
             'city': trip.destination_city or '',
-            'country': trip.destination_country_id.name or '',
+            'country': trip.destination_country_id.name or '', 'trip_type': trip.trip_type_label,
             'where': self.where_label(trip.destination_city, trip.destination_country_id)
                      or trip.name,
             'date_from': trip.date_from,
@@ -984,7 +997,7 @@ class PbMeTrip(models.AbstractModel):
             'advance_amount': num_str(trip.advance_amount),
             'tier': bool(trip.policy_id.city_tier == 'tier1'),
         }
-        policy = self.policy_for(trip.employee_id, trip.destination_country_id.id, values['tier'])
+        policy = self.policy_for(trip.employee_id, trip.destination_country_id.id, values['tier'], trip.date_from)
         changed = policy['currency'] != trip.currency_id
         if changed:
             values['advance_amount'] = ''

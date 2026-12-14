@@ -75,7 +75,7 @@ export class ApprovalBuilder extends Component {
             addMenu: false,
             picker: null,
             example: {},
-            preview: null,
+            preview: null, examplePeople: [], personSearch: "",
             previewBusy: false,
             coverage: null,
             coverageBusy: false,
@@ -617,19 +617,32 @@ export class ApprovalBuilder extends Component {
         if (this.usesCountryRules && this.state.example.work_country === undefined) {
             this.state.example.work_country = this.state.data.country_options[0]?.code || "";
         }
+        const query = (this.previewQuery || 0) + 1;
+        this.previewQuery = query;
+        const country = this.usesCountryRules ? this.state.example.work_country : null;
+        if (!this.usesCountryRules) { delete this.state.example.work_country; }
+        if (this.peopleCountry !== country) {
+            this.peopleCountry = country;
+            this.state.example.employee_id = false;
+            this.state.personSearch = "";
+            this.state.examplePeople = [];
+            this.findExamplePeople();
+        }
         this.state.previewBusy = true;
         try {
-            this.state.preview = await this.orm.call(
+            const preview = await this.orm.call(
                 "pb.approval.matrix", "preview",
                 [this.state.data.draft.version_id, this.state.example]);
+            if (query === this.previewQuery) { this.state.preview = preview; }
         } catch (error) {
+            if (query !== this.previewQuery) { return; }
             this.state.preview = null;
             this.notif.add(
                 (error.data && error.data.message)
                 || _t("The example could not be worked out."),
                 { type: "danger" });
         } finally {
-            this.state.previewBusy = false;
+            if (query === this.previewQuery) { this.state.previewBusy = false; }
         }
     }
 
@@ -660,13 +673,41 @@ export class ApprovalBuilder extends Component {
         const c = step.condition;
         const parts = [];
         if (step.min_amount) { parts.push(_t("At least %s", step.min_amount + " " + this.currency)); }
-        if (c) {
+        if (c?.fact === "work_abroad") {
+            parts.push(c.value ? _t("International only") : _t("Domestic only"));
+        } else if (c) {
             const value = c.value === true ? _t("Yes") : c.value === false ? _t("No")
                 : [].concat(c.value ?? []).join(", ");
             parts.push(this.fixedCondition(step) ||
                 _t("%s · %s", this.factLabels[c.fact] || _t("Condition"), value));
         }
         return parts.join(" · ") || _t("Always");
+    }
+
+    async findExamplePeople(ev) {
+        const seq = this.exampleSearch = (this.exampleSearch || 0) + 1;
+        if (ev) {
+            this.state.personSearch = ev.target.value;
+            this.state.examplePeople = [];
+            if (this.state.example.employee_id) {
+                this.state.example.employee_id = false;
+                this.runExample();
+            }
+        }
+        try {
+            const rows = await this.orm.call("pb.approval.matrix", "example_people",
+                [this.state.data.draft.version_id, this.peopleCountry, this.state.personSearch]);
+            if (seq === this.exampleSearch) { this.state.examplePeople = rows; }
+        } catch {
+            if (seq === this.exampleSearch) {
+                this.notif.add(_t("Could not load employees. Try again."), { type: "warning" });
+            }
+        }
+    }
+
+    async selectExamplePerson(ev) {
+        this.state.example.employee_id = Number(ev.target.value) || false;
+        await this.runExample();
     }
 
     async setExampleCountry(ev) {
@@ -728,6 +769,9 @@ export class ApprovalBuilder extends Component {
 
     get resultBadge() {
         const level = (this.state.preview || {}).level || "ready";
+        if (level === "ready" && this.state.preview?.steps.some(s => s.needs_employee)) {
+            return { tone: "info", icon: "user", label: _t("Choose an employee to check the full route") };
+        }
         return {
             ready: { tone: "ok", icon: "checkCircle",
                      label: _t("Ready for this example") },

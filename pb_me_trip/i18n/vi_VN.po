@@ -80,8 +80,8 @@ msgstr ""
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
-msgid "<b>Not sent yet.</b> When you send it, your manager sees it at once."
-msgstr "<b>Chưa gửi.</b> Khi bạn gửi, quản lý của bạn sẽ thấy ngay."
+msgid "<b>Not sent yet.</b> Send your trip to start the approval process."
+msgstr "<b>Chưa gửi.</b> Gửi đề xuất công tác để bắt đầu quy trình phê duyệt."
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
@@ -710,8 +710,8 @@ msgstr "Bị trả lại — đến lượt bạn"
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_toast
-msgid "Sent for approval. Your manager sees it now."
-msgstr "Đã gửi để duyệt. Quản lý của bạn đã thấy đề xuất."
+msgid "Trip sent for approval."
+msgstr "Đã gửi đề xuất công tác để phê duyệt."
 
 #. module: pb_me_trip
 #. odoo-python
@@ -882,9 +882,9 @@ msgstr "Dùng cho việc gì, ví dụ: khách sạn, 2 đêm"
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
 msgid ""
-"When you need to travel for work, ask here and your manager sees it at once."
+"Request a business trip here and follow its approval progress."
 msgstr ""
-"Khi cần đi công tác, hãy đề xuất tại đây và quản lý của bạn sẽ thấy ngay."
+"Gửi đề xuất công tác và theo dõi tiến độ phê duyệt tại đây."
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page

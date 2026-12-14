@@ -47,6 +47,20 @@ class PbBusinessTrip(models.Model):
     duration_days = fields.Integer(
         string='Days', compute='_compute_duration', store=True)
 
+    trip_type_label = fields.Char(compute='_compute_trip_type_label', string='Trip type')
+
+    @api.depends('employee_id', 'destination_country_id', 'state')
+    def _compute_trip_type_label(self):
+        for trip in self:
+            if trip.state != 'draft' and trip.id:
+                fact = (trip.sudo().approval_request_id.facts or {}).get('work_abroad', {})
+                if isinstance(fact.get('value'), bool):
+                    trip.trip_type_label = _('International') if fact['value'] else _('Domestic')
+                    continue
+            home = getattr(trip.employee_id.sudo(), 'payroll_country', False)
+            code = trip.destination_country_id.code
+            trip.trip_type_label = (_('Domestic') if code == home else _('International')) if code and home else ''
+
     policy_id = fields.Many2one('pb.trip.policy', string='Per-Diem Policy')
     per_diem_rate = fields.Monetary(string='Per-Diem / Day', tracking=True)
     per_diem_total = fields.Monetary(
@@ -322,13 +336,14 @@ class PbBusinessTrip(models.Model):
         return super().create(vals_list)
 
     # ------------------------------------------------------ policy onchanges
-    @api.onchange('destination_country_id', 'destination_city')
+    @api.onchange('destination_country_id', 'employee_id', 'date_from', 'company_id')
     def _onchange_destination(self):
-        if self.destination_country_id:
-            policy = self.env['pb.trip.policy']._match(
-                self.destination_country_id, self.company_id)
-            if policy:
-                self.policy_id = policy.id
+        self.policy_id = self.env['pb.trip.policy']._match(
+            self.destination_country_id, self.company_id,
+            employee=self.employee_id, start=self.date_from) if self.destination_country_id else False
+        if not self.policy_id:
+            self.per_diem_rate = 0
+            self.currency_id = self.company_id.currency_id
 
     @api.onchange('policy_id')
     def _onchange_policy(self):

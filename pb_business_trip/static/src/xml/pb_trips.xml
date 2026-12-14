@@ -112,6 +112,7 @@
                            t-on-keydown="(ev) => ev.key === 'Enter' and this.openTrip(card)">
                         <div class="pbtr-card__top">
                           <span class="pbtr-card__dest" t-esc="card.destination"/>
+                          <span t-if="card.trip_type" t-esc="card.trip_type"/>
                           <span class="pbtr-card__flag" t-if="card.country" t-esc="card.country"/>
                         </div>
                         <div class="pbtr-card__dates">
@@ -163,7 +164,7 @@
                        t-on-click="() => this.openTrip(card)"
                        t-on-keydown="(ev) => ev.key === 'Enter' and this.openTrip(card)">
                     <span t-esc="card.name"/> · <span t-esc="card.employee"/> ·
-                    <span t-esc="card.destination"/> ·
+                    <span t-esc="card.destination"/> · <t t-if="card.trip_type"><span t-esc="card.trip_type"/> · </t>
                     <span t-attf-class="pbtr-state pbtr-state--{{ card.state }}" t-esc="stateWord(card.state)"/>
                   </div>
                 </t>

@@ -86,7 +86,7 @@
   <template id="pbtr_toast" name="Business trips: toast">
     <div t-if="done" class="pbtr-toast" role="status" aria-live="polite">
       <span class="pbtr-toast-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'check'"/><t t-set="isz" t-value="16"/></t></span>
-      <span t-if="done == 'sent'">Sent for approval. Your manager sees it now.</span>
+      <span t-if="done == 'sent'">Trip sent for approval.</span>
       <span t-elif="done == 'saved'">Saved as a draft. Send it when you are ready.</span>
       <span t-elif="done == 'withdrawn'">Taken back. It is no longer waiting for approval.</span>
       <span t-elif="done == 'reopened'">Back to draft. Fix what is needed, then send it again.</span>
@@ -130,6 +130,7 @@
           <h2 t-else="" class="pbtr-card-where">
             <span data-pbtr-out="where" t-out="card['where']"/><span class="pbtr-ph" data-pbtr-ph="where" t-att-hidden="'hidden' if card['where'] else None">Where to?</span>
           </h2>
+          <strong data-pbtr-out="trip_type" t-out="card.get('trip_type') or ''"/>
           <p class="pbtr-card-when">
             <span data-pbtr-out="dates" t-out="card['dates']"/><span t-if="live" class="pbtr-ph" data-pbtr-ph="dates" t-att-hidden="'hidden' if card['dates'] else None">Pick your dates</span>
             <span class="pbtr-card-days" data-pbtr-show="days" t-att-hidden="None if card['days'] else 'hidden'"><b data-pbtr-out="days" t-out="card['days']"/> <span data-pbtr-one="days" t-att-hidden="None if card['days'] == 1 else 'hidden'">day</span><span data-pbtr-many="days" t-att-hidden="'hidden' if card['days'] == 1 else None">days</span></span>
@@ -182,7 +183,8 @@
        on the step that said no. -->
   <template id="pbtr_steps" name="Business trips: approval stepper">
     <ol t-att-class="'pbtr-steps%s' % (' is-compact' if compact else '')">
-      <li t-foreach="steps" t-as="s" t-att-class="'pbtr-step is-%s' % s['state']"
+      <li t-foreach="steps" t-as="s" t-att-data-trip-type="s.get('trip_type') or None"
+          t-att-hidden="'hidden' if s.get('trip_type') and trip_kind and s['trip_type'] != trip_kind else None" t-att-class="'pbtr-step is-%s' % s['state']"
           t-att-aria-current="'step' if s['state'] == 'current' else None">
         <span class="pbtr-step-dot" aria-hidden="true">
           <t t-if="s['state'] == 'done'" t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'check'"/><t t-set="isz" t-value="12"/></t>
@@ -221,7 +223,7 @@
         <div t-if="not counts['all']" class="pbme-empty pbtr-empty">
           <div class="pbme-empty-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'plane'"/><t t-set="isz" t-value="26"/></t></div>
           <h3>No trips yet</h3>
-          <p>When you need to travel for work, ask here and your manager sees it at once.</p>
+          <p>Request a business trip here and follow its approval progress.</p>
           <a class="pbme-btn pbme-btn--primary" href="/my/trips/new">Ask for a trip</a>
         </div>
 
@@ -346,6 +348,7 @@
                   <label class="pbtr-field">
                     <span class="pbtr-label">Country</span>
                     <select name="destination_country_id" class="pbtr-input" data-pbtr-in="country" required="required">
+                      <option t-if="not country_id" value="">Choose a country</option>
                       <optgroup t-if="countries_common" label="Most used">
                         <option t-foreach="countries_common" t-as="c" t-att-value="c.id" t-att-selected="'selected' if c.id == country_id else None" t-out="c.name"/>
                       </optgroup>
@@ -361,6 +364,8 @@
                            t-att-value="values.get('destination_city') or None"/>
                   </label>
                 </div>
+                <p class="pbtr-hint" t-if="home_country">Country of work · <b t-out="home_country"/> · <strong data-pbtr-out="trip_type" t-out="card.get('trip_type') or ''"/></p>
+                <p t-else="" class="pbtr-hint">Ask HR to set your country of work so we can check your trip type.</p>
                 <label class="pbtr-toggle" data-pbtr-tier="" t-att-hidden="None if card['has_tier1'] else 'hidden'">
                   <input type="checkbox" name="tier" value="1" class="pbtr-toggle-input" data-pbtr-in="tier"
                          t-att-checked="'checked' if values.get('tier') else None"/>
@@ -473,7 +478,7 @@
             <!-- what it means, and the next step -->
             <div t-att-class="'pbtr-say is-%s' % st['tone']">
               <t t-if="st['key'] == 'draft'">
-                <p class="pbtr-say-t"><b>Not sent yet.</b> When you send it, your manager sees it at once.</p>
+                <p class="pbtr-say-t"><b>Not sent yet.</b> Send your trip to start the approval process.</p>
               </t>
               <t t-elif="st['key'] in ('refused', 'returned')">
                 <p t-if="st['key'] == 'refused'" class="pbtr-say-t"><b>Refused<t t-if="st['reason_by']"> by <t t-out="st['reason_by']"/></t>.</b> Fix what is needed and send it again.</p>

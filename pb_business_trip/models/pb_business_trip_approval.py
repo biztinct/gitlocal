@@ -58,11 +58,6 @@ class PbBusinessTripApproval(models.Model):
                         'unit': self.currency_id.name or ''},
             'estimated_total': {'value': float(self.estimated_total or 0.0),
                                 'unit': self.currency_id.name or ''},
-            'abroad': {'value': bool(
-                self.destination_country_id
-                and self.company_id.country_id
-                and self.destination_country_id != self.company_id.country_id),
-                'unit': ''},
         }
 
     @api.model
@@ -72,9 +67,8 @@ class PbBusinessTripApproval(models.Model):
             'advance': {'type': 'decimal', 'label': _('Cash advance')},
             'estimated_total': {'type': 'decimal',
                                 'label': _('What it is expected to cost')},
-            'abroad': {'type': 'bool', 'label': _('Outside the company country')},
             'work_abroad': {'type': 'bool', 'required_for_condition': True,
-                            'label': _("Outside the employee’s country of work")},
+                            'label': _('Trip type')},
         }
 
     def _approval_detail(self, request):

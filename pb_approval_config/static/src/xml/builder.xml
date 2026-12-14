@@ -237,6 +237,7 @@
                             <span class="pbam-pname" t-esc="pn.name"/>
                           </span>
                         </t>
+                        <span t-elif="row and row.needs_employee" class="pbim-sub" t-esc="row.reason"/>
                         <span t-elif="row and row.issue" class="pbim-badge pbam-err">
                           <t t-out="ic('userX',11)"/> <span t-esc="row.issue.msg"/>
                         </span>
@@ -279,13 +280,13 @@
                         <option t-foreach="conditionFacts" t-as="ft" t-key="ft.key"
                                 t-att-value="ft.key"
                                 t-att-selected="st.condition and st.condition.fact === ft.key">
-                          only when <t t-esc="ft.label"/> says so
+                          <t t-if="ft.key === 'work_abroad'">By trip type</t><t t-else="">only when <t t-esc="ft.label"/> says so</t>
                         </option>
                       </select>
                       <select t-if="st.condition and !fixedCondition(st)" class="pbam-input pbam-input-sm"
                               t-on-change="(ev) => this.setConditionValue(st.key, ev)">
-                        <option value="true" t-att-selected="st.condition.value === true">is yes</option>
-                        <option value="false" t-att-selected="st.condition.value === false">is no</option>
+                        <option value="true" t-att-selected="st.condition.value === true"><t t-if="st.condition.fact === 'work_abroad'">International</t><t t-else="">is yes</t></option>
+                        <option value="false" t-att-selected="st.condition.value === false"><t t-if="st.condition.fact === 'work_abroad'">Domestic</t><t t-else="">is no</t></option>
                       </select>
                     </div>
 
@@ -800,7 +801,18 @@
             <option value="">Blank country</option>
             <option t-foreach="state.data.country_options" t-as="c" t-key="c.code" t-att-value="c.code"
                     t-att-selected="state.example.work_country === c.code" t-esc="c.name"/>
-          </select><small>Example employee · <t t-esc="state.preview?.sample_name || 'No matching employee'"/></small>
+          </select>
+        </label>
+        <label class="pbam-field">Find an employee
+          <input class="pbam-input" placeholder="Search by name" t-att-value="state.personSearch" t-on-input="findExamplePeople"/>
+        </label>
+        <label class="pbam-field">Employee
+          <select class="pbam-input" t-on-change="selectExamplePerson">
+            <option value="" t-att-selected="!state.example.employee_id">Choose a person</option>
+            <option t-foreach="state.examplePeople" t-as="person" t-key="person.id"
+                    t-att-value="person.id" t-att-selected="state.example.employee_id === person.id" t-esc="person.name"/>
+          </select>
+          <small t-if="state.personSearch and !state.examplePeople.length">No matching employee</small>
         </label>
         <div t-if="scopeOptions.length and !usesCountryRules" class="pbam-field">
           <label>Part of the business</label>
@@ -819,8 +831,8 @@
           <label t-esc="ft.label"/>
           <select t-if="ft.type === 'bool'" class="pbam-input"
                   t-on-change="(ev) => this.setExampleFact(ft.key, ev)">
-            <option value="false" t-att-selected="exampleValue(ft.key) === false">No</option>
-            <option value="true" t-att-selected="exampleValue(ft.key) === true">Yes</option>
+            <option value="false" t-att-selected="exampleValue(ft.key) === false"><t t-if="ft.key === 'work_abroad'">Domestic</t><t t-else="">No</t></option>
+            <option value="true" t-att-selected="exampleValue(ft.key) === true"><t t-if="ft.key === 'work_abroad'">International</t><t t-else="">Yes</t></option>
           </select>
           <input t-else="" class="pbam-input" t-att-value="exampleValue(ft.key)"
                  t-on-change="(ev) => this.setExampleFact(ft.key, ev)"/>

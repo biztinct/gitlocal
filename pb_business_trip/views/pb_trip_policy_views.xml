@@ -6,7 +6,11 @@
         <field name="arch" type="xml">
             <list string="Per-Diem Policies" editable="bottom">
                 <field name="name"/>
-                <field name="country_id"/>
+                <field name="work_country_id"/>
+                <field name="trip_type"/>
+                <field name="country_id" string="Destination"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
                 <field name="city_tier"/>
                 <field name="per_diem_rate"/>
                 <field name="currency_id"/>

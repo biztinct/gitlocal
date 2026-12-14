@@ -1043,13 +1043,17 @@ class PbApprovalInbox(models.AbstractModel):
                        if isinstance(row, dict)}
         rows = []
         for key, raw in (request.facts or {}).items():
+            if key == 'abroad' and request.res_model == 'pb.business.trip':
+                continue
             if key in ('approval_unit_keys', 'approval_unit_employee'):
                 # GROUPINGS P3: the frozen unit is the engine's working, not
                 # a fact anybody filled in (and it is not text to print)
                 continue
             value = raw.get('value') if isinstance(raw, dict) else raw
             unit = raw.get('unit') if isinstance(raw, dict) else ''
-            if isinstance(value, bool):
+            if key == 'work_abroad' and request.res_model == 'pb.business.trip':
+                shown = (_('International') if value else _('Domestic')) if value is not None else _('Unknown')
+            elif isinstance(value, bool):
                 shown = _('Yes') if value else _('No')
             elif isinstance(value, (int, float)):
                 shown = '{:,.2f}'.format(float(value)).rstrip('0').rstrip('.')

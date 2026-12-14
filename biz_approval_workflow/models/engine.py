@@ -266,6 +266,10 @@ class BizApprovalEngine(models.AbstractModel):
                 steps_out.append(row)
                 continue
             included_index += 1
+            if ctx.get('choose_employee') and step['who']['mode'] in ('manager', 'skip'):
+                row.update(reason=_("Select an employee to see their manager."), needs_employee=True)
+                steps_out.append(row)
+                continue
             people, issue = self._resolve_step_people(
                 step, ctx, company, on_date)
             row['people'] = people
@@ -331,7 +335,8 @@ class BizApprovalEngine(models.AbstractModel):
     # -------------------------------------------------------- step inclusion
     def _step_included(self, d, step, ctx, record=None):
         who = step.get('who') or {}
-        if who.get('mode') == 'manager' and who.get('missing_manager') == 'next':
+        if (who.get('mode') == 'manager' and who.get('missing_manager') == 'next'
+                and not ctx.get('choose_employee')):
             # Only a manager review may be skipped. A later unconditional
             # approval is mandatory, including for historical definitions.
             steps = d.get('steps') or []

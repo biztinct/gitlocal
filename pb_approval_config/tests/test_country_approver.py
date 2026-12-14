@@ -17,7 +17,8 @@ class TestCountryApprover(MatrixCase):
                                      'payroll_country': 'VN'})
         employees.create({'name': 'Former employee', 'active': False,
                           'company_id': self.company.id, 'payroll_country': 'SG'})
-        sample = self.Matrix._example_employee(self.company, {'work_country': 'VN'})
+        self.assertFalse(self.Matrix._example_employee(self.company, {'work_country': 'VN'}))
+        sample = self.Matrix._example_employee(self.company, {'work_country': 'VN', 'employee_id': employee.id})
         self.assertEqual(sample, employee)
         self.assertEqual(sample.parent_id.user_id, self.hr)
         countries = self.Matrix._work_countries(self.company)

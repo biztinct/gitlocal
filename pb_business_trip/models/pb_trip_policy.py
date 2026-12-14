@@ -1,6 +1,7 @@
 # Part of Payobook. See LICENSE file for full copyright and licensing details.
 
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
 
 
 class PbTripPolicy(models.Model):
@@ -38,31 +39,51 @@ class PbTripPolicy(models.Model):
         'res.company', string='Company',
         default=lambda self: self.env.company)
 
+    work_country_id = fields.Many2one('res.country', string='Country of work')
+    trip_type = fields.Selection([('domestic', 'Domestic'), ('international', 'International')])
+    valid_from = fields.Date(string='Effective from')
+    valid_to = fields.Date(string='Effective to')
+
+    @api.constrains('valid_from', 'valid_to', 'active', 'work_country_id', 'trip_type', 'country_id')
+    def _check_scope(self):
+        for policy in self:
+            if policy.valid_from and policy.valid_to and policy.valid_to < policy.valid_from:
+                raise ValidationError(_("The end date must be on or after the start date."))
+            if policy.active and policy.work_country_id and policy.country_id and policy.trip_type:
+                if (policy.country_id == policy.work_country_id) != (policy.trip_type == 'domestic'):
+                    raise ValidationError(_("Check the destination. A domestic trip stays in the country of work."))
+
     @api.model
-    def _match(self, country, company, city_tier=False):
-        """Best policy for a destination: most-specific first (country + tier),
-        then country, then a global fallback. Within each tier the company
-        policy wins over the global one — as two explicit searches, never a
-        single ``order='company_id desc'`` query (C18.20: Postgres sorts NULLs
-        FIRST on DESC, which would hand every company the global rate)."""
-        company_leaves = []
-        if company:
-            company_leaves.append(('company_id', '=', company.id))
-        company_leaves.append(('company_id', '=', False))
-        specificity = [
-            [('country_id', '=', country.id if country else False),
-             ('city_tier', '=', city_tier or False)],
-            [('country_id', '=', country.id if country else False)],
-            [('country_id', '=', False)],
-        ]
-        for spec in specificity:
-            for co_leaf in company_leaves:
-                rec = self.search(
-                    [('active', '=', True), co_leaf] + spec,
-                    order='sequence', limit=1)
-                if rec:
-                    return rec
-        return self.browse()
+    def _home_country(self, employee):
+        code = getattr(employee.sudo(), 'payroll_country', False)
+        return self.env['res.country'].search([('code', '=', code)], limit=1) if code else self.env['res.country']
+
+    @api.model
+    def _rules(self, company, home):
+        # A work-country exception takes priority over an existing destination
+        # default. Rates with the latest applicable start date win a tie.
+        return self.search([('active', '=', True), ('company_id', 'in', [company.id, False]),
+                            ('work_country_id', 'in', [home.id, False])]).sorted(
+            key=lambda r: (not r.work_country_id, not r.trip_type, not r.country_id,
+                           not r.city_tier, not r.company_id,
+                           -(r.valid_from.toordinal() if r.valid_from else 0), r.sequence, r.id))
+
+    def _eligible(self, country, home, start):
+        kind = ('domestic' if home == country else 'international') if home and country else False
+        return self.filtered(lambda r: (not r.trip_type or r.trip_type == kind)
+                             and (not r.country_id or r.country_id == country)
+                             and (not r.valid_from or r.valid_from <= start)
+                             and (not r.valid_to or r.valid_to >= start))
+
+    def _for_city(self, city_tier=False):
+        tier = city_tier or 'tier2'
+        return self.filtered(lambda r: not r.city_tier or r.city_tier == tier)[:1]
+
+    @api.model
+    def _match(self, country, company, city_tier=False, employee=None, start=None):
+        home = self._home_country(employee) if employee else self.env['res.country']
+        day = fields.Date.to_date(start) or fields.Date.context_today(self)
+        return self._rules(company, home)._eligible(country, home, day)._for_city(city_tier)
 
 
 class PbTripExpenseCategory(models.Model):

@@ -50,6 +50,7 @@
                             <field name="employee_id"/>
                             <field name="manager_id"/>
                             <field name="destination_country_id"/>
+                            <field name="trip_type_label" readonly="1"/>
                             <field name="purpose"/>
                         </group>
                         <group string="Money">

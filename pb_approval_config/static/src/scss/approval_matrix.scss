@@ -643,6 +643,7 @@
         border-radius: var(--pbim-r-lg); box-shadow: var(--pbim-sh);
         position: sticky; top: 12px;
 
+        .pbam-input::placeholder { color: var(--pbim-muted, #505970); opacity: 1; }
         .pbam-exh {
             display: flex; align-items: center; justify-content: space-between;
             gap: 10px;

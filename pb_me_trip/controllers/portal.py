@@ -130,7 +130,7 @@ class PbMeTripPortal(PbMePortal):
             country = Country.browse(int(values.get('destination_country_id') or 0)).exists()
         except (TypeError, ValueError):
             country = Country.browse()
-        policy = Trips.policy_for(emp, country.id, values.get('tier'))
+        policy = Trips.policy_for(emp, country.id, values.get('tier'), values.get('date_from'))
         amounts = []
         for line in lines:
             try:
@@ -155,7 +155,7 @@ class PbMeTripPortal(PbMePortal):
         return {
             'id': False, 'ref': '',
             'city': values.get('destination_city') or '',
-            'country': country.name or '',
+            'country': country.name or '', 'trip_type': policy['trip_type'],
             'where': Trips.where_label(values.get('destination_city'), country),
             'dates': Trips.dates_label(d1, d2) if d1 and d2 and d2 >= d1 else '',
             'days': pre['days'],
@@ -175,7 +175,7 @@ class PbMeTripPortal(PbMePortal):
         company's own first, then every country."""
         Country = request.env['res.country'].sudo()
         common_ids = list(request.env['pb.me.trip'].policy_country_ids(emp))
-        home = emp.company_id.country_id
+        home = request.env['pb.trip.policy'].sudo()._home_country(emp)
         if home and home.id not in common_ids:
             common_ids.insert(0, home.id)
         common = Country.browse(common_ids).sorted('name')
@@ -185,8 +185,9 @@ class PbMeTripPortal(PbMePortal):
     def _trip_render_form(self, emp, values, lines, trip=None, error=None, done=None):
         Trips = request.env['pb.me.trip']
         values = dict(values or {})
-        if not values.get('destination_country_id') and emp.company_id.country_id:
-            values['destination_country_id'] = emp.company_id.country_id.id
+        home = request.env['pb.trip.policy'].sudo()._home_country(emp)
+        if not values.get('destination_country_id'):
+            values['destination_country_id'] = home.id
         rows = [line for line in (lines or [])] or [{'category_id': '', 'amount': '', 'description': ''}]
         for n, row in enumerate(rows):
             row['n'] = n
@@ -195,7 +196,7 @@ class PbMeTripPortal(PbMePortal):
             country_id = int(values.get('destination_country_id') or 0)
         except (TypeError, ValueError):
             country_id = 0
-        current = Trips.policy_for(emp, country_id, values.get('tier'))['currency']
+        current = Trips.policy_for(emp, country_id, values.get('tier'), values.get('date_from'))['currency']
         if 'display_currency_id' in values and str(current.id) != values['display_currency_id']:
             rows = [dict(row, amount='') for row in rows]
             values['advance_amount'] = ''
@@ -206,7 +207,8 @@ class PbMeTripPortal(PbMePortal):
             'ref': trip.name if trip else '',
             'action_url': '/my/trips/%s/edit' % trip.id if trip else '/my/trips/new',
             'values': values,
-            'country_id': country_id,
+            'country_id': country_id, 'home_country': home.name or '',
+            'trip_kind': ('domestic' if home.id == country_id else 'international') if home and country_id else '',
             'rows': rows,
             'next_row': len(rows),
             'categories': Trips.categories(),

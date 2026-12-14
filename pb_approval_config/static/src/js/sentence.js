@@ -150,6 +150,9 @@ export function conditionPhrase(condition, factLabels) {
     if (!condition) { return ""; }
     const label = (factLabels || {})[condition.fact] || condition.fact || "";
     const value = condition.value;
+    if (condition.fact === "work_abroad") {
+        return value ? _t("the trip is international") : _t("the trip is domestic");
+    }
     if (typeof value === "boolean") {
         return value ? _t("%s is yes", label) : _t("%s is no", label);
     }

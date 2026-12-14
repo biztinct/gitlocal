@@ -228,7 +228,11 @@
         <t t-elif="kind === 'list'">
           <t t-if="props.spec.head === 'night'" t-call="pb_settings.SettingsInPlace.night"/>
           <div t-attf-class="pbgs-rp-wrap {{state.panel ? 'is-open' : ''}}">
-            <GsListEditor t-props="listProps"/>
+            <div t-if="props.spec.list === 'perDiem'" class="pbgs-labelled-list">
+              <p>Choose a country of work first. For one rate across all overseas trips, choose International and Any destination. A specific destination takes priority within the same group.</p>
+              <GsListEditor t-props="listProps"/>
+            </div>
+            <GsListEditor t-else="" t-props="listProps"/>
             <GsRowPanel t-if="state.panel" t-key="'panel-' + state.panel.id + '-' + state.panel.n" title="panelTitle"
                         eyebrow="props.step.title" line="panelSpec.line()" onClose="() => this.closePanel()"
                         onSave="panelSaves ? () => this.panelSave() : undefined" saving="state.panel.saving"

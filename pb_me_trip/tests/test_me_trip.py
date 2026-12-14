@@ -67,6 +67,21 @@ class _TripCommon:
                                   'company_id': cls.company.id})
         (cls.share_emp | cls.plain_emp).write({'parent_id': cls.mgr_emp.id})
 
+        # The suite exercises the shipped defaults. A restored tenant may
+        # already have published a different route or edited the seed rates.
+        # Isolate both inside the test transaction.
+        process = env['biz.approval.process']._by_key('trip')
+        domain = [('company_id', '=', cls.company.id), ('process_id', '=', process.id)]
+        env['biz.approval.binding'].sudo().search(domain).write({'active': False})
+        env['biz.approval.workflow'].sudo().search(domain).write({'active': False})
+        seeds = env.ref('pb_business_trip.policy_vn_tier1') | env.ref('pb_business_trip.policy_vn_other')
+        (env['pb.trip.policy'].search([('company_id', 'in', [False, cls.company.id])]) - seeds).write({'active': False})
+        for policy, tier, rate in zip(seeds, ('tier1', False), (200000, 150000)):
+            policy.write({'active': True, 'country_id': env.ref('base.vn').id, 'city_tier': tier,
+                          'currency_id': env.ref('base.VND').id, 'per_diem_channel': 'payroll',
+                          'per_diem_rate': rate, 'work_country_id': False, 'trip_type': False,
+                          'valid_from': False, 'valid_to': False, 'company_id': False})
+
         # the route, laid explicitly, with this suite's own role holders
         env['pb.business.trip']._approval_seed_default(cls.company)
         Resp = env['biz.approval.responsibility'].sudo()
@@ -129,6 +144,25 @@ class TestMeTripModel(_TripCommon, TransactionCase):
         cls._fixtures('test_e2_model')
 
     # E2.1
+    def test_employee_allowance_dates_and_type(self):
+        if 'payroll_country' not in self.share_emp._fields:
+            self.skipTest('Country of work is not installed')
+        self.share_emp.payroll_country = 'IN'
+        rates = self.env['pb.trip.policy']
+        rule = rates.create(dict(name='Demo international', company_id=self.company.id,
+                                 work_country_id=self.env.ref('base.in').id,
+                                 trip_type='international', per_diem_rate=65,
+                                 valid_from=D1, valid_to=D3))
+        form = self._as(self.share)
+        self.assertEqual(form.policy_for(self.share_emp, self.vn.id, start=D1)['policy'], rule)
+        self.assertNotEqual(form.policy_for(self.share_emp, self.vn.id, start=D3 + timedelta(days=1))['policy'], rule)
+        trip = self._new(self.share, self.share_emp)
+        self.assertEqual(trip.per_diem_rate, 65)
+        self.assertEqual(form.card(trip)['trip_type'], 'International')
+        rule.per_diem_rate = 80
+        with self.assertRaises(UserError):
+            form.send(trip)
+
     def test_e2_1_preview_equals_the_record(self):
         trip = self._new(self.share, self.share_emp)
         policy = self._as(self.share).policy_for(self.share_emp, self.vn.id, False)
@@ -224,10 +258,10 @@ class TestMeTripModel(_TripCommon, TransactionCase):
             html = str(QWeb._render('pb_me_trip.pbtr_card', {
                 'card': as_share.card(trip), 'live': False, 'status': None, 'done': None}))
             words[trip.id] = html
-        self.assertIn('Claimed as an expense after the trip', words[paris.id])
+        self.assertIn('Paid separately through expenses', words[paris.id])
         self.assertNotIn('Paid with your salary', words[paris.id])
         self.assertIn('Paid with your salary', words[vn_trip.id])
-        self.assertNotIn('Claimed as an expense', words[vn_trip.id])
+        self.assertNotIn('Paid separately through expenses', words[vn_trip.id])
         self.assertEqual(paris.per_diem_rate, 60.0)
         self.assertEqual(paris.currency_id, self.company.currency_id)
         # the live card's facts carry the same answers
@@ -527,7 +561,7 @@ class TestMeTripPages(_TripCommon, HttpCase):
         page = self.url_open('/my/trips', timeout=60)
         self.assertEqual(page.status_code, 200)
         self.assertIn('No trips yet', page.text)
-        self.assertIn('When you need to travel for work, ask here and your manager sees it at once.',
+        self.assertIn('Request a business trip here and follow its approval progress.',
                       self._text(page))
 
         new = self.url_open('/my/trips/new', timeout=60)

@@ -188,7 +188,7 @@ export function stepWords() {
             [_t("Payslips"), _t("Leave")]),
         // ------------------------------------------------- Expenses › Settings
         "pb_business_trip.action_pb_trip_policy": W(_t("What does a day of travel pay?"),
-            _t("Daily allowances and how they are paid."), [_t("Business trips")]),
+            _t("Domestic trips stay in the employee’s country of work. The trip start date sets the rate. Leave dates blank for no time limit."), [_t("Business trips")]),
         "pb_business_trip.action_pb_trip_expense_category": W(_t("Which trip costs can be claimed?"),
             _t("Hotel, transport, meals and others."), [_t("Business trips")]),
         "pb_expense_allowance.action_pb_expense_allowance": W(_t("How much can each person claim a year?"),

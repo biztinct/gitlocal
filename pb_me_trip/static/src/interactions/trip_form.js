@@ -105,15 +105,21 @@ export class PbTripForm extends Interaction {
     policy() {
         const country = this.field("country");
         const tier = this.field("tier");
-        const entry = country ? this.facts.countries[country.value] : null;
+        const destination = Number(country?.value || 0);
+        const home = this.facts.home;
+        const kind = home && destination ? (home === destination ? "domestic" : "international") : "";
+        for (const step of this.el.querySelectorAll("[data-trip-type]")) {
+            step.hidden = Boolean(kind && step.dataset.tripType !== kind);
+        }
+        this.out("trip_type", this.facts[kind] || "", false);
+        const day = this.field("from")?.value || this.facts.today;
+        // The server has already sorted these rules in priority order.
+        const eligible = this.facts.rules.filter(r => (!r.destination || r.destination === destination)
+            && (!r.kind || r.kind === kind) && (!r.start || day >= r.start) && (!r.end || day <= r.end));
         const toggle = this.el.querySelector("[data-pbtr-tier]");
-        if (toggle) {
-            toggle.hidden = !(entry && entry.tier1);
-        }
-        if (entry) {
-            return (tier && tier.checked && entry.tier1) || entry.base;
-        }
-        return this.facts.fallback || { rate: 0, currency: this.companyCurrency, channel: "none" };
+        if (toggle) { toggle.hidden = !eligible.some(r => r.tier); }
+        const city = tier?.checked ? "tier1" : "tier2";
+        return eligible.find(r => !r.tier || r.tier === city) || this.facts.empty;
     }
 
     money(amount, currencyId) {

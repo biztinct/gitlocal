@@ -836,37 +836,58 @@ class PbApprovalMatrix(models.AbstractModel):
         steps = D.normalise(version.definition)['steps']
         company = workflow.company_id
         employee = self._example_employee(company, ctx)
-        code = getattr(employee, 'payroll_country', False) or False
+        code = getattr(employee, 'payroll_country', False) or ctx.get('work_country') or False
+        ctx['facts'] = dict(ctx.get('facts') or {})
+        ctx['manager_uids'] = employee.parent_id.user_id.ids
+        ctx['skip_manager_uids'] = employee.parent_id.parent_id.user_id.ids
+        ctx['subject_uids'] = employee.user_id.ids
         if any(step['who'].get('mode') == 'country' for step in steps):
-            ctx['facts'] = dict(ctx.get('facts') or {}, approval_work_country={'value': code},
+            ctx['facts'].update(approval_work_country={'value': code},
                                 approval_country_employee={'value': employee.id or False})
         if any(self._step_grouping(step['who']) for step in steps):
-            ctx['facts'] = dict(ctx.get('facts') or {},
-                                **self._engine()._grouping_unit_facts(
-                                    version.definition, employee))
-        if employee:
-            ctx.update(manager_uids=employee.parent_id.user_id.ids,
-                       skip_manager_uids=employee.parent_id.parent_id.user_id.ids,
-                       subject_uids=employee.user_id.ids)
+            ctx['facts'].update(self._engine()._grouping_unit_facts(version.definition, employee))
+            # Resolve the country unit directly. A country is not a sample person.
+            if not employee and code and groupings_on(self.env):
+                units = ctx['facts']['approval_unit_keys']['value']
+                for ref in units:
+                    group = self.env['pb.grouping'].sudo().browse(int(ref)).exists()
+                    if group and group.field_name == 'payroll_country':
+                        key = group._value_key('payroll_country', code)
+                        unit = group.unit_ids.filtered(lambda u: u.active and key in u.value_ids.mapped('key'))[:1]
+                        if unit:
+                            units[ref] = {'key': 'unit:%s' % unit.id, 'label': unit.name}
+        ctx['choose_employee'] = not employee
         result = self._engine().preview(version.id, ctx)
-        result['sample_name'] = employee.name if employee else ''
         result['summary'] = version.summary or result.get('summary') or ''
         return result
 
+    def _example_domain(self, company, ctx):
+        domain = [('company_id', '=', company.id), ('active', '=', True)]
+        if 'work_country' in ctx and 'payroll_country' in self.env['hr.employee']._fields:
+            domain.append(('payroll_country', '=', ctx['work_country'] or False))
+        return domain
+
+    @api.model
+    def example_people(self, version_id, country=None, term=''):
+        self._require_config()
+        version = self.env['biz.approval.workflow.version'].browse(int(version_id))
+        version.check_access('read')
+        R.check_process(self.env, version.workflow_id.process_id)
+        ctx = {} if country is None else {'work_country': country}
+        domain = self._example_domain(version.workflow_id.company_id, ctx)
+        if term:
+            domain.append(('name', 'ilike', str(term).strip()[:80]))
+        return self.env['hr.employee'].sudo().search_read(domain, ['name'], order='name, id', limit=100)
+
     def _example_employee(self, company, ctx):
-        """The person a grouping step of the example is worked out for."""
         Employee = self.env['hr.employee'].sudo()
-        base = [('company_id', '=', company.id), ('active', '=', True)]
-        chosen = ctx.get('employee_id')
-        if chosen:
-            found = Employee.search(base + [('id', '=', int(chosen))], limit=1)
-            if found:
-                return found
-        if 'work_country' in ctx and 'payroll_country' in Employee._fields:
-            base.append(('payroll_country', '=', ctx['work_country'] or False))
-        return (Employee.search(base + [('parent_id.user_id.active', '=', True)],
-                                order='id', limit=1)
-                or Employee.search(base, order='id', limit=1))
+        if not ctx.get('employee_id'):
+            return Employee
+        found = Employee.search(self._example_domain(company, ctx) +
+                                [('id', '=', int(ctx['employee_id']))], limit=1)
+        if not found:
+            raise UserError(_("Choose an employee in this country of work."))
+        return found
 
     # ------------------------------------- GROUPINGS P3: the step picker
     def _grouping_who(self, who):

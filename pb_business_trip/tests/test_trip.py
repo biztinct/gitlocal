@@ -99,6 +99,27 @@ class TestBusinessTrip(TransactionCase):
             self.assertIs(trip._chain_facts()['work_abroad']['value'], abroad)
             engine._check_route_facts(trip, definition, trip._approval_context())
 
+    def test_work_country_rates(self):
+        if 'payroll_country' not in self.emp._fields:
+            self.skipTest('Country of work is not installed')
+        self.emp.payroll_country = 'IN'
+        home = self.env.ref('base.in')
+        away = self.env.ref('base.sg')
+        Model = self.env['pb.trip.policy']
+        common = dict(company_id=self.company.id, work_country_id=home.id)
+        domestic = Model.create(dict(common, name='Home', trip_type='domestic', per_diem_rate=20))
+        international = Model.create(dict(common, name='Away', trip_type='international', per_diem_rate=45))
+        special = Model.create(dict(common, name='Visit', trip_type='international', country_id=away.id,
+                                    valid_from=self.d1, valid_to=self.d3, per_diem_rate=65))
+        def match(country, day):
+            return Model._match(country, self.company, employee=self.emp, start=day)
+        self.assertEqual(match(home, self.d1), domestic)
+        self.assertEqual(match(away, self.d1), special)
+        self.assertEqual(match(away, self.d3), special)
+        self.assertEqual(match(away, self.d3 + timedelta(days=1)), international)
+        self.emp.payroll_country = 'VN'
+        self.assertNotIn(match(away, self.d1), domestic | international | special)
+
     def test_01_mixin_transitions_and_log(self):
         trip = self._trip()
         # illegal jump raises
