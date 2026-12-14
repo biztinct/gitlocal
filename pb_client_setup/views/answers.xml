@@ -38,6 +38,7 @@
             <label>Language <select name="lang"><option t-foreach="languages" t-as="item" t-att-value="item.code" t-att-selected="item.code == lang" t-out="item.name"/></select></label>
             <button class="pbgs-btn pbgs-btn--sm">Apply</button></form><a class="cs-link" href="/web/session/logout">Sign out</a>
         </header>
+        <a t-if="not person" href="/bizapp/client-setup-review" class="pbgs-btn">Into the system</a>
         <fieldset t-if="current" class="cs-help cs-answer-help"><legend>Show for all questions</legend>
               <label><input type="checkbox" data-help-all="example"/> Examples</label>
               <label><input type="checkbox" data-help-all="detail"/> Details</label>

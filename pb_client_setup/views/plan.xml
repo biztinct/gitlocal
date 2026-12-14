@@ -15,4 +15,9 @@
         <field name="match_action_tags">pb_client_setup.plan</field>
         <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>
     </record>
+    <record id="action_review" model="ir.actions.client">
+        <field name="name">Into the system</field>
+        <field name="tag">pb_client_setup.review</field>
+        <field name="path">client-setup-review</field>
+    </record>
 </odoo>

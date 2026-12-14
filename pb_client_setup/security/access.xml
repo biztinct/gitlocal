@@ -27,4 +27,9 @@
         <field name="model_id" ref="model_pb_cs_answer_file"/>
         <field name="domain_force">[('answer_id.plan_id.company_id', 'in', company_ids)]</field>
     </record>
+    <record id="requirement_company" model="ir.rule">
+        <field name="name">Requirements in your companies</field>
+        <field name="model_id" ref="model_pb_cs_requirement"/>
+        <field name="domain_force">[('answer_id.plan_id.company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

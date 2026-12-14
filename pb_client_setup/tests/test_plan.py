@@ -140,7 +140,8 @@ class TestClientWelcome(HttpCase):
                                                      'redirect': '/client-setup'})
         self.assertEqual(urlsplit(response.url).path, '/client-setup')
 
-        for path in ('/', '/web', '/odoo', '/my', '/bizapp', '/odoo/settings', '/client-setup/preview'):
+        for path in ('/', '/web', '/odoo', '/my', '/bizapp', '/odoo/settings', '/client-setup/preview',
+                     '/bizapp/client-setup-review', '/client-setup/to-do.xlsx'):
             with self.subTest(path=path):
                 response = self.url_open(path)
                 self.assertEqual(response.status_code, 200)
