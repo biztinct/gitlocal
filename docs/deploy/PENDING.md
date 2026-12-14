@@ -6,12 +6,12 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Travel policies, trip type and approval examples | Owner approved these three improvements tonight at 23:05 Sydney. Ready. Clone and Chrome checks passed. | 5188ef3ef | pb_business_trip, pb_me_trip, pb_settings, pb_guided_studio, pb_approval_config, biz_approval_workflow across all five | 14 December 2026 |
 
 ## Released
 
 | Change | Released in Sydney | Version and verification |
 |---|---|---|
+| Travel policies, trip type and approval examples · 5188ef3ef | 14 December 2026, 23:28 Sydney | Owner approved all three at 23:05. Combined risky release pbrel-20261214-121724-85553 at 32a2e319e OK. All five databases, zero errors, scheduled job counts unchanged, availability and file hashes verified. biz_approval_workflow 19.0.1.14.0, pb_approval_config 19.0.1.18.0, pb_business_trip 19.0.1.6.0, pb_guided_studio 19.0.1.9.7, pb_me_trip 19.0.1.1.0, pb_settings 19.0.1.22.0. Clone 22/22, final portal upgrade 13/13. Chrome 1440 and 390 px DEMO overseas, DEMO visit and DEMO Domestic trip. Saved rates, draft, employee selection, route and drawer passed. No horizontal overflow, primary 6.84:1, hover 8.75:1 or better, keyboard focus visible. |
 | Approval routes and trip rules · 976128c70 | 14 December 2026, 22:30 Sydney | Owner authorised all seven changes at 22:02. Combined risky release pbrel-20261214-111939-83030 at 315fbd4e0 OK. All five databases, zero errors, cron counts unchanged, availability passed. File hashes verified. biz_approval_workflow upgraded at unchanged 19.0.1.13.0 (only comment changed for version), pb_approval_config 19.0.1.17.0, pb_business_trip 19.0.1.5.0. Private clone 13/13 and 2/2. Chrome DEMO Domestic trip, 1440 and 390 px, comparison, scheduled date, work country and same-request move passed. Draft badge 5.53:1, primary 6.84:1, hover 8.96:1, visible keyboard focus. No horizontal overflow. |
 | Client onboarding · Compare past data · `159eb1295` (19.0.8.0.0) | 14 December 2026, 22:30 Sydney | Combined release 315fbd4e0, pb_client_setup 19.0.8.0.0 verified on all five. All 67 tests passed. Verified comparison, recheck and sign-off in three languages. Payroll compares payment dates only. |
 | Client onboarding · Check with test cases · `6b6da2e24` (19.0.7.0.0) | 14 December 2026, 22:30 Sydney | Combined release 315fbd4e0, pb_client_setup 19.0.8.0.0 verified on all five. 63 tests passed. Six sign-offs, recheck, languages and Settings handover verified on private clone. |
