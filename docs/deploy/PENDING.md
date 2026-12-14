@@ -12,7 +12,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Client onboarding · Excel and remaining questions | Ready for next scheduled combined release. 62 tests passed. Verified 352 questions, Excel import, help and administrator update in Chrome. | `52ed3f8a7` (19.0.6.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
 | Client onboarding · Check with test cases | Ready for next scheduled release. 63 tests passed. Six sign-offs, recheck, languages and Settings handover verified on private clone. | `6b6da2e24` (19.0.7.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
 | Client onboarding · Compare past data | Ready for next scheduled combined release. All 67 tests passed. Verified comparison, recheck and sign-off in three languages. Payroll compares payment dates only. | `159eb1295` (19.0.8.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
-| Approval routes and trip rules | In progress, clone and Chrome checks pending. Owner approved combined release tonight including all six onboarding changes at 22:02 Sydney. | draft | biz_approval_workflow, pb_approval_config, pb_business_trip on all five | 14 December 2026 |
+| Approval routes and trip rules | Ready and starting at 22:19. Clone tests 13/13 and 2/2, DEMO Domestic trip in Chrome 1440/390, date and same-request move verified. Owner approved combined release tonight including all six onboarding changes at 22:02 Sydney. | 976128c70 | biz_approval_workflow, pb_approval_config, pb_business_trip on all five | 14 December 2026 |
 
 ## Released
 
