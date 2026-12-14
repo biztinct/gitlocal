@@ -11,7 +11,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Client onboarding · PayAI reads sources | Ready for next scheduled combined release. All 55 tests passed. Isolated Chrome checked quotes, redaction tests, decisions and both widths with a simulated provider. | `c92a1b0a2` (19.0.5.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
 | Client onboarding · Excel and remaining questions | Ready for next scheduled combined release. 62 tests passed. Verified 352 questions, Excel import, help and administrator update in Chrome. | `52ed3f8a7` (19.0.6.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
 | Client onboarding · Check with test cases | Ready for next scheduled release. 63 tests passed. Six sign-offs, recheck, languages and Settings handover verified on private clone. | `6b6da2e24` (19.0.7.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
-| Client onboarding · Compare past data | Private draft. Exclude until comparison and browser tests pass. | Local draft | pb_client_setup on all five active databases | 14 December 2026 |
+| Client onboarding · Compare past data | Ready for next scheduled combined release. All 67 tests passed. Verified comparison, recheck and sign-off in three languages. Payroll compares payment dates only. | `159eb1295` (19.0.8.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
 
 ## Released
 
