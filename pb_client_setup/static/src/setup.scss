@@ -310,3 +310,19 @@
         background: var(--pbgs-card); color: var(--pbgs-ink); font: inherit;
     }
 }
+
+.cs-plan .cs-live-row {
+    display: grid; gap: 5px; overflow-wrap: anywhere; margin: 6px 0;
+    small { color: var(--pbgs-ink); }
+    a { text-decoration: underline; }
+}
+.cs-answers .cs-ongoing {
+    overflow-wrap: anywhere;
+    details, article { border-top: 1px solid var(--pbgs-line); padding: 12px 0; }
+    summary { cursor: pointer; color: var(--pbgs-p-h); font-weight: 600; }
+    p { white-space: pre-wrap; }
+    label { display: grid; gap: 6px; margin: 10px 0; }
+    textarea, input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--pbgs-line);
+        border-radius: 8px; font: inherit; color: var(--pbgs-ink); background: var(--pbgs-card); }
+    small { color: var(--pbgs-ink); }
+}

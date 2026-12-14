@@ -178,3 +178,75 @@ class TestSetupAnswers(TransactionCase):
         with file_open('pb_client_setup/static/src/setup.scss', mode='r') as source:
             css = sass.compile(string=source.read())
         self.assertIn('.cs-all-questions', css)
+
+    def test_live_history(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        q = self.payday
+        admin = self.env['pb.cs.plan'].with_company(self.company)
+        def info():
+            return self.plan._progress(q)[q.id]
+        self.assertTrue(admin.read_plan()['topics'])
+        first = info()['token']
+        self.service._follow_up(q.id, first, 'answer', 'Last Friday')
+        with self.assertRaises(UserError):
+            self.service._follow_up(q.id, first, 'answer', 'Tuesday')
+        with self.assertRaises(AccessError):
+            self.service._follow_up(q.id, info()['token'], 'complete')
+        admin._follow_up(q.id, info()['token'], 'complete', 'Verified', next_review='2099-01-01')
+        self.service._follow_up(q.id, info()['token'], 'sign')
+        self.assertTrue(info()['signed'])
+        with self.assertRaises(AccessError):
+            self.service._follow_up(q.id, info()['token'], 'answer', 'Overwrite')
+        self.service._follow_up(q.id, info()['token'], 'request', 'Thursday', 'Earlier banking', '2028-02-01')
+        self.assertEqual(info()['status'], 'pending')
+        self.assertEqual(info()['history'][-1].text, 'Last Friday')
+        self.assertFalse(info()['answer'])
+        analyst = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Silver Creek', 'login': 'creek-analyst@example.invalid', 'company_id': self.company.id,
+            'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+        admin.change_plan('analyst', False, analyst.login)
+        admin.change_plan('mode', False, 'analyst')
+        assigned = self.env['pb.cs.plan'].with_user(analyst)
+        assigned._follow_up(q.id, info()['token'], 'request', 'Friday', 'Bank')
+        self.assertEqual(info()['last'].actor_id, analyst)
+        with self.assertRaises(AccessError):
+            self.service._follow_up(q.id, info()['token'], 'request', 'Friday', 'Bank')
+        with self.assertRaises(UserError):
+            admin._admin_plan(edit=True)
+
+    def test_live_review_round_and_scope(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        admin = self.env['pb.cs.plan'].with_company(self.company)
+        self.assertTrue(self.plan._welcome(self.main)['live'])
+        other = self.env['pb.cs.plan'].with_user(self.pay_owner.user_id)
+        with self.assertRaises(AccessError):
+            other._follow_up(self.shifts.id, '', 'answer', 'Outside scope')
+        with self.assertRaises(AccessError):
+            self.service.read_plan()
+        with self.assertRaises(UserError):
+            self.service._check_actor(change=True, area='payroll')
+        admin.change_plan('review_area', self.payday.area_id.id)
+        self.assertTrue(self.plan._live_round('payroll'))
+        self.service._check_actor(change=True, area='payroll')
+        with self.assertRaises(UserError):
+            self.service._check_actor(change=True, area='attendance')
+        with self.assertRaises(AccessError):
+            other._check_actor(change=True, area='payroll')
+
+    def test_live_compare_and_reopen(self):
+        from unittest.mock import patch
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        q = self.env.ref('pb_client_setup.q_co_01')
+        def info():
+            return self.plan._progress(q)[q.id]
+        self.assertEqual(info()['status'], 'configured')
+        self.service._follow_up(q.id, info()['token'], 'confirm')
+        self.assertEqual(info()['status'], 'done')
+        with patch.object(type(self.plan), '_known_values', return_value={'CO-01': 'New name'}):
+            self.assertEqual(info()['status'], 'changed')
+        admin = self.env['pb.cs.plan'].with_company(self.company)
+        admin._follow_up(q.id, info()['token'], 'reopen')
+        self.assertEqual(info()['status'], 'open')
+        self.assertEqual(self.company.name, 'Orchid Lake Studio')
+        self.assertFalse(self.env['pb.cs.answer'].search_count([('plan_id', '=', self.plan.id)]))

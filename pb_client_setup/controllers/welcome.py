@@ -36,7 +36,7 @@ class ClientWelcome(http.Controller):
             data = plan._welcome(plan.main_contact_id)
         else:
             topics = plan._topics()
-            data = {'name': '', 'company': plan.company_id.name, 'topics': topics,
+            data = {**plan._welcome_progress(False), 'name': '', 'company': plan.company_id.name, 'topics': topics,
                     'total': sum(t['count'] for t in topics), 'paths': sum(t['paths'] for t in topics)}
         return self._render_welcome(data, request.env.lang, preview=True)
 

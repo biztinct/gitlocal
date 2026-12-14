@@ -198,7 +198,7 @@ class PastExamples(models.Model):
                 'Arrives %(minutes)s minutes late', minutes=minutes)
 
     def _past_import(self, area, token, raw=None, mapping=None):
-        plan, contact = self._check_actor(change=True)
+        plan, contact = self._check_actor(change=True, area=area)
         page = plan._check_page(area, 'past')
         if page['token'] != token:
             raise UserError(self.env._('These results changed. Open the checks again.'))

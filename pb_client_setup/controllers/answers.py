@@ -29,6 +29,9 @@ class ClientAnswers(http.Controller):
 
     @http.route('/client-setup/answers', type='http', auth='user', methods=['GET'], sitemap=False)
     def answers(self, question=None):
+        return self._render_answers(question)
+
+    def _render_answers(self, question, error='', draft=None):
         service = self._start()
         try:
             plan, person, questions, current, answer = service._answer_for(self._integer(question))
@@ -36,6 +39,7 @@ class ClientAnswers(http.Controller):
             raise Forbidden() from None
         rows = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
         by_question = {row.question_id.id: row for row in rows}
+        progress = plan._progress(questions) if plan._is_live() else {}
         rail = []
         theme_icons = {'shield': 'shield-check', 'banknote': 'credit-card', 'fileText': 'file-text',
                        'briefcase': 'id-card', 'graduationCap': 'book-open', 'link': 'globe'}
@@ -44,8 +48,9 @@ class ClientAnswers(http.Controller):
             for q in questions.filtered(lambda q: q.area_id == area).sorted('sequence'):
                 saved = by_question.get(q.id)
                 entries.append({'id': q.id, 'name': q.name, 'state': saved.state if saved else 'open',
-                                'status': self._status(q, saved), 'example': q.example, 'detail': q.detail})
-            answered = sum(entry['state'] == 'answered' for entry in entries)
+                                'status': progress[q.id]['label'] if progress else self._status(q, saved), 'example': q.example, 'detail': q.detail})
+            answered = sum(progress[e['id']]['status'] in ('done', 'answered', 'pending') if progress
+                           else e['state'] == 'answered' for e in entries)
             counts = (request.env._('%(done)s of %(total)s answered', done=answered, total=len(entries))
                       if answered else request.env._('%(count)s questions', count=len(entries)))
             rail.append({'name': area.name, 'icon': theme_icons.get(area.icon, area.icon),
@@ -93,9 +98,39 @@ class ClientAnswers(http.Controller):
             if not answer and current.editor == 'shifts':
                 data['rows'] = [{'name': request.env._('Day'), 'start': '07:30', 'end': '16:30', 'break': '60'},
                                 {'name': request.env._('Night'), 'start': '19:30', 'end': '04:30', 'break': '60'}]
+        if progress and current:
+            info = progress[current.id]
+            admin = not person and request.env.user.has_group('base.group_system')
+            candidates = [i for i in ids if i != current.id and progress[i]['status'] in (
+                'open', 'configured', 'changed', 'due')]
+            payload = answer.value or {}
+            original = current._summary(payload)
+            if payload.get('rows') and current.shape != 'path':
+                original = '\n'.join(current._summary({'rows': [row]}) for row in payload['rows'])
+            data.update(info=info, admin=admin, events=plan._event_labels(), live_error=error, draft=draft or {},
+                        next_open=next((i for i in candidates if ids.index(i) > at), candidates[0] if candidates else False),
+                        original=original,
+                        can_reply=admin or not data['with_colleague'] and not (
+                            person and plan.mode == 'analyst' and answer.delegated_to != person),
+                        can_sign=bool(person and person == plan.main_contact_id and info['status'] == 'done'
+                                      and not info['signed'] and not data['with_colleague']))
         response = request.render('pb_client_setup.answers', data)
         response.headers['Cache-Control'] = 'no-store'
         return response
+
+    @http.route('/client-setup/follow-up', type='http', auth='user', methods=['POST'], sitemap=False)
+    def follow_up(self, question, token, kind, text='', reason='', effective='', next_review='', **kw):
+        service = self._start()
+        key = self._integer(question)
+        try:
+            with request.env.cr.savepoint():
+                service._follow_up(key, token, kind, text, reason, effective, next_review)
+        except AccessError:
+            raise Forbidden() from None
+        except UserError as exc:
+            return self._render_answers(question, str(exc), dict(
+                text=text[:12000], reason=reason[:2000], effective=effective[:10], next_review=next_review[:10]))
+        return request.redirect_query('/client-setup/answers', query={'question': key}, code=303)
 
     @staticmethod
     def _status(question, answer):

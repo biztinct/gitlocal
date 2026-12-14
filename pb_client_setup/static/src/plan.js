@@ -11,12 +11,13 @@ export class SetupPlan extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.action = useService("action");
         this.notify = useService("notification");
         this.file = useRef("file");
         this.example = useRef("examples");
         this.detail = useRef("details");
         this.state = useState({ plan: null, topicId: null, allTopics: false, page: 0, preview: false, busy: false, error: "",
-            sheet: null, name: "", email: "", login: "", adding: false, example: {}, detail: {} });
+            filter: "", sheet: null, name: "", email: "", login: "", adding: false, example: {}, detail: {} });
         onWillStart(() => this.load());
         useEffect(() => {
             for (const key of ["example", "detail"]) {
@@ -33,10 +34,44 @@ export class SetupPlan extends Component {
     get enabled() { return this.state.plan.topics.filter(t => t.enabled); }
     get current() { return this.enabled.find(t => t.id === this.state.topicId) || this.enabled[0]; }
     get questions() { return this.enabled.flatMap(t => t.questions); }
-    get listed() { return this.state.allTopics ? this.questions : (this.current?.questions || []); }
+    get listed() {
+        const items = this.state.allTopics ? this.questions : (this.current?.questions || []);
+        return items.filter(q => this.matches(q, this.state.filter));
+    }
+    matches(q, key) {
+        if (!key) return true;
+        if (q.removed) return false;
+        if (key === "new") return q.new;
+        if (key === "pending") return ["pending", "due", "changed"].includes(q.status);
+        return q.status === key;
+    }
+    get filters() {
+        return [["", _t("All questions")], ["open", _t("Unanswered")], ["answered", _t("Answered")],
+            ["configured", _t("Check current value")], ["pending", _t("Needs review")],
+            ["changed", _t("Setting changed")], ["due", _t("Review due")], ["new", _t("New questions")],
+            ["done", _t("Completed")], ["skipped", _t("Not relevant")]].map(([key, name]) => ({
+                key, name, count: this.questions.filter(q => !q.removed && this.matches(q, key)).length,
+            }));
+    }
+    filterBy(key) {
+        this.showTopic(false);
+        this.state.filter = key;
+    }
+    async openSetting(q) {
+        try {
+            const target = await this.action.loadAction(q.link.action, q.link.context);
+            await this.action.doAction(target, { newWindow: true });
+        } catch {
+            this.state.error = _t("We could not open that page. Check your access in Settings.");
+        }
+    }
+    async remind() {
+        if (await this.change("remind")) this.notify.add(_t("Reminders queued."), {type: "success"});
+    }
     get pageCount() { return Math.ceil(this.listed.length / 40); }
     get pageQuestions() { return this.listed.slice(this.state.page * 40, (this.state.page + 1) * 40); }
     showTopic(id) {
+        this.state.filter = "";
         this.state.topicId = id;
         this.state.allTopics = !id;
         this.state.page = 0;

@@ -41,8 +41,8 @@ class Checks(http.Controller):
             languages = request.env['res.lang'].sudo().search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
             response = request.render('pb_client_setup.checks', dict(page=page, area=area, summary=summary, mode=mode,
                 error=error, company=plan.company_id.name, person=person, lang=lang, languages=languages,
-                locked=not person or plan._is_live(), admin=request.env.user.has_group('base.group_system'),
-                ready=bool(summary) and all(row['signed'] for row in summary)))
+                locked=not person or (plan._is_live() and not plan._live_round(area)), admin=request.env.user.has_group('base.group_system'),
+                ready=not plan._is_live() and bool(summary) and all(row['signed'] for row in summary)))
             response.headers['Cache-Control'] = 'no-store'
             return response
         except AccessError:

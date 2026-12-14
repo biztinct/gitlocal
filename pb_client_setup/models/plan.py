@@ -92,6 +92,7 @@ class PlanArea(models.Model):
     plan_id = fields.Many2one('pb.cs.plan', required=True, ondelete='cascade', index=True)
     area_id = fields.Many2one('pb.cs.area', required=True, ondelete='restrict')
     enabled = fields.Boolean()
+    review_round = fields.Integer(copy=False, default=0)
     owner_id = fields.Many2one('pb.cs.contact', ondelete='restrict')
     _area_once = models.Constraint('unique(plan_id, area_id)', 'A topic can appear only once in a plan.')
 
@@ -134,10 +135,8 @@ class SetupPlan(models.Model):
             raise AccessError(self.env._('Only a platform administrator can change the plan.'))
         company = self.env.company
         plan = self.search([('company_id', '=', company.id)], limit=1)
-        if self._is_live():
-            if edit:
-                raise UserError(self.env._('This company is already live. You can read its plan.'))
-            return plan
+        if edit and self._is_live():
+            raise UserError(self.env._('Make changes to live settings in Settings.'))
         if not plan:
             try:
                 with self.env.cr.savepoint():
@@ -198,39 +197,46 @@ class SetupPlan(models.Model):
         if not contact or contact.plan_id != self:
             raise AccessError(self.env._('This invitation is not available.'))
         topics = self._topics(contact)
-        return {'checks': contact == self.main_contact_id, 'name': contact.name.split()[0], 'company': self.company_id.name, 'topics': topics,
+        return {**self._welcome_progress(contact), 'checks': contact == self.main_contact_id, 'name': contact.name.split()[0], 'company': self.company_id.name, 'topics': topics,
                 'total': sum(t['count'] for t in topics), 'paths': sum(t['paths'] for t in topics)}
 
     @api.model
     def read_plan(self):
         plan = self._admin_plan()
-        if not plan:
-            return {'company': self.env.company.name, 'live': True, 'empty': True, 'topics': []}
         return plan._snapshot()
 
     def _snapshot(self):
         self.ensure_one()
+        topics = self._topics(editing=True)
+        if self._is_live():
+            self._live_topics(topics)
         return {'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode, 'analyst': self.analyst_id.name or '',
                 'my_assignment': self.mode == 'analyst' and self.analyst_id.id == self.env.uid,
-                'topics': self._topics(editing=True), 'main': self.main_contact_id.id,
+                'topics': topics, 'main': self.main_contact_id.id,
                 'people': [{'id': c.id, 'name': c.name, 'sent': bool(c.invited_at)} for c in self.contact_ids],
                 'welcome': self._welcome(self.main_contact_id) if self.main_contact_id else False}
 
     @api.model
     def change_plan(self, action, key=False, value=False):
-        plan = self._admin_plan(edit=True)
+        plan = self._admin_plan()
         plan._lock_for_change()
         if action in ('include_area', 'assign'):
             row = plan.area_ids.filtered(lambda line: line.area_id.id == key)
             if not row:
                 raise UserError(self.env._('This topic is not on the plan.'))
             if action == 'include_area':
+                if value and not row.enabled and plan._is_live():
+                    row.review_round += 1
                 row.enabled = bool(value)
             else:
                 person = plan.contact_ids.filtered(lambda contact: contact.id == value)
                 if value and not person:
                     raise UserError(self.env._('Choose a person on this plan.'))
                 row.owner_id = person
+        elif action == 'review_area' and plan._is_live():
+            plan._review_area(key)
+        elif action == 'remind' and plan._is_live():
+            plan._remind_people()
         elif action == 'include_question':
             question = self.env['pb.cs.question'].search([('id', '=', key), ('area_id', 'in', plan.area_ids.area_id.ids)], limit=1)
             if not question:
@@ -262,7 +268,7 @@ class SetupPlan(models.Model):
 
     @api.model
     def send_invitations(self):
-        plan = self._admin_plan(edit=True)
+        plan = self._admin_plan()
         plan._lock_for_change()
         if not plan.main_contact_id:
             raise UserError(self.env._('Add the main contact first.'))

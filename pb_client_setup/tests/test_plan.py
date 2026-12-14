@@ -81,13 +81,11 @@ class TestSetupPlan(TransactionCase):
         self.assertEqual(opened, plans._admin_plan())
         self.assertEqual(len(opened.area_ids.filtered(lambda row: row.area_id.fixed and row.enabled)), 3)
 
-    def test_live_plan_is_read_only(self):
+    def test_live_plan_can_be_organised(self):
         self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
         self.assertTrue(self.plan.read_plan()['live'])
-        with self.assertRaises(UserError):
-            self.plan.change_plan('include_question', self.questions[0].id, False)
-        with self.assertRaises(UserError):
-            self.plan.send_invitations()
+        self.plan.change_plan('include_question', self.questions[0].id, False)
+        self.assertIn(self.questions[0], self.plan.omitted_ids)
         self.assertFalse(self.people.user_id)
 
     def test_t2_other_company(self):
@@ -189,7 +187,8 @@ class TestClientWelcome(HttpCase):
 
     def test_first_answer_renders_a_revision_and_saves(self):
         self.authenticate(None, None)
-        login = html.fromstring(self.url_open('/web/login').content)
+        # First request on the isolated service can include a cold routing and template build.
+        login = html.fromstring(self.url_open('/web/login', timeout=90).content)
         token = login.xpath('//input[@name="csrf_token"]/@value')[0]
         self.url_open('/web/login', data={'login': 'orchid-http-case@example.invalid',
                                          'password': self.password, 'csrf_token': token, 'redirect': '/client-setup'})

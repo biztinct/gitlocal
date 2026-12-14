@@ -26,13 +26,23 @@ class CheckService(models.Model):
     _inherit = 'pb.cs.plan'
 
     @api.model
-    def _check_actor(self, *, change=False):
-        plan, contact = self._document_actor(changing=change)
+    def _check_actor(self, *, change=False, area=None):
+        plan, contact = self._document_actor()
+        if change:
+            plan._lock_for_change()
+            if plan._is_live() and not plan._live_round(area):
+                raise UserError(self.env._('Ask an administrator to open this topic for review.'))
         if contact and contact != plan.main_contact_id:
             raise AccessError(self.env._('Only the main contact can check the whole plan.'))
         if change and not contact:
             raise AccessError(self.env._('Only the main contact can decide and sign.'))
         return plan.with_company(plan.company_id), contact
+
+    def _live_round(self, key):
+        areas = self._check_areas()
+        if key not in areas:
+            return 0
+        return self.area_ids.filtered(lambda line: line.area_id == areas[key][0]).review_round
 
     def _check_areas(self):
         active = self.area_ids.filtered('enabled').area_id
@@ -52,6 +62,12 @@ class CheckService(models.Model):
         state = [self.id, self.main_contact_id.id, self.main_contact_id.user_id.id, sorted(questions.ids),
                  [(a.id, a.revision, a.state) for a in answers],
                  [(d.id, d.revision, d.decision, d.fingerprint) for d in decisions]]
+        if self._is_live():
+            cycle = self.area_ids.filtered(lambda row: row.area_id == area).review_round
+            if cycle:
+                followups = self.env['pb.cs.followup'].sudo().search([
+                    ('plan_id', '=', self.id), ('question_id', 'in', questions.ids)])
+                state.extend([cycle, followups.ids])
         return questions, saved, state
 
     def _generated(self, key, saved, extra):
@@ -121,7 +137,7 @@ class CheckService(models.Model):
 
     @api.model
     def _decide_case(self, key, token, action, pos=None, mode='cases'):
-        plan, contact = self._check_actor(change=True)
+        plan, contact = self._check_actor(change=True, area=key)
         page = plan._check_page(key, mode)
         if page['token'] != token:
             raise UserError(self.env._('These results changed. Open the checks again.'))

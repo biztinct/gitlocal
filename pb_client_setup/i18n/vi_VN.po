@@ -87,6 +87,7 @@ msgstr "Hãy thêm người liên hệ chính trước."
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Administrator's plan"
 msgstr "Kế hoạch của quản trị viên"
 
@@ -983,6 +984,7 @@ msgstr "Luôn cần thiết"
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 msgid "View all questions"
 msgstr "Xem tất cả câu hỏi"
 
@@ -1095,8 +1097,11 @@ msgstr "Trước tiên, hãy trả lời câu hỏi về người duyệt đơn 
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_answer__state__answered
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "Answered"
 msgstr "Đã trả lời"
 
@@ -1311,7 +1316,11 @@ msgid "Not quite"
 msgstr "Chưa đúng"
 
 #. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_answer__state__skipped
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "Not relevant"
 msgstr "Không áp dụng"
 
@@ -1342,6 +1351,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/plan.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Open my questions"
 msgstr "Mở câu hỏi của tôi"
 
@@ -1912,6 +1922,7 @@ msgstr "Bạn không có câu hỏi nào cần trả lời trong kế hoạch n�
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/reading.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Your analyst is filling in this plan."
 msgstr "Người phụ trách đang trả lời giúp bạn trong kế hoạch này."
 
@@ -2197,6 +2208,7 @@ msgstr "Kết thúc"
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Yes"
 msgstr "Có"
 
@@ -2204,6 +2216,7 @@ msgstr "Có"
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "No"
 msgstr "Không"
 
@@ -3174,6 +3187,7 @@ msgstr "Bạn muốn giải thích bằng lời?"
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/reading.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Your colleague is answering this question."
 msgstr "Đồng nghiệp đang trả lời câu hỏi này."
 
@@ -8596,6 +8610,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.js:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "We could not open that page. Check your access in Settings."
 msgstr "Không thể mở trang đó. Kiểm tra quyền truy cập trong Cài đặt."
 
@@ -15671,6 +15686,7 @@ msgstr "Câu hỏi cần kiểm tra"
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "In the next pay run"
 msgstr "Trong kỳ lương tới"
 
@@ -15678,6 +15694,7 @@ msgstr "Trong kỳ lương tới"
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "By finance"
 msgstr "Bộ phận tài chính trả"
 
@@ -16349,3 +16366,410 @@ msgstr "Sao chép câu hỏi về người duyệt yêu cầu. Thêm số tiền
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "This checks pay dates only. Use the month and the old pay date. For example, 2028-02 and 2028-02-29. Pay amounts are not compared."
 msgstr "Chỉ kiểm tra ngày trả lương. Ghi tháng và ngày trả lương cũ. Ví dụ, 2028-02 và 2028-02-29. Không so sánh số tiền lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Answer supplied"
+msgstr "Đã trả lời"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Change requested"
+msgstr "Đã yêu cầu thay đổi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Confirmed"
+msgstr "Đã xác nhận"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Reviewed in Settings"
+msgstr "Đã kiểm tra trong Cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Reopened"
+msgstr "Đã mở lại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Review requested"
+msgstr "Đã yêu cầu kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Signed off"
+msgstr "Đã ký xác nhận"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Unanswered"
+msgstr "Chưa trả lời"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Check current value"
+msgstr "Kiểm tra giá trị hiện tại"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Needs review"
+msgstr "Cần kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Completed"
+msgstr "Hoàn tất"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Setting changed"
+msgstr "Cài đặt đã thay đổi"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Review due"
+msgstr "Đến hạn kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Choose a topic with questions."
+msgstr "Chọn chủ đề có câu hỏi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "There is nobody to remind. Check invitations and open questions."
+msgstr "Không có ai cần nhắc. Hãy kiểm tra lời mời và câu hỏi còn mở."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Open a question for a live company."
+msgstr "Mở một câu hỏi cho công ty đang sử dụng hệ thống."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "This question changed. Open it again."
+msgstr "Câu hỏi đã thay đổi. Hãy mở lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Choose an available action for this question."
+msgstr "Chọn thao tác có sẵn cho câu hỏi này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Enter your answer or proposed change."
+msgstr "Nhập câu trả lời hoặc thay đổi bạn đề xuất."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Explain why you want this change."
+msgstr "Giải thích lý do bạn muốn thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Shorten your answer or reason."
+msgstr "Rút ngắn câu trả lời hoặc lý do."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Choose a future review date."
+msgstr "Chọn ngày kiểm tra trong tương lai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Add a work email before sending a reminder."
+msgstr "Thêm email công việc trước khi gửi lời nhắc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Please check your questions for %(company)s."
+msgstr "Hãy kiểm tra câu hỏi của bạn cho %(company)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Your Payobook questions"
+msgstr "Câu hỏi Payobook của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Choose a valid date."
+msgstr "Chọn ngày hợp lệ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Make changes to live settings in Settings."
+msgstr "Để thay đổi cài đặt đang dùng, hãy vào Cài đặt."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Live"
+msgstr "Đang sử dụng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Manage questions here. Change live settings on their own pages."
+msgstr ""
+"Quản lý câu hỏi tại đây. Thay đổi từng cài đặt đang dùng trên trang tương "
+"ứng."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Add modules"
+msgstr "Thêm phân hệ"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Request a review of this topic"
+msgstr "Yêu cầu kiểm tra chủ đề này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Review answer"
+msgstr "Xem câu trả lời"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Open setting ·"
+msgstr "Mở cài đặt ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Send reminder"
+msgstr "Gửi lời nhắc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "All questions"
+msgstr "Tất cả câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "New questions"
+msgstr "Câu hỏi mới"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Reminders queued."
+msgstr "Đã xếp hàng gửi lời nhắc."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid ""
+"Answers here do not change live settings. An administrator checks each "
+"request in Settings."
+msgstr ""
+"Câu trả lời ở đây không thay đổi cài đặt đang dùng. Quản trị viên kiểm tra "
+"từng yêu cầu trong Cài đặt."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Current setting"
+msgstr "Cài đặt hiện tại"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "This may be a default. Please check it."
+msgstr "Đây có thể là giá trị mặc định. Hãy kiểm tra lại."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Original answer"
+msgstr "Câu trả lời ban đầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Answer history"
+msgstr "Lịch sử trả lời"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Effective from"
+msgstr "Có hiệu lực từ"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Setting at the time ·"
+msgstr "Cài đặt lúc đó ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Next review ·"
+msgstr "Lần kiểm tra tới ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "The person assigned to this question can answer it."
+msgstr "Người được giao câu hỏi này có thể trả lời."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your answer or proposed change"
+msgstr "Câu trả lời hoặc thay đổi bạn đề xuất"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Send answer"
+msgstr "Gửi câu trả lời"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Confirm this is correct"
+msgstr "Xác nhận là đúng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Reopen question"
+msgstr "Mở lại câu hỏi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Request a change"
+msgstr "Yêu cầu thay đổi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Enter the proposed change above. Tell us why and when it should start."
+msgstr "Nhập thay đổi đề xuất ở trên. Cho biết lý do và ngày bắt đầu."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Send change request"
+msgstr "Gửi yêu cầu thay đổi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Administrator review"
+msgstr "Quản trị viên kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Check the setting first. Use the box above for your review note."
+msgstr "Kiểm tra cài đặt trước. Ghi chú vào ô phía trên."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Next review"
+msgstr "Lần kiểm tra tới"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Mark as reviewed"
+msgstr "Đánh dấu đã kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Sign off this answer"
+msgstr "Ký xác nhận câu trả lời này"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Questions"
+msgstr "Câu hỏi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Choose a question to see earlier answers and request a change."
+msgstr "Chọn câu hỏi để xem câu trả lời trước và yêu cầu thay đổi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Welcome page"
+msgstr "Trang chào mừng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Welcome back to"
+msgstr "Chào mừng bạn trở lại"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid ""
+"Your company is live. You can answer new questions and ask for changes."
+msgstr ""
+"Công ty đang sử dụng hệ thống. Bạn có thể trả lời câu hỏi mới và yêu cầu "
+"thay đổi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "questions to check"
+msgstr "câu hỏi cần kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Answer remaining questions"
+msgstr "Trả lời câu hỏi còn lại"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Review previous answers"
+msgstr "Xem câu trả lời trước"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Ask an administrator to open this topic for review."
+msgstr "Nhờ quản trị viên mở chủ đề này để kiểm tra."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Next question to check"
+msgstr "Câu hỏi tiếp theo cần kiểm tra"

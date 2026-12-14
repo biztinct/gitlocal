@@ -30,15 +30,15 @@
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
             t-att-data-revision="str(answer.revision or 0)" t-att-data-locked="'1' if locked else '0'">
         <header class="pbgs-top"><div class="pbgs-crumb"><b t-out="plan.company_id.name"/> · Getting set up</div>
-          <span>Step 2 of 5</span><a class="cs-link" data-question-link="" href="/client-setup/requirements">Requirements</a>
-          <span role="status" data-save-state=""><span data-saved="">Saved</span><span data-saving="" hidden="hidden">Saving…</span></span>
+          <span t-if="live">Live</span><span t-else="">Step 2 of 5</span><a class="cs-link" data-question-link="" href="/client-setup/requirements">Requirements</a>
+          <span t-att-hidden="live" role="status" data-save-state=""><span data-saved="">Saved</span><span data-saving="" hidden="hidden">Saving…</span></span>
           <div class="pbgs-sp"/><form class="cs-controls" action="/client-setup/language" method="post" data-language="">
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
             <input type="hidden" name="stage" value="answers"/><input type="hidden" name="question" t-att-value="current.id or ''"/>
             <label>Language <select name="lang"><option t-foreach="languages" t-as="item" t-att-value="item.code" t-att-selected="item.code == lang" t-out="item.name"/></select></label>
             <button class="pbgs-btn pbgs-btn--sm">Apply</button></form><a class="cs-link" href="/web/session/logout">Sign out</a>
         </header>
-        <a t-if="not person" href="/bizapp/client-setup-review" class="pbgs-btn">Into the system</a>
+        <a t-if="live and not person and current and admin" class="pbgs-btn" href="/bizapp/client-setup-plan">Administrator's plan</a><a t-elif="not person and not live" href="/bizapp/client-setup-review" class="pbgs-btn">Into the system</a>
         <fieldset t-if="current" class="cs-help cs-answer-help"><legend>Show for all questions</legend>
               <label><input type="checkbox" data-help-all="example"/> Examples</label>
               <label><input type="checkbox" data-help-all="detail"/> Details</label>
@@ -77,7 +77,56 @@
               <p id="cs-example" data-help-copy="example" class="cs-copy" hidden="hidden" t-out="current.example"/>
               <p id="cs-detail" data-help-copy="detail" class="cs-copy" hidden="hidden" t-out="current.detail"/>
             </div>
-            <p t-if="live" class="pbgs-card pbgs-pad">This company is already live. You can read its answers.</p>
+            <section t-if="live" class="pbgs-card pbgs-pad pbgs-col cs-ongoing">
+              <strong t-out="info['label']"/>
+              <p>Answers here do not change live settings. An administrator checks each request in Settings.</p>
+              <p t-if="live_error" role="alert" class="pbgs-hint pbgs-hint--err" t-out="live_error"/>
+              <div t-if="info['current'] and not answer.delegated_to">
+                <b>Current setting</b><p t-out="info['current']"/>
+                <small>This may be a default. Please check it.</small>
+              </div>
+              <div t-if="original or files"><b>Original answer</b><p t-out="original"/>
+                <p t-foreach="files" t-as="file" t-out="file.name"/></div>
+              <t t-if="info['history']">
+                <details open="open"><summary>Answer history</summary>
+                  <article t-foreach="info['history']" t-as="entry">
+                    <b t-out="events[entry.kind]"/> · <t t-out="entry.actor_id.name"/> · <span t-field="entry.create_date"/>
+                    <p t-if="entry.text" t-out="entry.text"/><p t-if="entry.reason" t-out="entry.reason"/>
+                    <p t-if="entry.effective">Effective from <span t-field="entry.effective"/></p>
+                    <p t-if="entry.current">Setting at the time · <t t-out="entry.current"/></p>
+                    <p t-if="entry.next_review">Next review · <span t-field="entry.next_review"/></p>
+                  </article>
+                </details>
+              </t>
+              <p t-if="not can_reply and not can_sign">The person assigned to this question can answer it.</p>
+              <form t-else="" action="/client-setup/follow-up" method="post" class="pbgs-col">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="question" t-att-value="current.id"/>
+                <input type="hidden" name="token" t-att-value="info['token']"/>
+                <t t-if="can_reply">
+                  <label>Your answer or proposed change<textarea name="text" rows="4" maxlength="12000" t-out="draft.get('text', '')"/></label>
+                  <div class="cs-controls">
+                    <button t-if="info['status'] in ('open','configured','due','changed')" class="pbgs-btn pbgs-btn--pri" name="kind" value="answer">Send answer</button>
+                    <button t-if="info['status'] in ('answered','configured','due','changed') and (info['current'] or answer.state == 'answered' or info['history'].filtered('text'))" class="pbgs-btn" name="kind" value="confirm">Confirm this is correct</button>
+                    <button t-if="info['status'] in ('open','configured','due','changed')" class="cs-link" name="kind" value="skip">Not relevant to us</button>
+                    <button t-if="admin or info['status']=='skipped'" class="cs-link" name="kind" value="reopen">Reopen question</button>
+                  </div>
+                  <details><summary>Request a change</summary>
+                    <p>Enter the proposed change above. Tell us why and when it should start.</p>
+                    <label>Reason<textarea name="reason" rows="2" maxlength="2000" t-out="draft.get('reason', '')"/></label>
+                    <label>Effective from<input type="date" name="effective" t-att-value="draft.get('effective')"/></label>
+                    <button class="pbgs-btn pbgs-btn--pri" name="kind" value="request">Send change request</button>
+                  </details>
+                  <details t-if="admin and info['status'] in ('pending','answered','configured','due','changed')">
+                    <summary>Administrator review</summary>
+                    <p>Check the setting first. Use the box above for your review note.</p>
+                    <label>Next review<input type="date" name="next_review" t-att-value="draft.get('next_review')"/></label>
+                    <button class="pbgs-btn pbgs-btn--pri" name="kind" value="complete">Mark as reviewed</button>
+                  </details>
+                </t>
+                <button t-if="can_sign" name="kind" value="sign" class="pbgs-btn pbgs-btn--pri">Sign off this answer</button>
+              </form>
+            </section>
             <p t-elif="with_colleague" class="pbgs-card pbgs-pad">Your colleague is answering this question.</p>
             <p t-elif="locked" class="pbgs-card pbgs-pad">Your analyst is filling in this plan.</p>
             <details t-if="prior_text or prior_files" class="pbgs-card pbgs-pad"><summary>Your earlier answer and files</summary>
@@ -85,7 +134,7 @@
             </details>
             <div role="alert" data-error="" hidden="hidden"><span data-error-message=""/><button data-retry="" class="pbgs-btn">Try again</button></div>
             <p class="pbgs-sub" data-network-message="" hidden="hidden">We could not save this answer. Check your connection and try again.</p>
-            <div t-if="answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
+            <div t-if="live" hidden="hidden"/><div t-elif="answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
             <fieldset t-else="" t-att-disabled="locked" class="cs-answer-editor"
                       t-att-data-shape="current.shape" t-att-data-editor="current.editor or ''">
               <t t-if="current.shape == 'choice'">
@@ -166,10 +215,10 @@
                 <a data-question-link="" class="cs-link" t-att-href="'/client-setup/answers?question=%s#cs-steps' % path['id']">Open steps</a>
               </div></div>
             </section>
-            <div class="pbgs-nav"><a t-if="previous" class="pbgs-btn" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % previous">Back</a>
+            <div class="pbgs-nav"><a t-if="live and next_open" class="cs-link" t-att-href="'/client-setup/answers?question=%s' % next_open">Next question to check</a><a t-if="previous" class="pbgs-btn" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % previous">Back</a>
               <a t-if="following" class="pbgs-btn pbgs-btn--pri" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % following">Next</a></div>
           </main>
-          <aside class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>What we understood</h2>
+          <aside t-if="live" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>Questions</h2><p>Choose a question to see earlier answers and request a change.</p><a t-if="person" class="cs-link" href="/client-setup">Welcome page</a></section></aside><aside t-else="" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>What we understood</h2>
             <p data-no-answers="" t-att-hidden="bool(understood)">Your answers will appear here.</p>
             <ul data-understood=""><li t-foreach="understood" t-as="item" t-att-data-answer-id="item['id']" t-att-data-state="item['state']"><span t-out="item['text']"/></li></ul></section>
             <section class="pbgs-example"><h3 t-out="worked['title']"/><p data-worked="" t-out="worked['text']"/></section>

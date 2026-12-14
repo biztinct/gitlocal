@@ -89,6 +89,7 @@ msgstr "Tambahkan narahubung utama terlebih dahulu."
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Administrator's plan"
 msgstr "Rencana administrator"
 
@@ -987,6 +988,7 @@ msgstr "Selalu diperlukan"
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 msgid "View all questions"
 msgstr "Lihat semua pertanyaan"
 
@@ -1101,8 +1103,11 @@ msgstr "Jawab dulu pertanyaan tentang siapa yang menyetujui cuti."
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_answer__state__answered
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "Answered"
 msgstr "Sudah dijawab"
 
@@ -1317,7 +1322,11 @@ msgid "Not quite"
 msgstr "Belum tepat"
 
 #. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_answer__state__skipped
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "Not relevant"
 msgstr "Tidak berlaku"
 
@@ -1349,6 +1358,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/plan.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Open my questions"
 msgstr "Buka pertanyaan saya"
 
@@ -1950,6 +1960,7 @@ msgstr "Anda tidak memiliki pertanyaan untuk dijawab dalam rencana ini."
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/reading.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Your analyst is filling in this plan."
 msgstr "Pendamping Anda sedang mengisi rencana ini."
 
@@ -2235,6 +2246,7 @@ msgstr "Selesai"
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Yes"
 msgstr "Ya"
 
@@ -2242,6 +2254,7 @@ msgstr "Ya"
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "No"
 msgstr "Tidak"
 
@@ -3238,6 +3251,7 @@ msgstr "Lebih mudah dijelaskan dengan kata-kata?"
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/reading.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Your colleague is answering this question."
 msgstr "Rekan Anda sedang menjawab pertanyaan ini."
 
@@ -8751,6 +8765,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.js:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "We could not open that page. Check your access in Settings."
 msgstr "Halaman tidak bisa dibuka. Periksa akses Anda di Pengaturan."
 
@@ -15923,6 +15938,7 @@ msgstr "Pertanyaan untuk diperiksa"
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "In the next pay run"
 msgstr "Dalam penggajian berikutnya"
 
@@ -15930,6 +15946,7 @@ msgstr "Dalam penggajian berikutnya"
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "By finance"
 msgstr "Oleh bagian keuangan"
 
@@ -16605,3 +16622,411 @@ msgstr "Salin pertanyaan tentang pemberi persetujuan. Masukkan jumlah dan urutan
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "This checks pay dates only. Use the month and the old pay date. For example, 2028-02 and 2028-02-29. Pay amounts are not compared."
 msgstr "Ini hanya memeriksa tanggal gajian. Gunakan bulan dan tanggal gajian lama. Misalnya, 2028-02 dan 2028-02-29. Jumlah gaji tidak dibandingkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Answer supplied"
+msgstr "Jawaban diberikan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Change requested"
+msgstr "Perubahan diminta"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Confirmed"
+msgstr "Dikonfirmasi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Reviewed in Settings"
+msgstr "Ditinjau di Pengaturan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Reopened"
+msgstr "Dibuka kembali"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Review requested"
+msgstr "Peninjauan diminta"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Signed off"
+msgstr "Sudah disetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Unanswered"
+msgstr "Belum dijawab"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Check current value"
+msgstr "Periksa nilai saat ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Needs review"
+msgstr "Perlu ditinjau"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Completed"
+msgstr "Selesai"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Setting changed"
+msgstr "Pengaturan berubah"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Review due"
+msgstr "Saatnya meninjau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Choose a topic with questions."
+msgstr "Pilih topik yang berisi pertanyaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "There is nobody to remind. Check invitations and open questions."
+msgstr "Tidak ada yang perlu diingatkan. Periksa undangan dan pertanyaan terbuka."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Open a question for a live company."
+msgstr "Buka pertanyaan untuk perusahaan yang sudah aktif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "This question changed. Open it again."
+msgstr "Pertanyaan berubah. Buka kembali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Choose an available action for this question."
+msgstr "Pilih tindakan yang tersedia untuk pertanyaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Enter your answer or proposed change."
+msgstr "Masukkan jawaban atau usulan perubahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Explain why you want this change."
+msgstr "Jelaskan alasan perubahan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Shorten your answer or reason."
+msgstr "Persingkat jawaban atau alasan Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Choose a future review date."
+msgstr "Pilih tanggal peninjauan yang akan datang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Add a work email before sending a reminder."
+msgstr "Tambahkan email kerja sebelum mengirim pengingat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Please check your questions for %(company)s."
+msgstr "Periksa pertanyaan Anda untuk %(company)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Your Payobook questions"
+msgstr "Pertanyaan Payobook Anda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/ongoing.py:0
+msgid "Choose a valid date."
+msgstr "Pilih tanggal yang valid."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Make changes to live settings in Settings."
+msgstr "Ubah pengaturan yang sedang digunakan di Pengaturan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Live"
+msgstr "Aktif"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Manage questions here. Change live settings on their own pages."
+msgstr ""
+"Kelola pertanyaan di sini. Ubah pengaturan aktif di halaman masing-masing."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Add modules"
+msgstr "Tambah modul"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Request a review of this topic"
+msgstr "Minta peninjauan topik ini"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Review answer"
+msgstr "Tinjau jawaban"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Open setting ·"
+msgstr "Buka pengaturan ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Send reminder"
+msgstr "Kirim pengingat"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "All questions"
+msgstr "Semua pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "New questions"
+msgstr "Pertanyaan baru"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Reminders queued."
+msgstr "Pengingat siap dikirim."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid ""
+"Answers here do not change live settings. An administrator checks each "
+"request in Settings."
+msgstr ""
+"Jawaban di sini tidak mengubah pengaturan aktif. Administrator memeriksa "
+"setiap permintaan di Pengaturan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Current setting"
+msgstr "Pengaturan saat ini"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "This may be a default. Please check it."
+msgstr "Ini mungkin nilai bawaan. Silakan periksa."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Original answer"
+msgstr "Jawaban awal"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Answer history"
+msgstr "Riwayat jawaban"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Effective from"
+msgstr "Berlaku mulai"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Setting at the time ·"
+msgstr "Pengaturan saat itu ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Next review ·"
+msgstr "Peninjauan berikutnya ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "The person assigned to this question can answer it."
+msgstr "Orang yang ditugaskan dapat menjawab pertanyaan ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your answer or proposed change"
+msgstr "Jawaban atau usulan perubahan Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Send answer"
+msgstr "Kirim jawaban"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Confirm this is correct"
+msgstr "Konfirmasi sudah benar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Reopen question"
+msgstr "Buka kembali pertanyaan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Request a change"
+msgstr "Minta perubahan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Enter the proposed change above. Tell us why and when it should start."
+msgstr ""
+"Masukkan usulan perubahan di atas. Beri tahu alasan dan tanggal mulainya."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Reason"
+msgstr "Alasan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Send change request"
+msgstr "Kirim permintaan perubahan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Administrator review"
+msgstr "Tinjauan administrator"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Check the setting first. Use the box above for your review note."
+msgstr "Periksa pengaturan dahulu. Isi catatan peninjauan di kotak di atas."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Next review"
+msgstr "Peninjauan berikutnya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Mark as reviewed"
+msgstr "Tandai sudah ditinjau"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Sign off this answer"
+msgstr "Setujui jawaban ini"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Questions"
+msgstr "Pertanyaan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Choose a question to see earlier answers and request a change."
+msgstr ""
+"Pilih pertanyaan untuk melihat jawaban terdahulu dan meminta perubahan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Welcome page"
+msgstr "Halaman selamat datang"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Welcome back to"
+msgstr "Selamat datang kembali di"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid ""
+"Your company is live. You can answer new questions and ask for changes."
+msgstr ""
+"Perusahaan Anda sudah aktif. Anda dapat menjawab pertanyaan baru dan meminta"
+" perubahan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "questions to check"
+msgstr "pertanyaan untuk diperiksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Answer remaining questions"
+msgstr "Jawab pertanyaan tersisa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Review previous answers"
+msgstr "Tinjau jawaban sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Ask an administrator to open this topic for review."
+msgstr "Minta administrator membuka topik ini untuk ditinjau."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Next question to check"
+msgstr "Pertanyaan berikutnya untuk diperiksa"

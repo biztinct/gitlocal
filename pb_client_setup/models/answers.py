@@ -53,6 +53,9 @@ class SetupAnswers(models.Model):
             if person:
                 return person.plan_id.with_context(active_test=True), person
         elif not user.share:
+            if self._is_live() and user.has_group('base.group_system'):
+                plan = self._admin_plan()
+                return plan.sudo(), self.env['pb.cs.contact']
             plan = self.sudo().search([('company_id', '=', self.env.company.id), ('analyst_id', '=', user.id),
                                        ('mode', '=', 'analyst')], limit=1)
             if plan:

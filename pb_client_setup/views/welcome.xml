@@ -14,8 +14,16 @@
         </header>
         <main class="pbgs-stage cs-welcome-inner">
           <div class="pbgs-q"><span class="pbgs-eyebrow" t-if="welcome['name']">Welcome, <t t-out="welcome['name']"/></span><span t-else="" class="pbgs-eyebrow">Welcome</span>
-          <h1>Let's set up Payobook for <t t-out="welcome['company']"/></h1>
-          <p>About <t t-out="welcome['total']"/> short questions, saved as you go. Here is what we will ask about.</p></div>
+          <t t-if="welcome.get('live')"><h1>Welcome back to <t t-out="welcome['company']"/></h1>
+          <p>Your company is live. You can answer new questions and ask for changes.</p>
+          <p><b t-out="welcome['left']"/> questions to check</p>
+          <div class="cs-controls" t-if="not preview">
+            <a t-if="welcome['first']" class="pbgs-btn pbgs-btn--pri" t-att-href="'/client-setup/answers?question=%s' % welcome['first']">Answer remaining questions</a>
+            <a t-if="welcome['prior']" class="pbgs-btn" t-att-href="'/client-setup/answers?question=%s' % welcome['prior']">Review previous answers</a>
+            <a class="cs-link" href="/client-setup/answers">View all questions</a>
+          </div></t>
+          <t t-else=""><h1>Let's set up Payobook for <t t-out="welcome['company']"/></h1>
+          <p>About <t t-out="welcome['total']"/> short questions, saved as you go. Here is what we will ask about.</p></t></div>
           <div class="cs-grid">
             <div class="cs-area" t-foreach="welcome['topics']" t-as="topic">
               <span t-att-class="'cs-icon fa fa-' + icons.get(topic['icon'], 'list')" aria-hidden="true"></span>
@@ -25,13 +33,13 @@
               </span>
             </div>
           </div>
-          <section class="pbgs-card pbgs-pad">
+          <section t-if="not welcome.get('live')" class="pbgs-card pbgs-pad">
             <div class="cs-row"><b>1 · Answer</b><span>Tap, type, or tell us in your own words.</span></div>
             <div class="cs-row"><b>2 · Send what you have</b><span>Handbook, shift table, a payslip, chats.</span></div>
             <div class="cs-row"><b>3 · Check examples</b><span>See real cases under your rules and confirm them.</span></div>
           </section>
           <a t-if="not preview" href="/client-setup/requirements" class="cs-link">Requirements</a>
-          <a t-if="not preview and welcome['checks']" href="/client-setup/checks" class="cs-link">Check</a><div class="pbgs-nav"><small>Not sure about something? Skip it or pass it to a colleague.</small><a t-if="welcome['total'] and not preview" class="pbgs-btn pbgs-btn--pri" href="/client-setup/answers">Start</a><button t-else="" class="pbgs-btn pbgs-btn--pri" disabled="disabled">Start</button></div>
+          <a t-if="not preview and welcome['checks']" href="/client-setup/checks" class="cs-link">Check</a><div t-if="not welcome.get('live')" class="pbgs-nav"><small>Not sure about something? Skip it or pass it to a colleague.</small><a t-if="welcome['total'] and not preview" class="pbgs-btn pbgs-btn--pri" href="/client-setup/answers">Start</a><button t-else="" class="pbgs-btn pbgs-btn--pri" disabled="disabled">Start</button></div>
           <p t-if="not welcome['total']" class="pbgs-sub">There are no questions for you yet.</p>
         </main>
       </body>

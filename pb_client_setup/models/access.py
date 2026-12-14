@@ -45,7 +45,7 @@ class Routing(models.AbstractModel):
         method = request.httprequest.method
         if path in ('/client-setup', '/client-setup/language', '/web/session/logout', '/pb_tenancy/paused'):
             return
-        if path in ('/client-setup/answers', '/client-setup/answers/save', '/client-setup/answers/file',
+        if path in ('/client-setup/follow-up', '/client-setup/answers', '/client-setup/answers/save', '/client-setup/answers/file',
                     '/client-setup/answers/pass', '/client-setup/requirements', '/client-setup/source',
                     '/client-setup/checks', '/client-setup/collect', '/client-setup/document', '/client-setup/requirements.docx',
                     '/client-setup/read', '/client-setup/proposal'):
