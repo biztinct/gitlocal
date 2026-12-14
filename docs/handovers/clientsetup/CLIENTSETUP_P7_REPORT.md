@@ -79,4 +79,6 @@ Compared the two pages side by side with the approved HTML in Chrome. Plan has t
 
 ## Release
 
+Module `pb_client_setup` 19.0.6.0.0. Ledger CS31 and CS32.
+
 Ready for the next combined release. Live version and content checks remain outstanding.

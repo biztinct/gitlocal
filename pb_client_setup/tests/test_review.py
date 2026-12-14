@@ -88,6 +88,10 @@ class TestReview(TransactionCase):
         self.assertEqual(result['rows'][0]['kind'], 'updated', result)
         cases = self.plan._check_page('approvals')['rows']
         self.assertGreaterEqual(len(cases), 3)
+        _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['approvals'][0])
+        compared = self.plan._past_results('approvals', saved,
+            [['Aspen', cases[-1]['title'], '501', cases[-1]['outcome']]])
+        self.assertEqual(compared['same'], 1)
         self.assertNotEqual(cases[-1]['outcome'], cases[-2]['outcome'])
         inbox = self.env['pb.approval.inbox'].with_company(self.company)
         for amount, path in [(500, [first]), (501, [first, second])]:
@@ -201,6 +205,9 @@ class TestReview(TransactionCase):
         self.assertEqual(member.pattern_id.name, 'Oak week')
         self.assertEqual(len(self.plan._check_page('roster')['rows']), 7)
         self.assertTrue(self.plan._check_page('roster')['can_more'])
+        _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['roster'][0])
+        self.assertEqual(self.plan._past_results('roster', saved, [
+            ['Sky', 'Oak week', '2028-01-31', self.plan._check_page('roster')['rows'][0]['outcome']]])['same'], 1)
 
     def test_t17_review_languages(self):
         self.answer('co_03', {'rows': [{'1': '555 0123'}]})
@@ -277,6 +284,9 @@ class TestReview(TransactionCase):
             self.assertEqual(row['link']['context']['config_id'], created['config_id'])
         data = studio.bp_calendar_data(created['config_id'])
         self.assertEqual(len(self.plan._check_page('payroll')['rows']), 3)
+        _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['payroll'][0])
+        result = self.plan._past_results('payroll', saved, [['Sky', '2028-02', '2028-02-01']])
+        self.assertTrue(result['rows'][0]['outcome'].startswith('2028-02-'))
         self.assertEqual(data['calendar']['cutoff_day'], 21)
         self.assertEqual(data['calendar']['late_inputs'], 'off_cycle')
         self.assertEqual(data['calendar']['payday_rule'], 'last_working')
@@ -335,3 +345,31 @@ class TestReview(TransactionCase):
         if 'pb.hiring' in self.env:
             self.assertEqual(self.env['pb.hiring.country.rule'].search([('company_id', '=', self.company.id),
                                    ('country_id.code', '=', 'SG')]).recruiter_id, recruiter)
+
+    def test_past_leave_from_review(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Time off is optional.')
+        row = self.answer('lv_02', {'rows': [{'0': 'Study break', '4': 'No'}]})
+        self.change('accept', row)
+        result = self.change()
+        self.assertEqual(result['rows'][0]['kind'], 'updated', result)
+        _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['leave'][0])
+        kind_id = saved['LV-02'].records[0]
+        self.env['pb.leave.setup'].with_company(self.company).save_kind(
+            kind_id, {'name': 'Study break', 'pay': 'unpaid'}, switch_on=True)
+        compared = self.plan._past_results('leave', saved, [['Aspen', 'Study break', 'No']])
+        self.assertEqual(compared['total'], 1)
+        self.assertEqual(self.plan._check_page('leave')['rows'][0]['detail'], 'Study break')
+
+    def test_attendance_midnight_edge(self):
+        if 'pb.attendance.policy' not in self.env:
+            self.skipTest('Attendance policy is optional.')
+        from types import SimpleNamespace
+        shift = SimpleNamespace(template_id=SimpleNamespace(start_hour=22),
+                                normal_end_offset=8, _break_offsets=lambda: [(4, 0.5)])
+        bands = [dict(category='worker', minimum=0, maximum=10, confirmed=True,
+                      hours=0, pay_late_minutes=True),
+                 dict(category='worker', minimum=10, maximum=None, confirmed=True,
+                      hours=1, pay_late_minutes=False)]
+        self.assertEqual(self.plan._arrival(shift, bands, 'worker', 9)['normal_hours'], 7.5)
+        self.assertLess(self.plan._arrival(shift, bands, 'worker', 10)['normal_hours'], 6.5)

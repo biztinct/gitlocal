@@ -365,3 +365,72 @@ class TestDocument(TransactionCase):
         self.assertFalse(self.plan._all_signed())
         self.assertTrue(self.plan._check_page('attendance')['redo'])
         self.assertTrue(self.plan._check_page('payroll')['signed'])
+
+    def test_past_match_sign_and_change(self):
+        self.plan.area_ids.write({'enabled': True, 'owner_id': self.main.id})
+        key = 'expenses'
+
+        def page():
+            return self.plan._check_page(key, 'past')
+
+        yes = self.company.pb_expense_allow_over
+        same, different = ('Yes', 'No') if yes else ('No', 'Yes')
+        source = f'Before,Example\n{different},Lake\n{different},Hill\n{same},Sky'.encode()
+        with self.assertRaises(AccessError):
+            self.guest._past_import(key, page()['token'], raw=source)
+        with self.assertRaises(UserError):
+            self.client._past_import(key, page()['token'], raw=b'bad')
+        for row in self.plan._check_page(key)['rows']:
+            self.client._decide_case(key, self.plan._check_page(key)['token'], 'ok', row['index'])
+        self.client._decide_case(key, self.plan._check_page(key)['token'], 'sign')
+        self.assertTrue(self.plan._check_page(key)['signed'])
+        self.client._past_import(key, page()['token'], raw=source)
+        self.assertFalse(self.plan._check_page(key)['signed'])
+        with self.assertRaises(UserError):
+            self.client._past_import(key, page()['token'], mapping=[0, 0])
+        self.client._past_import(key, page()['token'], mapping=[1, 0])
+        result = page()
+        self.assertEqual(result['past']['total'], 3)
+        for lang in ('vi_VN', 'id_ID'):
+            if lang in dict(self.env['res.lang'].get_installed()):
+                translated = self.plan.with_context(lang=lang)._check_page(key, 'past')
+                self.assertEqual(translated['token'], result['token'])
+                for name in ('rule', 'outcome', 'before'):
+                    self.assertNotEqual(translated['rows'][0][name], result['rows'][0][name])
+        self.assertEqual(result['past']['same'], 1)
+        self.assertEqual(result['past']['sample']['title'], 'Sky')
+        self.assertEqual(len(result['rows']), 1)
+        self.assertEqual(result['rows'][0]['count'], 2)
+        with self.assertRaises(UserError):
+            self.client._decide_case(key, result['token'], 'sign', mode='past')
+        self.client._decide_case(key, result['token'], 'ok', 0, 'past')
+        self.client._decide_case(key, page()['token'], 'sign', mode='past')
+        self.assertTrue(page()['signed'])
+        self.client._decide_case(key, page()['token'], 'no', 0, 'past')
+        self.assertFalse(page()['signed'])
+        self.client._past_import(key, page()['token'], raw=f'Example,Before\nSky,{same}'.encode())
+        self.client._past_import(key, page()['token'], mapping=[0, 1])
+        self.assertFalse(page()['rows'])
+        self.client._decide_case(key, page()['token'], 'sign', mode='past')
+        self.assertTrue(page()['signed'])
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', True)
+        with self.assertRaises(UserError):
+            self.client._past_import(key, page()['token'], raw=source)
+
+    def test_past_excel_validation(self):
+        from openpyxl import Workbook
+        book = Workbook()
+        sheet = book.active
+        sheet.append(['Example', 'Before'])
+        sheet.append(['Maple', 'Yes'])
+        stream = BytesIO()
+        book.save(stream)
+        self.assertEqual(self.plan._past_cells(stream.getvalue())[1], ['Maple', 'Yes'])
+        sheet['B2'] = '=1+1'
+        stream = BytesIO()
+        book.save(stream)
+        with self.assertRaises(UserError):
+            self.plan._past_cells(stream.getvalue())
+        for data in (b'Example,Example\na,b', b'a,b\n' + b'c,d\n'*501, b'PKbad'):
+            with self.assertRaises(UserError):
+                self.plan._past_cells(data)

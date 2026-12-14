@@ -316,6 +316,8 @@ msgstr "Masukkan nama pengguna kerja seorang staf di perusahaan ini."
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/workbook.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Example"
 msgstr "Contoh"
 
@@ -1075,6 +1077,7 @@ msgstr "Ditambahkan oleh"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Amount"
 msgstr "Jumlah uang"
 
@@ -1371,6 +1374,7 @@ msgstr "Atau kirim jadwal sif Anda"
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__editor__payday
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Pay day"
 msgstr "Hari gajian"
 
@@ -2230,12 +2234,14 @@ msgstr "Selesai"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Yes"
 msgstr "Ya"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "No"
 msgstr "Tidak"
 
@@ -8962,6 +8968,7 @@ msgstr "Masukkan nama pengirim dan tambahkan pesan atau tangkapan layar."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/collection.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Choose a file first."
 msgstr "Pilih file terlebih dahulu."
 
@@ -9223,7 +9230,9 @@ msgid "Who said it"
 msgstr "Pengirim"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Date"
 msgstr "Tanggal"
 
@@ -15951,6 +15960,7 @@ msgstr "Belum ada aturan. Ingin menambahkannya?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "No matching rule"
 msgstr "Tidak ada aturan yang cocok"
 
@@ -15975,6 +15985,7 @@ msgstr "Terlambat 12 menit"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Arrives %(minutes)s minutes late"
 msgstr "Terlambat %(minutes)s menit"
 
@@ -16071,6 +16082,7 @@ msgstr "Melebihi batas tahunan sebesar %(amount)s"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Yearly limit"
 msgstr "Batas tahunan"
 
@@ -16113,6 +16125,7 @@ msgstr "Mengajukan cuti %(days)s hari saat saldo habis"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "When time off may be taken"
 msgstr "Kapan cuti dapat diambil"
 
@@ -16131,6 +16144,7 @@ msgstr "Tidak boleh melebihi batas."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "No shift"
 msgstr "Tidak ada sif"
 
@@ -16203,6 +16217,7 @@ msgstr "Pilih bagian dalam rencana."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/checks.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "These results changed. Open the checks again."
 msgstr "Hasil berubah. Buka kembali halaman pemeriksaan."
 
@@ -16366,3 +16381,227 @@ msgstr "Belum diputuskan"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "No data needed. Cases are made from the rules, including the edges and the gaps."
 msgstr "Tidak perlu data. Kasus dibuat dari aturan, termasuk nilai di sekitar batas dan kondisi tanpa aturan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Choose a plain Excel or CSV file with headings and up to 500 examples."
+msgstr ""
+"Pilih berkas Excel atau CSV sederhana dengan judul kolom dan maksimal 500 "
+"contoh."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Choose a different column for each heading."
+msgstr "Pilih kolom yang berbeda untuk setiap judul."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Shift"
+msgstr "Sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Worker or manager"
+msgstr "Karyawan atau manajer"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Minutes late"
+msgstr "Menit keterlambatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Paid hours before"
+msgstr "Jam dibayar sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Week pattern"
+msgstr "Pola mingguan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Shift before"
+msgstr "Sif sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Type of time off"
+msgstr "Jenis cuti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Allowed with no balance before"
+msgstr "Sebelumnya boleh cuti tanpa saldo"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Allowed above the yearly limit before"
+msgstr "Sebelumnya boleh melebihi batas tahunan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Approval question"
+msgstr "Pertanyaan persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Approval steps before"
+msgstr "Tahap persetujuan sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Month"
+msgstr "Bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Pay date before"
+msgstr "Tanggal gajian sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Check row %(line)s. Make sure the values match the saved rules."
+msgstr ""
+"Periksa baris %(line)s. Pastikan nilainya sesuai dengan aturan yang "
+"tersimpan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Choose a file"
+msgstr "Pilih berkas"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Upload last month's file"
+msgstr "Unggah berkas bulan lalu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid ""
+"Use one sheet with a heading for each column. Use made-up names. A new "
+"upload replaces the previous comparison for this area."
+msgstr ""
+"Gunakan satu lembar dengan judul untuk setiap kolom. Pakai nama rekaan. "
+"Unggahan baru menggantikan perbandingan sebelumnya untuk bagian ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<option value=\"\">Choose a column</option>"
+msgstr "<option value=\"\">Pilih kolom</option>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Compare"
+msgstr "Bandingkan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "checked"
+msgstr "diperiksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "same"
+msgstr "sama"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "different"
+msgstr "berbeda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Before"
+msgstr "Sebelumnya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "With the new set-up"
+msgstr "Dengan pengaturan baru"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Why"
+msgstr "Alasan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>Before</b>"
+msgstr "<b>Sebelumnya</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>With the new set-up</b>"
+msgstr "<b>Dengan pengaturan baru</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>Why</b>"
+msgstr "<b>Alasan</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "with this reason"
+msgstr "dengan alasan ini"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "New result is right"
+msgstr "Hasil baru benar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Change the set-up"
+msgstr "Ubah pengaturan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Same"
+msgstr "Sama"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Use the shift name, Worker or Manager, minutes late and paid hours. For example, Night, Worker, 10, 7.5. This assumes the person left at the normal end of the shift."
+msgstr "Gunakan nama sif, Karyawan atau Manajer, menit terlambat dan jam dibayar. Misalnya, Malam, Karyawan, 10, 7.5. Perhitungan ini menganggap orang tersebut pulang saat sif berakhir."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Use the saved week name, date and old shift name. For example, Oak week, 2028-01-31, Day. Use No shift for a day off."
+msgstr "Gunakan nama pola minggu tersimpan, tanggal dan nama sif lama. Misalnya, Minggu A, 2028-01-31, Pagi. Gunakan Tidak ada sif untuk hari libur."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Use the type of time off and Yes or No. For example, Study break, No. This checks the rule for taking leave early. Each person’s available days may differ."
+msgstr "Gunakan jenis cuti dan Ya atau Tidak. Misalnya, Cuti belajar, Tidak. Ini memeriksa aturan cuti di muka. Jumlah hari tiap orang bisa berbeda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Was a claim above the yearly limit allowed? Put Yes or No beside each example."
+msgstr "Apakah klaim di atas batas tahunan diizinkan? Tulis Ya atau Tidak di samping setiap contoh."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Copy the question about who approves the request. Add the amount and the old approval steps in order, separated by →. For example, Team lead → Finance."
+msgstr "Salin pertanyaan tentang pemberi persetujuan. Masukkan jumlah dan urutan tahap persetujuan lama, dipisahkan dengan →. Misalnya, Ketua tim → Keuangan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "This checks pay dates only. Use the month and the old pay date. For example, 2028-02 and 2028-02-29. Pay amounts are not compared."
+msgstr "Ini hanya memeriksa tanggal gajian. Gunakan bulan dan tanggal gajian lama. Misalnya, 2028-02 dan 2028-02-29. Jumlah gaji tidak dibandingkan."

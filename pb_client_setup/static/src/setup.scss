@@ -301,3 +301,12 @@
         .cs-stats div { padding: 8px; }
     }
 }
+.cs-welcome.cs-checks {
+    .cs-controls label { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    .cs-controls select, input[type=file] { max-width: 100%; }
+    .cs-controls label b { display: block; margin-bottom: 6px; }
+    input[type=file]::file-selector-button {
+        padding: 7px 10px; border-radius: 8px; border: 1px solid var(--pbgs-line);
+        background: var(--pbgs-card); color: var(--pbgs-ink); font: inherit;
+    }
+}

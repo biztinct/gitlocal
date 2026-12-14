@@ -52,4 +52,6 @@ Past data follows in P9. Generating more is disabled without further rule exampl
 
 ## Release
 
+Module `pb_client_setup` 19.0.7.0.0. Ledger CS33.
+
 For the next scheduled release. Five-database live verification remains outstanding.

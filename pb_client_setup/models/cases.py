@@ -152,7 +152,7 @@ class Cases(models.Model):
                     self.env._('Must stay within the limit.'), self.env._('Yearly limit')))
         return values or [self._gap('EX-07', self.env._('A claim has been approved'))]
 
-    def _cases_approvals(self, saved, extra):
+    def _cases_approvals(self, saved, extra, amounts_override=None):
         rows = []
         for key, item in saved.items():
             q = item.answer_id.question_id
@@ -173,7 +173,7 @@ class Cases(models.Model):
                     amounts.update([threshold, threshold + self.company_id.currency_id.rounding])
             for i in range(extra):
                 amounts.add(max(amounts) + 1)
-            for amount in sorted(amounts):
+            for amount in sorted(amounts_override or amounts):
                 ctx = {'amount': amount, 'company_id': self.company_id.id,
                        'currency_id': self.company_id.currency_id.id, 'process_key': q.process_key,
                        'facts': {'amount': {'value': amount}}}

@@ -314,6 +314,8 @@ msgstr "Nhập tên đăng nhập công việc của một nhân viên trong cô
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/workbook.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Example"
 msgstr "Ví dụ"
 
@@ -1069,6 +1071,7 @@ msgstr "Người thêm"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Amount"
 msgstr "Số tiền"
 
@@ -1364,6 +1367,7 @@ msgstr "Hoặc gửi bảng ca làm của bạn"
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__editor__payday
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Pay day"
 msgstr "Ngày trả lương"
 
@@ -2192,12 +2196,14 @@ msgstr "Kết thúc"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Yes"
 msgstr "Có"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "No"
 msgstr "Không"
 
@@ -8802,6 +8808,7 @@ msgstr "Nhập tên người nói và thêm tin nhắn hoặc ảnh chụp màn 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/collection.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Choose a file first."
 msgstr "Hãy chọn tệp trước."
 
@@ -9063,7 +9070,9 @@ msgid "Who said it"
 msgstr "Người nói"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Date"
 msgstr "Ngày"
 
@@ -15699,6 +15708,7 @@ msgstr "Chưa có quy tắc. Bạn có muốn thêm không?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "No matching rule"
 msgstr "Không có quy tắc phù hợp"
 
@@ -15723,6 +15733,7 @@ msgstr "Đến trễ 12 phút"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Arrives %(minutes)s minutes late"
 msgstr "Đến trễ %(minutes)s phút"
 
@@ -15819,6 +15830,7 @@ msgstr "Vượt hạn mức năm %(amount)s"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "Yearly limit"
 msgstr "Hạn mức năm"
 
@@ -15861,6 +15873,7 @@ msgstr "Xin nghỉ %(days)s ngày khi hết phép"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "When time off may be taken"
 msgstr "Khi nào được nghỉ"
 
@@ -15879,6 +15892,7 @@ msgstr "Không được vượt hạn mức."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "No shift"
 msgstr "Không có ca"
 
@@ -15951,6 +15965,7 @@ msgstr "Chọn một mục trong kế hoạch."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/checks.py:0
+#: code:addons/pb_client_setup/models/past.py:0
 msgid "These results changed. Open the checks again."
 msgstr "Kết quả đã thay đổi. Hãy mở lại trang kiểm tra."
 
@@ -16114,3 +16129,223 @@ msgstr "Còn cần quyết định"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "No data needed. Cases are made from the rules, including the edges and the gaps."
 msgstr "Không cần dữ liệu. Các trường hợp dựa trên quy tắc, kể cả khi sát giới hạn hoặc thiếu quy tắc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Choose a plain Excel or CSV file with headings and up to 500 examples."
+msgstr "Chọn tệp Excel hoặc CSV đơn giản có tiêu đề cột và tối đa 500 ví dụ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Choose a different column for each heading."
+msgstr "Chọn một cột khác nhau cho mỗi tiêu đề."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Shift"
+msgstr "Ca làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Worker or manager"
+msgstr "Nhân viên hoặc quản lý"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Minutes late"
+msgstr "Số phút đi trễ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Paid hours before"
+msgstr "Số giờ được trả lương trước đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Week pattern"
+msgstr "Lịch tuần"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Shift before"
+msgstr "Ca trước đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Type of time off"
+msgstr "Loại nghỉ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Allowed with no balance before"
+msgstr "Trước đây có được nghỉ khi hết phép không"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Allowed above the yearly limit before"
+msgstr "Trước đây có được vượt hạn mức năm không"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Approval question"
+msgstr "Câu hỏi phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Approval steps before"
+msgstr "Các bước duyệt trước đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Month"
+msgstr "Tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Pay date before"
+msgstr "Ngày trả lương trước đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Check row %(line)s. Make sure the values match the saved rules."
+msgstr "Kiểm tra dòng %(line)s. Hãy đảm bảo giá trị khớp với quy tắc đã lưu."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Choose a file"
+msgstr "Chọn tệp"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Upload last month's file"
+msgstr "Tải lên tệp tháng trước"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid ""
+"Use one sheet with a heading for each column. Use made-up names. A new "
+"upload replaces the previous comparison for this area."
+msgstr ""
+"Dùng một trang tính có tiêu đề cho mỗi cột. Hãy dùng tên giả. Tệp mới thay "
+"thế kết quả so sánh trước của mục này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<option value=\"\">Choose a column</option>"
+msgstr "<option value=\"\">Chọn một cột</option>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Compare"
+msgstr "So sánh"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "checked"
+msgstr "đã kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "same"
+msgstr "giống nhau"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "different"
+msgstr "khác nhau"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Before"
+msgstr "Trước đây"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "With the new set-up"
+msgstr "Theo thiết lập mới"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Why"
+msgstr "Lý do"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>Before</b>"
+msgstr "<b>Trước đây</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>With the new set-up</b>"
+msgstr "<b>Theo thiết lập mới</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>Why</b>"
+msgstr "<b>Lý do</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "with this reason"
+msgstr "cùng lý do này"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "New result is right"
+msgstr "Kết quả mới đúng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Change the set-up"
+msgstr "Thay đổi thiết lập"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Same"
+msgstr "Giống nhau"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Use the shift name, Worker or Manager, minutes late and paid hours. For example, Night, Worker, 10, 7.5. This assumes the person left at the normal end of the shift."
+msgstr "Dùng tên ca, Nhân viên hoặc Quản lý, số phút trễ và số giờ được trả lương. Ví dụ, Đêm, Nhân viên, 10, 7.5. Giả sử người đó về đúng giờ kết thúc ca."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Use the saved week name, date and old shift name. For example, Oak week, 2028-01-31, Day. Use No shift for a day off."
+msgstr "Dùng tên lịch tuần đã lưu, ngày và tên ca cũ. Ví dụ, Tuần A, 2028-01-31, Ca ngày. Ghi Không có ca cho ngày nghỉ."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Use the type of time off and Yes or No. For example, Study break, No. This checks the rule for taking leave early. Each person’s available days may differ."
+msgstr "Ghi loại nghỉ và Có hoặc Không. Ví dụ, Nghỉ học, Không. Mục này kiểm tra quy tắc nghỉ trước. Số ngày được nghỉ của mỗi người có thể khác nhau."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Was a claim above the yearly limit allowed? Put Yes or No beside each example."
+msgstr "Trước đây có cho phép yêu cầu vượt hạn mức năm không? Ghi Có hoặc Không bên cạnh mỗi ví dụ."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Copy the question about who approves the request. Add the amount and the old approval steps in order, separated by →. For example, Team lead → Finance."
+msgstr "Sao chép câu hỏi về người duyệt yêu cầu. Thêm số tiền và các bước duyệt cũ theo thứ tự, cách nhau bằng →. Ví dụ, Trưởng nhóm → Tài chính."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "This checks pay dates only. Use the month and the old pay date. For example, 2028-02 and 2028-02-29. Pay amounts are not compared."
+msgstr "Chỉ kiểm tra ngày trả lương. Ghi tháng và ngày trả lương cũ. Ví dụ, 2028-02 và 2028-02-29. Không so sánh số tiền lương."

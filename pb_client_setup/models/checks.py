@@ -59,27 +59,46 @@ class CheckService(models.Model):
 
     def _check_page(self, key, mode='cases'):
         areas = self._check_areas()
-        if key not in areas or mode != 'cases':
+        if key not in areas or mode not in ('cases', 'past'):
             raise UserError(self.env._('Choose an area in the plan.'))
         area, name = areas[key]
         questions, saved, state = self._check_inputs(area)
         history = self.env['pb.cs.check'].search([('plan_id', '=', self.id), ('area', '=', key),
                                                   ('mode', '=', mode)], order='id desc', limit=1)
-        canonical = self.with_context(lang='en_US')._generated(key, saved, history.extra)
-        rows = self._generated(key, saved, history.extra) if self.env.lang != 'en_US' else canonical
+        past = {}
+        if mode == 'past':
+            source = self._past_file(key)
+            state += [source.id, source.mapping]
+            past = dict(columns=self._past_columns(key), headings=[], same=0, total=0, sample=None)
+            if source.mapping:
+                try:
+                    past.update(self.with_context(lang=source.mapping)._past_results(key, saved, source.cells))
+                except UserError as exc:
+                    past['error'] = str(exc)
+            elif source:
+                past['headings'] = source.cells[0]
+            rows = past.pop('rows', [])
+            canonical = [rows, past.get('total'), past.get('sample')]
+        else:
+            canonical = self.with_context(lang='en_US')._generated(key, saved, history.extra)
+            rows = self._generated(key, saved, history.extra) if self.env.lang != 'en_US' else canonical
         digest = hashlib.sha256(json.dumps([state, canonical], sort_keys=True).encode()).hexdigest()
+        if mode == 'past' and source.mapping:
+            for row in rows + [past.get('sample')]:
+                self._past_display(key, row, source.mapping)
         current = history if history.snapshot == digest else self.env['pb.cs.check']
         choices = current.choices or {}
         by_key = {q.bank_key: q.id for q in questions}
         for pos, row in enumerate(rows):
             row.update(index=pos, decision=choices.get(str(pos)), question=by_key.get(row['topic'], questions[:1].id))
         left = sum(row['decision'] != 'ok' for row in rows)
+        signable = bool(past.get('total') if mode == 'past' else rows)
         status = ''
-        if current.signed_at and not left:
+        if signable and current.signed_at and not left:
             status = self.env._('%(area)s signed by %(person)s %(date)s', area=name,
                 person=current.signer_id.name, date=format_date(self.env, current.signed_at.date()))
         return {'area': key, 'name': name, 'mode': mode, 'rows': rows, 'left': left,
-                'can_more': bool(not status and history.extra < 20 and
+                'past': past, 'signable': signable, 'can_more': bool(mode == 'cases' and not status and history.extra < 20 and
                     len(self.with_context(lang='en_US')._generated(key, saved, history.extra + 5)) > len(rows)),
                 'status': status, 'signed': bool(status), 'extra': history.extra or 0,
                 'redo': bool((history and not current) or 'no' in choices.values()),
@@ -89,6 +108,10 @@ class CheckService(models.Model):
         results = []
         for key in self._check_areas():
             page = self._check_page(key)
+            if not page['signed'] and self._past_file(key):
+                compared = self._check_page(key, 'past')
+                if compared['signed'] or compared['redo']:
+                    page = compared
             results.append({k: page[k] for k in ('area', 'name', 'signed', 'redo')})
         return results
 
@@ -108,7 +131,7 @@ class CheckService(models.Model):
                       choices=choices, extra=page['extra'])
         question = False
         if action == 'sign':
-            if page['signed'] or not rows or page['left']:
+            if page['signed'] or not page['signable'] or page['left']:
                 raise UserError(self.env._('Check every result before signing this area.'))
             values.update(signer_id=self.env.uid, signed_at=fields.Datetime.now())
         elif action == 'more':
@@ -123,5 +146,11 @@ class CheckService(models.Model):
                 question = rows[pos]['question']
         else:
             raise UserError(self.env._('Choose a result to check.'))
+        if action in ('no', 'more'):
+            other = plan.env['pb.cs.check'].search([('plan_id', '=', plan.id), ('area', '=', key),
+                ('mode', '!=', mode)], order='id desc', limit=1)
+            if other.signed_at:
+                plan.env['pb.cs.check'].create(dict(plan_id=plan.id, area=key, mode=other.mode,
+                                                      snapshot='recheck', extra=other.extra))
         plan.env['pb.cs.check'].create(values)
         return question
