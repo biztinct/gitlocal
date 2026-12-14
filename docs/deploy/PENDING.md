@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Travel policies, trip type and approval examples | Building. Private clone and Chrome checks pending. | draft | pb_business_trip, pb_me_trip, pb_settings, pb_guided_studio, pb_approval_config, biz_approval_workflow across all five | 14 December 2026 |
+| Travel policies, trip type and approval examples | Owner approved these three improvements tonight at 23:05 Sydney. Clone and Chrome checks pending. | draft | pb_business_trip, pb_me_trip, pb_settings, pb_guided_studio, pb_approval_config, biz_approval_workflow across all five | 14 December 2026 |
 
 ## Released
 
