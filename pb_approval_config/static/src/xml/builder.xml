@@ -43,9 +43,9 @@
           </button>
           <h1 class="pbam-bname" contenteditable="true" spellcheck="false"
               t-on-blur="renameWorkflow" t-esc="workflow.name"/>
-          <span t-if="state.published" class="pbim-badge pbam-ok">In use</span>
-          <span t-else="" class="pbim-badge pbam-muted">Draft</span>
-          <span t-if="state.data.published" class="pbim-badge pbam-blue">
+          <span t-if="state.published" class="pbim-badge pbam-ok">Published v<t t-esc="state.published.revision"/></span>
+          <span t-else="" class="pbim-badge pbam-muted">Editing draft v<t t-esc="state.data.draft.revision"/></span>
+          <span t-if="state.data.published and !state.published" class="pbim-badge pbam-blue">
             In use now: v<t t-esc="state.data.published.revision"/>
           </span>
           <span class="pbim-badge pbam-info">
@@ -57,6 +57,26 @@
           </span>
         </div>
 
+        <details t-if="state.data.published and !state.published" class="pbim-panel pbam-compare">
+          <summary>Compare published v<t t-esc="state.data.published.revision"/> with draft v<t t-esc="state.data.draft.revision"/></summary>
+          <p>Saving edits changes only the draft. Publish it to change the route for new requests.</p>
+          <div class="pbam-columns">
+            <section t-foreach="compareRoutes" t-as="route" t-key="route.label">
+              <h3><t t-esc="route.label"/> · v<t t-esc="route.revision"/></h3>
+              <ol>
+                <li t-foreach="route.definition.steps" t-as="item" t-key="item.key">
+                  <strong t-esc="item.title"/><div t-if="whoOf(item) !== item.title" t-esc="whoOf(item)"/>
+                  <div t-esc="stepRule(item)"/>
+                </li>
+              </ol>
+              <t t-set="rules" t-value="route.definition.safeguards"/>
+              <div t-if="rules.independent">The sender cannot approve their own request.</div>
+              <div t-if="rules.repeated === 'different'">Each step needs a different person.</div>
+              <div t-if="rules.due.kind === 'working_days'">Due after <t t-esc="rules.due.days"/> working days</div>
+              <div t-if="rules.late.remind_days">Reminder after <t t-esc="rules.late.remind_days"/> <t t-if="rules.late.remind_days === 1">day</t><t t-else="">days</t></div>
+            </section>
+          </div>
+        </details>
         <!-- ====================================== the four steps -->
         <div class="pbam-progress">
           <t t-foreach="progress" t-as="st" t-key="st.n">
@@ -133,7 +153,7 @@
         <div t-elif="state.step === 2" class="pbam-bgrid">
           <div class="pbam-bcol">
 
-            <p class="pbam-sentence" t-esc="state.summary"/>
+            <p class="pbam-sentence" t-esc="mirror"/>
 
             <div class="pbam-subm">
               <span class="pbam-k">Sent in by</span>
@@ -518,9 +538,10 @@
             <div class="pbam-success">
               <h2><t t-out="ic('checkCircle',20)"/> <span>Published</span></h2>
               <p>
-                New requests follow this route from now on.
+                <span t-if="state.publishAt">Start time on this device · <t t-esc="state.publishAt.replace('T', ' ')"/></span>
+                <span t-else="">New requests follow this route from now on.</span>
                 <t t-if="state.published.in_progress">
-                  <t t-esc="publishedNote"/>
+                  <span class="d-block" t-esc="publishedNote"/>
                 </t>
               </p>
               <div class="pbam-success-doors">
@@ -533,7 +554,7 @@
               <div class="pbam-exh"><h2>What was recorded</h2></div>
               <dl class="pbam-kv">
                 <dt>Version</dt><dd t-esc="state.published.revision"/>
-                <dt>Published by</dt><dd t-esc="state.data.workflow.owner"/>
+                <dt>Published by</dt><dd t-esc="state.published.publisher"/>
                 <dt>Reason</dt><dd t-esc="state.reason or 'None given'"/>
                 <dt>Still under way</dt><dd t-esc="state.published.in_progress"/>
               </dl>
@@ -701,7 +722,7 @@
                   <input class="pbam-input" type="datetime-local"
                          t-att-value="state.publishAt"
                          t-on-change="(ev) => { state.publishAt = ev.target.value; }"/>
-                  <span class="pbim-sub">Leave it empty to start at once.</span>
+                  <span class="pbim-sub">Use your device’s local time. Leave it empty to start at once.</span>
                 </div>
 
                 <div class="pbam-field">
@@ -779,9 +800,9 @@
             <option value="">Blank country</option>
             <option t-foreach="state.data.country_options" t-as="c" t-key="c.code" t-att-value="c.code"
                     t-att-selected="state.example.work_country === c.code" t-esc="c.name"/>
-          </select><small>The preview uses a sample employee from this country.</small>
+          </select><small>Example employee · <t t-esc="state.preview?.sample_name || 'No matching employee'"/></small>
         </label>
-        <div t-if="scopeOptions.length" class="pbam-field">
+        <div t-if="scopeOptions.length and !usesCountryRules" class="pbam-field">
           <label>Part of the business</label>
           <select class="pbam-input" t-on-change="setExampleScope">
             <option value="">The whole company</option>

@@ -373,6 +373,9 @@ class BizApprovalEngine(models.AbstractModel):
             reason = '%s %s' % (reason, phrase) if reason else phrase
         elif condition:
             if not D.condition_holds(condition, facts):
+                if condition.get('fact') in ('work_abroad', 'abroad') and isinstance(condition.get('value'), bool):
+                    return False, _("Skipped because %s.", D.condition_phrase(
+                        dict(condition, value=not condition['value'])))
                 return False, _("Not needed: %s.",
                                 D.condition_phrase(condition,
                                                    ctx.get('fact_labels')))
@@ -471,7 +474,8 @@ class BizApprovalEngine(models.AbstractModel):
                     'level': 'block', 'code': 'person_missing',
                     'msg': _("Nobody holds \"%(role)s\" for %(where)s yet.",
                              role=role.name,
-                             where=(ctx.get('scope_label')
+                             where=(_('the whole company') if who.get('scope') == 'company'
+                                    else ctx.get('scope_label')
                                     or _('this part of the business'))),
                     'fixes': [{'label': _('Choose a person'),
                                'act': 'assign',
@@ -1088,7 +1092,7 @@ class BizApprovalEngine(models.AbstractModel):
                 if step_grouping_ref(step['who']):
                     grouping_steps.setdefault(step['key'], step)
                     continue
-                if step['who'].get('mode') == 'adapter':
+                if step['who'].get('mode') in ('adapter', 'manager', 'skip'):
                     # LEAVESETUP P1: like a manager step, the person depends
                     # on the record, not on the place — a real request
                     # resolves (or stops on) its own.
@@ -1237,6 +1241,7 @@ class BizApprovalEngine(models.AbstractModel):
             ctx['facts'] = dict(ctx.get('facts') or {}, **self._grouping_unit_facts(
                 d, employee, fields.Date.to_date(ctx.get('scope_date'))
                 or fields.Date.context_today(self)))
+        self._check_route_facts(record, d, ctx)
         attempt = 1 + self.env['biz.approval.request'].sudo().search_count([
             ('res_model', '=', record._name), ('res_id', '=', record.id)])
         maker_uids = [u for u in (ctx.get('maker_uids') or []) if u]
@@ -1312,6 +1317,14 @@ class BizApprovalEngine(models.AbstractModel):
                 raise UserError(_("That record no longer exists."))
             return found
         raise UserError(_("Nothing was given to send in for approval."))
+
+    def _check_route_facts(self, record, definition, ctx):
+        for step in definition['steps']:
+            key = (step.get('condition') or {}).get('fact')
+            if key and D.fact_value(ctx.get('facts'), key) is None:
+                spec = (record._approval_capabilities().get('facts') or {}).get(key, {})
+                if spec.get('required_for_condition'):
+                    raise UserError(_("Set the destination country and the employee’s country of work before sending this trip."))
 
     def _build_steps(self, request, d, ctx, record):
         """Create every step and, for the included ones, its seats."""
@@ -1963,6 +1976,70 @@ class BizApprovalEngine(models.AbstractModel):
             raise UserError(_("This request is not stuck."))
         self._repair_blocked(request)
         return self._request_payload(request)
+
+    def _new_route(self, request):
+        if (not self._is_admin() or request.state != 'blocked' or request.decision_ids
+                or request.step_ids.filtered(lambda s: s.activated_at or s.decided_at)):
+            return None
+        binding, version, _, error = self._resolve_binding(
+            request.company_id, request.process_id, request.scope_keys, request.kind_key)
+        if not error and version and version != request.version_id:
+            return binding, version
+        return None
+
+    @api.model
+    def move_to_published(self, request_id, version_id):
+        request = self._as_request(request_id)
+        request.check_access('write')
+        self._lock(request)
+        request.invalidate_recordset()
+        target = self._new_route(request)
+        if not target or target[1].id != version_id:
+            raise UserError(_("This request or its route has changed. Open it again."))
+        binding, version = target
+        record = request._record().exists()
+        if not record or record.approval_request_id != request:
+            raise UserError(_("This is no longer the current request."))
+        current = record._approval_context()
+        if (current.get('source_revision') or '') != (request.source_revision or ''):
+            raise UserError(_("The original details have changed. Check the request first."))
+        ctx = self._ctx_from_request(request)
+        ctx['scope_date'] = current.get('scope_date')
+        d = D.normalise(version.definition)
+        employee = self._country_route_employee(record, ctx, request.company_id)
+        facts = dict(ctx['facts'])
+        for step in d['steps']:
+            key = (step.get('condition') or {}).get('fact')
+            if key and key not in facts and key in current.get('facts', {}):
+                facts[key] = current['facts'][key]
+        facts.update(self._grouping_unit_facts(d, employee, fields.Date.to_date(
+            ctx['scope_date']) or fields.Date.context_today(self)))
+        if any(s['who'].get('mode') == 'country' for s in d['steps']):
+            facts.update(approval_work_country={'value': getattr(employee, 'payroll_country', '')},
+                         approval_country_employee={'value': employee.id})
+        ctx['facts'] = facts
+        self._check_route_facts(record, d, ctx)
+        old = request.version_id
+        with self.env.cr.savepoint():
+            request.step_ids.unlink()
+            request.write({'version_id': version.id, 'binding_id': binding.id,
+                           'facts': facts, 'confirmations': version.confirmations or [],
+                           'block_reason': False, 'state': 'pending'})
+            issue = self._build_steps(request, d, ctx, record)
+            if issue:
+                raise UserError(issue)
+            if not request.step_ids.filtered(lambda s: s.included and s.kind not in ('fast', 'notify')):
+                raise UserError(_("Choose a route that asks someone to approve this request."))
+            self._activate_next(request)
+            if request.state != 'pending' or not request.current_step_key:
+                raise UserError(_("Nobody could be asked. The original route was kept."))
+            request._bump_lock()
+            self.env['biz.approval.event']._log(
+                'reassigned', _("Moved from v%(old)s to v%(new)s before anyone decided.",
+                                old=old.revision, new=version.revision),
+                company=request.company_id, request=request,
+                payload={'old_version_id': old.id, 'version_id': version.id})
+        return True
 
     def _repair_blocked(self, request, quiet=False):
         """The re-try behind `repair` and the hourly job — WITHOUT the set-up

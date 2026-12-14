@@ -646,9 +646,11 @@
         </div>
 
         <div data-coach="ai-decide" class="pbam-df">
+          <button t-if="request.new_route" class="pbim-btn primary" t-att-disabled="state.busy"
+                  t-on-click="movePublished">Use published v<t t-esc="request.new_route.revision"/></button>
           <t t-if="request.can_repair">
-            <button class="pbim-btn primary" t-att-disabled="state.busy"
-                    t-on-click="() => this.repair()">
+            <button class="pbim-btn" t-att-class="request.new_route ? 'ghost' : 'primary'"
+                    t-att-disabled="state.busy" t-on-click="() => this.repair()">
               <t t-out="ic('refresh',14)"/> <span>Try again now it is set up</span>
             </button>
             <button t-if="props.onOpenMatrix" class="pbim-btn ghost"

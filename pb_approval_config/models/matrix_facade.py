@@ -509,6 +509,8 @@ class PbApprovalMatrix(models.AbstractModel):
                                                           workflow.company_id),
             'bindings': self._binding_rows(workflow),
             'roles': self._role_rows(),
+            'route_names': {**self._engine()._naming(draft.definition)[1],
+                            **(self._engine()._naming(published.definition)[1] if published else {})},
             'can_publish': self._can_publish(),
             'country_options': self._work_countries(workflow.company_id),
             'country_people': self._country_people(draft.definition, workflow.company_id),
@@ -549,6 +551,7 @@ class PbApprovalMatrix(models.AbstractModel):
                      else (catalogue.get(g.field_name) or {}).get('icon')
                      or 'tag'),
             'main': g.kind == 'division',
+            'work_country': g.field_name == 'payroll_country',
             'live': g in live,
         } for g in live | gone]
 
@@ -830,24 +833,23 @@ class PbApprovalMatrix(models.AbstractModel):
             key: (spec or {}).get('label') or key
             for key, spec in (capabilities.get('facts') or {}).items()})
         ctx['company_id'] = workflow.company_id.id
-        if any(step['who'].get('mode') == 'country' for step in D.decision_steps(version.definition)):
-            country = ctx.get('work_country') or False
-            employees = self.env['hr.employee'].sudo()
-            domain = [('company_id', '=', workflow.company_id.id), ('active', '=', True)]
-            sample = employees
-            if 'payroll_country' in employees._fields:
-                sample = employees.search(domain + [('payroll_country', '=', country)], order='id', limit=1)
-            ctx['facts'] = dict(ctx.get('facts') or {}, approval_work_country={'value': country},
-                                approval_country_employee={'value': sample.id or False})
-        if any(self._step_grouping(step['who'])
-               for step in D.normalise(version.definition)['steps']):
-            # GROUPINGS P3 — whose unit the example uses: the person chosen
-            # in "Try a person", else the country sample, else the reader.
-            employee = self._example_employee(workflow.company_id, ctx)
+        steps = D.normalise(version.definition)['steps']
+        company = workflow.company_id
+        employee = self._example_employee(company, ctx)
+        code = getattr(employee, 'payroll_country', False) or False
+        if any(step['who'].get('mode') == 'country' for step in steps):
+            ctx['facts'] = dict(ctx.get('facts') or {}, approval_work_country={'value': code},
+                                approval_country_employee={'value': employee.id or False})
+        if any(self._step_grouping(step['who']) for step in steps):
             ctx['facts'] = dict(ctx.get('facts') or {},
                                 **self._engine()._grouping_unit_facts(
                                     version.definition, employee))
+        if employee:
+            ctx.update(manager_uids=employee.parent_id.user_id.ids,
+                       skip_manager_uids=employee.parent_id.parent_id.user_id.ids,
+                       subject_uids=employee.user_id.ids)
         result = self._engine().preview(version.id, ctx)
+        result['sample_name'] = employee.name if employee else ''
         result['summary'] = version.summary or result.get('summary') or ''
         return result
 
@@ -860,13 +862,11 @@ class PbApprovalMatrix(models.AbstractModel):
             found = Employee.search(base + [('id', '=', int(chosen))], limit=1)
             if found:
                 return found
-        sample = D.fact_value(ctx.get('facts'), 'approval_country_employee')
-        if type(sample) is int and sample:
-            found = Employee.search(base + [('id', '=', sample)], limit=1)
-            if found:
-                return found
-        return Employee.search(base + [('user_id', '=', self.env.uid)],
-                               limit=1)
+        if 'work_country' in ctx and 'payroll_country' in Employee._fields:
+            base.append(('payroll_country', '=', ctx['work_country'] or False))
+        return (Employee.search(base + [('parent_id.user_id.active', '=', True)],
+                                order='id', limit=1)
+                or Employee.search(base, order='id', limit=1))
 
     # ------------------------------------- GROUPINGS P3: the step picker
     def _grouping_who(self, who):
@@ -1112,6 +1112,7 @@ class PbApprovalMatrix(models.AbstractModel):
             _clip(reason), confirmations or [])
         version = self.env['biz.approval.workflow.version'].browse(
             int(version_id))
+        result['publisher'] = self.env.user.name
         result['workflow_id'] = version.workflow_id.id
         result['name'] = version.workflow_id.name
         result['in_progress'] = self.env['biz.approval.request'].sudo(

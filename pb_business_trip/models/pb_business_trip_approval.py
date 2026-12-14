@@ -48,7 +48,11 @@ class PbBusinessTripApproval(models.Model):
 
     def _chain_facts(self):
         self.ensure_one()
+        home = getattr(self.employee_id.sudo(), 'payroll_country', False)
+        destination = self.destination_country_id.code
         return {
+            'work_abroad': {'value': (destination != home if home and destination else None),
+                            'unit': ''},
             'days': {'value': self.duration_days or 0, 'unit': _('days')},
             'advance': {'value': float(self.advance_amount or 0.0),
                         'unit': self.currency_id.name or ''},
@@ -68,7 +72,9 @@ class PbBusinessTripApproval(models.Model):
             'advance': {'type': 'decimal', 'label': _('Cash advance')},
             'estimated_total': {'type': 'decimal',
                                 'label': _('What it is expected to cost')},
-            'abroad': {'type': 'bool', 'label': _('Outside the country')},
+            'abroad': {'type': 'bool', 'label': _('Outside the company country')},
+            'work_abroad': {'type': 'bool', 'required_for_condition': True,
+                            'label': _("Outside the employee’s country of work")},
         }
 
     def _approval_detail(self, request):

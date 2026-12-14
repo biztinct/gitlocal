@@ -253,6 +253,9 @@ def condition_phrase(condition, fact_labels=None):
     fact_labels = fact_labels or {}
     fact = condition.get('fact')
     label = fact_labels.get(fact, fact)
+    if fact in ('work_abroad', 'abroad') and isinstance(condition.get('value'), bool):
+        home = 'the employee’s country of work' if fact == 'work_abroad' else 'the company country'
+        return 'the destination is %s %s' % ('outside' if condition['value'] else 'in', home)
     value = condition.get('value')
     if isinstance(value, bool):
         return '%s %s' % (label, 'is yes' if value else 'is no')

@@ -605,13 +605,27 @@ class PbApprovalInbox(models.AbstractModel):
                                 "else has to approve it.")
         return True, ''
 
+    def _blocked_message(self, request, step):
+        reason = step.block_reason if step else request.block_reason
+        # Old company-wide failures included the request's division by mistake.
+        if step and reason and step.status == 'blocked' and request.scope_label and request.scope_label in reason:
+            for item in D.normalise(request.version_id.definition)['steps']:
+                who = item['who']
+                if (item['key'] == step.key and who.get('mode') == 'role'
+                        and who.get('scope') == 'company'):
+                    role = self.env['biz.approval.role'].sudo().search(
+                        [('key', '=', who.get('role'))], limit=1)
+                    return _('Nobody holds "%s" for the whole company yet.',
+                             role.name or step.title)
+        return reason or ''
+
     def _card(self, request):
         step = self._current_step(request)
         mine = self._is_mine(request)
         bulk_ok, bulk_why = self._can_bulk(request, step, mine)
         waiting = ''
         if step and request.state == 'blocked':
-            waiting = step.block_reason or request.block_reason or ''
+            waiting = self._blocked_message(request, step) or request.block_reason or ''
         elif step:
             names = []
             for seat in step.seat_ids.filtered(lambda s: s.status == 'open'):
@@ -686,7 +700,7 @@ class PbApprovalInbox(models.AbstractModel):
                                  and self._needs_confirm(request.process_id)),
             'lock_revision': request.lock_revision,
             'blocked': request.state == 'blocked',
-            'block_reason': request.block_reason or '',
+            'block_reason': waiting if request.state == 'blocked' else request.block_reason or '',
             'return_note': request.return_note or '',
             'waiting_for': waiting,
             'nobody_note': nobody,
@@ -779,6 +793,9 @@ class PbApprovalInbox(models.AbstractModel):
             raise UserError(_("That request no longer exists."))
         payload = self._decision_details(request)
         move = self.can_move_it(request.id)
+        target = self._engine()._new_route(request)
+        if target:
+            payload['new_route'] = {'id': target[1].id, 'revision': target[1].revision}
         payload.update({
             # TWO WAYS A REQUEST STOPS SHORT, AND BOTH NEED THE SAME BUTTON.
             # `blocked` is "nobody could be found to decide it". The other is
@@ -1128,7 +1145,7 @@ class PbApprovalInbox(models.AbstractModel):
                                                            'returned')
                              else 'skipped' if step.status == 'skipped'
                              else 'next'),
-            'block_reason': step.block_reason or '',
+            'block_reason': self._blocked_message(request, step),
             'due_at': fields.Datetime.to_string(step.due_at) or '',
             'joint': step.kind == 'joint',
             'seats': [{
@@ -1570,6 +1587,11 @@ class PbApprovalInbox(models.AbstractModel):
             'pay': notes.get('pay') or 0,
             'chunk': MAX_BULK,
         }
+
+    @api.model
+    def move_to_published(self, request_id, version_id, scope='me'):
+        self._engine().move_to_published(request_id, version_id)
+        return self.get_request(request_id, scope)
 
     @api.model
     def repair(self, request_id):

@@ -102,7 +102,9 @@ export class ApprovalBuilder extends Component {
             this.state.summary = data.draft.summary || this.mirror;
             this.state.example = {
                 ...copy(data.example_defaults),
-                facts: {},
+                facts: Object.fromEntries(this.conditionFacts.map(f => [f.key, { value: false, unit: "" }])),
+                ...(this.usesCountryRules && data.country_options.length
+                    ? { work_country: data.country_options[0].code } : {}),
             };
             this.state.publishAt = "";
             this.state.reason = "";
@@ -145,7 +147,7 @@ export class ApprovalBuilder extends Component {
     }
 
     get peopleNames() {
-        const names = {};
+        const names = { ...this.state.data?.route_names };
         for (const row of (this.state.preview || {}).steps || []) {
             for (const person of row.people || []) {
                 names[person.user_id] = person.name;
@@ -612,6 +614,9 @@ export class ApprovalBuilder extends Component {
     // ======================================================== try an example
     async runExample() {
         if (!this.state.data) { return; }
+        if (this.usesCountryRules && this.state.example.work_country === undefined) {
+            this.state.example.work_country = this.state.data.country_options[0]?.code || "";
+        }
         this.state.previewBusy = true;
         try {
             this.state.preview = await this.orm.call(
@@ -637,7 +642,32 @@ export class ApprovalBuilder extends Component {
         });
     }
 
-    get usesCountryRules() { return this.steps.some(step => step.who.mode === "country"); }
+    get usesCountryRules() {
+        return this.steps.some(({who}) => who.mode === "country" ||
+            (who.scope === "grouping" && (this.groupings || []).some(
+                g => g.id === who.grouping && g.work_country)));
+    }
+
+    get compareRoutes() {
+        return [
+            { label: _t("In use now"), ...this.state.data.published },
+            { label: _t("Your draft"), revision: this.state.data.draft.revision,
+              definition: this.definition },
+        ];
+    }
+
+    stepRule(step) {
+        const c = step.condition;
+        const parts = [];
+        if (step.min_amount) { parts.push(_t("At least %s", step.min_amount + " " + this.currency)); }
+        if (c) {
+            const value = c.value === true ? _t("Yes") : c.value === false ? _t("No")
+                : [].concat(c.value ?? []).join(", ");
+            parts.push(this.fixedCondition(step) ||
+                _t("%s · %s", this.factLabels[c.fact] || _t("Condition"), value));
+        }
+        return parts.join(" · ") || _t("Always");
+    }
 
     async setExampleCountry(ev) {
         this.state.example.work_country = ev.target.value;
@@ -834,11 +864,13 @@ export class ApprovalBuilder extends Component {
                 "pb.approval.matrix", "publish",
                 [this.state.data.draft.version_id,
                  this.state.data.draft.draft_revision,
-                 this.state.publishAt || false,
+                 this.state.publishAt ? new Date(this.state.publishAt).toISOString()
+                     .slice(0, 19).replace("T", " ") : false,
                  this.state.reason,
                  (publication.warnings || []).map((one) => one.code)]);
             this.notif.add(
-                _t("Published. New requests follow this route from now on."),
+                this.state.publishAt ? _t("Published for the selected start time.")
+                    : _t("Published. New requests follow this route from now on."),
                 { type: "success" });
         } catch (error) {
             this.notif.add(

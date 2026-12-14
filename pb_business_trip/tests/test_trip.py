@@ -84,6 +84,21 @@ class TestBusinessTrip(TransactionCase):
             order='stamp, id')
 
     # ---------------------------------------------------- §6.1 mixin basics
+    def test_trip_compares_work_country_and_requires_both_countries(self):
+        if 'payroll_country' not in self.emp._fields:
+            self.skipTest('Country of work is not installed')
+        self.emp.payroll_country = 'VN'
+        trip = self._trip()
+        engine = self.env['biz.approval.engine']
+        definition = {'steps': [{'condition': {'fact': 'work_abroad'}}]}
+        trip.destination_country_id = False
+        with self.assertRaises(UserError):
+            engine._check_route_facts(trip, definition, trip._approval_context())
+        for code, abroad in [('vn', False), ('in', True)]:
+            trip.destination_country_id = self.env.ref('base.' + code)
+            self.assertIs(trip._chain_facts()['work_abroad']['value'], abroad)
+            engine._check_route_facts(trip, definition, trip._approval_context())
+
     def test_01_mixin_transitions_and_log(self):
         trip = self._trip()
         # illegal jump raises

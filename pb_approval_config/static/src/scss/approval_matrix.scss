@@ -291,6 +291,9 @@
     .pbam-busy-sm { padding: 14px 0; }
 
     // =================================================== the builder
+    .pbam-builder .pbam-bfoot { padding-bottom: 80px; }
+    .pbam-builder .pbim-btn.primary:focus-visible,
+    .pbam-df .pbim-btn.primary:focus-visible { outline: 3px solid #372887; outline-offset: 3px; }
     .pbam-builder { display: flex; flex-direction: column; gap: 18px; }
 
     .pbam-bhead {
@@ -1325,4 +1328,24 @@
   }
 
   .pbam-import-name { font-weight: 600; }
+}
+
+.pbam-compare {
+    color: #212043;
+    background: #fff;
+    summary { cursor: pointer; color: #4939a4; font-weight: 650; }
+    summary:focus-visible { outline: 2px solid #5948b3; outline-offset: 3px; }
+    .pbam-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 720px) { .pbam-columns { grid-template-columns: 1fr; } }
+    section { background: #f5f5fc; padding: 16px; border-radius: 12px; overflow-wrap: anywhere; }
+    li { margin-bottom: 10px; }
+}
+.pbim.pbam .pbam-builder,
+.pbim.pbam-inbox .pbam-drawer {
+    --pbim-muted: #52617a;
+    --pbim-cyan: #204fb8;
+    --pbim-green: #21693f;
+    --pbim-rose: #a30d43;
+    --pbim-amber: #88400e;
+    .pbim-btn.primary:hover { color: white; background: #483c93; }
 }

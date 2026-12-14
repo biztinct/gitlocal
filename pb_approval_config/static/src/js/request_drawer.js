@@ -234,6 +234,22 @@ export class RequestDrawer extends Component {
     async sendBack() { await this.decide("return", false); }
     async reject() { await this.decide("reject", false); }
 
+    async movePublished() {
+        const route = this.state.request.new_route;
+        if (!window.confirm(_t("Move this request to v%s and ask the first approver now?", route.revision))) { return; }
+        this.state.busy = true;
+        try {
+            this.state.request = await this.orm.call("pb.approval.inbox", "move_to_published",
+                [this.props.requestId, route.id, this.props.scope || "me"]);
+            this.notif.add(_t("The first approver has been asked."), { type: "success" });
+            this.props.onChanged?.();
+        } catch (error) {
+            this.notif.add(error.data?.message || _t("Could not move this request."), { type: "danger" });
+        } finally {
+            this.state.busy = false;
+        }
+    }
+
     async repair() {
         this.state.busy = true;
         try {
