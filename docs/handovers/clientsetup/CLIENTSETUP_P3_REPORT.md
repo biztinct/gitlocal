@@ -82,4 +82,4 @@ sudo systemd-run --quiet --collect --wait --unit=cs-zr-p2-suite -p PrivateNetwor
 
 ## Release state
 
-Ready in the shared release queue. The 14 December combined release ran at 01:04 Sydney before this change passed its checks. The next ordinary release window opens at 01:00 on Tuesday 15 December. Production deployment, version and content verification on the five active databases, and the deployed read-only browser check remain pending.
+The owner-authorised combined release `pbrel-20261213-220844-81698` shipped `6b06beec3` in `e4e95d279` at 09:37 Sydney on 14 December. The five upgrades completed without errors. On a separate read-back, payobook, payobook_template, p0clone, rize and sudima each reported 19.0.2.0.1 and 188 questions with a title, example and explanation in all three languages. All 27 tracked module files matched the deployed files by SHA-256. Isolated Chrome visiting the deployed p0clone Answers address while signed out reached the sign-in form. The signed-in write, invitation and display tests above ran on the isolated copy.
