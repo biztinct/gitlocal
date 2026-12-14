@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Client onboarding · Into the system | In progress. Awaiting adapter, permissions and browser checks on the private copy. | P4 draft | pb_client_setup on all five active databases | 14 December 2026 |
+| Client onboarding · Into the system | 35 tests passed. Desktop and phone checked. Final destination and start-date checks in progress. | `c2e01875f` | pb_client_setup on all five active databases | 14 December 2026 |
 
 
 ## Released
