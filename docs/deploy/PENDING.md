@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Backdated leave: accept online approval without changing historical rules | In progress. Owner approved only this fix outside hours after clone checks; keep onboarding scheduled. | leaveunify draft | Risky. pb_leave_setup on all five installed databases. Tenant opt-in only. | 14 December 2026, 15:40 Sydney |
+| Backdated leave: accept online approval without changing historical rules | In progress. Owner approved only this fix outside hours after clone checks; keep onboarding scheduled. | leaveunify draft | Risky. pb_timeoff and pb_leave_setup on all five installed databases. Tenant opt-in only. | 14 December 2026, 15:40 Sydney |
 | Client onboarding · Into the system | Ready for next combined release. Owner chose the scheduled window at 15:24 Sydney. All 36 tests passed. Chrome desktop, phone, payroll draft and start date checked. | `c2e01875f`, `d2497d69a` (19.0.3.0.1) | pb_client_setup on all five active databases | 14 December 2026 |
 | Client onboarding · Requirements | Ready for next combined release with the review. 43 tests passed. Desktop, phone, three languages, 600 lines and private referral checked. | `98bf3ad36` (19.0.4.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
 | Client onboarding · PayAI reads sources | Ready for next scheduled combined release. All 55 tests passed. Isolated Chrome checked quotes, redaction tests, decisions and both widths with a simulated provider. | `c92a1b0a2` (19.0.5.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
