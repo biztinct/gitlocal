@@ -112,6 +112,7 @@ msgstr "Anda dapat menjawab di sini setelah semuanya siap."
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Apply"
 msgstr "Terapkan"
 
@@ -426,6 +427,7 @@ msgstr "Jenis cuti dan jumlah hari per tahun"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Language"
 msgstr "Bahasa"
 
@@ -555,6 +557,7 @@ msgstr "Hari gajian, tunjangan, dan slip gaji"
 #. odoo-python
 #: model:pb.cs.area,name:pb_client_setup.area_pay
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/checks.py:0
 msgid "Payroll"
 msgstr "Penggajian"
 
@@ -723,6 +726,7 @@ msgstr "Tampilkan untuk semua pertanyaan"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Sign out"
 msgstr "Keluar"
 
@@ -817,7 +821,9 @@ msgstr ""
 "Centang yang diperlukan sekarang. Anda dapat menambah bagian lain nanti."
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:pb.cs.area,name:pb_client_setup.area_leave
+#: code:addons/pb_client_setup/models/checks.py:0
 msgid "Time off"
 msgstr "Cuti"
 
@@ -1364,6 +1370,7 @@ msgstr "Atau kirim jadwal sif Anda"
 #. odoo-python
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__editor__payday
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "Pay day"
 msgstr "Hari gajian"
 
@@ -7796,6 +7803,7 @@ msgstr "Pengelolaan ruang kerja"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Settings"
 msgstr "Pengaturan"
 
@@ -8412,6 +8420,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Into the system"
 msgstr "Terapkan ke sistem"
 
@@ -9000,6 +9009,7 @@ msgstr "Silakan periksa dokumen kebutuhan"
 #: code:addons/pb_client_setup/models/document.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Requirements document"
 msgstr "Dokumen kebutuhan"
 
@@ -15903,12 +15913,14 @@ msgstr "Pertanyaan untuk diperiksa"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "In the next pay run"
 msgstr "Dalam penggajian berikutnya"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "By finance"
 msgstr "Oleh bagian keuangan"
 
@@ -15929,3 +15941,428 @@ msgstr "Ketika dibagikan"
 #: code:addons/pb_client_setup/models/question_editor.py:0
 msgid "On a chosen date"
 msgstr "Pada tanggal yang dipilih"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No rule was given. Do you want one?"
+msgstr "Belum ada aturan. Ingin menambahkannya?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No matching rule"
+msgstr "Tidak ada aturan yang cocok"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Worker"
+msgstr "Karyawan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Manager"
+msgstr "Manajer"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Arrives 12 minutes late"
+msgstr "Terlambat 12 menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Arrives %(minutes)s minutes late"
+msgstr "Terlambat %(minutes)s menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Arrives on time"
+msgstr "Datang tepat waktu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "From %(start)s minutes late. Extra deduction of %(hours)s hours."
+msgstr "Terlambat mulai %(start)s menit. Tambahan potongan %(hours)s jam."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "On time"
+msgstr "Tepat waktu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "A week that crosses into a new month"
+msgstr "Minggu yang mencakup dua bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Pay day at the end of February"
+msgstr "Hari gajian pada akhir Februari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Asks for a day off with no balance"
+msgstr "Mengajukan cuti sehari saat saldo habis"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "A claim has been approved"
+msgstr "Klaim sudah disetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No approval step applies."
+msgstr "Tidak ada tahap persetujuan yang berlaku."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "A request needs approval"
+msgstr "Permintaan perlu disetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Paid time is %(hours)s hours."
+msgstr "Waktu yang dibayar adalah %(hours)s jam."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Ends the next day"
+msgstr "Selesai keesokan harinya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "This type of time off is switched off."
+msgstr "Jenis cuti ini dinonaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Payment"
+msgstr "Pembayaran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "How claims are paid"
+msgstr "Cara pembayaran klaim"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Over the yearly limit by %(amount)s"
+msgstr "Melebihi batas tahunan sebesar %(amount)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Yearly limit"
+msgstr "Batas tahunan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Check who can approve this request."
+msgstr "Periksa siapa yang dapat menyetujui permintaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Published approval steps"
+msgstr "Tahap persetujuan yang diterbitkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Same day"
+msgstr "Hari yang sama"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Day off"
+msgstr "Hari libur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No balance is needed."
+msgstr "Tidak perlu saldo cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Asks for %(days)s days with no balance"
+msgstr "Mengajukan cuti %(days)s hari saat saldo habis"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "When time off may be taken"
+msgstr "Kapan cuti dapat diambil"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "May go over the limit."
+msgstr "Boleh melebihi batas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Must stay within the limit."
+msgstr "Tidak boleh melebihi batas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No shift"
+msgstr "Tidak ada sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Changes close on %(day)s."
+msgstr "Batas perubahan pada %(day)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "The rule allows time off before it is earned."
+msgstr "Cuti boleh diambil sebelum hak cuti terkumpul."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "The person needs a balance first."
+msgstr "Harus memiliki saldo cuti dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "%(area)s signed by %(person)s %(date)s"
+msgstr "%(area)s ditandatangani oleh %(person)s pada %(date)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Only the main contact can check the whole plan."
+msgstr "Hanya kontak utama yang dapat memeriksa seluruh rencana."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Only the main contact can decide and sign."
+msgstr "Hanya kontak utama yang dapat memutuskan dan menandatangani."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Attendance"
+msgstr "Kehadiran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Roster"
+msgstr "Jadwal kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Expenses"
+msgstr "Pengeluaran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Approvals"
+msgstr "Persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Choose an area in the plan."
+msgstr "Pilih bagian dalam rencana."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "These results changed. Open the checks again."
+msgstr "Hasil berubah. Buka kembali halaman pemeriksaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Check every result before signing this area."
+msgstr "Periksa semua hasil sebelum menandatangani bagian ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Check the cases already made for this area."
+msgstr "Periksa kasus yang sudah dibuat untuk bagian ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Choose a result to check."
+msgstr "Pilih hasil untuk diperiksa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "This area has already been signed."
+msgstr "Bagian ini sudah ditandatangani."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Check"
+msgstr "Periksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "· Check"
+msgstr "· Periksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<span class=\"pbgs-prog\">Step 5 of 5</span>"
+msgstr "<span class=\"pbgs-prog\">Langkah 5 dari 5</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "There are no areas to check in this plan."
+msgstr "Tidak ada bagian yang perlu diperiksa dalam rencana ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>Check with:</b>"
+msgstr "<b>Periksa dengan:</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Their past data"
+msgstr "Data sebelumnya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Test cases made for them"
+msgstr "Kasus uji khusus untuk mereka"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Make more cases"
+msgstr "Buat kasus lagi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "· Check again"
+msgstr "· Periksa lagi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "made"
+msgstr "dibuat"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "decided"
+msgstr "diputuskan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "to decide"
+msgstr "perlu diputuskan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Case"
+msgstr "Kasus"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "What happens with this set-up"
+msgstr "Hasil dengan pengaturan ini"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Rule used"
+msgstr "Aturan yang digunakan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Your call"
+msgstr "Keputusan Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>What happens with this set-up</b>"
+msgstr "<b>Hasil dengan pengaturan ini</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>Rule used</b>"
+msgstr "<b>Aturan yang digunakan</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "That is right"
+msgstr "Sudah benar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Not right"
+msgstr "Belum benar"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Sign off"
+msgstr "Setujui"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Ready to go live"
+msgstr "Siap digunakan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask the main contact to sign each area before going live."
+msgstr "Minta kontak utama menandatangani setiap bagian sebelum mulai menggunakan sistem."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Cases made"
+msgstr "Kasus dibuat"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Decided"
+msgstr "Sudah diputuskan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Still to decide"
+msgstr "Belum diputuskan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "No data needed. Cases are made from the rules, including the edges and the gaps."
+msgstr "Tidak perlu data. Kasus dibuat dari aturan, termasuk nilai di sekitar batas dan kondisi tanpa aturan."

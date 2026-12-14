@@ -389,4 +389,6 @@ class Launch(models.AbstractModel):
             # set-up transaction, so an older snapshot cannot apply afterwards.
             for plan in self.env['pb.cs.plan'].sudo().search([], order='id'):
                 plan._lock_for_change()
+                if plan.main_contact_id.user_id and not plan._is_live() and not plan.with_company(plan.company_id)._all_signed():
+                    raise UserError(self.env._('Ask the main contact to sign each area before going live.'))
         return super().go_live(page, visible)

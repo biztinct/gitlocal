@@ -15,8 +15,8 @@
             <div class="pbgs-card" t-foreach="stats" t-as="stat" t-key="stat.name">
               <b class="pbgs-num" t-esc="stat.count"/><small t-esc="stat.name"/>
             </div>
-            <button t-if="!rows('set').length and rows('updated').length and !state.data.live"
-                class="pbgs-btn pbgs-btn--pri" disabled="disabled" title="Checks are not available yet.">Start the checks <t t-out="icon('arrow')"/></button>
+            <a href="/client-setup/checks" t-if="!rows('set').length and rows('updated').length and !state.data.live"
+                class="pbgs-btn pbgs-btn--pri" >Start the checks <t t-out="icon('arrow')"/></a>
             <button t-else="" class="pbgs-btn pbgs-btn--pri" t-att-disabled="locked || !rows('set').length"
                     t-on-click="() => this.load('update')"><t t-out="icon('check')"/> <t t-esc="updateLabel"/></button>
           </section>

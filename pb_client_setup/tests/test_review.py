@@ -86,6 +86,9 @@ class TestReview(TransactionCase):
         self.change('accept', row)
         result = self.change()
         self.assertEqual(result['rows'][0]['kind'], 'updated', result)
+        cases = self.plan._check_page('approvals')['rows']
+        self.assertGreaterEqual(len(cases), 3)
+        self.assertNotEqual(cases[-1]['outcome'], cases[-2]['outcome'])
         inbox = self.env['pb.approval.inbox'].with_company(self.company)
         for amount, path in [(500, [first]), (501, [first, second])]:
             made = inbox.with_user(sender).ask({'name': 'New chairs', 'amount': amount})
@@ -196,6 +199,8 @@ class TestReview(TransactionCase):
         self.assertEqual([r['kind'] for r in result['rows']], ['updated'] * 3, result)
         member = self.env['pb.shift.pattern.member'].search([('employee_id', '=', staff.id)])
         self.assertEqual(member.pattern_id.name, 'Oak week')
+        self.assertEqual(len(self.plan._check_page('roster')['rows']), 7)
+        self.assertTrue(self.plan._check_page('roster')['can_more'])
 
     def test_t17_review_languages(self):
         self.answer('co_03', {'rows': [{'1': '555 0123'}]})
@@ -271,6 +276,7 @@ class TestReview(TransactionCase):
             self.assertEqual(row['kind'], 'updated', result)
             self.assertEqual(row['link']['context']['config_id'], created['config_id'])
         data = studio.bp_calendar_data(created['config_id'])
+        self.assertEqual(len(self.plan._check_page('payroll')['rows']), 3)
         self.assertEqual(data['calendar']['cutoff_day'], 21)
         self.assertEqual(data['calendar']['late_inputs'], 'off_cycle')
         self.assertEqual(data['calendar']['payday_rule'], 'last_working')

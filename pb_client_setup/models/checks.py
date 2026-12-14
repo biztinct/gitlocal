@@ -1,0 +1,127 @@
+"""Client checks use a new decision set whenever the underlying answers or results change."""
+import hashlib
+import json
+
+from odoo import api, fields, models
+from odoo.exceptions import AccessError, UserError
+from odoo.tools import format_date
+
+
+class AreaCheck(models.Model):
+    _name = 'pb.cs.check'
+    _description = 'Client decisions for an area'
+
+    plan_id = fields.Many2one('pb.cs.plan', required=True, ondelete='cascade', index=True)
+    area = fields.Char(required=True)
+    mode = fields.Char(default='cases', required=True)
+    snapshot = fields.Char(required=True)
+    extra = fields.Integer()
+    choices = fields.Json()
+    signer_id = fields.Many2one('res.users', ondelete='restrict')
+    signed_at = fields.Datetime()
+    revision = fields.Integer(default=1)
+
+
+class CheckService(models.Model):
+    _inherit = 'pb.cs.plan'
+
+    @api.model
+    def _check_actor(self, *, change=False):
+        plan, contact = self._document_actor(changing=change)
+        if contact and contact != plan.main_contact_id:
+            raise AccessError(self.env._('Only the main contact can check the whole plan.'))
+        if change and not contact:
+            raise AccessError(self.env._('Only the main contact can decide and sign.'))
+        return plan.with_company(plan.company_id), contact
+
+    def _check_areas(self):
+        active = self.area_ids.filtered('enabled').area_id
+        areas = [('attendance', 'time', self.env._('Attendance')), ('roster', 'time', self.env._('Roster')),
+                 ('payroll', 'pay', self.env._('Payroll')), ('leave', 'leave', self.env._('Time off')),
+                 ('expenses', 'claims', self.env._('Expenses')), ('approvals', 'approvals', self.env._('Approvals'))]
+        return {key: (self.env.ref('pb_client_setup.area_' + code), name) for key, code, name in areas
+                if self.env.ref('pb_client_setup.area_' + code) in active}
+
+    def _check_inputs(self, area):
+        questions = self._question_scope(False).filtered(lambda q: q.area_id == area)
+        answers = self.env['pb.cs.answer'].search([('plan_id', '=', self.id),
+            ('question_id', 'in', questions.ids)], order='id')
+        decisions = self.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)], order='id')
+        saved = {r.answer_id.question_id.bank_key: r for r in decisions if
+                 r.decision == 'updated' and r.revision == r.answer_id.revision and r.answer_id.state == 'answered'}
+        state = [self.id, self.main_contact_id.id, self.main_contact_id.user_id.id, sorted(questions.ids),
+                 [(a.id, a.revision, a.state) for a in answers],
+                 [(d.id, d.revision, d.decision, d.fingerprint) for d in decisions]]
+        return questions, saved, state
+
+    def _generated(self, key, saved, extra):
+        return getattr(self, '_cases_' + key)(saved, extra)
+
+    def _check_page(self, key, mode='cases'):
+        areas = self._check_areas()
+        if key not in areas or mode != 'cases':
+            raise UserError(self.env._('Choose an area in the plan.'))
+        area, name = areas[key]
+        questions, saved, state = self._check_inputs(area)
+        history = self.env['pb.cs.check'].search([('plan_id', '=', self.id), ('area', '=', key),
+                                                  ('mode', '=', mode)], order='id desc', limit=1)
+        canonical = self.with_context(lang='en_US')._generated(key, saved, history.extra)
+        rows = self._generated(key, saved, history.extra) if self.env.lang != 'en_US' else canonical
+        digest = hashlib.sha256(json.dumps([state, canonical], sort_keys=True).encode()).hexdigest()
+        current = history if history.snapshot == digest else self.env['pb.cs.check']
+        choices = current.choices or {}
+        by_key = {q.bank_key: q.id for q in questions}
+        for pos, row in enumerate(rows):
+            row.update(index=pos, decision=choices.get(str(pos)), question=by_key.get(row['topic'], questions[:1].id))
+        left = sum(row['decision'] != 'ok' for row in rows)
+        status = ''
+        if current.signed_at and not left:
+            status = self.env._('%(area)s signed by %(person)s %(date)s', area=name,
+                person=current.signer_id.name, date=format_date(self.env, current.signed_at.date()))
+        return {'area': key, 'name': name, 'mode': mode, 'rows': rows, 'left': left,
+                'can_more': bool(not status and history.extra < 20 and
+                    len(self.with_context(lang='en_US')._generated(key, saved, history.extra + 5)) > len(rows)),
+                'status': status, 'signed': bool(status), 'extra': history.extra or 0,
+                'redo': bool((history and not current) or 'no' in choices.values()),
+                'snapshot': digest, 'token': '%s-%s-%s' % (digest, history.id or 0, history.revision or 0)}
+
+    def _check_summary(self):
+        results = []
+        for key in self._check_areas():
+            page = self._check_page(key)
+            results.append({k: page[k] for k in ('area', 'name', 'signed', 'redo')})
+        return results
+
+    def _all_signed(self):
+        states = self._check_summary()
+        return bool(states) and all(s['signed'] for s in states)
+
+    @api.model
+    def _decide_case(self, key, token, action, pos=None, mode='cases'):
+        plan, contact = self._check_actor(change=True)
+        page = plan._check_page(key, mode)
+        if page['token'] != token:
+            raise UserError(self.env._('These results changed. Open the checks again.'))
+        rows = page['rows']
+        choices = {str(r['index']): r['decision'] for r in rows if r['decision']}
+        values = dict(plan_id=plan.id, area=key, mode=mode, snapshot=page['snapshot'],
+                      choices=choices, extra=page['extra'])
+        question = False
+        if action == 'sign':
+            if page['signed'] or not rows or page['left']:
+                raise UserError(self.env._('Check every result before signing this area.'))
+            values.update(signer_id=self.env.uid, signed_at=fields.Datetime.now())
+        elif action == 'more':
+            if not page['can_more']:
+                raise UserError(self.env._('Check the cases already made for this area.'))
+            values.update(extra=page['extra'] + 5, choices={})
+        elif action in ('ok', 'no') and type(pos) is int and 0 <= pos < len(rows):
+            if page['signed'] and action != 'no':
+                raise UserError(self.env._('This area has already been signed.'))
+            choices[str(pos)] = action
+            if action == 'no':
+                question = rows[pos]['question']
+        else:
+            raise UserError(self.env._('Choose a result to check.'))
+        plan.env['pb.cs.check'].create(values)
+        return question

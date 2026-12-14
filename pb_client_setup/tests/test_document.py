@@ -329,3 +329,39 @@ class TestDocument(TransactionCase):
         self.assertTrue(any(row.get('proof') for row in self.doc(self.guest)['lines']))
         self.guest._decide_proposal(result['ids'][0], 1, 'drop')
         self.assertFalse(any(row.get('proof') for row in self.doc(self.guest)['lines']))
+
+    def test_t14_t15_cases(self):
+        from ..models.cases import edges
+        self.assertIn(9, edges([{'minimum': 10, 'maximum': None}]))
+        self.assertIn(10, edges([{'minimum': 10, 'maximum': None}]))
+        self.plan.area_ids.write({'enabled': True, 'owner_id': self.main.id})
+        with self.assertRaises(AccessError):
+            self.guest._check_actor()
+        with self.assertRaises(AccessError):
+            self.admin._check_actor(change=True)
+        self.assertEqual(len(self.plan._check_summary()), 6)
+        with self.assertRaisesRegex(UserError, 'sign each area'):
+            self.env['pb.settings'].go_live()
+        for lang in ('vi_VN', 'id_ID'):
+            if lang in dict(self.env['res.lang'].get_installed()):
+                translated = self.plan.with_context(lang=lang)._check_page('attendance')
+                original = self.plan._check_page('attendance')
+                self.assertEqual(translated['token'], original['token'])
+                self.assertNotEqual(translated['name'], original['name'])
+        for key in self.plan._check_areas():
+            page = self.plan._check_page(key)
+            self.assertTrue(page['rows'])
+            with self.assertRaises(UserError):
+                self.client._decide_case(key, page['token'], 'sign')
+            for row in page['rows']:
+                self.client._decide_case(key, page['token'], 'ok', row['index'])
+                with self.assertRaises(UserError):
+                    self.client._decide_case(key, page['token'], 'ok', row['index'])
+                page = self.plan._check_page(key)
+            self.client._decide_case(key, page['token'], 'sign')
+        self.assertTrue(self.plan._all_signed())
+        page = self.plan._check_page('attendance')
+        self.client._decide_case('attendance', page['token'], 'no', 0)
+        self.assertFalse(self.plan._all_signed())
+        self.assertTrue(self.plan._check_page('attendance')['redo'])
+        self.assertTrue(self.plan._check_page('payroll')['signed'])

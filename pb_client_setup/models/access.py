@@ -47,7 +47,7 @@ class Routing(models.AbstractModel):
             return
         if path in ('/client-setup/answers', '/client-setup/answers/save', '/client-setup/answers/file',
                     '/client-setup/answers/pass', '/client-setup/requirements', '/client-setup/source',
-                    '/client-setup/collect', '/client-setup/document', '/client-setup/requirements.docx',
+                    '/client-setup/checks', '/client-setup/collect', '/client-setup/document', '/client-setup/requirements.docx',
                     '/client-setup/read', '/client-setup/proposal'):
             return
         if path.startswith('/web/assets/') and method in ('GET', 'HEAD'):

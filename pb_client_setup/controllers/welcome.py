@@ -52,7 +52,9 @@ class ClientWelcome(http.Controller):
 
     @http.route('/client-setup/language', auth='user', type='http', methods=['POST'], sitemap=False)
     def language(self, lang=None, stage=None, question=None):
-        if stage == 'requirements':
+        if stage == 'checks':
+            request.env['pb.cs.plan']._check_actor()
+        elif stage == 'requirements':
             request.env['pb.cs.plan']._document_actor()
         elif stage == 'answers':
             request.env['pb.cs.plan']._answer_actor()
@@ -60,6 +62,8 @@ class ClientWelcome(http.Controller):
             self._contact()
         if lang in ('en_US', 'vi_VN', 'id_ID') and request.env['res.lang'].sudo().search_count([('code', '=', lang)]):
             request.session['cs_language'] = lang
+        if stage == 'checks':
+            return request.redirect('/client-setup/checks', 303)
         if stage == 'requirements':
             return request.redirect('/client-setup/requirements', 303)
         if stage == 'answers':

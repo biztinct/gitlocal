@@ -22,6 +22,7 @@
           <div class="pbgs-sp"/><span class="pbgs-prog">Step 3 of 5</span>
           <a t-if="can_answer" class="cs-link" href="/client-setup/answers">Answers</a>
           <a t-if="not person" class="cs-link" href="/bizapp/client-setup-review">Into the system</a>
+          <a t-if="not person or person == plan.main_contact_id" href="/client-setup/checks" class="cs-link">Check</a>
           <form method="post" action="/client-setup/language" class="cs-controls">
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
             <input type="hidden" name="stage" value="requirements"/>

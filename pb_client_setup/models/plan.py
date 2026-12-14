@@ -198,7 +198,7 @@ class SetupPlan(models.Model):
         if not contact or contact.plan_id != self:
             raise AccessError(self.env._('This invitation is not available.'))
         topics = self._topics(contact)
-        return {'name': contact.name.split()[0], 'company': self.company_id.name, 'topics': topics,
+        return {'checks': contact == self.main_contact_id, 'name': contact.name.split()[0], 'company': self.company_id.name, 'topics': topics,
                 'total': sum(t['count'] for t in topics), 'paths': sum(t['paths'] for t in topics)}
 
     @api.model

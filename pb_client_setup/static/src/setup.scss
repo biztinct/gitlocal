@@ -277,3 +277,27 @@
         [data-error] { top: 0; }
     }
 }
+
+.cs-welcome.cs-checks {
+    main { max-width: 1220px; margin: auto; padding: 20px; display: grid; gap: 16px; }
+    .cs-controls, .cs-stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cs-stats div { flex: 1; background: var(--pbgs-card); border: 1px solid var(--pbgs-line); padding: 16px; border-radius: 12px; }
+    .cs-stats b { display: block; font-size: 24px; }
+    .cs-controls .pbgs-btn[aria-pressed=true], .cs-controls .pbgs-btn[aria-current=page] {
+        background: var(--pbgs-p); color: var(--pbgs-on-p); text-decoration: none;
+    }
+    .cs-controls .pbgs-btn:disabled { opacity: 1; color: var(--pbgs-ink); background: var(--pbgs-soft); }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 2px; }
+    table { border-collapse: collapse; width: 100%; background: var(--pbgs-card); }
+    th, td { padding: 14px; text-align: start; border-bottom: 1px solid var(--pbgs-line); overflow-wrap: anywhere; }
+    td b { display: none; }
+    small { display: block; color: var(--pbgs-ink); }
+    @media(max-width: 760px) {
+        main { padding: 12px; grid-template-columns: minmax(0,1fr); }
+        thead { display: none; }
+        table, tbody, tr, td, td b { display: block; }
+        tr { padding: 10px; border-bottom: 1px solid var(--pbgs-line); }
+        td { padding: 6px; border: none; }
+        .cs-stats div { padding: 8px; }
+    }
+}

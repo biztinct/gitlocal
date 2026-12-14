@@ -1,0 +1,81 @@
+<odoo>
+  <template id="checks" name="Check">
+    <html t-att-lang="lang.replace('_','-')">
+      <head>
+        <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>Check · Payobook</title>
+        <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
+      </head>
+      <body class="pbim pbgs cs-welcome cs-checks">
+        <header class="pbgs-top">
+          <div class="pbgs-crumb"><b t-out="company"/> · Check</div>
+          <div class="pbgs-sp"/><span class="pbgs-prog">Step 5 of 5</span>
+          <a class="cs-link" href="/client-setup/requirements?view=document">Requirements document</a>
+          <a t-if="not person" class="cs-link" href="/bizapp/client-setup-review">Into the system</a>
+          <form method="post" action="/client-setup/language" class="cs-controls">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="stage" value="checks"/>
+            <select name="lang" aria-label="Language"><option t-foreach="languages" t-as="language" t-att-value="language.code" t-att-selected="language.code == lang" t-out="language.name"/></select>
+            <button class="pbgs-btn pbgs-btn--sm">Apply</button>
+          </form>
+          <a class="cs-link" href="/web/session/logout">Sign out</a>
+        </header>
+        <main>
+          <p t-if="error" role="alert" class="pbgs-hint pbgs-hint--err" t-out="error"/>
+          <p t-if="not summary" class="pbgs-hint">There are no areas to check in this plan.</p>
+          <t t-else="">
+            <form method="post" class="cs-controls">
+              <t t-call="pb_client_setup.check_hidden"/>
+              <b>Check with:</b>
+              <button type="button" class="pbgs-btn" disabled="disabled">Their past data</button>
+              <button type="button" class="pbgs-btn" aria-pressed="true">Test cases made for them</button>
+              <div class="pbgs-sp"/>
+              <button name="action" value="more" class="pbgs-btn" t-att-disabled="locked or not page['can_more']">Make more cases</button>
+            </form>
+            <nav class="cs-controls">
+              <a t-foreach="summary" t-as="item" t-att-href="'/client-setup/checks?area=' + item['area']" class="pbgs-btn pbgs-btn--sm" t-att-aria-current="'page' if item['area'] == area else None">
+                <t t-if="item['signed']">✓ </t><t t-out="item['name']"/><t t-if="item['redo']"> · Check again</t>
+              </a>
+            </nav>
+            <p>No data needed. Cases are made from the rules, including the edges and the gaps.</p>
+            <div class="cs-stats">
+              <div><b t-out="len(page['rows'])"/> Cases made</div>
+              <div><b t-out="len(page['rows']) - page['left']"/> Decided</div>
+              <div><b t-out="page['left']"/> Still to decide</div>
+            </div>
+            <form method="post" class="cs-controls">
+              <t t-call="pb_client_setup.check_hidden"/>
+              <p t-if="page['signed']" role="status" t-out="page['status']"/>
+              <button t-else="" name="action" value="sign" class="pbgs-btn pbgs-btn--pri" t-att-disabled="locked or bool(page['left']) or not page['rows']">Sign off <t t-out="page['name']"/></button>
+              <strong t-if="ready">Ready to go live</strong>
+              <a t-if="ready and admin" class="pbgs-btn pbgs-btn--pri" t-att-href="'/bizapp/action-%s' % request.env.ref('pb_settings.action_pb_settings_hub').id">Settings</a>
+            </form>
+            <table>
+              <thead><tr><th>Case</th><th>What happens with this set-up</th><th>Rule used</th><th>Your call</th></tr></thead>
+              <tbody>
+                <tr t-foreach="page['rows']" t-as="row">
+                  <td><strong t-out="row['title']"/><small t-out="row['detail']"/></td>
+                  <td><b>What happens with this set-up</b><t t-out="row['outcome']"/></td>
+                  <td><b>Rule used</b><t t-out="row['rule']"/></td>
+                  <td>
+                    <form method="post" class="cs-controls">
+                      <t t-call="pb_client_setup.check_hidden"/>
+                      <input type="hidden" name="pos" t-att-value="str(row['index'])"/>
+                      <button name="action" value="ok" class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="'true' if row['decision']=='ok' else 'false'" t-att-disabled="locked or page['signed']">That is right</button>
+                      <button name="action" value="no" class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="'true' if row['decision']=='no' else 'false'" t-att-disabled="locked">Not right</button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </t>
+        </main>
+      </body>
+    </html>
+  </template>
+  <template id="check_hidden">
+    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+    <input type="hidden" name="area" t-att-value="area"/>
+    <input type="hidden" name="token" t-att-value="page['token']"/>
+  </template>
+</odoo>

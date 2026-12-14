@@ -110,6 +110,7 @@ msgstr "Khi mọi thứ sẵn sàng, bạn có thể trả lời tại đây."
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -424,6 +425,7 @@ msgstr "Các loại nghỉ và số ngày mỗi năm"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Language"
 msgstr "Ngôn ngữ"
 
@@ -553,6 +555,7 @@ msgstr "Ngày trả lương, phụ cấp và phiếu lương"
 #. odoo-python
 #: model:pb.cs.area,name:pb_client_setup.area_pay
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/checks.py:0
 msgid "Payroll"
 msgstr "Tiền lương"
 
@@ -723,6 +726,7 @@ msgstr "Hiện cho mọi câu hỏi"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Sign out"
 msgstr "Đăng xuất"
 
@@ -815,7 +819,9 @@ msgid "Tick what is needed now. More can be added later."
 msgstr "Chọn những mục cần dùng lúc này. Bạn có thể thêm sau."
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:pb.cs.area,name:pb_client_setup.area_leave
+#: code:addons/pb_client_setup/models/checks.py:0
 msgid "Time off"
 msgstr "Nghỉ phép"
 
@@ -1357,6 +1363,7 @@ msgstr "Hoặc gửi bảng ca làm của bạn"
 #. odoo-python
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__editor__payday
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "Pay day"
 msgstr "Ngày trả lương"
 
@@ -7657,6 +7664,7 @@ msgstr "Quản lý không gian làm việc"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Settings"
 msgstr "Cài đặt"
 
@@ -8262,6 +8270,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Into the system"
 msgstr "Đưa vào hệ thống"
 
@@ -8840,6 +8849,7 @@ msgstr "Vui lòng kiểm tra tài liệu yêu cầu"
 #: code:addons/pb_client_setup/models/document.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 msgid "Requirements document"
 msgstr "Tài liệu yêu cầu"
 
@@ -15651,12 +15661,14 @@ msgstr "Câu hỏi cần kiểm tra"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "In the next pay run"
 msgstr "Trong kỳ lương tới"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "By finance"
 msgstr "Bộ phận tài chính trả"
 
@@ -15677,3 +15689,428 @@ msgstr "Khi được chia sẻ"
 #: code:addons/pb_client_setup/models/question_editor.py:0
 msgid "On a chosen date"
 msgstr "Vào ngày đã chọn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No rule was given. Do you want one?"
+msgstr "Chưa có quy tắc. Bạn có muốn thêm không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No matching rule"
+msgstr "Không có quy tắc phù hợp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Worker"
+msgstr "Nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Manager"
+msgstr "Quản lý"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Arrives 12 minutes late"
+msgstr "Đến trễ 12 phút"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Arrives %(minutes)s minutes late"
+msgstr "Đến trễ %(minutes)s phút"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Arrives on time"
+msgstr "Đến đúng giờ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "From %(start)s minutes late. Extra deduction of %(hours)s hours."
+msgstr "Trễ từ %(start)s phút. Trừ thêm %(hours)s giờ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "On time"
+msgstr "Đúng giờ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "A week that crosses into a new month"
+msgstr "Tuần có ngày thuộc hai tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Pay day at the end of February"
+msgstr "Ngày trả lương cuối tháng Hai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Asks for a day off with no balance"
+msgstr "Xin nghỉ một ngày khi hết phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "A claim has been approved"
+msgstr "Đề nghị thanh toán đã được duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No approval step applies."
+msgstr "Không cần bước duyệt nào."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "A request needs approval"
+msgstr "Có yêu cầu cần duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Paid time is %(hours)s hours."
+msgstr "Thời gian được trả lương là %(hours)s giờ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Ends the next day"
+msgstr "Kết thúc vào ngày hôm sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "This type of time off is switched off."
+msgstr "Đã tắt loại nghỉ này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Payment"
+msgstr "Thanh toán"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "How claims are paid"
+msgstr "Cách thanh toán chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Over the yearly limit by %(amount)s"
+msgstr "Vượt hạn mức năm %(amount)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Yearly limit"
+msgstr "Hạn mức năm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Check who can approve this request."
+msgstr "Kiểm tra ai có thể duyệt yêu cầu này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Published approval steps"
+msgstr "Các bước duyệt đã công bố"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Same day"
+msgstr "Cùng ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Day off"
+msgstr "Ngày nghỉ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No balance is needed."
+msgstr "Không cần có ngày phép còn lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Asks for %(days)s days with no balance"
+msgstr "Xin nghỉ %(days)s ngày khi hết phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "When time off may be taken"
+msgstr "Khi nào được nghỉ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "May go over the limit."
+msgstr "Có thể vượt hạn mức."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Must stay within the limit."
+msgstr "Không được vượt hạn mức."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "No shift"
+msgstr "Không có ca"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Changes close on %(day)s."
+msgstr "Hạn thay đổi là %(day)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "The rule allows time off before it is earned."
+msgstr "Có thể nghỉ trước khi tích lũy đủ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "The person needs a balance first."
+msgstr "Phải còn phép trước khi xin nghỉ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "%(area)s signed by %(person)s %(date)s"
+msgstr "%(area)s được %(person)s ký ngày %(date)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Only the main contact can check the whole plan."
+msgstr "Chỉ người liên hệ chính mới được kiểm tra toàn bộ kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Only the main contact can decide and sign."
+msgstr "Chỉ người liên hệ chính mới được quyết định và ký."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Attendance"
+msgstr "Chấm công"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Roster"
+msgstr "Lịch làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Expenses"
+msgstr "Chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Approvals"
+msgstr "Phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Choose an area in the plan."
+msgstr "Chọn một mục trong kế hoạch."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "These results changed. Open the checks again."
+msgstr "Kết quả đã thay đổi. Hãy mở lại trang kiểm tra."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Check every result before signing this area."
+msgstr "Kiểm tra từng kết quả trước khi ký mục này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Check the cases already made for this area."
+msgstr "Kiểm tra các trường hợp đã tạo cho mục này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "Choose a result to check."
+msgstr "Chọn một kết quả để kiểm tra."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "This area has already been signed."
+msgstr "Mục này đã được ký."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Check"
+msgstr "Kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "· Check"
+msgstr "· Kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<span class=\"pbgs-prog\">Step 5 of 5</span>"
+msgstr "<span class=\"pbgs-prog\">Bước 5 trên 5</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "There are no areas to check in this plan."
+msgstr "Kế hoạch này không có mục nào cần kiểm tra."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>Check with:</b>"
+msgstr "<b>Kiểm tra bằng:</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Their past data"
+msgstr "Dữ liệu trước đây"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Test cases made for them"
+msgstr "Trường hợp thử riêng cho họ"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Make more cases"
+msgstr "Tạo thêm trường hợp"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "· Check again"
+msgstr "· Kiểm tra lại"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "made"
+msgstr "đã tạo"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "decided"
+msgstr "đã quyết định"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "to decide"
+msgstr "cần quyết định"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Case"
+msgstr "Trường hợp"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "What happens with this set-up"
+msgstr "Kết quả với thiết lập này"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Rule used"
+msgstr "Quy tắc áp dụng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Your call"
+msgstr "Quyết định của bạn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>What happens with this set-up</b>"
+msgstr "<b>Kết quả với thiết lập này</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<b>Rule used</b>"
+msgstr "<b>Quy tắc áp dụng</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "That is right"
+msgstr "Đúng rồi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Not right"
+msgstr "Chưa đúng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Sign off"
+msgstr "Ký xác nhận"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Ready to go live"
+msgstr "Sẵn sàng sử dụng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask the main contact to sign each area before going live."
+msgstr "Hãy nhờ người liên hệ chính ký xác nhận từng mục trước khi bắt đầu sử dụng."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Cases made"
+msgstr "Trường hợp đã tạo"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Decided"
+msgstr "Đã quyết định"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Still to decide"
+msgstr "Còn cần quyết định"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "No data needed. Cases are made from the rules, including the edges and the gaps."
+msgstr "Không cần dữ liệu. Các trường hợp dựa trên quy tắc, kể cả khi sát giới hạn hoặc thiếu quy tắc."

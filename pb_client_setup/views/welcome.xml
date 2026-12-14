@@ -30,7 +30,8 @@
             <div class="cs-row"><b>2 · Send what you have</b><span>Handbook, shift table, a payslip, chats.</span></div>
             <div class="cs-row"><b>3 · Check examples</b><span>See real cases under your rules and confirm them.</span></div>
           </section>
-          <a t-if="not preview" href="/client-setup/requirements" class="cs-link">Requirements</a><div class="pbgs-nav"><small>Not sure about something? Skip it or pass it to a colleague.</small><a t-if="welcome['total'] and not preview" class="pbgs-btn pbgs-btn--pri" href="/client-setup/answers">Start</a><button t-else="" class="pbgs-btn pbgs-btn--pri" disabled="disabled">Start</button></div>
+          <a t-if="not preview" href="/client-setup/requirements" class="cs-link">Requirements</a>
+          <a t-if="not preview and welcome['checks']" href="/client-setup/checks" class="cs-link">Check</a><div class="pbgs-nav"><small>Not sure about something? Skip it or pass it to a colleague.</small><a t-if="welcome['total'] and not preview" class="pbgs-btn pbgs-btn--pri" href="/client-setup/answers">Start</a><button t-else="" class="pbgs-btn pbgs-btn--pri" disabled="disabled">Start</button></div>
           <p t-if="not welcome['total']" class="pbgs-sub">There are no questions for you yet.</p>
         </main>
       </body>
