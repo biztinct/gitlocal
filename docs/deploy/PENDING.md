@@ -9,7 +9,8 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Client onboarding · Into the system | Ready for next combined release. Owner chose the scheduled window at 15:24 Sydney. All 36 tests passed. Chrome desktop, phone, payroll draft and start date checked. | `c2e01875f`, `d2497d69a` (19.0.3.0.1) | pb_client_setup on all five active databases | 14 December 2026 |
 | Client onboarding · Requirements | Ready for next combined release with the review. 43 tests passed. Desktop, phone, three languages, 600 lines and private referral checked. | `98bf3ad36` (19.0.4.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
 | Client onboarding · PayAI reads sources | Ready for next scheduled combined release. All 55 tests passed. Isolated Chrome checked quotes, redaction tests, decisions and both widths with a simulated provider. | `c92a1b0a2` (19.0.5.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
-| Client onboarding · Excel and remaining questions | In progress on private copy. Catalogue, workbook and browser checks remain. Exclude from release. | Local draft | pb_client_setup on all five active databases | 14 December 2026 |
+| Client onboarding · Excel and remaining questions | Ready for next scheduled combined release. 62 tests passed. Verified 352 questions, Excel import, help and administrator update in Chrome. | `52ed3f8a7` (19.0.6.0.0) | pb_client_setup on all five active databases | 14 December 2026 |
+| Client onboarding · Check with test cases | Private draft only. Exclude until engine and browser checks pass. | Local draft | pb_client_setup on all five active databases | 14 December 2026 |
 
 ## Released
 
