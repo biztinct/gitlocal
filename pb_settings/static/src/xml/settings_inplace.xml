@@ -236,7 +236,7 @@
               </button>
               <p t-if="state.showDestinations">Choose Any destination for one rate across all trips of this type. A specific country takes priority within the same group.</p>
               <t t-else="" t-foreach="state.rows || []" t-as="rate" t-key="rate.id">
-                <p t-if="rate.country_id"><b t-esc="rate.name"/> · Only for trips to <t t-esc="state.lookup.perDiem.countries.find(c => c.id === Number(rate.country_id))?.name || rate.destinationName"/></p>
+                <p t-if="rate.country_id"><b t-esc="rate.name"/> · Only for trips to <t t-esc="state.lookup.perDiem.countries.find(c => c.id == rate.country_id)?.name || rate.destinationName"/></p>
               </t>
               <GsListEditor t-props="listProps"/>
             </div>
