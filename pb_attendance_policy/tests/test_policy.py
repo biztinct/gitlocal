@@ -39,6 +39,53 @@ class TestPolicy(TransactionCase):
                 'row_hash': 'policy-test-'+str(number), 'state': 'ready', 'user_code': cls.employee.barcode,
                 'punch_local': dt, 'raw_json': '{}'})
 
+    def test_sweep_does_not_restart_and_late_inputs_take_priority(self):
+        from odoo.addons.pb_attendance_policy.models import policy
+        self.policy.action_activate()
+        newer = self.roster.copy({'date': self.day + timedelta(days=3),
+            'start_datetime': self.start + timedelta(days=3),
+            'end_datetime': self.start + timedelta(days=3, hours=13)})
+        shifts = self.roster | newer
+        shifts.action_publish()
+        domain = [('id', 'in', shifts.ids)]
+        # Simulate a completed pass. Test time is ahead of the fixture writes.
+        checked = fields.Datetime.now() + timedelta(minutes=1)
+        shifts.with_context(_attendance_calc=policy._CALC_TOKEN).write({
+            'pb_calculation_checked_at': checked})
+        tick = checked + timedelta(minutes=16)
+        with patch.object(policy, '_SWEEP_SIZE', 1):
+            rows, remaining = shifts._policy_batch(domain, tick, 100)
+            self.assertEqual((rows.ids, remaining), (self.roster.ids, 1))
+            self.roster.with_context(_attendance_calc=policy._CALC_TOKEN).write({
+                'pb_calculation_checked_at': tick})
+            self.assertEqual(shifts._policy_batch(domain, tick, 100)[1], 0)
+            # A late connector event bypasses the exhausted routine quota.
+            event = self.env['pb.clock.connector.event'].sudo().create({
+                'connector_id': self.connector.id, 'row_hash': 'late-policy-check',
+                'state': 'ready', 'user_code': '0' + self.employee.barcode,
+                'punch_local': self.start_local + timedelta(days=3), 'raw_json': '{}'})
+            event.flush_recordset()
+            self.env.cr.execute('UPDATE pb_clock_connector_event SET write_date=%s WHERE id=%s',
+                                (tick, event.id))
+            self.assertEqual(shifts._policy_batch(domain, tick, 100)[0], newer)
+            self.assertEqual(shifts._policy_batch([('id', '=', self.roster.id)], tick, 100)[1], 0)
+
+    def test_first_pass_and_edits_bypass_sweep_quota(self):
+        from odoo.addons.pb_attendance_policy.models import policy
+        self.policy.action_activate()
+        self.roster.action_publish()
+        domain = [('id', '=', self.roster.id)]
+        now = fields.Datetime.now()
+        with patch.object(policy, '_SWEEP_SIZE', 0):
+            self.assertEqual(self.roster._policy_batch(domain, now, 1)[0], self.roster)
+            self.roster.with_context(_attendance_calc=policy._CALC_TOKEN).write({
+                'pb_calculation_checked_at': now})
+            self.assertEqual(self.roster._policy_batch(domain, now, 1)[1], 0)
+            self.env.cr.execute('UPDATE hr_shift_planning SET write_date=%s WHERE id=%s',
+                                (now + timedelta(minutes=1), self.roster.id))
+            self.assertEqual(self.roster._policy_batch(domain, now + timedelta(minutes=16), 1)[0],
+                             self.roster)
+
     def test_preview_and_activation_gate(self):
         self.roster.action_preview_calculation()
         self.assertEqual(self.roster.pb_normal_hours, 8)

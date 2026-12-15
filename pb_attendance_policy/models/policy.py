@@ -12,6 +12,7 @@ from odoo.addons.pb_clock.models import clock_code
 from odoo.addons.pb_hr_workforce.models.attendance_weekentry import OT_COLORS
 from ..engine import calculate
 
+_SWEEP_SIZE = 200  # routine checks per rolling 15 minutes, shared across cron retries
 _STATE_TOKEN = object()
 _CALC_TOKEN = object()
 _CALC_FIELDS = {'pb_calculation_json', 'pb_calculation_status', 'pb_normal_hours', 'pb_overtime_hours', 'pb_deduction_hours', 'pb_worked_hours', 'pb_calculation_checked_at'}
@@ -476,21 +477,79 @@ class Roster(models.Model):
             raise UserError(_('Return or reopen the weekly timesheet before applying this correction.'))
 
     @api.model
+    def _policy_batch(self, domain, now, limit):
+        """Prioritise new work and late punches over a rolling safety sweep.
+
+        Only rank ids already visible under the job user's roster rules. The
+        broad time/code matches are hints, never the source of calculated
+        hours. The normal calculator still resolves clock identity, capture
+        windows, approvals, frozen days and corrections.
+        """
+        scope = self.search(domain, order='id')
+        if not scope:
+            return self.browse(), 0
+        self.env['pb.clock.punch'].flush_model(['employee_id', 'punch_utc', 'write_date'])
+        self.env['pb.clock.connector.event'].flush_model(
+            ['company_id', 'user_code', 'punch_local', 'write_date'])
+        self.env['hr.employee'].flush_model(['pb_clock_code', 'barcode'])
+        self.flush_model(['pb_calculation_checked_at', 'write_date', 'employee_id',
+                          'company_id', 'start_datetime', 'end_datetime'])
+        # A retry after a cron time slice must not renew the entire sweep.
+        # Count recent completions across invocations, not just this batch.
+        # The one-second tolerance covers ORM write stamps with subseconds.
+        self.env.cr.execute("""
+            WITH scope AS MATERIALIZED (
+                SELECT s.id, s.date, s.employee_id, s.company_id, s.start_datetime,
+                       s.end_datetime, s.pb_calculation_checked_at AS checked,
+                       s.write_date, ltrim(trim(coalesce(nullif(trim(e.pb_clock_code), ''),
+                                                        e.barcode)), '0') AS code
+                  FROM hr_shift_planning s
+                  JOIN hr_employee e ON e.id = s.employee_id
+                 WHERE s.id = ANY(%s)
+            ), due AS MATERIALIZED (
+                SELECT *, checked + interval '1 second' AS cutoff
+                  FROM scope WHERE checked IS NULL OR checked <= %s
+            ), changed AS (
+                SELECT id FROM due WHERE checked IS NULL OR write_date >= cutoff
+                UNION
+                SELECT d.id FROM due d JOIN pb_clock_punch p
+                    ON p.employee_id = d.employee_id AND p.write_date >= d.cutoff
+                   AND p.write_date >= (SELECT min(cutoff) FROM due)
+                   AND p.punch_utc BETWEEN d.start_datetime - interval '1 day'
+                                       AND d.end_datetime + interval '1 day'
+                UNION
+                SELECT d.id FROM due d JOIN pb_clock_connector_event ev
+                    ON ev.company_id = d.company_id AND ev.write_date >= d.cutoff
+                   AND ev.write_date >= (SELECT min(cutoff) FROM due)
+                   AND ltrim(trim(ev.user_code), '0') = d.code
+                   AND ev.punch_local BETWEEN d.start_datetime - interval '1 day'
+                                          AND d.end_datetime + interval '1 day'
+            ), ranked AS (
+                SELECT d.id, d.checked, d.date, c.id IS NOT NULL AS urgent,
+                       row_number() OVER (PARTITION BY c.id IS NULL
+                                          ORDER BY d.checked NULLS FIRST, d.date, d.id) AS position
+                  FROM due d LEFT JOIN changed c ON c.id = d.id
+            )
+            SELECT id, count(*) OVER () FROM ranked
+             WHERE urgent OR position <= %s - (SELECT count(*) FROM scope WHERE checked > %s)
+             ORDER BY urgent DESC, checked NULLS FIRST, date, id LIMIT %s
+        """, (scope.ids, now - timedelta(minutes=15), _SWEEP_SIZE, now - timedelta(minutes=15), limit))
+        batch = self.env.cr.fetchall()
+        return self.browse([r[0] for r in batch]), batch[0][1] if batch else 0
+
+    @api.model
     def _cron_policy_calculate(self, limit=100):
-        # Only explicit active policies + published rosters opt into this job.
-        # Oldest checks first: a missing punch must not starve later employees.
-        # Commit each result so large first-time backfills survive the cron time
-        # budget and don't hold every employee's attendance lock for the run.
         now = fields.Datetime.now()
         domain = [('state', '=', 'published'), ('pb_policy_id.state', '=', 'active'),
-            ('end_datetime', '<', fields.Datetime.now()),
-            ('date', '>=', fields.Date.today()-timedelta(days=35)),
-            '|', ('pb_calculation_checked_at', '=', False),
-                 ('pb_calculation_checked_at', '<=', now-timedelta(minutes=15))]
-        rows = self.search(domain, order='pb_calculation_checked_at asc nulls first,date,id', limit=limit)
+                  ('end_datetime', '<', now),
+                  ('date', '>=', fields.Date.today()-timedelta(days=35))]
+        rows, remaining = self._policy_batch(domain, now, limit)
         cron = self.env['ir.cron']
-        cron._commit_progress(remaining=self.search_count(domain))
+        cron._commit_progress(remaining=remaining)
         for row in rows:
+            # Each progress commit clears the cache. Read only the current
+            # shift instead of prefetching the whole batch on every pass.
+            row = row.with_prefetch([row.id])
             try:
                 with self.env.cr.savepoint():
                     row._process_calculation()
