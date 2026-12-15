@@ -228,7 +228,7 @@
         <t t-elif="kind === 'list'">
           <t t-if="props.spec.head === 'night'" t-call="pb_settings.SettingsInPlace.night"/>
           <div t-attf-class="pbgs-rp-wrap {{state.panel ? 'is-open' : ''}}">
-            <div t-if="props.spec.list === 'perDiem'" class="pbgs-labelled-list">
+            <div t-if="props.spec.list === 'perDiem'" class="pbgs-labelled-list pbgs-stack">
               <p>Country of Work comes from the employee record. A trip in the same country is domestic. A trip to another country is international.</p>
               <button type="button" class="pbgs-btn pbgs-btn--out" t-att-aria-expanded="state.showDestinations ? 'true' : 'false'" t-on-click="() => state.showDestinations = !state.showDestinations">
                 <span t-if="state.showDestinations">Hide destination countries</span>

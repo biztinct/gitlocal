@@ -85,3 +85,23 @@
 // Lucide loader spin (replaces the removed fa-spin utility).
 .pbtr-receipt__spin { display: inline-flex; animation: pbtr-spin .9s linear infinite; }
 @keyframes pbtr-spin { to { transform: rotate(360deg); } }
+
+// Keep the itinerary legible in the compact trip dialog.
+.o_form_view:has(.pbtr-perdiem) {
+    .o_form_sheet .o_group .o_form_label,
+    .o_form_sheet .o_notebook .nav-link.active {
+        color: var(--pbim-ink, #1B1733) !important;
+        opacity: 1;
+    }
+    .o_statusbar_buttons button:focus-visible {
+        outline: 3px solid var(--pbim-primary, #5A4BB0) !important;
+        outline-offset: 2px;
+    }
+    @media (max-width: 600px) {
+        .o_form_sheet .o_group .o_field_many2one,
+        .o_form_sheet .o_group .o_field_many2one .o_field_many2one_selection {
+            width: 100% !important;
+            min-width: 0;
+        }
+    }
+}
