@@ -666,7 +666,7 @@ class PbApprovalInbox(models.AbstractModel):
             'area': request.process_id.area or 'other',
             'icon': request.process_id._area_icon(),
             'title': request.title,
-            'sub': request.scope_label or request.company_id.name,
+            'sub': self._request_context_label(request),
             'amount': request.amount or 0.0,
             'currency': request.currency_id.name or '',
             # HOW BIG IS THIS, IN THE UNITS THE THING IS COUNTED IN. A pay run
@@ -1135,13 +1135,52 @@ class PbApprovalInbox(models.AbstractModel):
             })
         return rows
 
+    def _request_context_label(self, request):
+        if request.res_model != 'hr.leave':
+            return request.scope_label or request.company_id.name
+        leave = self._record_of(request)
+        employee = leave.employee_id if leave else None
+        code = getattr(employee, 'payroll_country', False)
+        country = self.env['res.country'].search([('code', '=', code)], limit=1) if code else None
+        parts = [_('Country of Work · %s', country.name) if country else _('Country of Work missing')]
+        if any(str(key).startswith('division:') for key in request.scope_keys or []):
+            parts.append(_('Approval division · %s', request.scope_label))
+        return ' · '.join(parts)
+
+    def _route_reason(self, request, step):
+        reason = step.include_reason or ''
+        if request.res_model != 'hr.leave' or 'lp_' not in reason.lower():
+            return reason
+        key = reason.lower()
+        if 'lp_has_manager2' in key:
+            return _("The next manager can approve.") if step.included else _("No further manager approval is needed.")
+        if 'lp_has_manager' in key:
+            leave = self._record_of(request)
+            employee = leave.employee_id if leave else None
+            manager = employee.parent_id if employee else None
+            if step.included:
+                return _("The manager could approve when this was sent.")
+            if manager and not employee.leave_manager_id and not manager.user_id:
+                return _("Current manager · %s. No account is linked and no leave approver is set.", manager.name)
+            if manager:
+                return _("Current manager · %s. This step was skipped when the request was sent.", manager.name)
+            return _("No eligible manager was available when this was sent.")
+        if 'lp_extra_hr' in key:
+            if step.included and (request.facts or {}).get('lp_has_manager', {}).get('value') is False and any(
+                    'lp_has_manager ' in (s.include_reason or '').lower() for s in request.step_ids):
+                return _("HR needs to check this request because the manager step was skipped.")
+            return _("An HR check is needed.") if step.included else _("No extra HR check is needed.")
+        if 'lp_extra_payroll' in key:
+            return _("Payroll needs to check this request.") if step.included else _("No payroll check is needed.")
+        return _("This step applies.") if step.included else _("This step is not needed.")
+
     def _step_payload(self, request, step):
         return {
             'key': step.key,
             'title': step.title or '',
             'kind': step.kind or '',
             'included': bool(step.included),
-            'reason': step.include_reason or '',
+            'reason': self._route_reason(request, step),
             'status': step.status,
             'status_label': ('done' if step.status == 'done'
                              else 'current' if step.status == 'active'

@@ -691,15 +691,20 @@ export const LISTS = {
         // no record rule on this model: the reader sees shared policies and their own companies' only
         domain: () => ["|", ["company_id", "=", false], ["company_id", "in", activeCompanyIds()]],
         async prepare(self) {
-            const [countries, currencies, tiers, channels] = await Promise.all([
-                self.orm.searchRead("res.country", [], ["name"], { order: "name" }),
+            const [countries, currencies, tiers, channels, work] = await Promise.all([
+                self.orm.searchRead("res.country", [], ["name", "code"], { order: "name" }),
                 self.orm.searchRead("res.currency", [], ["name"], { order: "name" }),
                 choices(self, "pb.trip.policy", "city_tier"),
                 choices(self, "pb.trip.policy", "per_diem_channel"),
+                choices(self, "hr.employee", "payroll_country"),
             ]);
-            self.state.lookup.perDiem = { countries, currencies, tiers, channels };
+            const workCountries = work.flatMap(({value, label}) => {
+                const country = countries.find(c => c.code === value);
+                return country ? [{value: country.id, label}] : [];
+            });
+            self.state.lookup.perDiem = { countries, currencies, tiers, channels, workCountries };
         },
-        row: (r) => ({ id: r.id, name: r.name || "", work_country_id: m2o(r.work_country_id),
+        row: (r) => ({ id: r.id, destinationName: m2oName(r.country_id), name: r.name || "", work_country_id: m2o(r.work_country_id),
             trip_type: r.trip_type || "", valid_from: r.valid_from || "", valid_to: r.valid_to || "",
             country_id: m2o(r.country_id), tier: r.city_tier || "",
             rate: r.per_diem_rate || 0, currency_id: m2o(r.currency_id), currency: m2oName(r.currency_id),
@@ -715,13 +720,20 @@ export const LISTS = {
             const look = self.state.lookup.perDiem || { countries: [], currencies: [], tiers: [], channels: [] };
             return [
                 { key: "name", label: _t("Policy"), type: "text", width: "minmax(120px,2fr)" },
-                { key: "work_country_id", label: _t("Country of work"), type: "select",
-                    options: [{ value: 0, label: _t("Any country") }, ...look.countries.map(c => ({ value: c.id, label: c.name }))] },
+                { key: "work_country_id", label: _t("Country of Work"), type: "select",
+                    options: row => {
+                        const options = [{ value: 0, label: _t("All work countries") }, ...(look.workCountries || [])];
+                        const saved = look.countries.find(c => c.id === row.work_country_id);
+                        if (saved && !options.some(o => o.value === saved.id)) {
+                            options.push({ value: saved.id, label: saved.name });
+                        }
+                        return options;
+                    } },
                 { key: "trip_type", label: _t("Trip type"), type: "select", options: [
                     { value: "", label: _t("Both types") }, { value: "domestic", label: _t("Domestic") },
                     { value: "international", label: _t("International") }] },
-                { key: "country_id", label: _t("Destination"), type: "select",
-                    options: [{ value: 0, label: _t("Any destination") }, ...look.countries.map((c) => ({ value: c.id, label: c.name }))] },
+                ...(self.state.showDestinations ? [{ key: "country_id", label: _t("Destination country"), type: "select",
+                    options: [{ value: 0, label: _t("Any destination") }, ...look.countries.map((c) => ({ value: c.id, label: c.name }))] }] : []),
                 { key: "tier", label: _t("City"), type: "select", width: "minmax(110px,1fr)",
                     options: [{ value: "", label: _t("Any city") }, ...look.tiers] },
                 { key: "rate", label: _t("A day"), type: "number", min: 0, width: "minmax(96px,.8fr)" },

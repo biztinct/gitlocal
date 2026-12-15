@@ -33,7 +33,7 @@
                     <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary"
                             invisible="state != 'cancelled'"/>
                     <div class="oe_title">
-                        <label for="destination_city" string="Destination"/>
+                        <label for="destination_city" string="City or place visited"/>
                         <h1><field name="destination_city" placeholder="e.g. Đà Nẵng"/></h1>
                         <div class="text-muted">
                             <field name="date_from" class="oe_inline"/>
@@ -49,7 +49,7 @@
                             <field name="name" readonly="1"/>
                             <field name="employee_id"/>
                             <field name="manager_id"/>
-                            <field name="destination_country_id"/>
+                            <field name="destination_country_id" string="Destination country"/>
                             <field name="trip_type_label" readonly="1"/>
                             <field name="purpose"/>
                         </group>

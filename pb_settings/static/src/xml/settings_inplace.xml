@@ -229,7 +229,15 @@
           <t t-if="props.spec.head === 'night'" t-call="pb_settings.SettingsInPlace.night"/>
           <div t-attf-class="pbgs-rp-wrap {{state.panel ? 'is-open' : ''}}">
             <div t-if="props.spec.list === 'perDiem'" class="pbgs-labelled-list">
-              <p>Choose a country of work first. For one rate across all overseas trips, choose International and Any destination. A specific destination takes priority within the same group.</p>
+              <p>Country of Work comes from the employee record. A trip in the same country is domestic. A trip to another country is international.</p>
+              <button type="button" class="pbgs-btn pbgs-btn--out" t-att-aria-expanded="state.showDestinations ? 'true' : 'false'" t-on-click="() => state.showDestinations = !state.showDestinations">
+                <span t-if="state.showDestinations">Hide destination countries</span>
+                <span t-else="">Different rates for specific destination countries</span>
+              </button>
+              <p t-if="state.showDestinations">Choose Any destination for one rate across all trips of this type. A specific country takes priority within the same group.</p>
+              <t t-else="" t-foreach="state.rows || []" t-as="rate" t-key="rate.id">
+                <p t-if="rate.country_id"><b t-esc="rate.name"/> · Only for trips to <t t-esc="state.lookup.perDiem.countries.find(c => c.id === Number(rate.country_id))?.name || rate.destinationName"/></p>
+              </t>
               <GsListEditor t-props="listProps"/>
             </div>
             <GsListEditor t-else="" t-props="listProps"/>
