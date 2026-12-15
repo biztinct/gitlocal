@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Server cleanup and backup retention | Testing on isolated storage. Rize 15 days, others seven. | ops | Payobook19v2, five active databases | 16 Dec 08:44 Sydney |
 
 ## Released
 

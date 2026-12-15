@@ -58,13 +58,13 @@ class NightlyRetentionTests(unittest.TestCase):
             (root / '2026-01-01').symlink_to(target)
             self.assertEqual([p for _, p, _ in m.dated_copies(root)], [target])
 
-    def test_thirty_day_database(self):
+    def test_fifteen_day_database(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            inside = make(root, 30)
-            outside = make(root, 31)
+            inside = make(root, 15)
+            outside = make(root, 16)
             make(root, 0)
-            self.assertEqual(m.expired(m.dated_copies(root), TODAY, 30), [outside])
+            self.assertEqual(m.expired(m.dated_copies(root), TODAY, 15), [outside])
             self.assertTrue(inside.exists())
 
 

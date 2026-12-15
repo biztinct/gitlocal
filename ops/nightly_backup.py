@@ -8,7 +8,7 @@ One dated folder per database per night:
                                           Odoo never rewrites a stored file, it writes a new one)
     <root>/<db>/<YYYY-MM-DD>/OK           written last; a folder without it is incomplete
 
-Retention is per database (owner ruling 2026-10-23: rize 30 days, the rest 7). The
+Retention is per database (owner ruling 2026-12-16: rize 15 days, the rest 7). The
 newest complete copy of a database is never deleted, whatever its age. Copies live on
 the same disk as the server, so this protects against mistakes, not against losing it.
 """
