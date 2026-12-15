@@ -5,6 +5,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 ## Pending
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
+| Workforce holiday calendars and overtime | In development. Awaiting isolated clone and Chrome checks. | draft | pb_timeoff, pb_hr_workforce, pb_settings, pb_workforce_setup, pb_leave_setup and related modules where installed on all five | 16 December 10:16 Sydney |
 |---|---|---|---|---|
 | Attendance recalculation workload · 2d945729e | 16 December 2026, 09:27 Sydney | Owner requested second release after testing at 09:12. Normal pbrel-20261215-222230-7779 at 820d34750 OK. pb_attendance_policy 19.0.1.4.6 on five databases, no upgrade errors, unchanged cron counts. Four public logins and internal template 200. Clone 48 module tests and 13 engine tests passed. Two batches of 100 without repeats, then zero. Automatic live run at 09:36 checked 103 shifts in 9.03s, zero remaining. |
 
