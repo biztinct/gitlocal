@@ -120,6 +120,21 @@
         <!-- Overtime ceilings -->
         <t t-elif="kind === 'ot'">
           <t t-if="state.data">
+            <section t-if="state.checks" class="mb-4">
+              <h5>What needs checking before payroll?</h5>
+              <p>Choose which details to collect after approval. Saving replaces the current evidence rules for new submissions. Approval routes and hour limits stay in place.</p>
+              <select class="form-select mb-2" aria-label="Staff group" t-att-value="state.team" t-on-change="ev => this.selectTeam(ev.target.value)">
+                <option value="all">Company default</option>
+                <option t-foreach="state.data.teams" t-as="team" t-key="team.id" t-att-value="'' + team.id" t-esc="team.name"/>
+              </select>
+              <p class="pbsf-muted" t-esc="state.data.plans[state.team] ? 'Custom checks in use' : state.data.plans.all ? 'Using company checks' : 'Using existing rules. The suggested choices below only apply once saved.'"/>
+              <GsSwitchRow t-foreach="checkFields" t-as="field" t-key="field.key" label="field.label" value="state.checks[field.key]" disabled="!state.data.can_write or !!state.busy" onChange="v => state.checks[field.key] = v"/>
+              <div class="my-3"><b t-esc="Object.values(state.checks).filter(Boolean).length"/> checks before payroll</div>
+              <button class="btn btn-primary" t-att-disabled="!state.data.can_write or !!state.busy" t-on-click="() => this.saveChecks(false)">Save checks</button>
+              <button t-if="state.data.plans[state.team]" class="btn btn-link" t-att-disabled="!state.data.can_write or !!state.busy" t-on-click="() => this.saveChecks(true)">Use defaults</button>
+              <p role="status" t-esc="state.checkNote"/>
+              <h5 class="mt-4">Overtime limits</h5>
+            </section>
             <div class="pbsf-inline-h"><span class="pbgs-lab" t-esc="state.data.company"/><small class="pbsf-muted">Hours of overtime at most. 0 = not limited.</small></div>
             <div class="pbsf-fields pbsf-fields--3">
               <t t-foreach="caps" t-as="cap" t-key="cap.key">

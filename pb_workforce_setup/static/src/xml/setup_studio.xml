@@ -890,122 +890,12 @@
 
 <!-- ============================================================ step 5 -->
 <t t-name="pb_workforce_setup.StepHolidays">
-  <div class="pbws-hols" t-ref="root">
-    <div class="pbws-q">
-      <div class="pbws-q-t">
-        <div class="pbws-eyebrow">Step 5 of 7</div>
-        <h1 tabindex="-1">Which days is the company closed?</h1>
-        <p>Public holidays and company days off, on one calendar. Click any day to add or remove a company day off.</p>
-        <t t-if="readOnly" t-call="pb_workforce_setup.ReadOnly"/>
-      </div>
-      <span t-if="hol" class="pbws-chip pbws-chip--p pbws-num"><t t-out="icon('calendar', 14)"/><t t-esc="workingChip"/></span>
-    </div>
-
-    <t t-if="state.loading">
-      <div class="pbws-card pbws-pad" aria-busy="true">
-        <div class="pbws-months">
-          <div t-foreach="[1, 2, 3, 4, 5, 6]" t-as="k" t-key="k" class="pbws-skel pbws-skel-month"/>
-        </div>
-      </div>
-    </t>
-    <div t-elif="state.error and !hol" class="pbws-card pbws-fail" role="alert">
-      <span class="pbws-fail-ic" t-out="icon('triangleAlert', 22)"/>
-      <h2>The holidays could not be loaded.</h2>
-      <p t-esc="state.error"/>
-      <button type="button" class="pbws-btn pbws-btn--pri" t-on-click="retry"><t t-out="icon('refresh', 16)"/>Try again</button>
-    </div>
-    <t t-else="">
-      <!-- no working calendar: read-only, with the way out -->
-      <div t-if="!hol.has_calendar" class="pbws-card pbws-banner is-warn" role="note">
-        <span class="pbws-banner-ic" t-out="icon('triangleAlert', 18)"/>
-        <div class="pbws-banner-t">
-          <b>Choose the company's normal working calendar first.</b>
-          <span>Days off are kept on that calendar. Until there is one, the year below is for looking only.</span>
-        </div>
-        <button type="button" class="pbws-btn pbws-btn--out" t-on-click="openCalendars">Open working calendars<t t-out="icon('arrowRight', 16)"/></button>
-      </div>
-
-      <!-- October to December: next year -->
-      <div t-if="hol.nudge" class="pbws-nudge" role="note">
-        <t t-out="icon('info', 16)"/>
-        <span t-esc="nudgeLine"/>
-        <button type="button" class="pbws-link" t-on-click="() => this.setYear(hol.nudge)"><t t-esc="nudgeButton"/><t t-out="icon('arrowRight', 14)"/></button>
-      </div>
-
-      <!-- one click: the country's public holidays -->
-      <div t-if="sugg and canEdit" class="pbws-card pbws-sugg">
-        <span class="pbws-ri" t-out="icon('sparkles', 18)"/>
-        <div class="pbws-sugg-t">
-          <b><t t-esc="suggLine"/> <span class="pbws-faint">·</span> <span class="pbws-num" t-esc="suggCount"/></b>
-          <span t-esc="sugg.note"/>
-        </div>
-        <button type="button" class="pbws-btn pbws-btn--out" t-att-disabled="state.busy" t-on-click="addAll"><t t-out="icon('plus', 16)"/>Add them all</button>
-      </div>
-
-      <div class="pbws-card pbws-pad pbws-yearcard">
-        <div class="pbws-yearbar">
-          <div class="pbws-seg" role="radiogroup" aria-label="Year">
-            <button t-foreach="hol.years" t-as="y" t-key="y" type="button" role="radio"
-                    t-att-aria-checked="y === state.year ? 'true' : 'false'" t-att-class="yearClass(y)"
-                    t-on-click="() => this.setYear(y)" t-esc="y"/>
-          </div>
-          <div class="pbws-legend" aria-hidden="true">
-            <span><i class="is-hol"/>Public holiday</span>
-            <span><i class="is-co"/>Company day off</span>
-            <span><i class="is-rest"/>Weekly rest day</span>
-          </div>
-        </div>
-        <div t-if="state.ask" class="pbws-hask" role="alertdialog" aria-live="assertive" t-on-keydown="onCalKey">
-          <t t-out="icon('triangleAlert', 16)"/>
-          <b t-esc="askLine"/>
-          <span class="pbws-sp"/>
-          <button type="button" class="pbws-btn pbws-btn--sm pbws-btn--danger-solid" t-att-disabled="state.busy" t-on-click="confirmAsk"><t t-out="icon('trash', 14)"/>Yes, remove it</button>
-          <button type="button" class="pbws-btn pbws-btn--sm pbws-btn--ghost" t-on-click="keepAsk">Keep it</button>
-        </div>
-        <div t-att-class="'pbws-months' + (state.busy ? ' is-busy' : '') + (canEdit ? '' : ' is-ro')" role="group"
-             aria-label="Days off this year. Arrow keys move, Enter adds or removes a company day off." t-on-keydown="onCalKey">
-          <div t-foreach="months" t-as="m" t-key="m.key" class="pbws-month" role="group" t-att-aria-label="m.name">
-            <b t-esc="m.name"/>
-            <div class="pbws-mg">
-              <span t-foreach="weekLetters" t-as="l" t-key="l_index" class="pbws-mg-h" aria-hidden="true" t-esc="l"/>
-              <span t-foreach="m.lead" t-as="x" t-key="'l' + x" aria-hidden="true"/>
-              <button t-foreach="m.days" t-as="day" t-key="day.iso" type="button"
-                      t-att-class="cellClass(day)" t-att-data-iso="day.iso" t-att-tabindex="tab(day)"
-                      t-att-title="day.title" t-att-aria-label="day.label" t-att-aria-disabled="canEdit ? 'false' : 'true'"
-                      t-on-click="() => this.onDay(day)" t-on-focus="() => this.onDayFocus(day)">
-                <span class="pbws-num" t-esc="day.d"/>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pbws-card pbws-pad">
-        <div class="pbws-hols-h">
-          <h3 t-esc="daysOffTitle"/>
-          <span class="pbws-faint pbws-num" t-esc="offLine"/>
-          <span t-if="hol.confirmed" class="pbws-chip pbws-chip--ok"><t t-out="icon('check', 14)"/><t t-esc="confirmedLine"/></span>
-        </div>
-        <p t-if="!list.length" class="pbws-rule-none"><t t-out="icon('info', 14)"/>No days off yet this year.</p>
-        <ul t-else="" class="pbws-hlist">
-          <li t-foreach="list" t-as="row" t-key="row.id" t-att-class="'is-' + row.kind">
-            <i aria-hidden="true"/>
-            <span class="pbws-hlist-n"><b t-esc="row.name"/><small t-if="row.name !== kindLabel(row)" t-esc="kindLabel(row)"/></span>
-            <span class="pbws-num pbws-hlist-d" t-esc="rangeLabel(row)"/>
-            <button t-if="canEdit" type="button" class="pbws-btn pbws-btn--sm pbws-btn--ghost pbws-btn--danger pbws-hlist-x"
-                    t-att-aria-label="removeLabel(row)" t-att-title="removeLabel(row)" t-att-disabled="state.busy"
-                    t-on-click="() => this.removeRow(row)">
-              <t t-out="icon('x', 14)"/>
-            </button>
-          </li>
-        </ul>
-        <p t-if="hol.suggestions" class="pbws-hnote"><t t-out="icon('info', 14)"/><span t-esc="hol.suggestions.note"/></p>
-      </div>
-    </t>
+  <div t-ref="root" class="pbws-card pbws-pad">
+    <h2>Holiday calendars</h2>
+    <p>Choose a country of work, review standard holidays and add company days off in Workforce settings.</p>
+    <button class="btn btn-primary" t-on-click="() => this.action.doAction('pb_timeoff.action_calendar_settings')">Open holiday calendars</button>
   </div>
 </t>
-
-<!-- ============================================================ step 6 -->
 <t t-name="pb_workforce_setup.StepClocks">
   <div class="pbws-clocks" t-ref="root">
     <div class="pbws-q">

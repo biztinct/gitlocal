@@ -134,7 +134,7 @@ class PbTimeoffHolidays(models.AbstractModel):
         labels = su._hol_kind_labels()
         out = {
             'year': year, 'today': today.isoformat(),
-            'years': [today.year, today.year + 1],
+            'years': list(range(today.year - 2, today.year + 3)),
             'kinds': [{'key': k, 'label': v} for k, v in labels.items()],
             'can_edit': H._can_edit(),
             'can_admin': H._is_admin(),

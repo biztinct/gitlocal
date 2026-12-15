@@ -53,7 +53,7 @@ export class PbOtDesk extends Component {
             loadingMore: false,
             selected: {},              // id -> true (bulk tray)
             rowResults: {},            // id -> {ok, error} after a bulk act
-            refuseOpen: false,
+            review: null, refuseOpen: false,
             refuseNote: "",
             refuseIds: [],
             bonus: this._blankBonus(),
@@ -183,6 +183,10 @@ export class PbOtDesk extends Component {
         const rows = [
             { key: "pending", n: k.pending || 0, label: _t("pending approvals"), tone: k.pending ? "amber" : "",
               run: live ? () => this.kit.toggleFilters(f.pending) : null },
+            { key: "verify", n: k.verify || 0, label: _t("to verify"), tone: "amber",
+              run: live ? () => this.kit.toggleFilters({status:["verify"]}) : null },
+            { key: "attention", n: k.attention || 0, label: _t("need attention"), tone: "rose",
+              run: live ? () => this.kit.toggleFilters({status:["attention"]}) : null },
             { key: "ceiling", n: k.over_ceiling || 0, label: _t("near or over the ceiling"), tone: k.over_ceiling > 0 ? "rose" : "", run: null },
         ];
         if (this.state.data && this.state.data.can_view_bonus) {
@@ -248,6 +252,26 @@ export class PbOtDesk extends Component {
         return p >= 90 ? "rose" : p >= 70 ? "amber" : "ok";
     }
 
+    openHours(q) {
+        this.state.review = {...q, proof: {...q.proof}, message: ""};
+    }
+    async verifyHours() {
+        if (this.state.busy) return;
+        const q = this.state.review;
+        this.state.busy = true;
+        try {
+            const result = await this.orm.call(MODEL, "verify_hours", [q.id, q.proof]);
+            if (result.done) {
+                this.state.review = null;
+                this.notif.add(_t("Checks complete. The original approval was applied."), {type:"success"});
+            } else {
+                q.message = result.message;
+            }
+            await this.load();
+            await this.kit.refresh();
+        } catch (e) { q.message = this._err(e); }
+        finally { this.state.busy = false; }
+    }
     async approveOne(id) { await this._act([id], "approve"); }
     async refuseOne(id) { this._openRefuse([id]); }
     async bulkApprove() {

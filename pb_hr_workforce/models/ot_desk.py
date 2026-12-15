@@ -15,7 +15,7 @@ server-gated regardless of what the client renders.
 from datetime import date, timedelta
 
 from odoo import _, api, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 _OT_TYPES = ('weekday', 'weekend', 'holiday', 'night')
 _OT_COLORS = {'weekday': '#e74c3c', 'weekend': '#9b59b6',
@@ -114,8 +114,7 @@ class PbOtDesk(models.AbstractModel):
         # one-permission-world read behind the manager gate (the officer record
         # rule is own-only, so a plain read would hide other people's requests).
         Req = self.env['hr.overtime.request'].sudo()
-        reqs = Req.search([
-            ('state', '=', 'submitted'),
+        reqs = Req.search(self._waiting_domain() + [
             ('employee_id.company_id', 'in', co_ids),
         ], order='date desc, id desc') if (can_act and with_queue) else Req.browse()
 
@@ -127,6 +126,58 @@ class PbOtDesk(models.AbstractModel):
             'configs': self._config_gallery(),
             'bonus_presets': self._preset_list(),
         }
+
+    def _verification(self):
+        """Use the latest attempt only. A recorded decision is never a new vote."""
+        if not self._ot_can_act():
+            return [], []
+        ids = self.env['biz.approval.request'].sudo().search([
+            ('res_model', '=', 'hr.overtime.request'), ('company_id', 'in', self._co_ids()),
+            ('state', 'in', ['approved', 'applied', 'blocked'])]).mapped('res_id')
+        rows = self.env['hr.overtime.request'].sudo().search([
+            ('id', 'in', ids), ('employee_id.company_id', 'in', self._co_ids()),
+            ('state', '=', 'submitted')]) if ids else []
+        verify, attention = [], []
+        for r in rows:
+            if r.approval_state == 'approved' and r._proof_errors():
+                verify.append(r.id)
+            elif r.approval_state in ('approved', 'applied', 'blocked'):
+                attention.append(r.id)
+        return verify, attention
+
+    def _waiting_domain(self):
+        verify, attention = self._verification()
+        return [('state', '=', 'submitted'), ('id', 'not in', verify + attention)]
+
+    @api.model
+    def verify_hours(self, rid, values):
+        self._require_manager()
+        r = self.env['hr.overtime.request'].search([
+            ('id', '=', int(rid)), ('employee_id.company_id', 'in', self._co_ids())], limit=1)
+        if not r or r.employee_id.sudo().user_id == self.env.user:
+            raise AccessError(_('Another attendance manager must check these hours.'))
+        r.check_access('write')
+        request = r.sudo().approval_request_id
+        if not request:
+            raise UserError(_('There is no approval to finish.'))
+        engine = self.env['biz.approval.engine']
+        engine._lock(request)
+        request.invalidate_recordset()
+        r.invalidate_recordset()
+        if (r.state != 'submitted' or request.state != 'approved'
+                or request != r.sudo().approval_request_id or request.company_id != r.employee_id.company_id):
+            raise UserError(_('Refresh the queue. This request has changed.'))
+        allowed = {'consent': 'policy_employee_agreed_on', 'manager': 'policy_manager_approved_on',
+                   'timesheet': 'policy_timesheet_reference', 'reference': 'policy_approval_reference'}
+        plan = r._check_plan()
+        clean = {field: str(values[k]).strip()[:250] for k, field in allowed.items()
+                 if plan[k] and values.get(k)}
+        if clean:
+            r.write(clean)
+        if r._proof_errors():
+            return {'done': False, 'message': ' '.join(r._proof_errors())}
+        done = engine._run_apply(request)
+        return {'done': bool(done), 'message': '' if done else request.block_reason}
 
     def _queue_cards(self, reqs):
         """One card per request: who, when, the type, the split and the
@@ -144,6 +195,9 @@ class PbOtDesk(models.AbstractModel):
         cards = []
         for r in reqs:
             waiting = r.state == 'submitted'
+            route = r.approval_request_id
+            verify = waiting and r.approval_state == 'approved'
+            attention = waiting and r.approval_state in ('blocked', 'applied')
             if waiting:
                 split = self._split_preview(r)
             else:
@@ -164,7 +218,19 @@ class PbOtDesk(models.AbstractModel):
                 'reason': r.reason or '',
                 'state': r.state,
                 'state_label': states.get(r.state, r.state),
-                'can_act': waiting,
+                'can_act': waiting and not (verify or attention),
+                'verify': verify,
+                'attention': attention,
+                'plan': r._check_plan() if waiting else {},
+                'proof': {'consent': r.policy_employee_agreed_on or '',
+                          'manager': r.policy_manager_approved_on or '',
+                          'reference': r.policy_approval_reference or '',
+                          'timesheet': r.policy_timesheet_reference or ''},
+                'issues': r._proof_errors() if waiting else [],
+                'block': route.block_reason if route and (verify or attention) else '',
+                'history': [{'name': d.user_id.name, 'date': str(d.stamp)[:10], 'action': d.action}
+                            for d in route.sudo().decision_ids] if route else [],
+
             })
         return cards
 
@@ -210,6 +276,7 @@ class PbOtDesk(models.AbstractModel):
         ]
 
     def _pbf_spec(self):
+        verify, attention = self._verification()
         spec = [
             # ---- pinned: whose team, what kind, which day
             {'key': 'department', 'label': _('Department'), 'icon': 'building',
@@ -234,7 +301,11 @@ class PbOtDesk(models.AbstractModel):
              'group': 'work', 'type': 'choice',
              'options': [
                  {'value': 'submitted', 'label': _('Waiting for a decision'), 'tone': 'amber',
-                  'domain': [('state', '=', 'submitted')]},
+                  'domain': [('state', '=', 'submitted'), ('id', 'not in', verify + attention)]},
+                 {'value': 'verify', 'label': _('Verify hours'), 'tone': 'amber',
+                  'domain': [('id', 'in', verify)]},
+                 {'value': 'attention', 'label': _('Needs attention'), 'tone': 'rose',
+                  'domain': [('id', 'in', attention)]},
                  {'value': 'approved', 'label': _('Approved'), 'tone': 'green',
                   'domain': [('state', '=', 'approved')]},
                  {'value': 'refused', 'label': _('Refused'), 'tone': 'slate',
@@ -275,6 +346,10 @@ class PbOtDesk(models.AbstractModel):
         return [
             {'key': 'todo', 'label': _('To approve'), 'icon': 'inbox',
              'filters': {'status': waiting}},
+            {'key': 'verify', 'label': _('Verify hours'), 'filters': {'status': ['verify']}},
+            {'key': 'attention', 'label': _('Needs attention'), 'filters': {'status': ['attention']}},
+            {'key': 'ready', 'label': _('Processed'), 'filters': {'status': ['approved']}},
+            {'key': 'declined', 'label': _('Declined'), 'filters': {'status': ['refused']}},
             {'key': 'approved_month', 'label': _('Approved this month'),
              'filters': {'status': ['approved'], 'day': {'preset': 'this_month'}}},
             {'key': 'bonus', 'label': _('With bonus hours'),
@@ -328,15 +403,16 @@ class PbOtDesk(models.AbstractModel):
             t = g.get('overtime_type')
             if t in by_type:
                 by_type[t] = round(g.get('approved_hours') or 0.0, 2)
+        verify, attention = self._verification()
         pending = Req.search_count([
-            ('state', '=', 'submitted'),
+            ('state', '=', 'submitted'), ('id', 'not in', verify + attention),
             ('employee_id.company_id', 'in', co_ids)])
 
         # over-90%-of-ANY-enforced-ceiling employees (month/year gauge proxy)
         over_ceiling = self._over_ceiling_count(co_ids)
 
         out = {
-            'pending': pending,
+            'pending': pending, 'verify': len(verify), 'attention': len(attention),
             'by_type': [{'type': t, 'label': t.title(),
                          'color': _OT_COLORS[t], 'hours': by_type[t]}
                         for t in _OT_TYPES],
@@ -437,6 +513,8 @@ class PbOtDesk(models.AbstractModel):
             name = rec.employee_id.name
             try:
                 with self.env.cr.savepoint():
+                    if rec.state != 'submitted' or rec.approval_state in ('approved', 'applied', 'blocked'):
+                        raise UserError(_('This is no longer waiting for a decision. Refresh the queue.'))
                     if action == 'approve':
                         rec.action_approve()
                     else:

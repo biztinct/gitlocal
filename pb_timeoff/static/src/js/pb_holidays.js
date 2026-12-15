@@ -58,7 +58,7 @@ export class PbHolidays extends Component {
         this.ic = ic;
         this.state = useState({
             loaded: false,
-            view: "month", month: new Date().getMonth(), company: "all", workspace: {batches:[],policies:[]},
+            view: "year", country: this.props.action?.context?.holiday_country || "", newCal: null, revision: 0, month: new Date().getMonth(), company: "all", workspace: {batches:[],policies:[]},
             importing: null, importBusy: false,
             busy: false,
             data: null,
@@ -89,6 +89,7 @@ export class PbHolidays extends Component {
     _applyOpen(open) {
         if (!open || !open.nonce || open.nonce === this._openNonce) { return; }
         this._openNonce = open.nonce;
+        if (open.year) this.state.year = open.year;
         const target = { company_id: open.companyId, country_code: open.country || "",
                          name: open.label || "" };
         if (open.mode === "import") { this.startImport(target); }
@@ -108,6 +109,8 @@ export class PbHolidays extends Component {
             this.state.data = await this.orm.call(MODEL, "year",
                                                   [this.state.year]);
             this.state.year = this.state.data.year;
+            this.state.revision++;
+            if (!this.state.country) this.state.country = this.countries[0]?.country_code || "";
             this.state.workspace = await this.orm.call(MODEL, "import_workspace", [this.state.year]);
         } catch (e) {
             this.notif.add(this._err(e), { type: "danger" });
@@ -137,16 +140,76 @@ export class PbHolidays extends Component {
         return (this.d.companies || []).filter(c => String(c.company_id || c.id) === id && c.country_code);
     }
     get years() { return this.d.years || []; }
-    get canEdit() { return !!this.d.can_edit; }
+    get managing() { return !!(this.props.action?.context?.calendar_setup || this.props.dialogOnly); }
+    get canEdit() { return this.managing && !!this.d.can_edit; }
+    get countries() {
+        return [...new Map((this.d.companies || []).filter(c => c.country_code)
+            .map(c => [c.country_code, c])).values()];
+    }
+    get zones() { return ["UTC", ...Intl.supportedValuesOf("timeZone")]; }
+    newCalendar() {
+        this.state.newCal = { name: "", code: this.state.country, company: String(this.companyOptions[0]?.id || ""),
+            zone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+    }
+    async saveCalendar() {
+        const f = this.state.newCal;
+        if (this.state.busy) return;
+        this.state.busy = true;
+        try {
+            await this.orm.call(MODEL, "create_country_calendar", [Number(f.company), f.code, f.name, f.zone]);
+            this.state.country = f.code;
+            this.state.newCal = null;
+            this.state.company = "all";
+            this.state.view = "year";
+            await this.load();
+        } catch (e) { this.notif.add(this._err(e), {type:"danger"}); }
+        finally { this.state.busy = false; }
+    }
+    get standardDates() {
+        return this.state.workspace.standards?.[this.state.importing.country] || {};
+    }
+    async fillDates(previous) {
+        const f = this.state.importing;
+        const col = this.importCountries.find(c => c.country_code === f.country);
+        const taken = date => col?.rows.some(r => r.date <= date && (r.date_to || r.date) >= date);
+        const lines = [];
+        if (previous) {
+            const last = await this.orm.call(MODEL, "year", [this.state.year - 1]);
+            const before = last.companies.find(c => c.key === col?.key);
+            const shift = d => luxon.DateTime.fromISO(d).plus({years:1}).toISODate();
+            for (const r of before?.rows || []) {
+                if (!taken(shift(r.date))) lines.push([r.name, shift(r.date), shift(r.date_to || r.date), r.kind || "public"].join(" | "));
+            }
+        } else {
+            for (const [day, name] of Object.entries(this.standardDates)) {
+                if (!taken(day)) lines.push([name, day, "", "public"].join(" | "));
+            }
+        }
+        if (!lines.length) return this.notif.add(_t("No new dates to add."), {type:"info"});
+        f.lines = lines.join("\n");
+        f.source = (previous ? "Copied from last year" : "National suggestions") + " · " + f.country + " " + this.state.year;
+    }
+    downloadYear() {
+        const csv = [["Name","Start","End","Country","Company","Type"], ...this.columns
+            .filter(c => c.country_code === this.state.country)
+            .flatMap(c => c.rows.map(r => [r.name,r.date,r.date_to,c.country,c.company || c.name,r.kind]))];
+        const quote = s => '"' + String(s || "").replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""') + '"';
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv.map(r => r.map(quote).join(",")).join("\r\n")], {type:"text/csv"}));
+        a.download = "Holidays-" + this.state.country + "-" + this.state.year + ".csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
     /** The screen's views. TIMEOFF2 P4: words through `_t` (an inline list
      *  in the template is never offered for translation); "Compare
      *  calendars" because a column is now a company AND a country of work. */
     get viewTabs() {
         return [
+            { key: "year", label: _t("Year view") },
             { key: "month", label: _t("Monthly calendar") },
             { key: "compare", label: _t("Compare calendars") },
-            { key: "imports", label: _t("Review & publish") },
-            { key: "policies", label: _t("Leave policy reference") },
+            ...(this.canEdit ? [{ key: "imports", label: _t("Review & publish") }] : []),
+            { key: "policies", label: _t("Leave guide") },
         ];
     }
 
@@ -209,10 +272,10 @@ export class PbHolidays extends Component {
     startImport(target) {
         const col = target && typeof target === "object" ? target : null;
         const companyId = col ? col.company_id : target;
-        const first = this.columns[0] || {};
+        const first = this.columns.find(c => c.country_code === this.state.country) || this.columns[0] || {};
         this.state.recount = { loading: false, lines: [], error: "" };
         this.state.importing = {company_id:String(companyId || first.company_id || first.id || ""),
-                                country: (col && col.country_code) || "",
+                                country: (col && col.country_code) || first.country_code || "",
                                 source:"",lines:"",batch:null,ack:false};
     }
     async prepareImport(useSource=false) {

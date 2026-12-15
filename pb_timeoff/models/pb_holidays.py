@@ -174,17 +174,10 @@ class PbHolidays(models.AbstractModel):
         own = company.sudo().country_id
         out = [own] if own else []
         cals = self._company_calendars(company)
-        people = self._calendar_people(cals.ids)
-        with_rows = set()
-        if cals:
-            for cal, _n in self.env['resource.calendar.leaves'].sudo()._read_group(
-                    [('resource_id', '=', False), ('calendar_id', 'in', cals.ids)],
-                    ['calendar_id'], ['__count']):
-                with_rows.add(cal.id)
         others = {}
         for cal in cals:
             c = cal.pb_country_id
-            if c and c != own and (people.get(cal.id) or cal.id in with_rows):
+            if c and c != own:
                 others[c.id] = c
         out += sorted(others.values(), key=lambda c: (c.name or '').lower())
         return out or [self.env['res.country']]
@@ -265,6 +258,9 @@ class PbHolidays(models.AbstractModel):
                       for n in range(-_YEAR_SPAN, _YEAR_SPAN + 1)],
             'companies': columns,
             'can_edit': self._can_edit(),
+            'admin': self._is_admin(),
+            'choices': [{'code': c.code, 'name': c.name} for c in
+                        self.env['pb.timeoff'].sudo()._hol_country_choices()],
             'next': next_overall,
             # THE YEAR BEING LOOKED AT RUNS OUT BEFORE THE QUESTION DOES.
             # Vietnam has nothing between the 2nd of September and New Year,

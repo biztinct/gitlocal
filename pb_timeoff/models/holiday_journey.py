@@ -82,13 +82,31 @@ class HolidayJourney(models.AbstractModel):
     @api.model
     def import_workspace(self, year):
         batches = self.env['pb.holiday.batch'].search([('company_id', 'in', self.env.companies.ids), ('year', '=', int(year))], limit=40)
-        return {'batches': [{'id': b.id, 'name': b.name, 'company': b.company_id.name, 'state': b.state,
+        standards = json.loads((Path(__file__).parent.parent / 'data/standard_days.json').read_text())
+        return {'standards': {code: dates.get(str(year), {}) for code, dates in standards.items()},
+                'batches': [{'id': b.id, 'name': b.name, 'company': b.company_id.name, 'state': b.state,
                             'company_id': b.company_id.id,
                             'country': b.country_id.name or '', 'country_code': b.country_id.code or '',
                             'source': b.source, 'rows': b.rows_json or [], 'published_on': str(b.published_on or '')} for b in batches],
                 'policies': self.env['pb.holiday.policy.note'].search_read([('company_id', 'in', self.env.companies.ids)],
                     ['name', 'country', 'entitlement', 'carry_rule', 'reviewed', 'source'], limit=300),
                 'can_source': self.env.cr.dbname == 'rize'}
+
+    @api.model
+    def create_country_calendar(self, company_id, code, name, zone):
+        if not self._is_admin():
+            raise AccessError(_('Ask your Time Off administrator to add a calendar.'))
+        company, calendar = self._company_for_write(company_id)
+        country = self._pb_country(code)
+        if company.id not in self.env.companies.ids or not country or not name.strip():
+            raise UserError(_('Choose a company, country and name.'))
+        Calendar = self.env['resource.calendar'].sudo()
+        self.env.cr.execute('SELECT id FROM res_company WHERE id=%s FOR UPDATE', [company.id])
+        if Calendar.search_count([('company_id', '=', company.id), ('name', '=', name.strip())]):
+            raise UserError(_('That calendar name is already in use.'))
+        Calendar.create({'name': name.strip(), 'company_id': company.id,
+                         'pb_country_id': country.id, 'tz': zone})
+        return True
 
     @api.model
     def prepare_import(self, company_id, year, source, lines_text=None, use_source=False, country=False):

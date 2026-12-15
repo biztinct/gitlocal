@@ -9,7 +9,7 @@ from odoo.exceptions import AccessError, UserError
 # the module-level object() identity token; a client context can never equal it.
 _OT_CHAIN_KEY = 'pb_ot_chain_write'
 _OT_CHAIN_TOKEN = object()
-_OT_SEALED_FIELDS = {'state', 'approved_hours', 'bonus_hours'}
+_OT_SEALED_FIELDS = {'pb_check_plan', 'state', 'approved_hours', 'bonus_hours'}
 
 # Who may DECIDE a submitted request (approve/refuse): the attendance
 # officer/manager tier, or the employee's own line manager (no group needed —

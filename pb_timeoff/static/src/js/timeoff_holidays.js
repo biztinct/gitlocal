@@ -54,6 +54,8 @@ export class PbtoHolidays extends Component {
     static components = { PbHolidays, PbtoHolidayFix };
     static props = {
         scope: { type: Object },
+        manage: { type: Boolean, optional: true },
+        year: { type: Number, optional: true },
         refreshKey: { type: Number, optional: true },
         onCountry: { type: Function, optional: true },
         onChanged: { type: Function, optional: true },
@@ -67,7 +69,7 @@ export class PbtoHolidays extends Component {
         this.num = num;
         this.state = useState({
             loading: true, error: "", data: null,
-            year: DateTime.now().year,
+            year: this.props.year || DateTime.now().year, selected: "",
             compare: false,
             open: null,                 // the Holidays dialog to open
             review: null,               // the catch-up review
@@ -121,7 +123,7 @@ export class PbtoHolidays extends Component {
         if (this.countryMode) { return this.catchup.sentence ? [this.catchup] : []; }
         return this.catchup.lines || [];
     }
-    get canAdd() { return this.countryMode && this.d.can_edit && (this.d.targets || []).length > 0; }
+    get canAdd() { return this.props.manage && this.countryMode && this.d.can_edit && (this.d.targets || []).length > 0; }
     get emptyYearText() { return _t("No holidays yet in %s", this.state.year); }
     get emptyCountryText() {
         return _t("No holidays yet for %(country)s in %(year)s", { country: this.v.name || "", year: this.state.year });
@@ -138,6 +140,11 @@ export class PbtoHolidays extends Component {
     get hintCountry() { return this.v.name || ""; }
 
     /** Twelve months, Monday first, each day {n, iso, cls, title}. */
+    get dayDetails() {
+        const iso = this.state.selected;
+        return (this.v.holidays || []).filter(h => h.date <= iso &&
+            DateTime.fromISO(h.date).plus({days: h.days - 1}).toISODate() >= iso);
+    }
     get months() {
         const days = this.v.days || {};
         const off = new Set(this.v.nonworking || []);
@@ -177,7 +184,7 @@ export class PbtoHolidays extends Component {
     setYear(delta) {
         const y = this.state.year + delta;
         if (!this.years.includes(y)) { return; }
-        this.state.year = y;
+        this.state.selected = ""; this.state.year = y;
         this.load();
     }
     setCompare(on) {
@@ -192,7 +199,7 @@ export class PbtoHolidays extends Component {
     openDialog(mode) {
         const target = (this.d.targets || [])[0];
         if (!target) { return; }
-        this.state.open = { mode, companyId: target.company_id, country: this.v.code,
+        this.state.open = { mode, year: this.state.year, companyId: target.company_id, country: this.v.code,
                             label: `${target.company} · ${this.v.name}`, nonce: ++this._nonce };
     }
     onDialogDone() {
@@ -385,3 +392,6 @@ export class PbtoNextHolidays extends Component {
         return bits.join(" · ");
     }
 }
+
+// Register after both sides of the shared dialog are defined.
+PbHolidays.components.PbtoHolidays = PbtoHolidays;

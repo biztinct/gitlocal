@@ -33,6 +33,7 @@ OVERTIME_PROCESS_KEY = 'overtime'
 
 #: Set while the engine carries out the approval.
 ENGINE_APPLY = 'pb_ot_engine_apply'
+_APPLY_TOKEN = object()
 
 OFFICER_GROUP = 'hr_attendance.group_hr_attendance_officer'
 
@@ -299,20 +300,20 @@ class OvertimeRequestApproval(models.Model):
         # own gate has said yes — the audit-console pattern. `sudo()` does not
         # change `env.uid`, so every stamp and the whole trail keep the real
         # person's name.
-        self.sudo().with_context(**{ENGINE_APPLY: True}).action_approve()
+        self.sudo().with_context(**{ENGINE_APPLY: _APPLY_TOKEN}).action_approve()
         return True
 
     def _approval_reject(self, request, reason):
         self.ensure_one()
         if self.state == 'submitted':
-            self.sudo().with_context(**{ENGINE_APPLY: True}).action_refuse()
+            self.sudo().with_context(**{ENGINE_APPLY: _APPLY_TOKEN}).action_refuse()
         return True
 
     def _approval_return(self, request, reason):
         self.ensure_one()
         if self.state == 'submitted':
             self.sudo().with_context(
-                **{ENGINE_APPLY: True})._ot_chain().write({'state': 'draft'})
+                **{ENGINE_APPLY: _APPLY_TOKEN})._ot_chain().write({'state': 'draft'})
             self.sudo().message_post(
                 body=_("Sent back: %s", reason or _('no reason given')))
         return True
@@ -320,7 +321,7 @@ class OvertimeRequestApproval(models.Model):
     # ---------------------------------------------------------- the buttons
     def action_submit(self):
         result = super().action_submit()
-        if self.env.context.get(ENGINE_APPLY):
+        if self.env.context.get(ENGINE_APPLY) is _APPLY_TOKEN:
             return result
         for rec in self.filtered(lambda r: r.state == 'submitted'):
             try:
@@ -337,8 +338,10 @@ class OvertimeRequestApproval(models.Model):
         return result
 
     def action_approve(self):
-        if self.env.context.get(ENGINE_APPLY):
+        if self.env.context.get(ENGINE_APPLY) is _APPLY_TOKEN:
             return super().action_approve()
+        if any(r.state == 'submitted' and r.approval_state in ('approved', 'applied') for r in self):
+            raise UserError(_('Already approved. Open Verify hours to finish the checks.'))
         routed = self.env['hr.overtime.request']
         for rec in self:
             request = rec._ot_open_request() if rec._ot_engine_managed() \
@@ -358,8 +361,10 @@ class OvertimeRequestApproval(models.Model):
         return True
 
     def action_refuse(self):
-        if self.env.context.get(ENGINE_APPLY):
+        if self.env.context.get(ENGINE_APPLY) is _APPLY_TOKEN:
             return super().action_refuse()
+        if any(r.state == 'submitted' and r.approval_state in ('approved', 'applied') for r in self):
+            raise UserError(_('Already approved. Open Verify hours to finish the checks.'))
         routed = self.env['hr.overtime.request']
         for rec in self:
             request = rec._ot_open_request() if rec._ot_engine_managed() \
@@ -420,6 +425,6 @@ class BizApprovalRequestSeatOvertime(models.Model):
             people.discard(False)
             if row and people:
                 row.with_context(
-                    **{ENGINE_APPLY: True}).write({
+                    **{ENGINE_APPLY: _APPLY_TOKEN}).write({
                         'seat_user_ids': [(4, uid) for uid in sorted(people)]})
         return seats

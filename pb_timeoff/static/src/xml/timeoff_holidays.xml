@@ -16,7 +16,7 @@
           <button type="button" t-attf-class="{{ showCompare ? 'on' : '' }}" t-att-aria-pressed="showCompare ? 'true' : 'false'"
                   t-on-click="() => this.setCompare(true)">Compare countries</button>
         </div>
-        <div class="cal-month">
+        <div t-if="!props.year" class="cal-month">
           <button type="button" class="icb" aria-label="Previous year" title="Previous year" t-att-disabled="!canPrev" t-on-click="() => this.setYear(-1)"><span t-out="ic('chevronL', 16)"/></button>
           <b t-esc="state.year"/>
           <button type="button" class="icb" aria-label="Next year" title="Next year" t-att-disabled="!canNext" t-on-click="() => this.setYear(1)"><span t-out="ic('chevronR', 16)"/></button>
@@ -28,7 +28,7 @@
       </div>
 
       <!-- the catch-up line: only when something is missing -->
-      <div t-foreach="catchupLines" t-as="cl" t-key="cl.code" class="hol-catchup" role="status">
+      <div t-foreach="props.manage ? catchupLines : []" t-as="cl" t-key="cl.code" class="hol-catchup" role="status">
         <span class="i" t-out="ic('alert', 16)"/>
         <span class="tx" t-esc="cl.sentence"/>
         <button type="button" class="pbto-btn tiny" t-on-click="() => this.openReview(cl.code)">Review</button>
@@ -53,7 +53,7 @@
           <div t-if="!(d.compare or {}).rows or !d.compare.rows.length" class="pbto-empty small">
             <span class="i" t-out="ic('sun', 26)"/>
             <div class="t" t-esc="emptyYearText"/>
-            <div class="s">Pick a country above to add its holidays.</div>
+            <div class="s">Pick a country to see its year.</div>
           </div>
           <div t-else="" t-attf-class="hol-cmp-wrap {{ state.loading ? 'is-busy' : '' }}">
             <table class="hol-cmp">
@@ -79,7 +79,7 @@
         </t>
 
         <!-- ================= Year view, one country ================= -->
-        <t t-elif="!(v.holidays or []).length">
+        <t t-else=""><t t-if="!(v.holidays or []).length">
           <div class="pbto-empty hol-empty">
             <span class="i" t-out="ic('sun', 30)"/>
             <div class="t" t-esc="emptyCountryText"/>
@@ -93,7 +93,6 @@
             </div>
           </div>
         </t>
-        <t t-else="">
           <div t-attf-class="hol-cols {{ state.loading ? 'is-busy' : '' }}">
             <div class="hol-left">
               <div class="hol-key">
@@ -107,12 +106,17 @@
                     <em t-foreach="weekLetters" t-as="wl" t-key="wl.key" aria-hidden="true" t-esc="wl.l"/>
                     <t t-foreach="mo.cells" t-as="c" t-key="c.key">
                       <span t-if="c.blank" aria-hidden="true"/>
-                      <span t-elif="c.title" t-att-class="c.cls" t-att-title="c.title" t-att-aria-label="c.label" role="img" t-esc="c.n"/>
+                      <span t-elif="c.title" t-att-class="c.cls" t-att-title="c.title" t-att-aria-label="c.label" role="button" tabindex="0" t-on-click="() => state.selected = c.key" t-on-keydown.enter="() => state.selected = c.key" t-on-keydown.space.prevent="() => state.selected = c.key" t-esc="c.n"/>
                       <span t-else="" t-att-class="c.cls" t-esc="c.n"/>
                     </t>
                   </div>
                 </div>
               </div>
+            </div>
+            <div t-if="dayDetails.length" class="wf-day" role="status">
+              <b t-esc="state.selected"/>
+              <span t-foreach="dayDetails" t-as="day" t-key="day_index" t-esc="day.name + ' · ' + day.kind_label"/>
+              <button class="pbto-btn ghost" t-on-click="() => state.selected = ''">Close</button>
             </div>
             <div class="hol-right">
               <div class="hol-stat">
@@ -136,7 +140,7 @@
         </t>
 
         <!-- ================= Working-hours calendars ================= -->
-        <div class="hol-cals">
+        <div t-if="props.manage" class="hol-cals">
           <button type="button" class="hol-cals-t" t-att-aria-expanded="state.cals.open ? 'true' : 'false'" t-on-click="toggleCalendars">
             <span t-attf-class="chev {{ state.cals.open ? 'open' : '' }}" t-out="ic('chevronR', 14)"/>
             <span>Working-hours calendars</span>
@@ -159,7 +163,7 @@
                       <td class="n" t-esc="num(row.people)"/>
                       <td class="n" t-esc="row.holidays"/>
                       <td>
-                        <select t-if="state.cals.data.can_edit" class="hol-sel" t-att-aria-label="row.name"
+                        <select t-if="props.manage and state.cals.data.can_edit" class="hol-sel" t-att-aria-label="row.name"
                                 t-att-disabled="state.cals.saving === row.id" t-on-change="(ev) => this.setCalCountry(row, ev)">
                           <option t-if="!row.country_id" value="" selected="selected">No country set</option>
                           <option t-foreach="state.cals.data.choices" t-as="ch" t-key="ch.id" t-att-value="ch.id"

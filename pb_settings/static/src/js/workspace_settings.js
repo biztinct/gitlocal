@@ -29,7 +29,7 @@ const workspaceSections = {
         [_t("Employee lifecycle"), ["doc_studio", "pb_lifecycle.action_journey_template", "journeys", "*"]]],
     hiring: [[_t("Recruitment"), ["hiring_setup", "hiring_forms", "hiring_rules", "*"]],
         [_t("Assessment and offers"), ["hiring_criteria", "hiring_bgv_lines", "hiring_doc_lines"]]],
-    workforce: [[_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "attendance_connectors"]],
+    workforce: [[_t("Guided setup"), ["setup"]], [_t("Leave and devices"), ["leave_kinds", "pb_timeoff.action_calendar_settings", "attendance_connectors"]],
         [_t("Self-service"), ["employee_self_service"]], [_t("Overtime rules"), ["work_rules", "pb_hr_workforce.action_pb_ot_ceiling"]]],
     expenses: [[_t("Travel policy"), ["pb_business_trip.action_pb_trip_policy", "pb_business_trip.action_pb_trip_expense_category"]],
         [_t("Claim rules"), ["pb_expense_allowance.action_pb_expense_allowance", "pb_expense_payroll.action_pb_expense_pay_setup", "*"]]],
@@ -66,7 +66,8 @@ function actionCard(xmlid, label, sub, icon, groups) {
 }
 const shortcuts = {
     workforce: [
-        actionCard("pb_hr_workforce.action_pb_ot_ceiling", _t("Overtime Ceilings"), _t("Set daily, weekly, fortnightly, monthly and annual overtime limits."), "sliders", ["hr_attendance.group_hr_attendance_manager"]),
+        actionCard("pb_timeoff.action_calendar_settings", _t("Holiday calendars"), _t("Add standard holidays, compare countries and publish changes."), "calendar", ["hr_holidays.group_hr_holidays_user"]),
+        actionCard("pb_hr_workforce.action_pb_ot_ceiling", _t("Overtime checks and limits"), _t("Set daily, weekly, fortnightly, monthly and annual overtime limits."), "sliders", ["hr_attendance.group_hr_attendance_manager"]),
     ],
     people: [
         actionCard("pb_org_structure.action_pb_org_jobs", _t("Job structure"), _t("Maintain jobs and levels."), "briefcase", ["hr.group_hr_user", "pb_hiring.group_hiring_manager"]),

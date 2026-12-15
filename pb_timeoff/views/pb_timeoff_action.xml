@@ -81,4 +81,9 @@
             </p>
         </field>
     </record>
+    <record id="action_calendar_settings" model="ir.actions.client">
+        <field name="name">Holiday calendars</field>
+        <field name="tag">pb_holidays</field>
+        <field name="context">{'calendar_setup': True}</field>
+    </record>
 </odoo>

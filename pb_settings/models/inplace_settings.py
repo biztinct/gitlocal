@@ -161,9 +161,35 @@ class PbSettingsInPlace(models.AbstractModel):
             'company': company.name or '',
             'own': bool(own),
             'can_write': can_write,
+            'plans': company.sudo().pb_ot_plans or {},
+            'teams': self.env['hr.department'].sudo().search_read(
+                [('company_id', '=', company.id)], ['name'], order='name'),
             'caps': caps(current) if current else caps(Ceiling.new({})),
             'defaults': caps(shared) if shared else caps(Ceiling.new({})),
         }
+
+    @api.model
+    def save_ot_checks(self, team, checks):
+        self._ot_model().check_access('write')
+        self.env['pb.ot.desk']._require_manager()
+        company = self.env.company
+        if team != 'all' and not self.env['hr.department'].sudo().search_count([
+                ('company_id', '=', company.id), ('id', '=', int(team))]):
+            raise ValidationError(self.env._('Choose a team in this company.'))
+        keys = {'consent', 'manager', 'reference', 'timesheet'}
+        if checks is not False and (not isinstance(checks, dict) or set(checks) != keys or
+                                    not all(type(v) is bool for v in checks.values())):
+            raise ValidationError(self.env._('Check each choice and try again.'))
+        self.env.cr.execute('SELECT id FROM res_company WHERE id=%s FOR UPDATE', [company.id])
+        company = company.sudo()
+        company.invalidate_recordset(['pb_ot_plans'])
+        plans = dict(company.pb_ot_plans or {})
+        if checks is False:
+            plans.pop(team, None)
+        else:
+            plans[team] = checks
+        company.pb_ot_plans = plans
+        return self.ot_ceiling()
 
     @api.model
     def ot_ceiling_save(self, changes):

@@ -228,12 +228,9 @@ export class PbLeaveSetUp extends Component {
     // ------------------------------------------------------------ step 4
     /** That country's Holiday calendar (Time off › Holiday calendar, the country picked); Back returns here. */
     async openHolidays(country) {
-        try {
-            await this.action.doAction(HOLIDAYS_DOOR, { additionalContext: {
-                pb_shell_lens: "timeoff", pb_cmd: `tab_holidays:${country.code}` } });
-        } catch {
-            await this.action.doAction(HOLIDAYS_SCREEN);
-        }
+        await this.action.doAction("pb_timeoff.action_calendar_settings", {
+            additionalContext: { holiday_country: country.code },
+        });
     }
     holidayCount(country) {
         const n = country.count, year = this.d.holidays.year;

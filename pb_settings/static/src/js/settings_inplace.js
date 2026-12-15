@@ -1130,6 +1130,7 @@ export class SettingsInPlace extends Component {
                 this.state.data = await this.orm.call("pb.settings", "demo_state", []);
             } else if (this.kind === "ot") {
                 this.state.data = await this.orm.call("pb.settings", "ot_ceiling", []);
+                this.selectTeam("all");
             } else if (this.kind === "learning") {
                 const d = await this.orm.call("pb.training", "settings_get", []);
                 if (!d || d.allowed === false) return this.props.unavailable();
@@ -1274,6 +1275,26 @@ export class SettingsInPlace extends Component {
     capLine(key) {
         const d = this.state.data;
         return d ? _t("Default: %s", hoursText(d.defaults[key])) : "";
+    }
+    get checkFields() {
+        return [{key:"consent", label:_t("Date the employee agreed")},
+                {key:"manager", label:_t("Date the manager approved")},
+                {key:"reference", label:_t("Approval email or document reference")},
+                {key:"timesheet", label:_t("Timesheet reference after work")}];
+    }
+    selectTeam(team) {
+        this.state.team = team;
+        const plans = this.state.data.plans;
+        this.state.checks = {...(plans[team] || plans.all || {consent:true, manager:true, reference:true, timesheet:true})};
+    }
+    async saveChecks(reset) {
+        this.state.busy = "checks";
+        try {
+            this.state.data = await this.orm.call("pb.settings","save_ot_checks",[this.state.team, reset ? false : this.state.checks]);
+            this.selectTeam(this.state.team);
+            this.state.checkNote = _t("Saved for new submissions.");
+        } catch (e) { this.state.checkNote = e.data?.message || e.message; }
+        finally { this.state.busy = null; }
     }
     saveCap(key, value) {
         const before = this.state.data.caps[key];

@@ -23,7 +23,7 @@
                  the user re-derive where they are on every arrival. -->
             <div class="eyebrow"><span class="i" t-out="ic('zap',15)"/> Overtime</div>
             <h1>Approve overtime &amp; manage limits</h1>
-            <div class="sub">Org-wide queue · ceiling context · bonus-hours overflow</div>
+            <div class="sub">Review requests and check approved hours before payroll.</div>
           </div>
           <button t-if="state.data.can_view_bonus" class="pbot-btn ghost" t-on-click="openBonus" data-coach="wf-ot-bonus">
             <span t-out="ic('coins',16)"/><span>Bonus Hours</span>
@@ -41,7 +41,7 @@
         <!-- queue -->
         <section class="pbot-panel pbot-queuepanel" data-coach="wf-ot-queue">
           <div class="panel-h">
-            <div class="ttl"><span t-out="ic('inbox',18)"/> Approval queue</div>
+            <div class="ttl"><span t-out="ic('inbox',18)"/> Overtime requests</div>
           </div>
 
           <!-- A pure bonus viewer has no queue: the desk's own sentence, no panel. -->
@@ -100,7 +100,7 @@
               </label>
               <img class="av" t-att-src="q.employee.avatar_url" alt=""/>
               <div class="who">
-                <div class="nm" t-esc="q.employee.name"/>
+                <button type="button" class="nm wf-person" t-on-click="() => this.openHours(q)" t-esc="q.employee.name"/>
                 <div class="dt"><t t-esc="q.date"/><t t-if="q.employee.department"> · <t t-esc="q.employee.department"/></t></div>
               </div>
               <div class="typ">
@@ -136,7 +136,10 @@
                 </button>
               </div>
               <div t-else="" class="acts">
-                <span t-attf-class="stchip is-{{ q.state }}" t-esc="q.state_label"/>
+                <button t-if="q.verify or q.attention" class="pbot-btn tiny ghost" t-on-click="() => this.openHours(q)">
+                  <t t-if="q.verify and q.issues.length">Verify hours</t><t t-else="">Review issue</t>
+                </button>
+                <span t-else="" t-attf-class="stchip is-{{ q.state }}" t-esc="q.state_label"/>
               </div>
               <div t-if="state.rowResults[q.id] and !state.rowResults[q.id].ok" class="rowerr"
                    t-esc="state.rowResults[q.id].error"/>
@@ -292,6 +295,32 @@
       </div>
 
       <!-- ============================ refuse modal ======================= -->
+      <div t-if="state.review" class="pbot-modal-scrim wf-scrim" t-on-click.self="() => state.review = null" t-on-keydown.esc="() => state.review = null">
+        <t t-set="r" t-value="state.review"/>
+        <div class="pbot-modal wf-check" role="dialog" aria-modal="true" aria-label="Overtime details">
+          <div class="m-h"><span t-esc="r.employee.name"/><button class="pbot-btn ghost" t-on-click="() => state.review = null">Close</button></div>
+          <div class="m-b">
+            <b><t t-esc="r.date"/> · <t t-esc="r.type_label"/> · <t t-esc="r.split.entry"/> hours</b>
+            <p t-esc="r.reason"/>
+            <div class="wf-split"><span><b t-esc="r.split.approved"/> regular overtime hours</span>
+              <span><b t-esc="r.split.bonus"/> bonus hours</span><span t-esc="r.rate"/></div>
+            <h5>Approval history</h5>
+            <p t-foreach="r.history" t-as="h" t-key="h_index"><t t-esc="h.name"/> · <t t-esc="h.action === 'approve' ? 'Approved' : h.action"/> · <t t-esc="h.date"/></p>
+            <p t-if="!r.history.length" t-esc="r.state_label"/>
+            <t t-if="r.verify">
+              <h5>Approved · checks still open</h5>
+              <p>The decision is recorded. Check the hours and add the missing details. No second approval is needed.</p>
+              <label t-if="r.plan.consent">Employee agreed on<input type="date" t-att-max="r.date" t-model="r.proof.consent"/></label>
+              <label t-if="r.plan.manager">Manager approved on<input type="date" t-att-max="r.date" t-model="r.proof.manager"/></label>
+              <label t-if="r.plan.reference">Approval reference<input t-model="r.proof.reference" placeholder="Email or signed form number"/></label>
+              <label t-if="r.plan.timesheet">Timesheet reference<input t-model="r.proof.timesheet" placeholder="Approved timesheet number"/></label>
+            </t>
+            <p t-if="r.can_act and r.issues.length">After approval, these checks must be completed before payroll.</p>
+            <div role="status" class="wf-warning" t-if="r.message or r.issues.length or r.block" t-esc="r.message || r.issues.join(' ') || r.block"/>
+            <button t-if="r.verify" class="pbot-btn primary" t-att-disabled="state.busy" t-on-click="verifyHours">Save and check hours</button>
+          </div>
+        </div>
+      </div>
       <div t-if="state.refuseOpen" class="pbot-modal-scrim" t-on-click="cancelRefuse">
         <div class="pbot-modal" t-on-click="(ev) => ev.stopPropagation()">
           <div class="m-h">Refuse overtime</div>
