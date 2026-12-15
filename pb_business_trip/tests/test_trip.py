@@ -57,6 +57,17 @@ class TestBusinessTrip(TransactionCase):
         cls.d1 = cls.monday + timedelta(days=1)   # Tue
         cls.d3 = cls.monday + timedelta(days=3)   # Thu
 
+    def setUp(self):
+        super().setUp()
+        # These cases exercise the original fixed ladder. A seeded route
+        # replaces that ladder on an upgraded database. Isolate only those
+        # tests, inside the rolled-back test transaction.
+        if self._testMethodName.startswith(('test_01_', 'test_02_', 'test_03_', 'test_04_',
+                                            'test_05_', 'test_06_', 'test_07_', 'test_12_')):
+            self.env['biz.approval.binding'].sudo().search([
+                ('company_id', '=', self.company.id), ('process_id.key', '=', 'trip'),
+            ]).write({'active': False})
+
     # ------------------------------------------------------------ helpers
     def _trip(self, employee=None, d_from=None, d_to=None, rate=200000.0,
               policy=None):

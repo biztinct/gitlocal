@@ -168,6 +168,8 @@ class TestInboxFacade(MatrixCase):
             inbox.decide(request.id, step.key, 'approve')
 
     def test_u10_an_arranged_exception_opens_the_way_behind_a_real_reason(self):
+        # The exception notification goes to a visible owner in this company.
+        self.seeded_workflow().owner_user_id = self.boss
         held = self.env['biz.approval.responsibility'].sudo().search([
             ('company_id', '=', self.company.id),
             ('role_id', '=', self.role_approver.id), ('active', '=', True)])

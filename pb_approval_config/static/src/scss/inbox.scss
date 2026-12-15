@@ -194,7 +194,7 @@
             color: var(--pbim-rose);
             i { background: var(--pbim-rose); }
         }
-        &.pbam-rdot-skipped { opacity: .55; }
+        &.pbam-rdot-skipped i { opacity: .55; }
     }
     .pbam-rline {
         width: 22px; height: 2px; margin: 0 6px; background: var(--pbim-line);
@@ -280,7 +280,7 @@
         &.pbam-tl-bad .pbam-tldot {
             background: var(--pbim-rose); color: var(--pbim-surface);
         }
-        &.pbam-tl-skipped { opacity: .6; }
+        &.pbam-tl-skipped .pbam-tldot { opacity: .6; }
     }
     .pbam-tldot {
         width: 26px; height: 26px; border-radius: 50%; position: relative;
