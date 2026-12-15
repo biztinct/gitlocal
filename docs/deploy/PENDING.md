@@ -6,12 +6,12 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Contracts page performance and hidden type labels | Ready. Clone upgrade, drawer, empty search and desktop and phone Chrome passed. | 7f90fea04 | pb_contract_lifecycle, installed databases | 16 Dec 08:50 Sydney |
 
 ## Released
 
 | Change | Released in Sydney | Version and verification |
 |---|---|---|
+| Contracts performance and mobile cards · 7f90fea04 | 16 December 2026, 09:06 Sydney | Normal pbrel-20261215-220142-6850 at 1e7c5afd0 OK. pb_contract_lifecycle 19.0.1.3.6 verified on five databases, zero upgrade errors, unchanged cron counts. Four public logins and internal template 200. Clone DEMO Contract, 60 cards, drawer and empty search passed in Chrome. 1440 and 390 px grids fit, sampled card contrast 4.65 or higher, visible focus. Clone scheduler ran during initial restore before isolation. Switched database owner to postgres and disabled jobs and mail before testing. No outgoing mail found. Removed clone and test captures. |
 | Server cleanup and retention · c59f93fd3, 672538e34 | 16 December 2026, 08:54 Sydney | Payobook19v2, all five databases. Six isolated tests passed, all latest catalogues and filestores checked. Daily run completed in 329 seconds, 69% disk used. Local alerts and local backups only. |
 | Leave approvals and travel settings · ae2462ce3 through 0680f048e | 15 December 2026, 22:35 Sydney | Owner approved with Questions after launch at 22:11. Combined risky pbrel-20261215-112617-1280 at 921d26068 OK. All five upgrades zero errors, job counts unchanged, four public logins and internal template HTTP 200. Verified 220 files and versions pb_approval_config 19.0.1.18.1, pb_business_trip 19.0.1.6.1, pb_settings 19.0.1.22.1. Clone 50/50 after correcting test fixtures. Chrome DEMO Leave check and DEMO Travel, 1440 and 390 px. Saved and reloaded rates, domestic and international, manager explanation, missing country, empty trips. No page overflow. Text contrast 4.75 or higher, buttons 6.84 at rest, hover 5.77 or higher, focus visible. |
 | Questions after launch · b7ec78962 | 15 December 2026, 22:35 Sydney | Same approved release 921d26068. pb_client_setup 19.0.9.0.0 verified on all five. Prior private checks 70 tests and Chrome passed. |
