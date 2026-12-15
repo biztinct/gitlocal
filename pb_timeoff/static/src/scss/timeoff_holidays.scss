@@ -165,6 +165,6 @@
 .pbto .pbto-hol {
     .hol-cols { grid-template-columns:minmax(0,1fr); }
     .gr span[role=button] { cursor:pointer; &:focus-visible { outline:2px solid #4435ad; } }
-    .wf-day { position:fixed; bottom:32px; left:50%; transform:translateX(-50%); z-index:101; width:min(94vw,520px); box-shadow:0 8px 36px #24204c33; }
+    .wf-day { position:fixed; bottom:32px; left:50%; transform:translateX(-50%); z-index:101; width:520px; max-width:94vw; box-shadow:0 8px 36px #24204c33; }
 }
 .pbhd .pbhd-journey-bar, .pbhd .pbhd-view-tabs { flex-wrap:wrap; }

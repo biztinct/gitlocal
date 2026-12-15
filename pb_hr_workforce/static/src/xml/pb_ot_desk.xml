@@ -296,7 +296,7 @@
       </div>
 
       <!-- ============================ refuse modal ======================= -->
-      <div t-if="state.review" class="pbot-modal-scrim wf-scrim" t-on-click.self="() => state.review = null" t-on-keydown.esc="() => state.review = null">
+      <div t-if="state.review" class="pbot-modal-scrim wf-scrim" t-on-click.self="() => state.review = null" t-on-keydown="reviewKey">
         <t t-set="r" t-value="state.review"/>
         <div class="pbot-modal wf-check" role="dialog" aria-modal="true" aria-label="Overtime details">
           <div class="m-h"><span t-esc="r.employee.name"/><button class="pbot-btn ghost" t-on-click="() => state.review = null">Close</button></div>

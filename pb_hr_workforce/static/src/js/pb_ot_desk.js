@@ -36,6 +36,9 @@ export class PbOtDesk extends Component {
     };
     static defaultProps = { embedded: false, pbCmd: { name: "", nonce: 0 } };
 
+    reviewKey(ev) {
+        if (ev.key === "Escape") this.state.review = null;
+    }
     setup() {
         this.orm = useService("orm");
         this.notif = useService("notification");

@@ -106,7 +106,7 @@
                     <em t-foreach="weekLetters" t-as="wl" t-key="wl.key" aria-hidden="true" t-esc="wl.l"/>
                     <t t-foreach="mo.cells" t-as="c" t-key="c.key">
                       <span t-if="c.blank" aria-hidden="true"/>
-                      <span t-elif="c.title" t-att-class="c.cls" t-att-title="c.title" t-att-aria-label="c.label" role="button" tabindex="0" t-on-click="() => state.selected = c.key" t-on-keydown.enter="() => state.selected = c.key" t-on-keydown.space.prevent="() => state.selected = c.key" t-esc="c.n"/>
+                      <span t-elif="c.title" t-att-class="c.cls" t-att-title="c.title" t-att-aria-label="c.label" role="button" tabindex="0" t-on-click="() => state.selected = c.key" t-on-keydown="ev => this.dayKey(ev, c)" t-esc="c.n"/>
                       <span t-else="" t-att-class="c.cls" t-esc="c.n"/>
                     </t>
                   </div>

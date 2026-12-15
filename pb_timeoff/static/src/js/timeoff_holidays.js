@@ -62,6 +62,12 @@ export class PbtoHolidays extends Component {
         onChanged: { type: Function, optional: true },
     };
 
+    dayKey(ev, cell) {
+        if (["Enter", " "].includes(ev.key)) {
+            ev.preventDefault();
+            this.state.selected = cell.key;
+        }
+    }
     setup() {
         this.orm = useService("orm");
         this.notif = useService("notification");
