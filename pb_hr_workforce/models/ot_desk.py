@@ -127,6 +127,19 @@ class PbOtDesk(models.AbstractModel):
             'bonus_presets': self._preset_list(),
         }
 
+    @api.model
+    def start_hours(self, employee_id, day, kind, hours, reason):
+        self._require_manager()
+        employee = self.env['hr.employee'].search([
+            ('id', '=', int(employee_id)), ('company_id', 'in', self._co_ids())], limit=1)
+        if not employee or not day or not reason.strip() or not 0 < float(hours) <= 24:
+            raise UserError(_('Choose an employee and work day, enter up to 24 hours and add a reason.'))
+        row = self.env['hr.overtime.request'].create({
+            'employee_id': employee.id, 'company_id': employee.sudo().company_id.id,
+            'date': day, 'overtime_type': kind, 'planned_hours': float(hours), 'reason': reason.strip()})
+        row.action_submit()
+        return row.id
+
     def _verification(self):
         """Use the latest attempt only. A recorded decision is never a new vote."""
         if not self._ot_can_act():
@@ -353,6 +366,7 @@ class PbOtDesk(models.AbstractModel):
             {'key': 'verify', 'label': _('Verify hours'), 'filters': {'status': ['verify']}},
             {'key': 'attention', 'label': _('Needs attention'), 'filters': {'status': ['attention']}},
             {'key': 'ready', 'label': _('Processed'), 'filters': {'status': ['approved']}},
+            {'key': 'all_requests', 'label': _('All requests'), 'filters': {}},
             {'key': 'declined', 'label': _('Declined'), 'filters': {'status': ['refused']}},
             {'key': 'approved_month', 'label': _('Approved this month'),
              'filters': {'status': ['approved'], 'day': {'preset': 'this_month'}}},
@@ -423,6 +437,15 @@ class PbOtDesk(models.AbstractModel):
             'month_total': round(sum(by_type.values()), 2),
             'over_ceiling': over_ceiling,
         }
+        if self._ot_can_act():
+            stages = [('todo', self._waiting_domain()), ('verify', [('id', 'in', verify)]),
+                      ('attention', [('id', 'in', attention)]), ('ready', [('state', '=', 'approved')])]
+            out['stages'] = {}
+            for key, domain in stages:
+                rows = Req.search(domain + [('employee_id.company_id', 'in', co_ids)])
+                out['stages'][key] = {'count': len(rows), 'hours': round(sum(
+                    (r.approved_hours + r.bonus_hours if key == 'ready' else r.actual_hours or r.planned_hours)
+                    for r in rows), 2)}
         # month bonus-hours total — bonus viewers only (rail 2 / restriction)
         if self._is_bonus_viewer():
             bgroups = Req.read_group(

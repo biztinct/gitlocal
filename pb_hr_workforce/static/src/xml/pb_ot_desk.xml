@@ -17,24 +17,32 @@
           <!-- W17: the shell's rail already says "OVERTIME", so the embedded
                lens drops the title block only. The Bonus Hours button beside it
                is a door, not chrome, and stays. -->
-          <div t-if="!props.embedded">
+          <div class="wf-title">
             <!-- P2 §3.10: the eyebrow says what the RAIL says. A cockpit whose
                  hero calls itself something the sidebar has never heard of makes
                  the user re-derive where they are on every arrival. -->
-            <div class="eyebrow"><span class="i" t-out="ic('zap',15)"/> Overtime</div>
-            <h1>Approve overtime &amp; manage limits</h1>
+
+            <h1>Overtime</h1>
             <div class="sub">Review requests and check approved hours before payroll.</div>
           </div>
+          <button t-if="state.data.can_act" class="pbot-btn ghost" t-on-click="() => this.showRules()">Overtime rules</button>
+          <button t-if="state.data.can_act" class="pbot-btn primary" t-on-click="startHours">+ New request</button>
           <button t-if="state.data.can_view_bonus" class="pbot-btn ghost" t-on-click="openBonus" data-coach="wf-ot-bonus">
             <span t-out="ic('coins',16)"/><span>Bonus Hours</span>
           </button>
         </div>
 
+        <div t-if="state.data.can_act" class="wf-stages">
+          <button t-foreach="stages" t-as="stage" t-key="stage.key" t-attf-class="wf-stage {{stage.key}} {{kit.viewKey === stage.key ? 'active' : ''}}" t-on-click="() => kit.useView(stage.key)">
+            <span t-out="ic(stage.icon,17)"/><b t-esc="stage.label"/>
+            <strong t-esc="stage.count || 0"/><small><t t-esc="stage.hours || 0"/> h · <t t-esc="stage.hint"/></small>
+          </button>
+        </div>
         <!-- The numbers: one quiet line (QUIET_BOARD_ROLLOUT). Amber when
              requests wait on an approver, rose when people are near or over
              a ceiling. The month's hours per overtime type follow, neutral. -->
         <t t-call="pb_import_kit.QuietGlance">
-          <t t-set="qGlance" t-value="glance"/>
+          <t t-set="qGlance" t-value="glance.slice(3)"/>
           <t t-set="qGlanceOn" t-value="glanceOn"/>
         </t>
 
@@ -296,6 +304,22 @@
       </div>
 
       <!-- ============================ refuse modal ======================= -->
+      <div t-if="state.draft" class="pbot-modal-scrim wf-scrim">
+        <t t-set="d" t-value="state.draft"/>
+        <div class="pbot-modal wf-check" role="dialog" aria-modal="true" aria-label="New request">
+          <div class="m-h">New overtime request<button class="pbot-btn ghost" t-on-click="() => state.draft = null">Close</button></div>
+          <div class="m-b">
+            <label>Find an employee<input t-model="d.query" t-on-input="ev => this.searchStaff(ev)" placeholder="Search by name"/></label>
+            <label>Employee<select t-model="d.employee" class="form-select"><option value="">Choose a person</option><option t-foreach="d.people" t-as="e" t-key="e.id" t-att-value="'' + e.id" t-esc="e.name"/></select></label>
+            <label>Day worked<input type="date" t-model="d.day"/></label>
+            <label>Type<select class="form-select" t-model="d.kind"><option value="weekday">Weekday</option><option value="weekend">Weekend</option><option value="holiday">Public holiday</option><option value="night">Night</option></select></label>
+            <label>Hours requested<input type="number" min="0.01" max="24" step="0.25" t-model="d.hours"/></label>
+            <label>Reason<textarea t-model="d.reason"/></label>
+            <p t-if="d.error" role="alert" t-esc="d.error"/>
+            <button class="pbot-btn primary" t-on-click="submitHours" t-att-disabled="state.busy or !d.day or !d.employee or !d.reason.trim()">Send for approval</button>
+          </div>
+        </div>
+      </div>
       <div t-if="state.review" class="pbot-modal-scrim wf-scrim" t-on-click.self="() => state.review = null" t-on-keydown="reviewKey">
         <t t-set="r" t-value="state.review"/>
         <div class="pbot-modal wf-check" role="dialog" aria-modal="true" aria-label="Overtime details">

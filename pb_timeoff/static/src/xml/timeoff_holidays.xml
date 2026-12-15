@@ -11,7 +11,7 @@
         <div class="ttl"><span t-out="ic('sun', 18)"/> <t t-esc="title"/></div>
         <span class="sp"/>
         <div t-if="countryMode" class="seg" role="group" aria-label="How to show the holidays">
-          <button type="button" t-attf-class="{{ showCompare ? '' : 'on' }}" t-att-aria-pressed="showCompare ? 'false' : 'true'"
+          <button t-if="!props.year or showCompare" type="button" t-attf-class="{{ showCompare ? '' : 'on' }}" t-att-aria-pressed="showCompare ? 'false' : 'true'"
                   t-on-click="() => this.setCompare(false)">Year view</button>
           <button type="button" t-attf-class="{{ showCompare ? 'on' : '' }}" t-att-aria-pressed="showCompare ? 'true' : 'false'"
                   t-on-click="() => this.setCompare(true)">Compare countries</button>
@@ -84,8 +84,8 @@
             <span class="i" t-out="ic('sun', 30)"/>
             <div class="t" t-esc="emptyCountryText"/>
             <div t-if="canAdd" class="s">Add them in one of three ways.</div>
-            <div t-elif="!(d.targets or []).length" class="s">No working-hours calendar is set to this country yet. Set one under Working-hours calendars below.</div>
-            <div t-else="" class="s">The HR team adds them on the Holidays screen.</div>
+            <div t-elif="props.manage and !(d.targets or []).length" class="s">No working-hours calendar is set to this country yet. Set one under Working-hours calendars below.</div>
+            <div t-else="" class="s">Your HR team can add holidays in Workforce settings.</div>
             <div t-if="canAdd" class="hol-ways">
               <button type="button" class="pbto-btn primary" t-on-click="() => this.openDialog('one')"><span t-out="ic('plus', 14)"/><span>Add a day</span></button>
               <button type="button" class="pbto-btn ghost" t-on-click="() => this.openDialog('import')"><span t-out="ic('upload', 14)"/><span>Import calendar</span></button>

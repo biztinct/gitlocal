@@ -168,3 +168,14 @@
     .wf-day { position:fixed; bottom:32px; left:50%; transform:translateX(-50%); z-index:101; width:520px; max-width:94vw; box-shadow:0 8px 36px #24204c33; }
 }
 .pbhd .pbhd-journey-bar, .pbhd .pbhd-view-tabs { flex-wrap:wrap; }
+
+.pbhd {
+    .pbhd-import-field .pbhd-select { max-width:100%; min-width:0; width:100%; }
+    .pbhd-import-field textarea.pbhd-select { line-height:1.7; font-weight:500; }
+    .pbto-hol .panel-h, .pbhd-import-row, .pbhd-version { flex-wrap:wrap; }
+    .pbto-hol .hol-empty { padding:14px; }
+    .pbhd-import-issue { color:#704508; }
+    .wf-countries input { max-width:100%; }
+    .pbhd-import-modal .pbim-modal__foot { flex-wrap:wrap; }
+    button:focus-visible { outline:3px solid #5140ab; outline-offset:2px; }
+}

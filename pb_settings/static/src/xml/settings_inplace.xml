@@ -129,7 +129,7 @@
               </select>
               <p class="pbsf-muted" t-esc="state.data.plans[state.team] ? 'Custom checks in use' : state.data.plans.all ? 'Using company checks' : 'Using existing rules. The suggested choices below only apply once saved.'"/>
               <GsSwitchRow t-foreach="checkFields" t-as="field" t-key="field.key" label="field.label" value="state.checks[field.key]" disabled="!state.data.can_write or !!state.busy" onChange="v => state.checks[field.key] = v"/>
-              <div class="my-3"><b t-esc="Object.values(state.checks).filter(Boolean).length"/> checks before payroll</div>
+              <div class="my-3"><b t-esc="Object.values(state.checks).filter(v => v).length"/> checks before payroll</div>
               <button class="btn btn-primary" t-att-disabled="!state.data.can_write or !!state.busy" t-on-click="() => this.saveChecks(false)">Save checks</button>
               <button t-if="state.data.plans[state.team]" class="btn btn-link" t-att-disabled="!state.data.can_write or !!state.busy" t-on-click="() => this.saveChecks(true)">Use defaults</button>
               <p role="status" t-esc="state.checkNote"/>

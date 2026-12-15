@@ -36,6 +36,46 @@ export class PbOtDesk extends Component {
     };
     static defaultProps = { embedded: false, pbCmd: { name: "", nonce: 0 } };
 
+    get stages() {
+        const values = this.kpis.stages || {};
+        return [
+            ["todo", _t("Waiting for a decision"), _t("Approval"), "inbox"],
+            ["verify", _t("Approved · Check hours"), _t("Verification"), "clock"],
+            ["attention", _t("Needs attention"), _t("Review"), "zap"],
+            ["ready", _t("Processed"), _t("Pay or time off"), "check"],
+        ].map(([key, label, hint, icon]) => ({key, label, hint, icon, ...values[key]}));
+    }
+    showRules() {
+        document.querySelector('[data-coach="wf-ot-rules"]')?.scrollIntoView({block:"start"});
+    }
+    startHours() {
+        this.state.draft = {employee:"", day:"", kind:"weekday", hours:1, reason:"", people:[], query:"", error:""};
+        this.findStaff();
+    }
+    searchStaff(ev) {
+        this.state.draft.employee = "";
+        this.state.draft.query = ev.target.value;
+        this.findStaff();
+    }
+    async findStaff() {
+        const d = this.state.draft;
+        const query = d.query;
+        const people = await this.orm.searchRead("hr.employee", [["name","ilike",query]], ["name"], {limit:25});
+        if (d.query === query) d.people = people;
+    }
+    async submitHours() {
+        if (this.state.busy) return;
+        this.state.busy = true;
+        const d = this.state.draft;
+        try {
+            await this.orm.call(MODEL, "start_hours", [Number(d.employee), d.day, d.kind, Number(d.hours), d.reason]);
+            this.state.draft = null;
+            this.notif.add(_t("Overtime submitted."), {type:"success"});
+            await this.load();
+            await this.kit.refresh();
+        } catch (e) { d.error = this._err(e); }
+        finally { this.state.busy = false; }
+    }
     reviewKey(ev) {
         if (ev.key === "Escape") this.state.review = null;
     }
