@@ -252,6 +252,17 @@ export class PbOtDesk extends Component {
         return p >= 90 ? "rose" : p >= 70 ? "amber" : "ok";
     }
 
+    exportQueue() {
+        const rows = [["Employee","Work day","Type","Hours","Within limit","Bonus","Stage"],
+            ...this.queue.map(q => [q.employee.name,q.date,q.type_label,q.split.entry,q.split.approved,q.split.bonus,
+                q.attention ? "Needs attention" : q.verify ? "Approved, awaiting checks" : q.state_label])];
+        const quote = s => '"' + String(s ?? "").replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""') + '"';
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([rows.map(row => row.map(quote).join(",")).join("\r\n")], {type:"text/csv"}));
+        a.download = "Overtime.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
     openHours(q) {
         this.state.review = {...q, proof: {...q.proof}, message: ""};
     }

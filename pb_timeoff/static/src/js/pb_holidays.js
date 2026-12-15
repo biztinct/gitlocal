@@ -192,10 +192,46 @@ export class PbHolidays extends Component {
         f.lines = lines.join("\n");
         f.source = (previous ? "Copied from last year" : "National suggestions") + " · " + f.country + " " + this.state.year;
     }
+    async importCsv(ev) {
+        const file = ev.target.files[0];
+        const f = this.state.importing;
+        if (!file || !f || f.lines) return;
+        ev.target.value = "";
+        try {
+            if (file.size > 200000) throw new Error(_t("Choose a CSV file smaller than 200 KB."));
+            const lines = [];
+            for (const raw of (await file.text()).split(/\r?\n/)) {
+                if (!raw.trim()) continue;
+                const cells = [];
+                let value = "", quoted = false;
+                for (let i = 0; i < raw.length; i++) {
+                    const ch = raw[i];
+                    if (quoted && ch === '"' && raw[i+1] === '"') { value += '"'; i++; }
+                    else if (ch === '"') quoted = !quoted;
+                    else if (!quoted && ch === ",") { cells.push(value.trim()); value = ""; }
+                    else value += ch;
+                }
+                cells.push(value.trim());
+                if (!lines.length && cells[0].toLowerCase() === "name" && cells[1]?.toLowerCase() === "start") continue;
+                if (quoted || cells.length < 2 || cells.length > 4 || raw.includes("|")) {
+                    throw new Error(_t("Use one row per holiday with name, start, end and type."));
+                }
+                lines.push(cells.join(" | "));
+            }
+            f.lines = lines.join("\n");
+            f.source = file.name;
+        } catch(e) { this.notif.add(this._err(e),{type:"danger"}); }
+    }
+    restoreBatch(batch) {
+        this.startImport(batch);
+        this.state.importing.source = _t("Copy of %s", batch.source);
+        this.state.importing.lines = batch.rows.filter(r => r.decision === "include")
+            .map(r => [r.name,r.date,r.date_to,r.kind].join(" | ")).join("\n");
+    }
     downloadYear() {
-        const csv = [["Name","Start","End","Country","Company","Type"], ...this.columns
+        const csv = [["Name","Start","End","Type"], ...this.columns
             .filter(c => c.country_code === this.state.country)
-            .flatMap(c => c.rows.map(r => [r.name,r.date,r.date_to,c.country,c.company || c.name,r.kind]))];
+            .flatMap(c => c.rows.map(r => [r.name,r.date,r.date_to,r.kind]))];
         const quote = s => '"' + String(s || "").replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""') + '"';
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([csv.map(r => r.map(quote).join(",")).join("\r\n")], {type:"text/csv"}));

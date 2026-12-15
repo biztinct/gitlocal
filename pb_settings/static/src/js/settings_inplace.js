@@ -1130,6 +1130,7 @@ export class SettingsInPlace extends Component {
                 this.state.data = await this.orm.call("pb.settings", "demo_state", []);
             } else if (this.kind === "ot") {
                 this.state.data = await this.orm.call("pb.settings", "ot_ceiling", []);
+                Object.assign(this.state, {exampleHours: 8, hourly: 20, exampleRate: 150});
                 this.selectTeam("all");
             } else if (this.kind === "learning") {
                 const d = await this.orm.call("pb.training", "settings_get", []);
@@ -1275,6 +1276,13 @@ export class SettingsInPlace extends Component {
     capLine(key) {
         const d = this.state.data;
         return d ? _t("Default: %s", hoursText(d.defaults[key])) : "";
+    }
+    get exampleSplit() {
+        const hours = Math.max(0, Number(this.state.exampleHours) || 0);
+        const limit = this.state.data.caps.daily_cap || hours;
+        const within = Math.min(hours, limit);
+        const pay = within * Math.max(0, Number(this.state.hourly) || 0) * (Number(this.state.exampleRate) || 0) / 100;
+        return _t("%s overtime hours · %s bonus hours · %s estimated overtime pay", within, +(hours-within).toFixed(2), pay.toFixed(2));
     }
     get checkFields() {
         return [{key:"consent", label:_t("Date the employee agreed")},

@@ -131,8 +131,12 @@ class PbOtDesk(models.AbstractModel):
         """Use the latest attempt only. A recorded decision is never a new vote."""
         if not self._ot_can_act():
             return [], []
+        submitted = self.env['hr.overtime.request'].sudo().search([
+            ('state', '=', 'submitted'), ('employee_id.company_id', 'in', self._co_ids())])
+        if not submitted:
+            return [], []
         ids = self.env['biz.approval.request'].sudo().search([
-            ('res_model', '=', 'hr.overtime.request'), ('company_id', 'in', self._co_ids()),
+            ('res_id', 'in', submitted.ids), ('res_model', '=', 'hr.overtime.request'), ('company_id', 'in', self._co_ids()),
             ('state', 'in', ['approved', 'applied', 'blocked'])]).mapped('res_id')
         rows = self.env['hr.overtime.request'].sudo().search([
             ('id', 'in', ids), ('employee_id.company_id', 'in', self._co_ids()),
@@ -228,7 +232,7 @@ class PbOtDesk(models.AbstractModel):
                           'timesheet': r.policy_timesheet_reference or ''},
                 'issues': r._proof_errors() if waiting else [],
                 'block': route.block_reason if route and (verify or attention) else '',
-                'history': [{'name': d.user_id.name, 'date': str(d.stamp)[:10], 'action': d.action}
+                'history': [{'name': d.user_id.name, 'date': str(d.stamp)[:10], 'action': dict(d._fields['action']._description_selection(self.env)).get(d.action, _('Decision'))}
                             for d in route.sudo().decision_ids] if route else [],
 
             })

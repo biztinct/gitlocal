@@ -42,6 +42,7 @@
         <section class="pbot-panel pbot-queuepanel" data-coach="wf-ot-queue">
           <div class="panel-h">
             <div class="ttl"><span t-out="ic('inbox',18)"/> Overtime requests</div>
+            <button t-if="state.data.can_act" class="pbot-btn ghost tiny" t-on-click="exportQueue">Download this page</button>
           </div>
 
           <!-- A pure bonus viewer has no queue: the desk's own sentence, no panel. -->
@@ -305,7 +306,7 @@
             <div class="wf-split"><span><b t-esc="r.split.approved"/> regular overtime hours</span>
               <span><b t-esc="r.split.bonus"/> bonus hours</span><span t-esc="r.rate"/></div>
             <h5>Approval history</h5>
-            <p t-foreach="r.history" t-as="h" t-key="h_index"><t t-esc="h.name"/> · <t t-esc="h.action === 'approve' ? 'Approved' : h.action"/> · <t t-esc="h.date"/></p>
+            <p t-foreach="r.history" t-as="h" t-key="h_index"><t t-esc="h.name"/> · <t t-esc="h.action"/> · <t t-esc="h.date"/></p>
             <p t-if="!r.history.length" t-esc="r.state_label"/>
             <t t-if="r.verify">
               <h5>Approved · checks still open</h5>

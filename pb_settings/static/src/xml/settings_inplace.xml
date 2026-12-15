@@ -143,6 +143,17 @@
                          busy="state.busy === cap.key" onCommit="(v) => this.saveCap(cap.key, v)"/>
               </t>
             </div>
+        <div t-if="kind === 'ot' and state.data" class="mt-3 p-3 rounded bg-light">
+          <h5>Try a day</h5>
+          <div class="pbsf-fields pbsf-fields--3">
+            <label>Hours<input type="number" min="0" class="form-control" t-model="state.exampleHours"/></label>
+            <label>Hourly pay<input type="number" min="0" class="form-control" t-model="state.hourly"/></label>
+            <label>Rate (%)<input type="number" min="0" class="form-control" t-model="state.exampleRate"/></label>
+          </div>
+          <p class="my-2" t-esc="exampleSplit"/>
+          <small>This example uses the daily limit only. It excludes bonus pay and hours already worked. Change pay rates under Overtime rules.</small>
+        </div>
+
           </t>
           <t t-elif="!state.note" t-call="pb_settings.SettingsInPlace.skeleton"/>
         </t>
