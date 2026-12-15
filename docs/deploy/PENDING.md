@@ -6,13 +6,13 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Server cleanup and backup retention | Ready. Six isolated tests passed. Rize 15 days, others seven. | c59f93fd3 and daily cleanup | Payobook19v2, five active databases | 16 Dec 08:44 Sydney |
 | Contracts page performance and hidden type labels | Isolated clone testing | draft | pb_contract_lifecycle, installed databases | 16 Dec 08:50 Sydney |
 
 ## Released
 
 | Change | Released in Sydney | Version and verification |
 |---|---|---|
+| Server cleanup and retention · c59f93fd3, 672538e34 | 16 December 2026, 08:54 Sydney | Payobook19v2, all five databases. Six isolated tests passed, all latest catalogues and filestores checked. Daily run completed in 329 seconds, 69% disk used. Local alerts and local backups only. |
 | Leave approvals and travel settings · ae2462ce3 through 0680f048e | 15 December 2026, 22:35 Sydney | Owner approved with Questions after launch at 22:11. Combined risky pbrel-20261215-112617-1280 at 921d26068 OK. All five upgrades zero errors, job counts unchanged, four public logins and internal template HTTP 200. Verified 220 files and versions pb_approval_config 19.0.1.18.1, pb_business_trip 19.0.1.6.1, pb_settings 19.0.1.22.1. Clone 50/50 after correcting test fixtures. Chrome DEMO Leave check and DEMO Travel, 1440 and 390 px. Saved and reloaded rates, domestic and international, manager explanation, missing country, empty trips. No page overflow. Text contrast 4.75 or higher, buttons 6.84 at rest, hover 5.77 or higher, focus visible. |
 | Questions after launch · b7ec78962 | 15 December 2026, 22:35 Sydney | Same approved release 921d26068. pb_client_setup 19.0.9.0.0 verified on all five. Prior private checks 70 tests and Chrome passed. |
 | Travel policies, trip type and approval examples · 5188ef3ef | 14 December 2026, 23:28 Sydney | Owner approved all three at 23:05. Combined risky release pbrel-20261214-121724-85553 at 32a2e319e OK. All five databases, zero errors, scheduled job counts unchanged, availability and file hashes verified. biz_approval_workflow 19.0.1.14.0, pb_approval_config 19.0.1.18.0, pb_business_trip 19.0.1.6.0, pb_guided_studio 19.0.1.9.7, pb_me_trip 19.0.1.1.0, pb_settings 19.0.1.22.0. Clone 22/22, final portal upgrade 13/13. Chrome 1440 and 390 px DEMO overseas, DEMO visit and DEMO Domestic trip. Saved rates, draft, employee selection, route and drawer passed. No horizontal overflow, primary 6.84:1, hover 8.75:1 or better, keyboard focus visible. |
