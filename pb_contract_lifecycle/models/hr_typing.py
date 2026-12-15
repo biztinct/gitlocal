@@ -348,6 +348,7 @@ class HrContract(models.Model):
         """
         self.ensure_one()
         currency = (self.company_id or self.env.company).currency_id
+        visible_type = self.type_id._filtered_access('read') if self.type_id else False
         return {
             'wage': self.wage or 0.0,
             'currency': currency.symbol or '',
@@ -357,7 +358,8 @@ class HrContract(models.Model):
                 if self.structure_type_id else '') or _('None set'),
             'calendar': (self.resource_calendar_id.name
                          if self.resource_calendar_id else _('None set')),
-            'type': self.type_id.name if self.type_id else _('None set'),
+            'type': (visible_type.name if visible_type else
+                     _('Restricted') if self.type_id else _('None set')),
             'date_start': str(self.date_start) if self.date_start else '',
             'date_end': str(self.date_end) if self.date_end else '',
         }

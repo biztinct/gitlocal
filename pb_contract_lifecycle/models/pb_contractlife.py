@@ -183,27 +183,35 @@ class PbContractLife(models.AbstractModel):
         }
 
     @api.model
-    def _row(self, contract, today=None, lead=None):
+    def _card_data(self, contracts):
+        """Use the reader's rules for labels and the existing review visibility."""
+        types = contracts.mapped('type_id')
+        labels = {}
+        if types:
+            try:
+                visible = types.with_context(active_test=False).search(
+                    [('id', 'in', types.ids)])
+                labels = {t.id: t.name for t in visible}
+            except AccessError:
+                # A reader without type access can still see their contracts.
+                pass
+        Review = self.env['pb.contract.review'].sudo()
+        reviews = {}
+        active = ('upcoming', 'decide', 'extension', 'conversion')
+        for review in Review.search([('contract_id', 'in', contracts.ids)], order='id desc'):
+            key = review.contract_id.id
+            if key not in reviews or (reviews[key].state not in active and review.state in active):
+                reviews[key] = review
+        return labels, reviews
+
+    @api.model
+    def _row(self, contract, today=None, lead=None, card_data=None):
         today = today or date.today()
         lead = lead or max(1, number(self.env, P_LEAD_DAYS, 60))
         emp = contract.employee_id
         Review = self.env['pb.contract.review']
-        review = self._safe(
-            lambda: Review.sudo().search(
-                [('contract_id', '=', contract.id)],
-                order='id desc', limit=1),
-            default=Review.browse())
-        # The LIVE one if there is one — never `order='state, ...'`, which
-        # sorts a Selection by its stored string and would put "conversion"
-        # ahead of "decide" for no reason anybody could explain (R50).
-        live = self._safe(
-            lambda: Review.sudo().search(
-                [('contract_id', '=', contract.id),
-                 ('state', 'in', ('upcoming', 'decide', 'extension',
-                                  'conversion'))],
-                order='id desc', limit=1),
-            default=Review.browse())
-        review = live or review
+        labels, reviews = card_data or self._card_data(contract)
+        review = reviews.get(contract.id, Review.browse())
 
         kind = self._safe(lambda: emp._pb_employment_type(), default='') \
             if emp else ''
@@ -247,7 +255,7 @@ class PbContractLife(models.AbstractModel):
             'kind_label': EMPLOYEE_TYPE_LABEL.get(kind, '') or _('Not set'),
             'non_permanent': kind in NON_PERMANENT_TYPES,
             'contract_name': contract.name or '—',
-            'contract_type': contract.type_id.name if contract.type_id else '',
+            'contract_type': labels.get(contract.type_id.id, ''),
             'state': contract.state,
             'date_start': str(contract.date_start) if contract.date_start
             else '',
@@ -634,9 +642,11 @@ class PbContractLife(models.AbstractModel):
         rows = []
         # Read as the reader, exactly as the old board read its cards; only
         # the search above needed sudo (the employment type is HR-gated).
-        for contract in self.env['hr.contract'].browse(found.ids):
+        contracts = self.env['hr.contract'].browse(found.ids)._filtered_access('read')
+        card_data = self._card_data(contracts)
+        for contract in contracts:
             try:
-                rows.append(self._row(contract, today, lead))
+                rows.append(self._row(contract, today, lead, card_data))
             except Exception:           # noqa: BLE001 — one bad card never blanks the board
                 _logger.warning('pb_contract_lifecycle: row for contract %s',
                                 contract.id, exc_info=True)

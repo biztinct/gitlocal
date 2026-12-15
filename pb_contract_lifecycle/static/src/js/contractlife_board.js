@@ -159,7 +159,21 @@ export class PbContractLifeBoard extends Component {
 
     /** One page of cards (and, on the first, the step counts) for the
      *  panel's current filters. A reply for an older filter state is dropped. */
-    async loadPage({ more = false } = {}) {
+    loadPage({ more = false } = {}) {
+        const key = JSON.stringify([this.kit.query, more, this.state.rows.length]);
+        if (this._pageRequest?.key === key) {
+            return this._pageRequest.promise;
+        }
+        const promise = this._fetchPage(more).finally(() => {
+            if (this._pageRequest?.promise === promise) {
+                this._pageRequest = null;
+            }
+        });
+        this._pageRequest = { key, promise };
+        return promise;
+    }
+
+    async _fetchPage(more) {
         const q = this.kit.query;
         const offset = more ? this.state.rows.length : 0;
         if (more) { this.state.loadingMore = true; }

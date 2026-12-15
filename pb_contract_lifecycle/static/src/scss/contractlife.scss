@@ -47,6 +47,9 @@
         grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     }
     .ctl-card {
+        min-width: 0;
+        .ctl-fact-v.warn, .pbim-badge.warn, .ctl-when-w--warn { color: #854600; }
+        .ctl-when-w--err { color: #ad1844; }
         padding: 18px; display: flex; flex-direction: column; gap: 12px;
 
         &.is-urgent { border-color: var(--pbim-amber); }
@@ -428,7 +431,14 @@
 
     // ---------------------------------------------------------- narrow
     @media (max-width: 720px) {
-        .ctl-grid { grid-template-columns: 1fr; }
+        .ctl-grid { grid-template-columns: minmax(0, 1fr); }
+        .ctl-card { padding: 14px; }
+        .ctl-card-top { flex-wrap: wrap; }
+        .ctl-who { flex: 1 1 145px; }
+        .ctl-when { flex: 1 0 100%; text-align: left; }
+        .ctl-card-act .pbim-btn { white-space: normal; height: auto; min-height: 36px; }
+        .ctl-card .pbim-badge { white-space: normal; overflow-wrap: anywhere; }
+        .ctl-card .pbim-where { flex-wrap: wrap; }
         .ctl-facts { grid-template-columns: 1fr; }
         .ctl-terms { grid-template-columns: 1fr; }
         .ctl-drawer { width: 100%; }
