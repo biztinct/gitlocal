@@ -109,9 +109,12 @@ export class PbHolidays extends Component {
             this.state.data = await this.orm.call(MODEL, "year",
                                                   [this.state.year]);
             this.state.year = this.state.data.year;
+            if (this.managing) {
+                this.state.data.companies = this.state.data.companies.filter(c => this.d.allowed.includes(c.company_id || c.id));
+            }
             this.state.revision++;
             if (!this.state.country) this.state.country = this.countries[0]?.country_code || "";
-            this.state.workspace = await this.orm.call(MODEL, "import_workspace", [this.state.year]);
+            if (this.canEdit) this.state.workspace = await this.orm.call(MODEL, "import_workspace", [this.state.year]);
         } catch (e) {
             this.notif.add(this._err(e), { type: "danger" });
         } finally {
@@ -141,7 +144,7 @@ export class PbHolidays extends Component {
     }
     get years() { return this.d.years || []; }
     get managing() { return !!(this.props.action?.context?.calendar_setup || this.props.dialogOnly); }
-    get canEdit() { return this.managing && !!this.d.can_edit; }
+    get canEdit() { if (!this.managing) return false; return !!this.d.can_edit; }
     get countries() {
         return [...new Map((this.d.companies || []).filter(c => c.country_code)
             .map(c => [c.country_code, c])).values()];
@@ -209,7 +212,7 @@ export class PbHolidays extends Component {
             { key: "month", label: _t("Monthly calendar") },
             { key: "compare", label: _t("Compare calendars") },
             ...(this.canEdit ? [{ key: "imports", label: _t("Review & publish") }] : []),
-            { key: "policies", label: _t("Leave guide") },
+            ...(this.canEdit ? [{ key: "policies", label: _t("Leave guide") }] : []),
         ];
     }
 
@@ -328,9 +331,14 @@ export class PbHolidays extends Component {
         const c = col && typeof col === "object" ? col : (this.columns.find(x => x.id === col) || {});
         return { companyId: c.company_id || c.id, country: c.country_code || "", label: c.name || "" };
     }
+    editDay(row, col) {
+        this.openOne(col);
+        this.state.form = {id:row.id, name:row.name, date_from:row.date, date_to:row.date_to, kind:row.kind || "public"};
+        this._recountSoon();
+    }
     openOne(col) {
         this.state.blocked = null;
-        this.state.form = { name: "", date_from: "", date_to: "", lines: "" };
+        this.state.form = { kind: "public", name: "", date_from: "", date_to: "", lines: "" };
         this.state.recount = { loading: false, lines: [], error: "" };
         this.state.dialog = { mode: "one", ...this._target(col) };
     }
@@ -412,10 +420,10 @@ export class PbHolidays extends Component {
     async saveOne() {
         const f = this.state.form;
         await this._write(async () => {
-            await this.orm.call(MODEL, "add", [
-                this.state.dialog.companyId, f.name, f.date_from,
-                f.date_to || false], { country: this.state.dialog.country || false });
-            this.notif.add(_t("Added."), { type: "success" });
+            await this.orm.call(MODEL, f.id ? "edit_day" : "add", [
+                this.state.dialog.companyId, ...(f.id ? [f.id] : []), f.name, f.date_from,
+                f.date_to || false], { country: this.state.dialog.country || false, kind: f.kind });
+            this.notif.add(_t("Calendar saved."), { type: "success" });
         });
     }
 

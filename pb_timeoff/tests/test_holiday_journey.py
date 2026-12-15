@@ -42,3 +42,14 @@ class TestHolidayJourney(TransactionCase):
         other = self.env['res.company'].create({'name':'QA other calendar'})
         with self.assertRaises(AccessError):
             self.facade.with_context(allowed_company_ids=[self.company.id]).prepare_import(other.id, 2090, 'QA', 'QA | 2090-01-01')
+
+    def test_standard_dates_and_new_calendar(self):
+        for year in (2026, 2027):
+            data = self.facade.import_workspace(year)
+            for code in ('VN', 'IN', 'SG', 'ID'):
+                self.assertTrue(data['standards'][code])
+                self.assertTrue(all(day.startswith(str(year)) for day in data['standards'][code]))
+        self.facade.create_country_calendar(self.company.id, 'SG', 'QA Singapore', 'Asia/Singapore')
+        self.assertIn('SG', [c.code for c in self.facade._company_countries(self.company)])
+        with self.assertRaises(UserError):
+            self.facade.create_country_calendar(self.company.id, 'SG', 'QA Singapore', 'Asia/Singapore')

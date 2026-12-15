@@ -113,3 +113,27 @@ class TestOvertimeApproval(TransactionCase):
         self.assertTrue(req._approval_batch_safe(False))
         req.sudo().write({'actual_hours': 3.5})     # a human edited it
         self.assertFalse(req._approval_batch_safe(False))
+
+    def test_verify_without_second_vote(self):
+        from odoo.exceptions import UserError
+        self.company.sudo().pb_ot_plans = {'all': dict(consent=False, manager=False,
+                                                       reference=False, timesheet=True)}
+        req = self._ot()
+        req.action_submit()
+        self.company.sudo().pb_ot_plans = {}
+        req.with_user(self.boss_user).action_approve()
+        req.invalidate_recordset()
+        self.assertEqual(req.approval_state, 'approved')
+        self.assertEqual(req.state, 'submitted')
+        desk = self.env['pb.ot.desk'].with_user(self.boss_user)
+        self.assertIn(req.id, desk._verification()[0])
+        self.assertFalse(desk._queue_cards(req)[0]['can_act'])
+        with self.assertRaises(UserError):
+            req.with_user(self.boss_user).action_approve()
+        self.assertTrue(desk.verify_hours(req.id, {'timesheet': 'QA sheet'})['done'])
+        req.invalidate_recordset()
+        self.assertEqual(req.state, 'approved')
+        self.assertEqual(req.approval_state, 'applied')
+        self.assertEqual(len(req.approval_request_id.decision_ids), 1)
+        with self.assertRaises(UserError):
+            desk.verify_hours(req.id, {'timesheet': 'QA sheet'})

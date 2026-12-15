@@ -54,6 +54,7 @@ export class PbtoHolidays extends Component {
     static components = { PbHolidays, PbtoHolidayFix };
     static props = {
         scope: { type: Object },
+        publicView: { type: Boolean, optional: true },
         manage: { type: Boolean, optional: true },
         year: { type: Number, optional: true },
         refreshKey: { type: Number, optional: true },
@@ -95,7 +96,7 @@ export class PbtoHolidays extends Component {
         this.state.loading = true;
         this.state.error = "";
         try {
-            const d = await this.orm.call(MODEL, "get_holiday_calendar", [], {
+            const d = await this.orm.call(MODEL, props.publicView ? "public_holiday_year" : "get_holiday_calendar", [], {
                 scope: props.scope, year: this.state.year });
             if (seq !== this._seq) { return; }
             this.state.data = d;
@@ -136,7 +137,7 @@ export class PbtoHolidays extends Component {
         if (row.default) { bits.push(_t("company default")); }
         return bits.join(" · ");
     }
-    get peopleLine() { return `${this.v.name || ""} · ${peopleWord(num(this.v.people || 0))}`; }
+    get peopleLine() { if (this.props.publicView) return this.v.name; return `${this.v.name || ""} · ${peopleWord(num(this.v.people || 0))}`; }
     get hintCountry() { return this.v.name || ""; }
 
     /** Twelve months, Monday first, each day {n, iso, cls, title}. */

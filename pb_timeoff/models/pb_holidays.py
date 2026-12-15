@@ -258,7 +258,7 @@ class PbHolidays(models.AbstractModel):
                       for n in range(-_YEAR_SPAN, _YEAR_SPAN + 1)],
             'companies': columns,
             'can_edit': self._can_edit(),
-            'admin': self._is_admin(),
+            'admin': self._is_admin(), 'allowed': self.env.companies.ids,
             'choices': [{'code': c.code, 'name': c.name} for c in
                         self.env['pb.timeoff'].sudo()._hol_country_choices()],
             'next': next_overall,
@@ -506,7 +506,24 @@ class PbHolidays(models.AbstractModel):
         return row
 
     @api.model
-    def add(self, company_id, name, date_from, date_to=False, country=False):
+    def edit_day(self, company_id, row_id, name, date_from, date_to=False, country=False, kind='public'):
+        company, _cal = self._company_for_write(company_id)
+        row = self.env['resource.calendar.leaves'].sudo().browse(int(row_id)).exists()
+        if not row or row.resource_id or row.company_id != company or not row.calendar_id or (
+                row.calendar_id.pb_country_id != self._pb_country(country)):
+            raise UserError(_('Refresh this calendar before editing.'))
+        first = self._parse_day(date_from)
+        last = self._parse_day(date_to) if date_to else first
+        if last < first or not name.strip():
+            raise UserError(_('Check the holiday name and dates.'))
+        for sibling in self._siblings(row):
+            start, end = self._bounds(first, last, self._tz(sibling.calendar_id, company))
+            sibling.write({'date_from': start, 'date_to': end, 'name': name.strip(),
+                           'pb_holiday_kind': kind})
+        return True
+
+    @api.model
+    def add(self, company_id, name, date_from, date_to=False, country=False, kind='public'):
         """One holiday, on every working-hours calendar of one company and
         country of work (default: the company's country)."""
         company, calendar = self._company_for_write(company_id)
@@ -518,7 +535,7 @@ class PbHolidays(models.AbstractModel):
         if day_to < day_from:
             raise UserError(_("The last day cannot be before the first day."))
         rows = self._create_row(company, calendar, name, day_from, day_to,
-                                country=country or None)
+                                country=country or None, kind=kind)
         if not rows:
             raise UserError(_(
                 "%(name)s is already on %(company)s's calendar for those "
@@ -589,7 +606,7 @@ class PbHolidays(models.AbstractModel):
         self.env['pb.timeoff']._require_officer()
         row = self.env['resource.calendar.leaves'].sudo().browse(
             int(row_id or 0)).exists()
-        if not row or row.resource_id:
+        if not row or row.resource_id or row.company_id.id not in self.env.companies.ids:
             # A row with a resource is one person's own time off. This screen
             # has never shown one and must never delete one.
             raise UserError(_("That day is not on the public calendar."))

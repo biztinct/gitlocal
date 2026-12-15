@@ -112,6 +112,31 @@ class PbTimeoffHolidays(models.AbstractModel):
 
     # ================================================================ the tab
     @api.model
+    def public_holiday_year(self, scope=None, year=False):
+        # Holiday dates already visible on the public board. Never return
+        # employee counts, exceptions, working assignments or write targets.
+        if not self.env.user.has_group('base.group_user'):
+            raise AccessError(_('Sign in to see the holiday calendar.'))
+        H = self.env['pb.holidays']
+        companies = H._companies()
+        su = self.sudo().with_context(allowed_company_ids=companies.ids)
+        today = H._today()
+        year = int(year or today.year)
+        if abs(year - today.year) > 5:
+            year = today.year
+        first, last = date(year, 1, 1), date(year, 12, 31)
+        countries = {c.code: c for co in companies for c in H._company_countries(co) if c}
+        country = countries.get(su._scope_norm(scope)['country'])
+        labels = su._hol_kind_labels()
+        data = {'year': year, 'today': today.isoformat(), 'mode': 'year' if country else 'compare',
+                'kinds': [{'key': k, 'label': v} for k, v in labels.items()],
+                'compare': su._hol_compare(countries.values(), first, last, today, labels)}
+        if country:
+            view = su._hol_year(country, first, last, today, labels)
+            data['view'] = {k: v for k, v in view.items() if k not in ('people', 'calendars')}
+        return data
+
+    @api.model
     def get_holiday_calendar(self, scope=None, year=False):
         """The Holiday calendar tab. A country on the shared line → that
         country's year (twelve months, the list, two counters); "All" (or no
