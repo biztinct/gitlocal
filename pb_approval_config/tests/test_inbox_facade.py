@@ -16,6 +16,24 @@ from .common import MatrixCase
 @tagged('post_install', '-at_install')
 class TestInboxFacade(MatrixCase):
 
+    def test_leave_route_explains_saved_conditions_without_internal_names(self):
+        from types import SimpleNamespace
+        manager = SimpleNamespace(include_reason='lp_has_manager is yes.', included=False)
+        hr = SimpleNamespace(include_reason='lp_extra_hr is yes.', included=True)
+        payroll = SimpleNamespace(include_reason='lp_extra_payroll is yes.', included=False)
+        request = SimpleNamespace(res_model='hr.leave', res_id=False,
+                                  scope_keys=['division:1'], scope_label='Demo division',
+                                  facts={'lp_has_manager': {'value': False}},
+                                  step_ids=[manager, hr, payroll])
+        inbox = self.Inbox.with_context(lang='en_US')
+        self.assertIn('Approval division · Demo division', inbox._request_context_label(request))
+        for step, expected in zip(request.step_ids, ('manager', 'HR', 'payroll')):
+            reason = inbox._route_reason(request, step)
+            self.assertIn(expected, reason)
+            self.assertNotIn('lp_', reason)
+        request.res_model = 'another.model'
+        self.assertEqual(inbox._route_reason(request, hr), hr.include_reason)
+
     def test_where_it_is_remains_available_with_no_requests(self):
         inbox = self.Inbox.with_user(self.fin).with_company(self.company)
         spec = next(s for s in inbox._pbf_spec() if s['key'] == 'pile')
