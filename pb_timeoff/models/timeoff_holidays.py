@@ -156,6 +156,13 @@ class PbTimeoffHolidays(models.AbstractModel):
         first, last = date(year, 1, 1), date(year, 12, 31)
         code = su._scope_norm(scope)['country']
         people_countries = su._hol_people_countries()
+        if isinstance(scope, dict) and scope.get('include_calendars'):
+            countries = {c.code: c for c in people_countries}
+            for company in self.env.companies:
+                for c in H._company_countries(company):
+                    if c:
+                        countries[c.code] = c
+            people_countries = sorted(countries.values(), key=lambda c: c.name)
         labels = su._hol_kind_labels()
         out = {
             'year': year, 'today': today.isoformat(),

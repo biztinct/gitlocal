@@ -199,6 +199,7 @@ export class PbtoHolidays extends Component {
         this.state.compare = on;
     }
     pickCountry(code) {
+        this.state.compare = false;
         if (this.props.onCountry) { this.props.onCountry(code); }
     }
     /** Open one of the Holidays screen's own dialogs, for the chosen

@@ -51,5 +51,10 @@ class TestHolidayJourney(TransactionCase):
                 self.assertTrue(all(day.startswith(str(year)) for day in data['standards'][code]))
         self.facade.create_country_calendar(self.company.id, 'SG', 'QA Singapore', 'Asia/Singapore')
         self.assertIn('SG', [c.code for c in self.facade._company_countries(self.company)])
+        self.facade.add(self.company.id, 'QA first holiday', '2027-05-03', country='SG')
+        result = self.env['pb.timeoff'].get_holiday_calendar(
+            scope={'country': 'SG', 'include_calendars': True}, year=2027)
+        self.assertIn('SG', [c['code'] for c in result['compare']['columns']])
+        self.assertTrue(any('SG' in r['cells'] for r in result['compare']['rows']))
         with self.assertRaises(UserError):
             self.facade.create_country_calendar(self.company.id, 'SG', 'QA Singapore', 'Asia/Singapore')
