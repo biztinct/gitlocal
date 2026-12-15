@@ -74,7 +74,7 @@ class ExplicitExtendedOvertime(models.Model):
     def action_submit(self):
         self._check_extended_configuration()
         for r in self.filtered(lambda row: row.state == 'draft'):
-            plans = r.employee_id.company_id.sudo().pb_ot_plans or {}
+            plans = r.employee_id.sudo().company_id.pb_ot_plans or {}
             plan = plans.get(str(r.department_id.id)) or plans.get('all')
             r._ot_chain().write({'pb_check_plan': plan or r._check_plan()})
         return super().action_submit()

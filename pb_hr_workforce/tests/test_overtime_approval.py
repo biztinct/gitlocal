@@ -24,6 +24,8 @@ class TestOvertimeApproval(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
+        # A default-route test must be independent of local evidence preferences.
+        cls.company.sudo().pb_ot_plans = {}
         Users = cls.env['res.users'].with_context(no_reset_password=True)
         internal = cls.env.ref('base.group_user')
         officer = cls.env.ref('hr_attendance.group_hr_attendance_officer')
