@@ -1286,6 +1286,15 @@ export class SettingsInPlace extends Component {
         const pay = within * Math.max(0, Number(this.state.hourly) || 0) * (Number(this.state.exampleRate) || 0) / 100;
         return _t("%s overtime hours · %s bonus hours · %s estimated overtime pay", within, +(hours-within).toFixed(2), pay.toFixed(2));
     }
+    get checkGroups() {
+        const {plans, teams} = this.state.data;
+        return [{id:"all", name:_t("Company default")}, ...teams].map(team => {
+            const plan = plans[team.id] || plans.all;
+            const line = plan ? this.checkFields.filter(f => plan[f.key]).map(f => f.label).join(" · ") ||
+                _t("No additional checks") : _t("Follows the employee’s existing rules");
+            return {...team, line};
+        });
+    }
     get checkFields() {
         return [{key:"consent", label:_t("Date the employee agreed")},
                 {key:"manager", label:_t("Date the manager approved")},
@@ -1293,6 +1302,7 @@ export class SettingsInPlace extends Component {
                 {key:"timesheet", label:_t("Timesheet reference after work")}];
     }
     selectTeam(team) {
+        this.state.checkNote = "";
         this.state.team = team;
         const plans = this.state.data.plans;
         this.state.checks = {...(plans[team] || plans.all || {consent:true, manager:true, reference:true, timesheet:true})};

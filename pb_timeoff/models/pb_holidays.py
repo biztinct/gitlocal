@@ -509,7 +509,7 @@ class PbHolidays(models.AbstractModel):
     def edit_day(self, company_id, row_id, name, date_from, date_to=False, country=False, kind='public'):
         company, _cal = self._company_for_write(company_id)
         row = self.env['resource.calendar.leaves'].sudo().browse(int(row_id)).exists()
-        if not row or row.resource_id or row.company_id != company or not row.calendar_id or (
+        if not row or row.resource_id or row.time_type != 'leave' or row.company_id != company or not row.calendar_id or (
                 row.calendar_id.pb_country_id != self._pb_country(country)):
             raise UserError(_('Refresh this calendar before editing.'))
         first = self._parse_day(date_from)
@@ -606,7 +606,7 @@ class PbHolidays(models.AbstractModel):
         self.env['pb.timeoff']._require_officer()
         row = self.env['resource.calendar.leaves'].sudo().browse(
             int(row_id or 0)).exists()
-        if not row or row.resource_id or row.company_id.id not in self.env.companies.ids:
+        if not row or row.resource_id or row.time_type != 'leave' or row.company_id.id not in self.env.companies.ids:
             # A row with a resource is one person's own time off. This screen
             # has never shown one and must never delete one.
             raise UserError(_("That day is not on the public calendar."))

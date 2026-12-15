@@ -43,7 +43,7 @@ class ExplicitExtendedOvertime(models.Model):
 
     def _application_policy_errors(self, approving=False):
         self.ensure_one()
-        employee = self.employee_id
+        employee = self.employee_id.sudo()
         policy = employee._pb_policy_for_date(self.date) if hasattr(employee, '_pb_policy_for_date') else False
         errors = self._proof_errors()
         if not policy or not policy.overtime_policy_enabled:

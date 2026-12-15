@@ -438,14 +438,20 @@ class PbOtDesk(models.AbstractModel):
             'over_ceiling': over_ceiling,
         }
         if self._ot_can_act():
-            stages = [('todo', self._waiting_domain()), ('verify', [('id', 'in', verify)]),
+            stages = [('todo', [('state', '=', 'submitted'), ('id', 'not in', verify + attention)]), ('verify', [('id', 'in', verify)]),
                       ('attention', [('id', 'in', attention)]), ('ready', [('state', '=', 'approved')])]
             out['stages'] = {}
             for key, domain in stages:
-                rows = Req.search(domain + [('employee_id.company_id', 'in', co_ids)])
-                out['stages'][key] = {'count': len(rows), 'hours': round(sum(
-                    (r.approved_hours + r.bonus_hours if key == 'ready' else r.actual_hours or r.planned_hours)
-                    for r in rows), 2)}
+                base = domain + [('employee_id.company_id', 'in', co_ids)]
+                if key == 'ready':
+                    count, regular, bonus = Req._read_group(
+                        base, [], ['__count', 'approved_hours:sum', 'bonus_hours:sum'])[0]
+                    hours = (regular or 0) + (bonus or 0)
+                else:
+                    rows = Req.search(base)
+                    count = len(rows)
+                    hours = sum(r.actual_hours or r.planned_hours for r in rows)
+                out['stages'][key] = {'count': count, 'hours': round(hours, 2)}
         # month bonus-hours total — bonus viewers only (rail 2 / restriction)
         if self._is_bonus_viewer():
             bgroups = Req.read_group(

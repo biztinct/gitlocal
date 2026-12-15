@@ -130,9 +130,15 @@
               <p class="pbsf-muted" t-esc="state.data.plans[state.team] ? 'Custom checks in use' : state.data.plans.all ? 'Using company checks' : 'Using existing rules. The suggested choices below only apply once saved.'"/>
               <GsSwitchRow t-foreach="checkFields" t-as="field" t-key="field.key" label="field.label" value="state.checks[field.key]" disabled="!state.data.can_write or !!state.busy" onChange="v => state.checks[field.key] = v"/>
               <div class="my-3"><b t-esc="Object.values(state.checks).filter(v => v).length"/> checks before payroll</div>
-              <button class="btn btn-primary" t-att-disabled="!state.data.can_write or !!state.busy" t-on-click="() => this.saveChecks(false)">Save checks</button>
+              <button class="btn btn-primary text-white" t-att-disabled="!state.data.can_write or !!state.busy" t-on-click="() => this.saveChecks(false)">Save checks</button>
               <button t-if="state.data.plans[state.team]" class="btn btn-link" t-att-disabled="!state.data.can_write or !!state.busy" t-on-click="() => this.saveChecks(true)">Use defaults</button>
               <p role="status" t-esc="state.checkNote"/>
+              <details class="mt-3">
+                <summary>Compare saved checks by team</summary>
+                <div t-foreach="checkGroups" t-as="g" t-key="g.id" class="border-bottom py-2">
+                  <b t-esc="g.name"/><div t-esc="g.line"/>
+                </div>
+              </details>
               <h5 class="mt-4">Overtime limits</h5>
             </section>
             <div class="pbsf-inline-h"><span class="pbgs-lab" t-esc="state.data.company"/><small class="pbsf-muted">Hours of overtime at most. 0 = not limited.</small></div>

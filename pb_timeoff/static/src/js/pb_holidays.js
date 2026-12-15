@@ -63,7 +63,7 @@ export class PbHolidays extends Component {
             importing: null, importBusy: false,
             busy: false,
             data: null,
-            year: false,
+            year: this.props.open?.year || false,
             // the dialog: null | {mode: "one"|"many", companyId, …}
             dialog: null,
             form: { name: "", date_from: "", date_to: "", lines: "" },
@@ -107,15 +107,21 @@ export class PbHolidays extends Component {
     async load() {
         this.state.busy = true;
         try {
-            this.state.data = await this.orm.call(MODEL, "year",
-                                                  [this.state.year]);
+            const revision = (this._loadRevision || 0) + 1;
+            this._loadRevision = revision;
+            const data = await this.orm.call(MODEL, "year", [this.state.year]);
+            if (revision !== this._loadRevision) return;
+            this.state.data = data;
             this.state.year = this.state.data.year;
             if (this.managing) {
                 this.state.data.companies = this.state.data.companies.filter(c => this.d.allowed.includes(c.company_id || c.id));
             }
             this.state.revision++;
             if (!this.state.country) this.state.country = this.countries[0]?.country_code || "";
-            if (this.canEdit) this.state.workspace = await this.orm.call(MODEL, "import_workspace", [this.state.year]);
+            if (this.canEdit) {
+                const workspace = await this.orm.call(MODEL, "import_workspace", [this.state.year]);
+                if (revision === this._loadRevision) this.state.workspace = workspace;
+            }
         } catch (e) {
             this.notif.add(this._err(e), { type: "danger" });
         } finally {
@@ -230,7 +236,7 @@ export class PbHolidays extends Component {
             .map(r => [r.name,r.date,r.date_to,r.kind].join(" | ")).join("\n");
     }
     downloadYear() {
-        const csv = [["Name","Start","End","Type"], ...this.columns
+        const csv = [["Name","Start","End","Type"], ...this.d.companies
             .filter(c => c.country_code === this.state.country)
             .flatMap(c => c.rows.map(r => [r.name,r.date,r.date_to,r.kind]))];
         const quote = s => '"' + String(s || "").replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""') + '"';
@@ -312,7 +318,7 @@ export class PbHolidays extends Component {
     startImport(target) {
         const col = target && typeof target === "object" ? target : null;
         const companyId = col ? col.company_id : target;
-        const first = this.columns.find(c => c.country_code === this.state.country) || this.columns[0] || {};
+        const first = this.d.companies.find(c => c.country_code === this.state.country) || this.columns[0] || {};
         this.state.recount = { loading: false, lines: [], error: "" };
         this.state.importing = {company_id:String(companyId || first.company_id || first.id || ""),
                                 country: (col && col.country_code) || first.country_code || "",
