@@ -169,7 +169,7 @@ class PbOtDesk(models.AbstractModel):
         request.invalidate_recordset()
         r.invalidate_recordset()
         if (r.state != 'submitted' or request.state != 'approved'
-                or request != r.sudo().approval_request_id or request.company_id != r.employee_id.company_id):
+                or request != r.sudo().approval_request_id or request.company_id != r.employee_id.sudo().company_id):
             raise UserError(_('Refresh the queue. This request has changed.'))
         allowed = {'consent': 'policy_employee_agreed_on', 'manager': 'policy_manager_approved_on',
                    'timesheet': 'policy_timesheet_reference', 'reference': 'policy_approval_reference'}
@@ -192,7 +192,7 @@ class PbOtDesk(models.AbstractModel):
         Req = self.env['hr.overtime.request'].sudo()
         emp_ids = reqs.mapped('employee_id').ids
         # ONE batched ceiling read for every employee on the page
-        ceilings = self.env['hr.attendance.weekentry'].get_ot_ceilings(
+        ceilings = self.env['hr.attendance.weekentry'].sudo()._ot_ceilings(
             emp_ids, date.today().isoformat()) if emp_ids else {}
         types = dict(Req._fields['overtime_type'].selection)
         states = dict(Req._fields['state'].selection)
@@ -450,7 +450,7 @@ class PbOtDesk(models.AbstractModel):
                    if g.get('employee_id')]
         if not emp_ids:
             return 0
-        ceilings = self.env['hr.attendance.weekentry'].get_ot_ceilings(
+        ceilings = self.env['hr.attendance.weekentry'].sudo()._ot_ceilings(
             emp_ids, today.isoformat())
         n = 0
         for g in groups:

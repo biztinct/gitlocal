@@ -38,6 +38,7 @@ export class PbHolidays extends Component {
         // Mission Control owns the page identity, so `embedded` drops the
         // hero's eyebrow and title and nothing else — the year strip and the
         // two doors are this surface's own and must survive (W17).
+        inSettings: { type: Boolean, optional: true },
         embedded: { type: Boolean, optional: true },
         // TIMEOFF2 P4: TIME OFF › Holiday calendar opens THESE dialogs (Add a
         // day, Paste a list, Import calendar) with the country preselected —
@@ -143,7 +144,7 @@ export class PbHolidays extends Component {
         return (this.d.companies || []).filter(c => String(c.company_id || c.id) === id && c.country_code);
     }
     get years() { return this.d.years || []; }
-    get managing() { return !!(this.props.action?.context?.calendar_setup || this.props.dialogOnly); }
+    get managing() { return !!(this.props.inSettings || this.props.action?.context?.calendar_setup || this.props.dialogOnly); }
     get canEdit() { if (!this.managing) return false; return !!this.d.can_edit; }
     get countries() {
         return [...new Map((this.d.companies || []).filter(c => c.country_code)

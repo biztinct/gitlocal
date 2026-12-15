@@ -76,7 +76,7 @@ class TestHolidaysFacade(TransactionCase):
         cls.officer = cls.env.ref('base.user_admin')
         cls.officer.write({'company_ids': [(4, cls.company.id)]})
         cls.HolCo = cls.Hol.with_user(cls.officer).with_context(
-            allowed_company_ids=[cls.company.id]).with_company(cls.company)
+            lang='en_US', allowed_company_ids=[cls.company.id]).with_company(cls.company)
         # THE SERVER'S today, never the laptop's (R36).
         cls.today = cls.env['pb.holidays']._today()
 
@@ -93,7 +93,7 @@ class TestHolidaysFacade(TransactionCase):
                         'the fixture company needs working hours')
         self.HolCo.add(self.company.id, 'DEMO Harvest festival',
                        (self.today + timedelta(days=30)).isoformat())
-        column = self._mine(self.HolCo.year(self.today.year))
+        column = self._mine(self.HolCo.year((self.today + timedelta(days=30)).year))
         names = [row['name'] for row in column['rows']]
         self.assertIn('DEMO Harvest festival', names)
 
@@ -109,7 +109,7 @@ class TestHolidaysFacade(TransactionCase):
         start = self.today + timedelta(days=40)
         self.HolCo.add(self.company.id, 'DEMO Long weekend',
                        start.isoformat(), (start + timedelta(days=2)).isoformat())
-        column = self._mine(self.HolCo.year(self.today.year))
+        column = self._mine(self.HolCo.year(start.year))
         row = [r for r in column['rows'] if r['name'] == 'DEMO Long weekend'][0]
         stored = self.env['resource.calendar.leaves'].browse(row['id'])
         why = 'stored %s → %s, calendar tz %r' % (
