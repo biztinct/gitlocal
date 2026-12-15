@@ -7,6 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Questions after launch | Ready. 70 tests passed and Chrome checked on the isolated copy. Awaiting the next combined release. | b7ec78962 | pb_client_setup on all five active databases | 15 December 2026 |
+| Leave approval wording and travel policy choices | Building, pending clone and Chrome. Owner approved tonight with Questions after launch at 22:11 Sydney on 15 December 2026 after tests pass. | draft | pb_approval_config, pb_settings, pb_business_trip on all five | 15 December 2026 |
 
 ## Released
 
