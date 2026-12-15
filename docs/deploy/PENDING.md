@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Contracts page performance and hidden type labels | Isolated clone testing | draft | pb_contract_lifecycle, installed databases | 16 Dec 08:50 Sydney |
+| Contracts page performance and hidden type labels | Ready. Clone upgrade, drawer, empty search and desktop and phone Chrome passed. | 7f90fea04 | pb_contract_lifecycle, installed databases | 16 Dec 08:50 Sydney |
 
 ## Released
 
