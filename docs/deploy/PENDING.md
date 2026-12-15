@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Attendance recalculation workload | Isolated clone tests pending. Owner requested a second release today after testing. | draft | pb_attendance_policy where installed | 16 Dec 09:12 Sydney |
 
 ## Released
 
