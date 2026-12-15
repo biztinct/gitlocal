@@ -31,3 +31,17 @@ ssh Payobook19v2 'if systemctl is-active --quiet cs-zr-ui; then sudo systemctl s
 ```
 
 The initial targeted run used life1.log and /pb_client_setup:TestSetupAnswers.test_live_history,/pb_client_setup:TestSetupPlan.test_live_plan_can_be_organised. The live plan passed. The history test tried to assign a staff user outside the newly created company. The existing company check correctly rejected it. The test now provisions an analyst within the company.
+
+The first full run completed 68 of 70 checks. The two errors were 12-second timeouts loading the first login page before the answer and document tests. No application assertion failed. Allowed up to 90 seconds on the cold login in the first test. Repeated the same command above with lifeall3.log on the final checkpoint. All 70 passed with zero errors on 15 December at 21:04 Sydney. This includes live plan changes, a stale response, an analyst assigned within the company, denied answers outside scope, review rounds, changed values and preservation of original answers. The document test retained the original 12-second timeout.
+
+## Chrome on the isolated server copy
+
+On 15 December, Wild Fern Practice opened both pages without a previous plan. Copper Beech Practice showed 352 questions. Checked filters, welcome preview, review links and Open setting to Your company. Toggled Hiring and requested a Payroll review. Payroll opened for the client while other areas stayed locked.
+
+A restricted client visiting the administrator URL returned to the welcome page. The client answered Pay day, requested Thursday with a reason and effective date, signed off the company identity and reopened a skipped question. Checked English, Vietnamese and Indonesian. The administrator saved “Checked the calendar.” and a next review date of 1 December 2028. Both survived reload and reopening retained the history.
+
+Inspected desktop and phone views at 1440 and 390 pixels. No horizontal overflow. Lowest sampled text contrast was 4.76 to 1. No console errors in client or administrator review. The staff shell showed its existing tour prompt and manifest icon warning. Removed test images and stopped the isolated service.
+
+## Release
+
+Ready for the next combined release on all five active databases. Code b7ec78962, pb_client_setup 19.0.9.0.0. Live verification outstanding.

@@ -40,3 +40,5 @@ and say what replaced it.
 | CS33 | 2026-12-14 | A check depends on the rule result as well as the answer. | Recompute results in a stable language before trusting a signature. Reject a stale decision, keep the other areas intact and leave the existing launch requirements in force. |
 | CS34 | 2026-12-14 | A prior test-case approval can hide a new comparison. | Invalidate the old approval for that area as soon as a replacement file passes validation. Rejection in either mode must reopen the area. |
 | CS35 | 2026-12-14 | A sample stands for rows with the same reason and result. | Count each group, keep one unchanged row for context, and validate every mapped line. Never treat an unsupported calculation as a match. Name the exact measure that was checked. |
+| CS36 | 2026-12-15 | An existing company can have no plan and still need new questions. | Allow plans and assignments after launch. Keep configuration changes in the authorised settings screens. |
+| CS37 | 2026-12-15 | An old answer may differ from the current setting. | Keep answers, change requests and reviews in history. Show a current value only when it can be read reliably. |
