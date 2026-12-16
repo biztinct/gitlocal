@@ -160,8 +160,10 @@ server {
             def command(*args, **kwargs):
                 return subprocess.run(args, cwd=repo, text=True, capture_output=True, **kwargs)
 
+            (repo / 'docs/deploy').mkdir(parents=True)
+            (repo / 'docs/deploy/PENDING.md').write_text('## Pending\n| OWNER HOLD | demo_held |\n## Released\n')
             command('git', 'init', '-q', check=True)
-            command('git', 'add', '--', 'tools', 'ops', 'demo_top', 'addons', 'web', check=True)
+            command('git', 'add', '--', 'tools', 'ops', 'docs', 'demo_top', 'addons', 'web', check=True)
             command(
                 'git',
                 '-c',
@@ -214,6 +216,11 @@ touch "$TEST_ROOT/staged"
             def release(mods, upgrade):
                 return command('bash', 'tools/release.sh', 'risky', mods, upgrade, env=env)
 
+            blocked = release('demo_held', 'demo_held')
+            self.assertIn('Owner hold', blocked.stderr)
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertNotEqual(release('demo_top,demo_nested', '+demo_top,+demo_nested').returncode, 0)
+            self.assertFalse((root / 'staged').exists())
             self.assertEqual(release('demo_top,demo_nested', '+demo_top,demo_nested').returncode, 0)
             self.assertTrue((root / 'staged').exists())
             self.assertIn(r'--setenv=WHO=Codex\ JOINING', (root / 'launch').read_text())

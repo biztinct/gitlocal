@@ -19,9 +19,10 @@ for entry in ${UP//,/ }; do
 done
 COMMIT=$(git rev-parse HEAD)
 # A held module must not slip into the scheduled combined release.
+pending=$(git show "$COMMIT:docs/deploy/PENDING.md" | sed '/^## Released/,$d')
+[[ "$pending" == *"## Pending"* ]] || { echo "Cannot verify owner holds" >&2; exit 2; }
 for name in ${MODS//,/ }; do
-  if git show "$COMMIT:docs/deploy/PENDING.md" 2>/dev/null | sed '/^## Released/,$d' |
-      grep -Fw "HOLD" | grep -Fw "$name" >/dev/null; then
+  if grep -Fw "HOLD" <<< "$pending" | grep -Fw "$name" >/dev/null; then
     [[ "$PREVIEW" == 1 ]] || { echo "Owner hold: $name" >&2; exit 2; }
     echo "Owner hold: $name (preview only)"
   fi
@@ -55,6 +56,8 @@ ssh "$HOST" "sudo python3 - inventory ${MODS//,/ }" < "$STAGE/.release/release_p
 if [[ $PREVIEW == 1 ]]; then exit 0; fi
 [[ "$expected" =~ ^[a-f0-9]{64}$ ]] || { echo "Run --preview and supply RELEASE_PLAN after approval" >&2; exit 2; }
 RUN="pbrel-$(date -u +%Y%m%d-%H%M%S)-$$"
+git fetch -q origin 19.1
+[[ "$COMMIT" == "$(git rev-parse FETCH_HEAD)" ]] || { echo "Main changed during review. Preview again." >&2; exit 2; }
 ssh "$HOST" "umask 077 && mkdir /tmp/$RUN-stage"
 rsync -az "$STAGE/" "$HOST:/tmp/$RUN-stage/"
 ssh "$HOST" "sudo chown -R root:root /tmp/$RUN-stage && sudo install -D -m 755 /tmp/$RUN-stage/.release/pb_release.sh /odoo/ops/pb_release.sh"
