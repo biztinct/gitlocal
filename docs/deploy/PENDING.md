@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Compact holiday calendar and standard holidays | Draft. Clone and Chrome checks pending. | draft | pb_timeoff, pb_settings across all five where installed | 16 December 11:45 Sydney |
 
 ## Released
 
