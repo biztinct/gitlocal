@@ -11066,6 +11066,7 @@ const SCREEN_CTX = {
      view "role" (hiring_board.js `_publishView`), so it is declared BEFORE
      the board: the longer place wins, and the board keeps the bare tab. */
   hiringrole: {
+    models: ["pb.hiring.offer"],
     places: ["pb_hiring_hub:overview/role", "pb_hiring_hub:roles/role", "pb_hiring_hub:applicants", "pb_hiring_hub:offers", "pb_hiring_hub:interviews/role", "pb_hiring_hub:bank/role"],
     blurb: B("Check the job description in Details. Open a candidate to compare applications and check sent emails.",
              "Xem mô tả công việc trong Chi tiết. Mở ứng viên để so sánh hồ sơ và xem thư đã gửi."),
@@ -13427,6 +13428,7 @@ const QA = [
     blocks: [
       { k: "p", v: B("In Hiring set-up, open Currency and rates. Choose Rates from and Add a currency. Type how many units equal one hiring unit. Press Save rates. Check Saved rates.",
                      "Trong Thiết lập tuyển dụng, mở Tiền tệ và tỷ giá. Chọn ngày áp dụng và thêm đồng tiền. Nhập giá trị một đơn vị tiền tuyển dụng. Lưu rồi kiểm tra tỷ giá đã lưu.") },
+      { k: "src", v: B("Hiring › Set-up › Currency and rates.", "Tuyển dụng › Thiết lập › Tiền tệ và tỷ giá.") },
     ],
   },
   {
@@ -13436,6 +13438,7 @@ const QA = [
     blocks: [
       { k: "p", v: B("Press Open a role. Under Where can this person work? choose Anywhere. Choose the team country, finish the required steps and check the role before opening it.",
                      "Bấm Mở một vị trí. Ở nơi làm việc, chọn Bất kỳ đâu. Chọn nước phụ trách, hoàn tất các bước bắt buộc rồi kiểm tra trước khi mở.") },
+      { k: "src", v: B("Hiring › Open a role › The role.", "Tuyển dụng › Mở một vị trí › Vị trí.") },
     ],
   },
   {
@@ -13445,6 +13448,7 @@ const QA = [
     blocks: [
       { k: "p", v: B("Open the candidate and expand Emails. Open a failed message to see why. Sent means it left the system. It cannot tell you whether it reached their inbox or they read it.",
                      "Mở ứng viên rồi mở Email. Chọn thư gửi lỗi để xem lý do. Đã gửi chỉ nghĩa là thư đã rời hệ thống. Không thể biết thư đã đến hộp thư hay đã được đọc.") },
+      { k: "src", v: B("Hiring › Candidate › Emails.", "Tuyển dụng › Ứng viên › Email.") },
     ],
   },
   {
@@ -13454,6 +13458,7 @@ const QA = [
     blocks: [
       { k: "p", v: B("Open Applications on the candidate. Check the names and roles. Press Merge into one, choose Keep, tick the copies to put away and check the details. Confirm only if they match. Interviews stay with their role.",
                      "Mở Hồ sơ ứng tuyển của ứng viên. Kiểm tra tên và vị trí. Bấm Gộp, chọn bản giữ và đánh dấu bản cần cất. Chỉ xác nhận khi đúng người. Phỏng vấn vẫn thuộc vị trí cũ.") },
+      { k: "src", v: B("Hiring › Candidate › Applications.", "Tuyển dụng › Ứng viên › Đơn ứng tuyển.") },
     ],
   },
   {

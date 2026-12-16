@@ -43,7 +43,22 @@
     .pbce-sample { position: sticky; top: 92px; min-width: 0; overflow: hidden; }
     .pbce-tools { padding: 14px; border-bottom: 1px solid var(--pbgs-line); }
     .pbce-tools h2 { margin-right: auto; }
-    .pbce-frame { max-height: calc(100vh - 290px); overflow-y: auto; margin: auto; }
+    .pbce-frame {
+        height: clamp(360px, calc(100vh - 290px), 900px);
+        width: 100%; margin: auto; overflow: hidden;
+        iframe { display: block; border: 0; margin: auto; max-width: none; }
+    }
+    .pbce-image input::file-selector-button {
+        border: 1px solid var(--pbgs-line); padding: 8px 12px; margin-inline-end: 8px;
+        background: var(--pbgs-p-soft); color: var(--pbgs-p); font-weight: 600;
+        border-radius: 10px; cursor: pointer;
+    }
+    .pbce-fields, .pbce-fields *, .pbce-bar > *, .pbce-tools > * {
+        min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; overflow-wrap: anywhere;
+    }
+    .pbce-fields { grid-template-columns: minmax(0, 1fr); }
+    .pbce-tools select { text-overflow: ellipsis; }
+    button { white-space: normal; height: auto; }
     .pbce-phone { max-width: 390px; }
     @media (max-width: 1040px) {
         .pbce-work { padding: 12px; gap: 12px; }
@@ -53,6 +68,6 @@
         .pbce-bar { position: static; padding: 12px; }
         .pbce-work { grid-template-columns: minmax(0, 1fr); }
         .pbce-sample { position: static; }
-        .pbce-frame { max-height: none; }
+        .pbce-pair { grid-template-columns: minmax(0, 1fr); }
     }
 }

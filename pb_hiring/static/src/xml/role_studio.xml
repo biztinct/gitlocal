@@ -741,7 +741,7 @@
           <span class="pbor-stage-t"><b t-esc="row.label"/><small t-if="row.kind_label" t-esc="row.kind_label"/></span>
           <span t-if="row.locked" class="pbor-stage-lock" t-att-title="words.alwaysAsked"><t t-out="icon('lock',13)"/><t t-esc="words.alwaysAsked"/></span>
           <t t-else="">
-            <span class="pbor-req"><span class="pbor-req-t" aria-hidden="true" t-esc="words.required"/>
+            <span class="pbor-req"><span class="pbor-req-t" t-esc="words.required"/>
               <button type="button" role="switch" class="pbgs-sw-b" t-att-aria-checked="row.required ? 'true' : 'false'"
                       t-att-aria-label="requiredLabel(row)" t-att-disabled="!canShape" t-on-click="() => this.api.questionRequired(row, !row.required)"/>
             </span>

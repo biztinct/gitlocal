@@ -1043,7 +1043,7 @@ $rz-gutter: clamp(1.1rem, 5vw, 4rem);
 }
 
 // All overrides are opt-in. Keep the existing frame, photograph and sections.
-.rz-site[data-careers] {
+#wrap.rz-site[data-careers] {
     --rz-board: var(--pc-bg);
     --rz-sheet: var(--pc-bg);
     --rz-ink: var(--pc-main);
@@ -1058,26 +1058,56 @@ $rz-gutter: clamp(1.1rem, 5vw, 4rem);
     --rz-line: color-mix(in srgb, var(--pc-main) 25%, transparent);
     .rz-cx-hero__photo:has(img)::before { display: none; }
     .rz-cx-hero__photo img { width: 100%; height: 100%; object-fit: cover; }
-    .rz-cx-hero__photo::after { background: rgba(0, 0, 0, .66); }
-    .rz-cx-hero__title, .rz-cx-hero__sub, .rz-cx-rhero__title { color: #fff; }
-    .rz-cx-board, .rz-cx-rbody, .rz-paper, .rz-cx-job, .rz-cx-search {
-        background: var(--pc-bg); color: var(--pc-ink);
-    }
     .rz-cx-job, .rz-paper, .rz-cx-search, .rz-btn { border-radius: var(--pc-radius); }
-    .rz-cx-job__title, .rz-cx-job__team, .rz-cx-job__go, .rz-cx-rbody .rz-paper h2 {
-        color: var(--pc-main) !important;
+
+    // Search, cards, job advert, sidebar, related roles and empty states
+    // share the same checked colours, even when the chosen paper is dark.
+    &, .rz-main, .rz-cx-board, .rz-cx-rail__panel, .rz-cx-search, .rz-cx-job, .rz-paper,
+    .rz-cx-rbody, .rz-cx-band, .rz-cx-side__card, .rz-cx-more, .rz-role__foot, .rz-cx-applybar, .pc-about {
+        background: var(--pc-bg) !important; color: var(--pc-ink) !important;
     }
-    .rz-cx-job__sum, .rz-cx-job__posted, .rz-cx-job .rz-cx-meta, .rz-cx-search__control input,
-    .rz-cx-search__control select, .rz-cx-search__label { color: var(--pc-ink) !important; }
-    .rz-btn--gold, .rz-cx-badge, .pb-apply .btn.btn-primary {
+    :is(.rz-cx-board, .rz-cx-search, .rz-cx-rbody, .rz-cx-band, .rz-cx-more, .rz-role__foot, .rz-cx-applybar, .pc-about) {
+        :is(h1,h2,h3,h4,h5,h6,p,b,span,small,li,dt,dd,strong,label,summary,a,button,input,select,option),
+        .rz-advert *, .rz-cx-empty, .rz-cx-sort, .rz-cx-facts, .rz-cx-meta, .rz-cx-why__grid > * {
+            background: var(--pc-bg) !important; color: var(--pc-ink) !important;
+            opacity: 1; text-shadow: none;
+        }
+        :is(a,button,h1,h2,h3,h4,h5,h6,.rz-cx-job__go,.rz-cx-job__team,.rz-cx-opt__label) {
+            color: var(--pc-main) !important;
+        }
+        :is(input, textarea)::placeholder { color: var(--pc-ink) !important; opacity: 1; }
+        .is-on .rz-cx-opt__count, .rz-cx-sort a.is-on, .active > .page-link, .rz-cx-chip {
+            background: var(--pc-main) !important; color: var(--pc-on-main) !important;
+        }
+        .rz-cx-chip span { background: transparent !important; color: inherit !important; }
+    }
+    .pc-about {
+        width: 100%; max-width: none; padding: 3rem 6%; font-size: 1.125rem; line-height: 1.65;
+        p { font-size: inherit; max-width: 72ch; }
+    }
+    // Bound contrast even when the uploaded photograph is pure white.
+    .rz-cx-hero__photo::after, .rz-cx-close__photo::after { background: rgba(0, 0, 0, .76); }
+    .rz-nav, .rz-foot { background: var(--pc-dark); }
+    .rz-nav, .rz-foot, .rz-cx-hero__inner, .rz-cx-rhero__inner, .rz-cx-close__inner {
+        &, :is(h1,h2,p,span,strong,li,a,button,.rz-eyebrow) {
+            color: var(--pc-on-dark) !important; opacity: 1;
+        }
+        .rz-gold-text, .rz-eyebrow, .rz-nav__link.is-active, .rz-cx-stats strong, .pc-links a {
+            color: var(--pc-gold) !important;
+        }
+        .pc-links, .pc-links a, .rz-cx-meta li, .rz-btn--line { background: transparent !important; }
+    }
+    .rz-foot { flex-wrap: wrap; background: var(--pc-dark) !important; }
+    .rz-foot .pc-links { padding: 0; margin: 0; }
+    .rz-btn.rz-btn--gold, .rz-cx-job .rz-cx-badge {
         color: var(--pc-on-button) !important; background: var(--pc-button) !important;
-        border-radius: var(--pc-radius);
+        border-radius: var(--pc-radius); opacity: 1;
     }
-    .pb-apply[data-careers] {
-        background: var(--pc-bg);
-        .pb-apply-heading p, .pb-apply-card p, .pb-apply-card small { color: var(--pc-ink); }
-        .pb-apply-path a { color: var(--pc-main); }
-        input, select, textarea { color: var(--pc-ink); background-color: var(--pc-bg); border-color: var(--pc-main); }
+    .rz-btn.rz-btn--gold { box-shadow: 0 0 0 2px var(--pc-bg); }
+    .rz-btn.rz-btn--gold span { color: inherit !important; background: transparent !important; }
+    @media (max-width: 650px) {
+        .pc-about { flex-direction: column; align-items: stretch; gap: 16px; }
+        .pc-about img { width: 100%; }
     }
     &[data-careers="cards"] .rz-cx-list {
         display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 16px;

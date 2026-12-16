@@ -6,7 +6,7 @@
         <button class="pbgs-btn pbgs-btn--out" t-on-click="back"><t t-out="icon('back')"/> Hiring set-up</button>
         <div class="pbce-title"><h1>Careers page</h1><small t-if="data" t-esc="data.company"/></div>
         <t t-if="data">
-          <span class="pbgs-chip"><t t-if="state.dirty">Unsaved changes</t><t t-elif="data.live">Live page</t><t t-else="">Original page</t></span>
+          <span class="pbgs-chip"><t t-if="state.dirty">Unsaved changes</t><t t-elif="data.unpublished">Draft saved, not live</t><t t-elif="data.live">Live page</t><t t-else="">Original page</t></span>
           <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.save('draft')">Save draft</button>
           <a t-if="data.revision[0] and !state.dirty" class="pbgs-btn pbgs-btn--out" target="_blank" rel="noopener noreferrer"
              t-att-href="data.preview_url">See it as a visitor</a>
@@ -72,8 +72,8 @@
             <h2>Logo and photos</h2>
             <p class="pbgs-sub">Choose a PNG, JPG or WebP image up to 5 MB.</p>
             <div t-foreach="images" t-as="item" t-key="item[0]" class="pbce-image">
-              <label><b t-esc="item[1]"/><input type="file" accept="image/png,image/jpeg,image/webp" t-on-change="ev => this.image(item[0], ev)"/></label>
-              <button t-if="v[item[0]]" class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.clearImage(item[0])">Remove</button>
+              <label><b t-esc="item[1]"/><input type="file" accept="image/png,image/jpeg,image/webp" t-on-change.stop="ev => this.image(item[0], ev)"/></label>
+              <button t-if="v[item[0]]" class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.clearImage(item[0])" t-esc="removeLabels[item[0]]"/>
             </div>
           </section>
           <section class="pbgs-card pbgs-pad pbgs-col">
@@ -112,36 +112,17 @@
         <aside class="pbce-sample pbgs-card">
           <div class="pbce-tools pbce-row">
             <h2>Preview</h2>
-            <select t-model="state.language" aria-label="Preview language"><option t-foreach="languages" t-as="lang" t-key="lang[0]" t-att-value="lang[0]" t-esc="lang[1]"/></select>
+            <select t-model="state.language" t-on-change="preview" aria-label="Preview language"><option t-foreach="languages" t-as="lang" t-key="lang[0]" t-att-value="lang[0]" t-esc="lang[1]"/></select>
             <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="!state.phone ? 'true' : 'false'" t-on-click="() => state.phone = false"><t t-out="icon('monitor')"/> Desktop</button>
             <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="state.phone ? 'true' : 'false'" t-on-click="() => state.phone = true"><t t-out="icon('smartphone')"/> Phone</button>
-            <p class="pbgs-sub">These are example roles. Save a draft to see the full page. Only signed-in staff can see the draft.</p>
+            <p class="pbgs-sub">These are example roles. Save a draft to see the full page. Only the hiring team can see the draft.</p>
           </div>
-          <div class="pbce-frame" t-att-class="{'pbce-phone': state.phone}" t-att-data-careers="v.layout" t-att-style="sampleStyle" tabindex="0">
-            <div class="pc-inner">
-              <div class="pc-hero">
-                <div>
-                  <img t-if="v.logo or data.images.logo" class="pc-logo" t-att-src="v.logo or data.images.logo" alt=""/>
-                  <h1 t-if="local(v.heading)" t-esc="local(v.heading)"/><h1 t-else="">Open roles</h1>
-                  <p t-esc="local(v.line)"/>
-                </div>
-                <img t-if="v.banner or data.images.banner" class="pc-banner" t-att-src="v.banner or data.images.banner" alt=""/>
-              </div>
-              <div class="pc-filters"><span class="pc-filter" t-foreach="v.filters" t-as="k" t-key="k" t-esc="filters[k]"/></div>
-              <div class="pc-list">
-                <t t-foreach="examples" t-as="job" t-key="job_index">
-                  <h2 t-if="v.layout === 'teams'" t-esc="job.team"/>
-                  <div class="pc-job">
-                    <div><h3 t-esc="job.title"/><div class="pc-facts"><span t-foreach="v.facts" t-as="k" t-key="k" t-esc="job[k]"/></div></div>
-                    <span class="pc-button">View role</span>
-                  </div>
-                </t>
-              </div>
-              <section t-if="local(v.about) or v.photo" class="pc-about">
-                <div><h2>About us</h2><p t-esc="local(v.about)"/></div><img t-if="v.photo" t-att-src="v.photo" alt=""/>
-              </section>
-              <div class="pc-links"><u t-foreach="v.links" t-as="link" t-key="link_index" t-esc="local(link.label)"/></div>
-            </div>
+          <p t-if="state.sampleError" class="pbce-error" role="alert">
+            <t t-esc="state.sampleError"/> <button class="pbgs-btn" t-on-click="preview">Try again</button>
+          </p>
+          <p t-elif="!state.sample" role="status">Loading the careers page…</p>
+          <div class="pbce-frame" t-ref="sample" t-att-class="{'pbce-phone': state.phone}">
+            <iframe t-if="state.sample" sandbox="allow-same-origin" title="Careers page" t-att-style="frameStyle" t-att-srcdoc="state.sample"/>
           </div>
         </aside>
       </main>

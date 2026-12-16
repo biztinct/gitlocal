@@ -43,6 +43,12 @@ class RoleReach(models.Model):
         for rank, row in enumerate(countries):
             row['rank'] = rank
 
+    def _pb_public_places(self):
+        """Read all countries together, including roles with several countries."""
+        self.mapped('country_id').fetch(['name'])
+        self.filtered(lambda r: r.pb_reach == 'several').mapped('pb_reach_country_ids').fetch(['name'])
+        return {r.job_id.id: r._pb_where_words(with_location=True) for r in self}
+
     def _pb_where_words(self, with_location=False):
         """Country words, optionally including the writer's own location."""
         self.ensure_one()

@@ -5,11 +5,15 @@ import io
 import re
 from urllib.parse import urlsplit
 
-from PIL import Image, ImageOps
+# The image loader disables plugin discovery at startup. Register these
+# decoders explicitly before opening a restricted set of file types.
+from PIL import Image, ImageOps, JpegImagePlugin, PngImagePlugin, WebPImagePlugin  # noqa: F401
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.misc import format_datetime
+
+from .hiring_common import ALL_GROUPS
 
 
 FONTS = ('Inter', 'Lato', 'Roboto', 'Raleway')
@@ -21,7 +25,7 @@ LANGS = ('en', 'vi', 'id')
 LIMIT = 5 * 1024 * 1024
 PALETTES = (
     ('#40338c', '#5a4bb0', '#f7f8fc'), ('#164e63', '#03687d', '#f0f9ff'),
-    ('#192d06', '#cc9900', '#f6efdf'), ('#792c49', '#a31e51', '#fff5f7'),
+    ('#192d06', '#875f00', '#f6efdf'), ('#792c49', '#a31e51', '#fff5f7'),
     ('#733412', '#a84811', '#fff7ed'), ('#bae6fd', '#67e8f9', '#152033'),
 )
 
@@ -67,7 +71,7 @@ def _image(value, size):
             output = io.BytesIO()
             clean.save(output, 'WEBP', quality=90, method=4)
             return 'data:image/webp;base64,' + base64.b64encode(output.getvalue()).decode('ascii')
-    except (OSError, SyntaxError, Image.DecompressionBombError, binascii.Error) as exc:
+    except (OSError, SyntaxError, KeyError, Image.DecompressionBombError, binascii.Error) as exc:
         raise ValueError from exc
 
 
@@ -126,12 +130,33 @@ def checked(values, previous=None, publish=False):
         result['links'] = [_link(row) for row in values['links']]
         for key, size in IMAGES.items():
             value = values[key]
-            result[key] = value if previous and value == previous[key] else _image(value, size)
+            try:
+                result[key] = value if previous and value == previous[key] else _image(value, size)
+            except (ValueError, KeyError, TypeError) as exc:
+                raise ValidationError(_("This picture could not be read. Use a PNG, JPG or WebP file up to 5 MB.")) from exc
     except (TypeError, ValueError, KeyError) as exc:
         raise ValidationError(_("Check the page choices. Use plain text, secure links starting with https:// and PNG, JPG or WebP images up to 5 MB.")) from exc
-    if publish and contrast(result['main'], result['background']) < 4.5:
+    if publish and any(contrast(result[k], result['background']) < 4.5 for k in ('main', 'button')):
         raise ValidationError(_("This text will be hard to read"))
     return result
+
+
+# The darkest photograph overlay still has to work over a pure white pixel.
+# 76% black leaves at most #3d3d3d underneath the white and gold lettering.
+CONTRAST_PAIRS = (
+    ('ink', 'bg'), ('main', 'bg'), ('button', 'bg'), ('on-button', 'button'),
+    ('on-main', 'main'), ('on-dark', 'dark'), ('gold', 'dark'),
+    ('on-dark', 'photo-limit'), ('gold', 'photo-limit'),
+)
+
+
+def colour_tokens(values):
+    return {
+        'main': values['main'], 'bg': values['background'], 'button': values['button'],
+        'ink': ink(values['background']), 'on-button': ink(values['button']),
+        'on-main': ink(values['main']), 'dark': '#152033', 'on-dark': '#ffffff',
+        'gold': '#ffdc78', 'photo-limit': '#3d3d3d',
+    }
 
 
 def present(values, lang):
@@ -147,12 +172,7 @@ def present(values, lang):
     for key in ('heading', 'line', 'about'):
         result[key] = local(values[key])
     result['links'] = [dict(label=local(link['label']), url=link['url']) for link in values['links']]
-    tokens = {
-        'main': values['main'], 'bg': values['background'], 'button': values['button'],
-        'ink': ink(values['background']), 'on-button': ink(values['button']),
-        'on-main': ink(values['main']), 'radius': CORNERS[values['corners']],
-        'font': 'PBC' + values['font'],
-    }
+    tokens = dict(colour_tokens(values), radius=CORNERS[values['corners']], font='PBC' + values['font'])
     result['style'] = ';'.join('--pc-%s:%s' % item for item in tokens.items())
     return result
 
@@ -192,17 +212,17 @@ class HiringCareers(models.AbstractModel):
     def _careers_defaults(self):
         return defaults()
 
-    def _careers_images(self):
-        return {}
-
     def _careers_rows(self, company, draft=False):
         # Private snapshots, always restricted to the current company or website.
         return self.env['pb.hiring.careers.version'].sudo().search(
-            [('company_id', '=', company.id), ('draft', '=', draft)], limit=1 if draft else 11)
+            [('company_id', '=', company.id), ('draft', '=', draft)], limit=1 if draft else 12)
 
     def _careers_page(self, company, lang, preview=False):
-        if preview and (not self.env.user._is_internal() or company.id not in self.env.user.company_ids.ids):
-            return False
+        if preview:
+            user = self.env.user
+            if (not user._is_internal() or company.id not in user.company_ids.ids
+                    or not any(user.has_group(group) for group in ALL_GROUPS)):
+                return False
         row = self._careers_rows(company, draft=preview)[:1]
         return present(row.content, lang) if row and not row.original else False
 
@@ -213,11 +233,11 @@ class HiringCareers(models.AbstractModel):
         draft = self._careers_rows(company, True)
         versions = self._careers_rows(company)
         current = versions[:1]
-        # Resolve the company's own public site for the staff preview link.
-        site = self.env['website'].sudo().search([('company_id', '=', company.id)], limit=1)
         return {
-            'images': self._careers_images(),
-            'preview_url': (site.domain or '').rstrip('/') + '/jobs?careers_preview=1',
+            # Relative to the signed-in origin, including private clone ports.
+            'preview_url': '/jobs?careers_preview=1',
+            'unpublished': bool(draft and (not current or draft.content != (
+                self._careers_defaults() if current.original else current.content))),
             'company': company.name, 'company_id': company.id,
             'revision': [draft.id or 0, current.id or 0],
             'values': draft.content or current.content or self._careers_defaults(),
@@ -239,7 +259,7 @@ class HiringCareers(models.AbstractModel):
             target = versions[1:].filtered(lambda row: row.id == version_id)
             if not target:
                 raise ValidationError(_("Choose a previous version of this page."))
-            content = target.content
+            content = checked(target.content, target.content, publish=True) if target.content else {}
         elif action in ('draft', 'publish'):
             content = checked(values, draft.content or current.content, publish=action == 'publish')
         else:
@@ -255,6 +275,10 @@ class HiringCareers(models.AbstractModel):
             if not current:
                 Store.create(dict(owner, original=True))
             Store.create(dict(owner, original=not content, content=content or {}))
-            self._careers_rows(company)[10:].unlink()
+            # Keep the very first snapshot as a permanent way back. An
+            # explicit restore is a new history entry, not a new baseline.
+            rows = self._careers_rows(company)
+            if len(rows) > 11:
+                rows[10:-1].unlink()
         Store.create(dict(owner, slot="draft", draft=True, content=content or self._careers_defaults()))
         return self.careers_editor()

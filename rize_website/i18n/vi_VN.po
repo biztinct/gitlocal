@@ -429,3 +429,93 @@ msgstr "Bạn chưa thấy vị trí phù hợp?"
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "Rize is growing across Southeast Asia and India. Follow us to hear about new roles first."
 msgstr "Rize đang mở rộng tại Đông Nam Á và Ấn Độ. Hãy theo dõi chúng tôi để sớm biết khi có vị trí mới."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "Main"
+msgstr "Mục chính"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_footer
+msgid "<span class=\"rz-foot__tag\">Modernizing the world's most essential crop.</span>"
+msgstr "<span class=\"rz-foot__tag\">Hiện đại hóa việc trồng loại cây lương thực thiết yếu nhất thế giới.</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_footer
+msgid "Powered by"
+msgstr "Được hỗ trợ bởi"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_footer
+msgid "Rize on LinkedIn"
+msgstr "Rize trên LinkedIn"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Real work, real impact</span>"
+msgstr "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Việc làm thiết thực, thay đổi thật sự</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Modernizing the world's most <span class=\"rz-gold-text\">essential crop.</span>"
+msgstr "Hiện đại hóa việc trồng <span class=\"rz-gold-text\">loại cây lương thực thiết yếu nhất thế giới.</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "We're building the infrastructure for future-proof farming — affordable finance, AI-driven agronomy and market access that boost farmer incomes while preserving our planet's water and soil."
+msgstr "Chúng tôi giúp nông dân tiếp cận vốn với chi phí hợp lý, ứng dụng trí tuệ nhân tạo vào canh tác và tìm đầu ra. Nhờ đó, họ có thể tăng thu nhập mà vẫn bảo vệ nguồn nước và đất."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Visit rize.farm"
+msgstr "Truy cập rize.farm"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Why Rize</span>"
+msgstr "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Vì sao chọn Rize</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "What you'll help build"
+msgstr "Bạn sẽ góp sức vào những việc gì"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Affordable finance"
+msgstr "Nguồn vốn vừa sức"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Credit that rice farmers can actually use, so better seasons are within reach."
+msgstr "Khoản vay phù hợp giúp người trồng lúa có vụ mùa tốt hơn."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "AI-driven agronomy"
+msgstr "Canh tác với trí tuệ nhân tạo"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Field advice built on data, helping every farm grow more from every hectare."
+msgstr "Tư vấn canh tác dựa trên dữ liệu để tăng năng suất trên từng hecta."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Market access"
+msgstr "Tiếp cận thị trường"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Fair routes to buyers, so the extra harvest turns into extra income."
+msgstr "Giúp nông dân bán với giá công bằng để thu hoạch nhiều hơn cũng có thu nhập cao hơn."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Water and soil"
+msgstr "Nước và đất"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Farming that saves water and protects the land for the next generation."
+msgstr "Canh tác tiết kiệm nước và giữ đất cho thế hệ sau."

@@ -1961,6 +1961,7 @@ const PRACTICE = {
     lede: B("Everything a talent lead changes without a ticket: the stages, which columns a role shows, the forms, the scorecards, the emails and who does what.",
             "Mọi thứ trưởng nhóm tuyển dụng tự thay đổi được mà không cần yêu cầu hỗ trợ: các giai đoạn, cột mà một vị trí hiển thị, mẫu đơn, phiếu đánh giá, email và ai làm việc gì."),
     cards: [
+      [B("Currency and rates", "Tiền tệ và tỷ giá"), "banknote"], [B("Careers page", "Trang tuyển dụng"), "globe"],
       [B("Stages", "Giai đoạn"), "layers"], [B("Application forms", "Mẫu đơn ứng tuyển"), "file-text"],
       [B("Scorecards", "Phiếu đánh giá"), "list-checks"], [B("Emails and languages", "Email và ngôn ngữ"), "mail"],
       [B("Automations", "Tự động hoá"), "zap"], [B("Who does what", "Ai làm việc gì"), "users"],

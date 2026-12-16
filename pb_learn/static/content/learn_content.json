@@ -8283,6 +8283,16 @@
           "kind": "p",
           "live_fallback": "",
           "steps": []
+        },
+        {
+          "body": {
+            "en": "Hiring › Candidate › Emails.",
+            "vi": "Tuyển dụng › Ứng viên › Email."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
         }
       ],
       "dynamic": "none",
@@ -8316,6 +8326,16 @@
           },
           "capability": "any",
           "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Hiring › Candidate › Applications.",
+            "vi": "Tuyển dụng › Ứng viên › Đơn ứng tuyển."
+          },
+          "capability": "any",
+          "kind": "source",
           "live_fallback": "",
           "steps": []
         }
@@ -8352,6 +8372,16 @@
           "kind": "p",
           "live_fallback": "",
           "steps": []
+        },
+        {
+          "body": {
+            "en": "Hiring › Set-up › Currency and rates.",
+            "vi": "Tuyển dụng › Thiết lập › Tiền tệ và tỷ giá."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
         }
       ],
       "dynamic": "none",
@@ -8384,6 +8414,16 @@
           },
           "capability": "any",
           "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Hiring › Open a role › The role.",
+            "vi": "Tuyển dụng › Mở một vị trí › Vị trí."
+          },
+          "capability": "any",
+          "kind": "source",
           "live_fallback": "",
           "steps": []
         }
@@ -24659,7 +24699,9 @@
       "hub": null,
       "key": "hiringrole",
       "live_fallback": "",
-      "models": [],
+      "models": [
+        "pb.hiring.offer"
+      ],
       "name": {
         "en": "A role's board",
         "vi": "Bảng của một vị trí"
@@ -46801,5 +46843,5 @@
       }
     }
   ],
-  "version": "23fe8ae16226"
+  "version": "9c2360bd1801"
 }

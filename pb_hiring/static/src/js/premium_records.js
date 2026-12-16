@@ -84,6 +84,7 @@ class HiringSections extends Notebook {
     get record() { return this.env.model.root; }
     get kind() { return this.record.resModel; }
     get screen() { return screens[this.kind]; }
+    get compactOffer() { return this.kind === "pb.hiring.offer" && this.env.isSmall; }
     get steps() {
         return this.navItems.map(([key, page]) => ({key, title: page.title, name: page.name, fields: page.fieldNames || []}));
     }
@@ -111,8 +112,12 @@ class HiringSections extends Notebook {
         requestAnimationFrame(() => this.root?.el?.querySelector(".pbgs-stage h1")?.focus({preventScroll: true}));
     }
     get facts() {
-        return this.screen.facts.filter(name => name in this.record.data)
-            .map(name => ({name, label:this.record.fields[name].string, value:display(this.record,name)}));
+        const labels = this.kind === "pb.hiring.offer" ? {
+            candidate_email: _t("Candidate signer"), pbds_letter_lang: _t("Letter language"),
+        } : {};
+        const extra = Object.keys(labels).filter(name => this.current.fields.includes(name));
+        return [...this.screen.facts, ...extra].filter(name => name in this.record.data)
+            .map(name => ({name, label:labels[name] || this.record.fields[name].string, value:display(this.record,name)}));
     }
     value(name) { return display(this.record,name); }
     get visibleParts() { return parts.filter(name => this.record.data[name]).map(name => this.record.fields[name].string); }

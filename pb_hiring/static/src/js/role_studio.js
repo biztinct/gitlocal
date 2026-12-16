@@ -134,7 +134,9 @@ export class PbRoleStudio extends Component {
             change: (key, value) => this.change(key, value),
             pickPerson: (key, row) => this.pickPerson(key, row),
             find: (q) => this.orm.silent.call(MODEL, "find_people", [q || "", 8, this.state.r.department_id || false]),
-            jump: (key) => this.studio.go(key),
+            jump: (key) => key === "countries"
+                ? this.openSetup(this.state.data.checks.rows.find(row => row.setup === key))
+                : this.studio.go(key),
             open: () => this.openRole(),
             discard: () => this.discard(),
             confirmAgreed: () => this.confirmAgreed(),

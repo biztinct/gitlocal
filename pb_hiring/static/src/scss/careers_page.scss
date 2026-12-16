@@ -76,3 +76,37 @@
         &[data-careers="cards"] .pc-list { grid-template-columns: 1fr; }
     }
 }
+
+// A published look also covers the stock job detail and rich advert text.
+// Keep paired foregrounds and surfaces together, including interaction states.
+#wrap[data-careers]:not(.rz-site), main.pb-apply[data-careers],
+#wrap.rz-site[data-careers] main.pb-apply[data-careers] {
+    &, .pb-apply-card, .pb-apply-heading, .pba-langs, .pba-drop, .pba-choice, .pba-consent,
+    .pba-alert, .pba-progress, .pba-preview-banner, .pba-next, .pba-next li,
+    .pba-send-row, .pba-actions, .pc-filters, .pc-job, .page-link, input, textarea, select, option {
+        background: var(--pc-bg) !important; color: var(--pc-ink) !important;
+    }
+    // A stock job description may include light sections, inline text colours
+    // or a background picture. Leave embedded content images intact.
+    &.js_hr_recruitment :where(div, section, article, aside, header, footer, table, tr, td, th, ul, ol, li),
+    :is(p, span, b, strong, em, small, label, legend, dt, dd, li, h1, h2, h3, h4, h5, h6, a, .text-muted, .badge) {
+        color: var(--pc-ink) !important; background: transparent !important;
+        text-shadow: none; opacity: 1;
+    }
+    :is(h1, h2, h3, h4, h5, h6, a, .pb-apply-eyebrow, .pba-err, .pba-req, .text-primary),
+    :is(h1, h2, h3, h4, h5, h6, a) :is(span, b, strong) { color: var(--pc-main) !important; }
+    :is(input, textarea)::placeholder { color: var(--pc-ink) !important; opacity: 1; }
+    :is(input, textarea, select, .pba-choice, .pba-drop) { border-color: var(--pc-main); }
+    .pba-choice:has(:checked), .pba-lang:hover { outline: 2px solid var(--pc-main); }
+    .pba-choice-box { color: transparent !important; }
+    .pba-choice-box, .pba-choice-dot { border-color: var(--pc-main); }
+    .pba-bar > span, .pba-lang.is-on, .active > .page-link, .pba-done-ic,
+    input:checked + :is(.pba-choice-dot, .pba-choice-box) {
+        background: var(--pc-main) !important; color: var(--pc-on-main) !important;
+    }
+    .pc-button, .btn.btn-primary, .btn.btn-primary :is(span, b, strong), .pc-job span.pc-button {
+        background: var(--pc-button) !important; color: var(--pc-on-button) !important;
+        border-color: var(--pc-button); opacity: 1;
+    }
+    :focus-visible { outline: 2px solid var(--pc-main); outline-offset: 3px; }
+}

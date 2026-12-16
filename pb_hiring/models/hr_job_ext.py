@@ -16,15 +16,30 @@ from odoo import models
 class HrJob(models.Model):
     _inherit = 'hr.job'
 
+    def _pb_public_roles(self, website):
+        """Check the website, publication and latest request in one batch."""
+        # Only public job data for this website leaves this method's callers.
+        jobs = self.sudo().filtered(
+            lambda j: j.active and j.is_published and j.company_id == website.company_id
+            and (not j.website_id or j.website_id == website))
+        # Read the latest request for each eligible job, including closed and
+        # confidential ones so an earlier open request cannot expose them.
+        requests = self.env['pb.hiring.requisition'].sudo().search_fetch(
+            [('job_id', 'in', jobs.ids)], ['job_id', 'state', 'role_type', 'company_id',
+                                         'country_id', 'pb_reach', 'location', 'jd_current_id'],
+            order='id desc')
+        latest = {}
+        for role in requests:
+            latest.setdefault(role.job_id.id, role)
+
+        def accepts(job):
+            role = latest.get(job.id)
+            return not role or (role.company_id == website.company_id and role.state == 'open'
+                                and role.role_type != 'sensitive_replacement')
+
+        accepted = jobs.filtered(accepts)
+        return accepted, {j.id: latest[j.id] for j in accepted if j.id in latest}
+
     def pb_hiring_accepts_applications(self, website):
         job = self.sudo().exists()
-        if len(job) != 1 or not job.active or not job.is_published:
-            return False
-        if job.company_id != website.company_id:
-            return False
-        if job.website_id and job.website_id != website:
-            return False
-        req = self.env['pb.hiring.requisition'].sudo().search(
-            [('job_id', '=', job.id)], order='id desc', limit=1)
-        return not req or (req.state == 'open'
-                           and req.role_type != 'sensitive_replacement')
+        return len(job) == 1 and bool(job._pb_public_roles(website)[0])

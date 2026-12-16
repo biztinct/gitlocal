@@ -29,7 +29,7 @@ doctrine this module already uses for covers (R89, R157).
 """
 
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from markupsafe import Markup
 
@@ -1186,7 +1186,8 @@ class PbHiringBoardP1(models.AbstractModel):
 
         def add(at, kind, text, by=''):
             if at:
-                items.append({'at': str(at), 'kind': kind, 'text': text, 'by': by or ''})
+                day = fields.Datetime.context_timestamp(self, at).date() if isinstance(at, datetime) else at
+                items.append({'at': str(at), 'local_day': str(day), 'kind': kind, 'text': text, 'by': by or ''})
 
         source = self._board_source(app)
         add(app.create_date, 'applied', _('Applied via %s', source) if source else _('Applied'))

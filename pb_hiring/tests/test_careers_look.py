@@ -1,17 +1,23 @@
 """RIZECALL P5. Publication boundaries, safe choices and Open a role coverage."""
 import base64
 import io
-from pathlib import Path
+import random
 import re
+from pathlib import Path
+from unittest.mock import patch
 
 from lxml import etree
 from PIL import Image
 
+from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
+from ..controllers.application import HiringApplications
 from ..learn_manifest import MANIFESTS
-from ..models.careers_look import LIMIT, PALETTES, checked, contrast, defaults, ink, present
+from ..models.careers_look import (
+    CONTRAST_PAIRS, LIMIT, PALETTES, checked, colour_tokens, contrast, defaults, ink, present,
+)
 
 
 @tagged('post_install', '-at_install', 'rizecall_p5')
@@ -25,16 +31,19 @@ class TestCareersLook(TransactionCase):
 
         def hiring(group, company):
             login = 'DEMO.%s.%s@example.test' % (group, company.id)
+            groups = cls.env.ref('base.group_user')
+            if group != 'employee':
+                groups |= cls.env.ref('pb_hiring.group_hiring_' + group)
             user = cls.env['res.users'].with_context(no_reset_password=True).create({
                 'name': 'DEMO ' + group, 'login': login, 'email': login,
                 'company_id': company.id, 'company_ids': [(6, 0, [company.id])],
-                'group_ids': [(6, 0, [cls.env.ref('base.group_user').id,
-                                      cls.env.ref('pb_hiring.group_hiring_' + group).id])],
+                'group_ids': [(6, 0, groups.ids)],
             })
             return cls.env['pb.hiring'].with_user(user).with_company(company)
 
         cls.lead = hiring('manager', cls.co)
         cls.staff = hiring('user', cls.co)
+        cls.employee = hiring('employee', cls.co)
         cls.outside = hiring('manager', cls.other)
         cls.visitor = cls.env['pb.hiring'].with_user(cls.env.ref('base.public_user'))
 
@@ -56,6 +65,9 @@ class TestCareersLook(TransactionCase):
         self.assertFalse(self.visitor._careers_page(self.co, 'en_US'))
         self.assertFalse(self.visitor._careers_page(self.co, 'en_US', preview=True))
         self.assertFalse(self.outside._careers_page(self.co, 'en_US', preview=True))
+        self.assertFalse(self.employee._careers_page(self.co, 'en_US', preview=True))
+        self.assertTrue(draft['unpublished'])
+        self.assertEqual(draft['preview_url'], '/jobs?careers_preview=1')
         self.assertEqual(self.staff._careers_page(self.co, 'en_US', preview=True)['heading'], 'DEMO staff only')
         self.assertEqual(self.outside.careers_editor()['revision'], [0, 0])
         with self.assertRaises(ValidationError):
@@ -79,7 +91,10 @@ class TestCareersLook(TransactionCase):
         self.assertFalse(self.visitor._careers_page(self.co, 'en_US'))
         for i in range(11):
             page = self.save('publish', 'DEMO %s' % i)
-        self.assertEqual(len(page['versions']), 10)
+        self.assertEqual(len(page['versions']), 11)
+        self.assertEqual(page['versions'][-1]['id'], history[-1]['id'])
+        self.save('restore', version=history[-1]['id'])
+        self.assertFalse(self.visitor._careers_page(self.co, 'en_US'))
         with self.assertRaises(ValidationError):
             self.save('restore', version=history[1]['id'])
 
@@ -112,6 +127,118 @@ class TestCareersLook(TransactionCase):
                 self.assertEqual(image.size, (600, 240))
             with self.assertRaises(ValidationError):
                 checked(dict(defaults(), logo=data.replace(fmt.lower(), 'gif')))
+
+    def test_save_uploaded_pictures(self):
+        for fmt, key in (('PNG', 'logo'), ('JPEG', 'photo'), ('WEBP', 'banner')):
+            buf = io.BytesIO()
+            Image.new('RGB', (90, 55)).save(buf, fmt)
+            ui = self.lead.careers_editor()
+            raw = 'data:image/%s;base64,' % fmt.lower() + base64.b64encode(buf.getvalue()).decode()
+            if fmt == 'PNG':
+                png = raw
+            self.lead.careers_save(self.co.id, ui['revision'], 'draft', {**ui['values'], key: raw})
+            saved = self.lead.careers_editor()['values'][key]
+            self.assertTrue(saved.startswith('data:image/webp;base64,'))
+            with Image.open(io.BytesIO(base64.b64decode(saved.split(',')[1]))) as image:
+                self.assertEqual(image.size, (90, 55))
+        ui = self.lead.careers_editor()
+        with patch.object(Image.Image, 'save', side_effect=KeyError('WEBP')), self.assertRaisesRegex(
+                ValidationError, 'This picture could not be read'):
+            # A different source forces another decode.
+            self.lead.careers_save(self.co.id, ui['revision'], 'draft',
+                                   dict(ui['values'], banner=png))
+
+    def test_all_public_colour_pairs(self):
+        rng = random.Random(51)
+        palettes = list(PALETTES)
+        while len(palettes) < len(PALETTES) + 50:
+            colours = ['#%06x' % rng.randrange(0x1000000) for _ in range(3)]
+            if all(contrast(c, colours[2]) >= 4.5 for c in colours[:2]):
+                palettes.append(colours)
+        for main, button, bg in palettes:
+            values = checked(dict(defaults(), main=main, button=button, background=bg), publish=True)
+            tokens = colour_tokens(values)
+            style = present(values, 'en_US')['style']
+            for fg, surface in CONTRAST_PAIRS:
+                with self.subTest(bg=bg, fg=fg, surface=surface):
+                    self.assertIn('--pc-%s:%s' % (fg, tokens[fg]), style)
+                    self.assertGreaterEqual(contrast(tokens[fg], tokens[surface]), 4.5)
+        with self.assertRaises(ValidationError):
+            checked(dict(defaults(), button='#f7f8fc'), publish=True)
+
+    def test_public_templates_use_supported_field_tags(self):
+        for path in (Path(__file__).resolve().parents[1] / 'views').glob('*.xml'):
+            root = etree.parse(str(path))
+            for node in root.xpath('//template//*[@t-field]'):
+                self.assertNotIn(node.tag, ('dd', 'dt', 'li', 'tr', 'td'), (path.name, node.sourceline))
+
+    def test_offer_and_role_help(self):
+        cards = {f['key']: f['target'] for f in MANIFESTS['hiringrole']['fields']}
+        for name in ('requisition_id', 'applicant_id', 'job_title', 'start_date', 'currency_id',
+                     'letter_template_id', 'pbds_letter_lang', 'pb_cost_result', 'candidate_email'):
+            self.assertIn(name + '_', cards['offer_' + name])
+        self.assertTrue({'stats', 'flag', 'department', 'seats'} <= cards.keys())
+        targets = {f['key']: f['target'] for f in MANIFESTS['hiringsetup']['fields']}
+        self.assertIn('> button', targets['save'])
+        self.assertNotEqual(targets['save'], targets['add'])
+
+    def test_jobs_queries_and_old_filter_links(self):
+        # Keep the search result identical across runs. Measure both real list
+        # controllers up to the point where they hand the rows to the template.
+        site = self.env['website'].sudo().create({
+            'name': 'DEMO careers', 'company_id': self.co.id, 'domain': 'https://careers.example.test'})
+        dept = self.env['hr.department'].create({'name': 'DEMO team', 'company_id': self.co.id})
+        vn, other = self.env.ref('base.vn'), self.env.ref('base.id')
+        office = self.env['res.partner'].create({'name': 'DEMO office', 'country_id': vn.id})
+        jobs = self.env['hr.job'].sudo().create([
+            dict(name='DEMO public role %d' % i, company_id=self.co.id, department_id=dept.id,
+                 address_id=office.id, website_id=site.id, is_published=True) for i in range(64)])
+        self.env['pb.hiring.requisition'].sudo().with_context(tracking_disable=True).create([
+            dict(title=j.name, company_id=self.co.id, department_id=dept.id, job_id=j.id,
+                 state='open', country_id=vn.id, pb_reach='several',
+                 pb_reach_country_ids=[(6, 0, [vn.id, other.id])]) for j in jobs])
+        jobs.flush_recordset(['published_date'])
+        jobs.write({'published_date': '2026-12-16'})
+        self.save('publish', 'DEMO jobs')
+        controllers = [HiringApplications()]
+        if self.env['ir.module.module'].sudo().search_count([('name', '=', 'rize_website'), ('state', '=', 'installed')]):
+            from odoo.addons.rize_website.controllers.careers import RizeCareers
+            controllers.append(RizeCareers())
+
+        with MockRequest(self.env, website=site, path='/jobs', url_root=site.domain,
+                         context={'lang': 'en_US'}) as request:
+            request.httprequest.args = {}
+            request.render = lambda view, values: values
+
+            def run(controller, n, **kw):
+                self.env.invalidate_all()
+                result = (n, [{'results': jobs[:n]}], None)
+                with patch.object(type(site), '_search_with_fuzzy', return_value=result):
+                    count = self.env.cr.sql_log_count
+                    data = controller.jobs(**kw)
+                    return self.env.cr.sql_log_count - count, data
+
+            for controller in controllers:
+                with self.subTest(controller=type(controller).__name__):
+                    with patch.object(controller, '_careers', return_value=False):
+                        run(controller, 8)
+                        stock, _ = run(controller, 64)
+                    run(controller, 8)
+                    few, _ = run(controller, 8)
+                    many, data = run(controller, 64)
+                    self.assertTrue(data['pc'])
+                    if 'rows' in data:
+                        self.assertEqual(len(data['rows']), 20)
+                        self.assertEqual(data['rows'][0]['date'], '16 Dec 2026')
+                        self.assertEqual(data['pager']['page_count'], 4)
+                    else:
+                        self.assertEqual(data['rz_total'], 64)
+                        self.assertEqual(data['rz_cards'][jobs[0].id]['date_label'], '16 Dec 2026')
+                    self.assertLessEqual(many, stock + 10)
+                    self.assertLessEqual(many, few)
+            for key, value in [('country_id', vn.id), ('department_id', dept.id), ('office_id', office.id)]:
+                self.assertTrue(run(controllers[0], 8, **{key: str(value)})[1]['rows'])
+                self.assertFalse(run(controllers[0], 8, **{key: '99999999'})[1]['rows'])
 
     def test_contrast_and_languages(self):
         self.assertEqual(len(PALETTES), 6)

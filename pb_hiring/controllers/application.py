@@ -17,7 +17,8 @@ from odoo import fields, http
 from odoo.http import request
 from odoo.tools.misc import format_date
 from odoo.modules.module import get_module_path
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from ..models.careers_look import checked, present
 from odoo.addons.website_hr_recruitment.controllers.main import WebsiteHrRecruitment
 from ..models.forms_p2 import (COUNTRY_LANG, FILE_KINDS, FORM_LANGS, LANG_WORDS,
                                _raw, lang_word)
@@ -124,11 +125,46 @@ class HiringApplications(WebsiteHrRecruitment):
         request.session['pb_hiring_attribution'] = stored
         return stored
 
+    def _prepare_look(self, page):
+        return page
+
+    @http.route('/hiring/careers/sample', type='jsonrpc', auth='user', website=True, sitemap=False)
+    def careers_sample(self, company_id, values, language):
+        """Render the very same list and styles, with two examples and no writes."""
+        request.env['pb.hiring']._require_write()
+        if request.env.company.id != company_id or request.website.company_id.id != company_id:
+            raise ValidationError(request.env._("Open the website for this company to see the preview."))
+        lang = {'vi': 'vi_VN', 'id': 'id_ID'}.get(language, 'en_US')
+        request.update_context(lang=lang)
+        env = request.env
+        draft = env['pb.hiring']._careers_rows(env.company, draft=True)
+        pc = self._prepare_look(present(checked(values, draft.content), lang))
+        pc.update(preview=True, sample=True)
+        rows = [
+            dict(title=env._("Shop assistant"), team=env._("Sales"), type=env._("Full time"),
+                 place=env._("City centre"), date=env._("Today"), url='#'),
+            dict(title=env._("Designer"), team=env._("Design"), type=env._("Part time"),
+                 place=env._("Anywhere"), date=env._("Yesterday"), url='#'),
+        ]
+        if pc['layout'] == 'teams':
+            rows.sort(key=lambda row: row['team'].casefold())
+        return self._render_sample(pc, rows)
+
+    def _render_sample(self, pc, rows):
+        env = request.env
+        return str(env['ir.ui.view']._render_template('pb_hiring.careers_list', {
+            'pc': pc, 'rows': rows, 'pager': {}, 'legacy': {},
+            'choices': {k: [row[k] for row in rows] for k in ('place', 'team', 'type')},
+            'picked': dict.fromkeys(pc['filters'], ''),
+            'labels': {'team': env._('Team'), 'place': env._('Place'), 'type': env._('Job type')},
+        }))
+
     def _careers(self):
         website = request.website
         preview = request.httprequest.args.get('careers_preview') == '1'
         page = request.env['pb.hiring']._careers_page(website.company_id, request.env.lang, preview)
         if page:
+            page = self._prepare_look(page)
             page['preview'] = preview
         return page
 
@@ -152,18 +188,21 @@ class HiringApplications(WebsiteHrRecruitment):
         _count, details, _fuzzy = site._search_with_fuzzy(
             'jobs', search, limit=None, order='sequence, id desc',
             options={'displayDescription': True, 'allowFuzzy': False})
-        jobs = details[0].get('results', request.env['hr.job']).sudo().filtered(lambda j: j.pb_hiring_accepts_applications(site))
-        # Read only public location labels. Never pass request objects to the template.
-        roles = request.env['pb.hiring.requisition'].sudo().search([
-            ('job_id', 'in', jobs.ids), ('company_id', '=', site.company_id.id)], order='id')
-        by_job = {r.job_id.id: r for r in roles}
+        jobs, by_job = details[0].get('results', request.env['hr.job'])._pb_public_roles(site)
+        # Old links use numeric keys. Keep them through search and paging.
+        legacy = {k: int(str(kwargs[k])) for k in ('country_id', 'office_id', 'department_id', 'contract_type_id')
+                  if str(kwargs.get(k, '')).isascii() and str(kwargs[k]).isdigit() and len(str(kwargs[k])) <= 10}
+        for key, value in legacy.items():
+            field = {'country_id': 'address_id.country_id', 'office_id': 'address_id'}.get(key, key)
+            jobs = jobs.filtered_domain([(field, '=', value)])
+        # Public place names only. Never pass requests to the template.
+        places = request.env['pb.hiring.requisition'].sudo().browse([r.id for r in by_job.values()])._pb_public_places()
         rows = []
         for job in jobs:
-            role = by_job.get(job.id)
-            place = role._pb_where_words(with_location=True) if role else job.address_id.city
+            place = places.get(job.id) or job.address_id.city
             rows.append(dict(title=job.name, team=job.department_id.name or '',
                              type=job.contract_type_id.name or '', place=place or '',
-                             posted=job.published_date, date=format_date(request.env, job.published_date)
+                             posted=job.published_date, date=format_date(request.env, job.published_date, date_format='d MMM yyyy')
                              if job.published_date else '', url=job.website_url))
         choices = {k: sorted({r[k] for r in rows if r[k]}) for k in ('place', 'team', 'type')}
         today = fields.Date.context_today(site)
@@ -175,12 +214,14 @@ class HiringApplications(WebsiteHrRecruitment):
                 rows = [r for r in rows if r[key] == picked[key]]
         if pc['layout'] == 'teams':
             rows.sort(key=lambda r: r['team'].casefold())
-        args = dict(picked, careers_preview='1') if pc['preview'] else picked
+        args = {**picked, **legacy}
+        if pc['preview']:
+            args['careers_preview'] = '1'
         pager = site.pager(url='/jobs', url_args=args, total=len(rows), page=kwargs.get('page', 1), step=20)
         start = pager['offset']
         response = request.render('pb_hiring.careers_list', {
             'pc': pc, 'rows': rows[start:start + 20], 'pager': pager,
-            'choices': choices, 'picked': picked,
+            'choices': choices, 'picked': picked, 'legacy': legacy,
             'labels': {'team': request.env._('Team'), 'place': request.env._('Place'),
                        'type': request.env._('Job type')},
         })

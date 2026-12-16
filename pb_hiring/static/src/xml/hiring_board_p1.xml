@@ -24,11 +24,11 @@
           </h1>
           <div t-if="state.drawer" class="pbhr-role-chips">
             <!-- OPENROLE P6: the team and the seats are set-up; the hiring team changes them in the set-up -->
-            <button t-if="state.drawer.department" type="button" class="pbhr-pill" t-on-click="() =&gt; this.openSetupStep('role')"><t t-esc="state.drawer.department"/></button>
-            <button type="button" class="pbhr-pill" t-on-click="() =&gt; this.openSetupStep('role')"><t t-esc="seatsLabel"/></button>
-            <button type="button" class="pbhr-pill" t-att-class="'is-' + requestChip.tone" t-on-click="() =&gt; this.openRole(state.drawer.id, { tab: 'details', section: 'request' })"><t t-esc="requestChip.label"/></button>
+            <button data-help="role-team" t-if="state.drawer.department" type="button" class="pbhr-pill" t-on-click="() =&gt; this.openSetupStep('role')"><t t-esc="state.drawer.department"/></button>
+            <button data-help="role-seats" type="button" class="pbhr-pill" t-on-click="() =&gt; this.openSetupStep('role')"><span class="visually-hidden">How many people</span><t t-esc="seatsLabel"/></button>
+            <button data-help="role-request" type="button" class="pbhr-pill" t-att-class="'is-' + requestChip.tone" t-on-click="() =&gt; this.openRole(state.drawer.id, { tab: 'details', section: 'request' })"><t t-esc="requestChip.label"/></button>
             <!-- RECRUIT P7: how many channels the role is live on; opens Publish to… -->
-            <button type="button" class="pbhr-pill" t-att-class="state.drawer.p7_live ? 'is-info' : ''" t-on-click="() =&gt; state.canRecruit ? this.p7OpenSheet() : this.openRole(state.drawer.id, { tab: 'details', section: 'jd' })">
+            <button data-help="role-advert" type="button" class="pbhr-pill" t-att-class="state.drawer.p7_live ? 'is-info' : ''" t-on-click="() =&gt; state.canRecruit ? this.p7OpenSheet() : this.openRole(state.drawer.id, { tab: 'details', section: 'jd' })">
               <t t-if="state.drawer.p7_live"><t t-out="ic('share2',11)"/> </t><t t-esc="p7Pill"/>
             </button>
             <button t-if="state.drawer.is_confidential" type="button" class="pbhr-pill is-rose" t-on-click="() =&gt; this.openRole(state.drawer.id, { tab: 'details', section: 'request' })"><t t-out="ic('eyeOff',12)"/> Confidential</button>
@@ -79,6 +79,7 @@
       <t t-if="state.roleTab === 'board'">
         <t t-if="state.drawer and board.role_glance">
           <div class="pbhr-glance-row">
+            <span class="visually-hidden">Numbers at a glance</span>
             <t t-call="pb_import_kit.QuietGlance">
               <t t-set="qGlance" t-value="roleGlance"/>
               <t t-set="qGlanceOn" t-value="state.boardFilter"/>
@@ -408,7 +409,7 @@
             <div t-if="!cand.timeline.length" class="pbhr-col-empty">Nothing has happened yet.</div>
             <div t-else="" class="pbhr-tl">
               <span t-foreach="cand.timeline.slice(0, 30)" t-as="tl" t-key="tl_index" t-att-class="'k-' + tl.kind">
-                <b t-esc="dayShort(tl.at)"/> <t t-esc="tl.text"/><t t-if="tl.by"> · <t t-esc="tl.by"/></t>
+                <b t-esc="dayShort(tl.local_day || tl.at)"/> <t t-esc="tl.text"/><t t-if="tl.by"> · <t t-esc="tl.by"/></t>
               </span>
             </div>
           </div>

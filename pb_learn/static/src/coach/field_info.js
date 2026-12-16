@@ -405,6 +405,9 @@ export function controlFor(header) {
     while (next && next.classList && next.classList.contains("lrn-egline")) {
         next = next.nextElementSibling || null;
     }
+    if (focusLabels.has(header) && next?.matches?.('[role="group"], [role="switch"], .pbgs-choices')) {
+        return next;
+    }
     if (next?.matches?.(CONTROL_SEL)) {
         return next;
     }
@@ -1091,6 +1094,7 @@ function labelRect(el) {
 }
 
 function unionRect(a, b) {
+    if (!a) { return b; }
     if (!b) {
         return a;
     }
@@ -1106,7 +1110,8 @@ function place() {
     if (!fieldCardOpen() || cardEl.classList.contains("lrn-fc-docked")) {
         return;
     }
-    const header = helpHeader(cardKey) || (cardBtn && cardBtn.isConnected ? cardBtn : null);
+    // Repeated rows share a key. Keep the card beside the row that opened it.
+    const header = (cardHeader?.isConnected && cardHeader) || helpHeader(cardKey) || (cardBtn && cardBtn.isConnected ? cardBtn : null);
     if (!header) {
         return;
     }
@@ -1114,13 +1119,15 @@ function place() {
     const line = control && lineEl && lineEl.isConnected && lineEl.dataset.key === cardKey ? lineEl : null;
     const view = { w: window.innerWidth, h: window.innerHeight };
     // Width first: the height depends on it.
-    const anchorRect = labelRect(header);
+    const anchorRect = cardData?.focus_help ? rectOf(header) : labelRect(header);
+    const firstRow = header.tagName === "SUMMARY" && header.parentElement?.open && header.nextElementSibling;
+    const protectedRect = unionRect(control ? rectOf(control) : null, firstRow ? rectOf(firstRow) : null);
     const at0 = placeCard({ anchor: anchorRect, control: null, card: { h: 0 }, view, dock: dockWidth() });
     cardEl.style.width = `${at0.width}px`;
     cardEl.style.maxHeight = "";
     const at = placeCard({
         anchor: anchorRect,
-        control: control ? unionRect(rectOf(control), line ? rectOf(line) : null) : null,
+        control: protectedRect ? unionRect(protectedRect, line ? rectOf(line) : null) : null,
         card: { h: cardEl.offsetHeight || 320 },
         view,
         dock: dockWidth(),
@@ -1128,7 +1135,7 @@ function place() {
     // When neither side fits, scroll the card within the larger free space.
     if (cardData?.focus_help && at.side !== "beside") {
         const above = anchorRect.top - 16;
-        const bottom = control ? Math.max(anchorRect.bottom, rectOf(control).bottom) : anchorRect.bottom;
+        const bottom = Math.max(anchorRect.bottom, protectedRect?.bottom || 0);
         const below = view.h - bottom - 16;
         if (cardEl.offsetHeight > Math.max(above, below)) {
             cardEl.style.maxHeight = `${Math.max(0, above, below)}px`;
@@ -1586,7 +1593,7 @@ function canHover() {
 const focusHeaders = new WeakMap();
 const focusLabels = new WeakSet();
 function hoverTarget(target) {
-    const label = focusHeaders.get(target);
+    const label = focusHeaders.get(target) || focusHeaders.get(target?.closest?.('[role="group"], .pbgs-choices'));
     return label?.isConnected && label.hasAttribute("data-lrn-fhl") ? label : target;
 }
 
@@ -1812,10 +1819,10 @@ export function handleFocusOut(ev) {
     setTimeout(maybeDropLine, 0);
     const from = ev && ev.target;
     if (from && fieldCardOpen() && cardVia === "kbd" && !pinned
-            && (from === cardHeader || from === controlFor(cardHeader) || cardHeader?.contains?.(from) || (from.contains && from.contains(cardHeader)))) {
+            && (from === cardHeader || controlFor(cardHeader)?.contains?.(from) || from === controlFor(cardHeader) || cardHeader?.contains?.(from) || (from.contains && from.contains(cardHeader)))) {
         setTimeout(() => {
             const now = document.activeElement;
-            if (fieldCardOpen() && cardVia === "kbd" && !pinned && now !== cardHeader && now !== controlFor(cardHeader) && !cardHeader?.contains?.(now)
+            if (fieldCardOpen() && cardVia === "kbd" && !pinned && now !== cardHeader && now !== controlFor(cardHeader) && !controlFor(cardHeader)?.contains?.(now) && !cardHeader?.contains?.(now)
                     && !(now && hostOf(cardHeader) === now)
                     && !(now && cardEl && cardEl.contains(now))) {
                 closeFieldCard(false);

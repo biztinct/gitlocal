@@ -286,6 +286,7 @@
         .pbor-stage-d { display: none; }
         .pbor-open { flex-direction: column; align-items: stretch; }
         .pbor-page { max-height: 320px; padding: 14px; }
-        .pbor-req-t { display: none; }
+        .pbor-req { flex-direction: column; gap: 3px; }
+        .pbor-req-t { white-space: normal; text-align: center; max-width: 96px; }
     }
 }

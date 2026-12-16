@@ -24,6 +24,7 @@
             <img t-if="pc['banner']" class="pc-banner" t-att-src="pc['banner']" alt=""/>
           </header>
           <form class="pc-filters" action="/jobs" method="get" t-if="pc['filters']">
+            <input t-foreach="legacy" t-as="key" type="hidden" t-att-name="key" t-att-value="legacy[key]"/>
             <input t-if="pc['preview']" type="hidden" name="careers_preview" value="1"/>
             <label t-if="'search' in picked">Search<input name="search" type="search" t-att-value="picked['search']"/></label>
             <t t-foreach="choices" t-as="key">
@@ -46,7 +47,7 @@
           <div class="pc-list">
             <p t-if="not rows">No open roles match. Try again later or change your search.</p>
             <t t-foreach="rows" t-as="row">
-              <h2 t-if="pc['layout'] == 'teams' and (not row_index or row['team'] != rows[row_index - 1]['team'])">
+              <h2 t-if="pc['layout'] == 'teams' and 'team' in pc['facts'] and (not row_index or row['team'] != rows[row_index - 1]['team'])">
                 <t t-if="row['team']" t-esc="row['team']"/><t t-else="">Other teams</t>
               </h2>
               <a class="pc-job" t-att-href="row['url'] + ('?careers_preview=1' if pc['preview'] else '')">

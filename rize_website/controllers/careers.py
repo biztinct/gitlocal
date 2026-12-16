@@ -19,6 +19,7 @@ a facet with fewer than two choices is not offered at all — a filter with one
 option is noise. pb_hiring's attribution touch still runs first.
 """
 from datetime import date
+from types import SimpleNamespace
 from urllib.parse import quote, urlencode
 
 from odoo import fields, http
@@ -50,6 +51,35 @@ def _posted_label(d, today):
 class RizeCareers(HiringApplications):
 
     # ------------------------------------------------------------ helpers
+    def _prepare_look(self, page):
+        original = request.env['pb.hiring']._careers_defaults()
+        page['default_heading'] = page['heading'] == original['heading']['en']
+        page['default_line'] = page['line'] == original['line']['en']
+        return page
+
+    def _render_sample(self, pc, rows):
+        # The list template reads the same attributes as for published jobs.
+        env = request.env
+        jobs = [SimpleNamespace(id=i, name=row['title'], department_id=SimpleNamespace(name=row['team']),
+                                contract_type_id=SimpleNamespace(name=row['type']), no_of_recruitment=1,
+                                website_published=True) for i, row in enumerate(rows)]
+        cards = {i: dict(where=r['place'], posted_label=r['date'], is_new=True, summary='')
+                 for i, r in enumerate(rows)}
+        facets = []
+        for field, key, title in [('team', 'team', env._('Team')), ('place', 'where', env._('Location')),
+                                  ('type', 'type', env._('Job type')), ('date', 'posted', env._('Posted'))]:
+            if field in pc['filters']:
+                labels = [env._('Past 7 days'), env._('Past 30 days')] if field == 'date' else [r[field] for r in rows]
+                facets.append(dict(key=key, title=title, options=[
+                    dict(label=label, value=str(i), count=1) for i, label in enumerate(labels)]))
+        return str(env['ir.ui.view']._render_template('website_hr_recruitment.index', {
+            'pc': pc, 'jobs': jobs, 'pager': {}, 'search': '', 'search_count': len(jobs),
+            'rz_cards': cards, 'rz_facets': facets, 'rz_picked': dict.fromkeys(FACETS, ''),
+            'rz_chips': [], 'rz_sort': '', 'rz_url': lambda *args, **kw: '', 'rz_total': len(jobs),
+            'rz_where_opts': next((f['options'] for f in facets if f['key'] == 'where'), []),
+            'rz_stats': dict(roles=len(jobs), teams=2, markets=2), 'rz_any_roles': True,
+        }))
+
     @staticmethod
     def _rz_latest_requests(jobs):
         reqs = request.env['pb.hiring.requisition'].sudo().search(
@@ -60,7 +90,7 @@ class RizeCareers(HiringApplications):
         return out
 
     @staticmethod
-    def _rz_card(job, req, today):
+    def _rz_card(job, req, today, places=None):
         country = (req.country_id if req else False) \
             or job.address_id.country_id or job.company_id.country_id
         summary = (req.jd_current_id.summary if req and req.jd_current_id else '') or ''
@@ -73,11 +103,11 @@ class RizeCareers(HiringApplications):
         city = job.address_id.city if job.address_id and job.address_id.country_id == country else ''
         return {
             'country': country, 'city': req.location if req and req.pb_reach != 'one' else job.address_id.city,
-            'where': req._pb_where_words(with_location=True) if req and req.pb_reach != 'one' else ', '.join(p for p in (city, country.name if country else '') if p) or request.env._('Remote'),
+            'where': (places[job.id] if places is not None else req._pb_where_words(with_location=True)) if req and req.pb_reach != 'one' else ', '.join(p for p in (city, country.name if country else '') if p) or request.env._('Remote'),
             'summary': summary,
             'posted': posted,
             'posted_label': _posted_label(posted, today),
-            'date_label': format_date(request.env, posted) if posted else '',
+            'date_label': format_date(request.env, posted, date_format='d MMM yyyy') if posted else '',
             'is_new': bool(posted) and (today - posted).days <= 7,
         }
 
@@ -120,8 +150,6 @@ class RizeCareers(HiringApplications):
             order='is_published desc, sequence, no_of_recruitment desc',
             options={'displayDescription': True, 'allowFuzzy': not kwargs.get('noFuzzy')})
         found = details[0].get('results', env['hr.job']).sudo()
-        if pc:
-            found = found.filtered(lambda job: job.pb_hiring_accepts_applications(website))
         # The headline numbers and "are there any roles at all" ignore the search
         # words: a search that matches nothing must say "no match", not "no roles".
         if search:
@@ -129,13 +157,18 @@ class RizeCareers(HiringApplications):
                 'jobs', None, limit=1000, order='is_published desc, sequence',
                 options={'displayDescription': False, 'allowFuzzy': False})
             every = every[0].get('results', env['hr.job']).sudo()
-            if pc:
-                every = every.filtered(lambda job: job.pb_hiring_accepts_applications(website))
         else:
             every = found
 
-        reqs = self._rz_latest_requests(found)
-        cards = {j.id: self._rz_card(j, reqs.get(j.id), today) for j in found}
+        pool = found | every
+        if pc:
+            visible_jobs, reqs = pool._pb_public_roles(website)
+            found, every = found & visible_jobs, every & visible_jobs
+        else:
+            reqs = self._rz_latest_requests(pool)
+        # Fetch the place names for all eligible roles in a single group.
+        places = env['pb.hiring.requisition'].sudo().browse([r.id for r in reqs.values()])._pb_public_places()
+        cards = {j.id: self._rz_card(j, reqs.get(j.id), today, places) for j in found}
         keys = {j.id: self._rz_keys(j, cards[j.id], today) for j in found}
 
         picked = {f: (kwargs.get(f) or '').strip() if f in enabled else '' for f in FACETS}
@@ -215,8 +248,7 @@ class RizeCareers(HiringApplications):
 
         public = every.filtered('is_published')
         teams = {j.department_id.id for j in public if j.department_id}
-        every_reqs = self._rz_latest_requests(public - found) if search else {}
-        markets = {(cards[j.id] if j.id in cards else self._rz_card(j, every_reqs.get(j.id), today))['country'].id
+        markets = {(cards[j.id] if j.id in cards else self._rz_card(j, reqs.get(j.id), today, places))['country'].id
                    for j in public}
         markets.discard(False)
         where_opts = next((f['options'] for f in facets if f['key'] == 'where'), [])
@@ -258,10 +290,9 @@ class RizeCareers(HiringApplications):
             [('id', '!=', job_s.id), ('is_published', '=', True),
              ('company_id', '=', request.website.company_id.id)],
             order='published_date desc, id desc', limit=30)
-        others = others.filtered(lambda j: j.pb_hiring_accepts_applications(request.website))
+        others, more_reqs = others._pb_public_roles(request.website)
         same = others.filtered(lambda j: j.department_id and j.department_id == job_s.department_id)
         more = (same | others)[:3] if same else others[:3]
-        more_reqs = self._rz_latest_requests(more)
         qctx['rz_more'] = [(j, self._rz_card(j, more_reqs.get(j.id), today)) for j in more]
         # Share links point at the host the visitor is on (jobs.rize.farm once live).
         link = request.httprequest.url_root.rstrip('/') + request.httprequest.path

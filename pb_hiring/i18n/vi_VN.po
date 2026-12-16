@@ -3322,6 +3322,7 @@ msgstr "Ai đang trực thay ai"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Numbers at a glance"
 msgstr "Số liệu tổng quan"
 
@@ -7195,6 +7196,7 @@ msgstr "Chỉ %s mới có thể kết nối Google Calendar của chính mình"
 #: code:addons/pb_hiring/static/src/xml/hiring_p6.xml:0
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Today"
 msgstr "Hôm nay"
 
@@ -18241,6 +18243,7 @@ msgstr "Có ngân sách để đối chiếu"
 #: code:addons/pb_hiring/models/requisition_approval.py:0
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__headcount
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "How many people"
 msgstr "Bao nhiêu người"
 
@@ -28888,6 +28891,8 @@ msgstr "Từ email gửi một tuần trước ngày nhận việc"
 #: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_board_review__work_type__fulltime
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Full time"
 msgstr "Toàn thời gian"
 
@@ -29498,6 +29503,8 @@ msgstr "Người phụ trách"
 #: code:addons/pb_hiring/static/src/xml/job_boards.xml:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_board_review__work_type__parttime
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Part time"
 msgstr "Bán thời gian"
 
@@ -36961,6 +36968,8 @@ msgstr "Thông tin ứng viên"
 
 #. module: pb_hiring
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
 msgid "Candidate signer"
 msgstr "Ứng viên ký"
 
@@ -42223,6 +42232,7 @@ msgstr "Nhiều quốc gia"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__pb_reach__anywhere
 #: code:addons/pb_hiring/controllers/request_pages.py:0
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Anywhere"
 msgstr "Bất cứ đâu"
 
@@ -43184,6 +43194,8 @@ msgstr "Chọn màu và bố cục mà khách truy cập sẽ thấy."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "City centre"
 msgstr "Trung tâm thành phố"
 
@@ -43228,12 +43240,16 @@ msgstr "Góc"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Design"
 msgstr "Thiết kế"
 
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Designer"
 msgstr "Nhà thiết kế"
 
@@ -43509,6 +43525,8 @@ msgstr "Hàng"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Sales"
 msgstr "Kinh doanh"
 
@@ -43543,6 +43561,8 @@ msgstr "Xem như khách truy cập"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Shop assistant"
 msgstr "Nhân viên bán hàng"
 
@@ -43690,6 +43710,8 @@ msgstr "Vì sao cần vị trí này?"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Yesterday"
 msgstr "Hôm qua"
 
@@ -43800,3 +43822,71 @@ msgstr "Bạn có thể tách lại hồ sơ trong vòng 30 ngày."
 #: code:addons/pb_hiring/models/application_merge.py:0
 msgid "Applications merged. Notes (%(notes)s) · Files (%(files)s) · Tags (%(tags)s) · Pools (%(pools)s) · Emails stopped (%(stopped)s)"
 msgstr "Đã gộp hồ sơ. Ghi chú (%(notes)s) · Tệp (%(files)s) · Thẻ (%(tags)s) · Nhóm ứng viên (%(pools)s) · Email đã dừng (%(stopped)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/careers_look.py:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "This picture could not be read. Use a PNG, JPG or WebP file up to 5 MB."
+msgstr "Không đọc được ảnh này. Hãy dùng ảnh PNG, JPG hoặc WebP có dung lượng tối đa 5 MB."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+msgid "Open Countries"
+msgstr "Mở mục Quốc gia"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/premium_records.js:0
+msgid "Letter language"
+msgstr "Ngôn ngữ của thư"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Background colour"
+msgstr "Nền"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Remove logo"
+msgstr "Xóa logo"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Remove banner photo"
+msgstr "Xóa ảnh bìa"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Remove About us photo"
+msgstr "Xóa ảnh giới thiệu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "The preview could not be loaded. Try again."
+msgstr "Không tải được bản xem trước. Hãy thử lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Draft saved, not live"
+msgstr "Đã lưu bản nháp, chưa đăng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "These are example roles. Save a draft to see the full page. Only the hiring team can see the draft."
+msgstr "Đây là các vị trí mẫu. Lưu bản nháp để xem toàn bộ trang. Chỉ nhóm tuyển dụng mới xem được bản nháp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Open the website for this company to see the preview."
+msgstr "Mở trang web của công ty này để xem trước."

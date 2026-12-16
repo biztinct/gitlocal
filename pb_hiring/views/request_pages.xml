@@ -391,7 +391,7 @@
                 <div t-if="rec.reporting_manager_id"><dt>Reports to</dt><dd t-esc="rec.reporting_manager_id.name"/></div>
                 <div t-if="rec.pb_role_level"><dt>Level</dt><dd t-esc="rec.pb_role_level"/></div>
                 <div><dt>Expected cost a year</dt><dd t-esc="budget_text"/></div>
-                <div t-if="rec.pb_target_close_date"><dt>Filled by</dt><dd t-field="rec.pb_target_close_date"/></div>
+                <div t-if="rec.pb_target_close_date"><dt>Filled by</dt><dd><span t-field="rec.pb_target_close_date"/></dd></div>
                 <div t-if="rec.is_confidential"><dt>Confidential</dt><dd>Yes</dd></div>
               </dl>
               <p t-if="budget_tone == 'over'" class="pbrq-budget is-over">

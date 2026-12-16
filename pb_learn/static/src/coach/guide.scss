@@ -749,8 +749,11 @@
 .lrn-i {
     display: inline-grid;
     place-items: center;
-    width: 16px;
-    height: 16px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    flex: none;
     margin: 0 0 0 5px;
     padding: 0;
     border: 1px solid #CBC2EE;
@@ -761,7 +764,7 @@
     cursor: pointer;
     transition: background .16s, border-color .16s, opacity .16s;
 
-    .lrn-ic { width: 10px; height: 10px; stroke-width: 2.4; }
+    .lrn-ic { width: 12px; height: 12px; stroke-width: 2.4; }
     &:hover { background: #EDEAF8; border-color: #5A4BB0; }
     &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
 }

@@ -230,6 +230,18 @@ class TestSamePerson(PrivacyCase):
         with self.assertRaisesRegex(UserError, 'There is nothing to take apart'):
             self._undo()
 
+    def test_drawer_and_timeline_use_the_same_local_application_day(self):
+        local = self.reader.with_context(tz='Australia/Sydney', lang='en_US')
+        # Audit timestamps cannot be assigned by write(). Only this test's fixture moves.
+        self.app.flush_recordset()
+        self.env.cr.execute('UPDATE hr_applicant SET create_date = %s WHERE id = %s',
+                            ('2026-12-16 23:00:00', self.app.id))
+        self.app.invalidate_recordset(['create_date'])
+        drawer = local.get_candidate(self.app.id)
+        event = next(item for item in local.get_timeline(self.app.id) if item['kind'] == 'applied')
+        self.assertEqual(drawer['applied_on'], '2026-12-17')
+        self.assertEqual(event['local_day'], drawer['applied_on'])
+
     def test_local_interview_date_and_same_role_details(self):
         # A late UTC start falls on the following morning in Sydney.
         local = self.reader.with_context(tz='Australia/Sydney', lang='en_US')
@@ -719,6 +731,7 @@ class TestSamePerson(PrivacyCase):
             panel.get_candidate(old.id)
         with patch.object(candidate_file, 'request', new=MagicMock()) as http:
             http.env = panel.env
+            http.redirect.return_value = ''
             candidate_file.CandidateFile().my_feedback(mine.id)
             http.redirect.assert_called_once_with('/hiring/f/%s' % mine.token)
         self.assertEqual(mine._request_for_token(mine.token)[1], 'ok')

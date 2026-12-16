@@ -25,7 +25,7 @@
       <nav class="rz-nav__right" aria-label="Main">
         <a t-attf-class="rz-nav__link #{'is-active' if rz_active == 'jobs' else ''}" href="/jobs">Open roles</a>
         <a class="rz-nav__link rz-nav__link--wide" href="https://www.rize.farm" target="_blank" rel="noopener">rize.farm</a>
-        <a t-if="request.env.user._is_public()" class="rz-btn rz-btn--gold" href="/web/login">Sign in</a>
+        <a t-if="(pc and pc.get('sample')) or request.env.user._is_public()" class="rz-btn rz-btn--gold" href="/web/login">Sign in</a>
         <a t-elif="request.env.user._is_internal()" class="rz-btn rz-btn--gold" href="/bizapp">Open the app</a>
         <a t-else="" class="rz-btn rz-btn--gold" href="/my">My account</a>
       </nav>
@@ -34,6 +34,7 @@
 
   <template id="rz_footer" name="Rize footer">
     <footer class="rz-foot">
+      <t t-if="pc" t-call="pb_hiring.careers_links"/>
       <span class="rz-foot__tag">Modernizing the world's most essential crop.</span>
       <a class="rz-foot__social" href="https://www.linkedin.com/company/rizefarm/" target="_blank" rel="noopener" aria-label="Rize on LinkedIn">
         <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'linkedin'"/></t>
@@ -54,7 +55,6 @@
       <div class="rz-main">
         <t t-out="0"/>
       </div>
-      <t t-if="pc" t-call="pb_hiring.careers_links"/>
       <t t-call="rize_website.rz_footer"/>
     </div>
   </template>

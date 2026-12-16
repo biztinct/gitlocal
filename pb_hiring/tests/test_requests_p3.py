@@ -9,11 +9,15 @@ is its right and not what these tests are about).
 """
 
 from datetime import timedelta
+from unittest.mock import patch
+
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
+from odoo.http import request
 from odoo.tests import HttpCase, TransactionCase, tagged
 
+from ..controllers.request_pages import PbHiringRequestPages
 from .test_hiring import _src
 
 
@@ -305,6 +309,39 @@ class TestAskAManager(P3Case):
         with self.assertRaises(AccessError):
             req.with_user(self.recruiter).with_context(
                 biz_chain_engine_write=True).write({'request_state': 'agreed'})
+
+
+@tagged('post_install', '-at_install', 'rizecall_p5')
+class TestRequestPageLanguages(HttpCase, P3Case):
+
+    def test_every_request_page_state_in_each_language(self):
+        role = self._complete(self._role(title='DEMO shop assistant'))
+        role._ask(self.manager)
+        token = role.sudo().request_token
+        for lang in ('en_US', 'vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(lang)
+        self.env.flush_all()
+        route = '/hiring/r/%s' % token
+        for lang in ('en_US', 'vi_VN', 'id_ID'):
+            for state in ('ok', 'sent', 'closed', 'invalid'):
+                # Exercise the real route, values, layout and QWeb compiler
+                # without depending on the website's configured language URLs.
+                def resolve(controller, key):
+                    request.update_context(lang=lang)
+                    rec = request.env['pb.hiring.requisition'].sudo()
+                    return (rec if state == 'invalid' else rec.browse(role.id)), state
+
+                with self.subTest(lang=lang, state=state), patch.object(PbHiringRequestPages, '_role', resolve):
+                    page = self.url_open(route)
+                    self.assertEqual(page.status_code, 200)
+                    self.assertIn('pbrq-wrap', page.text)
+                    if state in ('ok', 'sent'):
+                        self.assertIn('DEMO shop assistant', page.text)
+                    else:
+                        self.assertNotIn('DEMO shop assistant', page.text)
+                    if state == 'sent':
+                        self.assertIn('pbrq-done', page.text)
+                        self.assertIn('<dd><span', page.text)
 
 
 @tagged('post_install', '-at_install', 'recruit_p3')

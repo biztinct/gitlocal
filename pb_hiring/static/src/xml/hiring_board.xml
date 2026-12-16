@@ -1015,7 +1015,7 @@
   <t t-name="pb_hiring.RoleDetails">
     <div class="pbhr-scrim pbhr-details">
       <div class="pbim-panel pbhr-details-body">
-        <nav t-if="state.roleTab !== 'offers'" class="pbhr-workspace-nav" aria-label="Role details"><button t-foreach="detailSections" t-as="section" t-key="section.key" t-att-class="{on:state.drawerSection === section.key}" t-on-click="() =&gt; {state.drawerSection = section.key;}"><t t-esc="section.label"/></button></nav>
+        <nav t-if="state.roleTab !== 'offers'" class="pbhr-workspace-nav" aria-label="Role details"><button t-foreach="detailSections" t-as="section" t-key="section.key" t-att-data-help="'section-' + section.key" t-att-class="{on:state.drawerSection === section.key}" t-on-click="() =&gt; {state.drawerSection = section.key;}"><t t-esc="section.label"/></button></nav>
         <section t-if="state.drawerSection === 'description'" class="pbhr-description">
           <t t-set="jd" t-value="state.drawer.job_description"/>
           <t t-set="canEdit" t-value="advert.can_edit and ['setup', 'open'].includes(state.drawer.state)"/>

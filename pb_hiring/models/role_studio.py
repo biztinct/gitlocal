@@ -3262,6 +3262,8 @@ class PbHiringRoleStudio(models.AbstractModel):
                 or rec.company_id.name or ''
             row('warn', _("No talent lead set for %s", where),
                 _("Name one in Hiring set-up, under Countries."), 'team', '')
+            rows[-1]['setup'] = 'countries'
+            rows[-1]['country_id'] = (rec.country_id or rec.company_id.country_id).id
         bad_steps = {r['step'] for r in rows if r['kind'] == 'bad'}
         if 'role' not in bad_steps:
             seats = req.headcount or 1

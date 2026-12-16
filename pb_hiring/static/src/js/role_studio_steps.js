@@ -711,7 +711,8 @@ export class StepCheck extends StepBase {
         // (P6b: a request's own Interviews row names its interviewers — no jump needed)
         const jumps = (row) => row.kind !== "ok" || (row.step === "interviews" && row.line && !this.request);
         return (this.data.checks?.rows || []).map(row => ({...row,
-            jump: jumps(row) && row.step && row.step !== "check" ? goToStep(n[row.step]) : false}));
+            step: row.setup || row.step,
+            jump: row.setup === "countries" ? _t("Open Countries") : jumps(row) && row.step && row.step !== "check" ? goToStep(n[row.step]) : false}));
     }
     get blocked() { return !this.r.id || !this.data.checks?.can_open; }
     /** OPENROLE P6b: "Send the request" waits for every required answer. */
