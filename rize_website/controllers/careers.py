@@ -77,6 +77,7 @@ class RizeCareers(HiringApplications):
             'summary': summary,
             'posted': posted,
             'posted_label': _posted_label(posted, today),
+            'date_label': format_date(request.env, posted) if posted else '',
             'is_new': bool(posted) and (today - posted).days <= 7,
         }
 
@@ -104,6 +105,12 @@ class RizeCareers(HiringApplications):
     @http.route()
     def jobs(self, search=None, page=1, **kwargs):
         self._pb_hiring_touch(kwargs)
+        pc = self._careers()
+        filters = pc['filters'] if pc else ('search', 'place', 'team', 'type', 'date')
+        enabled = {f for f in FACETS if {'where': 'place', 'posted': 'date'}.get(f, f) in filters}
+        if 'search' not in filters:
+            search = None
+        private = {'careers_preview': '1'} if pc and pc['preview'] else {}
         env = request.env(context=dict(request.env.context, show_address=True, no_tag_br=True))
         website = request.website
         today = fields.Date.context_today(request.env.user) if request.env.user else date.today()
@@ -113,6 +120,8 @@ class RizeCareers(HiringApplications):
             order='is_published desc, sequence, no_of_recruitment desc',
             options={'displayDescription': True, 'allowFuzzy': not kwargs.get('noFuzzy')})
         found = details[0].get('results', env['hr.job']).sudo()
+        if pc:
+            found = found.filtered(lambda job: job.pb_hiring_accepts_applications(website))
         # The headline numbers and "are there any roles at all" ignore the search
         # words: a search that matches nothing must say "no match", not "no roles".
         if search:
@@ -120,6 +129,8 @@ class RizeCareers(HiringApplications):
                 'jobs', None, limit=1000, order='is_published desc, sequence',
                 options={'displayDescription': False, 'allowFuzzy': False})
             every = every[0].get('results', env['hr.job']).sudo()
+            if pc:
+                every = every.filtered(lambda job: job.pb_hiring_accepts_applications(website))
         else:
             every = found
 
@@ -127,7 +138,7 @@ class RizeCareers(HiringApplications):
         cards = {j.id: self._rz_card(j, reqs.get(j.id), today) for j in found}
         keys = {j.id: self._rz_keys(j, cards[j.id], today) for j in found}
 
-        picked = {f: (kwargs.get(f) or '').strip() for f in FACETS}
+        picked = {f: (kwargs.get(f) or '').strip() if f in enabled else '' for f in FACETS}
         if picked['posted'] not in ('7', '30'):
             picked['posted'] = ''
 
@@ -155,6 +166,8 @@ class RizeCareers(HiringApplications):
             ('where', request.env._('Location'), lambda j: cards[j.id]['country'].name if cards[j.id]['country'] else ''),
             ('type', request.env._('Job type'), lambda j: j.contract_type_id.name),
         ):
+            if facet not in enabled:
+                continue
             opts = options(facet, label_of)
             if len(opts) >= 2 or picked[facet]:
                 facets.append({'key': facet, 'title': title, 'options': opts})
@@ -162,7 +175,7 @@ class RizeCareers(HiringApplications):
         base = [j for j in found if self._rz_match(keys[j.id], picked, skip='posted')]
         week = sum(1 for j in base if '7' in keys[j.id]['posted'])
         month = sum(1 for j in base if '30' in keys[j.id]['posted'])
-        if picked['posted'] or (len(base) > 1 and 0 < month < len(base)):
+        if 'posted' in enabled and (picked['posted'] or (len(base) > 1 and 0 < month < len(base))):
             facets.append({'key': 'posted', 'title': request.env._('Posted'), 'options': [
                 {'value': '7', 'label': request.env._('Past 7 days'), 'count': week},
                 {'value': '30', 'label': request.env._('Past 30 days'), 'count': month},
@@ -175,9 +188,12 @@ class RizeCareers(HiringApplications):
         elif sort == 'az':
             shown.sort(key=lambda j: (j.name or '').lower())
 
+        if pc and pc['layout'] == 'teams':
+            shown.sort(key=lambda j: ((j.department_id.name or '').casefold(), j.department_id.id or 0))
+
         # -- active chips, each with the URL that removes it
         def url(key=None, value='', **changes):
-            args = {'search': search or '', **picked, 'sort': sort}
+            args = {'search': search or '', **picked, **private, 'sort': sort}
             if key:
                 changes[key] = value
             args.update(changes)
@@ -193,7 +209,7 @@ class RizeCareers(HiringApplications):
             chips.insert(0, {'label': '“%s”' % search, 'url': url(search='')})
 
         pager = website.pager(
-            url='/jobs', url_args={k: v for k, v in {'search': search, **picked, 'sort': sort}.items() if v},
+            url='/jobs', url_args={k: v for k, v in {'search': search, **picked, **private, 'sort': sort}.items() if v},
             total=len(shown), page=int(page or 1), step=PER_PAGE)
         visible = env['hr.job'].sudo().browse([j.id for j in shown[pager['offset']:pager['offset'] + PER_PAGE]])
 
@@ -206,7 +222,8 @@ class RizeCareers(HiringApplications):
         where_opts = next((f['options'] for f in facets if f['key'] == 'where'), [])
 
         empty = env['hr.job']
-        return request.render('website_hr_recruitment.index', {
+        response = request.render('website_hr_recruitment.index', {
+            'pc': pc,
             # stock keys, kept so any other inherit of the stock template still renders
             'jobs': visible, 'pager': pager, 'search': fuzzy or search, 'search_count': len(shown),
             'country_id': False, 'department_id': empty.department_id, 'office_id': False,
@@ -221,6 +238,8 @@ class RizeCareers(HiringApplications):
             'rz_stats': {'roles': len(public), 'teams': len(teams), 'markets': len(markets)},
             'rz_any_roles': bool(every),
         })
+
+        return self._careers_response(response, pc)
 
     # ------------------------------------------------------------ one role
     @http.route()

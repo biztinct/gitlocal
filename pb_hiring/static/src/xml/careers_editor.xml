@@ -1,0 +1,150 @@
+<templates xml:space="preserve">
+  <t t-name="pb_hiring.CareersEditor">
+    <div class="pbim pbgs pbce">
+      <t t-set="data" t-value="state.data"/>
+      <header class="pbce-bar">
+        <button class="pbgs-btn pbgs-btn--out" t-on-click="back"><t t-out="icon('back')"/> Hiring set-up</button>
+        <div class="pbce-title"><h1>Careers page</h1><small t-if="data" t-esc="data.company"/></div>
+        <t t-if="data">
+          <span class="pbgs-chip"><t t-if="state.dirty">Unsaved changes</t><t t-elif="data.live">Live page</t><t t-else="">Original page</t></span>
+          <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.save('draft')">Save draft</button>
+          <a t-if="data.revision[0] and !state.dirty" class="pbgs-btn pbgs-btn--out" target="_blank" rel="noopener noreferrer"
+             t-att-href="data.preview_url">See it as a visitor</a>
+          <button t-else="" disabled="disabled" class="pbgs-btn" title="Save the draft to see it as a visitor.">See it as a visitor</button>
+          <button class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy or weak" t-on-click="() => state.confirm = 'publish'">Put it live</button>
+        </t>
+        <p t-if="state.error" class="pbce-message pbce-error" role="alert"><t t-esc="state.error"/>
+          <button t-if="!data" class="pbgs-btn" t-on-click="load">Try again</button>
+        </p>
+        <p t-if="state.notice or state.busy" class="pbce-message" role="status"><t t-if="state.busy">Saving…</t><t t-else="" t-esc="state.notice"/></p>
+        <div t-if="state.confirm" class="pbce-message pbce-row" role="alert">
+          <span t-if="state.confirm === 'publish'">Replace the public page with these choices?</span>
+          <span t-else="">Replace the public page and draft with the chosen version?</span>
+          <button class="pbgs-btn" t-on-click="() => state.confirm = null">Cancel</button>
+          <button class="pbgs-btn pbgs-btn--pri" t-on-click="() => state.confirm === 'publish' ? this.save('publish') : this.save('restore', state.confirm)">Confirm</button>
+        </div>
+      </header>
+      <p t-if="!data and !state.error" class="pbgs-pad" role="status">Loading the careers page…</p>
+      <main t-if="data" class="pbce-work">
+        <t t-set="v" t-value="values"/>
+        <fieldset class="pbce-fields" t-att-disabled="state.busy" t-on-input="mark" t-on-change="mark">
+          <section class="pbgs-card pbgs-pad pbgs-col">
+            <h2>Colours</h2>
+            <div class="pbce-sets">
+              <button t-foreach="data.palettes" t-as="set" t-key="set_index" type="button" class="pbce-set"
+                      t-att-aria-pressed="v.main === set[0] and v.button === set[1] and v.background === set[2] ? 'true' : 'false'"
+                      t-on-click="() => this.choose(set)">
+                <span><i t-foreach="set" t-as="swatch" t-key="swatch_index" t-att-style="'background:' + swatch"/></span>
+                <t t-esc="sets[set_index]"/>
+              </button>
+            </div>
+            <div class="pbce-sets">
+              <label t-foreach="colours" t-as="colour" t-key="colour[0]" class="pbce-colour">
+                <t t-set="key" t-value="colour[0]"/><span t-esc="colour[1]"/><input type="color" t-model="v[key]"/><small t-esc="v[colour[0]]"/>
+              </label>
+            </div>
+            <div t-if="weak" class="pbgs-hint pbgs-hint--warn pbce-row" role="alert">
+              <span>This text will be hard to read</span>
+              <button class="pbgs-btn" type="button" t-on-click="fix">Use the nearest readable colour</button>
+            </div>
+            <div class="pbce-pair">
+              <label class="pbgs-f"><span>Font</span><select t-model="v.font"><option t-foreach="data.fonts" t-as="font" t-key="font" t-att-value="font" t-esc="font"/></select></label>
+              <label class="pbgs-f"><span>Corners</span><select t-model="v.corners"><option value="square">Square</option><option value="soft">Soft</option><option value="round">Rounded corners</option></select></label>
+            </div>
+          </section>
+          <section class="pbgs-card pbgs-pad pbgs-col">
+            <h2>Open roles</h2>
+            <label class="pbgs-f"><span>List layout</span>
+              <select t-model="v.layout"><option value="rows">Rows</option><option value="cards">Cards</option><option value="teams">Group by team</option></select>
+            </label>
+            <t t-foreach="['facts', 'filters']" t-as="group" t-key="group">
+              <h3 t-if="group === 'facts'">Show on each role</h3><h3 t-else="">Filters</h3>
+              <div class="pbce-row">
+                <t t-set="items" t-value="group === 'facts' ? facts : filters"/>
+                <label t-foreach="items" t-as="key" t-key="key" class="pbce-tick">
+                  <input type="checkbox" t-att-checked="v[group].includes(key)" t-on-change="() => this.toggle(group, key)"/>
+                  <span t-esc="items[key]"/>
+                </label>
+              </div>
+            </t>
+          </section>
+          <section class="pbgs-card pbgs-pad pbgs-col">
+            <h2>Logo and photos</h2>
+            <p class="pbgs-sub">Choose a PNG, JPG or WebP image up to 5 MB.</p>
+            <div t-foreach="images" t-as="item" t-key="item[0]" class="pbce-image">
+              <label><b t-esc="item[1]"/><input type="file" accept="image/png,image/jpeg,image/webp" t-on-change="ev => this.image(item[0], ev)"/></label>
+              <button t-if="v[item[0]]" class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.clearImage(item[0])">Remove</button>
+            </div>
+          </section>
+          <section class="pbgs-card pbgs-pad pbgs-col">
+            <h2>Banner and About us</h2>
+            <p class="pbgs-sub">Leave a translation empty to use English.</p>
+            <details t-foreach="words" t-as="part" t-key="part[0]" t-att-open="part_first">
+              <summary t-esc="part[1]"/><t t-set="text" t-value="v[part[0]]"/>
+              <label t-foreach="languages" t-as="lang" t-key="lang[0]" class="pbgs-f">
+                <t t-set="code" t-value="lang[0]"/><span t-esc="lang[1]"/>
+                <textarea t-if="part[0] === 'about'" rows="4" maxlength="1200" t-model="text[code]"/>
+                <input t-else="" type="text" t-att-maxlength="part[2]" t-model="text[code]"/>
+              </label>
+            </details>
+          </section>
+          <section class="pbgs-card pbgs-pad pbgs-col">
+            <h2>Footer links</h2>
+            <div t-foreach="v.links" t-as="link" t-key="link_index" class="pbgs-col">
+              <label class="pbgs-f"><span>Web address starting with https://</span><input type="url" maxlength="500" t-model="link.url"/></label>
+              <label t-foreach="languages" t-as="lang" t-key="lang[0]" class="pbgs-f">
+                <t t-set="code" t-value="lang[0]"/><span><t t-esc="lang[1]"/> · <t>Link text</t></span><input type="text" maxlength="60" t-model="link.label[code]"/>
+              </label>
+              <button class="pbgs-btn" t-on-click="() => this.removeLink(link_index)">Remove link</button>
+            </div>
+            <button t-if="v.links.length &lt; 3" class="pbgs-btn pbgs-btn--out" t-on-click="addLink"><t t-out="icon('plus')"/> Add a link</button>
+          </section>
+          <section class="pbgs-card pbgs-pad pbgs-col">
+            <h2>Page history</h2>
+            <p t-if="!data.versions.length">No changes have gone live yet.</p>
+            <div t-foreach="data.versions" t-as="row" t-key="row.id" class="pbce-row">
+              <div><b t-esc="row.who"/> · <t t-esc="row.when"/><small t-if="row.original"> · Original page</small></div>
+              <span t-if="row_first" class="pbgs-chip">Live</span>
+              <button t-else="" class="pbgs-btn pbgs-btn--sm" t-on-click="() => state.confirm = row.id"><t t-if="row_index === 1">Go back to the version before</t><t t-else="">Use this version</t></button>
+            </div>
+          </section>
+        </fieldset>
+        <aside class="pbce-sample pbgs-card">
+          <div class="pbce-tools pbce-row">
+            <h2>Preview</h2>
+            <select t-model="state.language" aria-label="Preview language"><option t-foreach="languages" t-as="lang" t-key="lang[0]" t-att-value="lang[0]" t-esc="lang[1]"/></select>
+            <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="!state.phone ? 'true' : 'false'" t-on-click="() => state.phone = false"><t t-out="icon('monitor')"/> Desktop</button>
+            <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="state.phone ? 'true' : 'false'" t-on-click="() => state.phone = true"><t t-out="icon('smartphone')"/> Phone</button>
+            <p class="pbgs-sub">These are example roles. Save a draft to see the full page. Only signed-in staff can see the draft.</p>
+          </div>
+          <div class="pbce-frame" t-att-class="{'pbce-phone': state.phone}" t-att-data-careers="v.layout" t-att-style="sampleStyle" tabindex="0">
+            <div class="pc-inner">
+              <div class="pc-hero">
+                <div>
+                  <img t-if="v.logo or data.images.logo" class="pc-logo" t-att-src="v.logo or data.images.logo" alt=""/>
+                  <h1 t-if="local(v.heading)" t-esc="local(v.heading)"/><h1 t-else="">Open roles</h1>
+                  <p t-esc="local(v.line)"/>
+                </div>
+                <img t-if="v.banner or data.images.banner" class="pc-banner" t-att-src="v.banner or data.images.banner" alt=""/>
+              </div>
+              <div class="pc-filters"><span class="pc-filter" t-foreach="v.filters" t-as="k" t-key="k" t-esc="filters[k]"/></div>
+              <div class="pc-list">
+                <t t-foreach="examples" t-as="job" t-key="job_index">
+                  <h2 t-if="v.layout === 'teams'" t-esc="job.team"/>
+                  <div class="pc-job">
+                    <div><h3 t-esc="job.title"/><div class="pc-facts"><span t-foreach="v.facts" t-as="k" t-key="k" t-esc="job[k]"/></div></div>
+                    <span class="pc-button">View role</span>
+                  </div>
+                </t>
+              </div>
+              <section t-if="local(v.about) or v.photo" class="pc-about">
+                <div><h2>About us</h2><p t-esc="local(v.about)"/></div><img t-if="v.photo" t-att-src="v.photo" alt=""/>
+              </section>
+              <div class="pc-links"><u t-foreach="v.links" t-as="link" t-key="link_index" t-esc="local(link.label)"/></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </t>
+</templates>

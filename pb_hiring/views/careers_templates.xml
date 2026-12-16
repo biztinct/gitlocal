@@ -1,0 +1,81 @@
+<odoo>
+  <template id="careers_about" name="About us">
+    <section t-if="pc['about'] or pc['photo']" class="pc-about">
+      <div><h2>About us</h2><p t-esc="pc['about']"/></div>
+      <img t-if="pc['photo']" t-att-src="pc['photo']" alt=""/>
+    </section>
+  </template>
+  <template id="careers_links" name="Careers links">
+    <nav t-if="pc['links']" class="pc-links">
+      <a t-foreach="pc['links']" t-as="link" t-att-href="link['url']" rel="noopener noreferrer" t-esc="link['label']"/>
+    </nav>
+  </template>
+  <template id="careers_list" name="Open roles">
+    <t t-call="website.layout">
+      <div id="wrap" t-att-data-careers="pc['layout']" t-att-style="pc['style']">
+        <div class="pc-inner">
+          <header class="pc-hero">
+            <div>
+              <img t-if="pc['logo']" class="pc-logo" t-att-src="pc['logo']" t-att-alt="website.company_id.name"/>
+              <h1 t-if="pc['heading']" t-esc="pc['heading']"/>
+              <h1 t-else="">Open roles</h1>
+              <p t-if="pc['line']" t-esc="pc['line']"/>
+            </div>
+            <img t-if="pc['banner']" class="pc-banner" t-att-src="pc['banner']" alt=""/>
+          </header>
+          <form class="pc-filters" action="/jobs" method="get" t-if="pc['filters']">
+            <input t-if="pc['preview']" type="hidden" name="careers_preview" value="1"/>
+            <label t-if="'search' in picked">Search<input name="search" type="search" t-att-value="picked['search']"/></label>
+            <t t-foreach="choices" t-as="key">
+              <label t-if="key in picked"><t t-esc="labels[key]"/>
+                <select t-att-name="key">
+                  <option value="">All</option>
+                  <option t-foreach="choices[key]" t-as="value" t-att-selected="picked[key] == value" t-esc="value" t-att-value="value"/>
+                </select>
+              </label>
+            </t>
+            <label t-if="'date' in picked">Posted
+              <select name="date">
+                <option value="">Any time</option>
+                <option value="7" t-att-selected="picked['date'] == '7'">Past 7 days</option>
+                <option value="30" t-att-selected="picked['date'] == '30'">Past 30 days</option>
+              </select>
+            </label>
+            <button type="submit" class="pc-button">Show roles</button>
+          </form>
+          <div class="pc-list">
+            <p t-if="not rows">No open roles match. Try again later or change your search.</p>
+            <t t-foreach="rows" t-as="row">
+              <h2 t-if="pc['layout'] == 'teams' and (not row_index or row['team'] != rows[row_index - 1]['team'])">
+                <t t-if="row['team']" t-esc="row['team']"/><t t-else="">Other teams</t>
+              </h2>
+              <a class="pc-job" t-att-href="row['url'] + ('?careers_preview=1' if pc['preview'] else '')">
+                <div>
+                  <h3 t-esc="row['title']"/>
+                  <div class="pc-facts"><t t-foreach="pc['facts']" t-as="fact"><span t-if="row[fact]" t-esc="row[fact]"/></t></div>
+                </div>
+                <span class="pc-button">View role</span>
+              </a>
+            </t>
+          </div>
+          <t t-if="pager.get('page_count', 0) &gt; 1" t-call="website.pager"/>
+          <t t-call="pb_hiring.careers_about"/>
+          <t t-call="pb_hiring.careers_links"/>
+        </div>
+      </div>
+    </t>
+  </template>
+  <!-- Earlier than tenant frames, which replace wrap and apply these values on their own root. -->
+  <template id="careers_detail" inherit_id="website_hr_recruitment.detail" priority="70">
+    <xpath expr="//div[@id='wrap']" position="attributes">
+      <attribute name="t-att-style">pc and pc['style'] or None</attribute>
+      <attribute name="t-att-data-careers">pc and pc['layout'] or None</attribute>
+    </xpath>
+    <xpath expr="(//a[starts-with(@t-attf-href, '/jobs/apply/')])[1]" position="attributes">
+      <attribute name="t-attf-href">/jobs/apply/#{slug(job)}#{'?careers_preview=1' if pc and pc['preview'] else ''}</attribute>
+    </xpath>
+    <xpath expr="(//a[starts-with(@t-attf-href, '/jobs/apply/')])[2]" position="attributes">
+      <attribute name="t-attf-href">/jobs/apply/#{slug(job)}#{'?careers_preview=1' if pc and pc['preview'] else ''}</attribute>
+    </xpath>
+  </template>
+</odoo>

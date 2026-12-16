@@ -3519,7 +3519,18 @@ export const SCREENS = {
                 <span class="lrn-chip">${ic("sliders")}${esc(tx(B("Filters", "Bộ lọc")))}</span>
                 <span class="lrn-chip">${ic("search")}${esc(tx(B("Search a role, a department, a recruiter…", "Tìm vị trí, phòng ban, chuyên viên tuyển dụng…")))}</span>
             </div>
-            <div class="lrn-yroles" data-coach="hi-row">${roles}</div>`;
+            <div class="lrn-yroles" data-coach="hi-row">${roles}</div>
+            <details class="lrn-panel">
+                <summary>${esc(tx(B("Field examples", "Ví dụ cho từng mục")))}</summary>
+                ${[
+                    [B("Role status", "Trạng thái vị trí"), B("Being set up means work remains.", "Đang thiết lập nghĩa là còn việc cần làm.")],
+                    [B("Hiring request", "Yêu cầu tuyển dụng"), B("Wait for agreement before sending an offer.", "Chờ duyệt rồi mới gửi lời mời.")],
+                    [B("Confidential", "Bảo mật"), B("A private search for a manager.", "Tìm quản lý một cách kín đáo.")],
+                    [B("No recruiter yet", "Chưa có chuyên viên tuyển dụng"), B("Open Countries to choose An.", "Mở Quốc gia để chọn An.")],
+                    [B("Budget", "Ngân sách"), B("Over by 500 means you need 500 more.", "Vượt 500 nghĩa là cần thêm 500.")],
+                    [B("Next", "Tiếp theo"), B("Ask the manager for a request.", "Nhờ quản lý làm đề xuất.")],
+                ].map(([label, example]) => `<div class="lrn-kv2"><span>${esc(tx(label))}</span><b>${esc(tx(example))}</b></div>`).join("")}
+            </details>`;
     },
 
     /* OPENROLE P7 (2026-12-13) — Open a role is the guided set-up
@@ -3578,7 +3589,65 @@ export const SCREENS = {
                         <ol class="lrn-note">${next}</ol>
                     </div>
                 </aside>
-            </div>`;
+            </div>
+            <details class="lrn-panel">
+                <summary>${esc(tx(B("Field examples", "Ví dụ cho từng mục")))}</summary>
+                ${[
+                    [B("Role name", "Tên vị trí"), B("Shop assistant", "Nhân viên bán hàng")],
+                    [B("Where can this person work?", "Người này có thể làm việc ở đâu?"), B("A writer can work from home anywhere.", "Người viết bài có thể làm từ nhà ở mọi nước.")],
+                    [B("Countries where they can work", "Các quốc gia có thể làm việc"), B("Pick both countries where you have shops.", "Chọn cả hai nước có cửa hàng.")],
+                    [B("Department", "Phòng ban"), B("Sales", "Kinh doanh")],
+                    [B("Which country's team handles this role?", "Nhóm ở quốc gia nào phụ trách vị trí này?"), B("Your home team handles a worldwide search.", "Nhóm trong nước phụ trách tuyển toàn cầu.")],
+                    [B("Where they would work", "Nơi làm việc"), B("City centre shop, mornings", "Cửa hàng trung tâm, ca sáng")],
+                    [B("How many people", "Bao nhiêu người"), B("Two drivers means two places.", "Hai tài xế là hai chỗ.")],
+                    [B("Why is it needed?", "Vì sao cần vị trí này?"), B("Lan is leaving. Choose a replacement.", "Lan sắp nghỉ. Chọn tuyển thay.")],
+                    [B("Reports to", "Báo cáo cho"), B("Lan runs the shop.", "Lan quản lý cửa hàng.")],
+                    [B("Level", "Cấp bậc"), B("Senior assistant", "Trợ lý cấp cao")],
+                    [B("What the person needs to be able to do", "Những việc người này cần làm được"), B("Serve customers and close the till.", "Phục vụ khách và chốt tiền cuối ca.")],
+                    [B("Attach a job description file", "Đính kèm tệp mô tả công việc"), B("A PDF listing daily tasks.", "Tệp PDF ghi việc hằng ngày.")],
+                    [B("What kind of role is it?", "Đây là loại vị trí nào?"), B("Technical for a developer.", "Chọn kỹ thuật cho lập trình viên.")],
+                    [B("Confidential", "Bảo mật"), B("A manager is about to leave.", "Một quản lý sắp nghỉ.")],
+                    [B("Who can apply", "Ai có thể ứng tuyển"), B("People already working here.", "Nhân viên hiện tại.")],
+                    [B("Wanted by", "Cần trước ngày"), B("Start on 4 January.", "Bắt đầu ngày 4/1.")],
+                    [B("Anything else", "Điều khác"), B("Weekend work twice a month.", "Làm cuối tuần hai lần mỗi tháng.")],
+                    [B("How is the cost of this role agreed?", "Chi phí của vị trí này được duyệt thế nào?"), B("Ask Lan to give the cost.", "Nhờ Lan cho biết chi phí.")],
+                    [B("Hiring manager", "Quản lý tuyển dụng"), B("Lan needs a driver.", "Lan cần tài xế.")],
+                    [B("A note for them", "Lời nhắn cho họ"), B("Please check the yearly cost.", "Vui lòng xem lại chi phí cả năm.")],
+                    [B("Reminders", "Nhắc nhở"), B("Every three working days.", "Ba ngày làm việc một lần.")],
+                    [B("Expected yearly cost", "Chi phí dự kiến mỗi năm"), B("At 2,000 a month, enter 24,000 for a year.", "Mỗi tháng 2.000 thì cả năm là 24.000.")],
+                    [B("Currency", "Tiền tệ"), B("Use the currency on your budget.", "Dùng đồng tiền trong ngân sách.")],
+                    [B("Needed by", "Cần trước ngày"), B("Fill the job by 20 December.", "Tuyển xong trước 20/12.")],
+                    [B("Agreed by", "Người đồng ý"), B("Lan agreed by email.", "Lan đồng ý qua email.")],
+                    [B("Agreed on", "Đã đồng ý ngày"), B("Use the date of Lan’s email.", "Dùng ngày Lan gửi email.")],
+                    [B("Try a yearly figure", "Thử một con số mỗi năm"), B("Try 24,000 instead of 26,000.", "Thử 24.000 thay cho 26.000.")],
+                    [B("Recruiter", "Chuyên viên tuyển dụng"), B("An will contact candidates.", "An sẽ liên hệ ứng viên.")],
+                    [B("Recruiter's manager", "Quản lý của chuyên viên tuyển dụng"), B("Minh leads An’s team.", "Minh phụ trách nhóm của An.")],
+                    [B("Start from a template", "Bắt đầu từ một mẫu"), B("Use a plan with two interviews.", "Dùng mẫu có hai vòng phỏng vấn.")],
+                    [B("This role's stages", "Các giai đoạn của vị trí này"), B("Skip a second interview.", "Bỏ vòng phỏng vấn thứ hai.")],
+                    [B("Template name", "Tên mẫu"), B("Shop hiring", "Tuyển nhân viên cửa hàng")],
+                    [B("Kind of role", "Loại vị trí"), B("A plan for technical jobs.", "Mẫu cho việc kỹ thuật.")],
+                    [B("Who interviews", "Người phỏng vấn"), B("Lan checks customer service.", "Lan kiểm tra kỹ năng phục vụ.")],
+                    [B("Add an interviewer", "Thêm người phỏng vấn"), B("Lan and An meet the finalists.", "Lan và An gặp ứng viên vòng cuối.")],
+                    [B("What to look for", "Cần tìm hiểu điều gì"), B("Ask how they help an upset customer.", "Hỏi cách giúp khách đang bực.")],
+                    [B("Format", "Hình thức"), B("Meet in person at the shop.", "Gặp trực tiếp tại cửa hàng.")],
+                    [B("Length", "Thời lượng"), B("Allow 30 minutes for introductions.", "Dành 30 phút làm quen.")],
+                    [B("Minutes", "Phút"), B("75 minutes for a practical test.", "75 phút để thực hành.")],
+                    [B("Scorecard", "Phiếu đánh giá"), B("Score listening and teamwork.", "Chấm kỹ năng lắng nghe và làm việc nhóm.")],
+                    [B("Include an assignment", "Có bài tập"), B("Write a short reply to a customer.", "Viết thư ngắn trả lời khách.")],
+                    [B("Attach the assignment brief", "Đính kèm đề bài"), B("A PDF with three questions.", "Tệp PDF có ba câu hỏi.")],
+                    [B("Start from a template", "Bắt đầu từ một mẫu"), B("Start with the shop advert.", "Dùng mẫu tuyển nhân viên cửa hàng.")],
+                    [B("Title", "Tiêu đề"), B("Weekend shop assistant", "Nhân viên bán hàng cuối tuần")],
+                    [B("One-line summary", "Tóm tắt một dòng"), B("Help shoppers on Saturday mornings.", "Hỗ trợ khách vào sáng thứ Bảy.")],
+                    [B("The advert", "Tin tuyển dụng"), B("Help customers choose a bicycle.", "Giúp khách chọn xe đạp.")],
+                    [B("Comments", "Góp ý"), B("Ask Lan to check working hours.", "Nhờ Lan kiểm tra giờ làm.")],
+                    [B("Pick a form", "Chọn một mẫu đơn"), B("Use the short form for shop jobs.", "Dùng đơn ngắn cho cửa hàng.")],
+                    [B("The questions", "Các câu hỏi"), B("Make a phone number required.", "Yêu cầu số điện thoại.")],
+                    [B("Ready now", "Sẵn sàng ngay"), B("Switch on the careers page.", "Bật trang tuyển dụng.")],
+                    [B("After the offer", "Sau lời mời nhận việc"), B("Check who signs the letter.", "Kiểm tra ai ký thư.")],
+                    [B("Check and open", "Kiểm tra và mở"), B("Add a missing recruiter.", "Bổ sung người tuyển dụng.")],
+                    [B("Reason", "Lý do"), B("The shop will open later.", "Cửa hàng sẽ mở muộn hơn.")],
+                ].map(([label, example]) => `<div class="lrn-kv2"><span>${esc(tx(label))}</span><b>${esc(tx(example))}</b></div>`).join("")}
+            </details>`;
     },
 
     /* ------------------------------- Lifecycle › Hiring › one role's page
@@ -3655,7 +3724,38 @@ export const SCREENS = {
                     <span class="lrn-sub2">${ic("lock")}${esc(tx(d.notes))}</span>
                     <div class="lrn-strip" data-coach="hb-cacts">${acts}</div>
                 </aside>
-            </div>`;
+            </div>
+            <details class="lrn-panel">
+                <summary>${esc(tx(B("Field examples", "Ví dụ cho từng mục")))}</summary>
+                ${[
+                    [B("Job description", "Mô tả công việc"), B("A newer draft may still be waiting.", "Có thể còn bản nháp mới hơn.")],
+                    [B("Hiring request", "Yêu cầu tuyển dụng"), B("Lan still needs to confirm the cost.", "Lan vẫn cần xác nhận chi phí.")],
+                    [B("The advert", "Tin tuyển dụng"), B("Correct the opening hours.", "Sửa giờ mở cửa.")],
+                    [B("Offers", "Lời mời"), B("Ask for missing papers.", "Yêu cầu giấy tờ còn thiếu.")],
+                    [B("Applications", "Đơn ứng tuyển"), B("Keep Lan’s latest application and put the duplicate away.", "Giữ hồ sơ mới của Lan và cất bản trùng.")],
+                    [B("Emails", "Email"), B("Open a failed email to check why.", "Mở thư gửi lỗi để xem lý do.")],
+                    [B("CV profile", "Hồ sơ CV"), B("Compare the last job title.", "Đối chiếu chức danh gần nhất.")],
+                    [B("Shared with", "Đã chia sẻ với"), B("Share the CV with Lan.", "Chia sẻ hồ sơ với Lan.")],
+                    [B("Next", "Tiếp theo"), B("Arrange the first interview.", "Xếp lịch phỏng vấn lần đầu.")],
+                    [B("Answers", "Câu trả lời"), B("Check when they can start.", "Xem khi nào họ có thể bắt đầu.")],
+                    [B("Other first-look answers", "Các lựa chọn xem lần đầu khác"), B("Keep the person in mind for future jobs.", "Cân nhắc người này cho lần tuyển sau.")],
+                    [B("Scorecards", "Phiếu đánh giá"), B("Check where two interviewers disagree.", "Xem hai người chấm khác nhau ở đâu.")],
+                    [B("Recruiter notes", "Ghi chú của chuyên viên tuyển dụng"), B("Call again on Friday.", "Gọi lại thứ Sáu.")],
+                    [B("Timeline", "Dòng thời gian"), B("An moved Lan to interview yesterday.", "Hôm qua An chuyển Lan sang phỏng vấn.")],
+                    [B("Documents", "Tài liệu"), B("Read the attached CV.", "Đọc hồ sơ đính kèm.")],
+                    [B("Country that employs them", "Quốc gia tuyển dụng người này"), B("The employing country may differ from the hiring team’s country.", "Nước thuê có thể khác nước phụ trách tuyển.")],
+                    [B("Salary currency", "Đồng tiền trả lương"), B("Use the currency agreed with Lan.", "Dùng đồng tiền đã thỏa thuận với Lan.")],
+                    [B("Which letter…", "Thư nào…"), B("Use the full-time letter.", "Dùng thư cho việc toàn thời gian.")],
+                    [B("The signed letter", "Thư đã ký"), B("A signed PDF.", "Tệp PDF đã ký.")],
+                    [B("What it is", "Nội dung"), B("An employment agreement.", "Hợp đồng lao động.")],
+                    [B("Signed on", "Ngày ký"), B("Signed on Monday, received on Friday. Choose Monday.", "Ký thứ Hai, nhận thứ Sáu. Chọn thứ Hai.")],
+                    [B("What it is", "Nội dung"), B("Basic pay", "Lương cơ bản")],
+                    [B("Kind", "Loại"), B("A travel allowance.", "Phụ cấp đi lại.")],
+                    [B("How often", "Tần suất"), B("A monthly payment counts twelve times a year.", "Khoản hàng tháng tính mười hai lần mỗi năm.")],
+                    [B("Amount", "Số tiền"), B("Enter 500 for 500 a month.", "Nhập 500 nếu mỗi tháng trả 500.")],
+                    [B("Note, if it needs one", "Ghi chú, nếu cần"), B("Paid with the first salary.", "Trả cùng kỳ lương đầu.")],
+                ].map(([label, example]) => `<div class="lrn-kv2"><span>${esc(tx(label))}</span><b>${esc(tx(example))}</b></div>`).join("")}
+            </details>`;
     },
 
     /* --------------------------------------- Settings › Hiring set-up
@@ -3694,7 +3794,34 @@ export const SCREENS = {
                         <p class="lrn-note">${esc(tx(u.who))}</p>
                     </section>
                 </div>
-            </div>`;
+            </div>
+            <details class="lrn-panel">
+                <summary>${esc(tx(B("Field examples", "Ví dụ cho từng mục")))}</summary>
+                ${[
+                    [B("Countries", "Quốc gia"), B("An handles local roles.", "An phụ trách vị trí trong nước.")],
+                    [B("Who sees what", "Ai thấy gì"), B("Show answers but keep pay private.", "Cho xem câu trả lời nhưng giữ kín lương.")],
+                    [B("Hiring connections", "Kết nối tuyển dụng"), B("Check the calendar for interviews.", "Kiểm tra lịch phỏng vấn.")],
+                    [B("Currency and rates", "Tiền tệ và tỷ giá"), B("Compare offers in two currencies.", "So sánh lời mời bằng hai đồng tiền.")],
+                    [B("Stages", "Giai đoạn"), B("Call the first interview a phone call.", "Đổi vòng đầu thành gọi điện.")],
+                    [B("Application forms", "Mẫu đơn ứng tuyển"), B("Ask when they can start.", "Hỏi ngày có thể bắt đầu.")],
+                    [B("Scorecards", "Phiếu đánh giá"), B("Score listening from one to five.", "Chấm nghe từ một đến năm.")],
+                    [B("Emails and languages", "Email và ngôn ngữ"), B("Write an interview invitation.", "Viết thư mời phỏng vấn.")],
+                    [B("Automations", "Tự động hoá"), B("Check which reminders are on.", "Xem lời nhắc nào đang bật.")],
+                    [B("Who does what", "Ai làm việc gì"), B("A talent lead can change stages.", "Trưởng nhóm có thể đổi giai đoạn.")],
+                    [B("Consent & retention", "Sự đồng ý & thời hạn lưu trữ"), B("Check when old applications expire.", "Xem khi nào hồ sơ cũ hết hạn.")],
+                    [B("Before they join", "Trước khi vào làm"), B("Ask the manager to choose a buddy.", "Nhờ quản lý chọn người hỗ trợ.")],
+                    [B("Channels", "Kênh đăng tin"), B("Prepare a job board.", "Chuẩn bị trang đăng việc.")],
+                    [B("Agencies", "Đơn vị tuyển dụng"), B("Add the agency that finds drivers.", "Thêm đơn vị tìm tài xế.")],
+                    [B("Careers page", "Trang tuyển dụng"), B("Preview a new banner on a phone.", "Xem thử ảnh bìa trên điện thoại.")],
+                    [B("Hiring currency", "Tiền tệ tuyển dụng"), B("Use your budget currency.", "Dùng đồng tiền của ngân sách.")],
+                    [B("Rates from", "Tỷ giá từ ngày"), B("Set new rates from 1 December.", "Dùng tỷ giá mới từ 1/12.")],
+                    [B("Exchange rate", "Tỷ giá"), B("If one buys 25, type 25.", "Nếu một đổi được 25, nhập 25.")],
+                    [B("Add a currency", "Thêm tiền tệ"), B("Add the currency of a new office.", "Thêm đồng tiền của văn phòng mới.")],
+                    [B("Switch on", "Bật"), B("Check the three letters beside the rate.", "Kiểm tra ba chữ cái cạnh tỷ giá.")],
+                    [B("Save rates", "Lưu tỷ giá"), B("Save December’s rates together.", "Lưu cùng lúc tỷ giá tháng 12.")],
+                    [B("Saved rates", "Tỷ giá đã lưu"), B("Correct a typing error from Monday.", "Sửa số gõ nhầm hôm thứ Hai.")],
+                ].map(([label, example]) => `<div class="lrn-kv2"><span>${esc(tx(label))}</span><b>${esc(tx(example))}</b></div>`).join("")}
+            </details>`;
     },
 
     /* ------------------------------------------ Insights › Hiring

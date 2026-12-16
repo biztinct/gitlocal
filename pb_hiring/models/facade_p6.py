@@ -577,13 +577,19 @@ class PbHiringP6(models.AbstractModel):
         co_ids = self.env.companies.ids or [self.env.company.id]
         Tpl = self.env['pb.hiring.prejoin.template'].sudo()
         rows = Tpl.search([('company_id', 'in', co_ids)])
+        # These examples describe future tasks. Keep the template tokens intact
+        # so signed offers can still insert each person's actual name.
+        def example(row):
+            return (row.title or '').replace('{manager}', _('the manager')).replace('{name}', _('the new person'))
+
         res['prejoin'] = {
-            'items': [r._payload() for r in rows],
+            'items': [dict(r._payload(), example=example(r)) for r in rows],
+            'names': {'{manager}': _('the manager'), '{name}': _('the new person')},
             'kinds': selection_options(self.env, 'pb.hiring.prejoin', 'kind'),
             'owners': selection_options(self.env, 'pb.hiring.prejoin', 'owner'),
         }
         status = _("%(n)s things on every signed offer · %(names)s", n=len(rows),
-                   names=', '.join(rows[:3].mapped('title'))) if rows else \
+                   names=', '.join(example(r) for r in rows[:3])) if rows else \
             _("Nothing yet. Add the first thing below.")
         cards = res.get('cards') or []
         cards.append({'key': 'prejoin', 'title': _('Before they join'),

@@ -1129,3 +1129,20 @@ textarea.pbhr-in { resize: vertical; line-height: 1.55; }
 // one row on a normal laptop screen: ten figures, tighter spacing
 .pbhr .pbhr-gl { padding: 7px 10px; gap: 6px; font-size: 12px; }
 .pbhr .pbhr-gl-n { font-size: 14px; }
+
+@media (max-width: 620px) {
+    .pbhr {
+        .pbhr-path { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .pbhr-path-chip {
+            flex-direction: column; align-items: flex-start; gap: 5px;
+            .n, .l { white-space: normal; overflow-wrap: anywhere; overflow: visible; }
+        }
+        .pbhr-offer-head {
+            flex-wrap: wrap; gap: 8px;
+            > div { min-width: 0; overflow-wrap: anywhere; }
+            > .pbim-badge { flex: none; max-width: 100%; white-space: normal; text-wrap: balance; }
+        }
+        .pbhr-p9-steps .pbim-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+        .pbhr-p9-steps .pbim-st { min-width: 0; overflow-wrap: anywhere; }
+    }
+}

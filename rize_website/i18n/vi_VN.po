@@ -151,6 +151,8 @@ msgstr "Vị trí đang tuyển"
 #. module: rize_website
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "Other teams"
 msgstr "Nhóm khác"
 

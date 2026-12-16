@@ -36,7 +36,7 @@
         <div class="pbhr-su-cards" data-coach="hs-cards">
           <button t-foreach="state.data.cards" t-as="cd" t-key="cd.key" type="button" class="pbim-panel pbhr-su-card" t-att-class="{ 'is-live': cd.live, 'is-off': !cd.action and !cd.live and !cd.inline }" t-on-click="() =&gt; this.openCard(cd)">
             <span class="pbhr-su-card-ic"><t t-out="ic(cd.icon,18)"/></span>
-            <span class="pbhr-su-card-t" t-esc="cd.title"/>
+            <span class="pbhr-su-card-t" t-att-data-help="cd.key" t-esc="cd.title"/>
             <span class="pbhr-su-card-s" t-esc="cd.status"/>
             <span t-if="cd.chip" class="pbhr-pill pbhr-su-card-chip" t-att-class="cd.chip_tone ? 'is-' + cd.chip_tone : ''" t-esc="cd.chip"/>
             <span class="pbhr-su-card-go">

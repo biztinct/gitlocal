@@ -68,7 +68,7 @@
 
       <!-- ============ the four tabs ============ -->
       <div class="pbhr-tabs pbhr-role-tabs" data-coach="hb-tabs" role="tablist">
-        <button t-foreach="[['board', 'Board', 'layoutList'], ['interviews', 'Interviews', 'calendar'], ['offers', 'Offers', 'send'], ['details', 'Details', 'fileText'], ['activity', 'Activity', 'history']]" t-as="rt" t-key="rt[0]" class="pbhr-tab" role="tab" t-att-class="{ on: state.roleTab === rt[0] }" t-att-aria-selected="state.roleTab === rt[0] ? 'true' : 'false'" t-on-click="() =&gt; this.setRoleTab(rt[0])">
+        <button t-foreach="[['board', 'Board', 'layoutList'], ['interviews', 'Interviews', 'calendar'], ['offers', 'Offers', 'send'], ['details', 'Details', 'fileText'], ['activity', 'Activity', 'history']]" t-as="rt" t-key="rt[0]" t-att-data-help="rt[0]" class="pbhr-tab" role="tab" t-att-class="{ on: state.roleTab === rt[0] }" t-att-aria-selected="state.roleTab === rt[0] ? 'true' : 'false'" t-on-click="() =&gt; this.setRoleTab(rt[0])">
           <t t-out="ic(rt[2],15)"/> <t t-esc="tabLabel(rt[0])"/>
           <span t-if="rt[0] === 'board' and state.drawer" class="pbhr-tab-n" t-esc="cards.length"/>
           <span t-if="rt[0] === 'interviews' and state.drawer" class="pbhr-tab-n" t-esc="(board.interviews or []).length"/>
@@ -344,7 +344,7 @@
             <button class="pbim-btn ghost" t-on-click="candidateConnectionDetails">CV review and reminders</button>
           </div>
           <section t-if="cand.can_recruit and cand.cv_profile" class="pbhr-cd-sec" aria-label="CV profile">
-            <div class="l">CV profile</div><p t-esc="cand.cv_profile.note or labels.extractCvHint"/>
+            <div class="l" data-help="cv">CV profile</div><p t-esc="cand.cv_profile.note or labels.extractCvHint"/>
             <button t-if="cand.cv_profile.state === 'review'" class="pbim-btn primary mb-2" t-on-click="() => this.candidateConnection('action_review_cv')">Review extracted CV</button>
             <p t-if="cand.cv_profile.skills.length"><strong>Skills mentioned in CV: </strong><t t-esc="cand.cv_profile.skills.join(', ')"/></p>
             <t t-foreach="cand.cv_profile.employment" t-as="job" t-key="job_index"><p><strong t-esc="job.title or labels.roleNotSupplied"/> · <span t-esc="job.employer or labels.employerNotSupplied"/><br/><span t-esc="job.start or '?'"/> – <span t-esc="job.current ? labels.present : (job.end or '?')"/></p></t>
@@ -370,7 +370,7 @@
 
           <!-- RECRUIT P2: what they answered, in the order of the form -->
           <div t-if="cand.answers and cand.answers.length" class="pbhr-cd-sec">
-            <div class="l">Answers<t t-if="cand.lang"> · applied in <t t-esc="cand.lang"/></t></div>
+            <div class="l" data-help="answers">Answers<t t-if="cand.lang"> · applied in <t t-esc="cand.lang"/></t></div>
             <div class="pbhr-cd-answers">
               <t t-foreach="cand.answers" t-as="an" t-key="an.key">
                 <span class="pbhr-cd-q" t-esc="an.label"/>
@@ -387,7 +387,7 @@
 
           <!-- first look, while it is still owed -->
           <div t-if="cand.can_recruit and cand.stage_key === 'screening' and cand.active" class="pbhr-cd-sec">
-            <div class="l">Other first-look answers</div>
+            <div class="l" data-help="firstlook">Other first-look answers</div>
             <div class="pbhr-cd-firstlook">
               <button t-if="cand.next.verb !== 'screen'" type="button" class="pbim-btn ghost pbhr-scr--shortlisted" t-on-click="() =&gt; this.candScreen('shortlisted')"><t t-out="ic('checkCircle',13)"/> Shortlist</button>
               <button t-if="cand.next.verb !== 'screen'" type="button" class="pbim-btn ghost pbhr-scr--rejected" t-on-click="() =&gt; this.candScreen('rejected')"><t t-out="ic('xCircle',13)"/> CV reject</button>
@@ -404,7 +404,7 @@
 
           <!-- the story, newest first -->
           <div class="pbhr-cd-sec">
-            <div class="l">Timeline</div>
+            <div class="l" data-help="timeline">Timeline</div>
             <div t-if="!cand.timeline.length" class="pbhr-col-empty">Nothing has happened yet.</div>
             <div t-else="" class="pbhr-tl">
               <span t-foreach="cand.timeline.slice(0, 30)" t-as="tl" t-key="tl_index" t-att-class="'k-' + tl.kind">
@@ -415,7 +415,7 @@
 
           <!-- documents -->
           <div class="pbhr-cd-sec">
-            <div class="l">Documents</div>
+            <div class="l" data-help="documents">Documents</div>
             <div t-if="!cand.can_recruit and !cand.documents.length" class="pbhr-p4-lockline"><t t-out="ic('lock',12)"/> No files have been shared with you. Ask the recruiter for the CV if you need it.</div>
             <div t-elif="!cand.documents.length" class="pbhr-col-empty">No files yet. A CV sent with the application lands here.</div>
             <div t-else="" class="pbhr-tl">

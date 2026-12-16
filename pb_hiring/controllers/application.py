@@ -5,6 +5,7 @@ answer the page sends — files included — before a candidate exists.
 The page keeps a root `<main class="pb-apply">` because the Rize site frame
 (`rize_website.rz_application`) replaces exactly that node with its shell.
 """
+from datetime import timedelta
 import functools
 import re
 import time
@@ -14,6 +15,7 @@ from markupsafe import Markup
 
 from odoo import fields, http
 from odoo.http import request
+from odoo.tools.misc import format_date
 from odoo.modules.module import get_module_path
 from odoo.exceptions import UserError
 from odoo.addons.website_hr_recruitment.controllers.main import WebsiteHrRecruitment
@@ -122,15 +124,77 @@ class HiringApplications(WebsiteHrRecruitment):
         request.session['pb_hiring_attribution'] = stored
         return stored
 
+    def _careers(self):
+        website = request.website
+        preview = request.httprequest.args.get('careers_preview') == '1'
+        page = request.env['pb.hiring']._careers_page(website.company_id, request.env.lang, preview)
+        if page:
+            page['preview'] = preview
+        return page
+
+    def _careers_response(self, response, page):
+        if page and page['preview']:
+            response.headers['Cache-Control'] = 'private, no-store'
+            response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+        return response
+
     @http.route()
     def jobs(self, **kwargs):
         self._pb_hiring_touch(kwargs)
-        return super().jobs(**kwargs)
+        pc = self._careers()
+        if not pc:
+            return super().jobs(**kwargs)
+        site = request.website
+        picked = {k: str(kwargs.get(k) or '').strip()[:150] for k in pc['filters']}
+        search = picked.get('search')
+        # Start with the website's own search and only read public details of
+        # published roles that accept applications on this website.
+        _count, details, _fuzzy = site._search_with_fuzzy(
+            'jobs', search, limit=None, order='sequence, id desc',
+            options={'displayDescription': True, 'allowFuzzy': False})
+        jobs = details[0].get('results', request.env['hr.job']).sudo().filtered(lambda j: j.pb_hiring_accepts_applications(site))
+        # Read only public location labels. Never pass request objects to the template.
+        roles = request.env['pb.hiring.requisition'].sudo().search([
+            ('job_id', 'in', jobs.ids), ('company_id', '=', site.company_id.id)], order='id')
+        by_job = {r.job_id.id: r for r in roles}
+        rows = []
+        for job in jobs:
+            role = by_job.get(job.id)
+            place = role._pb_where_words(with_location=True) if role else job.address_id.city
+            rows.append(dict(title=job.name, team=job.department_id.name or '',
+                             type=job.contract_type_id.name or '', place=place or '',
+                             posted=job.published_date, date=format_date(request.env, job.published_date)
+                             if job.published_date else '', url=job.website_url))
+        choices = {k: sorted({r[k] for r in rows if r[k]}) for k in ('place', 'team', 'type')}
+        today = fields.Date.context_today(site)
+        if picked.get('date') in ('7', '30'):
+            since = today - timedelta(days=int(picked['date']))
+            rows = [r for r in rows if r['posted'] and r['posted'] >= since]
+        for key in choices:
+            if picked.get(key):
+                rows = [r for r in rows if r[key] == picked[key]]
+        if pc['layout'] == 'teams':
+            rows.sort(key=lambda r: r['team'].casefold())
+        args = dict(picked, careers_preview='1') if pc['preview'] else picked
+        pager = site.pager(url='/jobs', url_args=args, total=len(rows), page=kwargs.get('page', 1), step=20)
+        start = pager['offset']
+        response = request.render('pb_hiring.careers_list', {
+            'pc': pc, 'rows': rows[start:start + 20], 'pager': pager,
+            'choices': choices, 'picked': picked,
+            'labels': {'team': request.env._('Team'), 'place': request.env._('Place'),
+                       'type': request.env._('Job type')},
+        })
+        return self._careers_response(response, pc)
 
     @http.route()
     def job(self, job, **kwargs):
         self._pb_hiring_touch(kwargs)
-        return super().job(job, **kwargs)
+        response = super().job(job, **kwargs)
+        if getattr(response, 'qcontext', None) is not None:
+            pc = self._careers() if job.company_id == request.website.company_id else False
+            response.qcontext['pc'] = pc
+            return self._careers_response(response, pc)
+        return response
 
     # ------------------------------------------------------------ the form
     def _pb_role_and_form(self, job):
@@ -275,6 +339,8 @@ class HiringApplications(WebsiteHrRecruitment):
         env = request.env
         lang = env.lang
         company = form.company_id if form else job.company_id
+        pc = self._careers() if company == request.website.company_id else False
+        preview = preview or bool(pc and pc['preview'])
         role_country = self._pb_role_country(job, req) if job.id else (
             req.country_id if req and req.pb_reach == 'one' else False)
         currency = (req._pb_application_currency() if req and (req.country_id or req.pb_reach != 'one')
@@ -285,8 +351,8 @@ class HiringApplications(WebsiteHrRecruitment):
         fields_ = self._pb_fields(form, values, errors, preview, tx, currency, role_country) if form else []
         n_errors = len([f for f in fields_ if f['error']])
         has_files = any(f['widget'] in ('file', 'portfolio') for f in fields_)
-        action = '/hiring/apply/%s' % job.id if job.id else '#'
-        if lang != (request.website.default_lang_id.code if request.website else 'en_US') and job.id:
+        action = '/hiring/apply/%s' % job.id if job.id and not preview else '#'
+        if lang != (request.website.default_lang_id.code if request.website else 'en_US') and job.id and not preview:
             action = self._pb_lang_url(lang, action)
         summary = ''
         if n_errors:
@@ -302,7 +368,8 @@ class HiringApplications(WebsiteHrRecruitment):
             next_3 = (env._('Either way, you will hear from us. A confirmation is on its way to %s.',
                             applicant.email_from) if applicant and applicant.email_from
                       else env._('Either way, you will hear from us.'))
-        return request.render('pb_hiring.application_journey', {
+        response = request.render('pb_hiring.application_journey', {
+            'pc': pc,
             'job': job, 'req': req, 'form': form, 'brand': company._hiring_brand(),
             'intro': tx['lede'],
             'values': values or {}, 'error': top_error, 'errors': errors or {},
@@ -314,6 +381,8 @@ class HiringApplications(WebsiteHrRecruitment):
             'action': action, 'lang': lang, 'lang_word': lang_word(lang),
             'draft_key': 'pb_apply_%s_%s' % (job.id or 'preview', form.id if form else 0),
         })
+
+        return self._careers_response(response, pc)
 
     # ------------------------------------------------------------ the POST
     @http.route('/hiring/apply/<int:job_id>', type='http', auth='public', website=True, methods=['POST'])

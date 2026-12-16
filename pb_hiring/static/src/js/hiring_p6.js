@@ -466,6 +466,12 @@ patch(PbHiringSetup.prototype, {
     },
     async p6TplSave(row, field, value) {
         if (field === "title" && !String(value || "").trim()) { return; }
+        if (field === "title") {
+            // Keep the automatic names when editing the words around them.
+            for (const [token, name] of Object.entries(this.state.data.prejoin.names)) {
+                if (row.title.includes(token)) value = value.replaceAll(name, token);
+            }
+        }
         await this.call("prejoin_tpl_save", { id: row.id, [field]: value }, {
             undo: (res) => this.call("prejoin_tpl_save", { id: row.id, ...res.before }),
         });

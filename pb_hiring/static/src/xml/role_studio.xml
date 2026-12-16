@@ -191,7 +191,7 @@
       </div>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Why is it needed?</h3>
+      <h3 data-help="reason">Why is it needed?</h3>
       <GsChoiceTiles t-props="typeProps"/>
     </section>
     <!-- OPENROLE P6b: a team head's request asks the old wizard's step 2 here; the
@@ -228,11 +228,11 @@
       <small t-if="err('pb_jd_file')" class="pbor-err" role="alert" t-esc="err('pb_jd_file')"/>
     </section>
     <section t-if="!request" class="pbgs-card pbgs-pad pbgs-col">
-      <h3>What kind of role is it?</h3>
+      <h3 data-help="kind">What kind of role is it?</h3>
       <GsChoiceTiles t-props="kindProps"/>
       <p t-if="fwhy('scorecard_family')" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="fwhy('scorecard_family')"/></p>
     </section>
-    <section t-if="!request" class="pbgs-card pbgs-pad"><GsSwitchRow t-props="confidentialProps"/></section>
+    <section t-if="!request" class="pbgs-card pbgs-pad" data-help="private"><GsSwitchRow t-props="confidentialProps"/></section>
     <details t-if="!request" class="pbgs-card pbor-more">
       <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> More</summary>
       <div class="pbgs-pad pbgs-grid">
@@ -448,7 +448,7 @@
   <t t-name="pb_hiring.RoleStudioStepStages">
     <!-- OPENROLE P6: an open role removes or adds back stages; it keeps its template -->
     <section t-if="!editing" class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Start from a template</h3>
+      <h3 data-help="stage_template">Start from a template</h3>
       <GsChoiceTiles t-props="tileProps"/>
       <p t-if="movedLine" class="pbor-quiet pbor-moved">
         <t t-out="icon('info',14)"/><span t-esc="movedLine"/>
@@ -456,7 +456,7 @@
       </p>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('stages')" tabindex="-1">
-      <h3>This role's stages</h3>
+      <h3 data-help="stages">This role's stages</h3>
       <ol class="pbor-stages">
         <li t-foreach="rows" t-as="row" t-key="row.id" t-attf-class="pbor-stage {{row.always_on ? 'is-fixed' : ''}}">
           <span class="pbor-stage-n" t-esc="row_index + 1"/>
@@ -575,7 +575,7 @@
 
       <div class="pbor-iv-grid">
         <div class="pbor-iv-row">
-          <div class="pbgs-lab" t-esc="words.format"/>
+          <div class="pbgs-lab" data-help="format" t-esc="words.format"/>
           <div class="pbor-seg" role="group" t-att-aria-label="words.format">
             <button t-foreach="modeTiles" t-as="md" t-key="md.value" type="button" t-attf-class="pbor-seg-b {{rd.mode === md.value ? 'is-on' : ''}}"
                     t-att-aria-pressed="rd.mode === md.value ? 'true' : 'false'" t-att-disabled="!canShape" t-on-click="() => this.pickMode(rd, md.value)">
@@ -584,7 +584,7 @@
           </div>
         </div>
         <div class="pbor-iv-row">
-          <div class="pbgs-lab" t-esc="words.length"/>
+          <div class="pbgs-lab" data-help="length" t-esc="words.length"/>
           <div class="pbor-seg" role="group" t-att-aria-label="words.length">
             <button t-foreach="lengths" t-as="ln" t-key="ln" type="button" t-attf-class="pbor-seg-b {{rd.minutes === ln and !isOther(rd) ? 'is-on' : ''}}"
                     t-att-aria-pressed="rd.minutes === ln and !isOther(rd) ? 'true' : 'false'" t-att-disabled="!canShape" t-on-click="() => this.pickLength(rd, ln)" t-esc="minutesLabel(ln)"/>
@@ -647,7 +647,7 @@
   <t t-name="pb_hiring.RoleStudioStepAdvert">
     <t t-call="pb_hiring.RoleStudioLock"/>
     <section class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Start from a template</h3>
+      <h3 data-help="advert_template">Start from a template</h3>
       <GsChoiceTiles t-props="tileProps"/>
       <small t-if="err('template')" class="pbor-err" role="alert" t-esc="err('template')"/>
     </section>
@@ -706,7 +706,7 @@
       <small t-if="err('pb_jd_file')" class="pbor-err" role="alert" t-esc="err('pb_jd_file')"/>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Comments</h3>
+      <h3 data-help="comments">Comments</h3>
       <t t-if="ad.share_to">
         <p t-if="ad.shared" class="pbor-quiet"><t t-out="icon('send',14)"/><span t-esc="sharedLine"/></p>
         <ul t-if="ad.comments.length" class="pbor-comments">
@@ -729,12 +729,12 @@
   <!-- ============ step 7: the application form (OPENROLE P4) ============ -->
   <t t-name="pb_hiring.RoleStudioStepForm">
     <section class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Pick a form</h3>
+      <h3 data-help="form">Pick a form</h3>
       <GsChoiceTiles t-props="tileProps"/>
       <small t-if="err('template')" class="pbor-err" role="alert" t-esc="err('template')"/>
     </section>
     <section t-if="mine" class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('question')" tabindex="-1">
-      <h3>The questions</h3>
+      <h3 data-help="questions">The questions</h3>
       <ol class="pbor-stages">
         <li t-foreach="rows" t-as="row" t-key="row.id" t-attf-class="pbor-stage {{row.locked ? 'is-fixed' : ''}}">
           <span class="pbor-stage-n" t-esc="row_index + 1"/>
@@ -792,7 +792,7 @@
     </section>
     <t t-else="">
     <section class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('places')" tabindex="-1">
-      <h3 t-esc="words.readyNow"/>
+      <h3 data-help="readyNow" t-esc="words.readyNow"/>
       <p t-if="!readyRows.length" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noPlaceReady"/></p>
       <div class="pbor-places">
         <div t-foreach="readyRows" t-as="row" t-key="row.channel_id" t-attf-class="pbgs-sw pbor-place {{row.on ? 'is-on' : ''}} {{row.locked ? 'is-locked' : ''}}">
@@ -825,7 +825,7 @@
   <!-- ============ step 9's card: after the offer (OPENROLE P5, read-only) ============ -->
   <t t-name="pb_hiring.RoleStudioAfterOffer">
     <section class="pbgs-card pbgs-pad pbgs-col pbor-after" t-att-aria-busy="after.busy ? 'true' : 'false'">
-      <h3 t-esc="words.afterTitle"/>
+      <h3 data-help="afterTitle" t-esc="words.afterTitle"/>
       <p class="pbgs-sub" t-esc="words.afterLead"/>
       <p t-if="after.failed" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.couldNotRead"/></p>
       <p t-elif="!after.data" class="pbor-quiet"><t t-out="icon('loader',14)"/></p>

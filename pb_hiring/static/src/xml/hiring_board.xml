@@ -289,16 +289,16 @@
               </div>
 
               <div class="pbhr-chips">
-                <span class="pbim-badge pbhr-state" t-att-class="'pbhr-state--' + row.state" t-esc="row.state_label"/>
+                <span class="pbim-badge pbhr-state" aria-label="Role status" t-att-class="'pbhr-state--' + row.state" t-esc="row.state_label"/>
                 <!-- RECRUIT P3: the request, as its own chip -->
-                <span class="pbim-badge pbhr-reqchip" data-coach="hi-reqchip" t-att-class="'is-' + (row.request_tone or '')" t-att-title="row.offer_block_reason or ''">
+                <span class="pbim-badge pbhr-reqchip" aria-label="Hiring request" data-coach="hi-reqchip" t-att-class="'is-' + (row.request_tone or '')" t-att-title="row.offer_block_reason or ''">
                   <t t-esc="row.request_label"/><t t-if="row.reminded_ago"> · <t t-esc="row.reminded_ago"/></t>
                 </span>
                 <span t-if="row.is_confidential" class="pbim-badge pbhr-reqchip is-rose"><t t-out="ic('eyeOff',12)"/> Confidential</span>
                 <!-- RFIT F1 (RF-D5): sent in, and no rule named a recruiter -->
                 <button t-if="row.no_recruiter and state.canSetup" type="button" class="pbim-badge pbhr-reqchip is-amber pbhr-f2-chipbtn" title="Nobody recruits in this country yet. Name them in Hiring set-up › Countries." t-on-click.stop="() =&gt; this.f2OpenCountries(row.country_id)"><t t-out="ic('userX',12)"/> No recruiter yet</button>
                 <span t-elif="row.no_recruiter" class="pbim-badge pbhr-reqchip is-amber" title="No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."><t t-out="ic('userX',12)"/> No recruiter yet</span>
-                <span class="pbim-badge pbhr-budget" t-att-class="'pbhr-budget--' + row.budget_status" t-att-title="row.budget_note">
+                <span class="pbim-badge pbhr-budget" aria-label="Budget" t-att-class="'pbhr-budget--' + row.budget_status" t-att-title="row.budget_note">
                   <t t-out="ic(budgetIcon(row.budget_status),13)"/>
                   <t t-if="row.budget_status === 'over' and !row.money_locked">
                     Over by <t t-esc="money(row.budget_over_by, row.budget_currency)"/>
@@ -838,27 +838,27 @@
           </div>
           <div class="pbim-modal__body pbhr-form">
             <label class="pbhr-f pbhr-f--wide">
-              <span>What it is</span>
+              <span data-help="pay_name">What it is</span>
               <input class="pbhr-in" t-model="state.lineForm.name" placeholder="Basic pay"/>
             </label>
             <label class="pbhr-f">
-              <span>Kind</span>
+              <span data-help="pay_kind">Kind</span>
               <select class="pbhr-in" t-model="state.lineForm.kind">
                 <option t-foreach="state.offerKinds" t-as="ok" t-key="ok.key" t-att-value="ok.key" t-esc="ok.label"/>
               </select>
             </label>
             <label class="pbhr-f">
-              <span>How often</span>
+              <span data-help="pay_period">How often</span>
               <select class="pbhr-in" t-model="state.lineForm.period">
                 <option t-foreach="state.offerPeriods" t-as="op" t-key="op.key" t-att-value="op.key" t-esc="op.label"/>
               </select>
             </label>
             <label class="pbhr-f">
-              <span>Amount</span>
+              <span data-help="pay_amount">Amount</span>
               <input class="pbhr-in" type="number" step="1000" t-model="state.lineForm.amount"/>
             </label>
             <label class="pbhr-f pbhr-f--wide">
-              <span>Note, if it needs one</span>
+              <span data-help="pay_note">Note, if it needs one</span>
               <input class="pbhr-in" t-model="state.lineForm.note" placeholder="Paid with the first full month's salary."/>
             </label>
           </div>
@@ -922,12 +922,12 @@
           </div>
           <div class="pbim-modal__body pbhr-form">
             <label class="pbhr-f pbhr-f--wide">
-              <span>The signed letter</span>
+              <span data-help="signed">The signed letter</span>
               <input class="pbhr-in" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" t-on-change="onSignedFile"/>
             </label>
             <!-- RECRUIT P6 (G-42): several signed documents; this is the first -->
             <label class="pbhr-f">
-              <span>What it is</span>
+              <span data-help="signed_kind">What it is</span>
               <select class="pbhr-in" t-model="state.signing.kind">
                 <option value="offer_letter">Signed offer letter</option>
                 <option value="employment_agreement">Employment agreement</option>
@@ -936,7 +936,7 @@
               </select>
             </label>
             <label class="pbhr-f">
-              <span>Signed on</span>
+              <span data-help="signed_on">Signed on</span>
               <input class="pbhr-in" type="date" t-model="state.signing.signed_on"/>
             </label>
           </div>
@@ -1299,7 +1299,7 @@
                           <option t-att-value="ltp.id" t-att-selected="ltp.id === offer.template_id" t-esc="ltp.name"/>
                         </t>
                       </select>
-                      <button class="pbim-btn ghost" t-on-click="previewLetter">
+                      <button class="pbim-btn ghost" data-help="letter" t-on-click="previewLetter">
                         <t t-out="ic('eye',14)"/> Read the letter
                       </button>
                       <button t-if="offer.has_letter" class="pbim-btn ghost" t-on-click="openLetterPdf">

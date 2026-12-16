@@ -6290,14 +6290,16 @@ const LESSONS = {
         /* source: pb_hiring/static/src/xml/role_studio.xml:116 + pb_hiring/static/src/js/role_studio_words.js:15 */
         kicker: B("Step 1", "Bước 1"),
         title: B("What role are you opening?", "Bạn đang mở vị trí nào?"),
-        look: B("Step 1, The role: Role name, Department, Country, How many people, Why is it needed? and What kind of role is it?",
-                "Bước 1, Vị trí: Tên vị trí, Phòng ban, Quốc gia, Bao nhiêu người, Vì sao cần vị trí này? và Đây là loại vị trí nào?"),
+        look: B("On The role, name the job and department. Choose where the person can work, how many people you need and why.",
+                "Trong Vị trí, nhập tên việc và phòng ban. Chọn nơi làm việc, số người và lý do tuyển."),
         means: B("The kind of role fills in the usual stages, interviews, advert and form for the steps after it.",
                  "Loại vị trí điền sẵn giai đoạn, phỏng vấn, tin tuyển dụng và mẫu đơn thường dùng cho các bước sau."),
         affects: B("Save and continue saves the role. It shows on the board as Being set up, with Continue set-up.",
                    "Lưu và tiếp tục sẽ lưu vị trí. Vị trí hiện trên bảng là Đang thiết lập, kèm nút Tiếp tục thiết lập."),
         tip: B("Leave half-way and nothing is lost. Continue set-up on its card brings you back.",
                "Rời đi giữa chừng cũng không mất gì. Nút Tiếp tục thiết lập trên thẻ của nó đưa bạn quay lại."),
+        eg: B("For a worldwide search choose Anywhere. Choose which country’s team handles it too. For a shortlist, choose Several countries and add each one.",
+              "Để tuyển toàn cầu, chọn Bất kỳ đâu và nước có nhóm phụ trách. Nếu chỉ tuyển ở vài nước, chọn Nhiều quốc gia rồi thêm từng nước."),
       },
       {
         screen: "hiring_request", anchor: "rep-hi-rail",
@@ -6324,6 +6326,8 @@ const LESSONS = {
                  "Nhờ quản lý sẽ gửi cho họ một trang ngắn để điền khi bạn mở vị trí. Không cần phê duyệt chỉ dành cho vị trí thay thế."),
         affects: B("Already agreed waits for the talent lead to press Confirm the sign-off on the role's page.",
                    "Đã đồng ý chờ trưởng nhóm tuyển dụng bấm Xác nhận phê duyệt trên trang của vị trí."),
+        eg: B("Check Currency before entering the yearly cost. An amount marked “about” uses a dated rate. The original cost stays as you typed it.",
+              "Kiểm tra tiền tệ trước khi nhập chi phí năm. Số gần đúng dùng tỷ giá có ngày áp dụng. Chi phí gốc vẫn giữ nguyên."),
       },
       {
         screen: "hiring_request", anchor: "rep-hi-next",
@@ -6407,6 +6411,8 @@ const LESSONS = {
                    "Bước cuối là Tóm tắt. Ở đó trưởng nhóm tuyển dụng có thể Đóng vị trí này, hoặc Mở lại."),
         tip: B("The tabs are Board, Interviews, Offers, Details and Activity. Offers holds the offer work; Activity keeps every move and note.",
                "Các tab là Bảng, Phỏng vấn, Lời mời, Chi tiết và Hoạt động. Lời mời chứa việc gửi lời mời; Hoạt động lưu mọi lần chuyển và ghi chú."),
+        eg: B("Read the full job description under Details. Before entering pay on Offers, check Country that employs them and the salary currency.",
+              "Đọc mô tả công việc trong Chi tiết. Trước khi nhập lương ở Lời mời, kiểm tra nước thuê và đồng tiền trả lương."),
       },
       {
         screen: "hiringrole", anchor: "hb-publish",
@@ -6463,6 +6469,8 @@ const LESSONS = {
                  "Đây là toàn bộ câu chuyện của một người: nộp hồ sơ khi nào và từ đâu, câu trả lời, mọi buổi phỏng vấn và từng lần chuyển."),
         affects: B("Opening it changes nothing. Arrow keys move to the next person.",
                    "Mở ngăn này không thay đổi gì. Phím mũi tên chuyển sang người tiếp theo."),
+        eg: B("In Emails, Sent does not prove delivery. In Applications, check for duplicates. Choose Merge into one only when you are sure it is the same person.",
+              "Trong Email, Đã gửi không đảm bảo thư đã đến. Trong Hồ sơ ứng tuyển, kiểm tra bản trùng. Chỉ gộp khi chắc chắn là cùng người."),
       },
       {
         screen: "hiringrole", anchor: "hb-cnext",
@@ -6575,6 +6583,8 @@ const LESSONS = {
         affects: B("What you set here applies to hiring across the whole company.",
                    "Những gì bạn đặt ở đây áp dụng cho việc tuyển dụng của cả công ty."),
         press: B("A card, to go to that part.", "Một thẻ, để tới phần đó."),
+        eg: B("Open Currency and rates. Check the date, enter what one unit buys and press Save rates. In Careers page, save a draft and check both previews before publishing.",
+              "Mở Tiền tệ và tỷ giá. Kiểm tra ngày, nhập giá trị một đơn vị rồi lưu tỷ giá. Trong Trang tuyển dụng, lưu nháp và xem thử cả hai cỡ trước khi đăng."),
       },
       {
         screen: "hiringsetup", anchor: "hs-stages",
@@ -11056,20 +11066,20 @@ const SCREEN_CTX = {
      view "role" (hiring_board.js `_publishView`), so it is declared BEFORE
      the board: the longer place wins, and the board keeps the bare tab. */
   hiringrole: {
-    places: ["pb_hiring_hub:overview/role"],
-    blurb: B("One role's board: a column per stage, a card per candidate, and the Closed list on the right.",
-             "Bảng của một vị trí: mỗi giai đoạn một cột, mỗi ứng viên một thẻ, và danh sách Đã đóng ở bên phải."),
+    places: ["pb_hiring_hub:overview/role", "pb_hiring_hub:roles/role", "pb_hiring_hub:applicants", "pb_hiring_hub:offers", "pb_hiring_hub:interviews/role", "pb_hiring_hub:bank/role"],
+    blurb: B("Check the job description in Details. Open a candidate to compare applications and check sent emails.",
+             "Xem mô tả công việc trong Chi tiết. Mở ứng viên để so sánh hồ sơ và xem thư đã gửi."),
     next: B("Open the card with a coloured edge first — its Next box says the one thing to do. Share a candidate before you ask a manager about them.",
             "Hãy mở thẻ có viền màu trước — ô Tiếp theo của nó nói một việc cần làm. Hãy chia sẻ một ứng viên trước khi hỏi ý kiến quản lý về họ."),
-    chips: ["movecandidate", "sharecandidate", "confirmjoined", "whatnext"],
+    chips: ["hiremail", "hiremerge", "movecandidate", "sharecandidate", "confirmjoined", "whatnext"],
   },
   hiring: {
-    places: ["pb_hiring_hub:overview"],
-    blurb: B("Hiring: every role on one board, four steps each, with its hiring request as a label on the card.",
-             "Tuyển dụng: mọi vị trí trên một bảng, mỗi vị trí bốn bước, với đề xuất tuyển dụng là một nhãn trên thẻ."),
+    places: ["pb_hiring_hub:overview", "pb_hiring_hub:roles"],
+    blurb: B("Choose Anywhere for a worldwide search. The country team you pick still handles the role.",
+             "Chọn Bất kỳ đâu để tuyển toàn cầu. Nhóm ở nước đã chọn vẫn phụ trách."),
     next: B("Read each card's Next line — it is the one thing that moves that role on. No agreed request yet? Ask the manager now; only the offer waits for it.",
             "Hãy đọc dòng Tiếp theo trên mỗi thẻ — đó là việc giúp vị trí đó đi tiếp. Chưa có đề xuất được đồng ý? Hãy nhờ quản lý ngay; chỉ lời mời nhận việc phải chờ nó."),
-    chips: ["raisehire", "whynooffer", "whatpage", "whatnext"],
+    chips: ["hireworld", "raisehire", "whynooffer", "whatpage", "whatnext"],
   },
   hiring_request: {
     blurb: B("Open a role in the guided set-up: nine steps, three of them required.",
@@ -11079,12 +11089,13 @@ const SCREEN_CTX = {
     chips: ["raisehire", "whynooffer", "whatnext"],
   },
   hiringsetup: {
+    places: ["pb_hiring_hub:setup"],
     open: "pb_hiring.action_pb_hiring_setup",
-    blurb: B("Hiring set-up: the stages, the stage templates new roles start from, forms, scorecards, emails, rules and who does what.",
-             "Thiết lập tuyển dụng: các giai đoạn, mẫu giai đoạn cho vị trí mới, mẫu đơn, phiếu đánh giá, email, quy tắc và ai làm việc gì."),
+    blurb: B("Set hiring rates and prepare your careers page. Save a draft before putting the page live.",
+             "Đặt tỷ giá tuyển dụng và soạn trang tuyển dụng. Lưu nháp trước khi đăng."),
     next: B("Read the stage names as a candidate's manager would. Rename what is unclear; it changes on every board at once.",
             "Hãy đọc tên các giai đoạn như một quản lý của ứng viên sẽ đọc. Đổi tên chỗ chưa rõ; nó thay đổi trên mọi bảng cùng lúc."),
-    chips: ["hiringsetup", "whatpage"],
+    chips: ["hirerates", "hiringsetup", "whatpage"],
   },
   hiringnumbers: {
     name: B("Hiring numbers", "Số liệu tuyển dụng"),
@@ -11474,6 +11485,8 @@ const SCREEN_CTX = {
         overview: [B("Overview", "Tổng quan"),
                    B("Open a role, ask its manager for the request, and move candidates from applied to joined.",
                      "Mở một vị trí, nhờ quản lý gửi đề xuất, và chuyển ứng viên từ nộp hồ sơ tới vào làm.")],
+        roles: [B("Roles", "Vị trí"), B("Check open roles and who is hiring.", "Xem vị trí đang mở và người phụ trách.")],
+        setup: [B("Set-up", "Thiết lập"), B("Set exchange rates and edit the careers page.", "Đặt tỷ giá và sửa trang tuyển dụng.")],
         /* NAV P3a — two registers over the same records, between Overview and Interviews. */
         applicants: [B("Applicants", "Ứng viên"),
                      B("One pipeline across every role: everyone who applied, and where they are now.",
@@ -13405,6 +13418,42 @@ const QA = [
       { k: "warn", v: B("It cannot be undone from there. If they did not come, press Did not join instead.",
                         "Không hoàn tác được từ đó. Nếu họ không đến, hãy bấm <b>Không đến nhận việc</b>.") },
       { k: "src", v: B("A candidate's panel on a role's page.", "Ngăn của một ứng viên trên trang của vị trí.") },
+    ],
+  },
+  {
+    id: "hirerates", screens: ["hiringsetup", "hiring", "hiringrole", "hiring_request"],
+    label: B("How do I set exchange rates?", "Làm sao đặt tỷ giá?"),
+    match: ["exchange rates", "hiring currency", "tỷ giá"],
+    blocks: [
+      { k: "p", v: B("In Hiring set-up, open Currency and rates. Choose Rates from and Add a currency. Type how many units equal one hiring unit. Press Save rates. Check Saved rates.",
+                     "Trong Thiết lập tuyển dụng, mở Tiền tệ và tỷ giá. Chọn ngày áp dụng và thêm đồng tiền. Nhập giá trị một đơn vị tiền tuyển dụng. Lưu rồi kiểm tra tỷ giá đã lưu.") },
+    ],
+  },
+  {
+    id: "hireworld", screens: ["hiring", "hiringrole", "hiringsetup", "hiring_request"],
+    label: B("How do I open a role for any country?", "Làm sao tuyển ở mọi nước?"),
+    match: ["worldwide", "any country", "anywhere", "toàn cầu"],
+    blocks: [
+      { k: "p", v: B("Press Open a role. Under Where can this person work? choose Anywhere. Choose the team country, finish the required steps and check the role before opening it.",
+                     "Bấm Mở một vị trí. Ở nơi làm việc, chọn Bất kỳ đâu. Chọn nước phụ trách, hoàn tất các bước bắt buộc rồi kiểm tra trước khi mở.") },
+    ],
+  },
+  {
+    id: "hiremail", screens: ["hiringrole", "hiring", "hiringsetup", "hiring_request"],
+    label: B("Did my email reach the candidate?", "Ứng viên đã nhận email chưa?"),
+    match: ["email reach", "sent email", "failed email", "nhận email"],
+    blocks: [
+      { k: "p", v: B("Open the candidate and expand Emails. Open a failed message to see why. Sent means it left the system. It cannot tell you whether it reached their inbox or they read it.",
+                     "Mở ứng viên rồi mở Email. Chọn thư gửi lỗi để xem lý do. Đã gửi chỉ nghĩa là thư đã rời hệ thống. Không thể biết thư đã đến hộp thư hay đã được đọc.") },
+    ],
+  },
+  {
+    id: "hiremerge", screens: ["hiringrole", "hiring", "hiringsetup", "hiring_request"],
+    label: B("How do I merge the same person?", "Làm sao gộp hồ sơ cùng người?"),
+    match: ["merge", "duplicate candidate", "gộp hồ sơ"],
+    blocks: [
+      { k: "p", v: B("Open Applications on the candidate. Check the names and roles. Press Merge into one, choose Keep, tick the copies to put away and check the details. Confirm only if they match. Interviews stay with their role.",
+                     "Mở Hồ sơ ứng tuyển của ứng viên. Kiểm tra tên và vị trí. Bấm Gộp, chọn bản giữ và đánh dấu bản cần cất. Chỉ xác nhận khi đúng người. Phỏng vấn vẫn thuộc vị trí cũ.") },
     ],
   },
   {

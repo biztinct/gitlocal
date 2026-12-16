@@ -55,3 +55,4 @@ from . import test_hiring_money
 from . import test_role_reach
 from . import test_email_log
 from . import test_same_person
+from . import test_careers_look

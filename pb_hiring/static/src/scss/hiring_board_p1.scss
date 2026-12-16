@@ -52,6 +52,12 @@
     background: var(--pbim-bg);
     color: var(--pbim-text);
 
+    // Keep labels readable even with the drawer open and its scrim above the board.
+    .pbhr-board.is-dim .pbhr-col:not(.pbhr-rail), .pbhr-board .pbhr-kc.is-out { opacity: 1; }
+    .pbhr-board .pbhr-col .pbhr-col-name { color: var(--pbim-ink); }
+    .pbhr-board .pbhr-kc .pbhr-kc-sub { color: var(--pbim-text); }
+    .pbhr-board .pbhr-kc .pbhr-kc-chip.is-amber { color: #ffdc99; background: var(--pbim-amber-soft); }
+
     // the hard-coded light corners of the older sheet
     .pbhr-scr-group { background: var(--pbim-surface); }
     .pbhr-path-chip.done { background: var(--pbim-green-soft); border-color: transparent; }

@@ -352,12 +352,12 @@
         <span class="pbhr-pill"><t t-esc="p6Rows.length"/> on every signed offer</span>
         <span class="pbhr-foot-gap"/>
       </div>
-      <p class="pbhr-su-lede">When an offer is signed, the person stays a candidate in Post-offer and this list is laid out for them, with dates counted back from their joining date. <b>{manager}</b> and <b>{name}</b> are filled in per person. Changing the list affects offers signed from now on.</p>
+      <p class="pbhr-su-lede">When someone signs, we add these tasks and fill in the names. Changes apply to future offers.</p>
       <div class="pbhr-p6-tpls" t-ref="p6tpl">
         <div t-foreach="p6Rows" t-as="tp6" t-key="tp6.id" class="pbhr-p6-tpl" t-att-data-id="tp6.id">
           <span t-if="state.data.can_edit" class="pbhr-su-grip" title="Drag to reorder"><t t-out="ic('grip',14)"/></span>
           <span class="pbhr-p5-part-ic"><t t-out="ic(p6KindIcon(tp6.kind),14)"/></span>
-          <input class="pbhr-in pbhr-p6-tpl-t" t-att-value="tp6.title" t-att-disabled="!state.data.can_edit" maxlength="200" t-on-change="(ev) =&gt; this.p6TplSave(tp6, 'title', ev.target.value)"/>
+          <input class="pbhr-in pbhr-p6-tpl-t" t-att-value="tp6.example" t-att-disabled="!state.data.can_edit" maxlength="200" t-on-change="(ev) =&gt; this.p6TplSave(tp6, 'title', ev.target.value)"/>
           <select class="pbhr-in pbhr-p6-tpl-o" t-att-disabled="!state.data.can_edit" t-on-change="(ev) =&gt; this.p6TplSave(tp6, 'owner', ev.target.value)">
             <option t-foreach="state.data.prejoin.owners" t-as="ow6" t-key="ow6.key" t-att-value="ow6.key" t-att-selected="ow6.key === tp6.owner" t-esc="ow6.label"/>
           </select>

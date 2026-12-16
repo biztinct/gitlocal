@@ -19,7 +19,8 @@
   <template id="rz_nav" name="Rize top bar">
     <header class="rz-nav">
       <a href="/" class="rz-nav__brand" aria-label="Rize home">
-        <img src="/rize_website/static/src/img/rize_logo.png" alt="Rize"/>
+        <img t-if="pc and pc['logo']" t-att-src="pc['logo']" t-att-alt="website.company_id.name"/>
+        <img t-else="" src="/rize_website/static/src/img/rize_logo.png" alt="Rize"/>
       </a>
       <nav class="rz-nav__right" aria-label="Main">
         <a t-attf-class="rz-nav__link #{'is-active' if rz_active == 'jobs' else ''}" href="/jobs">Open roles</a>
@@ -47,12 +48,13 @@
        rice-field photograph (Rize's own, from their old careers site) instead of
        the drawn dawn field, and the top bar floats over it. -->
   <template id="rz_shell" name="Rize page frame">
-    <div id="wrap" t-attf-class="rz-home rz-site #{'rz-site--photo' if rz_variant == 'photo' else ''}">
+    <div id="wrap" t-att-style="pc and pc['style'] or None" t-att-data-careers="pc and pc['layout'] or None" t-attf-class="rz-home rz-site #{'rz-site--photo' if rz_variant == 'photo' else ''}">
       <t t-if="rz_variant != 'photo'" t-call="rize_website.rz_field"/>
       <t t-call="rize_website.rz_nav"/>
       <div class="rz-main">
         <t t-out="0"/>
       </div>
+      <t t-if="pc" t-call="pb_hiring.careers_links"/>
       <t t-call="rize_website.rz_footer"/>
     </div>
   </template>

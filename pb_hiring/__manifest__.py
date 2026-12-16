@@ -185,7 +185,7 @@ WHAT THIS MODULE IS
     # fields on the role: pb_signoff_path, pb_outside_agreed_by_id/_on).
     # 19.0.2.38.0 — OPENROLE P6b: a team head's "Raise a hiring request" is the
     # guided screen in request mode (no stored field); the 4-step pop-up is gone.
-    'version': '19.0.2.46.2',
+    'version': '19.0.2.47.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -263,6 +263,7 @@ WHAT THIS MODULE IS
         'views/offer_token_templates.xml',
         'views/journey_views.xml',
         'views/application_templates.xml',
+        'views/careers_templates.xml',
         'views/request_pages.xml',
         'data/journey_seed.xml',
         'data/recruit_p1.xml',
@@ -288,6 +289,10 @@ WHAT THIS MODULE IS
     ],
     'assets': {
         'web.assets_backend': [
+            'pb_hiring/static/src/scss/careers_page.scss',
+            'pb_hiring/static/src/scss/careers_editor.scss',
+            'pb_hiring/static/src/js/careers_editor.js',
+            'pb_hiring/static/src/xml/careers_editor.xml',
             'pb_hiring/static/src/js/premium_records.js',
             'pb_hiring/static/src/xml/premium_records.xml',
             'pb_hiring/static/src/scss/premium_records.scss',
@@ -363,6 +368,7 @@ WHAT THIS MODULE IS
             'pb_hiring/static/src/js/role_list.js',  # OPENROLE P6: list rows open the role's page
         ],
         'web.assets_frontend': [
+            'pb_hiring/static/src/scss/careers_page.scss',
             'pb_hiring/static/src/js/interview_booking.js',
             'pb_hiring/static/src/scss/portal_hiring.scss',
             'pb_hiring/static/src/js/apply_page.js',

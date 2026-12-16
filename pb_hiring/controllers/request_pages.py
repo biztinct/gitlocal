@@ -25,7 +25,7 @@ from odoo import SUPERUSER_ID, _, http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
-from ..models.hiring_common import ROLE_TYPES
+from ..models.hiring_common import selection_labels
 
 _logger = logging.getLogger(__name__)
 
@@ -114,7 +114,26 @@ class PbHiringRequestPages(http.Controller):
                 'team_question': env._("Which country's team handles this role?"),
                 'team_help': env._("This decides the recruiter, the talent lead and the sign-off."),
                 'team': env._("Team handling the role"),
-                'role_types': ROLE_TYPES}
+                'role': env._("The role"),
+                'role_help': env._("What it is called, which part of the business and which country. The recruiter filled these in — change anything that is wrong."),
+                'why': env._("Why is the role needed?"),
+                'number': env._("How many people?"),
+                'site': env._("Which city or site?"),
+                'reports': env._("Who will they report to?"),
+                'senior': env._("How senior is it?"),
+                'skills': env._("What will the person need to be able to do?"),
+                'skills_help': env._("A few lines is plenty — or attach a job description you already have."),
+                'cost': env._("What do you expect it to cost in a year?"),
+                'cost_help': env._("Everything the role costs the company in a year: pay, contributions and benefits. Your best estimate is fine."),
+                'when': env._("By when should it be filled?"),
+                'department': env._("This department"),
+                'hiring_team': env._("the hiring team"),
+                'saving': env._("Saving…"),
+                'saved': env._("Saved"),
+                'closed': env._("This request is closed."),
+                'retry': env._("Not saved yet — trying again"),
+                'missing': env._("Still to answer:"),
+                'role_types': list(selection_labels(env, 'pb.hiring.requisition', 'role_type').items())}
 
     def _values(self, token, rec, status, problem=''):
         vals = {'status': status, 'token': token, 'problem': problem}
@@ -267,6 +286,7 @@ class PbHiringRequestPages(http.Controller):
         return request.render('pb_hiring.hiring_jd_page', {
             'status': status, 'token': token, 'jd': jd, 'req': req,
             'thanks': kw.get('done') == '1',
+            'recruiter_label': request.env._('the recruiter'),
             'comments': jd.comment_ids[:30] if jd and status == 'ok' else [],
             'company': (req.company_id._hiring_brand() if req else ''),
             'contact': (req.recruiter_id.name or '') if req else '',

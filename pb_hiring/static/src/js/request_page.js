@@ -98,7 +98,7 @@ function setupRequest(form) {
             try { res = await resp.json(); } catch { res = {}; }
             if (resp.status === 409) {
                 closed = true;
-                say(res.error || "This request is closed.", "bad");
+                say(res.error || form.dataset.closed, "bad");
                 return false;
             }
             if (resp.status === 400 && res.error) {
