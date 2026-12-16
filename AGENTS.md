@@ -41,6 +41,12 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 - Keep clone email, external integrations and scheduled jobs disabled. Use private clone storage for uploads and test data. A test account with broad server access can still reach live data, so verify the database target before each upgrade.
 - This applies to all release routes and all changes to the shared service, including when only a clone database is selected.
 
+## Single-service release preview
+
+- Use one shared Odoo service. Never promise tenant isolation from a restart. Before any release show the owner the method, revision, shared files, selected databases, skipped databases, dependent modules, clone timing, estimated interruption for all sites, recovery plan and release time. Confirm scope and timing with the owner. An existing explicit decision for the exact combined release remains valid. A changed scope or risk needs a new decision.
+- Read [the release preview procedure](docs/deploy/REVIEW.md). Preview before running the release and pass the matching RELEASE_PLAN for that invocation. Keep the window, combined queue and clone rules above. Explicitly approved database subsets are allowed only when the shared-file check passes. Never widen a rejected selection automatically.
+- Put OWNER HOLD and the module names on the same pending row for held changes. Remove a hold only on an explicit owner decision. Keep unrelated ready rows queued.
+
 ## Active server scope and retention
 
 - SSH target: `Payobook19v2`. The only deployment addons directory is `/odoo/odoo-server/addons`; preserve standard Odoo addons supplied by the server's own checkout.

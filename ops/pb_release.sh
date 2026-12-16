@@ -71,6 +71,14 @@ notes_clear() {
     } END { for (who in open) if (open[who]>0 && (who!=own || open[who]>1)) busy=1; exit (held || busy) }'
 }
 if ! notes_clear; then echo NOTES_BUSY > "$D/result"; touch "$D/done"; exit 1; fi
+ALL_DBS="payobook payobook_template p0clone rize sudima"
+python3 "$STAGE/.release/release_plan.py" verify "$STAGE" "$COMMIT" "$TIER" "$SYNC_CSV" "$UP_CSV" "$DBS" "${CLONE_SECONDS:-}" "${RELEASE_PLAN:-}" >> "$D/run.log" 2>&1 || {
+  echo PLAN_CHANGED > "$D/result"; touch "$D/done"; exit 2
+}
+snapshot_excluded() {
+  python3 "$STAGE/.release/release_plan.py" snapshot "$DBS" ${SYNC_CSV//,/ }
+}
+snapshot_excluded > "$D/excluded.json" || { echo INVENTORY_FAILED > "$D/result"; touch "$D/done"; exit 2; }
 log "start tier=$TIER sync=$SYNC_CSV upgrade=$UP_CSV dbs=$DBS backup=$BACKUP"
 note START "${DOWN_EXPECT:-tier $TIER}" "tier=$TIER commit=$COMMIT backup=$BACKUP upgrade=$UP_CSV"
 SYNC="${SYNC_CSV//,/ }"
@@ -95,6 +103,7 @@ refresh_assets() {
   done
 }
 verify() {
+  snapshot_excluded > "$D/after.json" && cmp -s "$D/excluded.json" "$D/after.json" || finish EXCLUDED_VERSION_CHANGED 1
   for m in $SYNC; do
     [ "$(tree_hash "$STAGE/$m")" = "$(tree_hash "$ADDONS/$m")" ] || finish "HASH_MISMATCH_$m" 1
   done
@@ -169,17 +178,29 @@ if [[ ",$UP_CSV," == *",+pb_joining,"* ]]; then
 fi
 check_before_live_changes
 TD=$(date +%s)
-service odoo-server stop
-for i in $(seq 1 30); do pgrep -f "[o]doo-server/odoo-bin" > /dev/null || break; sleep 1; done
-pgrep -f "[o]doo-server/odoo-bin" | xargs -r kill -9; sleep 1
+service odoo-server stop || { service odoo-server start; finish STOP_FAILED 1; }
+if systemctl is-active --quiet odoo-server || ss -Hlt 'sport = :8069' | grep -q .; then
+  service odoo-server start
+  finish STOP_FAILED 1
+fi
 lap stop
 sync_files || { service odoo-server start; finish COPY_FAILED 1; }; lap copy
 
-INSTALL="$(echo "$UP_CSV" | tr ',' '\n' | grep '^+' | tr -d '+' | paste -sd, -)"
-UPGRADE="$(echo "$UP_CSV" | tr ',' '\n' | grep -v '^+' | grep -v '^-$' | paste -sd, -)"
-ARGS=""; [ -n "$INSTALL" ] && ARGS="$ARGS -i $INSTALL"; [ -n "$UPGRADE" ] && ARGS="$ARGS -u $UPGRADE"
 FAIL=""
 for db in $DBS; do
+  INSTALL=""; UPGRADE=""
+  for entry in ${UP_CSV//,/ }; do
+    module=${entry#+}
+    if grep -Fxq "$module" "$D/installed_$db.txt"; then
+      UPGRADE="${UPGRADE:+$UPGRADE,}$module"
+    elif [[ "$entry" == +* ]]; then
+      INSTALL="${INSTALL:+$INSTALL,}$module"
+    fi
+  done
+  ARGS=""
+  [ -n "$INSTALL" ] && ARGS="$ARGS -i $INSTALL"
+  [ -n "$UPGRADE" ] && ARGS="$ARGS -u $UPGRADE"
+  [ -n "$ARGS" ] || continue
   sudo -u odoo python3 /odoo/odoo-server/odoo-bin -c /etc/odoo-server.conf -d "$db" $ARGS \
       --stop-after-init --no-http --max-cron-threads=0 --logfile="$D/up_$db.log"
   rc=$?
@@ -227,7 +248,7 @@ warm_site() {
     [ "$status" = 200 ]
   fi
 }
-for db in $DBS; do warm_site "$db" || FAIL="${FAIL:-warm_$db}"; done
+for db in $ALL_DBS; do warm_site "$db" || FAIL="${FAIL:-warm_$db}"; done
 lap warm
 if [ -z "$FAIL" ]; then
   verify

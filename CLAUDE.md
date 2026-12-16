@@ -27,7 +27,7 @@ databases. The screens simply showed old behaviour.
 
 ### Fast path (owner-approved 2026-11-27)
 
-Use `tools/release.sh <looks|normal|risky> <modules> [upgrade]` — it runs
+First follow [the mandatory preview](docs/deploy/REVIEW.md). Use the matching RELEASE_PLAN with `tools/release.sh <looks|normal|risky> <modules> [upgrade]` — it runs
 `ops/pb_release.sh` on the server and does every step below (lock, notes START/DONE,
 backup check, stop, per-module copy, upgrade all five DBs, cron restore, asset
 refresh, start, warm, hash + version check, per-step timings). Backups: last

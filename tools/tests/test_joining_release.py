@@ -41,7 +41,7 @@ class JoiningRelease(unittest.TestCase):
 
     def test_template_requires_public_404_and_internal_200(self):
         runner = (REPO / 'ops/pb_release.sh').read_text()
-        function = runner[runner.index('warm_site()'):runner.index('for db in $DBS; do warm_site')]
+        function = runner[runner.index('warm_site()'):runner.index('for db in $ALL_DBS; do warm_site')]
         # The internal request must use loopback, the template host and the exact database.
         fixture = """log() { :; }
 host_of() { echo "$1.payobook.com"; }
@@ -143,6 +143,8 @@ server {
             for file in [
                 'tools/release.sh',
                 'ops/pb_release.sh',
+                'ops/release_plan.py',
+                'ops/release_window.sh',
                 'ops/joining/nginx.py',
                 'ops/joining/verify_logs.py',
                 'ops/joining/restore-cron.sql',
@@ -171,10 +173,13 @@ server {
                 'fixture',
                 check=True,
             )
+            command('git', 'remote', 'add', 'origin', '.', check=True)
+            command('git', 'branch', '19.1', check=True)
             (repo / 'demo_top' / 'untracked').write_text('fixture')
             (bindir / 'ssh').write_text("""#!/bin/bash
 set -eu
 case "$2" in
+  *inventory*) cat >/dev/null; echo '{"dbs":{"payobook":{},"payobook_template":{},"p0clone":{},"rize":{"demo_nested":["installed","19.0.1.0.0"]},"sudima":{}},"files":{"demo_nested":{},"demo_top":{}}}';;
   *ls-tree*) printf 'web\nbase\n';;
   *systemd-run*) printf '%s' "$2" > "$TEST_ROOT/launch";;
 esac
@@ -195,8 +200,16 @@ touch "$TEST_ROOT/staged"
                 PATH=str(bindir) + ':' + os.environ['PATH'],
                 HOST='local-fixture',
                 WHO='Codex JOINING',
+                CLONE_SECONDS='50',
+                OWNER_APPROVED_RELEASE=command('git','rev-parse','HEAD').stdout.strip(),
                 TEST_ROOT=str(root),
             )
+
+            preview = command('bash', 'tools/release.sh', '--preview', 'risky',
+                              'demo_top,demo_nested', '+demo_top,demo_nested', env=env)
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            self.assertFalse((root / 'staged').exists())
+            env['RELEASE_PLAN'] = preview.stdout.split('RELEASE_PLAN=')[-1].strip()
 
             def release(mods, upgrade):
                 return command('bash', 'tools/release.sh', 'risky', mods, upgrade, env=env)

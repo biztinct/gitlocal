@@ -1,0 +1,53 @@
+import io
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from ops.release_plan import ACTIVE, files, plan, targets
+
+
+class ReleasePlanTests(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.module = self.root / 'demo'
+        self.module.mkdir()
+        (self.module / '__manifest__.py').write_text("{'version':'19.0.1.0.0'}")
+        self.live = {'dbs': {db: {} for db in ACTIVE}, 'files': {'demo': files(self.module)}}
+        self.live['dbs']['rize']['demo'] = ['installed', '19.0.1.0.0']
+
+    def run_plan(self, scope='rize', tier='normal', up='demo', seconds='46'):
+        with redirect_stdout(io.StringIO()):
+            return plan(self.root, self.live, 'abc', tier, 'demo', up, scope, seconds)
+
+    def test_targets(self):
+        for scope in ['', 'abm', 'rize rize', 'rize sudim', 'all']:
+            with self.assertRaises(ValueError):
+                targets(scope)
+
+    def test_scope_and_timing_bound(self):
+        token = self.run_plan()
+        self.assertTrue(token)
+        self.assertNotEqual(token, self.run_plan('rize sudima'))
+        self.assertNotEqual(token, self.run_plan(seconds='12'))
+        self.assertIsNone(self.run_plan(seconds=''))
+
+    def test_shared_changes_blocked_even_at_same_version(self):
+        self.live['dbs']['sudima']['demo'] = ['installed', '19.0.1.0.0']
+        self.assertTrue(self.run_plan())
+        (self.module / 'controller.py').write_text('new')
+        self.assertIsNone(self.run_plan())
+        self.assertTrue(self.run_plan('rize sudima'))
+
+    def test_state_change_blocks(self):
+        self.live['dbs']['sudima']['demo'] = ['to upgrade', '19.0.1.0.0']
+        self.assertIsNone(self.run_plan())
+
+    def test_looks_and_restart(self):
+        self.assertTrue(self.run_plan(' '.join(ACTIVE), tier='looks', up='-', seconds=''))
+        (self.module / 'views.xml').write_text('<odoo/>')
+        self.assertIsNone(self.run_plan(' '.join(ACTIVE), tier='looks', up='-'))
+        self.live['dbs']['rize']['demo'][1] = '19.0.0.0.1'
+        self.assertIsNone(self.run_plan(up='-'))
