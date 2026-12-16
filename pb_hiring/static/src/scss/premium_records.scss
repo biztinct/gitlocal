@@ -102,12 +102,21 @@
 .phr-studio .phr-comment { margin-top: 16px; label { font-weight: 650; } }
 .phr-workspace .o_form_sheet > .phr-warning { margin: 8px 24px; }
 
-// Keep the native surfaces around the guided record in the same theme.
-.phr-workspace:has(.phr-studio), .o_action:has(.pbhr-setup, .pbce, .phr-studio) {
+// OPENROLE P8 (D5): the guided screens have a dark look now. A record's own form drawn on the shell (`phr-studio`)
+// is the web client's native form — its fields, chatter and sheet stay light — so it keeps the shell's light
+// look in both (`pbgs-light-island`): never dark tokens around light native fields.
+.pbim.pbgs.phr-studio {
+    @include pbgs-dark {
+        @include pbgs-light-island;
+        background: var(--pbgs-canvas);
+    }
+}
+
+// Hiring set-up and the careers page editor are ours from edge to edge: the strip above them follows the dark look.
+.o_action:has(.pbhr-setup, .pbce) {
     @include pbgs-dark {
         @include pbgs-dark-tokens;
-        &, .o_control_panel, .breadcrumb, .o_form_renderer, .o_form_sheet_bg,
-        .o_form_statusbar, .o_statusbar_buttons, .o_form_sheet {
+        &, .o_control_panel, .breadcrumb {
             background-color: var(--pbgs-canvas) !important; color: var(--pbgs-ink) !important;
             border-color: var(--pbgs-line) !important;
         }
@@ -115,34 +124,20 @@
             .breadcrumb-item, .breadcrumb-item::before, .o_last_breadcrumb_item,
             .text-muted, a, .btn-link { color: var(--pbgs-ink) !important; }
         }
-        &:has([data-model="pb.hiring.offer"]) .o_form_renderer {
-            .vu-hero, .oe_title {
-                --vuf-surface: var(--pbgs-card);
-                --vuf-ink: var(--pbgs-ink);
-                --vuf-muted: var(--pbgs-muted);
-                --vuf-line-soft: var(--pbgs-line);
-                background: var(--pbgs-card) !important;
-                &, h1, h2, .vu-hero-name, .o_field_widget { color: var(--pbgs-ink) !important; }
-            }
-        }
-        .phr-field-card {
-            color-scheme: dark;
-            --body-color: var(--pbgs-ink);
-            --body-bg: var(--pbgs-card);
-            .o_form_label, .o_field_widget, .o_input, .form-control, .o_list_table, th, td,
-            .o_horizontal_separator, h2, h3, .text-muted, a, .btn-link {
-                color: var(--pbgs-ink) !important; border-color: var(--pbgs-line) !important;
-            }
-            .o_input, .form-control, .o_list_table, th, td {
-                background-color: var(--pbgs-card) !important;
-            }
-            ::placeholder { color: var(--pbgs-muted); opacity: 1; }
-        }
+    }
+}
+
+// The label of an open help card: the shared deep purple is unreadable on the dark cards. Named on the screens
+// themselves: opened on their own they have no `.o_action` around them.
+.pbhr-setup, .pbce {
+    @include pbgs-dark {
+        .lrn-fhl:hover, .lrn-fhl.lrn-fhl-on { color: #ECEAF4; background-color: transparent; box-shadow: none; }
     }
 }
 
 .phr-workspace:has([data-model="pb.hiring.offer"]) {
     .o_form_label > sup[data-tooltip-template] { display: none; }
+    .o_statusbar_buttons > button.btn-secondary { color: #3B3757 !important; }
     .phr-offer-steps {
         display: grid; width: 100%; min-width: 0; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr));
         button {
@@ -155,7 +150,7 @@
             &:disabled { color: var(--pbgs-muted); }
         }
     }
-    @media (max-width: 759px) {
+    @media (max-width: 767px) {
         .o_form_renderer, .o_form_sheet_bg, .phr-studio { min-width: 0; max-width: 100%; }
         .o_statusbar_buttons {
             min-width: 0; max-width: 100%; flex-wrap: wrap !important;
@@ -165,7 +160,9 @@
                 width: max-content !important; min-width: max-content !important; max-width: none !important;
                 flex: 0 0 auto !important; padding-inline: 12px; white-space: nowrap;
                 &::after {
-                    content: attr(title); display: inline; width: auto; height: auto;
+                    // the button theme draws its sheen here, absolutely placed: put it back in the row
+                    content: attr(title); position: static; inset: auto; transform: none; opacity: 1;
+                    background: none; display: inline; width: auto; height: auto;
                     margin: 0; border: 0; flex: none;
                 }
             }

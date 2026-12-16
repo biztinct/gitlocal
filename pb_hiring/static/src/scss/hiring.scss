@@ -92,6 +92,8 @@ textarea.pbhr-in { resize: vertical; line-height: 1.55; }
             border-bottom-color: var(--pbim-primary);
         }
     }
+    // The shared view tabs use a grey below 4.5:1 on this canvas.
+    .pbf-tab:not(.on), .pbf-tab:not(.on) .pbf-tab-n { color: var(--pbf-ink2); }
     .pbhr-tab-n {
         min-width: 20px; padding: 1px 7px; border-radius: 999px;
         background: var(--pbim-line-2); color: var(--pbim-text);

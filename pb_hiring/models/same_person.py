@@ -183,6 +183,13 @@ class Hiring(models.AbstractModel):
             'pb_same_person_id', 'pb_merged_into_id', 'pb_separate_email', 'pb_confirmed_ids'])
         # UNION deduplicates each (application, arrival kind) across all roots.
         # Separate indexed arms avoid an OR join over every pair of applicants.
+        # OFFSET 0 keeps the order fixed: the few linked ids first, then each one
+        # by primary key. Without table statistics (new database, bulk import)
+        # the planner otherwise reads every visible applicant once per card.
+        # PostgreSQL overestimates the recursion, so it compiles the query first
+        # (JIT): seconds of work for a read of about ten milliseconds. Off until this
+        # transaction ends: its other reads are small and lose nothing.
+        self.env.cr.execute('SET LOCAL jit = off')
         rows = self.env.execute_query(SQL("""
             WITH RECURSIVE visible AS NOT MATERIALIZED (
                 SELECT a.id, a.company_id, a.pb_same_person_id, a.pb_merged_into_id,
@@ -199,16 +206,19 @@ class Hiring(models.AbstractModel):
                       FROM visible a WHERE a.id = w.id AND a.email_normalized <> ''
                        AND NOT COALESCE(a.pb_separate_email, false)
                     UNION ALL
-                    SELECT b.id, b.company_id, NULL::varchar FROM visible b
-                      JOIN LATERAL (
+                    SELECT b.id, b.company_id, NULL::varchar FROM (
                           SELECT pb_same_person_id AS target FROM hr_applicant WHERE id = w.id
                           UNION ALL SELECT pb_merged_into_id FROM hr_applicant WHERE id = w.id
                           UNION ALL SELECT id FROM hr_applicant WHERE pb_same_person_id = w.id
                           UNION ALL SELECT id FROM hr_applicant WHERE pb_merged_into_id = w.id
                           UNION ALL SELECT other_id FROM pb_hiring_confirmed_rel WHERE app_id = w.id
                           UNION ALL SELECT app_id FROM pb_hiring_confirmed_rel WHERE other_id = w.id
-                      ) edges ON b.id = edges.target
-                     WHERE b.company_id = w.company_id AND w.id IS NOT NULL
+                          OFFSET 0
+                      ) edges CROSS JOIN LATERAL (
+                          SELECT v.id, v.company_id FROM visible v
+                           WHERE v.id = edges.target AND v.company_id = w.company_id OFFSET 0
+                      ) b
+                     WHERE w.id IS NOT NULL
                     UNION ALL
                     SELECT unnest(array_agg(m.id) FILTER (WHERE NOT COALESCE(m.pb_separate_email, false))),
                            w.company_id, w.email

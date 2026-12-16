@@ -535,7 +535,7 @@ class TestSamePerson(PrivacyCase):
         self.env.flush_all()
         before = self.env.cr.sql_log_count
         self.reader._person_marks(cards)
-        self.assertEqual(self.env.cr.sql_log_count - before, 1)
+        self.assertEqual(self.env.cr.sql_log_count - before, 2)  # the jit switch and one read
         self.assertEqual(len(cards), 200)
         self.assertTrue(all(c.get('applications_label') == '2 applications' for c in cards))
 
@@ -577,7 +577,7 @@ class TestSamePerson(PrivacyCase):
             start = perf_counter()
             self.reader._person_marks(cards)
             timings.append(perf_counter() - start)
-            self.assertEqual(self.env.cr.sql_log_count - before, 1)
+            self.assertEqual(self.env.cr.sql_log_count - before, 2)  # the jit switch and one read
         self.assertLess(sorted(timings)[1], 0.1, timings)
         self.assertFalse(any(c.get('applications_label') for c in cards))
         panel = self._list(apps[0])
