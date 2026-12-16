@@ -949,6 +949,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_timeoff/models/workflow_contract.py:0
 #: code:addons/pb_timeoff/models/timeoff_calendar.py:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Time off"
 msgstr "Nghỉ phép"
 
@@ -2291,6 +2292,7 @@ msgstr "Chưa có dòng nào."
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
 #: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Previous month"
 msgstr "Tháng trước"
 
@@ -2300,6 +2302,7 @@ msgstr "Tháng trước"
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
 #: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Next month"
 msgstr "Tháng sau"
 
@@ -3040,9 +3043,14 @@ msgstr "Đơn này đang chờ người khác duyệt, không phải bạn."
 
 #. module: pb_timeoff
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
 #: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
 #: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_breadcrumbs_leave_calendar
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_home_leave_calendar
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Leave calendar"
 msgstr "Lịch nghỉ phép"
 
@@ -3082,6 +3090,7 @@ msgstr "Ai đang nghỉ"
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Today"
 msgstr "Hôm nay"
 
@@ -5812,3 +5821,126 @@ msgstr "nghỉ phép"
 #: code:addons/pb_timeoff/models/rize_policy.py:0
 msgid "This leave policy asks for the manager's email and the signed leave form. HR adds them to the request, then it can be recorded."
 msgstr "Chính sách nghỉ này cần email của quản lý và đơn nghỉ có chữ ký. Nhân sự thêm chúng vào đơn, rồi đơn mới được ghi nhận."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "%(n)s away"
+msgstr "%(n)s người nghỉ"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "+%(n)s more"
+msgstr "+%(n)s người nữa"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Away today"
+msgstr "Nghỉ hôm nay"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "Back on %(date)s"
+msgstr "Đi làm lại %(date)s"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Clear"
+msgstr "Xóa"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Day by day"
+msgstr "Từng ngày"
+
+#. module: pb_timeoff
+#: model:ir.model,name:pb_timeoff.model_pb_leave_calendar_mine
+msgid "Employee portal: who is away in my country"
+msgstr "Cổng nhân viên: ai đang nghỉ ở nước tôi"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Everyone is in today"
+msgstr "Hôm nay mọi người đều đi làm"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "Half day"
+msgstr "Nửa ngày"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody is away on this day."
+msgstr "Ngày này không ai nghỉ."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody is away this month."
+msgstr "Tháng này không ai nghỉ."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody with that name is away on this day."
+msgstr "Ngày này không có ai tên đó nghỉ."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody with that name is away this month."
+msgstr "Tháng này không có ai tên đó nghỉ."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody with that name is away today."
+msgstr "Hôm nay không có ai tên đó nghỉ."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "Part of a day"
+msgstr "Một phần của ngày"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "People who work in %(country)s. You see names and dates of approved time off only."
+msgstr "Những người làm việc tại %(country)s. Bạn chỉ thấy tên và ngày nghỉ đã được duyệt."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Search"
+msgstr "Tìm"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Search by name"
+msgstr "Tìm theo tên"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_home_leave_calendar
+msgid "See who is away in your country"
+msgstr "Xem ai đang nghỉ ở nước bạn"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "The calendar could not be shown right now. Please try again in a moment."
+msgstr "Hiện chưa thể hiển thị lịch. Vui lòng thử lại sau ít phút."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "There are many people away on this day. Use the search to find a name."
+msgstr "Ngày này có nhiều người nghỉ. Hãy dùng ô tìm kiếm để tìm một tên."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "You"
+msgstr "Bạn"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Your country of work is not set yet. Please ask HR to add it."
+msgstr "Quốc gia làm việc của bạn chưa được đặt. Hãy nhờ bộ phận Nhân sự thêm vào."

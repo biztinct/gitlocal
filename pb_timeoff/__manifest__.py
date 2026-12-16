@@ -88,7 +88,11 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # manager" works for people with no login; unpaid reads the pay setting;
     # the pay-month check counts only the leave's own company's runs;
     # payroll is told about "no approval" leave in a month being paid.
-    'version': '19.0.1.24.5',
+    # 19.0.1.25.0 — PORTAL3 P2: the employee's Leave calendar
+    # (`/my/leave-calendar`): who is away among people with the same country
+    # of work and company; name and dates of APPROVED leave only. No field,
+    # no data, no migration.
+    'version': '19.0.1.25.0',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -116,6 +120,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
         'views/pb_timeoff_action.xml',
         'views/hr_leave_type_views.xml',
         'views/portal_holidays.xml',
+        'views/portal_leave_calendar.xml',
         'views/hr_leave_kanban_words.xml',
         'views/hr_leave_sent_back_views.xml',
         'views/hr_leave_read_only_views.xml',
@@ -155,6 +160,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
         ],
         'web.assets_frontend': [
             'pb_timeoff/static/src/scss/portal_holidays.scss',
+            'pb_timeoff/static/src/scss/portal_leave_calendar.scss',
         ],
     },
     'installable': True,

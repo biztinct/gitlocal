@@ -28,3 +28,5 @@ from . import test_timeoff2_p4
 from . import test_timeoff2_p5
 # TIMEOFF2 P7: By person first; the guided fix for a blocked holiday
 from . import test_timeoff2_p7
+# PORTAL3 P2: the employee's Leave calendar
+from . import test_portal3_leave_calendar

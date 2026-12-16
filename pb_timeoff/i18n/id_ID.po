@@ -120,6 +120,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_timeoff/models/workflow_contract.py:0
 #: code:addons/pb_timeoff/models/timeoff_calendar.py:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Time off"
 msgstr "Cuti"
 
@@ -1552,6 +1553,7 @@ msgstr "Belum ada catatan."
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
 #: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Previous month"
 msgstr "Bulan sebelumnya"
 
@@ -1561,6 +1563,7 @@ msgstr "Bulan sebelumnya"
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_calendar.xml:0
 #: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Next month"
 msgstr "Bulan berikutnya"
 
@@ -2336,9 +2339,14 @@ msgstr "Permintaan ini menunggu orang lain, bukan Anda."
 
 #. module: pb_timeoff
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
 #: code:addons/pb_timeoff/static/src/js/timeoff_calendar.js:0
 #: code:addons/pb_timeoff/static/src/xml/leave_month.xml:0
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_breadcrumbs_leave_calendar
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_home_leave_calendar
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Leave calendar"
 msgstr "Kalender cuti"
 
@@ -2390,6 +2398,7 @@ msgstr "Cuti — %s"
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Today"
 msgstr "Hari ini"
 
@@ -5653,3 +5662,126 @@ msgstr "cuti"
 #: code:addons/pb_timeoff/models/rize_policy.py:0
 msgid "This leave policy asks for the manager's email and the signed leave form. HR adds them to the request, then it can be recorded."
 msgstr "Kebijakan cuti ini meminta email manajer dan formulir cuti bertanda tangan. HR menambahkannya ke permintaan, lalu cuti bisa dicatat."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "%(n)s away"
+msgstr "%(n)s tidak masuk"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "+%(n)s more"
+msgstr "+%(n)s lagi"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Away today"
+msgstr "Cuti hari ini"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "Back on %(date)s"
+msgstr "Kembali bekerja %(date)s"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Clear"
+msgstr "Hapus"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Day by day"
+msgstr "Hari demi hari"
+
+#. module: pb_timeoff
+#: model:ir.model,name:pb_timeoff.model_pb_leave_calendar_mine
+msgid "Employee portal: who is away in my country"
+msgstr "Portal karyawan: siapa yang cuti di negara saya"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Everyone is in today"
+msgstr "Semua orang masuk kerja hari ini"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "Half day"
+msgstr "Setengah hari"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody is away on this day."
+msgstr "Tidak ada yang cuti pada hari ini."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody is away this month."
+msgstr "Tidak ada yang cuti bulan ini."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody with that name is away on this day."
+msgstr "Tidak ada orang dengan nama itu yang cuti pada hari ini."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody with that name is away this month."
+msgstr "Tidak ada orang dengan nama itu yang cuti bulan ini."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Nobody with that name is away today."
+msgstr "Tidak ada orang dengan nama itu yang cuti hari ini."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "Part of a day"
+msgstr "Sebagian hari"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "People who work in %(country)s. You see names and dates of approved time off only."
+msgstr "Orang yang bekerja di %(country)s. Anda hanya melihat nama dan tanggal cuti yang sudah disetujui."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Search"
+msgstr "Cari"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Search by name"
+msgstr "Cari berdasarkan nama"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_home_leave_calendar
+msgid "See who is away in your country"
+msgstr "Lihat siapa yang cuti di negara Anda"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "The calendar could not be shown right now. Please try again in a moment."
+msgstr "Kalender tidak dapat ditampilkan saat ini. Silakan coba lagi sebentar lagi."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "There are many people away on this day. Use the search to find a name."
+msgstr "Banyak orang cuti pada hari ini. Gunakan pencarian untuk mencari nama."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "You"
+msgstr "Anda"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Your country of work is not set yet. Please ask HR to add it."
+msgstr "Negara tempat kerja Anda belum diatur. Silakan minta HR menambahkannya."

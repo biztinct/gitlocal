@@ -68,3 +68,8 @@ from . import holiday_people
 # added yet" — what blocks it, in plain words, and the exact days that would
 # let it through (read-only probes); the writers say stock's refusal plainly.
 from . import holiday_blockers
+
+# PORTAL3 P2: the employee's own Leave calendar (`/my/leave-calendar`) — name
+# and dates of approved leave among people of the same country of work. Reads
+# only; reuses the day rule of the Leave calendar above.
+from . import leave_calendar_mine

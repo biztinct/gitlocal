@@ -1,0 +1,197 @@
+// =====================================================================
+//  `/my/leave-calendar` — who is away in my country (PORTAL3 P2).
+//  ---------------------------------------------------------------------
+//  Thin layer over the `.pbme` kit; every class here starts with `pblc-`.
+//  Literal colours beside the tokens (the portal has no dark mode and the
+//  backend tokens are not declared out here: see portal_holidays.scss).
+//  ONE neutral look for everybody who is away: nothing here may be coloured
+//  by the kind of leave (the page does not even know it).
+//  Contrast: text #1B1733 / #475569 on white or #F8FAFC (>= 7:1 / 7:1);
+//  weekend and holiday shading keep #475569 text (>= 6:1).
+//  Desktop: a month grid. Up to 720px: a small month strip and a list.
+// =====================================================================
+
+.pblc {
+    .pblc-ic { display: inline-block; vertical-align: -3px; flex: 0 0 auto; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible {
+        outline: 3px solid #5A4BB0; outline-offset: 2px;
+    }
+
+    // ---------------------------------------------------------- notes
+    .pblc-note {
+        display: flex; align-items: center; gap: 14px; margin-top: 14px;
+        p { margin: 0; font-size: 14.5px; color: #1B1733; }
+    }
+    .pblc-note-ic {
+        flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+        display: grid; place-items: center; background: #EDEAF8; color: #4A3D9A;
+    }
+    .pblc-quiet { margin: 12px 0 0; color: #475569; font-size: 14px; }
+
+    // ---------------------------------------------------------- away today
+    .pblc-today { margin-top: 14px; }
+    .pblc-today-h { display: flex; align-items: center; gap: 10px; }
+    .pblc-today-h .pbme-card-title { margin: 0; }
+    .pblc-count {
+        font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+        background: #EDEAF8; color: #4A3D9A;
+    }
+    .pblc-allin {
+        display: flex; align-items: center; gap: 8px; margin: 10px 0 0;
+        font-size: 14.5px; font-weight: 600; color: #1B1733;
+        .pblc-ic { color: #15803D; }
+    }
+    .pblc-faces {
+        list-style: none; margin: 14px 0 0; padding: 0;
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+    }
+    .pblc-face {
+        display: flex; align-items: center; gap: 10px; min-width: 0;
+        padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 12px; background: #F8FAFC;
+    }
+    .pblc-face--more {
+        justify-content: center; font-size: 13px; font-weight: 700; color: #4A3D9A; background: #fff;
+    }
+    .pblc-face-t, .pblc-li-t { display: flex; flex-direction: column; min-width: 0; }
+    .pblc-name {
+        font-size: 14px; font-weight: 700; color: #1B1733;
+        overflow-wrap: anywhere;
+    }
+    .pblc-sub { font-size: 12.5px; color: #475569; }
+    .pblc-you {
+        margin-left: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .04em;
+        text-transform: uppercase; padding: 1px 7px; border-radius: 999px;
+        background: #EDEAF8; color: #4A3D9A; vertical-align: 1px;
+    }
+    .pblc-av {
+        position: relative; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
+        overflow: hidden; background: #E4DFF6; color: #4A3D9A;
+        display: grid; place-items: center; font-size: 13px; font-weight: 800;
+        img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    }
+
+    // ---------------------------------------------------------- bar
+    .pblc-cal { margin-top: 14px; }
+    .pblc-bar {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .pblc-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pblc-month { font-size: 18px; font-weight: 800; margin: 0 6px; min-width: 9ch; text-align: center; color: #1B1733; }
+    .pblc-nav-b { width: 44px; min-height: 44px; padding: 0; }
+    .pblc-nav-b.is-off { opacity: .4; cursor: default; }
+    .pblc-today-b { min-height: 44px; padding: 0 16px; }
+    .pblc-search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pblc-search-f {
+        display: flex; align-items: center; gap: 8px; margin: 0;
+        min-height: 44px; padding: 0 12px; border: 1px solid #94A3B8; border-radius: 10px; background: #fff;
+        color: #475569;
+        input {
+            border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px;
+            color: #1B1733; min-width: 0; width: 190px;
+            &:focus-visible { outline: 0; }
+        }
+        &:focus-within { border-color: #5A4BB0; box-shadow: 0 0 0 3px rgba(90, 75, 176, .25); }
+    }
+    .pblc-go, .pblc-clear { min-height: 44px; }
+
+    // ---------------------------------------------------------- month grid
+    .pblc-grid { margin-top: 14px; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; }
+    .pblc-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .pblc-row--h { background: #F1F5F9; border-bottom: 1px solid #E2E8F0; }
+    .pblc-wd {
+        padding: 8px 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em;
+        text-transform: uppercase; color: #475569;
+    }
+    .pblc-cell {
+        min-height: 112px; padding: 6px 8px 8px; background: #fff; min-width: 0;
+        border-right: 1px solid #E2E8F0; border-top: 1px solid #E2E8F0;
+        &:nth-child(7n) { border-right: 0; }
+        &.is-out { background: #F8FAFC; }
+        &.is-off { background: #F1F5F9; }
+        &.is-hol { background: #FFF7E6; }
+        &.is-sel { box-shadow: inset 0 0 0 2px #5A4BB0; }
+    }
+    .pblc-row--h + .pblc-row .pblc-cell { border-top: 0; }
+    .pblc-num {
+        display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px;
+        border-radius: 999px; font-size: 13px; font-weight: 700; color: #1B1733; text-decoration: none;
+        &:hover { background: #EDEAF8; text-decoration: none; color: #1B1733; }
+    }
+    .is-today .pblc-num { background: #5A4BB0; color: #fff; }
+    .pblc-hol {
+        display: block; font-size: 11.5px; font-weight: 700; color: #7A4B00; margin: 2px 0 0;
+        overflow-wrap: anywhere;
+    }
+    .pblc-names { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 3px; }
+    .pblc-nm {
+        font-size: 12.5px; line-height: 1.25; color: #1B1733; padding: 3px 7px;
+        background: #EDEAF8; border-radius: 7px; overflow-wrap: anywhere;
+    }
+    .pblc-half { display: block; font-size: 11px; color: #4A3D9A; font-weight: 700; }
+    .pblc-more {
+        display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700;
+        color: #4A3D9A; text-decoration: underline;
+        &:hover { color: #3B2F85; }
+    }
+
+    // ---------------------------------------------------------- the opened day
+    .pblc-day { margin-top: 14px; scroll-margin-top: 80px; }
+    .pblc-dayhol { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #7A4B00; }
+    .pblc-list {
+        list-style: none; margin: 12px 0 0; padding: 0;
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px;
+    }
+    .pblc-li {
+        display: flex; align-items: center; gap: 10px; min-width: 0;
+        padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 12px; background: #F8FAFC;
+    }
+
+    // ---------------------------------------------------------- phone parts
+    .pblc-strip, .pblc-days { display: none; }
+}
+
+// A small month strip and a day-by-day list on phones and narrow windows.
+@media (max-width: 720px) {
+    .pblc {
+        .pblc-grid { display: none; }
+        .pblc-strip { display: block; margin-top: 14px; }
+        .pblc-days { display: block; margin-top: 14px; }
+        .pblc-bar { align-items: stretch; }
+        .pblc-search { width: 100%; }
+        .pblc-search-f { flex: 1 1 140px; input { width: 100%; } }
+        .pblc-faces, .pblc-list { grid-template-columns: 1fr; }
+        .pblc-month { min-width: 0; flex: 1 1 auto; font-size: 17px; }
+        .pblc-nav { width: 100%; }
+    }
+    .pblc .pblc-srow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+    .pblc .pblc-swd {
+        text-align: center; font-size: 11px; font-weight: 800; color: #475569; padding: 4px 0;
+    }
+    .pblc .pblc-sc {
+        position: relative; display: grid; place-items: center; min-height: 44px; border-radius: 10px;
+        font-size: 14px; font-weight: 700; color: #1B1733; text-decoration: none; background: #fff;
+        &.is-out { background: transparent; }
+        &.is-off { background: #F1F5F9; }
+        &.is-hol { background: #FFF7E6; }
+        &.is-sel { box-shadow: inset 0 0 0 2px #5A4BB0; }
+        &.is-today { background: #5A4BB0; color: #fff; }
+        .pblc-dot {
+            position: absolute; bottom: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px;
+            border-radius: 50%; background: #5A4BB0;
+        }
+        &.is-today .pblc-dot { background: #fff; }
+    }
+    .pblc .pblc-dl { list-style: none; margin: 10px 0 0; padding: 0; }
+    .pblc .pblc-dd {
+        padding: 10px 0; border-top: 1px solid #E2E8F0;
+        &:first-child { border-top: 0; padding-top: 0; }
+        &.is-today .pblc-dd-h { color: #4A3D9A; }
+    }
+    .pblc .pblc-dd-h {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px;
+        font-size: 14px; font-weight: 800; color: #1B1733; text-decoration: none;
+        .pblc-hol { margin: 0; }
+    }
+    .pblc .pblc-dd .pblc-more { min-height: 44px; display: inline-flex; align-items: center; }
+}

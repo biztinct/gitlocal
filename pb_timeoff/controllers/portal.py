@@ -79,3 +79,35 @@ class PbHolidaysPortal(CustomerPortal):
             'page_name': 'holidays',
             'hol': data,
         })
+
+
+class PbLeaveCalendarPortal(CustomerPortal):
+    """`/my/leave-calendar` — who is away in my country (PORTAL3 P2).
+
+    THE ROUTE IS THE GATE. The employee is always the SESSION's own
+    (`_ess_employee`, from pb_me_portal); no employee id is ever read from the
+    request. Read only: no form, no POST. The helper carries `_lv_` (all
+    portal controllers merge into one class, R186)."""
+
+    def _lv_lcm_facade(self):
+        return request.env['pb.leave.calendar.mine']
+
+    @http.route(['/my/leave-calendar'], type='http', auth='user', website=True,
+                methods=['GET'])
+    def portal_my_leave_calendar(self, month=None, day=None, q=None, **kw):
+        emp = self._ess_employee()
+        if not emp:
+            return request.redirect('/my')
+        data = None
+        try:
+            data = self._lv_lcm_facade().page(emp, month, day, q)
+        except Exception:                                   # noqa: BLE001
+            _logger.warning('pb_timeoff: the leave calendar failed', exc_info=True)
+            data = {'failed': True, 'month_label': '', 'country_name': '',
+                    'no_country': False, 'q': ''}
+        if data is None:
+            return request.redirect('/my')
+        return request.render('pb_timeoff.portal_my_leave_calendar', {
+            'page_name': 'leave_calendar',
+            'lc': data,
+        })
