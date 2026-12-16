@@ -67,6 +67,16 @@ Done means: tested on a local copy and on a server clone, walked in a browser, l
 | P3 round 1 | Codex gpt-6.3-astra, high | 16 Dec, 22:42 / 23:00 | full suites, re-check and walk follow | |
 | P4 and P5 finders | Haiku 5.5, low (two) | 16 Dec, 22:35 and 22:50 | Orchestrator re-read the call notes: merge across roles, and careers look is self-service | no |
 
+| P1 to P3 full tests | orchestrator | 16 Dec, 22:50 / 17 Dec 00:39 | 1,171 tests, 30 failures, all on the list of the code before | no |
+| P3 re-check, walk | Opus 5.5 high; Sonnet 5.5 medium | 16 Dec, 23:40 | Try again could resend an old video link; joining link to another address | round 2, 10 points |
+| P4 build, rounds 1 and 2 | Codex gpt-6.3-astra, high | 17 Dec, 00:00 / 01:20 | Every merge failed where the survey add-on is missing (orchestrator fix); shared addresses, pools, pay answer, followers | two rounds |
+| P4 checks and walk | Opus 5.5 high (two); Sonnet 5.5 medium | 17 Dec, 00:20 / 01:00 | All points hold after round 2; 50 tests pass | |
+| P5 build, round 1 | Codex gpt-6.3-astra, high | 17 Dec, 01:12 / 02:17 | WebP saving fails in this system; t-field on dd crashes a page; unreadable text with the dark set; a query per role | round 1, 19 points |
+| P5 check and walk | Opus 5.5 high; Sonnet 5.5 medium | 17 Dec, 01:17 / 01:45 | see above | |
+
 Left for P3: on a phone in dark mode the candidate drawer's "CV profile" and "CV review and reminders" headings are almost invisible (about 1.1:1); "0 VNDa month" lacks a space on the offer; the budget sentence shows twice on the role page.
 
 Lesson RL3: run long local jobs under `caffeinate -i`; the computer slept for 30 minutes in the middle of one.
+- RL4: the image tool in this system registers only a few formats; import the WebP plugin explicitly, and test through a fresh server process.
+- RL5: QWeb refuses `t-field` on `dd`, `li`, `tr`, `td`. Render every changed page in a test.
+- RL6: check that a field exists on a model before searching it; optional add-ons are not installed on the live databases.
