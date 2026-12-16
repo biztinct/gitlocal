@@ -2,6 +2,7 @@
 """T01–T02 — what a workflow document may and may not say."""
 
 from odoo.tests import tagged
+from odoo.tools import format_amount
 
 from ..models import definition as D
 from .common import (ApprovalCase, build, fast_step, notify_step, people_step,
@@ -10,6 +11,22 @@ from .common import (ApprovalCase, build, fast_step, notify_step, people_step,
 
 @tagged('post_install', '-at_install')
 class TestDefinition(ApprovalCase):
+
+    def test_tier_compares_and_labels_the_same_currency(self):
+        engine = self.env['biz.approval.engine']
+        usd, vnd = self.env.ref('base.USD'), self.env.ref('base.VND')
+        step = role_step('s1', 'approver', min_amount=250000)
+        route = build([step], tiers={'enabled': True, 'fact': 'cost'})
+        ctx = {'currency_id': usd.id, 'amount': 12, 'facts': {}}
+        for value, unit, included, currency in (
+                (300000, 'VND', True, vnd), (249999, 'VND', False, vnd),
+                (250000, 'people', True, usd), (None, 'VND', False, usd)):
+            with self.subTest(value=value, unit=unit):
+                ctx['facts']['cost'] = {'value': value, 'unit': unit}
+                result, reason = engine._step_included(route, step, ctx)
+                self.assertEqual(result, included)
+                self.assertIn(format_amount(self.env, 250000, currency), reason)
+                self.assertEqual(ctx['currency_id'], usd.id)
 
     def _caps(self):
         return self.Generic._approval_capabilities()

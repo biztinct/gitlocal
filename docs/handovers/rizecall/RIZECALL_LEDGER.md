@@ -6,8 +6,8 @@ Done means: tested on a local copy and on a server clone, walked in a browser, l
 
 | Phase | What | State |
 |---|---|---|
-| P1 | Hiring currency, typed exchange rates, "about" amounts | briefed |
-| P2 | Worldwide and several-country roles | to brief |
+| P1 | Hiring currency, typed exchange rates, "about" amounts | built, first check done, fixes out |
+| P2 | Worldwide and several-country roles | briefed, starts when P1 passes |
 | P3 | Full job description on the role page; log of sent candidate emails with real sent/failed state | to brief |
 | P4 | Merge duplicate candidates; all their applications | to brief |
 | P5 | Hover help on Hiring fields; careers page colours and layout | to brief |
@@ -39,9 +39,23 @@ Done means: tested on a local copy and on a server clone, walked in a browser, l
 
 | Id | Phase | Lesson |
 |---|---|---|
+| RL1 | P1 | `or8_base` is behind main (missing `pb_leave_path_use.unit_key`). Use `rc_base`, upgraded to main at 5a7758e6c |
+| RL2 | P1 | Sign-off facts are printed to approvers as they are. Never put a stand-in number in one; no single number is safe for both "above" and "below" limits |
 
 ## Run log
 
 | Task | Who, effort | Start / finish (Sydney) | Checked | Sent back |
 |---|---|---|---|---|
 | Finders: currency and country; set-up screens | Haiku 5.5, low (two) | 16 Dec, about 14:55 | Orchestrator read the cited code | no |
+| P1 build | Codex gpt-6.3-astra, high | 16 Dec, 15:00 / 15:28 | Orchestrator read the money, budget and access code | yes, below |
+| P1 check | Opus 5.5, high, new agent | 16 Dec, 15:29 / 15:35 | 7 findings, no money leak | fixes 1 to 7 sent to the same Codex worker |
+| P1 fixes 1 to 7 | Codex gpt-6.3-astra, high | 16 Dec, about 15:41 | Full suites, old code against new: 924 tests, 3 failures only in new | no, two small fixes by the orchestrator: rate column kept float noise (25000.000000000022), request card label overwritten by a loop variable. 45 affected tests then 0 failed |
+| P1 re-check | Opus 5.5, high, new agent | 16 Dec, 17:20 / 17:26 | 4 real problems (board chip currency, cleared rate returning, over-budget email, rate hint to team heads) | round 2 to the same Codex worker |
+| P1 screen walk 1 | Sonnet 5.5, medium | 16 Dec, 17:20 / 17:34 | Sums right; note language, number and date styles, card look | in round 2 |
+| P1 round 2 | Codex gpt-6.3-astra, high | 16 Dec, about 17:35 / 17:44 | Full suites on a clean copy: 929 tests, the same 14 failures as the old code | |
+| P1 check and walk 2 | Opus 5.5 high; Sonnet 5.5 medium, both new | 16 Dec, 18:20 / 19:32 | All nine points hold; small items left | fixed by the orchestrator: mixed saved note, rates typed ahead, symbol spacing |
+| Check of the orchestrator's fixes | Codex gpt-6.3-astra, high, read only | 16 Dec, about 20:17 | Two gaps in the typed-ahead rates | fixed; affected tests 0 failed |
+
+Left for P3: on a phone in dark mode the candidate drawer's "CV profile" and "CV review and reminders" headings are almost invisible (about 1.1:1); "0 VNDa month" lacks a space on the offer; the budget sentence shows twice on the role page.
+
+Lesson RL3: run long local jobs under `caffeinate -i`; the computer slept for 30 minutes in the middle of one.

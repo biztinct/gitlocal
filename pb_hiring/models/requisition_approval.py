@@ -79,14 +79,19 @@ class PbHiringRequisitionApproval(models.Model):
         here is a department head who may hold no HR permission at all."""
         self.ensure_one()
         rec = self.sudo()
+        cost = float(rec.budget_cost or 0.0)
+        currency = rec.currency_id
+        if cost and currency != rec.company_id.currency_id:
+            quote = rec._budget_quote(rec.company_id.currency_id)
+            if quote['known']:
+                cost, currency = quote['amount'], quote['currency']
         return {
             'over_budget': {'value': rec.budget_status == 'over', 'unit': ''},
             'budget_known': {'value': rec.budget_status != 'unknown',
                              'unit': ''},
             'headcount': {'value': int(rec.headcount or 0),
                           'unit': _('people')},
-            'budget_cost': {'value': float(rec.budget_cost or 0.0),
-                            'unit': rec.currency_id.name or ''},
+            'budget_cost': {'value': cost, 'unit': currency.name or ''},
             'role_type': {'value': rec.role_type or '', 'unit': ''},
             'department': {'value': rec.department_id.name or '', 'unit': ''},
             'named_approver': {

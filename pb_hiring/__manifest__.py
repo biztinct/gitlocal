@@ -185,7 +185,7 @@ WHAT THIS MODULE IS
     # fields on the role: pb_signoff_path, pb_outside_agreed_by_id/_on).
     # 19.0.2.38.0 — OPENROLE P6b: a team head's "Raise a hiring request" is the
     # guided screen in request mode (no stored field); the 4-step pop-up is gone.
-    'version': '19.0.2.41.0',
+    'version': '19.0.2.42.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -306,6 +306,7 @@ WHAT THIS MODULE IS
             'pb_hiring/static/src/scss/hiring_p8.scss',
             'pb_hiring/static/src/scss/hiring_p9.scss',     # NAV P3a: Applicants + Offers
             'pb_hiring/static/src/scss/hiring_rfit.scss',   # RFIT F1: the lock dialog, the chips
+            'pb_hiring/static/src/scss/hiring_money.scss',
             'pb_hiring/static/src/scss/hiring_f2.scss',     # RFIT F2: Countries, Who sees what
             'pb_hiring/static/src/js/hiring_board.js',
             'pb_hiring/static/src/js/hiring_setup.js',
@@ -318,6 +319,7 @@ WHAT THIS MODULE IS
             'pb_hiring/static/src/js/hiring_p8.js',
             'pb_hiring/static/src/js/hiring_registers_p9.js',  # NAV P3a: after every board patch
             'pb_hiring/static/src/js/hiring_rfit.js',  # RFIT F1: after the registers (wraps their moveTo)
+            'pb_hiring/static/src/js/hiring_money.js',
             'pb_hiring/static/src/js/hiring_f2.js',    # RFIT F2: after F1 (its toast and the set-up page)
             'pb_hiring/static/src/js/hiring_numbers.js',
             'pb_hiring/static/src/js/hiring_hub.js',
@@ -342,6 +344,7 @@ WHAT THIS MODULE IS
             'pb_hiring/static/src/xml/hiring_p8.xml',
             'pb_hiring/static/src/xml/hiring_p9.xml',
             'pb_hiring/static/src/xml/hiring_rfit.xml',
+            'pb_hiring/static/src/xml/hiring_money.xml',
             'pb_hiring/static/src/xml/hiring_f2.xml',
             'pb_hiring/static/src/xml/hiring_numbers.xml',
             'pb_hiring/static/src/xml/hiring_hub.xml',

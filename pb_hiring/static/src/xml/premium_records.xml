@@ -34,7 +34,7 @@
                     <t t-elif="kind === 'pb.hiring.jd'"><strong t-esc="value('title') || labels.jobTitle"/><p t-esc="value('summary') || labels.summaryHint"/><small>Version <t t-esc="value('version')"/></small></t>
                     <t t-elif="kind === 'pb.hiring.bgv'"><strong><t t-esc="value('pending_count')"/> required checks pending</strong><p><t t-esc="value('flag_count')"/> flagged for review</p></t>
                     <t t-elif="kind === 'pb.hiring.offer'"><strong t-esc="value('monthly_total')"/><p>Monthly offer</p><small t-esc="value('pb_sign_status') || labels.signingHasNotStarted"/></t>
-                    <t t-elif="kind === 'pb.hiring.requisition'"><strong t-esc="value('budget_status') || labels.awaitingBudget"/><p t-esc="value('budget_note')"/></t>
+                    <t t-elif="kind === 'pb.hiring.requisition'"><strong t-esc="value('budget_status') || labels.awaitingBudget"/><p t-esc="value('budget_display_note')"/></t>
                     <t t-elif="kind === 'pb.hiring.cover'"><strong t-esc="value('cover_user_id') || labels.chooseACoveringRecruiter"/><p><t t-esc="value('date_from') || labels.startDate"/> – <t t-esc="value('date_to') || labels.endDate"/></p></t>
                     <t t-else=""><strong t-esc="value('partner_name') || labels.candidate"/><p t-esc="value('email_from')"/><small t-esc="value('partner_phone')"/></t>
                 </section>

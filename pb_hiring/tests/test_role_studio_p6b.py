@@ -121,9 +121,10 @@ class TestRoleStudioP6b(P3Case):
         self.assertEqual(set(res['locks']), set(STEPS))
         for step in STEPS:
             self.assertEqual(res['locks'][step]['locked'], step not in REQUEST_STEPS, step)
-        # the four lists a request needs — never the hiring team's
+        # The four lists and company defaults, without the hiring team's rates.
         self.assertEqual(set(res['options']),
-                         {'departments', 'countries', 'role_types', 'currencies'})
+                         {'departments', 'countries', 'role_types', 'currencies', 'money'})
+        self.assertEqual(res['options']['money'][self.co.id], {'base': self.co.currency_id.id})
         depts = {row['id'] for row in res['options']['departments']}
         self.assertIn(self.dept.id, depts)
         self.assertNotIn(self.other_dept.id, depts, 'another company is not raisable')

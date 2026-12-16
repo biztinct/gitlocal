@@ -500,7 +500,27 @@ class PbHiringRoleStudio(models.AbstractModel):
     # =====================================================================
     #  What the screen draws
     # =====================================================================
-    def _options(self):
+    def _preview_rates(self, company, pair=None):
+        money = self.env['pb.hiring.money']
+        rates = money._rates(company, currencies=pair)
+        if pair and not all(cid in rates for cid in pair):
+            return {}
+        currencies = self.env['res.currency'].browse(pair or list(rates))
+        return {c.id: dict(self._currency(c), rounding=c.rounding,
+                           units=rates[c.id][0], date=str(rates[c.id][1] or ''),
+                           date_label=money._rate_date(rates[c.id][1]))
+                for c in currencies}
+
+    def _money_options(self, company_ids, request_mode=False):
+        money = self.env['pb.hiring.money']
+        options = {}
+        for company in self.env['res.company'].browse(company_ids):
+            options[company.id] = {'base': money.hiring_currency(company).id}
+            if not request_mode:
+                options[company.id]['rates'] = self._preview_rates(company)
+        return options
+
+    def _options(self, request_mode=False):
         co = self._company_ids()
         Rule = self.env['pb.hiring.country.rule'].sudo()
         usual = set(Rule.search([('company_id', 'in', co),
@@ -508,13 +528,16 @@ class PbHiringRoleStudio(models.AbstractModel):
         for company in self.env['res.company'].sudo().browse(co):
             if company.country_id:
                 usual.add(company.country_id.id)
-        countries = self.env['res.country'].search_read([], ['name', 'code'],
-                                                        order='name')
+        countries = self.env['res.country'].search_read(
+            [], ['name', 'code', 'currency_id'], order='name')
+        for country in countries:
+            country['currency_id'] = country['currency_id'][0] if country['currency_id'] else False
         first = [dict(c, usual=True) for c in countries if c['id'] in usual]
         rest = [dict(c, usual=False) for c in countries if c['id'] not in usual]
         Model = self.env['pb.hiring.requisition']
         return {
             'departments': self._hiring()._departments(co),
+            'money': self._money_options(co, request_mode=request_mode),
             'countries': first + rest,
             'role_types': self._labels('role_type'),
             'kinds': self._labels('scorecard_family'),
@@ -585,6 +608,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         self._gate()
         company = self.env.company
         options = self._options()
+        currency = self.env['pb.hiring.money'].hiring_currency(company)
         Model = self.env['pb.hiring.requisition']
         me_recruits = any(r['id'] == self.env.uid for r in options['recruiters'])
         role = dict.fromkeys(WHITELIST, False)
@@ -592,7 +616,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'id': False, 'name': '', 'title': '', 'location': '',
             'pb_role_level': '', 'requirements': '', 'ask_message': '',
             'headcount': 1, 'role_type': 'new_role', 'is_confidential': False,
-            'budget_cost': 0.0, 'currency_id': company.currency_id.id,
+            'budget_cost': 0.0, 'currency_id': currency.id,
             'remind_every_days': 2,
             'recruiter_id': self.env.uid if me_recruits else False,
             'state': 'setup', 'request_state': 'none',
@@ -623,7 +647,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'status': {'state': 'setup', 'request_state': 'none',
                        'request_label': ''},
             'stamp': False, 'today': str(fields.Date.context_today(self)),
-            'currency': self._currency(company.currency_id),
+            'currency': self._currency(currency),
         }
 
     @staticmethod
@@ -690,7 +714,7 @@ class PbHiringRoleStudio(models.AbstractModel):
                        'request_label': req._request_chip()[0]},
             'stamp': str(req.write_date),
             'today': str(fields.Date.context_today(self)),
-            'currency': self._currency(req.currency_id or company.currency_id),
+            'currency': self._currency(req.currency_id or self.env['pb.hiring.money'].hiring_currency(company)),
         }, **self._edit_payload(req, mode))
 
     @api.model
@@ -863,21 +887,24 @@ class PbHiringRoleStudio(models.AbstractModel):
     def _request_card(self, req):
         """Step 2 on an open role: the request in plain words, who it waits
         on, the money facts, and whether its figures may still change."""
-        rec = req.sudo()
+        rec = req.with_env(self.env).sudo()
         label, tone = req._request_chip()
         waits = ''          # "Waiting on X" is already the label while asked
         if req.request_state in ('sent_in', 'hr_ok'):
             waits = req._agree_holders_names() or ''
         cur = rec.currency_id
         rows = []
-        if rec.budget_cost:
-            rows.append([_("Expected yearly cost"),
-                         req._money(rec.budget_cost, cur)])
-        if rec.budget_confirmed:
-            rows.append([_("Confirmed budget"),
-                         req._money(rec.budget_confirmed, cur)])
-        if rec.budget_note:
-            rows.append([_("Budget"), rec.budget_note])
+        for name, value in ((_("Expected yearly cost"), rec.budget_cost),
+                            (_("Confirmed budget"), rec.budget_confirmed)):
+            if value:
+                pair = [name, req._money(value, cur)]
+                line = self.env['pb.hiring.money']._line(
+                    value, cur, rec.country_id.currency_id, rec.company_id)
+                if line:
+                    pair.append(line)
+                rows.append(pair)
+        if rec.budget_display_note:
+            rows.append([_("Budget"), rec.budget_display_note])
         return {'label': label, 'tone': tone, 'waits': waits, 'rows': rows,
                 'editable': not self._request_sent(req)}
 
@@ -1070,7 +1097,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             dept = self.env['hr.department']
         company = (dept.company_id if dept else False) or self.env.company
         currency = self.env['res.currency'].browse(
-            as_id(vals.get('currency_id'))).exists() or company.currency_id
+            as_id(vals.get('currency_id'))).exists() or self.env['pb.hiring.money'].hiring_currency(company)
         try:
             cost = float(vals.get('budget_cost') or 0.0)
         except (TypeError, ValueError):
@@ -1090,19 +1117,24 @@ class PbHiringRoleStudio(models.AbstractModel):
             'title': vals.get('title') or '',
         }
         rec = Model.new(values)
-        status, remaining, budget_cur, note = rec._read_budget()
+        status, remaining, budget_cur, note = rec._read_budget(for_display=True)
         budget_cur = budget_cur or currency
         over = 0.0
-        if status == 'over':
-            over = budget_cur.round(cost - remaining) if budget_cur \
-                else cost - remaining
+        # The bar and the overrun share the department currency. With no
+        # comparison, keep the original amount and its own label together.
+        if status == 'unknown':
+            budget_cur = currency
+        else:
+            cost = rec._budget_quote(budget_cur)['amount']
+            if status == 'over':
+                over = budget_cur.round(cost - remaining)
         try:
             told = rec._budget_people().mapped('name')
         except Exception:               # noqa: BLE001 — names, never a crash
             _logger.warning('pb_hiring: could not list the budget people',
                             exc_info=True)
             told = []
-        return {
+        result = {
             'status': status, 'remaining': remaining if hiring_team else None,
             'over_by': over,
             # the product's note names what is left — not for a team head
@@ -1112,6 +1144,15 @@ class PbHiringRoleStudio(models.AbstractModel):
             'currency': self._currency(budget_cur),
             'department': dept.name if dept else '',
         }
+        if not hiring_team and currency.active and values['country_id']:
+            # The existing preview supplies just the two sides of the writer's
+            # estimate, even before typing starts. No full company rate table.
+            local = self.env['res.country'].browse(values['country_id']).exists().currency_id
+            if local and local != currency:
+                pair = self._preview_rates(company, [currency.id, local.id])
+                if pair:
+                    result.update(company_id=company.id, rates=pair)
+        return result
 
     # =====================================================================
     #  Saving a step
@@ -1351,7 +1392,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         country = self.env['res.country'].browse(out.get('country_id') or 0).exists()
         out['company_id'] = company.id
         if not out.get('currency_id'):
-            out['currency_id'] = company.currency_id.id
+            out['currency_id'] = self.env['pb.hiring.money'].hiring_currency(company).id
         if not out.get('recruiter_id'):
             # DR2: passing a recruiter keeps the country-rule notice quiet
             # until the role is opened (FACTS §1.3 row 4).
@@ -3503,10 +3544,10 @@ class PbHiringRoleStudio(models.AbstractModel):
     #  (`_pb_round_step`), with the interviewer as the round's panel.
     # =====================================================================
     def _request_options(self):
-        """The four lists request mode draws — never the hiring team's."""
-        options = self._options()
+        """Every allowed company's default, even before its first rate."""
+        options = self._options(request_mode=True)
         return {key: options[key] for key in
-                ('departments', 'countries', 'role_types', 'currencies')}
+                ('departments', 'countries', 'role_types', 'currencies', 'money')}
 
     def _request_blank(self):
         self._raise_gate()
@@ -3515,6 +3556,8 @@ class PbHiringRoleStudio(models.AbstractModel):
         mine = self.env['hr.department'].sudo().search([
             ('manager_id', '=', me.id),
             ('company_id', 'in', self._company_ids())]) if me else False
+        role_company = mine.company_id if mine and len(mine) == 1 else company
+        currency = self.env['pb.hiring.money'].hiring_currency(role_company)
         role = {
             'id': False, 'name': '', 'title': '',
             # the part of the business they run, when it is only one
@@ -3523,7 +3566,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'headcount': 1, 'role_type': 'new_role',
             'reporting_manager_id': me.id or False, 'pb_role_level': '',
             'requirements': '', 'budget_cost': 0.0,
-            'currency_id': company.currency_id.id,
+            'currency_id': currency.id,
             'pb_target_close_date': False, 'pb_assignment': False,
             'state': 'setup', 'request_state': 'none',
         }
@@ -3544,7 +3587,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'status': {'state': 'setup', 'request_state': 'none',
                        'request_label': ''},
             'stamp': False, 'today': str(fields.Date.context_today(self)),
-            'currency': self._currency(company.currency_id),
+            'currency': self._currency(currency),
         }
 
     def _request_company(self, out):
@@ -3660,7 +3703,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         # over budget: told, never blocked (the product's own sums)
         Model = self.env['pb.hiring.requisition']
         cur = self.env['res.currency'].browse(out.get('currency_id') or 0) \
-            .exists() or company.currency_id
+            .exists() or self.env['pb.hiring.money'].hiring_currency(company)
         me = self._my_employee(company)
         rec = Model.new({
             'company_id': company.id, 'department_id': dept.id if dept else False,
@@ -3676,7 +3719,7 @@ class PbHiringRoleStudio(models.AbstractModel):
                         rec._budget_people().mapped('name'))))
                 except Exception:       # noqa: BLE001 — names, never a crash
                     over_names = ''
-                over = (out.get('budget_cost') or 0.0) - remaining
+                over = rec._budget_over(remaining, budget_cur or cur)
                 row('warn', _("Over budget by %s",
                               rec._money(over, budget_cur or cur)), 'signoff',
                     'budget_cost',

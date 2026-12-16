@@ -301,7 +301,7 @@
                 <span class="pbim-badge pbhr-budget" t-att-class="'pbhr-budget--' + row.budget_status" t-att-title="row.budget_note">
                   <t t-out="ic(budgetIcon(row.budget_status),13)"/>
                   <t t-if="row.budget_status === 'over' and !row.money_locked">
-                    Over by <t t-esc="money(row.budget_over_by, row.currency)"/>
+                    Over by <t t-esc="money(row.budget_over_by, row.budget_currency)"/>
                   </t>
                   <t t-else="" t-esc="row.budget_label"/>
                 </span>
@@ -1189,10 +1189,12 @@
                         <div t-else="" class="pbhr-offer-n">
                           <t t-esc="money(offer.monthly_total, offer.currency)"/>
                           <small>a month</small>
+                          <span t-if="offer.monthly_total_about" class="pbhr-about" t-esc="offer.monthly_total_about"/>
                         </div>
                         <div class="pbhr-offer-sub">
                           <t t-if="!offer.money_locked"><t t-esc="money(offer.annual_total, offer.currency)"/>
                           a year · </t>starts <t t-esc="offer.start_date"/>
+                          <span t-if="offer.annual_total_about" class="pbhr-about" t-esc="offer.annual_total_about"/>
                         </div>
                       </div>
                       <span class="pbim-badge" t-esc="offer.state_label"/>

@@ -115,7 +115,7 @@ class TestTheBudgetAnswer(HiringCase):
         self.assertEqual(req.budget_status, 'over')
         self.assertAlmostEqual(req.budget_over_by, 250.0, places=2)
 
-    def test_a_different_currency_is_never_converted(self):
+    def test_a_different_currency_needs_a_hiring_rate(self):
         """A rate that is missing reads as 1.0 and turns twenty-six thousand
         dong into a dollar without a word (R23). The honest answer is that
         nobody can say."""
@@ -544,7 +544,7 @@ class TestSourceGates(TransactionCase):
         # OPENROLE P6 (R16): the list's row door joins it too.
         for fname in ('hiring_board.js', 'hiring_palette.js', 'role_studio.js',
                       'role_studio_steps.js', 'role_studio_words.js',
-                      'role_list.js'):
+                      'role_list.js', 'hiring_money.js'):
             src = _src('static', 'src', 'js', fname)
             self.assertFalse(
                 _RE_ADJACENT_STRINGS.search(src),
@@ -562,7 +562,8 @@ class TestSourceGates(TransactionCase):
         # forbids its own explanation.
         src = re.sub(r'<!--.*?-->', '', _src('static', 'src', 'xml',
                                              'hiring_board.xml')
-                     + _src('static', 'src', 'xml', 'role_studio.xml'),
+                     + _src('static', 'src', 'xml', 'role_studio.xml')
+                     + _src('static', 'src', 'xml', 'hiring_money.xml'),
                      flags=re.S)
         for name in re.findall(r't-as="(\w+)"', src):
             self.assertNotIn(name, reserved,
@@ -584,7 +585,9 @@ class TestSourceGates(TransactionCase):
         # OPENROLE P1 (R16): the "Open a role" screen draws `icon('name')`.
         used |= set(re.findall(r"\bicon\('([A-Za-z0-9_]+)'",
                                _src('static', 'src', 'xml', 'role_studio.xml')))
-        for fname in ('hiring_board.js', 'hiring_palette.js'):
+        used |= set(re.findall(r"ic\('([A-Za-z0-9_]+)'",
+                               _src('static', 'src', 'xml', 'hiring_money.xml')))
+        for fname in ('hiring_board.js', 'hiring_palette.js', 'hiring_money.js'):
             src = _src('static', 'src', 'js', fname)
             used |= set(re.findall(r'icon:\s*"([A-Za-z0-9_]+)"', src))
             used |= set(re.findall(r':\s*"([A-Za-z0-9_]+)",\s*//\s*icon', src))
@@ -604,6 +607,7 @@ class TestSourceGates(TransactionCase):
         """
         for parts in (('static', 'src', 'xml', 'hiring_board.xml'),
                       ('static', 'src', 'xml', 'role_studio.xml'),
+                      ('static', 'src', 'xml', 'hiring_money.xml'),
                       ('views', 'role_studio_action.xml'),
                       ('views', 'role_studio_advert_views.xml'),
                       ('views', 'hiring_views.xml'),
@@ -624,8 +628,11 @@ class TestSourceGates(TransactionCase):
                       ('models', 'pb_hiring.py'),
                       ('models', 'posting.py'),
                       ('models', 'role_studio.py'),
+                      ('models', 'hiring_money.py'),
+                      ('static', 'src', 'js', 'hiring_money.js'),
                       ('static', 'src', 'js', 'role_studio_words.js'),
                       ('static', 'src', 'xml', 'role_studio.xml'),
+                      ('static', 'src', 'xml', 'hiring_money.xml'),
                       ('static', 'src', 'xml', 'hiring_board.xml'),
                       ('views', 'portal_templates.xml')):
             src = _src(*parts)

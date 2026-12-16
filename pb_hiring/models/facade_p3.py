@@ -113,6 +113,9 @@ class PbHiringP3(models.AbstractModel):
             as_id(requisition_id))
         row['request'] = self._safe(lambda: self._request_block(req),
                                     default={})
+        figures = row['request'].get('figures')
+        if figures and not row.get('money_locked'):
+            row['budget_note'] = figures['note']
         row['advert'] = self._safe(lambda: self._advert_block(req),
                                    default={})
         return row
@@ -120,7 +123,7 @@ class PbHiringP3(models.AbstractModel):
     @api.model
     def _request_block(self, req):
         """Everything the Details → Request section draws."""
-        rec = req.sudo()
+        rec = req.with_env(self.env).sudo()
         can_recruit = bool(self._can_recruit(req))
         mine = bool(self._safe(lambda: rec._chain_my_seat(), default=False))
         dormant = not rec._engine_managed()
@@ -171,7 +174,7 @@ class PbHiringP3(models.AbstractModel):
                 'dept_remaining': rec.budget_remaining or 0.0,
                 'dept_currency': rec.budget_currency_id.name or '',
                 'status': rec.budget_status or 'unknown',
-                'note': rec.budget_note or '',
+                'note': rec.budget_display_note or '',
                 'page_note': note, 'page_tone': tone,
             },
             'budget_agreement': rec.budget_agreement or 'not_yet',
@@ -384,7 +387,7 @@ class PbHiringP3(models.AbstractModel):
             return {'id': req.id}
         req.sudo().write(vals)
         req._refresh_budget(silent=True)
-        return {'id': req.id, 'note': req.budget_note or _("Saved.")}
+        return {'id': req.id, 'note': req.budget_display_note or _("Saved.")}
 
     def _act_set_confidential(self, payload):
         req = self._get(payload)

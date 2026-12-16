@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_hiring.HiringMoney">
+    <section t-if="rateData" class="pbim-panel pbhr-rates" data-coach="hs-money">
+      <div class="pbhr-su-h">
+        <h2><t t-out="ic('coins',17)"/> Currency and rates</h2>
+        <span class="pbhr-pill pbhr-f2-chip" t-att-class="'is-' + rateData.tone" t-esc="rateData.chip"/>
+      </div>
+      <p class="pbhr-su-lede">New roles start in this currency. Roles already open keep theirs.</p>
+      <div class="pbhr-rate-settings">
+        <label>
+          <span>Hiring currency</span>
+          <span class="pbhr-rate-select">
+            <select class="pbhr-in" t-att-disabled="!rateData.can_edit or state.busy" t-on-change="setHiringCurrency">
+              <t t-foreach="rateData.choices" t-as="cu" t-key="cu.id">
+                <option t-if="cu.active or cu.id === rateData.base" t-att-value="cu.id" t-att-selected="cu.id === rateData.base" t-esc="cu.name"/>
+              </t>
+            </select>
+            <t t-out="ic('chevronDown',15)"/>
+          </span>
+        </label>
+        <label>
+          <span>Rates from</span>
+          <input type="date" class="pbhr-in" t-att-value="rateDay" t-att-disabled="state.busy or !rateData.can_edit" t-on-change="ev => this.editRates(ev.target.value)"/>
+        </label>
+      </div>
+      <div class="pbhr-rate-list">
+        <t t-set="values" t-value="rateValues"/>
+        <div t-foreach="rateRows" t-as="cu" t-key="cu.id" class="pbhr-rate-line">
+          <label>
+            <span>1 <t t-esc="rateBase.name"/> =</span>
+            <input type="text" class="pbhr-in" inputmode="decimal" autocomplete="off" t-att-value="rateText(values[cu.id])" t-att-readonly="!rateData.can_edit" t-att-disabled="state.busy" t-on-input="ev => this.typeRate(cu, ev)" t-on-keydown="rateKey"/>
+            <span t-esc="cu.name"/>
+          </label>
+          <div t-if="!cu.active" class="pbhr-rate-switch">
+            <span>Not in use yet</span>
+            <button t-if="rateData.can_edit" type="button" class="pbhr-linkish" t-att-disabled="state.busy" t-on-click="() => this.call('currency_switch_on', {currency_id: cu.id})">Switch on</button>
+          </div>
+        </div>
+      </div>
+      <div class="pbhr-rate-actions" t-if="rateData.can_edit">
+        <span class="pbhr-rate-select" t-if="rateChoices.length">
+          <select class="pbhr-in" aria-label="Add a currency" t-on-change="addRate" t-att-disabled="state.busy">
+            <option value="">Add a currency</option>
+            <option t-foreach="rateChoices" t-as="cu" t-key="cu.id" t-att-value="cu.id" t-esc="cu.name"/>
+          </select>
+          <t t-out="ic('chevronDown',15)"/>
+        </span>
+        <button type="button" class="pbim-btn primary" t-att-disabled="state.busy or !rateDay or !rateRows.length" t-on-click="saveRates">Save rates</button>
+      </div>
+      <p class="pbhr-su-lede">Used only for the 'about' amounts and budget checks in Hiring. Payroll and finance reports are not affected.</p>
+      <p t-if="rateData.last" class="pbhr-su-lede" t-esc="rateData.last"/>
+      <details t-if="rateDays.length">
+        <summary>Saved rates</summary>
+        <div t-foreach="rateDays" t-as="day" t-key="day" class="pbhr-rate-history">
+          <button t-if="rateData.can_edit" type="button" class="pbhr-linkish" t-att-disabled="state.busy" t-on-click="() => this.editRates(day)" t-esc="rateDateLabel(day)"/>
+          <b t-else="" t-esc="rateDateLabel(day)"/>
+          <span t-foreach="rateHistory(day)" t-as="entry" t-key="entry.id">1 <t t-esc="rateBase.name"/> = <t t-esc="entry.units"/> <t t-esc="entry.name"/></span>
+        </div>
+      </details>
+    </section>
+  </t>
+</templates>

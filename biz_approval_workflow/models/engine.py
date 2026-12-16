@@ -356,17 +356,18 @@ class BizApprovalEngine(models.AbstractModel):
         if min_amount and d['tiers'].get('enabled'):
             tier_fact = d['tiers'].get('fact')
             value = D.fact_value(facts, tier_fact)
+            fact = facts.get(tier_fact)
+            unit = fact.get('unit') if value is not None and isinstance(fact, dict) else None
             if value is None:
                 value = ctx.get('amount')
             try:
                 value = float(value or 0)
             except (TypeError, ValueError):
                 value = 0.0
+            limit = self._fmt_amount(min_amount, ctx, unit)
             if value < float(min_amount):
-                return False, _("Not needed: the amount is under %s.",
-                                self._fmt_amount(min_amount, ctx))
-            reason = _("Included: the amount is %s or more.",
-                       self._fmt_amount(min_amount, ctx))
+                return False, _("Not needed: the amount is under %s.", limit)
+            reason = _("Included: the amount is %s or more.", limit)
         condition = step.get('condition')
         if condition and D.condition_never_true(condition):
             # LEAVEUNIFY: an "only when" rule with no answer chosen can never
@@ -389,9 +390,14 @@ class BizApprovalEngine(models.AbstractModel):
             reason = '%s %s' % (reason, phrase) if reason else phrase
         return True, reason
 
-    def _fmt_amount(self, amount, ctx):
+    def _fmt_amount(self, amount, ctx, unit=None):
         currency = self.env['res.currency'].browse(
             ctx.get('currency_id') or 0).exists()
+        # A converted fact can use a different currency from the request.
+        if (isinstance(unit, str) and len(unit) == 3 and unit.isupper()
+                and unit != currency.name):
+            currency = self.env['res.currency'].with_context(active_test=False).search(
+                [('name', '=', unit)], limit=1) or currency
         if currency:
             return format_amount(self.env, float(amount or 0), currency)
         return '{:,.0f}'.format(float(amount or 0))

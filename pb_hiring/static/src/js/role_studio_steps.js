@@ -11,6 +11,7 @@
  * Nothing here talks to the server except the people picker's search and the
  * root's own calls through `api`; nothing here decides who may do what.
  */
+import { formatFloat, roundPrecision } from "@web/core/utils/numbers";
 import { Component, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { GsChoiceTiles, GsSwitchRow, GsBigNumber, GsChecklist, GsExample, GsSplitBar } from "@pb_guided_studio/js/parts";
@@ -216,6 +217,26 @@ class StepBase extends Component {
     get r() { return this.s.r; }
     get data() { return this.s.data; }
     get opts() { return this.s.data.options; }
+    get roleRates() {
+        const dept = this.opts.departments.find(d => d.id === this.r.department_id);
+        const company = dept?.company_id || this.data.me.company_id;
+        if (this.request) return this.s.budget?.company_id === company ? this.s.budget.rates : null;
+        return this.opts.money?.[company]?.rates;
+    }
+    get costAbout() {
+        const r = this.r, rates = this.roleRates;
+        const local = this.opts.countries.find(c => c.id === r.country_id)?.currency_id;
+        if (!rates || !local || local === r.currency_id || !(r.budget_cost > 0)) return "";
+        const src = rates[r.currency_id], dst = rates[local];
+        if (!src || !dst) return "";
+        const value = r.budget_cost / src.units * dst.units;
+        if (!Number.isFinite(value)) return "";
+        const rounded = roundPrecision(value, dst.rounding);
+        const quote = src.date && (!dst.date || src.date <= dst.date) ? src : dst;
+        const number = formatFloat(rounded, {digits: [16, Number.isInteger(rounded) ? 0 : dst.digits]});
+        const amount = dst.position === "before" ? `${dst.symbol}${number}` : `${number}\u00a0${dst.symbol}`;
+        return _t("About %(amount)s (rate of %(date)s)", {amount, date: quote.date_label});
+    }
     // ---- OPENROLE P6: edit mode — the server's lock for this step, and for one field
     get editing() { return Boolean(this.r.id) && (this.data.mode || "setup") !== "setup"; }
     /** OPENROLE P6b: a team head's request (four steps, nothing saved until sent). */
@@ -330,7 +351,7 @@ export class StepSignoff extends StepBase {
         const r = this.r, out = [];
         const cur = this.data.currency && this.data.currency.id === r.currency_id ? this.data.currency
             : {symbol: (this.opts.currencies || []).find(c => c.id === r.currency_id)?.name || "", position: "after"};
-        if (Number(r.budget_cost) > 0) out.push([_t("Expected yearly cost"), money(r.budget_cost, cur)]);
+        if (Number(r.budget_cost) > 0) out.push([_t("Expected yearly cost"), money(r.budget_cost, cur), this.costAbout]);
         if (r.pb_target_close_date) out.push([this.rw.neededBy, dayWord(r.pb_target_close_date)]);
         if (r.requirements) out.push([_t("What the person needs to be able to do"), r.requirements]);
         return out;
@@ -691,12 +712,15 @@ export class RoleSoFar extends StepBase {
         const where = [this.name(o.departments, r.department_id), this.name(o.countries, r.country_id)].filter(Boolean).join(" · ");
         const type = o.role_types.find(t => t.value === r.role_type);
         const path = signoffTiles().find(t => t.value === r.pb_signoff_path);
+        const estimate = this.costAbout;
         const signoff = r.request_state && r.request_state !== "none" ? this.data.status?.request_label : path?.title;
         return [
             [_t("Where"), where || none, !where],
             [_t("Seats"), r.headcount ? seatsWord(Number(r.headcount)) : none, !r.headcount],
             [_t("Why"), type ? roleTypeTitles()[type.value] : none, !type],
             [_t("Sign-off"), signoff || none, !signoff],
+            ...(estimate ? [[_t("Expected yearly cost"), money(r.budget_cost, this.roleRates[r.currency_id]),
+                false, estimate]] : []),
             [_t("Hiring manager"), this.person("requested_by_id").name || none, !this.person("requested_by_id")],
             [_t("Recruiter"), this.name(o.recruiters, r.recruiter_id) || none, !r.recruiter_id],
             [this.words.stagesFact, this.stagesFact || none, !this.stagesFact],
@@ -726,7 +750,7 @@ export class RoleSoFar extends StepBase {
             [_t("Why"), type ? roleTypeTitles()[type.value] : none, !type],
             [rw.reportsTo, this.person("reporting_manager_id").name || none, !this.person("reporting_manager_id")],
             [rw.level, r.pb_role_level || none, !r.pb_role_level],
-            [rw.cost, Number(r.budget_cost) > 0 ? money(r.budget_cost, cur) : none, !(Number(r.budget_cost) > 0)],
+            [rw.cost, Number(r.budget_cost) > 0 ? money(r.budget_cost, cur) : none, !(Number(r.budget_cost) > 0), this.costAbout],
             [rw.neededBy, r.pb_target_close_date ? dayWord(r.pb_target_close_date) : none, !r.pb_target_close_date],
             [rw.interviews, talks ? discussionsWord(talks) : none, !talks],
         ];

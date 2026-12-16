@@ -346,18 +346,18 @@ class PbHiringStaffMail(models.AbstractModel):
     # ---------------------------------------------------------- the budget
     @api.model
     def _pb_budget_numbers(self, req, lang):
-        """(asked, budget, basis, over, currency) — each in its own
-        currency, the difference only when both are the same one."""
+        """Keep the ask in its own currency and the saved excess in the budget's."""
         w = staff_words(lang)
         asked_cur = req.currency_id
         held_cur = req.budget_currency_id or req.currency_id
         asked = self._pb_money(req.budget_cost, asked_cur, lang) if asked_cur else str(req.budget_cost or 0)
-        confirmed = bool(req.budget_confirmed) and (req.budget_cost or 0) > (req.budget_confirmed or 0)
+        confirmed = req._over_confirmed_budget()
         budget = self._pb_money(req.budget_remaining, held_cur, lang) if held_cur \
             else str(req.budget_remaining or 0)
         basis = w['budget_confirmed'] if confirmed else (
             w['budget_left'] % (req.department_id.name or '').strip()).replace('  ', ' ')
-        if asked_cur and held_cur and asked_cur != held_cur:
+        if (asked_cur and held_cur and asked_cur != held_cur
+                and not req._budget_quote(held_cur)['known']):
             over = w['two_currencies']
             currency = '%s / %s' % (asked_cur.name, held_cur.name)
         else:

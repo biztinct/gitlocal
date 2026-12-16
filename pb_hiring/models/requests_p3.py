@@ -1122,11 +1122,11 @@ class HiringRequestP3(models.Model):
     # =====================================================================
     #  Budget (G-15, R2)
     # =====================================================================
-    def _read_budget(self):
+    def _read_budget(self, *, for_display=False):
         """The department's answer, then the confirmed figure's. With no
         expected figure yet there is nothing to compare: it says so, rather
         than "this role asks for 0 of it"."""
-        status, remaining, currency, note = super()._read_budget()
+        status, remaining, currency, note = super()._read_budget(for_display=for_display)
         if not (self.budget_cost or 0.0) > 0:
             return 'unknown', remaining, currency, _(
                 "No expected figure yet. The manager types it on the "
@@ -1136,6 +1136,11 @@ class HiringRequestP3(models.Model):
             return status, remaining, currency, note
         asked = self.budget_cost or 0.0
         cur = self.currency_id
+        # The confirmed amount is in the role currency. Keep the department's
+        # separate comparison and its rate date. With no rate, the stored copy
+        # (mail, sign-off) must not say "nobody can say" and then give an answer.
+        department_note = note + ' ' if (
+            currency and currency != cur and (for_display or status != 'unknown')) else ''
         if asked > confirmed:
             extra = _("The expected %(asked)s is above the confirmed "
                       "%(conf)s by %(over)s.",
@@ -1144,10 +1149,10 @@ class HiringRequestP3(models.Model):
                       over=self._money(asked - confirmed, cur))
             if status == 'over':
                 return 'over', remaining, currency, '%s %s' % (note, extra)
-            return 'over', confirmed, cur, extra
+            return 'over', confirmed, cur, department_note + extra
         if status == 'over':
             return status, remaining, currency, note
-        return 'within', confirmed, cur, _(
+        return 'within', confirmed, cur, department_note + _(
             "The expected %(asked)s is within the confirmed %(conf)s.",
             asked=self._money(asked, cur), conf=self._money(confirmed, cur))
 
@@ -1182,6 +1187,12 @@ class HiringRequestP3(models.Model):
             return user
         return self.env['res.users']
 
+    def _over_confirmed_budget(self):
+        # If both limits were exceeded, the saved excess is the department's.
+        return (self.budget_confirmed > 0 and self.budget_cost > self.budget_confirmed
+                and self.budget_currency_id == self.currency_id
+                and self.budget_remaining == self.budget_confirmed)
+
     def _budget_figures_line(self):
         """Expected, the figure it is compared with, and the excess — each
         with its currency (RFIT F1, D)."""
@@ -1191,7 +1202,7 @@ class HiringRequestP3(models.Model):
         values = {'asked': self._money(rec.budget_cost, rec.currency_id),
                   'base': self._money(rec.budget_remaining, cur),
                   'over': self._money(rec.budget_over_by, cur)}
-        if rec.budget_confirmed and rec.budget_cost > rec.budget_confirmed:
+        if rec._over_confirmed_budget():
             return _("Expected %(asked)s, confirmed %(base)s: over by "
                      "%(over)s.", **values)
         return _("Expected %(asked)s, %(base)s left in the department's "
@@ -1259,8 +1270,7 @@ class HiringRequestP3(models.Model):
             people = self._budget_people()
             who = ', '.join(people.mapped('name')) if people \
                 else _('The hiring team')
-            what = _("the confirmed budget") if rec.budget_confirmed \
-                and rec.budget_cost > rec.budget_confirmed \
+            what = _("the confirmed budget") if rec._over_confirmed_budget() \
                 else _("the department's budget")
             over = self._money(rec.budget_over_by, rec.budget_currency_id
                                or rec.currency_id)
@@ -1390,7 +1400,7 @@ class HiringRequestP3(models.Model):
             'asked_name': rec.asked_employee_id.name or '',
             'reminded_ago': self._reminded_line(),
             'remind_every': rec.remind_every_days or 2,
-            'budget_flag': (rec.budget_note or '') if rec.budget_status == 'over'
+            'budget_flag': rec._budget_summary() if rec.budget_status == 'over'
             else '',
             'is_confidential': bool(rec.is_confidential),
             'offer_block_reason': block,

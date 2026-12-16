@@ -91,6 +91,7 @@
         <div class="pbhr-p3-fig">
           <span class="k">Expected (the manager's)</span>
           <span class="v" t-esc="req.figures.expected ? money(req.figures.expected, req.figures.currency) : tr('Not given yet')"/>
+          <small t-if="req.figures.expected_about" class="pbhr-about" t-esc="req.figures.expected_about"/>
         </div>
         <div class="pbhr-p3-fig">
           <span class="k">Confirmed with Finance</span>
@@ -99,10 +100,12 @@
             <t t-else="">Not recorded</t>
             <button t-if="req.can_budget" type="button" class="pbhr-linkish" t-on-click="() =&gt; this.startBudgetEdit()">Change</button>
           </span>
+          <small t-if="req.figures.confirmed_about" class="pbhr-about" t-esc="req.figures.confirmed_about"/>
         </div>
         <div class="pbhr-p3-fig">
           <span class="k">What it is compared with</span>
           <span class="v" t-esc="req.figures.status === 'unknown' ? tr('No budget to compare with') : money(req.figures.dept_remaining, req.figures.dept_currency or req.figures.currency)"/>
+          <small t-if="req.figures.dept_remaining_about" class="pbhr-about" t-esc="req.figures.dept_remaining_about"/>
         </div>
         <div class="pbhr-p3-fig">
           <span class="k">Budget conversation</span>

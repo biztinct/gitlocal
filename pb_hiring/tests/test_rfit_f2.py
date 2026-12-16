@@ -88,9 +88,10 @@ class TestF2Card(F2Case):
         # the card is first on the set-up page, with its chip
         setup = self._f().get_setup()
         self.assertEqual(setup['cards'][0]['key'], 'countries')
-        self.assertEqual(setup['cards'][1]['key'], 'visibility')
+        self.assertEqual(setup['cards'][1]['key'], 'money')
+        self.assertEqual(setup['cards'][2]['key'], 'visibility')
         self.assertTrue(setup['cards'][0]['chip'])
-        self.assertEqual(setup['cards'][2]['key'], 'connections')
+        self.assertEqual(setup['cards'][3]['key'], 'connections')
 
     def test_02_every_line_saves_and_undo_restores(self):
         rule = self._rule()

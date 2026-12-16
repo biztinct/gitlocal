@@ -319,7 +319,7 @@
             <t t-if="cand.location"><span>Based in</span><b t-esc="cand.location"/></t>
             <t t-if="cand.email and cand.can_recruit"><span>Email</span><b t-esc="cand.email"/></t>
             <t t-if="cand.phone and cand.can_recruit"><span>Phone</span><b t-esc="cand.phone"/></t>
-            <t t-if="cand.money and cand.money.expected"><span>Expects</span><b><t t-esc="money(cand.money.expected, cand.money.currency)"/> <span class="pbhr-lock"><t t-out="ic('lock',10)"/> <t t-esc="cand.money_who or tr('Recruiters and you')"/></span></b></t>
+            <t t-if="cand.money and cand.money.expected"><span>Expects</span><b><t t-esc="money(cand.money.expected, cand.money.currency)"/> <span class="pbhr-lock"><t t-out="ic('lock',10)"/> <t t-esc="cand.money_who or tr('Recruiters and you')"/></span><small t-if="cand.money.about" class="pbhr-about" t-esc="cand.money.about"/></b></t>
             <t t-if="cand.linkedin and !cand.can_recruit"><span>LinkedIn</span><b><a t-att-href="cand.linkedin" target="_blank" rel="noopener noreferrer" t-esc="cand.linkedin"/></b></t>
             <t t-if="cand.portfolio and !cand.can_recruit"><span>Portfolio</span><b><a t-att-href="cand.portfolio" target="_blank" rel="noopener noreferrer" t-esc="cand.portfolio"/></b></t>
             <t t-if="cand.screen_label"><span>First look</span><b t-esc="cand.screen_label"/></t>

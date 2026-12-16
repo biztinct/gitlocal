@@ -240,7 +240,7 @@
     <details t-if="moneyFold" class="pbgs-card pbor-more" t-att-open="editing and card and card.editable ? true : undefined">
       <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> <t t-esc="words.moneyFold"/></summary>
       <div class="pbgs-pad pbgs-col">
-        <div t-if="moneyFold.cost" t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/></div>
+        <div t-if="moneyFold.cost" t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/><small t-if="costAbout" class="pbgs-sub" t-esc="costAbout"/></div>
         <div class="pbgs-grid">
           <label t-if="moneyFold.currency and opts.currencies.length &gt; 1" class="pbgs-f">
             <span>Currency</span>
@@ -267,7 +267,7 @@
     <!-- OPENROLE P6b: a team head's request — the cost, its currency and when the
          person is needed (the old wizard's step 4); the budget check is beside it -->
     <section t-if="request" class="pbgs-card pbgs-pad pbgs-col">
-      <div t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/></div>
+      <div t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/><small t-if="costAbout" class="pbgs-sub" t-esc="costAbout"/></div>
       <div class="pbgs-grid">
         <label t-attf-class="pbgs-f {{err('currency_id') ? 'is-bad' : ''}}">
           <span>Currency<em aria-hidden="true">*</em></span>
@@ -289,7 +289,7 @@
       <section class="pbgs-card pbgs-pad pbgs-col pbor-reqcard">
         <h3 t-esc="words.requestTitle"/>
         <p class="pbgs-sub"><b t-esc="card.label"/><t t-if="waitsLine"><span aria-hidden="true"> · </span><t t-esc="waitsLine"/></t></p>
-        <div t-if="card.rows.length" class="pbgs-facts"><t t-foreach="card.rows" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b t-esc="ft[1]"/></t></div>
+        <div t-if="card.rows.length" class="pbgs-facts"><t t-foreach="card.rows" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b><t t-esc="ft[1]"/><small t-if="ft[2]" class="pbhr-about" t-esc="ft[2]"/></b></t></div>
         <div class="pbor-template-row">
           <button type="button" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.api.goRequest()"><t t-out="icon('arrowUpRight',15)"/><t t-esc="words.goRequest"/></button>
         </div>
@@ -301,7 +301,7 @@
       <h3>The request is already under way</h3>
       <p class="pbgs-sub"><b t-esc="requestLabel"/></p>
       <p class="pbgs-sub">It carries on as it is. Nothing here changes it.</p>
-      <div t-if="motionFacts.length" class="pbgs-facts pbor-motion"><t t-foreach="motionFacts" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b t-esc="ft[1]"/></t></div>
+      <div t-if="motionFacts.length" class="pbgs-facts pbor-motion"><t t-foreach="motionFacts" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b><t t-esc="ft[1]"/><small t-if="ft[2]" class="pbhr-about" t-esc="ft[2]"/></b></t></div>
     </section>
     <t t-else="">
       <section class="pbgs-card pbgs-pad pbgs-col">
@@ -335,7 +335,7 @@
       </section>
 
       <section t-if="r.pb_signoff_path === 'figures'" class="pbgs-card pbgs-pad pbgs-col">
-        <div t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/></div>
+        <div t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/><small t-if="costAbout" class="pbgs-sub" t-esc="costAbout"/></div>
         <div class="pbgs-grid">
           <label t-if="opts.currencies.length &gt; 1" class="pbgs-f">
             <span>Currency</span>
@@ -366,7 +366,7 @@
             <small t-if="err('pb_outside_agreed_on')" class="pbor-err" role="alert" t-esc="err('pb_outside_agreed_on')"/>
           </label>
         </div>
-        <div t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/></div>
+        <div t-att-id="fid('budget_cost')" tabindex="-1"><GsBigNumber t-props="costProps"/><small t-if="costAbout" class="pbgs-sub" t-esc="costAbout"/></div>
         <div t-if="canConfirm" class="pbor-confirm">
           <span>A recruiter recorded this. As talent lead you can confirm it now.</span>
           <button type="button" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.api.confirmAgreed()"><t t-out="icon('checkCheck',15)"/>Confirm the sign-off</button>
@@ -888,7 +888,7 @@
         </div>
       </div>
       <div class="pbgs-pv-b">
-        <div class="pbgs-facts"><t t-foreach="facts" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b t-att-class="ft[2] ? 'is-no' : ''" t-esc="ft[1]"/></t></div>
+        <div class="pbgs-facts"><t t-foreach="facts" t-as="ft" t-key="ft_index"><span t-esc="ft[0]"/><b t-att-class="ft[2] ? 'is-no' : ''"><t t-esc="ft[1]"/><small t-if="ft[3]" class="pbhr-about" t-esc="ft[3]"/></b></t></div>
         <div t-if="editing" class="pbgs-lab" t-esc="words.summaryLab"/>
         <div t-elif="request" class="pbgs-lab" t-esc="rw.readyToSend"/>
         <div t-else="" class="pbgs-lab">Ready to open</div>

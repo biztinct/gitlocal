@@ -540,11 +540,16 @@ export class PbRoleStudio extends Component {
         if (key === "budget_cost") value = Number(value) || 0;
         if (["pb_target_close_date", "pb_outside_agreed_on"].includes(key)) value = value || false;
         r[key] = value;
+        if (key === "department_id" && !r.id && !this.state.touched.currency_id && !r.budget_cost) {
+            const opts = this.state.data.options;
+            const company = opts.departments.find(d => d.id === value)?.company_id;
+            r.currency_id = opts.money?.[company]?.base || r.currency_id;
+        }
         this.state.touched[key] = true;
         this.state.band = "";
         if (this.state.request) {
             if (key === "budget_cost") this.state.tryCost = null;
-            if (["budget_cost", "currency_id", "department_id"].includes(key)) this.refreshBudget();
+            if (["budget_cost", "currency_id", "department_id", "country_id"].includes(key)) this.refreshBudget();
             return this.markDirty();
         }
         if (key === "role_type" && r.pb_signoff_path === "none" && !REPLACEMENTS.includes(value)) {

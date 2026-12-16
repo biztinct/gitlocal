@@ -4239,6 +4239,9 @@ msgstr "Lanjutkan penyiapan"
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer_line__currency_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__currency_id
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__currency_id
 msgid "Currency"
 msgstr "Mata uang"
 
@@ -4689,6 +4692,7 @@ msgstr "Negara lain"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/models/requisition.py:0
 msgid "Over budget by %s"
 msgstr "Melebihi anggaran %s"
 
@@ -10579,6 +10583,10 @@ msgstr "Komunikasi"
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__company_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__company_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_payroll_calendar_date__company_id
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__company_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate_set__company_id
 msgid "Company"
 msgstr "Perusahaan"
 
@@ -29629,6 +29637,7 @@ msgstr "Hal yang dinilai"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__budget_note
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__budget_display_note
 msgid "What the budget says"
 msgstr "Status anggaran"
 
@@ -33061,6 +33070,7 @@ msgstr "Peramban ini tidak dapat menyalinnya."
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/requests_p3.py:0
+#: code:addons/pb_hiring/models/requisition.py:0
 msgid "This fits within the budget."
 msgstr "Jumlahnya masih dalam anggaran."
 
@@ -41579,3 +41589,253 @@ msgstr "Mari berbincang"
 #: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+msgid "About %(amount)s (rate of %(date)s)"
+msgstr "Sekitar %(amount)s (kurs tanggal %(date)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Hiring currency saved."
+msgstr "Mata uang perekrutan disimpan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "%s is now in use."
+msgstr "%s kini aktif."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Rates saved."
+msgstr "Kurs disimpan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Choose a currency."
+msgstr "Pilih mata uang."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Switch on %s first."
+msgstr "Aktifkan %s terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "The hiring currency changed to %s. Check the rates again."
+msgstr "Mata uang perekrutan berubah menjadi %s. Periksa kembali kursnya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Choose a date for %s up to one year from today."
+msgstr "Pilih tanggal untuk %s paling lambat satu tahun dari hari ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Check the rates for %s."
+msgstr "Periksa kurs untuk %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Last saved by %(name)s on %(date)s"
+msgstr "Terakhir disimpan oleh %(name)s pada %(date)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Rates missing"
+msgstr "Kurs belum lengkap"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "You do not need a rate for %s."
+msgstr "Anda tidak perlu memasukkan kurs untuk %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Type a number above zero for %s."
+msgstr "Masukkan angka di atas nol untuk %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Enter only one rate for %s."
+msgstr "Masukkan satu kurs saja untuk %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Check the rates"
+msgstr "Periksa kurs"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Up to date"
+msgstr "Terkini"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Currency and rates"
+msgstr "Mata uang dan kurs"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__base_currency_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate_set__base_currency_id
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_currency_id
+msgid "Hiring currency"
+msgstr "Mata uang perekrutan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "New roles start in this currency. Roles already open keep theirs."
+msgstr "Posisi baru memakai mata uang ini. Posisi yang sudah dibuka tetap memakai mata uang sebelumnya."
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__date_from
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate_set__date_from
+msgid "Rates from"
+msgstr "Kurs mulai"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Not in use yet"
+msgstr "Belum aktif"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Switch on"
+msgstr "Aktifkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Add a currency"
+msgstr "Tambah mata uang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Save rates"
+msgstr "Simpan kurs"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Used only for the 'about' amounts and budget checks in Hiring. Payroll and finance reports are not affected."
+msgstr "Hanya untuk perkiraan jumlah dan pemeriksaan anggaran dalam Perekrutan. Penggajian dan laporan keuangan tidak terpengaruh."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Saved rates"
+msgstr "Kurs tersimpan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "Worked out at the rate of %s."
+msgstr "Dihitung dengan kurs tanggal %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "Type a rate in Hiring set-up to compare them."
+msgstr "Masukkan kurs di Pengaturan perekrutan untuk membandingkannya."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_rate
+msgid "Hiring exchange rate"
+msgstr "Kurs perekrutan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_rate_set
+msgid "Hiring rates by date"
+msgstr "Kurs perekrutan per tanggal"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_money
+msgid "Hiring money"
+msgstr "Dana perekrutan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.rule,name:pb_hiring.rule_hiring_rate_company
+#: model:ir.rule,name:pb_hiring.rule_hiring_rate_set_company
+msgid "Hiring rates by company"
+msgstr "Kurs perekrutan per perusahaan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate_set__blank_ids
+msgid "Currencies without a rate"
+msgstr "Mata uang tanpa kurs"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__units
+msgid "Units"
+msgstr "Jumlah unit"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.constraint,message:pb_hiring.constraint_pb_hiring_rate_one_rate
+msgid "There is already a rate for this currency and date."
+msgstr "Sudah ada kurs untuk mata uang dan tanggal ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.constraint,message:pb_hiring.constraint_pb_hiring_rate_set_one_set
+msgid "There are already rates for this date."
+msgstr "Sudah ada kurs untuk tanggal ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "We could not check this against the budget."
+msgstr "Kami belum bisa membandingkan permintaan ini dengan anggaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "This request is priced in %(asked)s and the budget for %(dept)s is kept in %(held)s."
+msgstr "Permintaan ini menggunakan %(asked)s, sedangkan anggaran %(dept)s menggunakan %(held)s."

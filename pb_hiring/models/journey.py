@@ -691,7 +691,7 @@ class HiringJourney(models.AbstractModel):
         return {'brand': company._hiring_brand(),
                 'requestor': self.env.user.name,
                 'currencies': self.env['res.currency'].search_read([('active', '=', True)], ['name']),
-                'currency_id': company.currency_id.id,
+                'currency_id': self.env['pb.hiring.money'].hiring_currency(company).id,
                 'countries': self.env['res.country'].search_read([], ['name']),
                 'message_fields': {t.key: sorted(set(re.findall(r'{{\s*(\w+)\s*}}', t.subject + t.body)) -
                     {'first_name', 'name', 'role', 'brand', 'website', 'linkedin', 'company_intro', 'sender_name', 'hr_name'})

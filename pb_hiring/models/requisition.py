@@ -13,9 +13,8 @@ THE BUDGET ANSWER IS ALLOWED TO BE "I DO NOT KNOW", and that is the whole
 design. A department with no budget rows is not within budget and it is not
 over budget: nobody has said. R23 and R88 between them say a number built on a
 missing rate or a missing row is a lie rather than an estimate, so the third
-answer exists and is shown in those words. No conversion is attempted either:
-if the request is priced in a currency the budget rows are not in, the honest
-answer is the same one.
+answer exists and is shown in those words. Only a dated rate entered in
+Hiring can make two different currencies comparable.
 
 FOUR THINGS HAPPEN WHEN THE WHOLE ROUTE SAYS YES, and each of them is in its
 own try/except. R104: the first live contract extension built the contract,
@@ -26,9 +25,11 @@ must never be able to fail an approval.
 
 import logging
 
+from psycopg2 import DatabaseError
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools.misc import formatLang
+from odoo.tools.misc import formatLang, format_date
 
 from .hiring_common import (
     selection_labels,
@@ -165,7 +166,7 @@ class PbHiringRequisition(models.Model):
     # ------------------------------------------------------------- the money
     currency_id = fields.Many2one(
         'res.currency', string='Currency', required=True,
-        default=lambda self: self.env.company.currency_id)
+        default=lambda self: self.env['pb.hiring.money'].hiring_currency(self.env.company))
     budget_cost = fields.Monetary(
         string='What it is expected to cost', currency_field='currency_id',
         tracking=True,
@@ -186,6 +187,9 @@ class PbHiringRequisition(models.Model):
                                         copy=False)
     budget_note = fields.Char(string='What the budget says', readonly=True,
                               copy=False)
+
+    budget_display_note = fields.Char(
+        string='What the budget says', compute='_compute_budget_display_note')
 
     # ------------------------------------------------------ what it produces
     state = fields.Selection(
@@ -251,6 +255,10 @@ class PbHiringRequisition(models.Model):
         if not self.env.su:
             self._require_raise()
         for vals in vals_list:
+            if (vals.get('company_id') and 'currency_id' not in vals
+                    and not self.env.context.get('default_currency_id')):
+                company = self.env['res.company'].browse(vals['company_id'])
+                vals['currency_id'] = self.env['pb.hiring.money'].hiring_currency(company).id
             if not vals.get('name') or vals['name'] == _('New'):
                 seq = self.env['ir.sequence'].sudo().next_by_code(
                     'pb.hiring.requisition')
@@ -335,7 +343,7 @@ class PbHiringRequisition(models.Model):
         months = Budget._fy_months(fy)
         return months[0], months[-1], fy
 
-    def _read_budget(self):
+    def _read_budget(self, *, for_display=False):
         """(status, remaining, currency, note) for ONE request.
 
         `sudo()` with the company clause written out, never sudo instead of
@@ -366,34 +374,83 @@ class PbHiringRequisition(models.Model):
                 "two figures cannot honestly be compared.",
                 self.department_id.name))
         currency = currencies[:1] or self.currency_id
-        # NO CONVERSION, EVER (R23/R88). A rate that is missing reads as 1.0
-        # and turns twenty-six thousand dong into a dollar without a word.
-        if self.currency_id and currency and self.currency_id != currency:
-            return ('unknown', 0.0, currency, _(
+        # Only a typed Hiring rate can justify a comparison. A missing
+        # rate means unknown: treating the two amounts as equal can hide an overrun.
+        quote = self._budget_quote(currency)
+        if not quote['known']:
+            # Keep the original wording in mail and sign-off snapshots. Only
+            # an interactive reader who can edit rates gets the next step.
+            if not for_display:
+                return ('unknown', 0.0, currency, _(
+                    "This request is priced in %(asked)s and the budget for %(dept)s "
+                    "is kept in %(held)s. Payobook does not guess an exchange rate, "
+                    "so nobody can say whether it fits.",
+                    asked=self.currency_id.name, dept=self.department_id.name,
+                    held=currency.name))
+            note = _(
                 "This request is priced in %(asked)s and the budget for %(dept)s "
-                "is kept in %(held)s. Payobook does not guess an exchange rate, "
-                "so nobody can say whether it fits.",
+                "is kept in %(held)s.",
                 asked=self.currency_id.name, dept=self.department_id.name,
-                held=currency.name))
+                held=currency.name)
+            if self.env['pb.hiring'].sudo(False)._can_write():
+                note += ' ' + _("Type a rate in Hiring set-up to compare them.")
+            return 'unknown', 0.0, currency, note
+        suffix = ' ' + _("Worked out at the rate of %s.", format_date(
+            self.env, quote['date'], date_format='d MMM y')) if quote['date'] else ''
 
         budgeted = sum(rows.mapped('forecast_cost'))
         spent = sum(rows.mapped('actual_cost'))
         remaining = currency.round(budgeted - spent) if currency \
             else budgeted - spent
-        asked = self.budget_cost or 0.0
+        asked = quote['amount']
         if asked <= remaining:
             note = _("%(left)s of the %(dept)s budget is unspent this year, "
                      "and this role asks for %(asked)s of it.",
                      left=self._money(remaining, currency),
                      dept=self.department_id.name,
                      asked=self._money(asked, currency))
-            return ('within', remaining, currency, note)
+            return ('within', remaining, currency, note + suffix)
         over = currency.round(asked - remaining) if currency \
             else asked - remaining
         note = _("This asks for %(over)s more than the %(dept)s budget has "
                  "left this year.", over=self._money(over, currency),
                  dept=self.department_id.name)
-        return ('over', remaining, currency, note)
+        return ('over', remaining, currency, note + suffix)
+
+    def _budget_summary(self):
+        """Use the saved figures on the board without rechecking every department."""
+        if not self.budget_note:
+            return ''
+        if self.budget_status == 'over':
+            return _("Over budget by %s", self._money(
+                self.budget_over_by, self.budget_currency_id or self.currency_id))
+        if self.budget_status == 'within':
+            return _("This fits within the budget.")
+        return _("We could not check this against the budget.")
+
+    @api.depends_context('lang', 'uid')
+    @api.depends('budget_note', 'budget_status', 'budget_remaining', 'budget_currency_id',
+                 'budget_over_by', 'budget_cost', 'currency_id', 'department_id', 'budget_confirmed')
+    def _compute_budget_display_note(self):
+        # A read must never update the saved check or its sign-off copy. A new
+        # financial year, budget edit or rate can make today's answer different.
+        for rec in self:
+            rec.budget_display_note = rec._budget_summary()
+            if not rec.budget_note:
+                continue
+            status, left, currency, note = rec._read_budget(for_display=True)
+            if (status == rec.budget_status and currency == rec.budget_currency_id
+                    and left == rec.budget_remaining
+                    and (status != 'over' or rec._budget_over(left, currency) == rec.budget_over_by)):
+                rec.budget_display_note = note
+
+    def _budget_quote(self, currency):
+        return self.env['pb.hiring.money'].about(
+            self.budget_cost or 0.0, self.currency_id, currency, self.company_id)
+
+    def _budget_over(self, remaining, currency):
+        asked = self._budget_quote(currency)['amount']
+        return currency.round(asked - remaining)
 
     @api.model
     def _money(self, amount, currency):
@@ -416,6 +473,9 @@ class PbHiringRequisition(models.Model):
         for rec in self:
             try:
                 status, remaining, currency, note = rec._read_budget()
+            except DatabaseError:
+                # The caller's savepoint must see a failed SQL statement to roll it back.
+                raise
             except Exception:           # noqa: BLE001
                 _logger.warning('pb_hiring: the budget read failed on %s',
                                 rec.id, exc_info=True)
@@ -424,8 +484,7 @@ class PbHiringRequisition(models.Model):
                 raise
             over = 0.0
             if status == 'over':
-                over = (currency.round(rec.budget_cost - remaining)
-                        if currency else rec.budget_cost - remaining)
+                over = rec._budget_over(remaining, currency)
             rec.sudo().write({
                 'budget_status': status,
                 'budget_remaining': remaining,
@@ -447,7 +506,7 @@ class PbHiringRequisition(models.Model):
                        else 'warning',
                        'title': selection_labels(self.env, 'pb.hiring.requisition', 'budget_status').get(self.budget_status,
                                                         ''),
-                       'message': self.budget_note or '',
+                       'message': self.budget_display_note or '',
                        'sticky': False},
         }
 

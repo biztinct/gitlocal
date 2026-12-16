@@ -49,6 +49,7 @@
 
         <!-- ============ RFIT F2: COUNTRIES, WHO SEES WHAT ============ -->
         <t t-call="pb_hiring.F2SetupCountries"/>
+        <t t-call="pb_hiring.HiringMoney"/>
         <t t-call="pb_hiring.F2SetupVisibility"/>
 
         <!-- ============ STAGES ============ -->

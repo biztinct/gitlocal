@@ -53,6 +53,11 @@ class PbHiringAutomation(models.AbstractModel):
                   'lead_told': 0,
                   'documents': 0, 'doc_overdue': 0, 'cover_started': 0,
                   'cover_ended': 0}
+        try:
+            with self.env.cr.savepoint():
+                self.env['pb.hiring']._refresh_started_rates()
+        except Exception:               # noqa: BLE001 — a job never raises
+            _logger.warning('pb_hiring: the started rates were not applied', exc_info=True)
         for key, fn in (('jd', self._nudge_adverts),
                         ('recruiter', self._nudge_open_roles),
                         ('late_feedback', self._chase_late_feedback),

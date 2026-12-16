@@ -17813,6 +17813,7 @@ msgstr "Con số này cao hơn %(what)s là %(over)s. %(who)s sẽ được báo
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/requests_p3.py:0
+#: code:addons/pb_hiring/models/requisition.py:0
 msgid "This fits within the budget."
 msgstr "Con số này nằm trong ngân sách."
 
@@ -24399,6 +24400,9 @@ msgstr "Tiếp tục thiết lập"
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer_line__currency_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__currency_id
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__currency_id
 msgid "Currency"
 msgstr "Tiền tệ"
 
@@ -24793,6 +24797,7 @@ msgstr "Quốc gia khác"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
+#: code:addons/pb_hiring/models/requisition.py:0
 msgid "Over budget by %s"
 msgstr "Vượt ngân sách %s"
 
@@ -28271,6 +28276,10 @@ msgstr "Bình luận"
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_step__company_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__company_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_payroll_calendar_date__company_id
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__company_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate_set__company_id
 msgid "Company"
 msgstr "Công ty"
 
@@ -37827,6 +37836,7 @@ msgstr "Nội dung đánh giá"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__budget_note
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__budget_display_note
 msgid "What the budget says"
 msgstr "Tình hình ngân sách"
 
@@ -41704,3 +41714,253 @@ msgstr "Cùng trao đổi"
 #: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Bahasa Indonesia"
 msgstr "Tiếng Indonesia"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+msgid "About %(amount)s (rate of %(date)s)"
+msgstr "Khoảng %(amount)s (tỷ giá ngày %(date)s)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Hiring currency saved."
+msgstr "Đã lưu tiền tệ tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "%s is now in use."
+msgstr "Đã bật %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Rates saved."
+msgstr "Đã lưu tỷ giá."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Choose a currency."
+msgstr "Chọn một loại tiền tệ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Switch on %s first."
+msgstr "Hãy bật %s trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "The hiring currency changed to %s. Check the rates again."
+msgstr "Tiền tệ tuyển dụng đã đổi sang %s. Hãy kiểm tra lại tỷ giá."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Choose a date for %s up to one year from today."
+msgstr "Chọn ngày áp dụng cho %s không quá một năm kể từ hôm nay."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Check the rates for %s."
+msgstr "Kiểm tra tỷ giá cho %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Last saved by %(name)s on %(date)s"
+msgstr "%(name)s lưu lần cuối vào ngày %(date)s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Rates missing"
+msgstr "Thiếu tỷ giá"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "You do not need a rate for %s."
+msgstr "Bạn không cần nhập tỷ giá cho %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Type a number above zero for %s."
+msgstr "Nhập một số lớn hơn 0 cho %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Enter only one rate for %s."
+msgstr "Chỉ nhập một tỷ giá cho %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Check the rates"
+msgstr "Kiểm tra tỷ giá"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+msgid "Up to date"
+msgstr "Đã cập nhật"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Currency and rates"
+msgstr "Tiền tệ và tỷ giá"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__base_currency_id
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate_set__base_currency_id
+#: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_currency_id
+msgid "Hiring currency"
+msgstr "Tiền tệ tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "New roles start in this currency. Roles already open keep theirs."
+msgstr "Vị trí mới dùng loại tiền này. Vị trí đã mở vẫn giữ loại tiền cũ."
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__date_from
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate_set__date_from
+msgid "Rates from"
+msgstr "Tỷ giá từ ngày"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Not in use yet"
+msgstr "Chưa sử dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Switch on"
+msgstr "Bật"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Add a currency"
+msgstr "Thêm tiền tệ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Save rates"
+msgstr "Lưu tỷ giá"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Used only for the 'about' amounts and budget checks in Hiring. Payroll and finance reports are not affected."
+msgstr "Chỉ dùng để ước tính số tiền và kiểm tra ngân sách trong Tuyển dụng. Bảng lương và báo cáo tài chính không bị ảnh hưởng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_money.xml:0
+msgid "Saved rates"
+msgstr "Tỷ giá đã lưu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "Worked out at the rate of %s."
+msgstr "Tính theo tỷ giá ngày %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "Type a rate in Hiring set-up to compare them."
+msgstr "Nhập tỷ giá trong phần Thiết lập tuyển dụng để so sánh."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_rate
+msgid "Hiring exchange rate"
+msgstr "Tỷ giá tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_rate_set
+msgid "Hiring rates by date"
+msgstr "Tỷ giá tuyển dụng theo ngày"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model,name:pb_hiring.model_pb_hiring_money
+msgid "Hiring money"
+msgstr "Tiền tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.rule,name:pb_hiring.rule_hiring_rate_company
+#: model:ir.rule,name:pb_hiring.rule_hiring_rate_set_company
+msgid "Hiring rates by company"
+msgstr "Tỷ giá tuyển dụng theo công ty"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate_set__blank_ids
+msgid "Currencies without a rate"
+msgstr "Tiền tệ chưa có tỷ giá"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_rate__units
+msgid "Units"
+msgstr "Số đơn vị"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.constraint,message:pb_hiring.constraint_pb_hiring_rate_one_rate
+msgid "There is already a rate for this currency and date."
+msgstr "Đã có tỷ giá cho loại tiền và ngày này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/hiring_money.py:0
+#: model:ir.model.constraint,message:pb_hiring.constraint_pb_hiring_rate_set_one_set
+msgid "There are already rates for this date."
+msgstr "Đã có tỷ giá cho ngày này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "We could not check this against the budget."
+msgstr "Chưa thể đối chiếu yêu cầu này với ngân sách."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/requisition.py:0
+msgid "This request is priced in %(asked)s and the budget for %(dept)s is kept in %(held)s."
+msgstr "Yêu cầu này tính bằng %(asked)s còn ngân sách của %(dept)s được ghi bằng %(held)s."

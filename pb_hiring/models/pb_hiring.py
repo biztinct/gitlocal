@@ -219,9 +219,10 @@ class PbHiring(models.AbstractModel):
     def _departments(self, co_ids):
         """Sorted in PYTHON: `complete_name` is computed and not stored on
         this build, so ORDER BY it dies (R91)."""
+        # Only labels and company IDs for departments in the allowed companies.
         rows = self.env['hr.department'].sudo().search_read(
-            [('company_id', 'in', co_ids)], ['id', 'name'], limit=400)
-        return sorted([{'id': r['id'], 'name': r['name'] or ''}
+            [('company_id', 'in', co_ids)], ['id', 'name', 'company_id'], limit=400)
+        return sorted([{'id': r['id'], 'name': r['name'] or '', 'company_id': r['company_id'][0]}
                        for r in rows], key=lambda r: fold(r['name']))
 
     @api.model
@@ -269,9 +270,10 @@ class PbHiring(models.AbstractModel):
             'waiting_mine': waiting_mine,
             'budget_status': req.budget_status or 'unknown',
             'budget_label': selection_labels(self.env, 'pb.hiring.requisition', 'budget_status').get(req.budget_status, ''),
-            'budget_note': req.budget_note or '',
+            'budget_note': req._budget_summary(),
             'budget_cost': req.budget_cost or 0.0,
             'budget_over_by': req.budget_over_by or 0.0,
+            'budget_currency': (req.budget_currency_id or req.currency_id).name or '',
             'currency': req.currency_id.name or '',
             'recruiter_id': recruiter.id,
             'recruiter': recruiter.name or '',
@@ -662,7 +664,7 @@ class PbHiring(models.AbstractModel):
         req = self._get(payload)
         req._refresh_budget()
         return {'id': req.id, 'budget_status': req.budget_status,
-                'note': req.budget_note or ''}
+                'note': req.budget_display_note or ''}
 
     def _act_open_role(self, payload):
         """"Open for candidates" (RECRUIT P3): any recruiter, any time."""

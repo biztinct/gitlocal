@@ -209,7 +209,7 @@ class PbHiringP4(models.AbstractModel):
     def _mask_money_row(self, row):
         row.update({
             'budget_cost': 0.0, 'budget_over_by': 0.0, 'budget_note': '',
-            'budget_flag': '', 'budget_status': 'hidden',
+            'budget_flag': '', 'budget_status': 'hidden', 'budget_currency': '',
             'budget_label': _('Budget: hiring team only'), 'money_locked': True,
         })
         return row
@@ -231,6 +231,16 @@ class PbHiringP4(models.AbstractModel):
             row.update({'monthly_total': None, 'annual_total': None, 'money_locked': True})
             for line in row.get('lines') or []:
                 line['amount'] = None
+        elif full:
+            # Only the hiring reader who received the original totals.
+            visible = offer.sudo()
+            company = visible.company_id
+            money = self.env['pb.hiring.money']
+            target = money.hiring_currency(company)
+            for key in ('monthly_total', 'annual_total'):
+                line = money._line(row[key], visible.currency_id, target, company)
+                if line:
+                    row[key + '_about'] = line
         return row
 
     @api.model
@@ -352,6 +362,17 @@ class PbHiringP4(models.AbstractModel):
             journey = row.get('journey') or {}
             if journey.get('bgv'):
                 journey['bgv'] = {}
+        # Work from the final, masked payload, including the request writer.
+        figures = (row.get('request') or {}).get('figures')
+        if figures:
+            money = self.env['pb.hiring.money']
+            for key in ('expected', 'confirmed', 'dept_remaining'):
+                if key == 'dept_remaining' and figures['status'] == 'unknown':
+                    continue
+                src = (req.budget_currency_id if key == 'dept_remaining' else False) or req.currency_id
+                line = money._line(figures[key], src, req.country_id.currency_id, req.company_id)
+                if line:
+                    figures[key + '_about'] = line
         row['share_defaults'] = self._safe(lambda: self._share_defaults(req), default={})
         row['can_bank'] = bool(self._hiring_group())
         return row
@@ -468,8 +489,7 @@ class PbHiringP4(models.AbstractModel):
         if 'scorecards' in parts:
             out['scorecards'] = res.get('scorecards') or []
         if 'expected_pay' in parts and 'salary_expected' in app._fields and app.salary_expected:
-            out['money'] = {'expected': app.salary_expected or 0.0,
-                            'currency': self._pb_expected_currency(app)}   # RF38
+            out['money'] = self._expected_pay(app)
         files = parts & set(FILE_PARTS)
         docs = self._doc_rows(app, parts=files, tokenised=True) if files else []
         out['documents'] = docs

@@ -126,8 +126,9 @@
                         </group>
                     </group>
                     <div class="alert alert-info" role="status"
-                         invisible="not budget_note">
-                        <field name="budget_note" readonly="1" nolabel="1"/>
+                         invisible="not budget_display_note">
+                        <field name="budget_note" invisible="1"/>
+                        <field name="budget_display_note" readonly="1" nolabel="1"/>
                     </div>
                     <group>
                         <group string="Who is involved">

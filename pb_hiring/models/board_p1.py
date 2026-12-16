@@ -927,7 +927,7 @@ class PbHiringBoardP1(models.AbstractModel):
     def _pb_expected_currency(self, app):
         """RFIT F4 (RF38): the currency an expected-pay figure is IN, by name.
 
-        The figure is never converted, so the label must be the currency the
+        The original figure keeps its label: the currency the
         candidate typed it against: the one the application form recorded
         with the answer, else the role's country's currency (what the form
         shows), else the request's budget currency, and only then the
@@ -944,6 +944,20 @@ class PbHiringBoardP1(models.AbstractModel):
         cur = (req.country_id.currency_id if req and req.country_id else False) \
             or (req.currency_id if req else False) or app.company_id.currency_id
         return cur.name or ''
+
+    @api.model
+    def _expected_pay(self, app):
+        code = self._pb_expected_currency(app)
+        data = {'expected': app.salary_expected or 0.0, 'currency': code}
+        company = app.pb_requisition_id.company_id or app.company_id
+        if company and data['expected'] and isinstance(code, str) and code:
+            src = self.env['res.currency'].with_context(active_test=False).search(
+                [('name', '=', code)], limit=1)
+            money = self.env['pb.hiring.money']
+            line = money._line(data['expected'], src, money.hiring_currency(company), company)
+            if line:
+                data['about'] = line
+        return data
 
     @api.model
     def get_candidate(self, applicant_id):
@@ -965,10 +979,7 @@ class PbHiringBoardP1(models.AbstractModel):
         money = None
         if can_recruit and 'salary_expected' in app._fields:
             proposed = app['salary_proposed'] if 'salary_proposed' in app._fields else 0.0
-            money = {'expected': app.salary_expected or 0.0,
-                     'proposed': proposed or 0.0,
-                     # RFIT F4 (RF38): the currency the candidate answered in.
-                     'currency': self._pb_expected_currency(app)}
+            money = dict(self._expected_pay(app), proposed=proposed or 0.0)
         touch = app.pb_application_touch if isinstance(app.pb_application_touch, dict) else {}
         linkedin = app.pb_linkedin or (app['linkedin_profile'] if 'linkedin_profile' in app._fields else '') or ''
         return {

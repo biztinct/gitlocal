@@ -44,7 +44,7 @@ published choice ("no approval needed"), never an escalation outcome.
     # 19.0.1.13.0 — LEAVEUNIFY: an "only when" rule with no answer chosen is
     # refused at publish and, on a route already published, asks instead of
     # skipping; `restart` sends a request approved with nobody asked again.
-    'version': '19.0.1.14.0',
+    'version': '19.0.1.14.1',
     'category': 'Extra Tools',
     'license': 'LGPL-3',
     'author': 'Payobook',
