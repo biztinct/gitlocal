@@ -134,7 +134,8 @@ class PbHiringP7(models.AbstractModel):
         if not req.job_id:
             return {}
         groups = self.env['hr.applicant'].sudo().with_context(active_test=False)._read_group(
-            [('job_id', '=', req.job_id.id), ('source_id', '!=', False)],
+            [('job_id', '=', req.job_id.id), ('source_id', '!=', False),
+            '|', ('pb_merged_into_id', '=', False), ('pb_merged_elsewhere', '=', True)],
             ['source_id'], ['__count'])
         return {src.id: n for src, n in groups}
 

@@ -332,9 +332,9 @@ class PbHiringAnalytics(models.AbstractModel):
         jobs = requests.mapped('job_id')
         if not jobs:
             return []
-        applicants = self.env['hr.applicant'].sudo().with_context(
-            active_test=False).search([('job_id', 'in', jobs.ids)],
-                                      limit=SCAN_LIMIT)
+        applicants = self.env['hr.applicant'].sudo().with_context(active_test=False).search([
+            ('job_id', 'in', jobs.ids), '|', ('pb_merged_into_id', '=', False),
+            ('pb_merged_elsewhere', '=', True)], limit=SCAN_LIMIT)
         hired = {o.applicant_id.id for o in self.env['pb.hiring.offer'].sudo()
                  .search([('requisition_id', 'in', requests.ids),
                           ('state', '=', 'joined')])}

@@ -137,6 +137,7 @@
                   <span class="pbhr-p9-who">
                     <span class="pbhr-cand-av" t-att-class="'pbhr-av--' + (cdr.id % 6)" t-esc="initials(cdr.name)"/>
                     <b t-esc="cdr.name"/>
+                    <small t-if="cdr.applications_label" class="pbhr-apps-count" t-esc="cdr.applications_label"/>
                   </span>
                 </td>
                 <td><span class="pbhr-p9-rolechip" t-esc="cdr.role"/></td>

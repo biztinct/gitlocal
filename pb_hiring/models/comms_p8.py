@@ -295,6 +295,8 @@ class PbHiringComms(models.AbstractModel):
             or self.env.company
         out = {'status': '', 'mail_id': False, 'lang': 'en_US', 'fell_back': False,
                'subject': '', 'missing': []}
+        if app and app.pb_merged_into_id:
+            return dict(out, status='mail_off')
         if gate and not dry and not flag(self.env, P_CANDIDATE_MAIL):
             return dict(out, status='mail_off')
         address = (email_to or (app.email_from if app else '') or '').strip()
@@ -741,6 +743,8 @@ class HiringInterviewComms(models.Model):
         return values
 
     def _send(self, xmlid, to, with_ics=False, ics_name='interview.ics'):
+        if self.sudo().applicant_id.pb_merged_into_id:
+            return False
         key = RETIRED.get(xmlid)
         cand = (self.sudo().candidate_email or '').strip().lower()
         if not key or not to or (to or '').strip().lower() != cand:

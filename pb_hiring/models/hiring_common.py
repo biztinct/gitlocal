@@ -232,6 +232,7 @@ STEP_KINDS = [
 ]
 
 REFERRAL_STATES = [
+    ('merged', 'Merged'),
     ('received', 'Received'),
     ('in_progress', 'Being looked at'),
     ('hired', 'Joined us'),

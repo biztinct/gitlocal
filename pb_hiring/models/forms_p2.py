@@ -889,7 +889,7 @@ class HiringApplicantForm(models.Model):
         'hr.applicant', string='Possibly the same person as', copy=False,
         ondelete='set null', index='btree_not_null')
     pb_same_person_id = fields.Many2one(
-        'hr.applicant', string='The same person as', copy=False, ondelete='set null')
+        'hr.applicant', string='The same person as', copy=False, index='btree_not_null', ondelete='set null')
 
     def write(self, vals):
         if not self.env.su and set(vals) & {'pb_consent_on', 'pb_consent_text'}:
@@ -911,6 +911,8 @@ class HiringApplicantForm(models.Model):
         since = fields.Datetime.now() - timedelta(days=DUPLICATE_MONTHS * 30)
         return self.sudo().with_context(active_test=False).search(
             [('id', '!=', app.id), ('company_id', '=', app.company_id.id),
+             ('pb_merged_into_id', '=', False), ('pb_anonymised_on', '=', False),
+             ('id', 'not in', app.pb_different_ids.ids),
              ('create_date', '>=', since)] + dom, order='create_date desc, id desc', limit=1)
 
     def _pb_send_received(self):
@@ -1341,21 +1343,6 @@ class PbHiringForms(models.AbstractModel):
         return {'id': form.id, 'note': _('Template put away. Roles that copied it keep their own forms.')}
 
     # ------------------------------------------------------------ the person
-    def _act_same_person(self, payload):
-        """"Same person": linked both ways, no merge (a merge arrives later)."""
-        app = self._applicant(payload.get('applicant_id'))
-        self._require_recruit(app.pb_requisition_id)
-        other = app.pb_possible_duplicate_id or app.pb_same_person_id
-        if not other:
-            raise UserError(_('There is no earlier record to link to.'))
-        if payload.get('undo'):
-            (app | other).write({'pb_same_person_id': False})
-            return {'note': _('No longer marked as the same person.')}
-        app.write({'pb_same_person_id': other.id})
-        other.write({'pb_same_person_id': app.id})
-        return {'note': _('Marked as the same person as %s. Both records stay; nothing is merged.',
-                          other.partner_name or '')}
-
     @api.model
     def _answers(self, app, can_recruit):
         """Every question of the form they answered, in its order, with the
@@ -1424,14 +1411,6 @@ class PbHiringForms(models.AbstractModel):
         res['country'] = app.pb_country_id.name or ''
         if res.get('can_recruit'):
             res['reach_note'] = self._reach_note(app, app.pb_requisition_id)
-        dup = app.pb_possible_duplicate_id
-        same = app.pb_same_person_id
-        other = same or dup
-        res['duplicate'] = {
-            'id': other.id, 'name': other.partner_name or other.email_from or '',
-            'role': other.job_id.name or '', 'applied_on': str((other.create_date or fields.Datetime.now()).date()),
-            'same': bool(same),
-        } if other else None
         return res
 
     def _reach_note(self, app, req):
@@ -1445,9 +1424,14 @@ class PbHiringForms(models.AbstractModel):
         card = super()._card(app, ivs, doc_count, req, now, today, can_recruit)
         if can_recruit:
             card['reach_note'] = self._reach_note(app, req)
-        if app.pb_same_person_id:
+        # Cross-role badges are added once per page after the role gate.
+        previous = app.pb_same_person_id or app.pb_possible_duplicate_id
+        if not previous or previous.pb_requisition_id != req or previous.company_id != app.company_id \
+                or previous.pb_merged_into_id or previous.pb_anonymised_on:
+            previous = False
+        if previous and app.pb_same_person_id:
             card['chips'] = ([{'label': _('Applied before'), 'tone': 'info'}] + card['chips'])[:2]
-        elif app.pb_possible_duplicate_id:
+        elif previous:
             card['chips'] = ([{'label': _('Possibly the same person'), 'tone': 'amber'}] + card['chips'])[:2]
             card['flags'] = card.get('flags', []) + ['duplicate']
         card['lang'] = LANG_SHORT.get(app.pb_lang or '', '') if app.pb_lang and app.pb_lang != 'en_US' else ''
@@ -1461,12 +1445,6 @@ class PbHiringForms(models.AbstractModel):
             for it in items:
                 if it['kind'] == 'applied':
                     it['text'] = '%s (%s)' % (it['text'], lang_word(app.pb_lang))
-        if app.pb_possible_duplicate_id:
-            items.append({'at': str(app.create_date or ''), 'kind': 'note', 'by': '',
-                          'text': _('Possibly the same person as %(who)s, who applied for %(job)s',
-                                    who=app.pb_possible_duplicate_id.partner_name or '',
-                                    job=app.pb_possible_duplicate_id.job_id.name or '')})
-            items.sort(key=lambda r: r['at'], reverse=True)
         return items
 
     @api.model

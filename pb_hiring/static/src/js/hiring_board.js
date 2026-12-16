@@ -29,6 +29,7 @@
  * a role are the hiring MANAGER's.
  */
 import { Component, markup, useState, onWillStart, useRef, useExternalListener, onWillUnmount } from "@odoo/owl";
+import { CandidateApplications } from "./candidate_applications";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -246,7 +247,7 @@ class CandidateEmails extends Component {
 
 export class PbHiringBoard extends Component {
     static template = "pb_hiring.PbHiringBoard";
-    static components = { PbFilterLayout, CandidateEmails };
+    static components = { PbFilterLayout, CandidateEmails, CandidateApplications };
     static props = ["*"];
 
     get labels() {
@@ -2237,10 +2238,21 @@ export class PbHiringBoard extends Component {
      *  Looked up by registry, so this screen never imports the strip. */
     get wfStrip() { return registry.category("pb_record_strips").get("workflow", null); }
 
-    // RECRUIT P2: "Same person" links the two records both ways; no merge.
-    async samePerson(cand, undo = false) {
-        const res = await this.act("same_person", { applicant_id: cand.id, undo }, { reload: false });
-        if (res) { await this.openCand(cand.id, { quiet: true }); await this.reloadRole(); }
+    async openApplication(row) {
+        if (this.state.drawer && this.state.drawer.id !== row.role_id) {
+            await this.openRole(row.role_id);
+        }
+        await this.openCand(row.id);
+        const drawer = document.querySelector(".pbhr .pbhr-cdrawer");
+        if (drawer) { drawer.scrollTop = 0; }
+    }
+
+    async applicationsChanged(row, note) {
+        this.notif.add(note, { type: "success" });
+        this.closeCand();
+        this.clearSel();
+        await Promise.all([this.reloadRole(), this.refreshKitList()]);
+        await this.openApplication(row);
     }
 
     // RECRUIT P2: the role's application form — edit it, or start again
@@ -2339,6 +2351,8 @@ export class PbHiringBoard extends Component {
     }
 
     onKey(ev) {
+        const apps = ev.target?.closest?.(".pbhr-apps");
+        if (apps && (ev.key !== "Escape" || apps.classList.contains("is-editing"))) { return; }
         if (this.state.view !== "role") { return; }
         const t = ev.target;
         const typing = t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
@@ -2364,6 +2378,7 @@ export class PbHiringBoard extends Component {
             if (key === "ArrowDown" || key === "ArrowRight") { ev.preventDefault(); this.stepCand(1); return; }
             if (key === "ArrowUp" || key === "ArrowLeft") { ev.preventDefault(); this.stepCand(-1); return; }
             const c = this.state.cand;
+            if (c.merged) { return; }
             if ((key === "m" || key === "M") && this.canMove) { ev.preventDefault(); this.openMoveMenu([c.id]); return; }
             if ((key === "e" || key === "E") && c.can_recruit) { ev.preventDefault(); this.startMessage({ id: c.id, name: c.name }); return; }
             if (key === "n" || key === "N") { ev.preventDefault(); this.startNoteFor(c.id, c.name); return; }

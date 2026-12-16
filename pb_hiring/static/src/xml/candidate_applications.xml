@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_hiring.CandidateApplications">
+    <section class="pbhr-cd-sec pbhr-apps" t-att-class="{ 'is-editing': state.mode }" aria-label="Applications" t-on-keydown="handleKey">
+      <div class="pbhr-apps-head">
+        <h3 tabindex="-1" t-ref="heading"><t t-out="ic('briefcase', 15)"/> Applications</h3>
+        <button t-if="!state.mode and !props.candidate.merged and available.length > 1" type="button"
+                class="pbim-btn ghost" t-att-disabled="state.busy" t-on-click="() => this.panel('merge')">Merge into one</button>
+        <button t-if="!state.mode and data.undo" type="button" class="pbim-btn ghost"
+                t-att-disabled="state.busy" t-on-click="() => this.panel('undo')">Take apart</button>
+      </div>
+      <p t-if="data.agencies.length > 1"><b>Agencies</b> · <t t-esc="data.agencies.join(' · ')"/></p>
+      <p t-if="data.claims.length > 1"><b>Referrals</b> · <t t-esc="data.claims.join(' · ')"/></p>
+      <p t-if="data.again" class="pbhr-apps-highlight" t-esc="data.again"/>
+      <t t-if="!state.mode">
+        <div t-foreach="data.rows" t-as="row" t-key="row.id" class="pbhr-apps-item"
+             t-att-class="{ 'is-current': row.id === props.candidate.id }">
+          <button type="button" class="pbhr-apps-open" t-att-disabled="state.busy or row.id === props.candidate.id"
+                  t-on-click="() => props.open(row)">
+            <b t-esc="row.role"/> <strong t-if="row.id === props.candidate.id">This one</strong>
+            <span><t t-esc="row.date"/> · <t t-esc="row.stage"/><t t-if="row.result"> · <t t-esc="row.result"/></t></span>
+            <span t-if="row.recruiter" t-esc="row.recruiter"/>
+          </button>
+          <button t-if="row.id !== props.candidate.id and !row.merged and !props.candidate.merged"
+                  class="pbhr-linkish" type="button" t-att-disabled="state.busy"
+                  t-on-click="() => this.link(row, true)">Not the same person</button>
+        </div>
+        <t t-if="!props.candidate.merged and data.possible.length">
+          <h4>Could be the same person</h4>
+          <div t-foreach="data.possible" t-as="row" t-key="row.id" class="pbhr-apps-item">
+            <button class="pbhr-apps-open" type="button" t-on-click="() => props.open(row)" t-att-disabled="state.busy">
+              <b t-esc="row.name"/> · <t t-esc="row.role"/>
+              <span><t t-esc="row.date"/> · <t t-esc="row.stage"/></span>
+            </button>
+            <div class="pbhr-cd-firstlook">
+              <button type="button" class="pbim-btn ghost" t-att-disabled="state.busy" t-on-click="() => this.link(row, false)">Same person</button>
+              <button type="button" class="pbim-btn ghost" t-att-disabled="state.busy" t-on-click="() => this.link(row, true)">Not the same person</button>
+            </div>
+          </div>
+        </t>
+      </t>
+      <t t-elif="state.mode === 'merge'">
+        <p>Choose one application to keep. Tick the others to put away. You can choose up to 25 in all.</p>
+        <div t-foreach="available" t-as="row" t-key="row.id" class="pbhr-apps-item"
+             t-att-class="{ 'is-current': row.id === state.keep }">
+          <label>
+            <input type="radio" name="keep_application" t-att-checked="row.id === state.keep"
+                   t-att-disabled="state.busy" t-on-change="() => this.choose(row.id)"/>
+            <span><b>Keep</b> · <t t-esc="row.role"/><t t-if="row.id === data.suggested"> · <strong>Suggested</strong></t>
+              <span><t t-esc="row.date"/> · <t t-esc="row.stage"/><t t-if="row.result"> · <t t-esc="row.result"/></t></span>
+              <span t-if="row.source" t-esc="row.source"/>
+            </span>
+          </label>
+          <label t-if="row.id !== state.keep">
+            <input type="checkbox" t-att-checked="state.ids.includes(row.id)"
+                   t-att-disabled="state.busy or (state.ids.length >= 24 and !state.ids.includes(row.id))"
+                   t-on-change="() => this.tick('ids', row.id)"/> Put away
+          </label>
+          <t t-if="state.ids.includes(row.id) and row.role_id !== kept.role_id">
+            <p t-esc="row.closure"/>
+            <label t-if="row.contact"><input type="checkbox" t-att-disabled="state.busy"
+               t-att-checked="state.confirmed.includes(row.id)" t-on-change="() => this.tick('confirmed', row.id)"/>
+               An interview was booked or held. Close this application anyway.</label>
+          </t>
+        </div>
+        <p t-if="differentAgencies" class="pbhr-apps-highlight">Two agencies put this person forward. The first agency keeps the credit for that role.</p>
+        <h4 t-if="conflicts.length">Which details should we keep?</h4>
+        <fieldset t-foreach="conflicts" t-as="field" t-key="field.key">
+          <legend t-esc="field.label"/>
+          <label t-foreach="field.options" t-as="opt" t-key="opt.id">
+            <input type="radio" t-att-name="'detail_' + field.key" t-att-checked="state.choices[field.key] === opt.id"
+                   t-att-disabled="state.busy" t-on-change="() => { state.choices[field.key] = opt.id; }"/>
+            <t t-esc="opt.value"/>
+          </label>
+        </fieldset>
+        <p>Their details and files move here. The others are put away. You can undo this for 30 days.</p>
+      </t>
+      <p t-else="">Take the last merge apart? New items will stay on the application you kept.</p>
+      <p t-if="state.error" class="pbhr-apps-error" role="alert" t-ref="error" tabindex="-1" t-esc="state.error"/>
+      <p t-if="state.busy" role="status">Saving…</p>
+      <div t-if="state.mode" class="pbhr-cd-firstlook">
+        <button t-if="state.mode === 'merge'" class="pbim-btn primary" type="button" t-att-disabled="!ready" t-on-click="merge">Merge into one</button>
+        <button t-else="" class="pbim-btn primary" type="button" t-att-disabled="state.busy" t-on-click="undo">Take apart</button>
+        <button class="pbim-btn ghost" type="button" t-att-disabled="state.busy" t-on-click="() => this.panel('')">Cancel</button>
+      </div>
+    </section>
+  </t>
+</templates>

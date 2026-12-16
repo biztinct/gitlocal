@@ -247,7 +247,8 @@ class PbHiringP4(models.AbstractModel):
     def _shared_with_me(self):
         """The candidates shared with this reader, newest first."""
         rows = self.env['pb.hiring.share'].sudo().search(
-            [('user_id', '=', self.env.uid), ('applicant_id.pb_anonymised_on', '=', False)],
+            [('user_id', '=', self.env.uid), ('applicant_id.pb_anonymised_on', '=', False),
+             ('applicant_id.pb_merged_into_id', '=', False)],
             limit=50)
         out = []
         for share in rows:
@@ -600,6 +601,7 @@ class PbHiringP4(models.AbstractModel):
         req = app.sudo().pb_requisition_id
         if not self._is_hiring_reader(req):
             raise AccessError(_("Sharing a candidate is for the hiring team."))
+        app._pb_require_unmerged()
         return True
 
     @api.model
@@ -850,6 +852,7 @@ class PbHiringP4(models.AbstractModel):
         if not self._is_hiring_reader(app.pb_requisition_id):
             raise AccessError(_("Recruiter notes are for the hiring team. Leave an ordinary "
                                 "note instead."))
+        app._pb_require_unmerged()
         users = self.env['res.users'].sudo().browse(
             [as_id(i) for i in payload.get('share_user_ids') or []]).exists()
         if not flag(self.env, P_NOTE_SHARING):
@@ -933,7 +936,7 @@ class PbHiringP4(models.AbstractModel):
         self._require_bank()
         p = params or {}
         co = self.env.companies.ids or [self.env.company.id]
-        dom = [('company_id', 'in', co), ('pb_anonymised_on', '=', False)]
+        dom = [('company_id', 'in', co), ('pb_anonymised_on', '=', False), ('pb_merged_into_id', '=', False)]
         if not p.get('include_all'):
             dom += ['|', ('pb_screen', '=', 'future_fit'), ('talent_pool_ids', '!=', False)]
         Applicant = self.env['hr.applicant'].sudo().with_context(active_test=False)
@@ -1114,10 +1117,11 @@ class PbHiringP4(models.AbstractModel):
         Applicant = self.env['hr.applicant'].sudo().with_context(active_test=False)
         added, skipped = [], []
         for src in Applicant.browse([as_id(i) for i in payload.get('applicant_ids') or []]).exists():
-            if src.pb_anonymised_on:
+            if src.pb_anonymised_on or src.pb_merged_into_id:
                 continue
             if src.email_normalized and Applicant.search_count(
-                    [('job_id', '=', req.job_id.id), ('email_normalized', '=', src.email_normalized)]):
+                    [('job_id', '=', req.job_id.id), ('pb_merged_into_id', '=', False),
+                     ('email_normalized', '=', src.email_normalized)]):
                 skipped.append(src.partner_name or '')
                 continue
             if src.job_id == req.job_id:
@@ -1221,7 +1225,7 @@ class PbHiringP4(models.AbstractModel):
         rules = Rule.search([('company_id', 'in', co.ids)])
         apps = self.env['hr.applicant'].sudo().with_context(active_test=False).search(
             [('company_id', 'in', co.ids), ('pb_anonymised_on', '=', False),
-             ('pb_retention_until', '!=', False), ('pb_retention_until', '<=', soon)],
+             ('pb_merged_into_id', '=', False), ('pb_retention_until', '!=', False), ('pb_retention_until', '<=', soon)],
             order='pb_retention_until, id', limit=5000)
         markets = {}
         modes = selection_labels(self.env, 'pb.hiring.retention.rule', 'purge_mode')

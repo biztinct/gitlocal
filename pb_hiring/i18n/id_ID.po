@@ -861,6 +861,7 @@ msgstr "Rekrutmen"
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_reschedule__applicant_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_share__applicant_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_log__applicant_id
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "Candidate"
 msgstr "Kandidat"
 
@@ -1125,6 +1126,7 @@ msgstr "Tambahkan"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate_quick
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_users_scheduling_link
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Cancel"
 msgstr "Batal"
 
@@ -2446,6 +2448,7 @@ msgstr "CV"
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__portfolio
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_cards
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
 msgid "Portfolio"
 msgstr "Portofolio"
 
@@ -2500,6 +2503,7 @@ msgstr "Kartu penilaian"
 #: code:addons/pb_hiring/static/src/js/hiring_privacy_p4.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__expected_pay
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_cards
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
 msgid "Expected pay"
 msgstr "Gaji yang diharapkan"
 
@@ -2677,6 +2681,7 @@ msgstr "Ketik negara"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Suggested"
 msgstr "Disarankan"
 
@@ -2987,6 +2992,7 @@ msgstr "Pilih satu. Jelaskan alasannya — tersimpan di riwayat kandidat."
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_list
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_search
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Referrals"
 msgstr "Referensi"
 
@@ -7198,6 +7204,7 @@ msgstr "Rujukan karyawan"
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_channel__kind__agency
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Agencies"
 msgstr "Agensi"
 
@@ -7383,6 +7390,7 @@ msgstr "Tutup peran ini"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_feedback__state__expired
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__state__closed
 #: code:addons/pb_hiring/models/hiring_common.py:0
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "Closed"
 msgstr "Ditutup"
 
@@ -12324,7 +12332,9 @@ msgid "Not saved yet"
 msgstr "Belum tersimpan"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_agency_submission__coarse_stage__not_selected
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "Not selected"
 msgstr "Tidak terpilih"
 
@@ -12618,6 +12628,7 @@ msgstr "Alasan pribadi atau keluarga"
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__candidate_phone
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_booking__mode__phone
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
 msgid "Phone"
 msgstr "Telepon"
 
@@ -12987,6 +12998,7 @@ msgstr "Tersimpan."
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Saving…"
 msgstr "Menyimpan…"
 
@@ -15522,6 +15534,7 @@ msgstr "Kemungkinan orang yang sama dengan %(who)s, yang melamar untuk %(job)s"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Put away"
 msgstr "Arsipkan"
 
@@ -26042,6 +26055,7 @@ msgstr "Sedang berjalan"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Same person"
 msgstr "Orang yang sama"
 
@@ -27242,8 +27256,10 @@ msgid "“%s” went out"
 msgstr "“%s” sudah dikirim"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_p7.js:0
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "%s applications"
 msgstr "%s lamaran"
 
@@ -28559,6 +28575,7 @@ msgstr "Belum diiklankan"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Not the same person"
 msgstr "Orang yang berbeda"
 
@@ -35691,6 +35708,7 @@ msgstr "Mereka mengonfirmasi tanggalnya, tetapi belum mengonfirmasi jabatan."
 #. odoo-python
 #: code:addons/pb_hiring/models/board_p1.py:0
 #: code:addons/pb_hiring/models/email_log.py:0
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "This candidate is on a role you are not part of."
 msgstr "Kandidat ini melamar posisi yang tidak Anda tangani."
 
@@ -42293,3 +42311,331 @@ msgstr "Batas riwayat email"
 #: model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_requeued_at
 msgid "Queued again on"
 msgstr "Tanggal masuk antrean lagi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s belongs to another company."
+msgstr "%s milik perusahaan lain."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s has a background check."
+msgstr "%s sudah memiliki pemeriksaan latar belakang."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s has already been merged."
+msgstr "%s sudah digabung."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s has an offer."
+msgstr "%s sudah memiliki penawaran kerja."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s has been erased."
+msgstr "Data pribadi pada %s sudah dihapus."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s is for someone who was hired."
+msgstr "Pelamar pada %s sudah diterima bekerja."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "An interview was booked or held. Close this application anyway."
+msgstr "Wawancara sudah dijadwalkan atau dilakukan. Tetap tutup lamaran ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Applications"
+msgstr "Lamaran"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Applications linked."
+msgstr "Lamaran sudah ditautkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged."
+msgstr "Lamaran sudah digabung."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged. You can read the earlier applications under Applications."
+msgstr "Lamaran sudah digabung. Anda bisa membaca lamaran sebelumnya di bagian Lamaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications taken apart."
+msgstr "Lamaran sudah dipisahkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Applied %s"
+msgstr "Melamar pada %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Applied again on %s"
+msgstr "Melamar lagi pada %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Choose 2 to 25 different applications."
+msgstr "Pilih 2 hingga 25 lamaran yang berbeda."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Choose another application."
+msgstr "Pilih lamaran lain."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Choose one application to keep. Tick the others to put away. You can choose up to 25 in all."
+msgstr "Pilih satu lamaran untuk disimpan. Centang lamaran lain yang ingin diarsipkan. Anda bisa memilih hingga 25 lamaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Choose which details to keep."
+msgstr "Pilih informasi yang ingin disimpan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Confirm that you want to close %s after an interview."
+msgstr "Konfirmasikan bahwa Anda ingin menutup %s setelah wawancara dijadwalkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Could be the same person"
+msgstr "Mungkin orang yang sama"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_different_ids
+msgid "Different people"
+msgstr "Orang yang berbeda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Hired"
+msgstr "Diterima bekerja"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_hiring.booking_closed
+msgid "Interview booking closed"
+msgstr "Pemesanan jadwal wawancara ditutup"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Keep"
+msgstr "Simpan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Link these applications as the same person first."
+msgstr "Tautkan dulu lamaran ini sebagai milik orang yang sama."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "LinkedIn"
+msgstr "LinkedIn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "Location"
+msgstr "Lokasi"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_merge_history
+msgid "Merge history"
+msgstr "Riwayat penggabungan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Merge into one"
+msgstr "Gabungkan jadi satu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/automation_p8.py:0
+#: code:addons/pb_hiring/models/same_person.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_agency_submission__coarse_stage__merged
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__merged
+msgid "Merged"
+msgstr "Digabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_merged_into_id
+msgid "Merged into"
+msgstr "Digabung ke"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Merged into %s"
+msgstr "Digabung ke %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_merged_elsewhere
+msgid "Merged into another role"
+msgstr "Digabung ke posisi lain"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "Notice period"
+msgstr "Masa pemberitahuan pengunduran diri"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_hiring.booking_closed
+msgid "Please ask your recruiter for a new link."
+msgstr "Silakan minta tautan baru kepada perekrut Anda."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "Please open the applications again and try once more."
+msgstr "Silakan buka kembali lamaran lalu coba lagi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Remove the person from the application you kept."
+msgstr "Hapus data orang ini dari lamaran yang Anda simpan."
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_separate_email
+msgid "Shared email address"
+msgstr "Alamat email bersama"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Someone else changed these applications. Open them again."
+msgstr "Orang lain mengubah lamaran ini. Buka kembali lamaran tersebut."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Take apart"
+msgstr "Pisahkan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Take the applications apart first."
+msgstr "Pisahkan lamaran terlebih dahulu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Take the last merge apart? New items will stay on the application you kept."
+msgstr "Pisahkan lamaran yang terakhir digabung? Informasi baru akan tetap ada di lamaran yang Anda simpan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Their application for %s will be closed as merged."
+msgstr "Lamaran untuk posisi %s akan ditutup dengan status Digabung."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Their details and files move here. The others are put away. You can undo this for 30 days."
+msgstr "Data dan berkas pelamar akan dipindahkan ke sini. Lamaran lain akan diarsipkan. Anda bisa membatalkan penggabungan dalam 30 hari."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "These applications are now separate."
+msgstr "Lamaran ini sekarang terpisah."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "These applications were marked as different people."
+msgstr "Lamaran ini telah ditandai sebagai milik orang yang berbeda."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "This application has already been merged."
+msgstr "Lamaran ini sudah digabung."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_hiring.booking_closed
+msgid "This link is no longer open."
+msgstr "Tautan ini sudah tidak berlaku."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "This one"
+msgstr "Lamaran ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Two agencies put this person forward. The first agency keeps the credit for that role."
+msgstr "Dua agensi mengajukan orang ini. Agensi pertama tetap diakui sebagai pengusul untuk posisi tersebut."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Use Applications to link people."
+msgstr "Gunakan bagian Lamaran untuk menautkan lamaran orang yang sama."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Which details should we keep?"
+msgstr "Informasi mana yang ingin disimpan?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "You can only take applications apart within 30 days."
+msgstr "Lamaran hanya bisa dipisahkan dalam waktu 30 hari."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "You cannot change application %s."
+msgstr "Anda tidak bisa mengubah lamaran %s."

@@ -289,6 +289,8 @@ patch(PbHiringBoard.prototype, {
     },
 
     onKey(ev) {
+        const apps = ev.target?.closest?.(".pbhr-apps");
+        if (apps && (ev.key !== "Escape" || apps.classList.contains("is-editing"))) { return; }
         super.onKey(ev);
         if (ev.defaultPrevented || !this.onRegister) { return; }
         const s = this.state;
@@ -312,6 +314,7 @@ patch(PbHiringBoard.prototype, {
         const c = s.cand;
         if (key === "ArrowDown" || key === "ArrowRight") { ev.preventDefault(); this.stepCand(1); return; }
         if (key === "ArrowUp" || key === "ArrowLeft") { ev.preventDefault(); this.stepCand(-1); return; }
+        if (c.merged) { return; }
         if ((key === "m" || key === "M") && c.can_move) { ev.preventDefault(); this.openMoveMenu([c.id]); return; }
         if ((key === "e" || key === "E") && c.can_recruit) { ev.preventDefault(); this.startMessage({ id: c.id, name: c.name }); return; }
         if (key === "n" || key === "N") { ev.preventDefault(); this.startNoteFor(c.id, c.name); }

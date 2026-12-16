@@ -421,6 +421,7 @@ class PbHiringBoardP1(models.AbstractModel):
         req = app.pb_requisition_id
         if for_move:
             self._require_move(req)
+            app._pb_require_unmerged()
             return app
         user = self.env.user
         if user.has_group(GROUP_USER) or user.has_group(GROUP_MANAGER) \
@@ -530,6 +531,7 @@ class PbHiringBoardP1(models.AbstractModel):
         """Anybody who can read the role may leave a note — the line
         manager's one write on the board (RC-D1)."""
         app = self._applicant(payload.get('applicant_id'))
+        app._pb_require_unmerged()
         body = (payload.get('body') or '').strip()
         if not body:
             raise UserError(_("Write the note first."))
@@ -603,7 +605,7 @@ class PbHiringBoardP1(models.AbstractModel):
         counts = {}
         rows = self.env['hr.applicant'].sudo().with_context(
             active_test=False).search_read(
-                [('job_id', '=', req.job_id.id)], ['stage_id', 'active'],
+                [('job_id', '=', req.job_id.id), ('pb_merged_into_id', '=', False)], ['stage_id', 'active'],
                 limit=2000)
         for r in rows:
             if r['stage_id']:
@@ -643,7 +645,7 @@ class PbHiringBoardP1(models.AbstractModel):
             return []
         req = req.sudo()
         Applicant = self.env['hr.applicant'].sudo().with_context(active_test=False)
-        domain = [('job_id', '=', req.job_id.id)]
+        domain = [('job_id', '=', req.job_id.id), ('pb_merged_into_id', '=', False)]
         # NAV P3a: the Applicants register builds the SAME cards for a chosen
         # slice of this role's people (its filters and its 600 cap run across
         # every role), so it names them here instead of copying this method.
@@ -670,6 +672,8 @@ class PbHiringBoardP1(models.AbstractModel):
         for app in apps:
             out.append(self._card(app, ivs.get(app.id, []), docs.get(app.id, 0),
                                   req, now, today, can_recruit))
+        if only is None:
+            self._person_marks(out)
         return out
 
     @api.model
@@ -804,7 +808,8 @@ class PbHiringBoardP1(models.AbstractModel):
         closed = {s['key']: s['count'] for s in stages if s['family'] == 'closed'}
         can_move = self._can_move(req)
         interviews = self._safe(lambda: self.env['pb.hiring.interview'].sudo().search(
-            [('requisition_id', '=', req.id)], order='start', limit=300), default=[])
+            [('requisition_id', '=', req.id), ('applicant_id.pb_merged_into_id', '=', False)],
+            order='start', limit=300), default=[])
         iv_rows = [self._interview_row(i) for i in interviews]
         offers_out = self._safe(lambda: len(req.sudo().offer_ids.filtered(
             lambda o: o.state in ('sent', 'accepted', 'signed'))), default=0)

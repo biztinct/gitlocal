@@ -117,6 +117,27 @@ class CandidateMail:
         self.app = app
         self.now = fields.Datetime.now()
         self.records, self.domain = _documents(env, app)
+        # An interview/booking can move to an application with a different
+        # address. Split its mail at the merge, including on retry requests.
+        # Keep the archived application's recipient checks for the old half.
+        parent = app.pb_merged_into_id
+        for merge in (parent or app).pb_merge_history or []:
+            for model, key, before, _after in merge['changes']:
+                if model not in ('pb.hiring.interview', 'pb.hiring.booking'):
+                    continue
+                if parent and before.get('applicant_id') != app.id:
+                    continue
+                doc = (Domain('model', '=', model) & Domain('res_id', '=', key)
+                       & Domain('id', '<=', merge['last_mail']))
+                if not parent:
+                    self.domain &= ~doc
+                else:
+                    # sudo: only a previously moved document that still belongs
+                    # to this parent and company. Include its tokens for masking.
+                    row = env[model].sudo().browse(key).exists()
+                    if row and row.applicant_id == parent and row.company_id == app.company_id:
+                        self.domain |= doc & Domain('record_company_id', 'in', [False, app.company_id.id])
+                        self.records[model] = self.records.get(model, row.browse()) | row
         self.current = tools.email_normalize(app.email_from or '')
         history = app.pb_mail_history or {}
         self.periods = history.get('addresses', [])
@@ -133,6 +154,8 @@ class CandidateMail:
             field = 'email' if model == 'pb.joining' else 'candidate_email'
             if field in rows._fields:
                 for row in rows:
+                    if parent and 'applicant_id' in row._fields and row.applicant_id == parent:
+                        continue  # its computed email now belongs to the kept application
                     address = tools.email_normalize(row[field] or '')
                     if address and address != self.current:
                         self.other[model, row.id] = address
@@ -313,9 +336,9 @@ class CandidateMail:
             rows.append((at, -joining.id, joining))
         return rows
 
-    def page(self, cursor):
+    def _matches(self, cursor):
         if self.app.pb_anonymised_on:
-            return {'rows': [], 'more': False, 'cursor': False}
+            return []
         boundary = None
         if cursor:
             try:
@@ -344,18 +367,26 @@ class CandidateMail:
             if len(batch) <= PAGE:
                 break
             boundary = (batch[-1].create_date, batch[-1].id)
-        matches.sort(reverse=True)
+        return [(at, key, value, self) for at, key, value in matches]
+
+    def page(self, cursor, history=()):
+        # Each original application keeps its own recipient periods. Only
+        # combine already authorised rows, before applying the shared cursor.
+        matches = self._matches(cursor)
+        for old in history:
+            matches.extend(old._matches(cursor))
+        matches.sort(key=lambda item: item[:2], reverse=True)
         window = matches[:PAGE]
-        mails = iter(self.mail.browse([key for _, key, _ in window if key > 0]))
+        mails = iter(self.mail.browse([key for _, key, _, _log in window if key > 0]))
         rows = []
-        for at, key, value in window:
+        for at, key, value, log in window:
             if key < 0:
                 rows.append({'id': key, 'subject': _('Joining invitation'), 'body': '',
                              'when': format_datetime(self.env, at, dt_format='d MMM y, HH:mm'),
                              'to': tools.email_normalize(value.email) or '', 'state': 'unknown',
                              'label': _('Delivery unknown'), 'reason': '', 'retry': False})
             else:
-                rows.append(self._row(next(mails), value))
+                rows.append(log._row(next(mails), value))
         more = len(matches) > PAGE
         return {'rows': rows, 'more': more, 'cursor': {
             'at': window[-1][0].isoformat(), 'id': window[-1][1]} if more else False}
@@ -424,6 +455,8 @@ class HiringEmailLog(models.AbstractModel):
         company = app.company_id or req.company_id
         if company not in self.env.companies or (req and req.company_id != company):
             raise AccessError(_('This candidate is on a role you are not part of.'))
+        if app.pb_merged_into_id and (lock or req not in self._person_roles()):
+            raise AccessError(_('This candidate is on a role you are not part of.'))
         if lock:
             # A move or address edit racing a retry must not change the meaning
             # of the confirmation. The normal ORM transaction handles conflicts.
@@ -434,7 +467,18 @@ class HiringEmailLog(models.AbstractModel):
     @api.model
     def get_candidate_emails(self, applicant_id, cursor=None):
         log = self._candidate_mail(applicant_id)
-        return log.page(cursor)
+        if not log.app.pb_merge_history:
+            return log.page(cursor)
+        roles = self._person_roles()
+        # The document may have moved, but emails sent before the merge
+        # still belong to its original address and are never retried.
+        history = {}
+        for merge in log.app.pb_merge_history:
+            for app in log.app.browse(merge['ids'][1:]).exists():
+                if (app.pb_merged_into_id == log.app and app.company_id == log.app.company_id
+                        and app.pb_requisition_id in roles and not app.pb_anonymised_on):
+                    history[app.id] = CandidateMail(self.env, app)
+        return log.page(cursor, history.values())
 
     @api.model
     def correct_candidate_email(self, applicant_id, mail_id, address):

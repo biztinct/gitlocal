@@ -106,6 +106,8 @@ class PbHiringReferral(models.Model):
         applicant = applicant.sudo() if applicant else applicant
         if not applicant or not applicant.exists():
             return 'received'
+        if applicant.pb_merged_into_id:
+            return 'merged'
         status = applicant.application_status
         if status == 'hired':
             return 'hired'
@@ -193,6 +195,7 @@ class PbHiringReferral(models.Model):
         if req.job_id:
             role = ['|', ('pb_requisition_id', '=', req.id),
                     ('job_id', '=', req.job_id.id)]
+        role.append(('pb_merged_into_id', '=', False))
         email = tools.email_normalize(values.get('email') or '') or ''
         if email:
             hit = Applicant.search(role + [('email_normalized', '=', email)],

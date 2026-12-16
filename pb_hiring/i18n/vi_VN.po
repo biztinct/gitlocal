@@ -321,6 +321,7 @@ msgstr "Kế hoạch phỏng vấn"
 #. odoo-python
 #: code:addons/pb_hiring/models/board_p1.py:0
 #: code:addons/pb_hiring/models/email_log.py:0
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "This candidate is on a role you are not part of."
 msgstr "Ứng viên này thuộc một vị trí bạn không tham gia."
 
@@ -892,6 +893,7 @@ msgstr "Được giới thiệu bởi %s"
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__portfolio
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_cards
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
 msgid "Portfolio"
 msgstr "Hồ sơ năng lực"
 
@@ -1755,6 +1757,7 @@ msgstr "Email"
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__candidate_phone
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_booking__mode__phone
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
 msgid "Phone"
 msgstr "Điện thoại"
 
@@ -3669,6 +3672,7 @@ msgstr "← Quay lại"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate_quick
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_users_scheduling_link
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Cancel"
 msgstr "Huỷ"
 
@@ -4755,6 +4759,7 @@ msgstr "Ngày dự kiến đóng"
 #: code:addons/pb_hiring/models/facade_p7.py:0
 #: code:addons/pb_hiring/models/channels_p7.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_channel__kind__agency
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Agencies"
 msgstr "Đơn vị tuyển dụng"
 
@@ -5019,6 +5024,7 @@ msgstr " buổi phỏng vấn"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Saving…"
 msgstr "Đang lưu…"
 
@@ -5099,6 +5105,7 @@ msgstr "Chưa có ai ứng tuyển. Hãy đăng vị trí lên các kênh, hoặ
 #: code:addons/pb_hiring/static/src/xml/hiring_p9.xml:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__hr_recruitment_stage__pb_family__closed
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_feedback__state__expired
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "Closed"
 msgstr "Đã đóng"
 
@@ -5142,6 +5149,7 @@ msgstr "Chia sẻ với… (S)"
 #. odoo-python
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 #: code:addons/pb_hiring/models/channels_p7.py:0
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
 msgid "LinkedIn"
 msgstr "LinkedIn"
 
@@ -5188,12 +5196,14 @@ msgstr "Mở hồ sơ kia"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Same person"
 msgstr "Cùng một người"
 
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Not the same person"
 msgstr "Không phải cùng một người"
 
@@ -5346,6 +5356,7 @@ msgstr "%(done)s/%(total)s việc đã sẵn sàng"
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_reschedule__applicant_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_share__applicant_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_log__applicant_id
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "Candidate"
 msgstr "Ứng viên"
 
@@ -5885,6 +5896,7 @@ msgstr "Sao chép thành mẫu chung mới"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Put away"
 msgstr "Cất đi"
 
@@ -10963,8 +10975,10 @@ msgid "1 application"
 msgstr "1 hồ sơ"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_p7.js:0
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "%s applications"
 msgstr "%s hồ sơ"
 
@@ -11351,6 +11365,7 @@ msgstr "Mô tả công việc"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_list
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_search
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_requisition_form
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Referrals"
 msgstr "Giới thiệu"
 
@@ -11513,6 +11528,7 @@ msgstr "Tệp khác"
 #: code:addons/pb_hiring/models/facade_f2.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_visibility_policy__expected_pay
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_visibility_cards
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
 msgid "Expected pay"
 msgstr "Mức lương mong muốn"
 
@@ -22839,6 +22855,7 @@ msgstr "Nhập quốc gia"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
 msgid "Suggested"
 msgstr "Gợi ý"
 
@@ -29274,7 +29291,9 @@ msgid "Not extracted"
 msgstr "Chưa đọc dữ liệu"
 
 #. module: pb_hiring
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_agency_submission__coarse_stage__not_selected
+#: code:addons/pb_hiring/models/same_person.py:0
 msgid "Not selected"
 msgstr "Không được chọn"
 
@@ -42418,3 +42437,325 @@ msgstr "Giới hạn lịch sử email"
 #: model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_requeued_at
 msgid "Queued again on"
 msgstr "Ngày đưa vào hàng đợi lại"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s belongs to another company."
+msgstr "%s thuộc một công ty khác."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s has a background check."
+msgstr "%s đã có bước xác minh lý lịch."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s has already been merged."
+msgstr "%s đã được gộp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s has an offer."
+msgstr "%s đã có thư mời nhận việc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s has been erased."
+msgstr "Thông tin cá nhân trong %s đã bị xóa."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "%s is for someone who was hired."
+msgstr "Ứng viên trong %s đã được tuyển."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "An interview was booked or held. Close this application anyway."
+msgstr "Đã có lịch phỏng vấn hoặc đã phỏng vấn. Tôi vẫn muốn đóng đơn này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Applications"
+msgstr "Đơn ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Applications linked."
+msgstr "Đã liên kết các đơn ứng tuyển."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged."
+msgstr "Đã gộp các đơn ứng tuyển."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged. You can read the earlier applications under Applications."
+msgstr "Đã gộp các đơn. Bạn có thể xem các đơn trước trong mục Đơn ứng tuyển."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications taken apart."
+msgstr "Đã tách các đơn ứng tuyển."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Applied %s"
+msgstr "Ứng tuyển ngày %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Applied again on %s"
+msgstr "Ứng tuyển lại ngày %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Choose 2 to 25 different applications."
+msgstr "Chọn từ 2 đến 25 đơn ứng tuyển khác nhau."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Choose another application."
+msgstr "Chọn một đơn ứng tuyển khác."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Choose one application to keep. Tick the others to put away. You can choose up to 25 in all."
+msgstr "Chọn một đơn để giữ lại. Đánh dấu các đơn còn lại để lưu trữ. Bạn có thể chọn tối đa 25 đơn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Choose which details to keep."
+msgstr "Chọn thông tin cần giữ lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Confirm that you want to close %s after an interview."
+msgstr "Xác nhận bạn muốn đóng %s sau khi đã có lịch phỏng vấn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Could be the same person"
+msgstr "Có thể là cùng một người"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_different_ids
+msgid "Different people"
+msgstr "Những người khác nhau"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Hired"
+msgstr "Đã tuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_hiring.booking_closed
+msgid "Interview booking closed"
+msgstr "Đã đóng lịch phỏng vấn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Keep"
+msgstr "Giữ lại"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Link these applications as the same person first."
+msgstr "Trước tiên, hãy xác nhận các đơn này là của cùng một người."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "Location"
+msgstr "Địa điểm"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_merge_history
+msgid "Merge history"
+msgstr "Lịch sử gộp đơn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Merge into one"
+msgstr "Gộp thành một đơn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/automation_p8.py:0
+#: code:addons/pb_hiring/models/same_person.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_agency_submission__coarse_stage__merged
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_referral__state__merged
+msgid "Merged"
+msgstr "Đã gộp"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_merged_into_id
+msgid "Merged into"
+msgstr "Đã gộp vào"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Merged into %s"
+msgstr "Đã gộp vào %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_merged_elsewhere
+msgid "Merged into another role"
+msgstr "Đã gộp vào vị trí khác"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "Notice period"
+msgstr "Thời gian báo trước khi nghỉ việc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_hiring.booking_closed
+msgid "Please ask your recruiter for a new link."
+msgstr "Vui lòng xin người phụ trách tuyển dụng đường dẫn mới."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "Please open the applications again and try once more."
+msgstr "Vui lòng mở lại các đơn và thử lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Remove the person from the application you kept."
+msgstr "Hãy xóa thông tin người này từ đơn bạn đã giữ lại."
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_separate_email
+msgid "Shared email address"
+msgstr "Địa chỉ email dùng chung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Someone else changed these applications. Open them again."
+msgstr "Người khác đã thay đổi các đơn này. Vui lòng mở lại."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Take apart"
+msgstr "Tách đơn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Take the applications apart first."
+msgstr "Hãy tách các đơn trước."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Take the last merge apart? New items will stay on the application you kept."
+msgstr "Tách các đơn vừa gộp? Thông tin mới sẽ ở lại trong đơn bạn đã giữ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Their application for %s will be closed as merged."
+msgstr "Đơn ứng tuyển vị trí %s sẽ được đóng và ghi là đã gộp."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Their details and files move here. The others are put away. You can undo this for 30 days."
+msgstr "Thông tin và tệp của ứng viên sẽ chuyển vào đây. Các đơn khác sẽ được lưu trữ. Bạn có thể hoàn tác trong 30 ngày."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "These applications are now separate."
+msgstr "Các đơn này đã được tách riêng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "These applications were marked as different people."
+msgstr "Các đơn này đã được đánh dấu là của những người khác nhau."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "This application has already been merged."
+msgstr "Đơn này đã được gộp."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_hiring.booking_closed
+msgid "This link is no longer open."
+msgstr "Đường dẫn này không còn hiệu lực."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "This one"
+msgstr "Đơn đang xem"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Two agencies put this person forward. The first agency keeps the credit for that role."
+msgstr "Hai công ty tuyển dụng đã giới thiệu người này. Công ty giới thiệu trước được ghi nhận cho vị trí đó."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Use Applications to link people."
+msgstr "Vào mục Đơn ứng tuyển để liên kết các đơn của cùng một người."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "Which details should we keep?"
+msgstr "Bạn muốn giữ lại thông tin nào?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "You can only take applications apart within 30 days."
+msgstr "Bạn chỉ có thể tách đơn trong vòng 30 ngày."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "You cannot change application %s."
+msgstr "Bạn không thể thay đổi đơn ứng tuyển %s."

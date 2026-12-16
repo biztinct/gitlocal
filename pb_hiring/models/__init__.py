@@ -90,3 +90,4 @@ from . import role_studio
 from . import interview_lock
 from . import role_reach
 from . import email_log
+from . import same_person, application_merge

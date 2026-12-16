@@ -755,3 +755,44 @@
 }
 .pbhr .pbhr-p5-family b { font-size: 13px; color: var(--pbim-ink); }
 .pbhr .pbhr-p5-round-card { flex: none; font-size: 12.5px; font-weight: 600; color: var(--pbim-ink); }
+
+// Applications, including the in-place merge choices.
+.pbhr {
+    .pbhr-apps-count {
+        display: inline-block; color: var(--pbim-primary-strong);
+        background: var(--pbim-soft); padding: 2px 6px; border-radius: 7px; font-size: 12px;
+    }
+    .pbhr-cdrawer .pbhr-apps {
+        flex: none; min-width: 0; overflow-wrap: anywhere;
+        color: var(--pbim-text); font-size: 13px; line-height: 1.5;
+        h3, h4, legend {
+            margin: 0; color: var(--pbim-ink); font: inherit; font-weight: 700;
+        }
+        h3 { display: flex; align-items: center; gap: 6px; margin-right: auto; font-size: 15px; }
+        h4, p, fieldset, .pbhr-cd-firstlook { margin: 10px 0 0; }
+        .pbhr-apps-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .pbhr-apps-item, fieldset {
+            padding: 8px 12px; border-radius: 10px; margin-top: 7px;
+            border: 1px solid var(--pbim-line); min-width: 0;
+            &.is-current { background: var(--pbim-soft); border-color: var(--pbim-primary); }
+        }
+        strong, .pbhr-apps-highlight { color: var(--pbim-primary-strong); font-weight: 700; }
+        .pbhr-apps-open {
+            display: block; width: 100%; padding: 0; text-align: left; border: 0;
+            background: transparent; color: var(--pbim-ink); overflow-wrap: anywhere;
+            &:disabled { opacity: 1; cursor: default; }
+            &:enabled:hover b { text-decoration: underline; }
+            strong { margin-left: 6px; }
+        }
+        .pbhr-apps-open span, label span span { display: block; color: var(--pbim-text); }
+        .pbhr-linkish { margin-top: 5px; white-space: normal; color: var(--pbim-primary-strong); }
+        label {
+            display: flex; gap: 9px; align-items: flex-start; margin: 0;
+            padding: 7px 0; cursor: pointer; color: var(--pbim-ink); font-weight: 400;
+            input { flex: none; width: 17px; height: 17px; margin-top: 2px; accent-color: var(--pbim-primary); }
+        }
+        .pbim-btn { white-space: normal; height: auto; min-height: 34px; }
+        .pbhr-apps-error { color: var(--pbim-ink); font-weight: 700; }
+        :focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 3px; }
+    }
+}

@@ -1044,6 +1044,7 @@ class BoardEvent(models.Model):
         app = Applicant.search(
             [
                 ("pb_requisition_id", "=", rc.requisition_id.id),
+                ("pb_merged_into_id", "=", False),
                 ("email_normalized", "=", email),
             ],
             limit=1,
