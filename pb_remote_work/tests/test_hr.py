@@ -14,6 +14,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
 from odoo.addons.pb_remote_work.models.remote_rules import PbRemoteRules
+from odoo.addons.pb_remote_work.models.remote_work import feature_writes
 
 from .common import RemoteFixtures, pin_dbfilter
 
@@ -130,7 +131,7 @@ class TestRemoteHr(HrFixtures, TransactionCase):
         # a second screen holding the old revision cannot overwrite it
         with self.assertRaises(UserError):
             self.env['pb.remote.policy'].flush_model()
-            self.env.cr.execute("UPDATE pb_remote_policy SET write_date = write_date + interval '5 seconds' WHERE id = %s",
+            self.env.cr.execute("UPDATE pb_remote_policy SET edit_version = edit_version + 1 WHERE id = %s",
                                 [self.policy.id])
             self.policy.invalidate_recordset()
             hr.rules_save(self.policy.id, {'days_per_year': 24}, data['values']['revision'])
@@ -271,7 +272,8 @@ class TestRemoteHr(HrFixtures, TransactionCase):
         self.assertEqual(sorted(self.days_of(self.emp, *span)), [date(2027, 1, 22), date(2027, 1, 29)])
         # approved remote work that day shows as remote work instead
         rec = self.send(self.vals('2027-01-22', '2027-01-22'))
-        rec.sudo().write({'state': 'approved'})
+        with feature_writes():      # test set-up: the state, not the route
+            rec.sudo().write({'state': 'approved'})
         self.assertEqual(self.days_of(self.emp, *span)[date(2027, 1, 22)]['kind'], 'remote')
         # nobody without rules in use, and nothing with office days off
         self.policy.in_use = False

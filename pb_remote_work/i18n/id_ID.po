@@ -2688,12 +2688,6 @@ msgstr "Menyimpan…"
 #. module: pb_remote_work
 #. odoo-javascript
 #: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
-msgid "Separate them with commas. For example: Saigon, HCMC."
-msgstr "Pisahkan dengan koma. Contoh: Saigon, HCMC."
-
-#. module: pb_remote_work
-#. odoo-javascript
-#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
 msgid ""
 "Set the limits and who approves. Try an example before you start using the "
 "rules."
@@ -2900,6 +2894,7 @@ msgstr "Mereka membayar sendiri perjalanan dan biaya kerja jarak jauh."
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
 msgid "Those rules are not in a company you work in."
 msgstr "Aturan itu bukan dari perusahaan tempat Anda bekerja."
 
@@ -2957,12 +2952,6 @@ msgstr "Ketik angka bulat."
 #: code:addons/pb_remote_work/models/remote_hr.py:0
 msgid "Type the largest time difference in hours, for example 5 or 5.5."
 msgstr "Ketik selisih waktu terbesar dalam jam, misalnya 5 atau 5.5."
-
-#. module: pb_remote_work
-#. odoo-javascript
-#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
-msgid "Used this year"
-msgstr "Terpakai tahun ini"
 
 #. module: pb_remote_work
 #. odoo-python
@@ -3325,3 +3314,107 @@ msgstr "Atasan mereka memutuskan dulu."
 #: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
 msgid "All years"
 msgstr "Semua tahun"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"%(count)s people covered by these rules follow working hours without the "
+"holiday on %(day)s, so it is an office day for them."
+msgstr ""
+"%(count)s orang yang diatur aturan ini memakai jam kerja tanpa hari libur "
+"pada %(day)s, jadi bagi mereka itu tetap hari ke kantor."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"1 person covered by these rules follows working hours without the holiday on"
+" %s, so it is an office day for them."
+msgstr ""
+"1 orang yang diatur aturan ini memakai jam kerja tanpa hari libur pada %s, "
+"jadi baginya itu tetap hari ke kantor."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"A remote work request changes only through the remote work pages: the "
+"person's own page, the approval, or HR's Remote work screen."
+msgstr ""
+"Permintaan kerja jarak jauh hanya berubah lewat halaman kerja jarak jauh: "
+"halaman orang itu sendiri, persetujuan, atau layar Kerja jarak jauh milik "
+"HR."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose people from the company of these rules only."
+msgstr "Pilih orang dari perusahaan aturan ini saja."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Days and requests used"
+msgstr "Hari dan permintaan terpakai"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__edit_version
+msgid "Edit number"
+msgstr "Nomor perubahan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/controllers/portal.py:0
+msgid ""
+"Many requests arrived at the same moment, so this was not saved. Please try "
+"again."
+msgstr ""
+"Banyak permintaan masuk pada saat yang sama, jadi ini belum tersimpan. "
+"Silakan coba lagi."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/controllers/portal.py:0
+msgid "New remote work requests are closed for you, so nothing was sent."
+msgstr ""
+"Permintaan kerja jarak jauh baru sedang ditutup untuk Anda, jadi tidak ada "
+"yang dikirim."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "New requests are closed"
+msgstr "Permintaan baru ditutup"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid ""
+"Remote work rules do not cover you at the moment, so you cannot send a new "
+"request."
+msgstr ""
+"Saat ini tidak ada aturan kerja jarak jauh yang berlaku untuk Anda, jadi "
+"Anda tidak bisa mengirim permintaan baru."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Separate them with commas. For example: a short name, or an old name of the "
+"city."
+msgstr "Pisahkan dengan koma. Contoh: nama singkat, atau nama lama kota itu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"The screen sent something this cannot read. Reload the page and try again."
+msgstr ""
+"Layar mengirim sesuatu yang tidak bisa dibaca. Muat ulang halaman lalu coba "
+"lagi."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Your requests are still below. You can withdraw one that is waiting."
+msgstr ""
+"Permintaan Anda masih ada di bawah. Anda bisa menarik permintaan yang masih "
+"menunggu."

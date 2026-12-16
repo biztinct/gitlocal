@@ -1155,9 +1155,11 @@ class PbApprovalInbox(models.AbstractModel):
         for row in payload['rows'][:40]:
             if not isinstance(row, dict):
                 continue
+            # PORTAL3 P4 review: room for a whole equipment name or a
+            # sentence (the drawer wraps them); 40 cut names mid-word
             rows.append({
-                'head': _clip(str(row.get('head') or ''), 40),
-                'sub': _clip(str(row.get('sub') or ''), 40),
+                'head': _clip(str(row.get('head') or ''), 120),
+                'sub': _clip(str(row.get('sub') or ''), 240),
                 'cells': [_clip(str(cell or ''), 40)
                           for cell in (row.get('cells') or [])[:6]],
                 'tone': 'off' if row.get('tone') == 'off' else 'on',

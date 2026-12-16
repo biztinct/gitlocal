@@ -6,7 +6,9 @@
 $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
 
 .pbim.pbgs.pbrr, .pbim.pbgs.pbrwq {
-    color: var(--pbgs-ink); background: var(--pbgs-canvas); padding: 24px;
+    // the bottom room keeps the floating helper button (bottom right) off
+    // the last lines of the page and of the try-it panel
+    color: var(--pbgs-ink); background: var(--pbgs-canvas); padding: 24px 24px 112px;
     font: 14px/1.5 Inter, system-ui, sans-serif;
     width: 100%; min-width: 0; height: 100%; overflow-y: auto;
     h1 { font: 800 27px/1.2 Inter, system-ui, sans-serif; letter-spacing: -.02em; margin: 6px 0; }
@@ -145,6 +147,8 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
     .pbgs-example .pbrr-tryblock > strong { color: #fff; }
     .pbrr-office-list .is-skipped { color: var(--pbgs-ex-muted); text-decoration: line-through; }
     .pbrr-office-list .is-skipped b { text-decoration: none; }
+    .pbrr-office-list .pbrr-office-warn { margin: 10px 0 0; padding-left: 10px; border-left: 3px solid #f0b44c;
+        color: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.45; }
     // ---- loading
     .pbrr-skel { display: flex; flex-direction: column; gap: 10px; }
     .pbrr-skel-l { display: block; height: 16px; border-radius: 8px; background: var(--pbgs-line); animation: pbrr-pulse 1.2s ease-in-out infinite; }
@@ -155,7 +159,8 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
         aside { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
     }
     @media (max-width: 759px) {
-        padding: 14px;
+        // keep room under the last panel for the floating helper button
+        padding: 14px 14px 96px;
         h1 { font-size: 23px; }
         aside { grid-template-columns: minmax(0, 1fr); }
         .pbrr-fields, .pbrr-three { grid-template-columns: minmax(0, 1fr); }
@@ -227,7 +232,7 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
     .pbrwq-danger-solid { color: #fff; background: #b0144f; border-color: #b0144f; &:hover { background: #8a1240; } &:disabled { opacity: .55; } }
 
     @media (max-width: 899px) {
-        padding: 14px;
+        padding: 14px 14px 96px;
         h1 { font-size: 23px; }
         .pbrwq-table thead { display: none; }
         .pbrwq-table, .pbrwq-table tbody, .pbrwq-table tr, .pbrwq-table td { display: block; width: 100%; }

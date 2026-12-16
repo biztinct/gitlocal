@@ -12,6 +12,7 @@ from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.pb_remote_work.models.remote_rules import PbRemoteRules
+from odoo.addons.pb_remote_work.models.remote_work import feature_writes
 
 from .common import RemoteFixtures
 
@@ -208,7 +209,8 @@ class TestRemoteApproval(RemoteFixtures, TransactionCase):
 
     def test_a13_a_route_without_approvers_cannot_approve_abroad_unticked(self):
         rec = self.send(self.abroad(self.env.ref('base.za')))
-        rec.sudo().write({'state': 'submitted'})
+        with feature_writes():      # test set-up
+            rec.sudo().write({'state': 'submitted'})
         with self.assertRaises(UserError):
             rec._approval_apply(self.request_of(rec))
 

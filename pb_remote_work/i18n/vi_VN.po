@@ -2664,12 +2664,6 @@ msgstr "Đang lưu…"
 #. module: pb_remote_work
 #. odoo-javascript
 #: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
-msgid "Separate them with commas. For example: Saigon, HCMC."
-msgstr "Phân cách bằng dấu phẩy. Ví dụ: Saigon, HCMC."
-
-#. module: pb_remote_work
-#. odoo-javascript
-#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
 msgid ""
 "Set the limits and who approves. Try an example before you start using the "
 "rules."
@@ -2871,6 +2865,7 @@ msgstr "Họ tự trả tiền đi lại và chi phí làm việc từ xa."
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
 msgid "Those rules are not in a company you work in."
 msgstr "Các quy định đó không thuộc công ty bạn làm việc."
 
@@ -2928,12 +2923,6 @@ msgstr "Hãy nhập một số nguyên."
 #: code:addons/pb_remote_work/models/remote_hr.py:0
 msgid "Type the largest time difference in hours, for example 5 or 5.5."
 msgstr "Hãy nhập mức lệch giờ lớn nhất theo giờ, ví dụ 5 hoặc 5.5."
-
-#. module: pb_remote_work
-#. odoo-javascript
-#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
-msgid "Used this year"
-msgstr "Đã dùng năm nay"
 
 #. module: pb_remote_work
 #. odoo-python
@@ -3294,3 +3283,104 @@ msgstr "Quản lý của họ quyết định trước."
 #: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
 msgid "All years"
 msgstr "Tất cả các năm"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"%(count)s people covered by these rules follow working hours without the "
+"holiday on %(day)s, so it is an office day for them."
+msgstr ""
+"%(count)s người thuộc quy định này theo giờ làm việc không có ngày nghỉ lễ "
+"%(day)s, nên với họ đó vẫn là ngày lên văn phòng."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"1 person covered by these rules follows working hours without the holiday on"
+" %s, so it is an office day for them."
+msgstr ""
+"1 người thuộc quy định này theo giờ làm việc không có ngày nghỉ lễ %s, nên "
+"với người đó vẫn là ngày lên văn phòng."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"A remote work request changes only through the remote work pages: the "
+"person's own page, the approval, or HR's Remote work screen."
+msgstr ""
+"Yêu cầu làm việc từ xa chỉ thay đổi qua các trang làm việc từ xa: trang của "
+"chính người đó, bước phê duyệt, hoặc màn hình Làm việc từ xa của Nhân sự."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose people from the company of these rules only."
+msgstr "Chỉ chọn người thuộc công ty của quy định này."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Days and requests used"
+msgstr "Số ngày và yêu cầu đã dùng"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__edit_version
+msgid "Edit number"
+msgstr "Số lần sửa"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/controllers/portal.py:0
+msgid ""
+"Many requests arrived at the same moment, so this was not saved. Please try "
+"again."
+msgstr ""
+"Có nhiều yêu cầu đến cùng một lúc nên việc này chưa được lưu. Vui lòng thử "
+"lại."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/controllers/portal.py:0
+msgid "New remote work requests are closed for you, so nothing was sent."
+msgstr ""
+"Bạn hiện không thể gửi yêu cầu làm việc từ xa mới, nên chưa có gì được gửi."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "New requests are closed"
+msgstr "Đã đóng nhận yêu cầu mới"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid ""
+"Remote work rules do not cover you at the moment, so you cannot send a new "
+"request."
+msgstr ""
+"Hiện không có quy định làm việc từ xa nào áp dụng cho bạn, nên bạn không thể"
+" gửi yêu cầu mới."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Separate them with commas. For example: a short name, or an old name of the "
+"city."
+msgstr ""
+"Ngăn cách bằng dấu phẩy. Ví dụ: tên viết tắt, hoặc tên cũ của thành phố."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"The screen sent something this cannot read. Reload the page and try again."
+msgstr ""
+"Màn hình đã gửi một thông tin không đọc được. Hãy tải lại trang rồi thử lại."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Your requests are still below. You can withdraw one that is waiting."
+msgstr ""
+"Các yêu cầu của bạn vẫn ở bên dưới. Bạn có thể rút lại yêu cầu đang chờ."

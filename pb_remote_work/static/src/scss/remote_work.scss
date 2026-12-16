@@ -26,7 +26,8 @@ $pbrw-teal-ink:  #115E59;   // 6.6:1 on teal-soft
 
     // ---------------------------------------------- intro and meter
     .pbrw-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
-    .pbrw-intro { display: flex; gap: 14px; align-items: flex-start;
+    .pbrw-closed { margin-bottom: 16px; }
+    .pbrw-intro, .pbrw-closed { display: flex; gap: 14px; align-items: flex-start;
         p { margin: 0 0 4px; font-size: 13.5px; color: var(--pbim-text); }
         .pbrw-small { color: var(--pbim-muted); }
     }
@@ -178,9 +179,9 @@ $pbrw-teal-ink:  #115E59;   // 6.6:1 on teal-soft
     max-width: 100%; overflow-wrap: anywhere;
     &--remote { color: #4A3D96; background: #EDEAF8; }
 }
-li:has(> .pbrw-week-mark) { position: relative; }
+// under the day's words, never on top of the day name
 .pbrw-week-mark {
-    position: absolute; top: 3px; right: 3px; display: inline-grid; place-items: center;
+    display: grid; place-items: center; margin: 3px auto 0;
     width: 16px; height: 16px; border-radius: 50%; color: $pbrw-teal-ink; background: #E0F2F2;
 }
 .pbrw-office-card {

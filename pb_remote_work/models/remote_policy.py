@@ -20,7 +20,7 @@ deleted by the screen).
 import pytz
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 from odoo.addons.base.models.res_partner import _tz_get
 
@@ -39,6 +39,11 @@ class PbRemotePolicy(models.Model):
         string='In use', default=False, copy=False,
         help='Only rules in use cover anybody. New rules start not in use.')
     in_use_since = fields.Datetime(string='In use since', readonly=True, copy=False)
+    #: PORTAL3 P4 review — goes up by one with every save of the rules screen
+    #: (the arrangements list included), in ONE guarded UPDATE
+    #: (`pb.remote.hr._rh_claim`): a screen that loaded an older number is
+    #: told someone else changed the rules, even within the same second.
+    edit_version = fields.Integer(string='Edit number', default=0, readonly=True, copy=False)
     company_id = fields.Many2one(
         'res.company', string='Company', required=True, index=True,
         default=lambda self: self.env.company)
@@ -139,6 +144,34 @@ class PbRemotePolicy(models.Model):
                 raise ValidationError(self.env._(
                     "Office days repeat every 1 to 52 weeks."))
 
+    # PORTAL3 P4 review — the same company check as the arrangement rows:
+    # rules of a company the user works in now, on create, write (old and,
+    # when moved, new company) and unlink. `sudo()` passes.
+    def _rw_check_company(self, companies):
+        if self.env.su:
+            return
+        allowed = self.env.companies & self.env.user.company_ids
+        if any(c not in allowed for c in companies):
+            raise AccessError(self.env._("Those rules are not in a company you work in."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        Company = self.env['res.company']
+        for vals in vals_list:
+            self._rw_check_company(Company.browse(vals.get('company_id') or self.env.company.id))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        companies = self.sudo().company_id
+        if vals.get('company_id'):
+            companies |= self.env['res.company'].browse(vals['company_id'])
+        self._rw_check_company(companies)
+        return super().write(vals)
+
+    def unlink(self):
+        self._rw_check_company(self.sudo().company_id)
+        return super().unlink()
+
     @api.constrains('active', 'company_id', 'country_id')
     def _check_one_active(self):
         for rec in self.filtered('active'):
@@ -237,3 +270,40 @@ class PbRemotePolicyException(models.Model):
     _employee_once = models.Constraint(
         'UNIQUE(policy_id, employee_id)',
         'This person is already on the list.')
+
+    # PORTAL3 P4 review — a row belongs to rules of a company the user works
+    # in now, and names a person of that company. Checked on create, on write
+    # (old rules and, when moved, the new ones) and on unlink, whatever the
+    # access lines say. `sudo()` (the screen's own code, after its own
+    # company check) passes.
+    def _rw_check_rows(self, policies, employees=None):
+        if self.env.su:
+            return
+        _ = self.env._
+        allowed = self.env.companies & self.env.user.company_ids
+        policies = policies.sudo()
+        if any(pol.company_id not in allowed for pol in policies):
+            raise AccessError(_("Those rules are not in a company you work in."))
+        for emp in (employees or self.env['hr.employee']).sudo():
+            if any(emp.company_id and emp.company_id != pol.company_id for pol in policies):
+                raise AccessError(_("Choose people from the company of these rules only."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._rw_check_rows(
+                self.env['pb.remote.policy'].browse(vals.get('policy_id') or []),
+                self.env['hr.employee'].browse(vals.get('employee_id') or []))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        new_pol = self.env['pb.remote.policy'].browse(vals['policy_id'] or []) \
+            if 'policy_id' in vals else self.env['pb.remote.policy']
+        new_emp = self.env['hr.employee'].browse(vals['employee_id'] or []) \
+            if 'employee_id' in vals else self.employee_id
+        self._rw_check_rows(self.sudo().policy_id | new_pol, new_emp)
+        return super().write(vals)
+
+    def unlink(self):
+        self._rw_check_rows(self.sudo().policy_id)
+        return super().unlink()

@@ -116,6 +116,56 @@ class PbRemoteHr(models.AbstractModel):
             raise AccessError(self.env._("That request is not in a company you work in."))
         return rec
 
+    @api.model
+    def _rh_bad_input(self):
+        return UserError(self.env._(
+            "The screen sent something this cannot read. Reload the page and try again."))
+
+    @api.model
+    def _rh_dict(self, value):
+        """A screen answer that must be a dictionary (or nothing)."""
+        if value in (None, False, ''):
+            return {}
+        if not isinstance(value, dict):
+            raise self._rh_bad_input()
+        return value
+
+    @api.model
+    def _rh_list(self, value):
+        """A screen answer that must be a list (or nothing)."""
+        if value in (None, False, ''):
+            return []
+        if not isinstance(value, (list, tuple)):
+            raise self._rh_bad_input()
+        return list(value)
+
+    # ------------------------------------------------- "someone else saved"
+    @api.model
+    def _rh_claim(self, pol, revision=None):
+        """Move the rules' edit number on by one, in ONE guarded UPDATE.
+
+        With ``revision`` (the number the screen loaded) the UPDATE only
+        happens when the number is still that one; otherwise someone else
+        saved first. Two saves at the same instant: the second waits for the
+        first's row lock and, under REPEATABLE READ, fails to serialize; the
+        server replays it, it now reads the new number and is refused here."""
+        cr = self.env.cr
+        if revision in (None, False, ''):
+            cr.execute("UPDATE pb_remote_policy SET edit_version = COALESCE(edit_version, 0) + 1 "
+                       "WHERE id = %s", [pol.id])
+        else:
+            try:
+                expected = int(revision)
+            except (TypeError, ValueError):
+                expected = -1
+            cr.execute("UPDATE pb_remote_policy SET edit_version = COALESCE(edit_version, 0) + 1 "
+                       "WHERE id = %s AND COALESCE(edit_version, 0) = %s RETURNING id",
+                       [pol.id, expected])
+            if not cr.fetchone():
+                raise UserError(self.env._(
+                    "Someone else changed these rules a moment ago. Reload to see their change."))
+        pol.invalidate_recordset(['edit_version'])
+
     # ================================================================ words
     @api.model
     def _rh_date(self, day, fmt='d MMM yyyy'):
@@ -210,7 +260,7 @@ class PbRemoteHr(models.AbstractModel):
     def _rh_values(self, pol):
         return {
             'id': pol.id,
-            'revision': fields.Datetime.to_string(pol.write_date) or '',
+            'revision': str(pol.edit_version or 0),
             'company': {'id': pol.company_id.id, 'name': pol.company_id.name or ''},
             'country': {'id': pol.country_id.id, 'name': pol.country_id.name or '',
                         'code': pol.country_id.code or ''},
@@ -246,7 +296,10 @@ class PbRemoteHr(models.AbstractModel):
         """The screen's answers as field values, every id checked against
         the rules' own company. Raises UserError in plain words."""
         _ = self.env._
-        values = values or {}
+        values = self._rh_dict(values)
+        for key in ('leadership', 'hr_users', 'office_jobs', 'arrangements'):
+            if key in values:
+                values = dict(values, **{key: self._rh_list(values[key])})
         out = {}
         for key in INT_KEYS:
             if key in values:
@@ -320,9 +373,14 @@ class PbRemoteHr(models.AbstractModel):
         _ = self.env._
         Row = self.env['pb.remote.policy.exception'].sudo()
         keep, seen = Row.browse(), set()
-        for raw in (rows or [])[:500]:
+        for raw in self._rh_list(rows)[:500]:
+            if not isinstance(raw, dict) or not isinstance(raw.get('employee') or {}, dict):
+                raise self._rh_bad_input()
             emp_id = raw.get('employee_id') or (raw.get('employee') or {}).get('id')
-            emp = self.env['hr.employee'].sudo().browse(int(emp_id or 0)).exists()
+            try:
+                emp = self.env['hr.employee'].sudo().browse(int(emp_id or 0)).exists()
+            except (TypeError, ValueError):
+                raise self._rh_bad_input() from None
             if not emp or (emp.company_id and emp.company_id != pol.company_id):
                 raise UserError(_("Choose people from %s only.", pol.company_id.name))
             if emp.id in seen:
@@ -348,13 +406,14 @@ class PbRemoteHr(models.AbstractModel):
         else since the screen loaded is not overwritten."""
         _ = self.env._
         pol = self._rh_policy(policy_id)
-        if revision and revision != (fields.Datetime.to_string(pol.write_date) or ''):
-            raise UserError(_("Someone else changed these rules a moment ago. Reload to see their change."))
+        values = self._rh_dict(values)
         vals = self._rh_clean(pol, values)
+        # first: a stale screen is refused before anything is written
+        self._rh_claim(pol, revision)
         try:
             with self.env.cr.savepoint():
                 pol.write(vals)
-                if 'arrangements' in (values or {}):
+                if 'arrangements' in values:
                     self._rh_arrangements(pol, values['arrangements'])
                 if pol.in_use:
                     blockers = [p for p in pol._rw_start_problems() if p['kind'] == 'block']
@@ -375,6 +434,7 @@ class PbRemoteHr(models.AbstractModel):
         if blockers:
             raise UserError(_("Not yet. %s", ' '.join(blockers)))
         if not pol.in_use:
+            self._rh_claim(pol)
             pol.write({'in_use': True, 'in_use_since': fields.Datetime.now()})
         return self.rules_load(pol.id)
 
@@ -383,6 +443,7 @@ class PbRemoteHr(models.AbstractModel):
         """Stop using the rules: nobody is covered any more; every request
         stays as it is and readable."""
         pol = self._rh_policy(policy_id)
+        self._rh_claim(pol)
         pol.write({'in_use': False})
         return self.rules_load(pol.id)
 
@@ -428,24 +489,42 @@ class PbRemoteHr(models.AbstractModel):
         writes nothing."""
         _ = self.env._
         pol = self._rh_policy(policy_id)
+        sample = self._rh_dict(sample)
+        values = self._rh_dict(values)
         try:
             virtual = self._rh_virtual(pol, values)
         except UserError as exc:
-            return {'invalid': exc.args[0], 'try': None, 'office': []}
+            return {'invalid': exc.args[0], 'try': None, 'office': [], 'office_warnings': []}
         invalid = self._rh_numbers_problem(virtual)
-        sample = sample or {}
         emp = self.env['hr.employee']
         if sample.get('employee_id'):
-            emp = self.env['hr.employee'].sudo().browse(int(sample['employee_id'] or 0)).exists()
+            try:
+                emp = self.env['hr.employee'].sudo().browse(int(sample['employee_id'] or 0)).exists()
+            except (TypeError, ValueError):
+                raise self._rh_bad_input() from None
             if emp and emp.company_id != pol.company_id:
                 emp = self.env['hr.employee']
-        today = self.env['pb.remote.rules'].person_today(emp, pol)
+        Rules = self.env['pb.remote.rules']
+        today = Rules.person_today(emp, pol)
+        preview = Rules.office_preview(virtual, today, 6, emp or None)
         office = [{'date': fields.Date.to_string(o['date']),
                    'label': self._rh_date(o['date'], 'EEE d MMM yyyy'),
                    'skipped': o['skipped'], 'holiday': o['holiday']}
-                  for o in self.env['pb.remote.rules'].office_preview(virtual, today, 6, emp or None)]
+                  for o in preview]
+        warnings = []
+        if not emp:
+            # the list follows the company's working hours; say so when some
+            # covered people follow hours without that holiday
+            for gap in Rules.office_holiday_gaps(virtual, preview):
+                day = self._rh_date(gap['date'], 'EEE d MMM yyyy')
+                warnings.append(
+                    _("1 person covered by these rules follows working hours without the "
+                      "holiday on %s, so it is an office day for them.", day) if gap['count'] == 1
+                    else _("%(count)s people covered by these rules follow working hours without "
+                           "the holiday on %(day)s, so it is an office day for them.",
+                           count=gap['count'], day=day))
         return {'invalid': invalid, 'try': self._rh_try(virtual, emp, sample) if emp else None,
-                'office': office}
+                'office': office, 'office_warnings': warnings}
 
     @api.model
     def _rh_numbers_problem(self, pol):
@@ -543,7 +622,7 @@ class PbRemoteHr(models.AbstractModel):
 
     @api.model
     def _rh_domain(self, filters):
-        filters = filters or {}
+        filters = self._rh_dict(filters)
         dom = [('company_id', 'in', self._rh_companies().ids)]
         states = STATUS_FILTER.get(filters.get('status') or '')
         if states:
@@ -663,12 +742,13 @@ class PbRemoteHr(models.AbstractModel):
     def requests_page(self, filters=None, offset=0):
         self._rh_gate(LIST_GROUP)
         Work = self.env['pb.remote.work'].sudo()
+        filters = self._rh_dict(filters)
         dom = self._rh_domain(filters)
         total = Work.search_count(dom)
         try:
             offset = max(0, int(offset or 0))
         except (TypeError, ValueError):
-            offset = 0
+            raise self._rh_bad_input() from None
         recs = Work.search(dom, order='date_from desc, id desc', limit=PAGE, offset=offset)
         try:
             year = int((filters or {}).get('year') or 0)
@@ -697,8 +777,11 @@ class PbRemoteHr(models.AbstractModel):
             for step in request.sudo().step_ids.sorted('sequence'):
                 if not step.included:
                     continue
+                names = ', '.join(step.seat_ids.mapped('acting_user_id.name'))
+                if not names and step.kind == 'notify':
+                    names = ', '.join(Rules.hr_users(rec.employee_id, rec.policy_id).mapped('name'))
                 steps.append({'role': roles.get(step.key) or step.title or '',
-                              'names': ', '.join(step.seat_ids.mapped('acting_user_id.name')),
+                              'names': names,
                               'status': step.status, 'notify': step.kind == 'notify'})
         decisions = []
         if request:
@@ -747,7 +830,7 @@ class PbRemoteHr(models.AbstractModel):
             'original_to': self._rh_date(rec.original_date_to) if rec.cut_short else '',
             'working_days': rec.working_days or 0,
             'split': [{'year': y, 'days': n} for y, n in sorted(split.items())] if len(split) > 1 else [],
-            'tz': rec.tz or '',
+            'tz': Me._zone_label(rec.tz) if rec.tz in pytz.all_timezones_set else '',
             'time_difference': Rules.hours_label(rec.time_difference) if rec.place_kind == 'abroad' else '',
             'purpose': rec.purpose or '',
             'phone': rec.contact_phone or '',

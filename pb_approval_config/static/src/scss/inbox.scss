@@ -236,7 +236,9 @@
             font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
             text-transform: uppercase; color: var(--pbim-muted);
         }
-        tbody th { text-align: left; font-weight: 700; }
+        // the row's own words wrap (whole names, never cut); numbers stay on one line
+        tbody th { text-align: left; font-weight: 700; white-space: normal;
+                   overflow-wrap: anywhere; min-width: 9em; }
         tbody td { font-weight: 700; }
         .pbam-dr-h { display: block; }
         .pbam-dr-s { display: block; font-size: 10.5px; font-weight: 600;

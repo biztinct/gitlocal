@@ -34,11 +34,13 @@ EVERY RULE AGAIN AT EVERY STEP. `_approval_decision_check` re-runs the whole
 rule check (`pb.remote.rules.evaluate`) before an approval is recorded.
 """
 
+import contextvars
 import logging
+from contextlib import contextmanager
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import manager_step, route
 
@@ -80,6 +82,40 @@ def default_definition(env):
     return route(*steps)
 
 
+# ----------------------------------------------------------- the write guard
+#: PORTAL3 P4 review — a request changes only through this feature's own code.
+#: No access line gives write, create or unlink on a request or its equipment
+#: (HR acts through `pb.remote.hr`); this guard keeps it so if a wider access
+#: line is ever added, and holds under `sudo()` too. The marker is a Python
+#: context variable set by `feature_writes()`: it lives in this process only,
+#: so nothing a caller sends (arguments, context keys) can switch it on.
+_FEATURE_WRITES = contextvars.ContextVar('pb_remote_work_feature_writes', default=False)
+
+
+@contextmanager
+def feature_writes():
+    """Open the guard for the feature's own code, for the block only."""
+    token = _FEATURE_WRITES.set(True)
+    try:
+        yield
+    finally:
+        _FEATURE_WRITES.reset(token)
+
+
+def _guard(env, fnames=None):
+    """Refuse unless the feature's own code is running. ``fnames`` (a write)
+    may touch the discussion fields freely (followers, messages)."""
+    if _FEATURE_WRITES.get():
+        return
+    if fnames is not None:
+        free = env['mail.thread']._fields
+        if all(name in free for name in fnames):
+            return
+    raise AccessError(env._(
+        "A remote work request changes only through the remote work pages: "
+        "the person's own page, the approval, or HR's Remote work screen."))
+
+
 class PbRemoteWorkItem(models.Model):
     _name = 'pb.remote.work.item'
     _description = 'Remote work: company equipment taken abroad'
@@ -91,6 +127,19 @@ class PbRemoteWorkItem(models.Model):
     #: The equipment hand-over (pb_assets) it was picked from; 0 for
     #: "Something else". An id, not a link: the equipment module is optional.
     assignment_ref = fields.Integer(string='Equipment hand-over')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        _guard(self.env)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        _guard(self.env)
+        return super().write(vals)
+
+    def unlink(self):
+        _guard(self.env)
+        return super().unlink()
 
 
 class PbRemoteWork(models.Model):
@@ -151,6 +200,19 @@ class PbRemoteWork(models.Model):
     seat_user_ids = fields.Many2many(
         'res.users', 'pb_remote_work_seat_rel', 'request_id', 'user_id',
         string='Asked to decide', copy=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        _guard(self.env)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        _guard(self.env, list(vals))
+        return super().write(vals)
+
+    def unlink(self):
+        _guard(self.env)
+        return super().unlink()
 
     @api.depends('employee_id', 'city', 'date_from')
     def _compute_display_name(self):
@@ -364,10 +426,33 @@ class PbRemoteWork(models.Model):
         n = int(self.sudo().working_days or 0)
         return self.env._("1 working day") if n == 1 else self.env._("%s working days", n)
 
+    def _rw_private_ok(self, request=None):
+        """May the person reading (``self.env.uid``, kept under sudo) see the
+        private answers: why, the phone and the address while away?
+
+        Only the person asking, HR of the request's company, and somebody
+        seated on the request (the approver, or whoever covers for them).
+        Everyone else who can see the request (a senior manager through
+        "My team") reads the rest of it without those three."""
+        self.ensure_one()
+        rec = self.sudo()
+        uid = self.env.uid
+        user = self.env['res.users'].sudo().browse(uid)
+        if not user.exists():
+            return False
+        if user._is_superuser() or rec.employee_id.user_id.id == uid:
+            return True
+        if user.has_group('hr.group_hr_user') and rec.company_id in user.company_ids:
+            return True
+        request = request or rec.approval_request_id
+        seats = request.sudo().step_ids.seat_ids if request else self.env['biz.approval.request.seat']
+        return uid in (seats.acting_user_id | seats.user_id | seats.backup_user_id).ids
+
     def _approval_detail(self, request):
         self.ensure_one()
         _ = self.env._
         rec = self.sudo()
+        private = self._rw_private_ok(request)
         Rules = self.env['pb.remote.rules']
         chips = [
             {'label': _('Where'), 'value': '%s, %s' % (rec.city or '', rec.country_id.name or '')},
@@ -378,12 +463,13 @@ class PbRemoteWork(models.Model):
         if rec.place_kind == 'abroad':
             chips.append({'label': _('Time difference'),
                           'value': Rules.hours_label(rec.time_difference)})
-            chips.append({'label': _('Phone'), 'value': rec.contact_phone or ''})
+            if private:
+                chips.append({'label': _('Phone'), 'value': rec.contact_phone or ''})
         # the longer answers: each its own labelled line (chips are short badges)
         rows = []
-        if rec.purpose:
+        if private and rec.purpose:
             rows.append({'head': _('Why'), 'sub': rec.purpose[:240], 'cells': [], 'tone': 'on'})
-        if rec.place_kind == 'abroad' and rec.contact_address:
+        if private and rec.place_kind == 'abroad' and rec.contact_address:
             rows.append({'head': _('Address while away'), 'sub': rec.contact_address[:200],
                          'cells': [], 'tone': 'on'})
         rows += [{'head': item.name, 'sub': _('Company equipment taken abroad'), 'cells': [], 'tone': 'on'}
@@ -493,7 +579,8 @@ class PbRemoteWork(models.Model):
         vals = {'abroad_approved_by': final.user_id.id, 'abroad_approved_at': final.stamp}
         if rec._rw_has_equipment():
             vals.update(equipment_approved_by=final.user_id.id, equipment_approved_at=final.stamp)
-        rec.write(vals)
+        with feature_writes():
+            rec.write(vals)
 
     # ------------------------------------------------------ the transitions
     def _approval_apply(self, request):
@@ -510,31 +597,35 @@ class PbRemoteWork(models.Model):
         if rec._rw_has_equipment() and rec.place_kind == 'abroad' and not rec.equipment_approved_by:
             raise UserError(self.env._(
                 "Taking equipment abroad needs its own yes from the last approver, and it was not given."))
-        rec.write({'state': 'approved', 'decided_at': fields.Datetime.now()})
+        with feature_writes():
+            rec.write({'state': 'approved', 'decided_at': fields.Datetime.now()})
         return True
 
     def _approval_reject(self, request, reason):
         self.ensure_one()
         rec = self.sudo()
         if rec.state == 'submitted':
-            rec.write({'state': 'refused', 'return_note': reason or False,
-                       'decided_at': fields.Datetime.now()})
+            with feature_writes():
+                rec.write({'state': 'refused', 'return_note': reason or False,
+                           'decided_at': fields.Datetime.now()})
         return True
 
     def _approval_return(self, request, reason):
         self.ensure_one()
         rec = self.sudo()
         if rec.state == 'submitted':
-            rec.write({'state': 'draft', 'return_note': reason or False,
-                       'abroad_approved_by': False, 'abroad_approved_at': False,
-                       'equipment_approved_by': False, 'equipment_approved_at': False})
+            with feature_writes():
+                rec.write({'state': 'draft', 'return_note': reason or False,
+                           'abroad_approved_by': False, 'abroad_approved_at': False,
+                           'equipment_approved_by': False, 'equipment_approved_at': False})
         return True
 
     def _approval_withdraw(self, request, reason):
         self.ensure_one()
         rec = self.sudo()
         if rec.state in ('submitted', 'draft'):
-            rec.write({'state': 'cancelled', 'cancel_kind': 'withdrawn'})
+            with feature_writes():
+                rec.write({'state': 'cancelled', 'cancel_kind': 'withdrawn'})
         return True
 
     # ------------------------------------------------------ HR cancels it
@@ -570,12 +661,14 @@ class PbRemoteWork(models.Model):
         now = fields.Datetime.now()
         common = {'hr_note': reason, 'hr_by': self.env.uid, 'hr_at': now}
         if plan['mode'] == 'full':
-            rec.write(dict(common, state='cancelled', cancel_kind='hr'))
+            with feature_writes():
+                rec.write(dict(common, state='cancelled', cancel_kind='hr'))
             body = _("HR cancelled your remote work request. The days are given back. Reason: %s", reason)
         else:
-            rec.write(dict(common, cut_short=True, original_date_to=rec.date_to,
-                           date_to=plan['last'], working_days=plan['kept'],
-                           day_split=plan['split']))
+            with feature_writes():
+                rec.write(dict(common, cut_short=True, original_date_to=rec.date_to,
+                               date_to=plan['last'], working_days=plan['kept'],
+                               day_split=plan['split']))
             body = _("HR ended your remote work early. Your last day of remote work was %(day)s. "
                      "The days from today on are given back. Reason: %(reason)s",
                      day=self.env['pb.me.remote'].dates_label(plan['last'], plan['last']), reason=reason)
@@ -643,7 +736,8 @@ class BizApprovalRequestSeatRemoteWork(models.Model):
             people = {seat.acting_user_id.id, seat.user_id.id}
             people.discard(False)
             if row and people:
-                row.write({'seat_user_ids': [(4, uid) for uid in sorted(people)]})
+                with feature_writes():
+                    row.write({'seat_user_ids': [(4, uid) for uid in sorted(people)]})
         return seats
 
     def write(self, vals):
@@ -654,5 +748,6 @@ class BizApprovalRequestSeatRemoteWork(models.Model):
                 if request.res_model == 'pb.remote.work' and request.res_id and seat.acting_user_id:
                     row = self.env['pb.remote.work'].sudo().browse(request.res_id).exists()
                     if row:
-                        row.write({'seat_user_ids': [(4, seat.acting_user_id.id)]})
+                        with feature_writes():
+                            row.write({'seat_user_ids': [(4, seat.acting_user_id.id)]})
         return result

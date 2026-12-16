@@ -135,7 +135,7 @@
   <!-- ============================================================= -->
   <!--  /my/work/remote                                               -->
   <!-- ============================================================= -->
-  <template id="portal_my_remote" name="Remote work (ESS)">
+  <template id="portal_my_remote" name="Remote work">
     <t t-call="portal.portal_layout">
       <t t-set="abroad" t-value="vals.get('place_kind') == 'abroad'"/>
       <t t-set="m" t-value="meter"/>
@@ -149,6 +149,15 @@
         <t t-call="pb_remote_work.rw_toast"/>
         <t t-call="pb_remote_work.rw_alert"/>
 
+        <section t-if="closed" class="pbrw-closed pbme-card" aria-labelledby="pbrw-closed-h">
+          <span class="pbrw-intro-ic" aria-hidden="true"><t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="20"/></t></span>
+          <div>
+            <h2 class="pbrw-h2" id="pbrw-closed-h">New requests are closed</h2>
+            <p>Remote work rules do not cover you at the moment, so you cannot send a new request.</p>
+            <p>Your requests are still below. You can withdraw one that is waiting.</p>
+          </div>
+        </section>
+        <t t-else="">
         <div class="pbrw-top">
           <section class="pbrw-intro pbme-card" aria-labelledby="pbrw-intro-h">
             <span class="pbrw-intro-ic" aria-hidden="true"><t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="20"/></t></span>
@@ -254,6 +263,7 @@
           </form>
           <t t-call="pb_remote_work.rw_summary"/>
         </div>
+        </t>
 
         <section class="pbrw-list" aria-labelledby="pbrw-list-h">
           <h2 class="pbrw-h2" id="pbrw-list-h">Your requests</h2>
@@ -301,7 +311,7 @@
     </t>
   </template>
 
-  <template id="portal_remote_missing" name="Remote work: not found (ESS)">
+  <template id="portal_remote_missing" name="Remote work: not found">
     <t t-call="portal.portal_layout">
       <div class="pbme pbew pbrw">
         <div class="pbme-empty">

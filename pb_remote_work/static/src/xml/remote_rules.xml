@@ -95,7 +95,7 @@
             <GsField label.translate="Home city" line.translate="Working from home in this city needs no request." value="v.home_city" disabled="state.busy" onCommit="v => this.change('home_city', v)"/>
             <GsField label.translate="Home time zone" line.translate="Time differences abroad are measured from here." type="'select'" value="v.home_tz" options="tzOptions" disabled="state.busy" onCommit="v => this.change('home_tz', v)"/>
           </div>
-          <GsField label.translate="Other names for this city" line.translate="Separate them with commas. For example: Saigon, HCMC." value="v.home_city_aliases" disabled="state.busy" onCommit="v => this.change('home_city_aliases', v)"/>
+          <GsField label.translate="Other names for this city" line.translate="Separate them with commas. For example: a short name, or an old name of the city." value="v.home_city_aliases" disabled="state.busy" onCommit="v => this.change('home_city_aliases', v)"/>
         </section>
 
         <!-- 2 · the allowance -->
@@ -220,6 +220,7 @@
             <div t-foreach="state.preview.office" t-as="o" t-key="o.date" t-att-class="o.skipped ? 'is-skipped' : ''">
               <span t-esc="o.label"/><b t-if="o.skipped" t-esc="skippedWords(o)"/>
             </div>
+            <p t-foreach="state.preview.office_warnings or []" t-as="w" t-key="w_index" class="pbrr-office-warn" role="note" t-esc="w"/>
           </div>
           <p>Only an example. Nothing is saved or sent.</p>
         </GsExample>

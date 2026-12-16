@@ -603,6 +603,36 @@ class PbRemoteRules(models.AbstractModel):
         return out
 
     @api.model
+    def office_holiday_gaps(self, policy, preview):
+        """``[{date, count}]``: for each day ``office_preview`` skipped as a
+        holiday of the company's own working hours, how many people these
+        rules cover follow working hours WITHOUT that holiday (for them it
+        is still an office day). Only rules with office days; one read of
+        the people and one of their holidays."""
+        pol = policy.sudo()
+        skipped = [o['date'] for o in preview or [] if o.get('skipped')]
+        Emp = self.env['hr.employee'].sudo()
+        if not skipped or not pol.office_days_on or not pol.country_id.code \
+                or 'payroll_country' not in Emp._fields:
+            return []
+        dom = [('company_id', '=', pol.company_id.id),
+               ('payroll_country', '=ilike', pol.country_id.code or '')]
+        if pol.office_excluded_job_ids:
+            dom += ['|', ('job_id', '=', False), ('job_id', 'not in', pol.office_excluded_job_ids.ids)]
+        emps = Emp.search(dom)
+        if not emps:
+            return []
+        T = self.env['pb.timeoff'].sudo()
+        places = T._cal_emp_calendars(emps.ids)
+        holidays = T._cal_holidays(set(places.values()), min(skipped), max(skipped))
+        out = []
+        for day in skipped:
+            n = sum(1 for emp_id in emps.ids if not holidays.get(places.get(emp_id), {}).get(day))
+            if n:
+                out.append({'date': day, 'count': n})
+        return out
+
+    @api.model
     def office_preview(self, policy, today, count=6, employee=None):
         """The next ``count`` office days from ``today`` for the rules
         screen: ``[{date, skipped, holiday}]``. A holiday of the sample

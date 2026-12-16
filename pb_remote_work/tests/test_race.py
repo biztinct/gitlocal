@@ -27,6 +27,7 @@ from odoo.tests import tagged
 from odoo.tests.common import BaseCase
 
 from odoo.addons.pb_remote_work.models.remote_rules import PbRemoteRules
+from odoo.addons.pb_remote_work.models.remote_work import feature_writes
 
 from .common import TODAY
 
@@ -113,7 +114,7 @@ class TestRemoteSendRace(BaseCase):
             requests = works.approval_request_id
             for step in (lambda: works.unlink(), lambda: requests.unlink()):
                 try:
-                    with cr.savepoint():
+                    with cr.savepoint(), feature_writes():
                         step()
                 except Exception:   # noqa: BLE001 — the audit may keep the request
                     pass

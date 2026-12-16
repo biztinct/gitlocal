@@ -6,3 +6,4 @@ from . import test_po_gate
 from . import test_hr
 from . import test_race
 from . import test_fixes
+from . import test_review

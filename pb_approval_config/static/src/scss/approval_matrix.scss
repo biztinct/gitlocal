@@ -934,7 +934,7 @@
         input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--pbim-primary); }
         input:focus-visible { outline: 3px solid var(--pbim-primary); outline-offset: 2px; }
     }
-    .pbam-tick-items { margin: 0 0 0 28px; padding: 0 0 0 16px; }
+    .pbam-tick-items { margin: 0 0 0 28px; padding: 0 0 0 16px; overflow-wrap: anywhere; }
 
     .pbam-pickcards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .pbam-pick {

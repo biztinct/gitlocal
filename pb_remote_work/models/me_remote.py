@@ -28,6 +28,7 @@ from odoo.tools.misc import format_date
 from odoo.tools.translate import LazyTranslate
 
 from .remote_rules import CITY_MAX, OTHER_MAX, PHONE_MAX, TEXT_MAX
+from .remote_work import feature_writes
 
 _logger = logging.getLogger(__name__)
 _lt = LazyTranslate(__name__)
@@ -91,10 +92,18 @@ class PbMeRemote(models.AbstractModel):
         return self.env['pb.remote.policy']._rw_for_employee(emp)
 
     @api.model
+    def has_requests(self, emp):
+        """Has the person any remote work request of their own?"""
+        return bool(emp and self.env['pb.remote.work'].sudo().search_count(
+            [('employee_id', '=', emp.id)], limit=1))
+
+    @api.model
     def visible_for_user(self):
-        """Does the session's own employee have remote work rules? Used by
-        the home tile and the My Work pill: never raises (a tile must never
-        break the home)."""
+        """Is the remote work page for the session's own employee: covered by
+        rules, or with requests of their own (after "Stop using these rules"
+        or a move to another country they still follow and withdraw them)?
+        Used by the home tile and the My Work pill: never raises (a tile must
+        never break the home)."""
         try:
             user = self.env.user
             if not user or user._is_public():
@@ -103,7 +112,7 @@ class PbMeRemote(models.AbstractModel):
             emp = Emp.search([('user_id', '=', user.id),
                               ('company_id', '=', self.env.company.id)], limit=1) \
                 or Emp.search([('user_id', '=', user.id)], limit=1)
-            return bool(emp and self.policy_for(emp))
+            return bool(emp and (self.policy_for(emp) or self.has_requests(emp)))
         except Exception:   # noqa: BLE001 — a tile is never worth a broken page
             _logger.warning('pb_remote_work: the remote work tile could not be read',
                             exc_info=True)
@@ -179,9 +188,13 @@ class PbMeRemote(models.AbstractModel):
 
     @api.model
     def page(self, emp, vals, draft=None):
-        """Everything the page draws."""
+        """Everything the page draws. Without rules (the person is no longer
+        covered) new requests are closed: only the list is drawn."""
         emp = self._own_emp(emp)
         pol = self.policy_for(emp)
+        if not pol:
+            return {'closed': True, 'policy': pol, 'vals': vals, 'draft': None,
+                    'meter': None, 'words': {}, 'rows': self.rows(emp)}
         Rules = self.env['pb.remote.rules']
         check = self.evaluate(emp, vals, draft=draft)
         today = Rules.person_today(emp, pol)
@@ -212,6 +225,7 @@ class PbMeRemote(models.AbstractModel):
             'today': today,
             'draft': draft,
             'words': self.words(pol, approvers),
+            'closed': False,
         }
 
     @api.model
@@ -369,8 +383,9 @@ class PbMeRemote(models.AbstractModel):
                 if rec.sent_at else '',
                 'can_withdraw': rec.state in ('submitted', 'draft'),
                 'can_cancel': rec.state == 'approved' and rec.date_from > today,
-                'can_change': rec.state == 'draft',
-                'can_again': rec.state in ('refused', 'cancelled'),
+                # new requests need rules that cover the person
+                'can_change': bool(pol) and rec.state == 'draft',
+                'can_again': bool(pol) and rec.state in ('refused', 'cancelled'),
             })
         return out
 
@@ -457,12 +472,13 @@ class PbMeRemote(models.AbstractModel):
             'equipment_approved_by': False, 'equipment_approved_at': False,
         }
         Work = self.env['pb.remote.work'].sudo()
-        if draft:
-            draft.item_ids.unlink()
-            draft.write(dict(record_vals, item_ids=items))
-            rec = draft
-        else:
-            rec = Work.create(dict(record_vals, employee_id=emp.id, item_ids=items))
+        with feature_writes():
+            if draft:
+                draft.item_ids.unlink()
+                draft.write(dict(record_vals, item_ids=items))
+                rec = draft
+            else:
+                rec = Work.create(dict(record_vals, employee_id=emp.id, item_ids=items))
         self.env['biz.approval.engine'].sudo().submit(rec)
         return rec
 
@@ -480,7 +496,8 @@ class PbMeRemote(models.AbstractModel):
             self.env['biz.approval.engine'].sudo().cancel(request, _("Withdrawn by the person who asked."))
         rec.invalidate_recordset()
         if rec.state in ('submitted', 'draft'):
-            rec.write({'state': 'cancelled', 'cancel_kind': 'withdrawn'})
+            with feature_writes():
+                rec.write({'state': 'cancelled', 'cancel_kind': 'withdrawn'})
         return rec
 
     @api.model
@@ -493,6 +510,7 @@ class PbMeRemote(models.AbstractModel):
         today = self.env['pb.remote.rules'].person_today(emp, rec.policy_id)
         if rec.state != 'approved' or not rec.date_from or rec.date_from <= today:
             raise UserError(_("Only an approved request that has not started can be cancelled."))
-        rec.write({'state': 'cancelled', 'cancel_kind': 'cancelled'})
+        with feature_writes():
+            rec.write({'state': 'cancelled', 'cancel_kind': 'cancelled'})
         rec.message_post(body=_("Cancelled by the person who asked."))
         return rec

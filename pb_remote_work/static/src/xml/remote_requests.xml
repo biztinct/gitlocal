@@ -66,7 +66,7 @@
       <table t-elif="state.page" class="pbrwq-table">
         <thead><tr>
           <th scope="col">Person</th><th scope="col">Where</th><th scope="col">Dates</th>
-          <th scope="col" class="is-num">Working days</th><th scope="col">Status</th><th scope="col">Deciding now</th><th scope="col">Used this year</th>
+          <th scope="col" class="is-num">Working days</th><th scope="col">Status</th><th scope="col">Deciding now</th><th scope="col">Days and requests used</th>
         </tr></thead>
         <tbody>
           <tr t-foreach="state.page.rows" t-as="r" t-key="r.id" t-att-class="state.openId === r.id ? 'is-open' : ''">
@@ -76,7 +76,7 @@
             <td data-label="Working days" class="is-num" t-esc="r.working_days"/>
             <td data-label="Status"><span t-att-class="'pbrwq-pill is-' + r.status.tone" t-esc="r.status.label"/></td>
             <td data-label="Deciding now" class="pbrwq-deciding" t-esc="r.deciding"/>
-            <td data-label="Used this year" class="pbrwq-used" t-esc="r.used"/>
+            <td data-label="Days and requests used" class="pbrwq-used" t-esc="r.used"/>
           </tr>
         </tbody>
       </table>
