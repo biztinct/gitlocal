@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Workforce holiday calendars and overtime | Ready for next combined release. Isolated clone upgrade, 62 tests and Chrome 1440/390 passed. Demo staff, Singapore import, edit, read-only year, new request, verification without a second decision, saved team checks. Prior releases this window. | 82c2a676e through e2cf1a237 | pb_timeoff 19.0.1.24.4, pb_hr_workforce 19.0.4.26.1, pb_settings 19.0.1.22.2, pb_workforce_setup 19.0.1.9.5, pb_leave_setup 19.0.1.8.2 where installed across all five | 16 December 10:49 Sydney |
+| Workforce holiday calendars and overtime | Release requested by owner at 11:02 Sydney on 16 December for both changes across all five. Starting combined deployment. Isolated clone upgrade, 62 tests and Chrome 1440/390 passed. Demo staff, Singapore import, edit, read-only year, new request, verification without a second decision, saved team checks. Prior releases this window. | 82c2a676e through e2cf1a237 | pb_timeoff 19.0.1.24.4, pb_hr_workforce 19.0.4.26.1, pb_settings 19.0.1.22.2, pb_workforce_setup 19.0.1.9.5, pb_leave_setup 19.0.1.8.2 where installed across all five | 16 December 10:49 Sydney |
 
 ## Released
 
