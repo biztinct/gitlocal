@@ -19,15 +19,15 @@ access_version_config,workflow version config,model_biz_approval_workflow_versio
 access_version_admin,workflow version admin,model_biz_approval_workflow_version,group_approval_admin,1,1,1,1
 access_binding_user,binding user,model_biz_approval_binding,group_approval_user,1,0,0,0
 access_binding_config,binding config,model_biz_approval_binding,group_approval_config,1,1,1,1
-access_request_user,request user,model_biz_approval_request,group_approval_user,1,1,1,0
-access_request_admin,request admin,model_biz_approval_request,group_approval_admin,1,1,1,1
-access_request_step_user,request step user,model_biz_approval_request_step,group_approval_user,1,1,1,0
-access_request_step_admin,request step admin,model_biz_approval_request_step,group_approval_admin,1,1,1,1
-access_request_seat_user,request seat user,model_biz_approval_request_seat,group_approval_user,1,1,1,0
-access_request_seat_admin,request seat admin,model_biz_approval_request_seat,group_approval_admin,1,1,1,1
-access_decision_user,decision user,model_biz_approval_decision,group_approval_user,1,0,1,0
+access_request_user,request user,model_biz_approval_request,group_approval_user,1,0,0,0
+access_request_admin,request admin,model_biz_approval_request,group_approval_admin,1,0,0,0
+access_request_step_user,request step user,model_biz_approval_request_step,group_approval_user,1,0,0,0
+access_request_step_admin,request step admin,model_biz_approval_request_step,group_approval_admin,1,0,0,0
+access_request_seat_user,request seat user,model_biz_approval_request_seat,group_approval_user,1,0,0,0
+access_request_seat_admin,request seat admin,model_biz_approval_request_seat,group_approval_admin,1,0,0,0
+access_decision_user,decision user,model_biz_approval_decision,group_approval_user,1,0,0,0
 access_decision_audit,decision audit,model_biz_approval_decision,group_approval_audit,1,0,0,0
-access_event_user,event user,model_biz_approval_event,group_approval_user,1,0,1,0
+access_event_user,event user,model_biz_approval_event,group_approval_user,1,0,0,0
 access_event_audit,event audit,model_biz_approval_event,group_approval_audit,1,0,0,0
 access_outbox_admin,outbox admin,model_biz_approval_outbox,group_approval_admin,1,1,1,1
 access_generic_request_user,other request user,model_biz_approval_generic_request,group_approval_user,1,1,1,0

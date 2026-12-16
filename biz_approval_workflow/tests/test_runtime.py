@@ -8,6 +8,8 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
+
 from .common import (ApprovalCase, build, fast_step, people_step, role_step,
                      team_step)
 
@@ -337,8 +339,9 @@ class TestRuntime(ApprovalCase):
         request = self.reload(self.submit(self.ask())['id'])
         step = request.step_ids.filtered('included')
         self.assertTrue(step.due_at)
-        step.sudo().write(
-            {'due_at': fields.Datetime.now() - timedelta(days=5)})
+        with engine_writes():   # a fixture: make the step late
+            step.sudo().write(
+                {'due_at': fields.Datetime.now() - timedelta(days=5)})
 
         self.engine.escalate_cron()
         self.engine.escalate_cron()
@@ -377,8 +380,9 @@ class TestRuntime(ApprovalCase):
         self.bind(flow)
         request = self.reload(self.submit(self.ask())['id'])
         step = request.step_ids.filtered('included')
-        step.sudo().write(
-            {'due_at': fields.Datetime.now() - timedelta(days=5)})
+        with engine_writes():   # a fixture: make the step late
+            step.sudo().write(
+                {'due_at': fields.Datetime.now() - timedelta(days=5)})
         self.engine.escalate_cron()
         self.engine.escalate_cron()          # idempotent
         escalations = self.env['biz.approval.outbox'].search([
@@ -404,8 +408,9 @@ class TestRuntime(ApprovalCase):
         self.bind(flow)
         request = self.reload(self.submit(self.ask())['id'])
         step = request.step_ids.filtered('included')
-        step.sudo().write(
-            {'due_at': fields.Datetime.now() - timedelta(days=5)})
+        with engine_writes():   # a fixture: make the step late
+            step.sudo().write(
+                {'due_at': fields.Datetime.now() - timedelta(days=5)})
         self.engine.escalate_cron()
         escalations = self.env['biz.approval.outbox'].search([
             ('request_id', '=', request.id), ('kind', '=', 'escalation')])
@@ -423,8 +428,9 @@ class TestRuntime(ApprovalCase):
         self.bind(flow)
         request = self.reload(self.submit(self.ask())['id'])
         step = request.step_ids.filtered('included')
-        step.sudo().write(
-            {'due_at': fields.Datetime.now() - timedelta(days=5)})
+        with engine_writes():   # a fixture: make the step late
+            step.sudo().write(
+                {'due_at': fields.Datetime.now() - timedelta(days=5)})
         self.engine.escalate_cron()
         escalations = self.env['biz.approval.outbox'].search([
             ('request_id', '=', request.id), ('kind', '=', 'escalation')])
@@ -441,8 +447,9 @@ class TestRuntime(ApprovalCase):
         self.bind(flow)
         request = self.reload(self.submit(self.ask())['id'])
         step = request.step_ids.filtered('included')
-        step.sudo().write(
-            {'due_at': fields.Datetime.now() - timedelta(days=5)})
+        with engine_writes():   # a fixture: make the step late
+            step.sudo().write(
+                {'due_at': fields.Datetime.now() - timedelta(days=5)})
         self.engine.escalate_cron()
         self.env.invalidate_all()
         open_seats = request.seat_ids.filtered(lambda s: s.status == 'open')

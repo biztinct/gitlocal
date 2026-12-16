@@ -14,6 +14,7 @@ from lxml import etree
 
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tools import config
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 PASSWORD = 'tiers-t1-fence-probe-2026'
 
@@ -89,20 +90,22 @@ class TestPortalOnlyRule(TransactionCase):
                                     mail_create_nolog=True, mail_notrack=True))
         process = env['biz.approval.process'].sudo().create({
             'key': 'test_tiers_t1_probe', 'name': 'T1 probe'})
-        request = env['biz.approval.request'].sudo().create({
-            'title': 'T1 probe', 'process_id': process.id,
-            'company_id': env.company.id,
-            'res_model': 'res.users', 'res_id': self.plain.id})
-        step = env['biz.approval.request.step'].sudo().create({
-            'request_id': request.id, 'key': 'probe'})
-        seat = env['biz.approval.request.seat'].sudo().create({
-            'step_id': step.id, 'key': 'probe',
-            'acting_user_id': self.plain.id, 'status': 'open'})
+        with engine_writes():   # a fixture, made directly
+            request = env['biz.approval.request'].sudo().create({
+                'title': 'T1 probe', 'process_id': process.id,
+                'company_id': env.company.id,
+                'res_model': 'res.users', 'res_id': self.plain.id})
+            step = env['biz.approval.request.step'].sudo().create({
+                'request_id': request.id, 'key': 'probe'})
+            seat = env['biz.approval.request.seat'].sudo().create({
+                'step_id': step.id, 'key': 'probe',
+                'acting_user_id': self.plain.id, 'status': 'open'})
         self.assertTrue(self.plain._pb_has_open_seat())
         self.assertFalse(self.plain._pb_portal_only())
         # decided → the seat no longer holds the person on the backend
-        seat.write({'status': [s for s, _l in seat._fields['status'].selection
-                               if s != 'open'][0]})
+        with engine_writes():   # a fixture, made directly
+            seat.write({'status': [s for s, _l in seat._fields['status'].selection
+                                   if s != 'open'][0]})
         self.assertFalse(self.plain._pb_has_open_seat())
         self.assertTrue(self.plain._pb_portal_only())
 

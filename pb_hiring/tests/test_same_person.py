@@ -11,6 +11,7 @@ from psycopg2.errors import SerializationFailure
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 from ..controllers import booking as booking_controller, candidate_file
 from ..models.application_merge import KEEP, PERSON, ROLE, SPECIAL
@@ -797,16 +798,20 @@ class TestSamePerson(PrivacyCase):
         external = self.env['res.partner'].sudo().create({'name': 'DEMO External', 'email': 'outside@example.test'})
         old.message_subscribe(partner_ids=(internal | external | self.panel_user.partner_id).ids)
         self.app.message_subscribe(partner_ids=self.panel_user.partner_id.ids)
-        approval = self.env['biz.approval.request'].sudo().create({
-            'res_model': 'hr.applicant', 'res_id': old.id, 'title': 'DEMO Check',
-            'company_id': self.company.id, 'process_id': self.env['biz.approval.process'].sudo().search([], limit=1).id,
-            'state': 'pending'})
+        # a fixture: approval rows change only with the engine's guard open
+        with engine_writes():
+            approval = self.env['biz.approval.request'].sudo().create({
+                'res_model': 'hr.applicant', 'res_id': old.id, 'title': 'DEMO Check',
+                'company_id': self.company.id, 'process_id': self.env['biz.approval.process'].sudo().search([], limit=1).id,
+                'state': 'pending'})
         with self.assertRaisesRegex(UserError, 'approval'):
             self._merge(old)
-        approval.write({'state': 'blocked'})
+        with engine_writes():
+            approval.write({'state': 'blocked'})
         with self.assertRaisesRegex(UserError, 'approval'):
             self._merge(old)
-        approval.write({'state': 'applied'})
+        with engine_writes():
+            approval.write({'state': 'applied'})
         self._merge(old)
         self.assertEqual(approval.res_id, old.id)
         self.assertIn(internal, self.app.message_partner_ids)
