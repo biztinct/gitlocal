@@ -11,6 +11,7 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 
 @tagged('post_install', '-at_install')
@@ -200,15 +201,16 @@ class TestAccountType(TransactionCase):
                                     mail_create_nolog=True, mail_notrack=True))
         process = env['biz.approval.process'].sudo().create({
             'key': 'test_tiers_t2_probe_%s' % self.stamp, 'name': 'T2 probe'})
-        request = env['biz.approval.request'].sudo().create({
-            'title': 'T2 probe', 'process_id': process.id,
-            'company_id': env.company.id,
-            'res_model': 'res.users', 'res_id': self.plain.id})
-        step = env['biz.approval.request.step'].sudo().create({
-            'request_id': request.id, 'key': 'probe'})
-        env['biz.approval.request.seat'].sudo().create({
-            'step_id': step.id, 'key': 'probe',
-            'acting_user_id': self.plain.id, 'status': 'open'})
+        with engine_writes():   # a fixture, made directly
+            request = env['biz.approval.request'].sudo().create({
+                'title': 'T2 probe', 'process_id': process.id,
+                'company_id': env.company.id,
+                'res_model': 'res.users', 'res_id': self.plain.id})
+            step = env['biz.approval.request.step'].sudo().create({
+                'request_id': request.id, 'key': 'probe'})
+            env['biz.approval.request.seat'].sudo().create({
+                'step_id': step.id, 'key': 'probe',
+                'acting_user_id': self.plain.id, 'status': 'open'})
         with self.assertRaisesRegex(UserError, '1 decision is waiting'):
             self.mgr.set_account_type(self.plain.id, 'employee')
         self.plain.invalidate_recordset()

@@ -44,7 +44,12 @@ published choice ("no approval needed"), never an escalation outcome.
     # 19.0.1.13.0 — LEAVEUNIFY: an "only when" rule with no answer chosen is
     # refused at publish and, on a route already published, asks instead of
     # skipping; `restart` sends a request approved with nobody asked again.
-    'version': '19.0.1.14.1',
+    # 19.0.1.15.0 — APPROVAL-LOCK: requests, steps, seats, decisions and
+    # events change only through the engine (models/guard.py); access lines
+    # are read-only; an "Other request" result and somebody else's
+    # hand-over can no longer be written over RPC. Reloading the access
+    # file on upgrade is all an existing database needs.
+    'version': '19.0.1.15.0',
     'category': 'Extra Tools',
     'license': 'LGPL-3',
     'author': 'Payobook',

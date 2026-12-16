@@ -25,6 +25,7 @@ from .chain_shim import (
     grouping_catalogue, grouping_key_for, grouping_key_live, grouping_label,
     step_grouping_ref,
 )
+from .guard import engine_door
 
 _logger = logging.getLogger(__name__)
 
@@ -1222,6 +1223,7 @@ class BizApprovalEngine(models.AbstractModel):
 
     # =============================================================== submit
     @api.model
+    @engine_door
     def submit(self, record, res_id=None, idempotency_key=None):
         """Send a record in for approval and open the first step."""
         record = self._as_record(record, res_id)
@@ -1518,6 +1520,7 @@ class BizApprovalEngine(models.AbstractModel):
                 'condition'))
             for step in request.step_ids)
 
+    @engine_door
     def _run_apply(self, request, record=None):
         """Carry out the change, once, under the request lock."""
         record = record if record is not None else request._record()
@@ -1573,6 +1576,7 @@ class BizApprovalEngine(models.AbstractModel):
         return True
 
     @api.model
+    @engine_door
     def retry_apply(self, request_id):
         request = self._as_request(request_id)
         if not (self._is_admin() or request.submitter_uid.id == self.env.uid):
@@ -1608,6 +1612,7 @@ class BizApprovalEngine(models.AbstractModel):
                 "and try again."))
 
     @api.model
+    @engine_door
     def decide(self, request, step_key, action, reason=None,
                expected_lock_revision=None, idempotency_key=None,
                exception_grant_id=None):
@@ -1828,6 +1833,7 @@ class BizApprovalEngine(models.AbstractModel):
 
     # ============================================== reassign / cancel / repair
     @api.model
+    @engine_door
     def reassign(self, request, seat_key, new_user_id, reason=None):
         request = self._as_request(request)
         owner = request.version_id.workflow_id.owner_user_id
@@ -1889,6 +1895,7 @@ class BizApprovalEngine(models.AbstractModel):
         return {'seat_id': replacement.id}
 
     @api.model
+    @engine_door
     def cancel(self, request, reason=None):
         request = self._as_request(request)
         if not (self._is_admin()
@@ -1927,6 +1934,7 @@ class BizApprovalEngine(models.AbstractModel):
         return self._request_payload(request)
 
     @api.model
+    @engine_door
     def restart(self, request, reason=None):
         """LEAVEUNIFY — send a request round again when it was approved with
         nobody asked.
@@ -1979,6 +1987,7 @@ class BizApprovalEngine(models.AbstractModel):
         return engine.submit(record.with_user(sender).sudo())
 
     @api.model
+    @engine_door
     def repair(self, request):
         """Try again to find the people a stuck request could not find."""
         request = self._as_request(request)
@@ -1999,9 +2008,15 @@ class BizApprovalEngine(models.AbstractModel):
         return None
 
     @api.model
+    @engine_door
     def move_to_published(self, request_id, version_id):
         request = self._as_request(request_id)
-        request.check_access('write')
+        # APPROVAL-LOCK: nobody holds write access on a request any more, so
+        # the right is asked for by name. `_new_route` asked it already.
+        if not self._is_admin():
+            raise AccessError(_(
+                "Only somebody who looks after approvals can move this to the "
+                "new route."))
         self._lock(request)
         request.invalidate_recordset()
         target = self._new_route(request)
@@ -2052,6 +2067,7 @@ class BizApprovalEngine(models.AbstractModel):
                 payload={'old_version_id': old.id, 'version_id': version.id})
         return True
 
+    @engine_door
     def _repair_blocked(self, request, quiet=False):
         """The re-try behind `repair` and the hourly job — WITHOUT the set-up
         gate, so never reachable over RPC (leading underscore).
@@ -2153,6 +2169,7 @@ class BizApprovalEngine(models.AbstractModel):
     _RETRY_BATCH = 200
 
     @api.model
+    @engine_door
     def _cron_retry_stuck(self, limit=None):
         """APPROVALS P8 (owner ruling O2): a request that is stuck because
         nobody could be found tries again by itself — hourly, and once at the
@@ -2187,6 +2204,7 @@ class BizApprovalEngine(models.AbstractModel):
                          moved)
         return moved
 
+    @engine_door
     def _seat_added_members(self, row, added):
         """APPROVALS P8: people ADDED to a group can decide what is already
         waiting for that group, as well as what comes in later.
@@ -2320,6 +2338,7 @@ class BizApprovalEngine(models.AbstractModel):
 
     # ============================================================ escalation
     @api.model
+    @engine_door
     def escalate_cron(self):
         """Remind, then escalate, then — only if configured — hand to a
         backup. This never approves anything."""

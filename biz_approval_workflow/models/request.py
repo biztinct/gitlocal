@@ -10,6 +10,9 @@ silently reroute something already under way (design §6.4, §9).
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+# APPROVAL-LOCK: every model here inherits `biz.approval.engine.owned`, so a
+# request, a step or a seat changes only while the engine's own code runs.
+
 STATES = [
     ('draft', 'Not sent yet'),
     ('pending', 'Waiting for a decision'),
@@ -45,7 +48,8 @@ class BizApprovalRequest(models.Model):
     _name = 'biz.approval.request'
     _description = 'Approval Request'
     _order = 'submitted_at desc, id desc'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['biz.approval.engine.owned', 'mail.thread',
+                'mail.activity.mixin']
 
     title = fields.Char(required=True)
     process_id = fields.Many2one('biz.approval.process', required=True,
@@ -131,6 +135,7 @@ class BizApprovalRequestStep(models.Model):
     _name = 'biz.approval.request.step'
     _description = 'Approval Request Step'
     _order = 'request_id, sequence, id'
+    _inherit = ['biz.approval.engine.owned']
 
     request_id = fields.Many2one('biz.approval.request', required=True,
                                  index=True, ondelete='cascade')
@@ -159,6 +164,7 @@ class BizApprovalRequestSeat(models.Model):
     _name = 'biz.approval.request.seat'
     _description = 'Approval Request Seat'
     _order = 'step_id, id'
+    _inherit = ['biz.approval.engine.owned']
 
     step_id = fields.Many2one('biz.approval.request.step', required=True,
                               index=True, ondelete='cascade')

@@ -18,6 +18,7 @@ from odoo.exceptions import UserError
 from odoo.addons.pb_payai_actions.payai import actions_red, runner
 from odoo.addons.pb_payai_actions.payai.registry import ACTIONS
 from odoo.addons.pb_payai_actions.tests import test_payai_p3 as p3
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 
 class TestPayaiFixRed(p3.TestPayaiP3Red):
@@ -199,7 +200,8 @@ class TestPayaiFixRed(p3.TestPayaiP3Red):
         self._two_steps()
         run, request = self._submitted()
         step = request.step_ids.filtered(lambda s: s.status == 'active')
-        step.sudo().write({'reminded_at': fields.Datetime.now()})
+        with engine_writes():   # a fixture, made directly
+            step.sudo().write({'reminded_at': fields.Datetime.now()})
         card, session = self._plan_approve(self.lan)
         out = self._press(self.lan, card, session, 'Remind Minh')
         self.assertIn('already reminded', json.dumps(out))
@@ -243,7 +245,8 @@ class TestPayaiFixRed(p3.TestPayaiP3Red):
         self._two_steps()
         run, request = self._submitted()
         finance = request.step_ids.filtered(lambda s: s.key == 'finance')
-        finance.seat_ids.sudo().unlink()
+        with engine_writes():   # a fixture, made directly
+            finance.seat_ids.sudo().unlink()
         card, _s = self._plan_approve()
         self.assertEqual(card['kind'], 'plan', card)
         slots = {s['key']: s for s in card['slots']}
@@ -438,7 +441,8 @@ class TestPayaiFixRed(p3.TestPayaiP3Red):
         real = Inbox.decide
 
         def racing(self_, request_id, *args, **kwargs):
-            self_.env['biz.approval.request'].sudo().browse(request_id)._bump_lock()
+            with engine_writes():   # somebody else moves it, in a test
+                self_.env['biz.approval.request'].sudo().browse(request_id)._bump_lock()
             return real(self_, request_id, *args, **kwargs)
         with patch.object(Inbox, 'decide', racing):
             out = self._confirm(self.approver, card, word='APPROVE', note='')
@@ -632,9 +636,10 @@ class TestPayaiFixRed(p3.TestPayaiP3Red):
         run, request = self._submitted()
         card, _s = self._plan_approve()
         self.assertEqual(card['kind'], 'plan', card)
-        self.env['biz.approval.decision'].sudo().create({
-            'request_id': request.id, 'company_id': request.company_id.id,
-            'action': 'approve', 'idempotency_key': 'payai-task-%s' % card['task_id']})
+        with engine_writes():   # a fixture, made directly
+            self.env['biz.approval.decision'].sudo().create({
+                'request_id': request.id, 'company_id': request.company_id.id,
+                'action': 'approve', 'idempotency_key': 'payai-task-%s' % card['task_id']})
         done = self._confirm(self.approver, card, word='APPROVE')
         self.assertEqual(done['state'], 'done', done)
         mine = self._decisions(request, self.approver)

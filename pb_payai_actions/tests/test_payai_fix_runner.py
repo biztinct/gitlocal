@@ -14,6 +14,7 @@ from odoo.tests.common import tagged
 from odoo.addons.pb_payai_actions.payai import runner
 from odoo.addons.pb_payai_actions.payai.registry import ACTIONS
 from odoo.addons.pb_payai_actions.payai.runner import Ctx
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 # Through the module: a class imported by name would be collected twice.
 from odoo.addons.pb_payai_actions.tests import test_payai_p1 as p1
 from odoo.addons.pb_payai_actions.tests import test_payai_p3 as p3
@@ -262,7 +263,8 @@ class TestPayaiFixRunnerRed(p3.TestPayaiP3Red):
         self._two_steps()
         run, request = self._submitted()
         card, _s = self._plan_approve()
-        request.sudo()._bump_lock()
+        with engine_writes():   # somebody else moves it, in a test
+            request.sudo()._bump_lock()
         out = self._confirm(self.approver, card, word='APPROVE', note='checked OT')
         self.assertEqual((out['kind'], out['state']), ('plan', 'planned'), out)
         self.assertTrue(out['notes'][0]['text'].startswith(

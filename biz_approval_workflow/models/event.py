@@ -10,6 +10,8 @@ biz.approval.step.log pattern); write and unlink always raise, for everyone.
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .guard import engine_writes, engine_writing, refuse
+
 KINDS = [
     ('submitted', 'Sent in'),
     ('step_activated', 'Step opened'),
@@ -58,10 +60,15 @@ class BizApprovalEvent(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        # APPROVAL-LOCK: a history line is written by `_log` (or the engine)
+        # only, never straight over RPC; no access line gives create.
+        if not engine_writing():
+            refuse(self.env)
         for vals in vals_list:
             vals['user_id'] = self.env.uid
             vals.pop('stamp', None)
-        return super().create(vals_list)
+        return super(BizApprovalEvent, self.sudo()).create(
+            vals_list).with_env(self.env)
 
     def write(self, vals):
         raise UserError(_(
@@ -74,16 +81,18 @@ class BizApprovalEvent(models.Model):
     @api.model
     def _log(self, kind, summary, company=None, payload=None, request=None,
              workflow=None, res_model=None, res_id=None):
-        # No sudo: every internal user may CREATE an event (create() forces
-        # who and when), so the trail is truthful — the biz.approval.step.log
-        # contract, kept.
-        return self.create({
-            'kind': kind,
-            'summary': summary,
-            'company_id': company.id if company else False,
-            'payload': payload or {},
-            'request_id': request.id if request else False,
-            'workflow_id': workflow.id if workflow else False,
-            'res_model': res_model or (request.res_model if request else False),
-            'res_id': res_id or (request.res_id if request else False),
-        })
+        # Who and when are still forced by create(), as the person who did
+        # it (sudo keeps env.uid). APPROVAL-LOCK: server code reaches the
+        # trail through here only; `_log` is private, so no RPC call can.
+        with engine_writes():
+            return self.create({
+                'kind': kind,
+                'summary': summary,
+                'company_id': company.id if company else False,
+                'payload': payload or {},
+                'request_id': request.id if request else False,
+                'workflow_id': workflow.id if workflow else False,
+                'res_model': res_model or (
+                    request.res_model if request else False),
+                'res_id': res_id or (request.res_id if request else False),
+            })

@@ -13,6 +13,8 @@ import logging
 
 from odoo import SUPERUSER_ID, api
 
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
+
 _logger = logging.getLogger(__name__)
 
 
@@ -28,7 +30,9 @@ def migrate(cr, version):
         if not uids:
             continue
         try:
-            request.write({'subject_user_ids': [(6, 0, uids)]})
+            # APPROVAL-LOCK: a request changes only with the guard open
+            with engine_writes():
+                request.write({'subject_user_ids': [(6, 0, uids)]})
             filled += 1
         except Exception:       # noqa: BLE001 — one bad row stops nothing
             _logger.exception('approval: request %s could not be linked to '

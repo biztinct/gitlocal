@@ -8,6 +8,9 @@ from . import delegation
 from . import exception_grant
 from . import workflow
 from . import binding
+# APPROVAL-LOCK: requests, steps, seats, decisions and events change only
+# through the engine (must load before the models that use it).
+from . import guard
 from . import request
 from . import decision
 from . import event

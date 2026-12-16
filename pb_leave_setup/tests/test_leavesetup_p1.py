@@ -23,6 +23,7 @@ from odoo.addons.pb_leave_setup.models.leave_path import (
 from odoo.addons.pb_timeoff.models.hr_leave_approval import (
     ENGINE_APPLY, kind_is_unpaid,
 )
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 ADDONS = Path(__file__).resolve().parents[2]
 BANNED = re.compile(r'(?i)odoo')
@@ -961,9 +962,10 @@ class TestLeaveSetupP1(LeaveSetupCase):
         first, last = self.included(request)
         self.assertEqual(first.status, 'done')
         # make the request look finished; the named person sits on step 1
-        last.sudo().write({'status': 'done'})
-        last.seat_ids.sudo().write({'status': 'approved'})
-        request.sudo().write({'state': 'approved'})
+        with engine_writes():   # a fixture, made directly
+            last.sudo().write({'status': 'done'})
+            last.seat_ids.sudo().write({'status': 'approved'})
+            request.sudo().write({'state': 'approved'})
         as_named = Leave.with_user(self.named).browse(leave.id)
         with self.assertRaisesRegex(UserError, 'not allowed to record'):
             as_named._approval_apply(request)
