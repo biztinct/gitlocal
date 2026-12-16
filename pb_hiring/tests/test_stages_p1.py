@@ -193,7 +193,7 @@ class TestRecruitStages(HiringCase):
                           # RECRUIT P6: Before they join, inline
                           'prejoin',
                           # RECRUIT P7: Channels and Agencies, inline
-                          'channels', 'agencies'])
+                          'channels', 'agencies', 'careers'])
         for card in setup['cards']:
             self.assertTrue(card['status'], '%s has no sentence' % card['key'])
             if card.get('live') or card.get('inline'):

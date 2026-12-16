@@ -337,10 +337,13 @@ class TestRecruitForms(InterviewCase):
         for parts in (('static', 'src', 'xml', 'hiring_forms.xml'),
                       ('static', 'src', 'xml', 'hiring_board_p1.xml'),
                       ('static', 'src', 'xml', 'hiring_board.xml'),
+                      ('static', 'src', 'xml', 'candidate_applications.xml'),
+                      ('static', 'src', 'xml', 'careers_editor.xml'),
                       ('views', 'application_templates.xml')):
-            used |= set(re.findall(r"ic\('([A-Za-z0-9_]+)'", _src(*parts)))
-        used |= set(re.findall(r"ic\(cand\.duplicate\.same \? '(\w+)' : '(\w+)'", _src(
-            'static', 'src', 'xml', 'hiring_board_p1.xml'))[0])
+            used |= set(re.findall(r"\bic(?:on)?\('([A-Za-z0-9_]+)'", _src(*parts)))
+        for pair in re.findall(r"ic\([\w.]+ \? '(\w+)' : '(\w+)'", _src(
+                'static', 'src', 'xml', 'hiring_board_p1.xml')):
+            used |= set(pair)
         used |= {v[2] for v in CUSTOM_KINDS.values()}
         used |= {_builtin_icon(k) for k in BUILTINS}
         used |= set(re.findall(r'icon:\s*"([A-Za-z0-9_]+)"', _src('static', 'src', 'js', 'hiring_palette.js')))
