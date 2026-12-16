@@ -69,6 +69,15 @@ class TestRemoteThirdReview(ReviewFixtures, TransactionCase):
             self.request_of(rec), seat.key, to_user.id, 'DEMO moved')
 
     # ------------------------------------------------- 1. private answers
+    def test_t00_a_request_that_stopped_waits_for_nobody(self):
+        """Sent back or withdrawn: the approver of a later step, who never
+        decided, stops reading the private answers."""
+        sent_back = self.abroad_request()
+        self.assertEqual(self.reads(self.head_user, sent_back), (True, True))
+        self.decide(sent_back, self.mgr_user, 'return', reason='DEMO dates')
+        self.assertEqual(self.reads(self.head_user, sent_back), (False, False))
+        self.assertEqual(self.reads(self.mgr_user, sent_back), (True, True), 'decided it')
+
     def test_t01_a_moved_step_takes_the_private_answers_with_it(self):
         rec = self.abroad_request()
         self.assertEqual(self.reads(self.mgr_user, rec), (True, True))

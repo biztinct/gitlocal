@@ -445,8 +445,8 @@ class PbRemoteWork(models.Model):
     def _rw_readers(self):
         """``(users, hand-overs)`` who may read this request as an approver.
 
-        users: whoever holds an OPEN seat on any attempt (a step still to be
-        decided, now or later), plus whoever actually decided a step (approved,
+        users: whoever holds an OPEN seat on an attempt still under way (a step
+        to be decided, now or later), plus whoever actually decided a step (approved,
         sent back or turned down: the decision rows, and the seats that say so).
         hand-overs: for an open seat a cover acts on, the hand-over that put
         them there. The cover reads only while it runs (checked at the read).
@@ -461,7 +461,9 @@ class PbRemoteWork(models.Model):
         for seat in requests.seat_ids:
             if seat.status in ('approved', 'returned', 'rejected'):
                 users |= seat.acting_user_id
-            if seat.status != 'open':
+            # a request sent back, withdrawn or finished waits for nobody:
+            # the seats it left open on later steps are not a reason to read
+            if seat.status != 'open' or seat.request_id.state not in ('pending', 'blocked'):
                 continue
             users |= seat.user_id
             acting = seat.acting_user_id
@@ -842,6 +844,17 @@ class BizApprovalRequestSeatRemoteWork(models.Model):
         result = super().write(vals)
         if {'status', 'acting_user_id', 'user_id', 'step_id'} & set(vals):
             self.env['pb.remote.work']._rw_sync_for_requests(self.sudo().step_id.request_id)
+        return result
+
+
+class BizApprovalRequestRemoteWork(models.Model):
+    """A request sent back, withdrawn or finished: its readers look again."""
+    _inherit = 'biz.approval.request'
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'state' in vals:
+            self.env['pb.remote.work']._rw_sync_for_requests(self)
         return result
 
 

@@ -34,6 +34,7 @@ from odoo.orm import environments
 from odoo.orm.environments import Transaction
 from odoo.service.model import retrying
 from odoo.sql_db import db_connect
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tests.common import BaseCase, JsonRpcException
 
@@ -219,7 +220,8 @@ class TestRemoteReview(ReviewFixtures, TransactionCase):
             'delegate_user_id': self.standin_user.id, 'reason': 'DEMO away',
             'date_to': fields.Date.context_today(self.env['res.users']) + timedelta(days=3)})
         seat = self.active_step(rec).seat_ids[:1]
-        seat.sudo().write({'acting_user_id': self.standin_user.id})
+        with engine_writes():
+            seat.write({'acting_user_id': self.standin_user.id})
         rec.invalidate_recordset()
         self.assertTrue(rec._rw_private_ok(self.request_of(rec)) is True)
         self.assertTrue(rec.with_user(self.standin_user)._rw_private_ok(self.request_of(rec)))
