@@ -23,7 +23,8 @@ MODULE = 'pb_remote_work'
 _FILES = ('vi_VN.po', 'id_ID.po')
 _TEMPLATES = ('portal_breadcrumbs_remote', 'portal_my_home_remote', 'work_nav_remote',
               'rw_toast', 'rw_alert', 'rw_meter_row', 'rw_summary', 'rw_tz',
-              'portal_my_remote', 'portal_remote_missing', 'team_approval_remote_ticks')
+              'portal_my_remote', 'portal_remote_missing',
+              'schedule_office_day', 'pbme_week_office_day', 'pbme_card_office_day')
 
 
 def _path(name):

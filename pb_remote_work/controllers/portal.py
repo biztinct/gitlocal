@@ -14,9 +14,9 @@ NO JAVASCRIPT NEEDED. The form posts `action=send` or `action=check`; "Check"
 draws the page again with the summary for what was typed (and the fields a
 place abroad needs), writing nothing. The script only does the same in place.
 
-The manager pages' decision (`/my/team/approvals/<id>/decide`) also passes
-the two abroad ticks to the approval engine (`approval_inputs`), which asks
-the request before it records an approval.
+The abroad ticks of the last approver are drawn by the deciding doors
+themselves (the approvals inbox and `/my/team/approvals`) from the request's
+own declaration (`pb.remote.work._approval_decision_inputs`, PORTAL3 P4).
 """
 
 import logging
@@ -131,12 +131,3 @@ class PbRemoteWorkPortal(PbMeTeamPortal):
                 website=True, methods=['POST'])
     def portal_my_remote_cancel(self, rec_id, **post):
         return self._rw_post(rec_id, request.env['pb.me.remote'].cancel, 'cancelled')
-
-    # ====================================================== manager pages
-    @http.route()
-    def portal_my_team_decide(self, request_id, **post):
-        """The two abroad ticks travel to the engine with the decision."""
-        inputs = {key: post.get(key) for key in ('abroad_ok', 'equipment_ok') if post.get(key)}
-        if inputs:
-            request.update_context(approval_inputs=inputs)
-        return super().portal_my_team_decide(request_id, **post)

@@ -7,3 +7,4 @@ access_pb_remote_work_user,pb.remote.work approver,model_pb_remote_work,base.gro
 access_pb_remote_work_hr,pb.remote.work hr,model_pb_remote_work,hr.group_hr_user,1,1,0,0
 access_pb_remote_work_item_user,pb.remote.work.item approver,model_pb_remote_work_item,base.group_user,1,0,0,0
 access_pb_remote_work_item_hr,pb.remote.work.item hr,model_pb_remote_work_item,hr.group_hr_user,1,1,0,0
+access_pb_remote_send_lock_admin,pb.remote.send.lock admin,model_pb_remote_send_lock,base.group_system,1,0,0,0

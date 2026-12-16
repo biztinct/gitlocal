@@ -169,18 +169,27 @@ $pbrw-teal-ink:  #115E59;   // 6.6:1 on teal-soft
     }
 }
 
-// The decision form on the manager pages (`.pbme.pbmt`).
-.pbme .pbrw-ticks {
-    border: 1.5px solid var(--pbim-primary-light); background: var(--pbim-soft); border-radius: var(--pbim-r-sm);
-    padding: 12px 14px; margin: 12px 0;
-    .pbrw-legend { font-size: 14px; font-weight: 800; margin: 0 0 4px; float: none; width: auto; padding: 0; color: var(--pbim-text); }
-    .pbrw-help { font-size: 12.5px; color: $pbrw-slate-ink; margin: 2px 0 6px; }
-    .pbrw-tick {
-        display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; margin: 0;
-        input { width: 18px; height: 18px; accent-color: var(--pbim-primary); flex: none; }
-        input:focus-visible { outline: 2px solid #3B2F8F; outline-offset: 2px; }
-    }
-    .pbrw-ticks-list { margin: 4px 0 0 0; padding-left: 20px; font-size: 13px; color: var(--pbim-text); }
+// PORTAL3 P4 — office days: a quiet mark on My Schedule and This week, and a
+// small home card. Teal ink on teal-soft (6.6:1).
+// Own class names, no parent scope: My home's root is .pbme-home, not .pbme.
+.pbrw-officechip {
+    display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 2px; padding: 2px 8px;
+    border-radius: 99px; font-size: 11.5px; font-weight: 700; color: $pbrw-teal-ink; background: #E0F2F2;
+    max-width: 100%; overflow-wrap: anywhere;
+    &--remote { color: #4A3D96; background: #EDEAF8; }
+}
+li:has(> .pbrw-week-mark) { position: relative; }
+.pbrw-week-mark {
+    position: absolute; top: 3px; right: 3px; display: inline-grid; place-items: center;
+    width: 16px; height: 16px; border-radius: 50%; color: $pbrw-teal-ink; background: #E0F2F2;
+}
+.pbrw-office-card {
+    .pbrw-office-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 0; font-size: 15px; }
+    .pbrw-office-when { font-size: 13px; color: $pbrw-slate-ink; }
 }
 
 @keyframes pbrw-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+// PORTAL3 P4: a withdrawn or cancelled request is a short card with no steps
+.pbme.pbrw .pbrw-row.pbrw-row--compact { padding-top: 10px; padding-bottom: 10px; }
+.pbme.pbrw .pbrw-row--compact .pbrw-row-act { margin-top: 6px; }

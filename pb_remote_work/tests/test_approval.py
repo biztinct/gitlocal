@@ -174,10 +174,9 @@ class TestRemoteApproval(RemoteFixtures, TransactionCase):
         self.decide(rec, self.mgr_user)
         request = self.request_of(rec)
         step = self.active_step(rec)
-        ticks = self.env['pb.me.remote'].with_user(self.head_user).approval_ticks(request.id)
-        self.assertTrue(ticks)
-        self.assertFalse(ticks['equipment'])
-        self.assertIsNone(self.env['pb.me.remote'].with_user(self.mgr_user).approval_ticks(request.id))
+        # P4: the manager pages read the request's own declaration
+        page = self.env['pb.me.team'].with_user(self.head_user).approval(self.head, request.id)
+        self.assertEqual([i['key'] for i in page['inputs']], ['abroad_ok'], 'no equipment, no equipment tick')
         self.env['pb.me.team'].with_user(self.head_user).with_context(
             approval_inputs={'abroad_ok': '1'}).decide(
             request.id, step.key, 'approve', '', request.lock_revision, 'demo-idem-2')
@@ -222,7 +221,9 @@ class TestRemoteApproval(RemoteFixtures, TransactionCase):
     def test_a15_the_detail_and_count_for_the_inbox(self):
         rec = self._abroad_with_equipment()
         detail = rec._approval_detail(self.request_of(rec))
-        self.assertEqual([r['head'] for r in detail['rows']], ['DEMO projector'])
+        # P4: why and the address each on a labelled line of their own, then the equipment
+        self.assertEqual([r['head'] for r in detail['rows']], ['Why', 'Address while away', 'DEMO projector'])
+        self.assertFalse(detail['note'])
         self.assertEqual(rec._approval_card_count(None), '5 working days')
 
     # ------------------------------------------------ waiting past day one

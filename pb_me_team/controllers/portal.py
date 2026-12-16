@@ -161,6 +161,12 @@ class PbMeTeamPortal(PbMePortal):
             return request.redirect('/my')
         action = post.get('action') or ''
         reason = (post.get('reason') or '')[:2000]
+        # PORTAL3 P4: the ticks the request declared (`pbin_<key>`); the
+        # inbox keeps only the declared keys of the step being decided
+        inputs = {key[5:]: value for key, value in post.items()
+                  if key.startswith('pbin_') and value}
+        if inputs:
+            request.update_context(approval_inputs=inputs)
         try:
             # a refusal rolls back to here, so the page re-renders on a
             # clean transaction

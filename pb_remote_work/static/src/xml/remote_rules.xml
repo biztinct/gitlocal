@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="pb_remote_work.RrPicker">
+  <div class="pbrr-pick">
+    <span class="pbrr-pick-l" t-esc="props.label"/>
+    <small t-if="props.line" class="pbrr-pick-line" t-esc="props.line"/>
+    <ul t-if="chosen.length" class="pbrr-chips">
+      <li t-foreach="chosen" t-as="p" t-key="p.id" class="pbrr-chip">
+        <span class="pbrr-chip-name" t-esc="p.name"/>
+        <span t-if="props.showLogin" t-att-class="'pbrr-login ' + (p.login ? 'is-yes' : 'is-no')"><t t-out="icon(p.login ? 'check' : 'triangleAlert', 12)"/><t t-esc="p.login ? loginWords.yes : loginWords.no"/></span>
+        <button type="button" class="pbrr-chip-x" t-att-disabled="props.disabled" t-att-aria-label="removeLabel(p)" t-att-title="removeLabel(p)" t-on-click="() => this.remove(p)" t-out="icon('x', 14)"/>
+      </li>
+    </ul>
+    <div t-if="props.multi or !chosen.length" class="pbrr-pick-box">
+      <span class="pbrr-pick-ic" t-out="icon('search', 14)"/>
+      <input type="text" t-att-value="state.query" t-att-disabled="props.disabled" t-att-aria-label="props.label"
+             placeholder="Type a name to find" autocomplete="off"
+             t-on-input="onInput" t-on-focus="onFocus" t-on-keydown="onKey"/>
+    </div>
+    <ul t-if="state.open" class="pbrr-results" role="listbox" t-att-aria-label="props.label">
+      <li t-if="!state.results.length and !state.busy" class="pbrr-noresult">Nobody found</li>
+      <li t-foreach="state.results" t-as="r" t-key="r.id">
+        <button type="button" class="pbrr-result" t-on-click="() => this.pick(r)">
+          <b t-esc="r.name"/><small t-if="r.job" t-esc="r.job"/>
+          <span t-if="props.showLogin" t-att-class="'pbrr-login ' + (r.login ? 'is-yes' : 'is-no')" t-esc="r.login ? loginWords.yes : loginWords.no"/>
+        </button>
+      </li>
+    </ul>
+  </div>
+</t>
+
+<t t-name="pb_remote_work.RemoteRules">
+<section class="pbim pbgs pbrr" aria-label="Remote work rules">
+  <div t-if="state.loading" class="pbrr-card pbrr-skel" role="status" aria-busy="true">
+    <span class="pbrr-skel-l"/><span class="pbrr-skel-l pbrr-skel-l--short"/><span class="visually-hidden">Loading the remote work rules</span>
+  </div>
+  <div t-elif="state.error" class="pbrr-card" role="alert"><p t-esc="state.error"/><button class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.start()">Try again</button></div>
+  <t t-else="">
+    <header class="pbrr-head">
+      <div>
+        <div class="pbrr-eyebrow">HR settings</div>
+        <h1>How does remote work work here?</h1>
+        <p>Set the limits and who approves. Try an example before you start using the rules.</p>
+      </div>
+      <span t-if="v and !state.adding" t-att-class="'pbrr-badge pbrr-state ' + (state.dirty ? 'is-dirty' : v.in_use ? 'is-on' : 'is-off')"><t t-out="icon(state.dirty ? 'pencil' : v.in_use ? 'checkCircle' : 'pause', 14)"/><t t-esc="statusWords"/></span>
+    </header>
+
+    <nav t-if="rulesList.length" class="pbrr-countries" aria-label="Rules by country">
+      <button t-foreach="rulesList" t-as="r" t-key="r.id" type="button"
+              t-att-class="'pbrr-country ' + (r.id === state.policyId and !state.adding ? 'is-on' : '')"
+              t-att-aria-current="r.id === state.policyId and !state.adding ? 'page' : undefined"
+              t-on-click="() => this.open(r.id)">
+        <b t-esc="r.country"/>
+        <small><t t-if="r.in_use">In use</t><t t-else="">Not in use yet</t><t t-if="state.overview.companies.length > 1"> · <t t-esc="r.company"/></t></small>
+      </button>
+      <button type="button" t-att-class="'pbrr-country pbrr-country--add ' + (state.adding ? 'is-on' : '')" t-on-click="() => this.showAdd()"><t t-out="icon('plus', 15)"/><b>Add a country</b></button>
+    </nav>
+
+    <!-- ===================================================== a new country -->
+    <section t-if="state.adding" class="pbrr-card pbrr-add" aria-labelledby="pbrr-add-h">
+      <h2 id="pbrr-add-h"><t t-if="rulesList.length">Add rules for another country</t><t t-else="">No remote work rules yet</t></h2>
+      <p>Rules cover the people whose country of work is this country. They start as "Not in use yet", so nobody sees them until you start using them.</p>
+      <div class="pbrr-fields">
+        <GsField t-if="companyOptions.length > 1" label.translate="Company" type="'select'" value="state.add.company_id" options="companyOptions" onCommit="v => { state.add.company_id = v; }"/>
+        <GsField label.translate="Country" type="'select'" value="state.add.country_id" options="countryOptions" onCommit="v => { state.add.country_id = v; }"/>
+        <GsField label.translate="Home city" line.translate="Working from home in this city needs no request." value="state.add.home_city" placeholder.translate="For example: the city of your main office" onCommit="v => { state.add.home_city = v; }"/>
+      </div>
+      <div t-if="state.saveError" class="pbrr-alert" role="alert" t-esc="state.saveError"/>
+      <div class="pbrr-actions">
+        <button t-if="rulesList.length" type="button" class="pbgs-btn" t-on-click="() => this.cancelAdd()">Cancel</button>
+        <button type="button" class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy or !state.add.country_id or !state.add.home_city.trim()" t-on-click="() => this.create()"><t t-out="icon('plus', 15)"/>Add rules</button>
+      </div>
+    </section>
+
+    <t t-elif="v">
+      <!-- problems first: what stops these rules being used -->
+      <section t-if="!v.in_use and (blockers.length or warnings.length)" class="pbrr-band" aria-labelledby="pbrr-band-h">
+        <h2 id="pbrr-band-h"><t t-out="icon('triangleAlert', 16)"/><t t-if="blockers.length">Before you can start using these rules</t><t t-else="">Ready, with something to check</t></h2>
+        <ul>
+          <li t-foreach="blockers" t-as="p" t-key="p_index" class="is-block"><t t-out="icon('xCircle', 14)"/><span t-esc="p.text"/></li>
+          <li t-foreach="warnings" t-as="p" t-key="p_index" class="is-warn"><t t-out="icon('info', 14)"/><span t-esc="p.text"/></li>
+        </ul>
+      </section>
+      <section t-elif="v.in_use and warnings.length" class="pbrr-band pbrr-band--quiet" aria-label="Something to check">
+        <ul><li t-foreach="warnings" t-as="p" t-key="p_index" class="is-warn"><t t-out="icon('info', 14)"/><span t-esc="p.text"/></li></ul>
+      </section>
+
+      <div class="pbrr-layout"><main>
+        <!-- 1 · who it is for -->
+        <section class="pbrr-card" aria-labelledby="pbrr-who-h">
+          <h2 id="pbrr-who-h" class="pbrr-h"><span class="pbrr-n">1</span>Who are these rules for?</h2>
+          <p class="pbrr-lead" t-esc="whoLine"/>
+          <div class="pbrr-fields">
+            <GsField label.translate="Home city" line.translate="Working from home in this city needs no request." value="v.home_city" disabled="state.busy" onCommit="v => this.change('home_city', v)"/>
+            <GsField label.translate="Home time zone" line.translate="Time differences abroad are measured from here." type="'select'" value="v.home_tz" options="tzOptions" disabled="state.busy" onCommit="v => this.change('home_tz', v)"/>
+          </div>
+          <GsField label.translate="Other names for this city" line.translate="Separate them with commas. For example: Saigon, HCMC." value="v.home_city_aliases" disabled="state.busy" onCommit="v => this.change('home_city_aliases', v)"/>
+        </section>
+
+        <!-- 2 · the allowance -->
+        <section class="pbrr-card" aria-labelledby="pbrr-allow-h">
+          <h2 id="pbrr-allow-h" class="pbrr-h"><span class="pbrr-n">2</span>How much remote work can each person ask for?</h2>
+          <p class="pbrr-lead">Working days only: weekends and public holidays are not counted. It starts again on 1 January.</p>
+          <div class="pbrr-three">
+            <GsField label.translate="Working days a year" type="'number'" value="v.days_per_year" min="1" max="366" suffix.translate="days" disabled="state.busy" onCommit="v => this.num('days_per_year', v)"/>
+            <GsField label.translate="Requests a year" type="'number'" value="v.requests_per_year" min="1" max="366" suffix.translate="requests" disabled="state.busy" onCommit="v => this.num('requests_per_year', v)"/>
+            <GsField label.translate="Working days in one request" type="'number'" value="v.days_per_request" min="1" max="366" suffix.translate="days" disabled="state.busy" onCommit="v => this.num('days_per_request', v)"/>
+          </div>
+        </section>
+
+        <!-- 3 · abroad -->
+        <section class="pbrr-card" aria-labelledby="pbrr-abroad-h">
+          <h2 id="pbrr-abroad-h" class="pbrr-h"><span class="pbrr-n">3</span>Can people work from another country?</h2>
+          <GsSwitchRow label.translate="People can ask to work abroad" line.translate="Their last approver must give a separate yes." value="v.allow_abroad" disabled="state.busy" onChange="v => this.change('allow_abroad', v)"/>
+          <t t-if="v.allow_abroad">
+            <GsField label.translate="Largest time difference" line.translate="Exactly this many hours is allowed. More is not." type="'number'" value="v.max_time_difference" min="0" max="26" step="0.5" suffix.translate="hours" disabled="state.busy" onCommit="v => this.num('max_time_difference', v)"/>
+            <GsSwitchRow label.translate="Ask about company equipment taken abroad" line.translate="The last approver also approves the equipment." value="v.equipment_rule" disabled="state.busy" onChange="v => this.change('equipment_rule', v)"/>
+          </t>
+        </section>
+
+        <!-- 4 · who approves -->
+        <section class="pbrr-card" aria-labelledby="pbrr-appr-h">
+          <h2 id="pbrr-appr-h" class="pbrr-h"><span class="pbrr-n">4</span>Who approves?</h2>
+          <p class="pbrr-lead">Their manager, then the country head. The CEO alone for the Leadership Team and the CEO's own team. HR is told, and does not approve.</p>
+          <div class="pbrr-fields">
+            <RrPicker label.translate="Country head" kind="'employee'" policyId="state.policyId" value="v.country_head" showLogin="true" disabled="state.busy" onChange="p => this.change('country_head', p)"/>
+            <RrPicker label.translate="CEO" kind="'employee'" policyId="state.policyId" value="v.ceo" showLogin="true" disabled="state.busy" onChange="p => this.change('ceo', p)"/>
+          </div>
+          <RrPicker label.translate="Approves for the CEO" line.translate="Needed while the CEO has no login. The CEO's own login wins when there is one." kind="'user'" policyId="state.policyId" value="v.standin" showLogin="true" disabled="state.busy" onChange="p => this.change('standin', p)"/>
+          <p t-if="ceoNeedsStandin and !v.standin" class="pbrr-note"><t t-out="icon('triangleAlert', 14)"/>The CEO has no login. Choose someone to approve for the CEO.</p>
+          <RrPicker label.translate="Leadership Team" line.translate="Their requests go to the CEO alone." kind="'employee'" policyId="state.policyId" value="v.leadership" multi="true" showLogin="true" disabled="state.busy" onChange="p => this.change('leadership', p)"/>
+          <RrPicker label.translate="HR people to tell" line.translate="They are told about every request. They never approve." kind="'user'" policyId="state.policyId" value="v.hr_users" multi="true" disabled="state.busy" onChange="p => this.change('hr_users', p)"/>
+        </section>
+
+        <!-- 5 · office days (less used: folded) -->
+        <details class="pbrr-card pbrr-office" t-att-open="v.office_days_on ? 'open' : undefined">
+          <summary><span class="pbrr-h"><span class="pbrr-n">5</span>Office days</span><small><t t-if="v.office_days_on">On</t><t t-else="">Off</t></small></summary>
+          <GsSwitchRow label.translate="Ask people to come to the office on set days" line.translate="Only a mark on their schedule. No shift is made and pay does not change." value="v.office_days_on" disabled="state.busy" onChange="v => this.change('office_days_on', v)"/>
+          <t t-if="v.office_days_on">
+            <div class="pbrr-fields">
+              <GsField label.translate="First office day" type="'date'" value="v.office_first_date" disabled="state.busy" onCommit="v => this.change('office_first_date', v)"/>
+              <GsField label.translate="How often" type="'select'" value="everyWeeks" options="weeksOptions" disabled="state.busy" onCommit="v => this.num('office_every_weeks', v)"/>
+            </div>
+            <p class="pbrr-lead">A day that falls on a public holiday is skipped. The next one stays on its usual date.</p>
+            <RrPicker label.translate="Job titles that do not have office days" kind="'job'" policyId="state.policyId" value="v.office_jobs" multi="true" disabled="state.busy" onChange="p => this.change('office_jobs', p)"/>
+            <div class="pbrr-arr">
+              <span class="pbrr-pick-l">People with an existing remote arrangement</span>
+              <small class="pbrr-pick-line">They have no office days until the end date. No end date means ongoing.</small>
+              <div t-foreach="v.arrangements" t-as="row" t-key="row_index" class="pbrr-arr-row">
+                <RrPicker label.translate="Person" kind="'employee'" policyId="state.policyId" value="row.employee" disabled="state.busy" onChange="p => this.setArrangement(row, 'employee', p)"/>
+                <GsField label.translate="Note" value="row.note" placeholder.translate="Optional" disabled="state.busy" onCommit="v => this.setArrangement(row, 'note', v)"/>
+                <GsField label.translate="Until" type="'date'" value="row.date_to" disabled="state.busy" onCommit="v => this.setArrangement(row, 'date_to', v)"/>
+                <button type="button" class="pbgs-btn pbrr-arr-x" t-att-disabled="state.busy" aria-label="Remove this person" title="Remove this person" t-on-click="() => this.removeArrangement(row_index)"><t t-out="icon('trash', 15)"/></button>
+              </div>
+              <button type="button" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.addArrangement()"><t t-out="icon('plus', 15)"/>Add a person</button>
+            </div>
+          </t>
+        </details>
+
+        <footer class="pbrr-footer pbrr-foot">
+          <div t-if="state.saveError" class="pbrr-alert" role="alert" t-esc="state.saveError"/>
+          <div class="pbrr-actions">
+            <span t-if="state.saved and !state.dirty" class="pbrr-saved" role="status"><t t-out="icon('check', 15)"/>Saved</span>
+            <span t-elif="state.dirty" class="pbrr-unsaved" role="status">Changes not saved</span>
+            <button t-if="v.in_use" type="button" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.stopUsing()">Stop using these rules</button>
+            <button type="button" t-att-class="'pbgs-btn ' + (state.dirty or v.in_use ? 'pbgs-btn--pri' : '')" t-att-disabled="state.busy or !state.dirty" t-on-click="() => this.save()"><t t-out="icon('save', 15)"/><t t-if="state.busy">Saving…</t><t t-else="">Save changes</t></button>
+            <button t-if="!v.in_use" type="button" t-att-class="'pbgs-btn ' + (state.dirty ? '' : 'pbgs-btn--pri')" t-att-disabled="state.busy" t-on-click="() => this.startUsing()"><t t-out="icon('play', 15)"/>Start using these rules</button>
+          </div>
+        </footer>
+      </main>
+
+      <aside>
+        <section class="pbrr-card pbrr-see" aria-labelledby="pbrr-see-h">
+          <h2 id="pbrr-see-h" class="pbrr-side-h"><t t-out="icon('eye', 15)"/>What staff will see</h2>
+          <p t-if="!v.in_use" class="pbrr-see-off">Nobody sees this until you start using these rules.</p>
+          <ul class="pbrr-see-list"><li t-foreach="staffLines" t-as="line" t-key="line_index" t-esc="line"/></ul>
+        </section>
+
+        <GsExample title.translate="Try a request" busy="state.previewBusy" failed="!!state.previewError" onRetry="() => this.preview()">
+          <t t-set-slot="inputs">
+            <RrPicker label.translate="Person" kind="'covered'" policyId="state.policyId" value="state.sample.employee" onChange="p => this.setSample('employee', p)"/>
+            <label>Where<select t-on-change="ev => this.setSample('place_kind', ev.target.value)">
+              <option t-foreach="placeOptions" t-as="o" t-key="o.value" t-att-value="o.value" t-att-selected="o.value === state.sample.place_kind" t-esc="o.label"/>
+            </select></label>
+            <label t-if="state.sample.place_kind === 'abroad'">Country<select t-on-change="ev => this.setSample('country_id', ev.target.value)">
+              <option t-foreach="abroadCountryOptions" t-as="o" t-key="o.value" t-att-value="o.value" t-att-selected="o.value === state.sample.country_id" t-esc="o.label"/>
+            </select></label>
+            <label t-if="sampleTz.length">Time zone<select t-on-change="ev => this.setSample('tz', ev.target.value)">
+              <option value="">Choose a time zone</option>
+              <option t-foreach="sampleTz" t-as="z" t-key="z.value" t-att-value="z.value" t-att-selected="z.value === state.sample.tz" t-esc="z.label"/>
+            </select></label>
+            <label>City<input type="text" maxlength="80" t-att-value="state.sample.city" placeholder="Any city" t-on-change="ev => this.setSample('city', ev.target.value)"/></label>
+            <div class="pbrr-two"><label>First day<input type="date" t-att-value="state.sample.date_from" t-on-change="ev => this.setSample('date_from', ev.target.value)"/></label>
+            <label>Last day<input type="date" t-att-value="state.sample.date_to" t-on-change="ev => this.setSample('date_to', ev.target.value)"/></label></div>
+          </t>
+          <p t-if="state.previewError" role="alert" t-esc="state.previewError"/>
+          <p t-if="state.preview and state.preview.invalid" class="pbrr-try-bad" role="alert" t-esc="state.preview.invalid"/>
+          <p t-if="!state.sample.employee" class="pbrr-try-hint">Choose a person to see what they would be told.</p>
+          <t t-elif="tryResult">
+            <div t-att-class="'pbrr-verdict is-' + tryResult.verdict"><t t-out="icon(tryResult.verdict === 'allowed' ? 'checkCircle' : tryResult.verdict === 'incomplete' ? 'info' : 'xCircle', 20)"/><b t-esc="verdictWords"/></div>
+            <p t-if="tryResult.reason" class="pbrr-try-why" t-esc="tryResult.reason"/>
+            <t t-if="tryResult.covered">
+              <div class="pbrr-tryblock">
+                <div><span>Working days</span><b t-esc="tryResult.working_days"/></div>
+                <div t-foreach="tryResult.left" t-as="l" t-key="l.year"><span t-esc="l.text"/></div>
+                <div t-if="tryResult.requests_left !== null"><span>Requests left after this</span><b t-esc="tryResult.requests_left"/></div>
+                <div t-if="tryResult.abroad and tryResult.time_diff"><span>Time difference</span><b t-esc="tryResult.time_diff"/></div>
+              </div>
+              <div class="pbrr-tryblock">
+                <strong>Who approves</strong>
+                <div t-foreach="tryResult.steps" t-as="s" t-key="s_index"><span t-esc="s.role"/><b t-esc="stepName(s)"/></div>
+                <div t-if="tryResult.hr"><span>HR is told</span><b t-esc="tryResult.hr"/></div>
+              </div>
+            </t>
+          </t>
+          <div t-if="v.office_days_on and state.preview" class="pbrr-tryblock pbrr-office-list">
+            <strong>Next office days</strong>
+            <p t-if="!state.preview.office.length">Choose the first office day to see them.</p>
+            <div t-foreach="state.preview.office" t-as="o" t-key="o.date" t-att-class="o.skipped ? 'is-skipped' : ''">
+              <span t-esc="o.label"/><b t-if="o.skipped" t-esc="skippedWords(o)"/>
+            </div>
+          </div>
+          <p>Only an example. Nothing is saved or sent.</p>
+        </GsExample>
+      </aside></div>
+    </t>
+  </t>
+</section>
+</t>
+
+</templates>

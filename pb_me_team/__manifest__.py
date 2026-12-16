@@ -27,7 +27,7 @@ as the signed-in person: nothing here grants a right.
 """,
     # 19.0.1.2.5 — LEAVESETUP P2: the stuck-leave test pins the company's
     # own leave route (a company on approval paths sends it to HR instead).
-    'version': '19.0.1.2.5',
+    'version': '19.0.1.2.6',
     'category': 'Hidden/Tools',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

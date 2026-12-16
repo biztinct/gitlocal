@@ -643,6 +643,24 @@
           </div>
 
           <p class="pbim-sub" t-esc="request.submitted_note"/>
+
+          <!-- PORTAL3 P4: the ticks this request needs from the person
+               deciding (declared by the request; none for most kinds).
+               Approve stays off until every one is ticked. -->
+          <fieldset t-if="canApprove and inputs.length" class="pbam-ticks">
+            <legend class="pbam-k">Before you approve</legend>
+            <t t-foreach="inputs" t-as="inp" t-key="inp.key">
+              <ul t-if="inp.items.length" class="pbam-tick-items">
+                <li t-foreach="inp.items" t-as="item" t-key="item_index" t-esc="item"/>
+              </ul>
+              <label class="pbam-tick">
+                <input type="checkbox" t-att-checked="state.ticks[inp.key] ? 'checked' : undefined"
+                       t-att-disabled="state.busy" t-on-change="(ev) => this.setTick(inp.key, ev.target.checked)"/>
+                <span t-esc="inp.label"/>
+              </label>
+            </t>
+            <p class="pbam-ms">Needed only to approve. You can send it back or turn it down without these.</p>
+          </fieldset>
         </div>
 
         <div data-coach="ai-decide" class="pbam-df">
@@ -672,6 +690,7 @@
               <t t-out="ic('undo',14)"/> <span>Send it back</span>
             </button>
             <button data-coach="ai-approve" t-if="mustUseException" class="pbim-btn primary"
+                    t-att-disabled="!ticksDone" t-att-title="ticksDone ? undefined : ticksHint"
                     t-on-click="() => this.openModal('exception')">
               <t t-out="ic('flag',14)"/> <span>Approve with an exception</span>
             </button>
@@ -679,7 +698,8 @@
                     t-att-title="conflict.note">
               <t t-out="ic('ban',14)"/> <span>You cannot approve this one</span>
             </button>
-            <button data-coach="ai-approve" t-else="" class="pbim-btn primary" t-att-disabled="state.busy"
+            <button data-coach="ai-approve" t-else="" class="pbim-btn primary" t-att-disabled="state.busy or !ticksDone"
+                    t-att-title="ticksDone ? undefined : ticksHint"
                     t-on-click="() => this.approve()">
               <t t-out="ic('check',14)"/> <span>Approve</span>
             </button>

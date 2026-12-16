@@ -35,6 +35,7 @@ rule check (`pb.remote.rules.evaluate`) before an approval is recorded.
 """
 
 import logging
+from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -108,8 +109,18 @@ class PbRemoteWork(models.Model):
                                 readonly=True, ondelete='restrict')
     state = fields.Selection(STATES, string='Status', default='submitted',
                              required=True, index=True, tracking=True)
-    cancel_kind = fields.Selection([('withdrawn', 'Withdrawn'), ('cancelled', 'Cancelled')],
+    cancel_kind = fields.Selection([('withdrawn', 'Withdrawn'), ('cancelled', 'Cancelled'),
+                                    ('hr', 'Cancelled by HR')],
                                    string='How it ended')
+    # PORTAL3 P4 — HR cancels an approved request. Before its first day the
+    # whole request goes (`cancel_kind` 'hr'); once it has started it stays
+    # approved for the days already worked and ends the day before HR's
+    # cancel (`cut_short`): only the days from that day on go back.
+    cut_short = fields.Boolean(string='Ended early by HR', readonly=True, copy=False)
+    original_date_to = fields.Date(string='Last day before HR ended it', readonly=True, copy=False)
+    hr_note = fields.Text(string='Reason from HR', readonly=True, copy=False)
+    hr_by = fields.Many2one('res.users', string='Cancelled by', readonly=True, copy=False)
+    hr_at = fields.Datetime(string='Cancelled on', readonly=True, copy=False)
     return_note = fields.Text(string='Note from the approver')
 
     date_from = fields.Date(string='First day', required=True)
@@ -166,8 +177,15 @@ class PbRemoteWork(models.Model):
         is in the past" (a request sent in time may wait past its first day)."""
         self.ensure_one()
         rec = self.sudo()
+        # the rules as they are NOW: switched off ("Stop using these rules"),
+        # archived, or no longer the person's rules (country of work or company
+        # changed) all mean "no rules" -> "The remote work rules no longer
+        # cover this person". Send back and turn down never come here.
+        policy = self.env['pb.remote.policy']._rw_for_employee(rec.employee_id)
+        if policy != rec.policy_id:
+            policy = policy.browse()
         return self.env['pb.remote.rules'].evaluate(
-            rec.employee_id, rec.policy_id, rec._rw_vals(), exclude_ids=rec.ids,
+            rec.employee_id, policy, rec._rw_vals(), exclude_ids=rec.ids,
             today=today, at_approval=True)
 
     def _rw_approver_reason(self, check):
@@ -263,14 +281,17 @@ class PbRemoteWork(models.Model):
     def _approval_capabilities(self):
         _ = self.env._
         return {
+            # `internal`: these steer the route; the person deciding reads the
+            # request's own detail (place, dates, days, time difference, why,
+            # phone, address, equipment) instead of the route's yes/no switches.
             'facts': {
-                'needs_manager': {'type': 'bool', 'label': _('Their manager decides first')},
-                'manager_is_head': {'type': 'bool', 'label': _('Their manager is the country head')},
-                'ceo_route': {'type': 'bool', 'label': _('The CEO decides')},
-                'abroad': {'type': 'bool', 'label': _('Outside the country')},
-                'equipment_abroad': {'type': 'bool', 'label': _('Company equipment taken abroad')},
-                'working_days': {'type': 'int', 'label': _('Working days')},
-                'time_difference': {'type': 'decimal', 'label': _('Time difference (hours)')},
+                'needs_manager': {'type': 'bool', 'label': _('Their manager decides first'), 'internal': True},
+                'manager_is_head': {'type': 'bool', 'label': _('Their manager is the country head'), 'internal': True},
+                'ceo_route': {'type': 'bool', 'label': _('The CEO decides'), 'internal': True},
+                'abroad': {'type': 'bool', 'label': _('Outside the country'), 'internal': True},
+                'equipment_abroad': {'type': 'bool', 'label': _('Company equipment taken abroad'), 'internal': True},
+                'working_days': {'type': 'int', 'label': _('Working days'), 'internal': True},
+                'time_difference': {'type': 'decimal', 'label': _('Time difference (hours)'), 'internal': True},
             },
             'kinds': [],
             'evidence': [],
@@ -358,13 +379,17 @@ class PbRemoteWork(models.Model):
             chips.append({'label': _('Time difference'),
                           'value': Rules.hours_label(rec.time_difference)})
             chips.append({'label': _('Phone'), 'value': rec.contact_phone or ''})
-        rows = [{'head': item.name, 'sub': '', 'cells': [], 'tone': 'on'}
-                for item in rec.item_ids[:20]]
-        note = (rec.purpose or '')[:240]
+        # the longer answers: each its own labelled line (chips are short badges)
+        rows = []
+        if rec.purpose:
+            rows.append({'head': _('Why'), 'sub': rec.purpose[:240], 'cells': [], 'tone': 'on'})
         if rec.place_kind == 'abroad' and rec.contact_address:
-            note = '%s\n%s: %s' % (note, _('Address'), rec.contact_address[:200])
+            rows.append({'head': _('Address while away'), 'sub': rec.contact_address[:200],
+                         'cells': [], 'tone': 'on'})
+        rows += [{'head': item.name, 'sub': _('Company equipment taken abroad'), 'cells': [], 'tone': 'on'}
+                 for item in rec.item_ids[:20]]
         return {'title': _('The request'),
-                'columns': [], 'rows': rows, 'chips': chips, 'note': note.strip()}
+                'columns': [], 'rows': rows, 'chips': chips, 'note': ''}
 
     # ---------------------------------------------------- the decision hook
     def _rw_is_last_step(self, request, step):
@@ -372,6 +397,58 @@ class PbRemoteWork(models.Model):
             lambda s: s.id != step.id and s.included and s.kind not in ('notify', 'fast')
             and s.status in ('pending', 'blocked') and s.sequence > step.sequence)
         return not later
+
+    def _approval_route_reason(self, request, step):
+        """PORTAL3 P4 — the route in plain words for the person deciding,
+        read from the facts frozen when it was sent (never "ceo_route is no")."""
+        _ = self.env._
+        facts = request.sudo().facts or {}
+
+        def fact(key):
+            raw = facts.get(key)
+            return bool(raw.get('value') if isinstance(raw, dict) else raw)
+
+        ceo_route = fact('ceo_route')
+        if step.key == 'mgr':
+            if step.included:
+                return _("Their manager decides first.")
+            if ceo_route:
+                return _("Not needed: the CEO decides alone for this person.")
+            if fact('manager_is_head'):
+                return _("Not needed: their manager is the country head, so one approval is enough.")
+            return _("Not needed: they have no manager with a login.")
+        if step.key == 'head':
+            if step.included:
+                return _("The country head decides after the manager.") if fact('needs_manager') \
+                    else _("The country head decides.")
+            return _("Not needed: the CEO decides alone for this person.")
+        if step.key == 'ceo':
+            if step.included:
+                return _("The CEO decides alone for the Leadership Team and the CEO's own team.")
+            return _("Not needed: the CEO decides only for the Leadership Team and the CEO's own team.")
+        if step.key == 'hr':
+            return _("HR is told, and does not approve.")
+        return None
+
+    def _approval_decision_inputs(self, request, step):
+        """PORTAL3 P4 — the ticks the deciding doors draw (the approvals
+        inbox and the manager pages read this one declaration): only for the
+        LAST approver of a request abroad, the equipment tick only when
+        equipment is listed."""
+        self.ensure_one()
+        _ = self.env._
+        rec = self.sudo()
+        if rec.place_kind != 'abroad' or rec.state != 'submitted' or not step \
+                or not self._rw_is_last_step(request, step):
+            return []
+        where = '%s, %s' % (rec.city or '', rec.country_id.name or '')
+        out = [{'key': 'abroad_ok', 'label': _("I approve working from abroad"),
+                'items': [_("%(where)s · %(dates)s", where=where,
+                            dates=self.env['pb.me.remote'].dates_label(rec.date_from, rec.date_to))]}]
+        if rec._rw_has_equipment():
+            out.append({'key': 'equipment_ok', 'label': _("I approve taking this equipment"),
+                        'items': rec.item_ids.mapped('name')})
+        return out
 
     def _approval_decision_check(self, request, step, action, inputs):
         """Every rule again, and the abroad ticks from the LAST approver.
@@ -395,15 +472,28 @@ class PbRemoteWork(models.Model):
         inputs = inputs or {}
         if not _truthy(inputs.get('abroad_ok')):
             raise UserError(_("Tick “I approve working from abroad” before you approve."))
-        needs_equipment = rec._rw_has_equipment()
-        if needs_equipment and not _truthy(inputs.get('equipment_ok')):
+        if rec._rw_has_equipment() and not _truthy(inputs.get('equipment_ok')):
             raise UserError(_("Tick “I approve taking this equipment” before you approve."))
-        now = fields.Datetime.now()
-        vals = {'abroad_approved_by': self.env.uid, 'abroad_approved_at': now}
-        if needs_equipment:
-            vals.update(equipment_approved_by=self.env.uid, equipment_approved_at=now)
-        rec.write(vals)
+        # Nothing is written here: the engine may still refuse the decision
+        # after this check (for example "you were part of sending this").
+        # The yes is stamped in `_approval_apply`, from the decision itself.
         return True
+
+    def _rw_stamp_abroad_yes(self, request):
+        """At apply: who gave the separate yes(es), from the final approval.
+        Every approval reaches `_approval_decision_check` first, which refuses
+        the LAST step's approval of a request abroad without its ticks, so an
+        approve decision recorded on that step carries them."""
+        rec = self.sudo()
+        if rec.place_kind != 'abroad' or rec.abroad_approved_by:
+            return
+        final = request.sudo().decision_ids.filtered(lambda d: d.action == 'approve')[-1:]
+        if not final or not final.step_id or not self._rw_is_last_step(request, final.step_id):
+            return
+        vals = {'abroad_approved_by': final.user_id.id, 'abroad_approved_at': final.stamp}
+        if rec._rw_has_equipment():
+            vals.update(equipment_approved_by=final.user_id.id, equipment_approved_at=final.stamp)
+        rec.write(vals)
 
     # ------------------------------------------------------ the transitions
     def _approval_apply(self, request):
@@ -413,6 +503,7 @@ class PbRemoteWork(models.Model):
             return True
         if rec.state != 'submitted':
             raise UserError(self.env._("This request is no longer waiting for approval."))
+        rec._rw_stamp_abroad_yes(request)
         if rec.place_kind == 'abroad' and not rec.abroad_approved_by:
             raise UserError(self.env._(
                 "Working abroad needs its own yes from the last approver, and it was not given."))
@@ -445,6 +536,53 @@ class PbRemoteWork(models.Model):
         if rec.state in ('submitted', 'draft'):
             rec.write({'state': 'cancelled', 'cancel_kind': 'withdrawn'})
         return True
+
+    # ------------------------------------------------------ HR cancels it
+    def _rw_hr_cancel_plan(self, today):
+        """What HR's cancel would do today: ``{'mode': 'full'|'from_today',
+        'back': working days that go back, 'kept': working days kept,
+        'last': the new last day or None}``. ``None`` when it cannot be
+        cancelled (only an approved request that has not ended)."""
+        self.ensure_one()
+        rec = self.sudo()
+        if rec.state != 'approved' or not rec.date_from or not rec.date_to or rec.date_to < today:
+            return None
+        Rules = self.env['pb.remote.rules']
+        if rec.date_from >= today:
+            return {'mode': 'full', 'back': int(rec.working_days or 0), 'kept': 0, 'last': None}
+        last = today - timedelta(days=1)
+        kept = Rules.working_days(rec.employee_id, rec.date_from, last)
+        if not kept:
+            return {'mode': 'full', 'back': int(rec.working_days or 0), 'kept': 0, 'last': None}
+        return {'mode': 'from_today', 'back': max(0, int(rec.working_days or 0) - len(kept)),
+                'kept': len(kept), 'last': last, 'split': Rules.split_by_year(kept)}
+
+    def _rw_hr_cancel(self, reason, today):
+        """HR cancels an approved request (see ``_rw_hr_cancel_plan``) and
+        tells the person. The caller has checked HR's right to do it."""
+        self.ensure_one()
+        _ = self.env._
+        rec = self.sudo()
+        reason = (reason or '').strip()
+        plan = rec._rw_hr_cancel_plan(today)
+        if plan is None:
+            raise UserError(_("Only an approved request that has not ended can be cancelled."))
+        now = fields.Datetime.now()
+        common = {'hr_note': reason, 'hr_by': self.env.uid, 'hr_at': now}
+        if plan['mode'] == 'full':
+            rec.write(dict(common, state='cancelled', cancel_kind='hr'))
+            body = _("HR cancelled your remote work request. The days are given back. Reason: %s", reason)
+        else:
+            rec.write(dict(common, cut_short=True, original_date_to=rec.date_to,
+                           date_to=plan['last'], working_days=plan['kept'],
+                           day_split=plan['split']))
+            body = _("HR ended your remote work early. Your last day of remote work was %(day)s. "
+                     "The days from today on are given back. Reason: %(reason)s",
+                     day=self.env['pb.me.remote'].dates_label(plan['last'], plan['last']), reason=reason)
+        partner = rec.employee_id.user_id.partner_id or rec.employee_id.work_contact_id
+        rec.message_post(body=body, partner_ids=partner.ids, message_type='comment',
+                         subtype_xmlid='mail.mt_comment')
+        return plan
 
     # -------------------------------------------------------------- the seed
     @api.model

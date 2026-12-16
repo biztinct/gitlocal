@@ -592,6 +592,17 @@
               <input t-if="cf and cf['grant_id']" type="hidden" name="use_exception" value="1"/>
               <label class="pbmt-label" for="pbmt-reason">Note <span class="pbmt-label-sub">Needed to send back or turn down. The person who asked reads it.</span></label>
               <textarea id="pbmt-reason" name="reason" rows="3" maxlength="2000" class="pbmt-textarea" t-out="reason"/>
+              <!-- PORTAL3 P4: the ticks the request declared for this step
+                   (none for most kinds). Sent as `pbin_<key>`; the server
+                   keeps only the declared keys and refuses Approve without them. -->
+              <fieldset t-if="req.get('inputs')" class="pbmt-ticks">
+                <legend class="pbmt-label">Before you approve</legend>
+                <t t-foreach="req['inputs']" t-as="inp">
+                  <ul t-if="inp['items']" class="pbmt-tick-items"><li t-foreach="inp['items']" t-as="item" t-out="item"/></ul>
+                  <label class="pbmt-tick"><input type="checkbox" t-attf-name="pbin_{{inp['key']}}" value="1"/><span t-out="inp['label']"/></label>
+                </t>
+                <span class="pbmt-label-sub">Needed only to approve. You can send it back or turn it down without these.</span>
+              </fieldset>
               <div class="pbmt-actions">
                 <button type="submit" name="action" value="approve" class="pbme-btn pbme-btn--pri"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'check'"/></t>Approve</button>
                 <button type="submit" name="action" value="return" class="pbme-btn pbme-btn--out"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'rotate-ccw'"/></t>Send back</button>

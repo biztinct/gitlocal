@@ -195,11 +195,13 @@ class TestRemoteRules(RemoteFixtures, TransactionCase):
         Me = self.env['pb.me.remote']
         target = self.env['hr.employee'].sudo().search([], order='id', limit=1)
         Me._rw_lock(target)
-        # ... so a second send on another connection waits, then is told
+        # ... so a second send on another connection waits, then gets a lock
+        # error that Odoo's request loop retries (never a refusal in words).
+        # The real race, threads and all, is tests/test_race.py.
         cr2 = db_connect(self.env.cr.dbname).cursor()
         try:
             env2 = api.Environment(cr2, SUPERUSER_ID, {})
-            with self.assertRaises(UserError), mute_logger('odoo.sql_db'):
+            with self.assertRaises(psycopg2.errors.LockNotAvailable), mute_logger('odoo.sql_db'):
                 env2['pb.me.remote']._rw_lock(env2['hr.employee'].browse(target.id))
         finally:
             cr2.rollback()

@@ -160,7 +160,8 @@
             </div>
           </section>
           <section class="pbrw-meter pbme-card" aria-labelledby="pbrw-meter-h">
-            <h2 class="pbrw-h2" id="pbrw-meter-h">Left this year <span class="pbrw-year" t-out="m['year']"/></h2>
+            <h2 t-if="m['this_year']" class="pbrw-h2" id="pbrw-meter-h">Left this year <span class="pbrw-year" t-out="m['year']"/></h2>
+            <h2 t-else="" class="pbrw-h2" id="pbrw-meter-h" t-out="m['title_other_year']"/>
             <t t-call="pb_remote_work.rw_meter_row">
               <t t-set="m_name">Working days</t>
               <t t-set="m_left" t-value="m['days_left_label']"/>
@@ -262,7 +263,7 @@
             <p>Your requests will appear here once you send them.</p>
           </div>
           <ul t-else="" class="pbrw-rows">
-            <li t-foreach="rows" t-as="r" class="pbrw-row pbme-card">
+            <li t-foreach="rows" t-as="r" t-attf-class="pbrw-row pbme-card #{'pbrw-row--compact' if r['compact'] else ''}">
               <div class="pbrw-row-main">
                 <div class="pbrw-row-what">
                   <b class="pbrw-row-where" t-out="r['where']"/>
@@ -279,6 +280,7 @@
               </ol>
               <p t-if="r['block_reason']" class="pbrw-row-why"><t t-out="r['block_reason']"/></p>
               <p t-if="r['note']" class="pbrw-row-note"><b>Note from the approver:</b> <span t-out="r['note']"/></p>
+              <p t-if="r['hr_note']" class="pbrw-row-note"><b>Note from HR:</b> <span t-out="r['hr_note']"/></p>
               <p t-if="r['sent']" class="pbrw-small" t-out="r['sent']"/>
               <div t-if="r['can_withdraw'] or r['can_cancel'] or r['can_change'] or r['can_again']" class="pbrw-row-act">
                 <a t-if="r['can_change']" class="pbme-btn pbme-btn--primary" t-attf-href="/my/work/remote?change=#{r['id']}#pbrw-form-h">Change and send again</a>

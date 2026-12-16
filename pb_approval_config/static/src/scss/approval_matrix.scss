@@ -920,6 +920,21 @@
         background: var(--pbim-surface); align-items: center;
     }
     .pbam-waitnote { margin-right: auto; }
+    // PORTAL3 P4: the ticks a request needs before Approve
+    .pbam-ticks {
+        margin: 0; padding: 14px 16px; border: 1px solid var(--pbim-primary-light, #cbc2ee);
+        border-radius: 12px; background: var(--pbim-soft, #edeaf8);
+        display: flex; flex-direction: column; gap: 8px;
+        legend { float: left; width: 100%; margin: 0 0 2px; padding: 0; }
+        .pbam-ms { margin: 0; }
+    }
+    .pbam-tick {
+        display: flex; gap: 10px; align-items: center; min-height: 32px;
+        font-weight: 600; cursor: pointer;
+        input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--pbim-primary); }
+        input:focus-visible { outline: 3px solid var(--pbim-primary); outline-offset: 2px; }
+    }
+    .pbam-tick-items { margin: 0 0 0 28px; padding: 0 0 0 16px; }
 
     .pbam-pickcards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .pbam-pick {

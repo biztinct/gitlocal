@@ -62,6 +62,8 @@ export class RequestDrawer extends Component {
             // Who a stuck step would be handed to.
             moveTo: "",
             busy: false,
+            // PORTAL3 P4: the ticks the request asked for, by key
+            ticks: {},
         });
 
         this.load();
@@ -70,6 +72,7 @@ export class RequestDrawer extends Component {
     async load() {
         this.state.loading = true;
         this.state.failed = "";
+        this.state.ticks = {};
         try {
             this.state.request = await this.orm.call(
                 "pb.approval.inbox", "get_request",
@@ -94,6 +97,13 @@ export class RequestDrawer extends Component {
     get canApprove() {
         return Boolean(this.request.can_decide);
     }
+
+    /** PORTAL3 P4 — the ticks this request needs before Approve (declared
+     *  by the request for the step being decided; usually none). */
+    get inputs() { return this.request.inputs || []; }
+    get ticksDone() { return this.inputs.every((inp) => this.state.ticks[inp.key]); }
+    get ticksHint() { return _t("Tick every box above to approve."); }
+    setTick(key, on) { this.state.ticks[key] = Boolean(on); }
 
     get mustUseException() {
         return Boolean(this.conflict && !this.conflict.blocked);
@@ -207,12 +217,19 @@ export class RequestDrawer extends Component {
         if (!step) { return; }
         this.state.busy = true;
         try {
+            // only an approval carries the ticks; the server keeps only the
+            // keys the request declared
+            const inputs = action === "approve" && this.inputs.length
+                ? Object.fromEntries(this.inputs.map((inp) => [inp.key, Boolean(this.state.ticks[inp.key])]))
+                : {};
             this.state.request = await this.orm.call(
                 "pb.approval.inbox", "decide",
                 [this.props.requestId, step.key, action, this.state.reason,
-                 this.request.lock_revision, false, Boolean(useException)]);
+                 this.request.lock_revision, false, Boolean(useException)],
+                { inputs });
             this.state.modal = "";
             this.state.reason = "";
+            this.state.ticks = {};
             this.notif.add({
                 approve: _t("Recorded. Thank you."),
                 return: _t("Sent back, with your note."),

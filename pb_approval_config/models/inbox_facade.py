@@ -15,6 +15,7 @@ am covering. It is never "somebody in my team", and never "anybody in HR".
 """
 
 import logging
+import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -69,6 +70,17 @@ MAX_SELECT_ALL = 1000
 
 def _clip(text, size=MAX_TEXT):
     return (text or '')[:size]
+
+
+#: PORTAL3 P4 — the shape of a decision tick's key (a record declares them).
+INPUT_KEY_RE = re.compile(r'^[a-z][a-z0-9_]{0,39}$')
+
+
+def _ticked(value):
+    """A tick as the screens send it: True, "1", "on", "true", "yes"."""
+    if isinstance(value, str):
+        return value.strip().lower() in ('1', 'on', 'true', 'yes')
+    return value is True or (isinstance(value, int) and value == 1)
 
 
 #: Cards per page on the filtered inbox ("Show N more" brings the next).
@@ -866,8 +878,46 @@ class PbApprovalInbox(models.AbstractModel):
             'lock_revision': request.lock_revision,
             'conflict': conflict,
             'can_decide': bool(payload['mine']),
+            # PORTAL3 P4 — the ticks the record needs from the person
+            # deciding this step (none for every other kind of request).
+            'inputs': self._declared_inputs(request, step) if payload['mine'] else [],
         })
         return payload
+
+    # ------------------------------------------- PORTAL3 P4 — decision ticks
+    def _declared_inputs(self, request, step):
+        """The ticks the record asks of whoever decides ``step``
+        (`_approval_decision_inputs`), cleaned: a known key shape, a label,
+        at most 20 short items. Never raises: a record that cannot say
+        declares nothing (and still refuses through its own check)."""
+        record = self._record_of(request) if step else None
+        if record is None or not hasattr(record, '_approval_decision_inputs'):
+            return []
+        raw = self._safe(lambda: record._approval_decision_inputs(request, step), default=[]) or []
+        out = []
+        for item in raw[:10]:
+            if not isinstance(item, dict):
+                continue
+            key = str(item.get('key') or '')
+            label = str(item.get('label') or '').strip()
+            if not (INPUT_KEY_RE.match(key) and label) or any(o['key'] == key for o in out):
+                continue
+            out.append({
+                'key': key,
+                'label': _clip(label, 200),
+                'items': [_clip(str(x), 200) for x in (item.get('items') or [])[:20] if x],
+            })
+        return out
+
+    def _clean_inputs(self, request, step_key, inputs):
+        """``inputs`` limited to the keys the record declared for the active
+        step ``step_key``, as plain True / False. Anything else is dropped."""
+        if not isinstance(inputs, dict) or not inputs:
+            return {}
+        step = request.sudo().step_ids.filtered(
+            lambda s: s.key == step_key and s.status == 'active')[:1]
+        declared = {i['key'] for i in self._declared_inputs(request.sudo(), step)}
+        return {key: _ticked(inputs[key]) for key in declared if key in inputs}
 
     # ---------------------------------------- UPDATES P6 — the way out
     @api.model
@@ -1025,7 +1075,7 @@ class PbApprovalInbox(models.AbstractModel):
 
     def _facts(self, request):
         """The facts, exactly as they were frozen — never as they are today."""
-        labels, choices = {}, {}
+        labels, choices, internal = {}, {}, set()
         process = request.process_id
         model = process.model_name
         caps = {}
@@ -1036,6 +1086,11 @@ class PbApprovalInbox(models.AbstractModel):
                 default={}) or {}
             labels = {key: (spec or {}).get('label') or key
                       for key, spec in (caps.get('facts') or {}).items()}
+            # PORTAL3 P4: a fact the record marks `internal` steers the route
+            # only (the Matrix still offers it); the person deciding is not
+            # shown it. The record's own detail says what they need instead.
+            internal = {key for key, spec in (caps.get('facts') or {}).items()
+                        if isinstance(spec, dict) and spec.get('internal')}
             # the kinds an adapter declares are key-and-label pairs, and the
             # frozen fact holds the KEY. Nobody should have to read one.
             choices = {row.get('key'): row.get('label')
@@ -1043,6 +1098,8 @@ class PbApprovalInbox(models.AbstractModel):
                        if isinstance(row, dict)}
         rows = []
         for key, raw in (request.facts or {}).items():
+            if key in internal:
+                continue
             if key == 'abroad' and request.res_model == 'pb.business.trip':
                 continue
             if key in ('approval_unit_keys', 'approval_unit_employee'):
@@ -1148,6 +1205,13 @@ class PbApprovalInbox(models.AbstractModel):
         return ' · '.join(parts)
 
     def _route_reason(self, request, step):
+        # PORTAL3 P4: a record may say it in its own words (never the route's
+        # internal switches); None keeps the engine's sentence
+        record = self._record_of(request)
+        if record and hasattr(record, '_approval_route_reason'):
+            own = self._safe(lambda: record._approval_route_reason(request, step))
+            if own:
+                return own
         reason = step.include_reason or ''
         if request.res_model != 'hr.leave' or 'lp_' not in reason.lower():
             return reason
@@ -1361,14 +1425,17 @@ class PbApprovalInbox(models.AbstractModel):
     @api.model
     def decide(self, request_id, step_key, action, reason=None,
                expected_lock_revision=None, idempotency_key=None,
-               use_exception=False):
-        """Record one decision. The engine is what allows or refuses it."""
+               use_exception=False, inputs=None):
+        """Record one decision. The engine is what allows or refuses it.
+
+        ``inputs`` (PORTAL3 P4): the ticks the record declared for this step
+        (`get_request` → ``inputs``); any other key is dropped."""
         self._record_decision(request_id, step_key, action, reason, expected_lock_revision,
-                              idempotency_key, use_exception)
+                              idempotency_key, use_exception, inputs=inputs)
         return self.get_request(request_id)
 
     def _record_decision(self, request_id, step_key, action, reason, expected_lock_revision,
-                         idempotency_key, use_exception):
+                         idempotency_key, use_exception, inputs=None):
         if action not in ('approve', 'return', 'reject'):
             raise UserError(_("That is not something you can do here."))
         request = self.env['biz.approval.request'].browse(int(request_id))
@@ -1396,7 +1463,14 @@ class PbApprovalInbox(models.AbstractModel):
                     "It is kept with the decision."))
             grant_id = conflict['grant_id']
 
-        self._engine().decide(
+        # PORTAL3 P4: the ticks travel to the record in the engine's
+        # `approval_inputs` context, limited to what the record declared for
+        # this step. A door that passes them in its own context (the manager
+        # pages) is limited the same way.
+        if inputs is None:
+            inputs = self.env.context.get('approval_inputs')
+        clean = self._clean_inputs(request, step_key, inputs)
+        self._engine().with_context(approval_inputs=clean).decide(
             request.id, step_key, action, reason,
             expected_lock_revision, idempotency_key, grant_id)
 

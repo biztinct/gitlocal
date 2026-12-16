@@ -78,6 +78,8 @@ class RemoteFixtures:
             'country_head_id': cls.head.id, 'ceo_id': cls.ceo.id,
             'ceo_standin_user_id': cls.standin_user.id,
             'hr_user_ids': [(6, 0, [cls.hr_user.id])],
+            # P4: new rules start "not in use"; these tests need them in use
+            'in_use': True,
         })
 
     def _rw_today(self):

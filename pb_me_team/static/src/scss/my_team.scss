@@ -288,6 +288,18 @@
         &:focus { outline: 2px solid var(--pbim-primary-light); border-color: var(--pbim-primary); }
     }
     .pbmt-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    // PORTAL3 P4: the ticks a request needs before Approve
+    .pbmt-ticks {
+        border: 1.5px solid var(--pbim-primary-light); background: var(--pbim-soft); border-radius: 12px;
+        padding: 12px 14px; margin: 12px 0 0;
+        legend { float: none; width: auto; padding: 0; margin: 0 0 2px; }
+    }
+    .pbmt-tick {
+        display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; margin: 0;
+        input { width: 18px; height: 18px; accent-color: var(--pbim-primary); flex: none; }
+        input:focus-visible { outline: 2px solid #3B2F8F; outline-offset: 2px; }
+    }
+    .pbmt-tick-items { margin: 4px 0 0; padding-left: 20px; font-size: 13px; color: var(--pbim-ink); }
     .pbmt-btn-no {
         color: var(--pbim-rose); border-color: var(--pbim-rose-soft);
         &:hover { background: var(--pbim-rose-soft); color: var(--pbim-rose); }

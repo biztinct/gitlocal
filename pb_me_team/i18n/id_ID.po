@@ -1078,3 +1078,13 @@ msgstr "jam"
 #: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approval
 msgid "hours"
 msgstr "jam"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approval
+msgid "Before you approve"
+msgstr "Sebelum Anda menyetujui"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approval
+msgid "<span class=\"pbmt-label-sub\">Needed only to approve. You can send it back or turn it down without these.</span>"
+msgstr "<span class=\"pbmt-label-sub\">Hanya perlu untuk menyetujui. Anda bisa mengembalikan atau menolak tanpa mencentangnya.</span>"

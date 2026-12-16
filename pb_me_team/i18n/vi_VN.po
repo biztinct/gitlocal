@@ -1093,3 +1093,13 @@ msgstr "Bạn cần duyệt: %s"
 #: code:addons/pb_me_team/models/approval_notification.py:0
 msgid "Open this request in Payobook"
 msgstr "Mở yêu cầu này trong Payobook"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approval
+msgid "Before you approve"
+msgstr "Trước khi phê duyệt"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approval
+msgid "<span class=\"pbmt-label-sub\">Needed only to approve. You can send it back or turn it down without these.</span>"
+msgstr "<span class=\"pbmt-label-sub\">Chỉ cần khi phê duyệt. Bạn có thể trả lại hoặc từ chối mà không cần đánh dấu.</span>"

@@ -10,7 +10,10 @@ from odoo import SUPERUSER_ID, api
 
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
-    if not env['res.lang']._lang_get('vi_VN'):
+    # an ACTIVE Vietnamese only: `_lang_get` also finds a language that is
+    # switched off. Safe to run twice: it writes the same value again.
+    if not env['res.lang'].with_context(active_test=True).search_count(
+            [('code', '=', 'vi_VN'), ('active', '=', True)]):
         return
     view = env.ref('pb_ess_workforce.work_nav', raise_if_not_found=False)
     if view:

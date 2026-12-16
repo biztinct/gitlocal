@@ -6195,3 +6195,21 @@ msgstr "chỉ khi loại nghỉ yêu cầu"
 #: code:addons/pb_approval_config/static/src/js/builder.js:0
 msgid "only when %s matches what was set"
 msgstr "chỉ khi %s khớp với giá trị đã đặt"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
+msgid "Before you approve"
+msgstr "Trước khi phê duyệt"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
+msgid "Needed only to approve. You can send it back or turn it down without these."
+msgstr "Chỉ cần khi phê duyệt. Bạn có thể trả lại hoặc từ chối mà không cần đánh dấu."
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/request_drawer.js:0
+msgid "Tick every box above to approve."
+msgstr "Hãy đánh dấu tất cả các ô ở trên để phê duyệt."

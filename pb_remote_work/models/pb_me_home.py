@@ -5,8 +5,10 @@ request that was refused or sent back, and a source for "My requests"
 sudo keyed on the employee, and a failure here never breaks `/my`."""
 
 import logging
+from datetime import timedelta
 
 from odoo import api, models
+from odoo.tools.misc import format_date
 from odoo.tools.translate import LazyTranslate
 
 from .me_remote import STATUS_LABELS, STATUS_TONES
@@ -90,3 +92,67 @@ class PbMeHome(models.AbstractModel):
             'title': title,
         })
         return sources
+
+
+#: The home card says "Next office day" only this many days ahead.
+OFFICE_CARD_DAYS = 14
+
+
+class PbMeHomeOfficeDays(models.AbstractModel):
+    """PORTAL3 P4 — office days on the employee home: a quiet mark on This
+    week and a small "Next office day" card within 14 days. Words only: an
+    office day never makes a shift and never touches attendance or pay."""
+    _inherit = 'pb.me.home'
+
+    @api.model
+    def _pbme_week(self, Ess, monday):
+        week = super()._pbme_week(Ess, monday)
+        if not week:
+            return week
+        try:
+            with self.env.cr.savepoint(flush=False):
+                emp = Ess._require_own_employee()
+                days = self.env['pb.remote.rules'].office_days(
+                    emp, monday, monday + timedelta(days=6)).get(emp.id, {})
+                for d in week.get('days') or []:
+                    info = days.get(d.get('date'))
+                    if info:
+                        d['office'] = info
+        except Exception:   # noqa: BLE001 — never break the week card
+            _logger.warning('pb_remote_work: office days could not be read', exc_info=True)
+        return week
+
+    @api.model
+    def _pbme_extra_cards(self, emp):
+        cards = super()._pbme_extra_cards(emp)
+        try:
+            with self.env.cr.savepoint(flush=False):
+                card = self._rw_next_office_card(emp)
+            if card:
+                cards.append(card)
+        except Exception:   # noqa: BLE001 — never break the home
+            _logger.warning('pb_remote_work: the office day card could not be read', exc_info=True)
+        return cards
+
+    @api.model
+    def _rw_next_office_card(self, emp):
+        Rules = self.env['pb.remote.rules']
+        pol = self.env['pb.remote.policy']._rw_for_employee(emp)
+        if not pol or not pol.office_days_on:
+            return None
+        today = Rules.person_today(emp, pol)
+        days = Rules.office_days(emp, today, today + timedelta(days=OFFICE_CARD_DAYS)).get(emp.id, {})
+        nxt = min((d for d, info in days.items() if info['kind'] == 'office'), default=None)
+        if not nxt:
+            return None
+        n = (nxt - today).days
+        _ = self.env._
+        return {
+            'key': 'next_office_day',
+            'template': 'pb_remote_work.pbme_card_office_day',
+            'data': {
+                'day': format_date(self.env, nxt, date_format='EEE d MMM'),
+                'when': _("Today") if n == 0 else _("Tomorrow") if n == 1 else _("In %s days", n),
+                'url': '/my/work/schedule',
+            },
+        }

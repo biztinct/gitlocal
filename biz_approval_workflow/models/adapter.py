@@ -140,6 +140,27 @@ class BizApprovalAdapterMixin(models.AbstractModel):
         """
         return True
 
+    def _approval_route_reason(self, request, step):
+        """PORTAL3 P4 — this record's own plain words for why ``step`` is
+        asked or skipped, for the people reading the route (the approvals
+        inbox, the manager pages). Return None to keep the engine's words
+        (the default: every other kind is unchanged)."""
+        return None
+
+    def _approval_decision_inputs(self, request, step):
+        """PORTAL3 P4 — the ticks this record needs from whoever approves
+        ``step`` (the step being decided), as
+        ``[{'key': 'abroad_ok', 'label': 'I approve …', 'items': ['…']}]``.
+
+        A deciding door (the approvals inbox, the manager pages) draws one
+        tick per entry, keeps Approve off until every one is ticked, and
+        passes back ONLY these keys in the ``approval_inputs`` context. The
+        record still refuses through ``_approval_decision_check`` whatever a
+        door does. ``items`` is optional (a short list shown under the
+        tick). The default needs nothing, so every other kind is unchanged.
+        """
+        return []
+
     def _approval_batch_safe(self, request):
         """Is this one safe to sweep up in a "approve everything easy" press?
 

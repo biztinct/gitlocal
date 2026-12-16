@@ -27,7 +27,7 @@ THE RULES (owner decisions, all numbers from the rules record):
 
 import re
 import unicodedata
-from collections import OrderedDict
+from collections import OrderedDict, defaultdict
 from datetime import date, datetime, time, timedelta
 
 import pytz
@@ -390,8 +390,8 @@ class PbRemoteRules(models.AbstractModel):
             no('input', 'past', _("The first day cannot be in the past."))
         elif (d2 - d1).days + 1 > MAX_SPAN_DAYS:
             no('limit', 'per_request', _(
-                "One request can have at most %s working days. Choose a shorter period.",
-                pol.days_per_request))
+                "That is too long for one request. The most working days in one request is %s. "
+                "Choose a shorter period.", pol.days_per_request))
         else:
             dates_ok = True
 
@@ -405,7 +405,8 @@ class PbRemoteRules(models.AbstractModel):
             elif len(days) > pol.days_per_request:
                 no('limit', 'per_request', _(
                     "This request has %(n)s working days. One request can have at most %(max)s.",
-                    n=len(days), max=pol.days_per_request))
+                    n=len(days), max=pol.days_per_request) if pol.days_per_request != 1 else _(
+                    "This request has %s working days. One request can have only 1.", len(days)))
             years = sorted({int(y) for y in split} | {d1.year})
             for year in years:
                 used, reqs = self.held(emp, year, exclude_ids)
@@ -415,13 +416,13 @@ class PbRemoteRules(models.AbstractModel):
                                     'left_after': left - need, 'limit': pol.days_per_year})
                 if need and used + need > pol.days_per_year:
                     no('limit', 'per_year', _(
-                        "You have %(left)s working days left in %(year)s. This request needs %(n)s.",
+                        "Working days you have left in %(year)s: %(left)s. Working days this request needs: %(n)s.",
                         left=left, year=year, n=need))
                 if year == d1.year:
                     out['requests_left'] = pol.requests_per_year - reqs - 1
                     if reqs >= pol.requests_per_year:
                         no('limit', 'requests', _(
-                            "You have already used your %(max)s requests for %(year)s.",
+                            "You have used all the requests you can make in %(year)s. The limit is %(max)s a year.",
                             max=pol.requests_per_year, year=year))
             overlap = self._rw_live(emp, exclude_ids).filtered(
                 lambda r: r.date_from <= d2 and r.date_to >= d1)
@@ -488,4 +489,144 @@ class PbRemoteRules(models.AbstractModel):
         out.update(problems=problems, ok=not problems,
                    blocked=bool(blocks), offer_leave=bool(blocks),
                    reason=first['text'] if first else '')
+        return out
+
+    # ============================================================ office days
+    @api.model
+    def office_dates(self, policy, first, last):
+        """The office days of ``policy`` from ``first`` to ``last``: the
+        first office day, then every N weeks after it. A day that falls on a
+        holiday is skipped by the CALLER for that person; the cycle never
+        moves (the next one is still first + k × N weeks)."""
+        pol = policy.sudo()
+        if not (pol and pol.office_days_on and pol.office_first_date and first and last) \
+                or last < first:
+            return []
+        start = pol.office_first_date
+        step = max(1, int(pol.office_every_weeks or 1)) * 7
+        if last < start:
+            return []
+        k = max(0, -(-(first - start).days // step))   # ceil, never before the start
+        out = []
+        day = start + timedelta(days=k * step)
+        while day <= last:
+            out.append(day)
+            day += timedelta(days=step)
+        return out
+
+    @api.model
+    def office_days(self, employees, first, last):
+        """``{employee id: {date: {'kind', 'label'}}}`` for the days from
+        ``first`` to ``last`` that are office days of each person, read in
+        ONE pass (a fixed number of queries whatever the number of people or
+        days). ``kind``:
+
+          * ``office``  — an office day for this person;
+          * ``remote``  — an office day the person has approved remote work
+                          on (the day shows as that instead);
+          * ``leave``   — an office day the person is on approved leave
+                          (the day shows as that instead).
+
+        Nobody else gets a day: people no rules in use cover, rules with
+        office days off, job titles left out, people with a current remote
+        arrangement, and any day that is a public holiday of that person
+        (skipped; the cycle does not move). It never creates a shift and
+        never touches attendance, lateness or pay: it is only words."""
+        emps = employees.sudo().exists() if employees else self.env['hr.employee']
+        out = {}
+        if not emps or not first or not last or last < first:
+            return out
+        if 'payroll_country' not in emps._fields:
+            return out
+        _ = self.env._
+        policies = self.env['pb.remote.policy'].sudo().search([
+            ('active', '=', True), ('in_use', '=', True), ('office_days_on', '=', True),
+            ('company_id', 'in', emps.company_id.ids)])
+        by_key = {(p.company_id.id, (p.country_id.code or '').upper()): p for p in policies}
+        dates_of = {p.id: self.office_dates(p, first, last) for p in policies}
+        cover = {}
+        for emp in emps:
+            pol = by_key.get((emp.company_id.id, (emp.payroll_country or '').upper()))
+            if not pol or not dates_of.get(pol.id):
+                continue
+            if emp.job_id and emp.job_id in pol.office_excluded_job_ids:
+                continue
+            cover[emp.id] = pol
+        if not cover:
+            return out
+        emp_ids = list(cover)
+        # a remote arrangement covers the days up to its end date (none = ongoing)
+        arrangements = defaultdict(list)
+        for row in self.env['pb.remote.policy.exception'].sudo().search([
+                ('policy_id', 'in', policies.ids), ('employee_id', 'in', emp_ids)]):
+            if cover.get(row.employee_id.id) == row.policy_id:
+                arrangements[row.employee_id.id].append(row.date_to)
+        T = self.env['pb.timeoff'].sudo()
+        places = T._cal_emp_calendars(emp_ids)
+        holidays = T._cal_holidays(set(places.values()), first, last)
+        leave_days = defaultdict(set)
+        Leave = self.env['hr.leave'].sudo()
+        for lv in Leave.search([('employee_id', 'in', emp_ids), ('state', '=', 'validate'),
+                                ('request_date_from', '<=', last),
+                                ('request_date_to', '>=', first)]):
+            d = max(lv.request_date_from, first)
+            while d <= min(lv.request_date_to, last):
+                leave_days[lv.employee_id.id].add(d)
+                d += timedelta(days=1)
+        remote_days = defaultdict(set)
+        for rw in self.env['pb.remote.work'].sudo().search([
+                ('employee_id', 'in', emp_ids), ('state', '=', 'approved'),
+                ('date_from', '<=', last), ('date_to', '>=', first)]):
+            d = max(rw.date_from, first)
+            while d <= min(rw.date_to, last):
+                remote_days[rw.employee_id.id].add(d)
+                d += timedelta(days=1)
+        words = {'office': _("Office day"), 'remote': _("Remote work"), 'leave': _("On leave")}
+        for emp_id, pol in cover.items():
+            hol = holidays.get(places.get(emp_id), {})
+            ends = arrangements.get(emp_id, [])
+            days = {}
+            for day in dates_of[pol.id]:
+                if hol.get(day):
+                    continue
+                if any(end is False or end is None or day <= end for end in ends):
+                    continue
+                if day in remote_days.get(emp_id, ()):
+                    kind = 'remote'
+                elif day in leave_days.get(emp_id, ()):
+                    kind = 'leave'
+                else:
+                    kind = 'office'
+                days[day] = {'kind': kind, 'label': words[kind]}
+            if days:
+                out[emp_id] = days
+        return out
+
+    @api.model
+    def office_preview(self, policy, today, count=6, employee=None):
+        """The next ``count`` office days from ``today`` for the rules
+        screen: ``[{date, skipped, holiday}]``. A holiday of the sample
+        person (or of the company's own working hours) is listed as skipped,
+        with its name; skipped days do not count toward ``count``."""
+        pol = policy.sudo()
+        if not (pol.office_days_on and pol.office_first_date):
+            return []
+        step = max(1, int(pol.office_every_weeks or 1)) * 7
+        last = max(today, pol.office_first_date) + timedelta(days=step * (count * 3 + 2))
+        dates = self.office_dates(pol, today, last)
+        T = self.env['pb.timeoff'].sudo()
+        if employee:
+            place = T._cal_emp_calendars([employee.id]).get(employee.id, (0, pol.company_id.id))
+        else:
+            place = (pol.company_id.resource_calendar_id.id or 0, pol.company_id.id)
+        hol = T._cal_holidays({place}, today, last).get(place, {}) if dates else {}
+        out, kept = [], 0
+        for day in dates:
+            names = hol.get(day) or []
+            out.append({'date': day, 'skipped': bool(names),
+                        'holiday': ', '.join(h['name'] for h in names)})
+            if not names:
+                kept += 1
+                if kept >= count:
+                    break
         return out

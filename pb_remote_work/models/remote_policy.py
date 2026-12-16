@@ -9,6 +9,12 @@ ONE ACTIVE RECORD PER COMPANY AND COUNTRY. The person is covered by the record
 of their company and their own country of work (`hr.employee.payroll_country`).
 A person with no country of work is covered by nothing (owner decision): the
 company's country is never used in its place.
+
+NOT IN USE UNTIL HR SAYS SO (PORTAL3 P4). A new rules record starts "Not in
+use yet" (`in_use` False) and covers nobody. "Start using these rules"
+(`_rw_start_problems` first) switches it on; switching it off again covers
+nobody but keeps every request readable (the record is never archived or
+deleted by the screen).
 """
 
 import pytz
@@ -29,6 +35,10 @@ class PbRemotePolicy(models.Model):
 
     name = fields.Char(string='Name', required=True, default='Remote work rules')
     active = fields.Boolean(default=True)
+    in_use = fields.Boolean(
+        string='In use', default=False, copy=False,
+        help='Only rules in use cover anybody. New rules start not in use.')
+    in_use_since = fields.Datetime(string='In use since', readonly=True, copy=False)
     company_id = fields.Many2one(
         'res.company', string='Company', required=True, index=True,
         default=lambda self: self.env.company)
@@ -159,9 +169,58 @@ class PbRemotePolicy(models.Model):
         if not code or not employee.company_id:
             return Policy.browse()
         return Policy.search([
-            ('active', '=', True),
+            ('active', '=', True), ('in_use', '=', True),
             ('company_id', '=', employee.company_id.id),
             ('country_id.code', '=', code)], limit=1)
+
+
+    # ------------------------------------------------------ start using
+    def _rw_start_problems(self):
+        """What stops these rules being used, in plain words:
+        ``[{'kind': 'block'|'warn', 'area': ..., 'text': ...}]``. Blockers
+        stop "Start using these rules"; warnings do not. A CEO without a
+        login is fine while someone approves for the CEO."""
+        self.ensure_one()
+        _ = self.env._
+        rec = self.sudo()
+        Rules = self.env['pb.remote.rules']
+        out = []
+
+        def put(kind, area, text):
+            out.append({'kind': kind, 'area': area, 'text': text})
+
+        if not (rec.home_city or '').strip():
+            put('block', 'who', _("Write the home city."))
+        if not rec.country_head_id:
+            put('block', 'approve', _("Choose the country head."))
+        elif not Rules.live_user(rec.country_head_id):
+            put('block', 'approve', _(
+                "The country head has no login. Give them one, or choose someone who has."))
+        if not rec.ceo_id:
+            put('block', 'approve', _("Choose the CEO."))
+        elif not Rules.live_user(rec.ceo_id):
+            standin = rec.ceo_standin_user_id
+            if not (standin and standin.active):
+                put('block', 'approve', _(
+                    "The CEO has no login. Choose someone to approve for the CEO."))
+        if rec.office_days_on and not rec.office_first_date:
+            put('block', 'office', _("Choose the first office day."))
+        if not rec.hr_user_ids.filtered('active'):
+            put('warn', 'approve', _("Nobody in HR will be told about requests."))
+        if not rec._rw_staff_count():
+            put('warn', 'who', _(
+                "Nobody in this company has %s as their country of work yet, so nobody will see remote work.",
+                rec.country_id.name or ''))
+        return out
+
+    def _rw_staff_count(self):
+        """How many active people these rules would cover."""
+        self.ensure_one()
+        Emp = self.env['hr.employee'].sudo()
+        if 'payroll_country' not in Emp._fields or not self.country_id.code:
+            return 0
+        return Emp.search_count([('company_id', '=', self.company_id.id),
+                                 ('payroll_country', '=', self.country_id.code)])
 
 
 class PbRemotePolicyException(models.Model):

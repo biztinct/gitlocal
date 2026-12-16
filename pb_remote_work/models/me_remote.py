@@ -20,12 +20,10 @@ SUDO SWITCHES THE STOCK GUARDS OFF, SO THEY ARE RE-STATED:
 import logging
 from datetime import timedelta
 
-import psycopg2
 import pytz
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import mute_logger
 from odoo.tools.misc import format_date
 from odoo.tools.translate import LazyTranslate
 
@@ -51,11 +49,14 @@ STATUS_LABELS = {
     'refused': _lt('Refused'),
     'withdrawn': _lt('Withdrawn'),
     'cancelled': _lt('Cancelled'),
+    'hr_cancelled': _lt('Cancelled by HR'),
+    'cut_short': _lt('Ended early by HR'),
 }
 #: My requests tones (pb_me_portal REQUEST_TONES).
 STATUS_TONES = {
     'draft': 'act', 'submitted': 'wait', 'blocked': 'wait', 'approved': 'ok',
     'refused': 'no', 'withdrawn': 'off', 'cancelled': 'off',
+    'hr_cancelled': 'off', 'cut_short': 'ok',
 }
 
 
@@ -128,7 +129,9 @@ class PbMeRemote(models.AbstractModel):
     @api.model
     def status_key(self, rec):
         if rec.state == 'cancelled':
-            return 'withdrawn' if rec.cancel_kind == 'withdrawn' else 'cancelled'
+            return {'withdrawn': 'withdrawn', 'hr': 'hr_cancelled'}.get(rec.cancel_kind, 'cancelled')
+        if rec.state == 'approved' and rec.cut_short:
+            return 'cut_short'
         if rec.state == 'submitted':
             request = rec.approval_request_id
             if request and request.state == 'blocked':
@@ -200,7 +203,7 @@ class PbMeRemote(models.AbstractModel):
             'requests_left_shown': None if check['requests_left'] is None
             else max(0, check['requests_left']),
             'answered': self._answered(vals),
-            'meter': self.meter(emp, pol, today.year),
+            'meter': self.meter(emp, pol, self._meter_year(vals, today)),
             'countries': countries,
             'tz_choices': tz_choices,
             'equipment': equipment,
@@ -231,7 +234,7 @@ class PbMeRemote(models.AbstractModel):
             'place_abroad_sub': _("At most %(hours)s from %(city)s. Needs its own approval.",
                                   hours=Rules.hours_label(pol.max_time_difference), city=city),
             'abroad_off': _("Working outside %s is not allowed under your company's rules.", country),
-            'per_request': _("One request can have up to %s working days. It all starts again on 1 January.",
+            'per_request': _("Working days in one request: up to %s. It all starts again on 1 January.",
                              pol.days_per_request),
             'hr_told': _("HR is told, and does not approve: %s.", approvers['hr'])
             if approvers['hr'] else '',
@@ -258,6 +261,16 @@ class PbMeRemote(models.AbstractModel):
         route = Rules.route(emp, pol)
         hr = Rules.hr_users(emp, pol)
         return {'steps': route['steps'], 'hr': ', '.join(hr.mapped('name'))}
+
+    @api.model
+    def _meter_year(self, vals, today):
+        """The year the meter counts: the year of the first day chosen (the
+        limits that will be checked), else this year."""
+        try:
+            first = fields.Date.to_date((vals or {}).get('date_from') or None)
+        except (TypeError, ValueError):
+            first = None
+        return first.year if first else today.year
 
     @api.model
     def meter(self, emp, pol, year):
@@ -289,6 +302,8 @@ class PbMeRemote(models.AbstractModel):
             'reqs_ok_label': _("%s approved", approved_reqs),
             'reqs_wait_label': _("%s waiting", waiting_reqs),
             'year': year,
+            'this_year': year == self.env['pb.remote.rules'].person_today(emp, pol).year,
+            'title_other_year': self.env._("Left in %s", year),
             'days_limit': days_limit, 'reqs_limit': reqs_limit,
             'days_approved': approved_days, 'days_waiting': waiting_days,
             'days_left': max(0, days_limit - approved_days - waiting_days),
@@ -330,6 +345,9 @@ class PbMeRemote(models.AbstractModel):
                 [('employee_id', '=', emp.id)], order='date_from desc, id desc', limit=50):
             st = self.status(rec)
             request = rec.approval_request_id
+            # withdrawn or cancelled (by the person or by HR): the route no
+            # longer means anything, so a short card with no steps
+            ended = rec.state == 'cancelled'
             out.append({
                 'id': rec.id,
                 'rec': rec,
@@ -341,9 +359,11 @@ class PbMeRemote(models.AbstractModel):
                                   days=self.env._("1 working day") if rec.working_days == 1
                                   else self.env._("%s working days", rec.working_days)),
                 'status': st,
-                'steps': self.steps(rec),
+                'steps': [] if ended else self.steps(rec),
+                'compact': ended,
                 'block_reason': request.block_reason if request and st['key'] == 'blocked' else '',
                 'note': rec.return_note or '',
+                'hr_note': rec.hr_note or '',
                 'sent': self.env._("Sent on %s", format_date(self.env, rec.sent_at.date(),
                                                              date_format='d MMM yyyy'))
                 if rec.sent_at else '',
@@ -369,17 +389,22 @@ class PbMeRemote(models.AbstractModel):
     # ============================================================== actions
     @api.model
     def _rw_lock(self, emp):
-        """One send at a time per person: a second quick send waits for the
-        first, then sees its days (or is told to try again)."""
-        try:
-            with mute_logger('odoo.sql_db'), self.env.cr.savepoint(flush=False):
-                self.env.cr.execute("SET LOCAL lock_timeout = %s", ['%dms' % int(LOCK_WAIT_MS)])
-                self.env.cr.execute("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE",
-                                    [emp.id])
-        except psycopg2.OperationalError:
-            raise UserError(self.env._(
-                "Another request of yours is being sent right now. Try again in a moment.")) from None
-        self.env.cr.execute("SET LOCAL lock_timeout TO DEFAULT")
+        """One send at a time per person, safe under REPEATABLE READ.
+
+        Insert-or-bump the person's row in ``pb_remote_send_lock``. If
+        another send changed (or first created) that row after this
+        transaction's snapshot, PostgreSQL raises a serialization failure;
+        if it is still running, this waits for it (at most LOCK_WAIT_MS, then
+        a lock error). Both errors are left to reach Odoo's request loop,
+        which rolls back and replays the whole send; the replay sees the
+        other request and counts it. Never turned into a UserError here."""
+        cr = self.env.cr
+        cr.execute("SET LOCAL lock_timeout = %s", ['%dms' % int(LOCK_WAIT_MS)])
+        cr.execute("""
+            INSERT INTO pb_remote_send_lock (employee_id, sends) VALUES (%s, 1)
+            ON CONFLICT (employee_id) DO UPDATE SET sends = pb_remote_send_lock.sends + 1
+        """, [emp.id], log_exceptions=False)
+        cr.execute("SET LOCAL lock_timeout TO DEFAULT")
 
     @api.model
     def send(self, emp, vals, draft=None):
@@ -471,32 +496,3 @@ class PbMeRemote(models.AbstractModel):
         rec.write({'state': 'cancelled', 'cancel_kind': 'cancelled'})
         rec.message_post(body=_("Cancelled by the person who asked."))
         return rec
-
-    # ======================================================= approver ticks
-    @api.model
-    def approval_ticks(self, request_id):
-        """For the manager pages' decision form: which ticks to draw for the
-        CURRENT user on this request, or None. Drawn only for the last open
-        step of a request abroad, and only to a person seated on it."""
-        try:
-            request = self.env['biz.approval.request'].sudo().browse(int(request_id or 0)).exists()
-            if not request or request.res_model != 'pb.remote.work' \
-                    or request.state not in ('pending', 'blocked'):
-                return None
-            rec = self.env['pb.remote.work'].sudo().browse(request.res_id).exists()
-            if not rec or rec.place_kind != 'abroad':
-                return None
-            step = request.step_ids.filtered(lambda s: s.status == 'active')[:1]
-            if not step or not step.seat_ids.filtered(
-                    lambda s: s.status == 'open' and s.acting_user_id.id == self.env.uid):
-                return None
-            if not rec._rw_is_last_step(request, step):
-                return None
-            return {
-                'where': self.where_label(rec),
-                'dates': self.dates_label(rec.date_from, rec.date_to),
-                'equipment': rec.item_ids.mapped('name'),
-            }
-        except Exception:   # noqa: BLE001 — never a broken approval page
-            _logger.warning('pb_remote_work: approval ticks could not be read', exc_info=True)
-            return None
