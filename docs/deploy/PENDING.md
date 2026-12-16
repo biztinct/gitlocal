@@ -8,6 +8,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 |---|---|---|---|---|
 | Attendance matching and November review | In development. Awaiting isolated recalculation, export tests and Chrome. | draft | pb_attendance_policy, pb_time_hub on five where installed | 16 December 12:05 Sydney, owner approved extra release today with compact holiday calendar after checks. Only the attendance customer settings in scope are for one tenant. |
 | Compact holiday calendar and standard holidays | Ready for next combined release. Clone codex1612 passed 37 tests. Chrome 1589, 1694 (1210 panel), 1440 and 390 px. Demo India 2026 empty then 18 standard holidays edited and published by HR manager, duplicate check, December, country switch, read-only views and 7.41 to 1 year contrast verified. | d31e94eb6 | pb_timeoff 19.0.1.24.5, pb_settings 19.0.1.22.3 across all five where installed | 16 December 11:56 Sydney, morning release already used |
+| My Payobook: Policies page and Leave calendar | NOT ready, not on 19.1 yet. Local tests and independent checks done; small fixes to the calendar, then the three UI checks and a server clone check remain. Do not include in today's extra release. | branches portal3 (pb_me_payai) and portal3-cal (pb_timeoff), local | pb_me_payai 19.0.1.2.0, pb_timeoff 19.0.1.25.0 (rebases on 19.0.1.24.5) on five where installed | 16 December 12:15 Sydney, Claude |
 
 ## Released
 
