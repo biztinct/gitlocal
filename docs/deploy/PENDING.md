@@ -8,6 +8,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 |---|---|---|---|---|
 | Approval engine: changes to a request go only through the engine (APPROVAL-LOCK) | NOT READY. Independent check under way, then a server clone test and the owner's timing decision. Local branch only, not on main. Anyone editing biz_approval_workflow: coordinate with Claude PORTAL3 first; code outside the engine must not write request, step, seat, decision or event rows. | local e1c24d45f | biz_approval_workflow 19.0.1.15.0, pb_records 19.0.1.10.5 on payobook, payobook_template, p0clone, rize, sudima | 17 Dec 2026, 05:20 Sydney. Claude PORTAL3 |
 | Remote work (My Payobook, approvals, Remote work rules) | NOT READY. Goes after the approval engine row. Independent check under way, then a server clone test and the three UI checks. Local branch only, not on main. | local 7a73fd043 | +pb_remote_work 19.0.1.1.0, biz_approval_workflow 19.0.1.15.1, pb_approval_config 19.0.1.18.2, pb_me_team 19.0.1.2.6, pb_ess_workforce 19.0.1.7.3 on payobook, payobook_template, p0clone, rize, sudima | 17 Dec 2026, 05:20 Sydney. Claude PORTAL3 |
+| My Payobook attendance review | NOT READY. Building portal, then isolated scope, correction and Chrome checks. | in progress | +pb_me_attendance_review where pb_me_team and pb_attendance_policy are installed across five active databases | 17 Dec 07:35 |
 
 ## Released
 
