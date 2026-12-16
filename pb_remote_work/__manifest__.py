@@ -25,7 +25,7 @@ of request: it never touches leave balances, timesheets or pay.
     hook `_approval_decision_check` (biz_approval_workflow) refuses it.
   * `/my/work/remote` — the employee page, for people a rules record covers.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Human Resources',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

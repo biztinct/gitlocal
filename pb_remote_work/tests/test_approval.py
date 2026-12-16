@@ -4,8 +4,14 @@ is the country head, the CEO's login before the stand-in, nobody approving
 their own request, the abroad ticks through every door, HR told and never
 asked, and every rule again at approval."""
 
+import re
+from datetime import date
+from unittest.mock import patch
+
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.pb_remote_work.models.remote_rules import PbRemoteRules
 
 from .common import RemoteFixtures
 
@@ -198,7 +204,8 @@ class TestRemoteApproval(RemoteFixtures, TransactionCase):
         self.policy.days_per_request = 5
         with self.assertRaises(UserError) as caught:
             self.decide(rec, self.mgr_user)
-        self.assertIn('at most 5', str(caught.exception))
+        self.assertIn('longer than the rules allow', str(caught.exception))
+        self.assertEqual(rec.state, 'submitted')
 
     def test_a13_a_route_without_approvers_cannot_approve_abroad_unticked(self):
         rec = self.send(self.abroad(self.env.ref('base.za')))
@@ -217,3 +224,109 @@ class TestRemoteApproval(RemoteFixtures, TransactionCase):
         detail = rec._approval_detail(self.request_of(rec))
         self.assertEqual([r['head'] for r in detail['rows']], ['DEMO projector'])
         self.assertEqual(rec._approval_card_count(None), '5 working days')
+
+    # ------------------------------------------------ waiting past day one
+    def test_a16_a_request_sent_in_time_stays_approvable_after_its_first_day(self):
+        rec = self.send(self.vals('2027-01-05', '2027-01-08'))
+        # it waited: "today" is now after its first day
+        self.startPatcher(patch.object(PbRemoteRules, 'person_today',
+                                       lambda self_, emp, pol: date(2027, 1, 7)))
+        self.decide(rec, self.mgr_user)
+        self.decide(rec, self.head_user)
+        self.assertEqual(rec.state, 'approved')
+        # the send keeps the rule: a new request starting yesterday is refused
+        check = self.evaluate(self.vals('2027-01-06', '2027-01-08'))
+        self.assertIn('past', [p['code'] for p in check['problems']])
+        # every other rule still runs at approval
+        rec2 = self.send(self.vals('2027-02-01', '2027-02-05'))
+        self.policy.days_per_request = 2
+        with self.assertRaises(UserError):
+            self.decide(rec2, self.mgr_user)
+
+    def test_a17_equipment_handed_back_while_waiting(self):
+        if 'pb.asset.assignment' not in self.env:
+            self.skipTest('the equipment module is not installed')
+        cat = self.env['pb.asset.category'].create({'name': 'DEMO laptops', 'code': 'RWLQ'})
+        asset = self.env['pb.asset'].create({'name': 'DEMO laptop', 'category_id': cat.id,
+                                             'country_id': self.vn.id,
+                                             'company_id': self.company.id})
+        given = self.env['pb.asset.assignment'].create({
+            'asset_id': asset.id, 'employee_id': self.emp.id, 'company_id': self.company.id})
+        rec = self.send(self.abroad(self.env.ref('base.za'), asset_ids=[str(given.id)]))
+        given.sudo().write({'state': 'returned'})
+        with self.assertRaises(UserError) as caught:
+            self.decide(rec, self.mgr_user)
+        self.assertEqual(str(caught.exception),
+                         'Some of the equipment is no longer with this person. '
+                         'Send the request back.')
+
+    def test_a18_approver_messages_never_say_you(self):
+        rec = self.send(self.vals())
+        codes = ['no_rules', 'abroad_off', 'home_city', 'per_request', 'no_working_days',
+                 'per_year', 'requests', 'overlap', 'time_diff', 'equipment', 'city',
+                 'purpose', 'cost_ack', 'phone', 'address', 'tz', 'something_new']
+        for code in codes:
+            kind = 'limit' if code in ('per_request', 'per_year', 'requests') else 'input'
+            text = rec._rw_approver_reason({'problems': [{'kind': kind, 'code': code}]})
+            self.assertTrue(text, code)
+            self.assertNotRegex(text, re.compile(r'\byou(r|rs)?\b', re.I), code)
+
+    # ----------------------------------- switched-off logins, archived people
+    def test_a19_a_switched_off_or_archived_manager_counts_as_none(self):
+        for off in ('login', 'employee'):
+            with self.subTest(off=off):
+                if off == 'login':
+                    self.mgr_user.active = False
+                else:
+                    self.mgr.active = False
+                rec = self.send(self.vals('2027-03-01', '2027-03-02') if off == 'login'
+                                else self.vals('2027-04-05', '2027-04-06'))
+                request = self.request_of(rec)
+                self.assertEqual(request.state, 'blocked')
+                self.assertIn('No manager is recorded', request.block_reason)
+                self.mgr_user.active = True
+                self.mgr.active = True
+
+    def test_a20_a_switched_off_or_archived_country_head_counts_as_none(self):
+        Rules = self.env['pb.remote.rules']
+        self.head_user.active = False
+        self.assertFalse(Rules.head_users(self.emp, self.policy))
+        rec = self.send(self.vals())
+        if self.request_of(rec).state != 'blocked':
+            self.decide(rec, self.mgr_user)
+        request = self.request_of(rec)
+        self.assertEqual(request.state, 'blocked')
+        self.assertIn('no working login', request.block_reason)
+        self.head_user.active = True
+        self.head.active = False
+        self.assertFalse(Rules.head_users(self.emp, self.policy))
+
+    def test_a21_a_ceo_without_a_working_login_falls_to_the_stand_in(self):
+        Rules = self.env['pb.remote.rules']
+        self.policy.leadership_ids = [(6, 0, [self.emp.id])]
+        self.assertEqual(Rules.ceo_users(self.emp, self.policy), self.ceo_user)
+        self.ceo_user.active = False
+        self.assertEqual(Rules.ceo_users(self.emp, self.policy), self.standin_user)
+        rec = self.send(self.vals())
+        self.assertEqual(self.seated(rec, 'ceo'), self.standin_user)
+        self.ceo_user.active = True
+        self.ceo.active = False
+        self.assertEqual(Rules.ceo_users(self.emp, self.policy), self.standin_user)
+        # nobody left: a switched-off stand-in counts as none, with a reason
+        self.standin_user.active = False
+        self.assertFalse(Rules.ceo_users(self.emp, self.policy))
+        rec2 = self.send(self.vals('2027-04-05', '2027-04-06'))
+        request = self.request_of(rec2)
+        self.assertEqual(request.state, 'blocked')
+        self.assertIn('no working login', request.block_reason)
+        self.assertIn('stand-in', request.block_reason)
+
+    def test_a22_a_switched_off_hr_login_is_not_told(self):
+        Rules = self.env['pb.remote.rules']
+        self.assertEqual(Rules.hr_users(self.emp, self.policy), self.hr_user)
+        self.hr_user.active = False
+        self.assertFalse(Rules.hr_users(self.emp, self.policy))
+        rec = self.send(self.vals())
+        self.decide(rec, self.mgr_user)
+        self.decide(rec, self.head_user)
+        self.assertEqual(rec.state, 'approved', 'nobody to tell never stops the approval')

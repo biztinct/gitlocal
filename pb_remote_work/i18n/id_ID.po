@@ -301,7 +301,7 @@ msgstr "Kembali ke kerja jarak jauh"
 
 #. module: pb_remote_work
 #. odoo-python
-#: code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__ceo_id
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__ceo_id
 msgid "CEO"
 msgstr "CEO"
 
@@ -412,7 +412,7 @@ msgstr "Negara"
 
 #. module: pb_remote_work
 #. odoo-python
-#: code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__country_head_id
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__country_head_id
 msgid "Country head"
 msgstr "Kepala kantor negara"
 
@@ -598,8 +598,8 @@ msgstr "Tidak ada selisih waktu"
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_work.py:0
-msgid "Nobody can approve for the CEO yet: the CEO has no login and nobody stands in. HR can name a stand-in."
-msgstr "Belum ada yang bisa menyetujui untuk CEO: CEO belum punya akun dan belum ada pengganti. HR bisa menunjuk pengganti."
+msgid "Nobody can approve for the CEO yet: the CEO has no working login and nobody stands in. HR can name a stand-in."
+msgstr "Belum ada yang bisa menyetujui untuk CEO: CEO belum punya akun aktif dan tidak ada pengganti. HR bisa menunjuk pengganti."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -662,6 +662,16 @@ msgstr "Hanya permintaan yang menunggu yang bisa ditarik kembali."
 #: code:addons/pb_remote_work/models/me_remote.py:0
 msgid "Only an approved request that has not started can be cancelled."
 msgstr "Hanya permintaan yang disetujui dan belum dimulai yang bisa dibatalkan."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__home_city_aliases
+msgid "Other names for this city"
+msgstr "Nama lain kota ini"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_city_aliases
+msgid "Other ways people write the home city, separated by commas. For example: NYC, New York. Capitals, accents, dots, spaces, dashes and a first word such as \"City\" are ignored when names are compared."
+msgstr "Cara lain orang menulis kota asal, dipisahkan dengan koma. Contoh: NYC, New York. Huruf besar, aksen, titik, spasi, tanda hubung, dan kata awal seperti \"Kota\" diabaikan saat nama dibandingkan."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -826,9 +836,21 @@ msgid "Sent on %s"
 msgstr "Dikirim pada %s"
 
 #. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Some of the equipment is no longer with this person. Send the request back."
+msgstr "Sebagian peralatan tidak lagi dipegang orang ini. Kembalikan permintaan."
+
+#. module: pb_remote_work
 #: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
 msgid "Something else"
 msgstr "Lainnya"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Something in this request is missing or no longer right. Send it back so the person can correct it."
+msgstr "Ada yang kurang atau tidak lagi benar di permintaan ini. Kembalikan agar orangnya bisa memperbaiki."
 
 #. module: pb_remote_work
 #: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__state
@@ -867,8 +889,8 @@ msgstr "CEO yang memutuskan"
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_work.py:0
-msgid "The country head has no login that can approve yet. HR can sort this out."
-msgstr "Kepala kantor negara belum punya akun untuk menyetujui. HR bisa membereskannya."
+msgid "The country head has no working login that can approve yet. HR can sort this out."
+msgstr "Kepala kantor negara belum punya akun aktif untuk menyetujui. HR bisa mengurusnya."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -902,8 +924,32 @@ msgstr "Orang yang menyetujui adalah orang yang meminta. HR perlu menunjuk orang
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The place is now further away in time than the rules allow. Send the request back."
+msgstr "Selisih waktu tempat ini sekarang lebih besar dari batas aturan. Kembalikan permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The remote work rules no longer cover this person. Send the request back or turn it down."
+msgstr "Aturan kerja jarak jauh tidak lagi berlaku untuk orang ini. Kembalikan atau tolak permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
 msgid "The request"
 msgstr "Permintaan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The rules no longer allow working outside %s. Send the request back or turn it down."
+msgstr "Aturan tidak lagi mengizinkan kerja di luar %s. Kembalikan atau tolak permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The rules now treat this city as the home city, so no request is needed. Send it back."
+msgstr "Menurut aturan, kota ini sekarang adalah kota asal, jadi tidak perlu permintaan. Kembalikan."
 
 #. module: pb_remote_work
 #: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_tz
@@ -962,9 +1008,27 @@ msgid "This country has more than one time zone. Choose the one of the city you 
 msgstr "Negara ini punya lebih dari satu zona waktu. Pilih zona waktu kota tempat Anda bekerja."
 
 #. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This person already has another request for some of these days. Send this one back."
+msgstr "Orang ini sudah punya permintaan lain untuk sebagian hari ini. Kembalikan yang ini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This person has already used all their requests for that year. Send the request back."
+msgstr "Orang ini sudah memakai semua permintaan untuk tahun itu. Kembalikan permintaan."
+
+#. module: pb_remote_work
 #: model:ir.model.constraint,message:pb_remote_work.constraint_pb_remote_policy_exception_employee_once
 msgid "This person is already on the list."
 msgstr "Orang ini sudah ada di daftar."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This person no longer has enough remote working days left for this request. Send it back."
+msgstr "Orang ini tidak lagi punya cukup hari kerja jarak jauh untuk permintaan ini. Kembalikan."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -992,8 +1056,14 @@ msgstr "Permintaan ini tidak lagi menunggu persetujuan."
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_work.py:0
-msgid "This request no longer meets the rules: %s"
-msgstr "Permintaan ini tidak lagi sesuai aturan: %s"
+msgid "This request is now longer than the rules allow for one request. Send it back."
+msgstr "Permintaan ini sekarang lebih panjang dari batas satu permintaan. Kembalikan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This request no longer has any working days, for example because of a new public holiday. Send it back."
+msgstr "Permintaan ini tidak lagi punya hari kerja, misalnya karena ada hari libur baru. Kembalikan."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -1246,7 +1316,7 @@ msgstr "Anda membayar sendiri perjalanan dan semua biaya bekerja di tempat lain.
 
 #. module: pb_remote_work
 #. odoo-python
-#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_rules.py:0
 msgid "Your manager"
 msgstr "Atasan Anda"
 

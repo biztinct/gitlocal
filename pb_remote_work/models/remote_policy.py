@@ -6,8 +6,9 @@ written in code. An administrator fills the record (P4 draws the screen); a
 database with no active record shows nobody anything.
 
 ONE ACTIVE RECORD PER COMPANY AND COUNTRY. The person is covered by the record
-of their company and their country of work (`hr.employee.payroll_country`,
-or the company's own country when that is empty).
+of their company and their own country of work (`hr.employee.payroll_country`).
+A person with no country of work is covered by nothing (owner decision): the
+company's country is never used in its place.
 """
 
 import pytz
@@ -39,6 +40,11 @@ class PbRemotePolicy(models.Model):
     home_city = fields.Char(
         string='Home city', required=True,
         help='Working from home inside this city is normal and needs no request.')
+    home_city_aliases = fields.Char(
+        string='Other names for this city',
+        help='Other ways people write the home city, separated by commas. For example: '
+             'NYC, New York. Capitals, accents, dots, spaces, dashes and a first word '
+             'such as "City" are ignored when names are compared.')
     home_tz = fields.Selection(
         _tz_get, string='Home time zone', required=True, default='Asia/Ho_Chi_Minh',
         help='The time difference of a place abroad is measured from this time zone.')
@@ -136,10 +142,11 @@ class PbRemotePolicy(models.Model):
     # ----------------------------------------------------------- lookups
     @api.model
     def _rw_country_code(self, employee):
-        """The person's country of work: their own, else their company's."""
+        """The person's own country of work, or ''. No fallback to the
+        company's country (owner decision): a person without a country of
+        work is covered by no rules and sees no remote work."""
         employee = employee.sudo()
-        code = getattr(employee, 'payroll_country', False) or ''
-        return code or employee.company_id.country_id.code or ''
+        return getattr(employee, 'payroll_country', False) or ''
 
     @api.model
     def _rw_for_employee(self, employee):

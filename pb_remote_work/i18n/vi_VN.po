@@ -301,7 +301,7 @@ msgstr "Quay lại làm việc từ xa"
 
 #. module: pb_remote_work
 #. odoo-python
-#: code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__ceo_id
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__ceo_id
 msgid "CEO"
 msgstr "CEO"
 
@@ -412,7 +412,7 @@ msgstr "Quốc gia"
 
 #. module: pb_remote_work
 #. odoo-python
-#: code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__country_head_id
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__country_head_id
 msgid "Country head"
 msgstr "Giám đốc quốc gia"
 
@@ -598,8 +598,8 @@ msgstr "Không lệch giờ"
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_work.py:0
-msgid "Nobody can approve for the CEO yet: the CEO has no login and nobody stands in. HR can name a stand-in."
-msgstr "Chưa ai phê duyệt thay CEO: CEO chưa có tài khoản và chưa có người thay. Nhân sự có thể chọn người thay."
+msgid "Nobody can approve for the CEO yet: the CEO has no working login and nobody stands in. HR can name a stand-in."
+msgstr "Chưa ai có thể duyệt thay CEO: CEO chưa có tài khoản đang hoạt động và không có người thay. Nhân sự có thể chỉ định người duyệt thay."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -662,6 +662,16 @@ msgstr "Chỉ rút lại được yêu cầu đang chờ."
 #: code:addons/pb_remote_work/models/me_remote.py:0
 msgid "Only an approved request that has not started can be cancelled."
 msgstr "Chỉ hủy được yêu cầu đã duyệt và chưa bắt đầu."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__home_city_aliases
+msgid "Other names for this city"
+msgstr "Tên khác của thành phố này"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_city_aliases
+msgid "Other ways people write the home city, separated by commas. For example: NYC, New York. Capitals, accents, dots, spaces, dashes and a first word such as \"City\" are ignored when names are compared."
+msgstr "Những cách khác mà mọi người viết tên thành phố, cách nhau bằng dấu phẩy. Ví dụ: NYC, New York. Khi so sánh tên, chữ hoa, dấu, dấu chấm, khoảng trắng, gạch nối và từ đầu như \"Thành phố\" đều được bỏ qua."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -826,9 +836,21 @@ msgid "Sent on %s"
 msgstr "Gửi ngày %s"
 
 #. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Some of the equipment is no longer with this person. Send the request back."
+msgstr "Một số thiết bị không còn ở chỗ người này. Hãy trả lại yêu cầu."
+
+#. module: pb_remote_work
 #: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
 msgid "Something else"
 msgstr "Thứ khác"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Something in this request is missing or no longer right. Send it back so the person can correct it."
+msgstr "Yêu cầu này thiếu thông tin hoặc có điều không còn đúng. Hãy trả lại để người gửi sửa."
 
 #. module: pb_remote_work
 #: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__state
@@ -867,8 +889,8 @@ msgstr "CEO quyết định"
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_work.py:0
-msgid "The country head has no login that can approve yet. HR can sort this out."
-msgstr "Giám đốc quốc gia chưa có tài khoản để phê duyệt. Nhân sự có thể xử lý việc này."
+msgid "The country head has no working login that can approve yet. HR can sort this out."
+msgstr "Giám đốc quốc gia chưa có tài khoản đang hoạt động để duyệt. Nhân sự có thể xử lý việc này."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -902,8 +924,32 @@ msgstr "Người phê duyệt lại chính là người xin. Nhân sự cần ch
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The place is now further away in time than the rules allow. Send the request back."
+msgstr "Nơi này nay lệch giờ nhiều hơn mức quy định. Hãy trả lại yêu cầu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The remote work rules no longer cover this person. Send the request back or turn it down."
+msgstr "Quy định làm việc từ xa không còn áp dụng cho người này. Hãy trả lại hoặc từ chối yêu cầu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
 msgid "The request"
 msgstr "Yêu cầu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The rules no longer allow working outside %s. Send the request back or turn it down."
+msgstr "Quy định không còn cho phép làm việc ngoài %s. Hãy trả lại hoặc từ chối yêu cầu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The rules now treat this city as the home city, so no request is needed. Send it back."
+msgstr "Theo quy định, thành phố này nay là thành phố nơi làm việc nên không cần xin. Hãy trả lại."
 
 #. module: pb_remote_work
 #: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_tz
@@ -962,9 +1008,27 @@ msgid "This country has more than one time zone. Choose the one of the city you 
 msgstr "Quốc gia này có nhiều múi giờ. Hãy chọn múi giờ của thành phố bạn sẽ làm việc."
 
 #. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This person already has another request for some of these days. Send this one back."
+msgstr "Người này đã có một yêu cầu khác cho một số ngày này. Hãy trả lại yêu cầu này."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This person has already used all their requests for that year. Send the request back."
+msgstr "Người này đã dùng hết số yêu cầu của năm đó. Hãy trả lại yêu cầu."
+
+#. module: pb_remote_work
 #: model:ir.model.constraint,message:pb_remote_work.constraint_pb_remote_policy_exception_employee_once
 msgid "This person is already on the list."
 msgstr "Người này đã có trong danh sách."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This person no longer has enough remote working days left for this request. Send it back."
+msgstr "Người này không còn đủ ngày làm việc từ xa cho yêu cầu này. Hãy trả lại."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -992,8 +1056,14 @@ msgstr "Yêu cầu này không còn chờ phê duyệt."
 #. module: pb_remote_work
 #. odoo-python
 #: code:addons/pb_remote_work/models/remote_work.py:0
-msgid "This request no longer meets the rules: %s"
-msgstr "Yêu cầu này không còn đúng quy định: %s"
+msgid "This request is now longer than the rules allow for one request. Send it back."
+msgstr "Yêu cầu này nay dài hơn mức quy định cho một yêu cầu. Hãy trả lại."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This request no longer has any working days, for example because of a new public holiday. Send it back."
+msgstr "Yêu cầu này không còn ngày làm việc nào, ví dụ vì có ngày lễ mới. Hãy trả lại."
 
 #. module: pb_remote_work
 #. odoo-python
@@ -1246,7 +1316,7 @@ msgstr "Bạn tự trả tiền đi lại và mọi chi phí khi làm việc ở
 
 #. module: pb_remote_work
 #. odoo-python
-#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_rules.py:0
 msgid "Your manager"
 msgstr "Quản lý của bạn"
 

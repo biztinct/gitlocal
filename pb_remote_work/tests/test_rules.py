@@ -268,7 +268,31 @@ class TestRemoteRules(RemoteFixtures, TransactionCase):
         if 'payroll_country' in self.emp._fields:
             self.emp.payroll_country = 'ID'
             self.assertFalse(Rules._rw_for_employee(self.emp), 'another country sees nothing')
+            # no country of work: not covered, even in a company of the
+            # policy's country (no fallback to the company's country)
+            self.emp.payroll_country = False
+            self.assertEqual(self.company.country_id, self.policy.country_id)
+            self.assertFalse(Rules._rw_for_employee(self.emp), 'no country of work sees nothing')
+            self.assertFalse(self.env['pb.me.remote'].with_user(self.emp_user).visible_for_user())
             self.emp.payroll_country = 'VN'
         self.policy.active = False
         self.assertFalse(Rules._rw_for_employee(self.emp))
         self.assertFalse(self.env['pb.me.remote'].with_user(self.emp_user).visible_for_user())
+
+    def test_r22_other_names_for_the_home_city(self):
+        from odoo.addons.pb_remote_work.models.remote_rules import city_key
+        Rules = self.env['pb.remote.rules']
+        self.policy.write({'home_city': 'Thành phố Hồ Chí Minh',
+                           'home_city_aliases': 'HCMC, HCM, Sài Gòn'})
+        for name in ('Ho Chi Minh', 'ho-chi-minh', 'HCMC', 'TP. HCM', 'tp hcm',
+                     'Sai Gon', 'SÀI GÒN', 'saigon', 'Thanh pho Ho Chi Minh'):
+            self.assertTrue(Rules.is_home_city(self.policy, name), name)
+            self.assertIn('home_city', codes(self.evaluate(self.vals(city=name))), name)
+        for name in ('Hà Nội', 'Ho Chi', 'City', ''):
+            self.assertFalse(Rules.is_home_city(self.policy, name), name)
+        # đ / Đ fold to d; generic first words only as whole words
+        self.assertEqual(city_key('Đà Nẵng'), city_key('da nang'))
+        self.assertEqual(city_key('City of DEMO'), city_key('demo'))
+        self.assertEqual(city_key('Kota DEMO'), 'demo')
+        self.assertEqual(city_key('Kotamobagu'), 'kotamobagu')
+        self.assertEqual(city_key('City'), 'city')

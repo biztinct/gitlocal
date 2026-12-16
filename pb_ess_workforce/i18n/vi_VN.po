@@ -67,7 +67,7 @@ msgstr "<span>Ngày</span>"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.work_nav
 msgid "<span>Leave</span>"
-msgstr "<span>Rời</span>"
+msgstr "<span>Nghỉ phép</span>"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.work_nav

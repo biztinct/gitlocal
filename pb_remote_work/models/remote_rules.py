@@ -25,6 +25,8 @@ THE RULES (owner decisions, all numbers from the rules record):
     have different times must be given its zone.
 """
 
+import re
+import unicodedata
 from collections import OrderedDict
 from datetime import date, datetime, time, timedelta
 
@@ -36,6 +38,27 @@ from odoo import api, fields, models
 HOLD_STATES = ('submitted', 'approved')
 #: Problems that mean "not allowed" (the page offers annual leave instead).
 BLOCK_KINDS = ('limit', 'not_eligible')
+
+# Generic first words of a city name, compared after folding: "TP." /
+# "Thành phố" (Vietnamese), "City of" / "City", "Kota" (Indonesian). Only
+# whole first words are dropped, so a name merely STARTING with these
+# letters is kept. No single city is named here.
+CITY_LEAD_WORDS = (('thanh', 'pho'), ('city', 'of'), ('tp',), ('city',), ('kota',))
+_CITY_SPLIT = re.compile(r"[^0-9a-z]+")
+
+
+def city_key(text):
+    """A city name folded for comparing: no accents (đ/Đ → d), no case, no
+    dots, spaces, dashes or other marks, and no generic first word."""
+    text = (text or '').replace('đ', 'd').replace('Đ', 'D')
+    text = unicodedata.normalize('NFKD', text)
+    text = ''.join(ch for ch in text if not unicodedata.combining(ch)).casefold()
+    words = [w for w in _CITY_SPLIT.split(text) if w]
+    for lead in CITY_LEAD_WORDS:
+        if len(words) > len(lead) and tuple(words[:len(lead)]) == lead:
+            words = words[len(lead):]
+            break
+    return ''.join(words)
 #: The longest stretch of calendar days one request may cover. A request has
 #: at most a few weeks of working days; this keeps a typo from reading a year.
 MAX_SPAN_DAYS = 92
@@ -149,6 +172,16 @@ class PbRemoteRules(models.AbstractModel):
         return sorted(d for d in working if first <= d <= last and not holidays.get(d))
 
     @api.model
+    def is_home_city(self, policy, city):
+        """Is ``city`` the rules' home city, by its name or one of its
+        other names (folded, see ``city_key``)?"""
+        key = city_key(city)
+        if not key or not policy:
+            return False
+        names = [policy.home_city or ''] + (policy.home_city_aliases or '').split(',')
+        return key in {city_key(n) for n in names if city_key(n)}
+
+    @api.model
     def split_by_year(self, days):
         out = OrderedDict()
         for day in days:
@@ -243,21 +276,33 @@ class PbRemoteRules(models.AbstractModel):
         }
 
     @api.model
+    def live_user(self, employee):
+        """The login that can act for ``employee``: none when the employee
+        is archived or the login is switched off (they count as no login)."""
+        emp = employee.sudo()[:1]
+        user = emp.user_id
+        if not emp or not emp.active or not user or not user.active:
+            return self.env['res.users']
+        return user
+
+    @api.model
     def head_users(self, employee, policy):
-        user = policy.sudo().country_head_id.user_id
+        user = self.live_user(policy.sudo().country_head_id)
         return user - employee.sudo().user_id if user else self.env['res.users']
 
     @api.model
     def ceo_users(self, employee, policy):
-        """The CEO's login wins over the stand-in; nobody approves their own
-        request (a CEO asking, or a stand-in asking while standing in)."""
+        """The CEO's login wins over the stand-in; a CEO with no working
+        login (none, switched off, or archived) falls to the stand-in. Nobody
+        approves their own request (a CEO asking, or a stand-in asking while
+        standing in)."""
         pol = policy.sudo()
         me = employee.sudo().user_id
-        ceo_user = pol.ceo_id.user_id
+        ceo_user = self.live_user(pol.ceo_id)
         if ceo_user:
             return ceo_user - me if me else ceo_user
         standin = pol.ceo_standin_user_id
-        if standin and (not me or standin != me):
+        if standin and standin.active and (not me or standin != me):
             return standin
         return self.env['res.users']
 
@@ -268,7 +313,7 @@ class PbRemoteRules(models.AbstractModel):
 
     # ============================================================= evaluate
     @api.model
-    def evaluate(self, employee, policy, vals, exclude_ids=(), today=None):
+    def evaluate(self, employee, policy, vals, exclude_ids=(), today=None, at_approval=False):
         """Check one request's answers against the rules.
 
         ``vals``: place_kind, country_id, city, tz, date_from, date_to,
@@ -276,6 +321,11 @@ class PbRemoteRules(models.AbstractModel):
         cost_ack. Nothing else is read (the employee and the rules are the
         caller's, never the request's). Returns a dict the page draws and the
         send stores; ``ok`` is False with ``problems`` in plain words.
+
+        ``at_approval``: the check an approver's decision runs again. A
+        request sent in time stays approvable after its first day has passed
+        while it waited, so ONLY the "first day in the past" rule is skipped;
+        every other rule still runs (and the send and resend keep it).
         """
         _ = self.env._
         emp = employee.sudo()
@@ -324,7 +374,7 @@ class PbRemoteRules(models.AbstractModel):
         out['city'] = city
         if kind in ('country', 'abroad') and not city:
             no('input', 'city', _("Write the city you will work from."))
-        elif kind == 'country' and city.casefold() == (pol.home_city or '').strip().casefold():
+        elif kind == 'country' and self.is_home_city(pol, city):
             no('note', 'home_city', _(
                 "Working from home in %s is normal. You do not need to ask.", pol.home_city))
 
@@ -336,7 +386,7 @@ class PbRemoteRules(models.AbstractModel):
             no('input', 'dates', _("Choose the first and the last day."))
         elif d2 < d1:
             no('input', 'dates_order', _("The last day cannot be before the first day."))
-        elif d1 < (today or self.person_today(emp, pol)):
+        elif not at_approval and d1 < (today or self.person_today(emp, pol)):
             no('input', 'past', _("The first day cannot be in the past."))
         elif (d2 - d1).days + 1 > MAX_SPAN_DAYS:
             no('limit', 'per_request', _(

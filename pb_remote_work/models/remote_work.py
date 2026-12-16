@@ -162,10 +162,48 @@ class PbRemoteWork(models.Model):
         }
 
     def _rw_recheck(self, today=None):
+        """Every rule again at an approver's decision, except "the first day
+        is in the past" (a request sent in time may wait past its first day)."""
         self.ensure_one()
         rec = self.sudo()
         return self.env['pb.remote.rules'].evaluate(
-            rec.employee_id, rec.policy_id, rec._rw_vals(), exclude_ids=rec.ids, today=today)
+            rec.employee_id, rec.policy_id, rec._rw_vals(), exclude_ids=rec.ids,
+            today=today, at_approval=True)
+
+    def _rw_approver_reason(self, check):
+        """The first problem of a recheck, in words for the APPROVER (the
+        rule texts speak to the person asking: "you", "yours")."""
+        _ = self.env._
+        problems = check.get('problems') or []
+        blocks = [p for p in problems if p['kind'] in ('limit', 'not_eligible')]
+        first = (blocks or problems or [{}])[0]
+        code = first.get('code') or ''
+        country = self.sudo().policy_id.country_id.name or ''
+        fix = _("Something in this request is missing or no longer right. "
+                "Send it back so the person can correct it.")
+        texts = {
+            'no_rules': _("The remote work rules no longer cover this person. "
+                          "Send the request back or turn it down."),
+            'abroad_off': _("The rules no longer allow working outside %s. "
+                            "Send the request back or turn it down.", country),
+            'home_city': _("The rules now treat this city as the home city, "
+                           "so no request is needed. Send it back."),
+            'per_request': _("This request is now longer than the rules allow for "
+                             "one request. Send it back."),
+            'no_working_days': _("This request no longer has any working days, for "
+                                 "example because of a new public holiday. Send it back."),
+            'per_year': _("This person no longer has enough remote working days "
+                          "left for this request. Send it back."),
+            'requests': _("This person has already used all their requests for "
+                          "that year. Send the request back."),
+            'overlap': _("This person already has another request for some of "
+                         "these days. Send this one back."),
+            'time_diff': _("The place is now further away in time than the rules "
+                           "allow. Send the request back."),
+            'equipment': _("Some of the equipment is no longer with this person. "
+                           "Send the request back."),
+        }
+        return texts.get(code, fix)
 
     def _rw_has_equipment(self):
         self.ensure_one()
@@ -252,7 +290,8 @@ class PbRemoteWork(models.Model):
 
     def _approval_manager_uids(self):
         self.ensure_one()
-        return self.sudo().employee_id.parent_id.user_id.ids
+        # an archived manager or a switched-off login counts as no login
+        return self.env['pb.remote.rules'].live_user(self.sudo().employee_id.parent_id).ids
 
     def _approval_slot_uids(self, slot):
         self.ensure_one()
@@ -273,17 +312,20 @@ class PbRemoteWork(models.Model):
         rec = self.sudo()
         pol = rec.policy_id
         me = rec.employee_id.user_id
+        Rules = self.env['pb.remote.rules']
+        ceo_user = Rules.live_user(pol.ceo_id)
+        standin = pol.ceo_standin_user_id if pol.ceo_standin_user_id.active else self.env['res.users']
         name = (slot or '').split(':', 1)[0]
         if name == 'country_head':
             if not pol.country_head_id:
                 return _("No country head is named in the remote work rules yet. HR can name one.")
-            return _("The country head has no login that can approve yet. HR can sort this out.")
+            return _("The country head has no working login that can approve yet. HR can sort this out.")
         if name == 'ceo':
-            if me and (pol.ceo_id.user_id == me or (not pol.ceo_id.user_id and pol.ceo_standin_user_id == me)):
+            if me and (ceo_user == me or (not ceo_user and standin == me)):
                 return _("The person who would approve this is the person asking. HR needs to name someone else.")
             if not pol.ceo_id:
                 return _("No CEO is named in the remote work rules yet. HR can name one.")
-            return _("Nobody can approve for the CEO yet: the CEO has no login and nobody stands in. HR can name a stand-in.")
+            return _("Nobody can approve for the CEO yet: the CEO has no working login and nobody stands in. HR can name a stand-in.")
         return _("Nobody can be found to decide this step yet.")
 
     def _approval_validate(self):
@@ -347,7 +389,7 @@ class PbRemoteWork(models.Model):
             raise UserError(_("This request is no longer waiting for approval."))
         check = rec._rw_recheck()
         if not check['ok']:
-            raise UserError(_("This request no longer meets the rules: %s", check['reason']))
+            raise UserError(rec._rw_approver_reason(check))
         if rec.place_kind != 'abroad' or not self._rw_is_last_step(request, step):
             return True
         inputs = inputs or {}
