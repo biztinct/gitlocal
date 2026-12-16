@@ -711,7 +711,7 @@ class PbHiringP5(models.AbstractModel):
                 'avg': round(sum(scores) / len(scores), 1) if scores else 0.0,
                 'decision_counts': counts, 'in': inn, 'total': total,
                 'rounds': out_rounds,
-                'source': app.source_id.name or '',
+                'source': self._board_source(app),
             })
         cands.sort(key=lambda c: (not c['selected'], -c['avg'], c['name'].lower()))
         return {

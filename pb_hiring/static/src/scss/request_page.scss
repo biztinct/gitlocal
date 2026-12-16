@@ -119,6 +119,13 @@
     select.pbrq-in { appearance: auto; }
     .pbrq-ta { min-height: 120px; resize: vertical; line-height: 1.5; }
 
+    .pbrq-reach { margin-bottom: 16px; gap: 10px; }
+    .pbrq-grid3 .pbrq-f { min-width: 0; }
+    #pbrq-form[data-reach="one"] .pbrq-wide,
+    #pbrq-form[data-reach="one"] .pbrq-several,
+    #pbrq-form[data-reach="anywhere"] .pbrq-several,
+    #pbrq-form:not([data-reach="one"]) .pbrq-one { display: none; }
+
     // choice chips
     .pbrq-choices { display: flex; flex-wrap: wrap; gap: 8px; }
     .pbrq-choice {
@@ -130,6 +137,11 @@
         &.is-on { background: var(--rq-accent-soft); border-color: var(--rq-accent); color: var(--rq-accent); }
         &:focus-within { box-shadow: 0 0 0 4px var(--rq-ring); }
     }
+
+    .pbrq-reach label.pbrq-choice {
+        flex: 1 1 150px; justify-content: center; text-align: center; border-radius: 12px;
+    }
+    .pbrq-reach button.pbrq-choice { font: inherit; }
 
     // stepper
     .pbrq-stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--rq-line); border-radius: 12px; overflow: hidden; background: var(--rq-field); }

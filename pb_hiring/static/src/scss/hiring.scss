@@ -85,16 +85,18 @@ textarea.pbhr-in { resize: vertical; line-height: 1.55; }
         padding: 10px 16px; border: none; background: none;
         border-bottom: 2px solid transparent; margin-bottom: -1px;
         font: inherit; font-size: 13.5px; font-weight: 650;
-        color: var(--pbim-muted); cursor: pointer;
+        color: var(--pbim-text); cursor: pointer;
 
         &.on {
             color: var(--pbim-primary-strong);
             border-bottom-color: var(--pbim-primary);
         }
     }
+    // The shared view tabs use a grey below 4.5:1 on this canvas.
+    .pbf-tab:not(.on), .pbf-tab:not(.on) .pbf-tab-n { color: var(--pbf-ink2); }
     .pbhr-tab-n {
         min-width: 20px; padding: 1px 7px; border-radius: 999px;
-        background: var(--pbim-line-2); color: var(--pbim-muted);
+        background: var(--pbim-line-2); color: var(--pbim-text);
         font-size: 11px; font-weight: 700;
     }
     .pbhr-tab.on .pbhr-tab-n {
@@ -727,6 +729,14 @@ textarea.pbhr-in { resize: vertical; line-height: 1.55; }
         &:last-child { border-bottom: none; }
     }
     .pbhr-line-main { flex: 1 1 auto; min-width: 0; }
+    .pbhr-hire-place {
+        flex-wrap: wrap;
+        .pbhr-line-main { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; }
+        select { width: 100%; }
+    }
+    .pbhr-reach-note {
+        display: block; white-space: normal; color: var(--pbim-text); font-size: 12px;
+    }
     .pbhr-line-name {
         font-size: 13.5px; font-weight: 650; color: var(--pbim-ink);
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1121,3 +1131,20 @@ textarea.pbhr-in { resize: vertical; line-height: 1.55; }
 // one row on a normal laptop screen: ten figures, tighter spacing
 .pbhr .pbhr-gl { padding: 7px 10px; gap: 6px; font-size: 12px; }
 .pbhr .pbhr-gl-n { font-size: 14px; }
+
+@media (max-width: 620px) {
+    .pbhr {
+        .pbhr-path { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .pbhr-path-chip {
+            flex-direction: column; align-items: flex-start; gap: 5px;
+            .n, .l { white-space: normal; overflow-wrap: anywhere; overflow: visible; }
+        }
+        .pbhr-offer-head {
+            flex-wrap: wrap; gap: 8px;
+            > div { min-width: 0; overflow-wrap: anywhere; }
+            > .pbim-badge { flex: none; max-width: 100%; white-space: normal; text-wrap: balance; }
+        }
+        .pbhr-p9-steps .pbim-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+        .pbhr-p9-steps .pbim-st { min-width: 0; overflow-wrap: anywhere; }
+    }
+}

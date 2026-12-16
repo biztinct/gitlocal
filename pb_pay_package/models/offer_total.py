@@ -161,8 +161,7 @@ class PbPayPackageOffer(models.AbstractModel):
         """The Country of work of the person this offer is for: the
         requisition's country, else the company's (the letter reads the same
         two, `pb.hiring.offer`)."""
-        req = offer.requisition_id.sudo()
-        country = req.country_id or offer.company_id.country_id
+        country = offer.sudo()._pb_hire_country()
         return (country.code or '').upper() if country else ''
 
     @api.model

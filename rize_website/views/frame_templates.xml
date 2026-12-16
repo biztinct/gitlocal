@@ -19,12 +19,13 @@
   <template id="rz_nav" name="Rize top bar">
     <header class="rz-nav">
       <a href="/" class="rz-nav__brand" aria-label="Rize home">
-        <img src="/rize_website/static/src/img/rize_logo.png" alt="Rize"/>
+        <img t-if="pc and pc['logo']" t-att-src="pc['logo']" t-att-alt="website.company_id.name"/>
+        <img t-else="" src="/rize_website/static/src/img/rize_logo.png" alt="Rize"/>
       </a>
       <nav class="rz-nav__right" aria-label="Main">
         <a t-attf-class="rz-nav__link #{'is-active' if rz_active == 'jobs' else ''}" href="/jobs">Open roles</a>
         <a class="rz-nav__link rz-nav__link--wide" href="https://www.rize.farm" target="_blank" rel="noopener">rize.farm</a>
-        <a t-if="request.env.user._is_public()" class="rz-btn rz-btn--gold" href="/web/login">Sign in</a>
+        <a t-if="(pc and pc.get('sample')) or request.env.user._is_public()" class="rz-btn rz-btn--gold" href="/web/login">Sign in</a>
         <a t-elif="request.env.user._is_internal()" class="rz-btn rz-btn--gold" href="/bizapp">Open the app</a>
         <a t-else="" class="rz-btn rz-btn--gold" href="/my">My account</a>
       </nav>
@@ -33,6 +34,7 @@
 
   <template id="rz_footer" name="Rize footer">
     <footer class="rz-foot">
+      <t t-if="pc" t-call="pb_hiring.careers_links"/>
       <span class="rz-foot__tag">Modernizing the world's most essential crop.</span>
       <a class="rz-foot__social" href="https://www.linkedin.com/company/rizefarm/" target="_blank" rel="noopener" aria-label="Rize on LinkedIn">
         <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'linkedin'"/></t>
@@ -47,7 +49,7 @@
        rice-field photograph (Rize's own, from their old careers site) instead of
        the drawn dawn field, and the top bar floats over it. -->
   <template id="rz_shell" name="Rize page frame">
-    <div id="wrap" t-attf-class="rz-home rz-site #{'rz-site--photo' if rz_variant == 'photo' else ''}">
+    <div id="wrap" t-att-style="pc and pc['style'] or None" t-att-data-careers="pc and pc['layout'] or None" t-attf-class="rz-home rz-site #{'rz-site--photo' if rz_variant == 'photo' else ''}">
       <t t-if="rz_variant != 'photo'" t-call="rize_website.rz_field"/>
       <t t-call="rize_website.rz_nav"/>
       <div class="rz-main">

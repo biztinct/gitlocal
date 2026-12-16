@@ -28,8 +28,10 @@
  * job boards and screening are the RECRUITER's; agreeing, closing and filling
  * a role are the hiring MANAGER's.
  */
-import { Component, markup, useState, onWillStart, useRef, useExternalListener, onWillUnmount } from "@odoo/owl";
+import { Component, markup, useState, onWillStart, onWillUpdateProps, useRef, useExternalListener, onWillUnmount } from "@odoo/owl";
+import { CandidateApplications } from "./candidate_applications";
 import { registry } from "@web/core/registry";
+import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
@@ -152,9 +154,124 @@ const TOAST_MS = 5000;
 /** The first-look stages: "Not this time" from here is a CV reject. */
 const CV_STAGES = ["screening", "shortlist", "panel_review"];
 
+// A keyed child owns one candidate's pages. Closing the drawer or stepping
+// to another card discards its pending reads, preview and confirmation.
+class CandidateEmails extends Component {
+    static template = "pb_hiring.CandidateEmails";
+    static props = { candidate: Object, onQueued: Function };
+
+    setup() {
+        this.orm = useService("orm");
+        this.ic = ic;
+        this.action = useService("action");
+        this.loadId = 0;
+        this.sentHelp = _t("It left our mail server. We cannot see whether it was opened.");
+        this.state = useState({ open: false, busy: false, error: "", rows: [], more: false,
+            selected: null, confirm: null, cursor: false, editing: false, address: "",
+            switchedOff: false, canSetup: false });
+        // An action replaces the drawer data even when the same person stays
+        // open. Discard stale buttons and any earlier pending page immediately.
+        onWillUpdateProps((next) => {
+            if (this.state.open && next.candidate !== this.props.candidate) { this.load(); }
+        });
+    }
+
+    openSwitches() {
+        return this.action.doAction({
+            type: "ir.actions.client", tag: "pb_hiring_setup", name: _t("Hiring set-up"),
+            context: { pb_setup_focus: "candidate_mail" },
+        });
+    }
+
+    toggle() {
+        this.state.open = !this.state.open;
+        this.state.confirm = null;
+        if (this.state.open) { this.load(); }
+    }
+
+    select(row) {
+        this.state.selected = this.state.selected === row.id ? null : row.id;
+        this.state.confirm = null;
+        this.state.editing = false;
+        this.state.address = "";
+    }
+
+    question(row) {
+        return row.new_to ? _t("Send it to the new address %s?", row.new_to)
+            : _t("Send this email to %s again?", row.to);
+    }
+
+    async correct(row) {
+        const s = this.state;
+        if (s.busy || !row.correct || !s.editing) { return; }
+        s.busy = true;
+        s.error = "";
+        try {
+            const result = await this.orm.call("pb.hiring", "correct_candidate_email",
+                [this.props.candidate.id, row.id, s.address]);
+            this.props.onQueued(this.props.candidate.id, result.address);
+            // Other failures can now have a different retry destination too.
+            await this.load();
+            if (s.rows.some((item) => item.id === row.id)) { s.selected = row.id; }
+        } catch {
+            s.error = _t("Could not save the address. Check it and refresh the list.");
+        } finally {
+            s.busy = false;
+        }
+    }
+
+    async load(append = false) {
+        const s = this.state;
+        if (append && s.busy) { return; }
+        const loadId = ++this.loadId;
+        s.busy = true;
+        s.error = "";
+        if (!append) {
+            Object.assign(s, { rows: [], more: false, selected: null, confirm: null, cursor: false, editing: false, address: "" });
+        }
+        try {
+            const page = await this.orm.call("pb.hiring", "get_candidate_emails",
+                [this.props.candidate.id, s.cursor]);
+            if (loadId !== this.loadId) { return; }
+            s.switchedOff = !page.candidate_mail;
+            s.canSetup = page.can_setup;
+            const seen = new Set(s.rows.map((row) => row.id));
+            s.rows.push(...page.rows.filter((row) => !seen.has(row.id)));
+            s.more = page.more;
+            s.cursor = page.cursor;
+        } catch {
+            if (loadId === this.loadId) { s.error = _t("Could not load emails. Please refresh."); }
+        } finally {
+            if (loadId === this.loadId) { s.busy = false; }
+        }
+    }
+
+    async retry(row) {
+        const s = this.state;
+        if (s.busy || s.confirm !== row.id || !row.retry) { return; }
+        s.busy = true;
+        s.confirm = null;
+        try {
+            await this.orm.call("pb.hiring", "retry_candidate_email",
+                [this.props.candidate.id, row.id, row.new_to || row.to]);
+        } catch {
+            await this.load();
+            const fresh = s.rows.find((item) => item.id === row.id);
+            if (!fresh || fresh.retry || !fresh.reason) {
+                s.error = _t("Could not queue this email. Refresh to check its status.");
+            }
+            return;
+        } finally {
+            s.busy = false;
+        }
+        this.props.onQueued(this.props.candidate.id);
+        await this.load();
+    }
+}
+
 export class PbHiringBoard extends Component {
     static template = "pb_hiring.PbHiringBoard";
-    static components = { PbFilterLayout };
+    static components = { PbFilterLayout, CandidateEmails, CandidateApplications };
     static props = ["*"];
 
     get labels() {
@@ -168,6 +285,7 @@ export class PbHiringBoard extends Component {
     setup() {
         this.orm = useService("orm");
         this.notif = useService("notification");
+        this.descriptionRef = useRef("jobDescription");
         this.action = useService("action");
         // A client action with no control panel names itself, or the trail
         // above anything it opens reads "Unnamed".
@@ -189,7 +307,7 @@ export class PbHiringBoard extends Component {
         this.state = useState({
             loaded: false, formPick: null,
             journey: { stages: [], managers: [], users: [], currencies: [], company_sections: [] },
-            drawerSection: "candidates", stageMove: null, messageForm: null,
+            drawerSection: "description", stageMove: null, messageForm: null,
             // ---- RECRUIT P3, requests without friction ----
             openingRole: null, asking: null, askPeople: [], declining: null,
             budgetEdit: null, jdTemplatePick: "",
@@ -804,22 +922,26 @@ export class PbHiringBoard extends Component {
     // A1–A3 dialog reads the open role from it.
     async openDrawer(id) { await this.openRole(id); }
 
-    async openRole(id, { tab = "board", section = "" } = {}) {
+    async openRole(id, { tab = "", section = "" } = {}) {
         // OPENROLE P6: the candidate's offer has its own tab, "Offers"; an old
         // link to Details › offer lands there.
         if (section === "offer") { tab = "offers"; }
         const changed = !this.state.drawer || this.state.drawer.id !== id;
+        if (!tab) { tab = section ? "details" : (changed ? "board" : this.state.roleTab); }
         Object.assign(this.state, {
             view: "role", roleTab: tab, cand: null, sel: [], focusId: null,
             boardFilter: "", colLimit: {}, colOpen: {}, moveMenu: null, outcome: null,
         });
+        if (changed) {
+            this._lastDetailSection = "description";
+            this.state.drawerSection = "description";
+        }
+        if (section && section !== "offer") { this.state.drawerSection = section; }
         this._publishView();
         this._syncOfferSection(tab);
         if (changed) { this.state.drawer = null; this.state.roleLoading = true; }
         try {
             this.state.drawer = await this.orm.call("pb.hiring", "get_requisition", [id]);
-            this.state.drawerSection = section || (changed ? "request" : this.state.drawerSection);
-            this._syncOfferSection(tab);
         } catch (e) {
             this.fail(e);
             this.backHome();
@@ -876,13 +998,13 @@ export class PbHiringBoard extends Component {
     }
 
     /** OPENROLE P6: the Offers tab shows the role's offer part (the section
-     *  key `offer` of the role's details, unchanged); Details shows Request or
-     *  Advert and publishing. */
+     *  key `offer` of the role's details). Remember the section behind it. */
     _syncOfferSection(tab) {
         if (tab === "offers") {
+            if (this.state.drawerSection !== "offer") { this._lastDetailSection = this.state.drawerSection; }
             this.state.drawerSection = "offer";
-        } else if (tab === "details" && !["request", "jd"].includes(this.state.drawerSection)) {
-            this.state.drawerSection = "request";
+        } else if (tab === "details" && this.state.drawerSection === "offer") {
+            this.state.drawerSection = this._lastDetailSection || "description";
         }
     }
 
@@ -937,6 +1059,12 @@ export class PbHiringBoard extends Component {
     startMessage(candidate) { this.state.messageForm = {applicant_id: candidate.id, name: candidate.name, key: "phone", values: {}, preview: null, busy: false}; }
     get messageFields() {
         return this.state.journey.message_fields?.[this.state.messageForm?.key] || [];
+    }
+    messageFieldLabel(field) {
+        if (field === "duration") { return _t("Duration (minutes)"); }
+        if (field === "scheduling_link") { return _t("Scheduling link"); }
+        const words = field.replaceAll("_", " ");
+        return words.charAt(0).toUpperCase() + words.slice(1);
     }
     async previewMessage() {
         const f = this.state.messageForm;
@@ -1060,39 +1188,25 @@ export class PbHiringBoard extends Component {
      * never right and is always close, which is the useful kind of default.
      */
     defaultStart() {
-        const when = new Date();
-        when.setDate(when.getDate() + 1);
-        when.setHours(10, 0, 0, 0);
-        const pad = (n) => String(n).padStart(2, "0");
-        return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-`
-            + `${pad(when.getDate())}T${pad(when.getHours())}:`
-            + `${pad(when.getMinutes())}`;
+        return luxon.DateTime.now().setZone(user.tz || "UTC").plus({ days: 1 })
+            .set({ hour: 10, minute: 0 }).toFormat("yyyy-MM-dd'T'HH:mm");
     }
 
-    /**
-     * A `datetime-local` value is the reader's own wall clock; the server
-     * stores naive UTC. Converting here rather than on the server is what
-     * makes "ten o'clock" mean ten o'clock to the person who typed it.
-     */
     toServerTime(local) {
         if (!local) { return ""; }
-        const when = new Date(local);
-        if (isNaN(when.getTime())) { return ""; }
-        const pad = (n) => String(n).padStart(2, "0");
-        return `${when.getUTCFullYear()}-${pad(when.getUTCMonth() + 1)}-`
-            + `${pad(when.getUTCDate())} ${pad(when.getUTCHours())}:`
-            + `${pad(when.getUTCMinutes())}:00`;
+        const when = luxon.DateTime.fromISO(local, { zone: user.tz || "UTC" });
+        return when.isValid ? when.toUTC().toFormat("yyyy-MM-dd HH:mm:ss") : "";
     }
 
-    /** A stored naive-UTC string, back on the reader's own clock. */
-    localWhen(stored) {
+    boardDate(stored, format) {
         if (!stored) { return ""; }
-        const when = new Date(`${String(stored).replace(" ", "T")}Z`);
-        if (isNaN(when.getTime())) { return String(stored); }
-        return when.toLocaleString(undefined, {
-            day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-        });
+        // A bare calendar date must never move to the previous day.
+        const zone = user.tz || "UTC";
+        const when = luxon.DateTime.fromSQL(String(stored), { zone: String(stored).length === 10 ? zone : "UTC" });
+        return when.isValid ? when.setZone(zone).setLocale(user.lang).toFormat(format) : String(stored);
     }
+
+    localWhen(stored) { return this.boardDate(stored, "d MMM, HH:mm"); }
 
     // --------------------------------------------------------- arranging one
     async startSchedule(candidate) {
@@ -1699,9 +1813,49 @@ export class PbHiringBoard extends Component {
 
     stageByKey(key) { return (this.board.stages || []).find((s) => s.key === key); }
 
+    get descriptionBody() {
+        const body = this.state.drawer.job_description.body;
+        if (this._descriptionSource !== body) {
+            this._descriptionSource = body;
+            this._descriptionMarkup = markup(body); // server allow-list for tags and safe links
+        }
+        return this._descriptionMarkup;
+    }
+
+    descriptionVersion(jd) {
+        return jd.current && jd.since
+            ? _t("Version %(number)s, in use since %(date)s", { number: jd.version, date: jd.since })
+            : _t("Version %s", jd.version);
+    }
+
+    async copyDescription() {
+        const el = this.descriptionRef.el;
+        if (!el) { return; }
+        try {
+            await navigator.clipboard.writeText(el.innerText);
+            this.notif.add(_t("Copied"), { type: "success" });
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            this.notif.add(_t("The text is selected. Use Copy on your device."), { type: "info" });
+        }
+    }
+
+    async refreshEmailHistory(id, address) {
+        if (address && this.state.cand?.id === id) { this.state.cand.email = address; }
+        try {
+            const timeline = await this.orm.call("pb.hiring", "get_timeline", [id]);
+            if (this.state.cand?.id === id) { this.state.cand.timeline = timeline; }
+        } catch (e) { this.fail(e); }
+    }
+
     get detailSections() {
         return [
             // OPENROLE P6: the offer moved to the role's own "Offers" tab
+            { key: "description", label: _t("Job description") },
             { key: "request", label: _t("Request") },
             { key: "jd", label: _t("Advert and publishing") },
         ];
@@ -2081,11 +2235,16 @@ export class PbHiringBoard extends Component {
     }
 
     // -------------------------------------------------- the candidate drawer
-    async openCand(id, { quiet = false } = {}) {
+    async openCand(id, { quiet = false, focusApplications = false } = {}) {
         if (!quiet) { this.state.candBusy = true; }
         this.state.focusId = id;
         try {
-            this.state.cand = await this.orm.call("pb.hiring", "get_candidate", [id]);
+            const candidate = await this.orm.call("pb.hiring", "get_candidate", [id]);
+            if (focusApplications) {
+                this.applicationsRevision = (this.applicationsRevision || 0) + 1;
+                candidate.focusApplications = this.applicationsRevision;
+            }
+            this.state.cand = candidate;
         } catch (e) {
             this.fail(e);
         } finally {
@@ -2100,10 +2259,22 @@ export class PbHiringBoard extends Component {
      *  Looked up by registry, so this screen never imports the strip. */
     get wfStrip() { return registry.category("pb_record_strips").get("workflow", null); }
 
-    // RECRUIT P2: "Same person" links the two records both ways; no merge.
-    async samePerson(cand, undo = false) {
-        const res = await this.act("same_person", { applicant_id: cand.id, undo }, { reload: false });
-        if (res) { await this.openCand(cand.id, { quiet: true }); await this.reloadRole(); }
+    async openApplication(row, focusApplications = false) {
+        if (this.state.drawer && this.state.drawer.id !== row.role_id) {
+            await this.openRole(row.role_id);
+        }
+        await this.openCand(row.id, { focusApplications });
+        if (focusApplications) { return; }
+        const drawer = document.querySelector(".pbhr .pbhr-cdrawer");
+        if (drawer) { drawer.scrollTop = 0; }
+    }
+
+    async applicationsChanged(row, note) {
+        this.notif.add(note, { type: "success" });
+        this.closeCand();
+        this.clearSel();
+        await Promise.all([this.reloadRole(), this.refreshKitList()]);
+        await this.openApplication(row, true);
     }
 
     // RECRUIT P2: the role's application form — edit it, or start again
@@ -2176,19 +2347,9 @@ export class PbHiringBoard extends Component {
         await this.act("add_candidate", { requisition_id: this.state.drawer.id }, { reload: false });
     }
 
-    whenShort(stored) {
-        if (!stored) { return ""; }
-        const when = new Date(`${String(stored).replace(" ", "T")}Z`);
-        if (isNaN(when.getTime())) { return String(stored); }
-        return when.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    }
+    whenShort(stored) { return this.boardDate(stored, "ccc d MMM, HH:mm"); }
 
-    dayShort(stored) {
-        if (!stored) { return ""; }
-        const when = new Date(`${String(stored).replace(" ", "T")}Z`);
-        if (isNaN(when.getTime())) { return String(stored); }
-        return when.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-    }
+    dayShort(stored) { return this.boardDate(stored, "d MMM"); }
 
     get lockedTitle() { return _t("Only recruiters and the talent lead move candidates"); }
 
@@ -2202,6 +2363,8 @@ export class PbHiringBoard extends Component {
     }
 
     onKey(ev) {
+        const apps = ev.target?.closest?.(".pbhr-apps");
+        if (apps && (ev.key !== "Escape" || apps.classList.contains("is-editing"))) { return; }
         if (this.state.view !== "role") { return; }
         const t = ev.target;
         const typing = t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
@@ -2227,6 +2390,7 @@ export class PbHiringBoard extends Component {
             if (key === "ArrowDown" || key === "ArrowRight") { ev.preventDefault(); this.stepCand(1); return; }
             if (key === "ArrowUp" || key === "ArrowLeft") { ev.preventDefault(); this.stepCand(-1); return; }
             const c = this.state.cand;
+            if (c.merged) { return; }
             if ((key === "m" || key === "M") && this.canMove) { ev.preventDefault(); this.openMoveMenu([c.id]); return; }
             if ((key === "e" || key === "E") && c.can_recruit) { ev.preventDefault(); this.startMessage({ id: c.id, name: c.name }); return; }
             if (key === "n" || key === "N") { ev.preventDefault(); this.startNoteFor(c.id, c.name); return; }

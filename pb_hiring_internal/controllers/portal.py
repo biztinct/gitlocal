@@ -61,7 +61,7 @@ class PbHiringInternalPortal(PbMePortal):
             'id': req.id,
             'title': req._pbhi_title(),
             'department': req.department_id.name or '',
-            'location': req.location or req.country_id.name or '',
+            'location': req._pb_where_words(with_location=True),
             'opened_on': req.opened_on,
             'url': '/my/jobs/%s' % req.id,
             'state': app._pbhi_state() if app else '',

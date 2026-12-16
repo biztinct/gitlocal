@@ -319,8 +319,14 @@ class HiringOfferSignoff(models.Model):
             self.action_submit()
         return True
 
+    def _pb_check_send_country(self):
+        if self.requisition_id.pb_reach != 'one':
+            self.requisition_id._pb_lock_reach()
+            self._require_hire_country()
+
     def action_send_to_candidate(self, force=False):
-        self.ensure_one()
+        self._sign_gate()
+        self._pb_check_send_country()
         if not advisory(self.env) or self.state not in PRE_SENT:
             return super().action_send_to_candidate(force=force)
         me = self.with_context(pb_rf_sending=True)
@@ -331,7 +337,8 @@ class HiringOfferSignoff(models.Model):
         return res
 
     def action_send_esign(self):
-        self.ensure_one()
+        self._sign_gate()
+        self._pb_check_send_country()
         if not advisory(self.env) or self.state not in PRE_SENT:
             return super().action_send_esign()
         me = self.with_context(pb_rf_sending=True)

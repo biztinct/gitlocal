@@ -92,8 +92,8 @@ class PbHiringAgencyPortal(CustomerPortal):
         return {
             'id': req.id, 'title': req.title or req.job_id.name or '',
             'department': req.department_id.name or '',
-            'country': (req.country_id or req.company_id.partner_id.country_id).name or '',
-            'location': req.location or '',
+            'country': req._pb_where_words() or req.company_id.partner_id.country_id.name or '',
+            'location': req._pb_where_words(with_location=True) if req.pb_reach != 'one' else req.location or '',
             'close_by': close_by.strftime('%d %b %Y').lstrip('0') if close_by else '',
             'summary': (req.jd_current_id.summary or '') if req.jd_current_id else '',
             'put_forward': subs,

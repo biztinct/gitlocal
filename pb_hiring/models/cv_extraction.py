@@ -5,6 +5,7 @@ import uuid
 from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.translate import get_translation
 
 
 class ApplicantCV(models.Model):
@@ -232,7 +233,15 @@ class HiringCVProfile(models.AbstractModel):
         result = super().get_candidate(applicant_id)
         if result.get('can_recruit'):
             app = self.env['hr.applicant'].sudo().browse(applicant_id)
-            result['cv_profile'] = {'state': app.pb_cv_state, 'note': app.pb_cv_note or '',
+            # The stored note uses the uploader's language. Translate this
+            # standard message for the reader and preserve other queue notes.
+            note = app.pb_cv_note or ''
+            queued = 'CV changed; extraction is queued.'
+            if app.pb_cv_state == 'queued' and any(
+                    note == get_translation('pb_hiring', lang, queued, ())
+                    for lang in ('en_US', 'vi_VN', 'id_ID')):
+                note = _('CV changed; extraction is queued.')
+            result['cv_profile'] = {'state': app.pb_cv_state, 'note': note,
                                    'skills': app.pb_cv_skill_ids.mapped('name'),
                                    'employment': app.pb_cv_employment or [],
                                    'education': app.pb_cv_education or '',

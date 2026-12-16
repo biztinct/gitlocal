@@ -211,11 +211,11 @@ SCREEN_ACTION_TAGS = {
     'filing_flow': 'pb_filing_flow',
     # Second views and places with a standalone door of their own. The ones
     # that share a tag with a station declared before them (payreview after
-    # paybands, hiring_request after hiring) never win the exact pass; they
+    # paybands) never win the exact pass; they
     # ground by their place. Close has no door outside Workforce, so it claims
     # the hub's tag — the hub publishes its tab, and the place wins first.
     'payreview': 'pb_pay',
-    'hiring_request': 'pb_hiring_board',
+    'hiring_request': 'pb_hiring_role_studio',
     # LEARN REFRESH 2 — the rebuilt Hiring: a role's page is an inner view of
     # the board (place `pb_hiring_hub:overview/role` since NAV P2), Hiring set-up and the
     # numbers are their own screens.

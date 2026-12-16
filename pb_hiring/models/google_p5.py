@@ -125,7 +125,7 @@ class HiringInterviewMeet(models.Model):
         """Google answered with a Meet link: it goes on the interview, and
         the invitations that waited for it go out with it in."""
         self.ensure_one()
-        if not url:
+        if not url or self.sudo().applicant_id.pb_merged_into_id:
             return False
         rec = self.sudo()
         if not rec.videocall_url:
@@ -163,6 +163,7 @@ class HiringInterviewMeet(models.Model):
         from datetime import timedelta
         cutoff = fields.Datetime.now() - timedelta(minutes=minutes)
         rows = self.sudo().search([('invites_pending', '=', True),
+                                   ('applicant_id.pb_merged_into_id', '=', False),
                                    ('state', '=', 'scheduled'),
                                    ('create_date', '<=', cutoff)], limit=200)
         made = 0

@@ -42,6 +42,7 @@ from .comms_i18n_p8 import (
 from .form_seed_i18n import LAPTOP_EMAIL
 from .hiring_common import P_CANDIDATE_MAIL, as_id, flag, leg
 from .staff_i18n_f3 import STAFF_NAME
+from .reading import mail_text
 
 _logger = logging.getLogger(__name__)
 
@@ -187,6 +188,10 @@ class HiringMessageTemplateP8(models.Model):
                   'sender_name': recruiter.name or '', 'hr_name': recruiter.name or ''}
         for k, v in (values or {}).items():
             tokens[k] = v(lang) if callable(v) else v
+        # Templates supply the unit in the candidate's own language.
+        if tokens.get('duration'):
+            tokens['duration'] = re.sub(r'^(\d+)\s*(?:minutes?|mins?\.?|phút|menit)$', r'\1',
+                                        str(tokens['duration']).strip(), flags=re.I)
         return tokens
 
     def _pb_render(self, applicant, values=None, lang='en_US', text=None):
@@ -294,6 +299,8 @@ class PbHiringComms(models.AbstractModel):
             or self.env.company
         out = {'status': '', 'mail_id': False, 'lang': 'en_US', 'fell_back': False,
                'subject': '', 'missing': []}
+        if app and app.pb_merged_into_id:
+            return dict(out, status='mail_off')
         if gate and not dry and not flag(self.env, P_CANDIDATE_MAIL):
             return dict(out, status='mail_off')
         address = (email_to or (app.email_from if app else '') or '').strip()
@@ -334,16 +341,20 @@ class PbHiringComms(models.AbstractModel):
 
     @api.model
     def _pb_note_sent(self, app, template, subject, used, wanted):
+        from .email_log import _documents, _mail_tokens
+        records, _domain = _documents(self.env, app)
+        subject = mail_text(subject, '', _('(private link)'), _mail_tokens(records),
+                            code_email=template.key == 'joining_code')[0]
         lang_word = {'en_US': _('English'), 'vi_VN': _('Vietnamese'),
                      'id_ID': _('Bahasa Indonesia')}.get
         if used != wanted:
-            text = _('The email went out in English: “%(s)s”. The “%(n)s” email has no '
-                     '%(l)s version yet, so English went instead.', s=subject,
+            text = _('Email queued in English: “%(s)s”. The “%(n)s” email has no '
+                     '%(l)s version yet.', s=subject,
                      n=template.with_context(lang=self.env.lang)._pb_editor_name(), l=lang_word(wanted))
         elif used != 'en_US':
-            text = _('Email sent in %(l)s: “%(s)s”.', l=lang_word(used), s=subject)
+            text = _('Email queued in %(l)s: “%(s)s”.', l=lang_word(used), s=subject)
         else:
-            text = _('Email sent: “%s”.', subject)
+            text = _('Email queued: “%s”.', subject)
         app.message_post(body=Markup('<p>%s</p>') % text, message_type='comment',
                          subtype_xmlid='mail.mt_note',
                          author_id=app.company_id.partner_id.id or False)
@@ -736,6 +747,8 @@ class HiringInterviewComms(models.Model):
         return values
 
     def _send(self, xmlid, to, with_ics=False, ics_name='interview.ics'):
+        if self.sudo().applicant_id.pb_merged_into_id:
+            return False
         key = RETIRED.get(xmlid)
         cand = (self.sudo().candidate_email or '').strip().lower()
         if not key or not to or (to or '').strip().lower() != cand:

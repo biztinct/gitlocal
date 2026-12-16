@@ -12,8 +12,7 @@
 
        Works WITHOUT JavaScript (the form posts every field to /send); the
        page script (`request_page.js`) adds the autosave, the progress, the
-       live budget sentence and the ticks. English (the manager's side is
-       English, R11). The company's own name heads the page (white-label).
+       live budget sentence and the ticks. The page follows the visitor’s language. The company's own name heads the page (white-label).
 
        QWeb rules kept: `t-attf-class`, never a dict `t-att-class` (R42); no
        `t-key` (R5); no render key called `request` (R4); icons inlined
@@ -74,7 +73,7 @@
               <h1 class="pbrq-h1" t-esc="rec.title"/>
               <p class="pbrq-sub">
                 <t t-if="rec.department_id"><t t-esc="rec.department_id.name"/></t>
-                <t t-if="rec.country_id"> · <t t-esc="rec.country_id.name"/></t>
+                <span id="pbrq-where"><t t-if="rec._pb_where_words()"> · <t t-esc="rec._pb_where_words()"/></t></span>
                 <t t-if="rec.headcount"> · <t t-esc="rec.headcount"/> <t t-if="rec.headcount == 1">person</t><t t-else="">people</t></t>
               </p>
               <div class="pbrq-ask" t-if="rec.asked_by_id">
@@ -100,16 +99,36 @@
             </div>
 
             <form id="pbrq-form" class="pbrq-card" t-attf-action="/hiring/r/#{token}/send" method="post"
-                  t-attf-data-save="/hiring/r/#{token}/save" novalidate="novalidate">
+                  t-attf-data-save="/hiring/r/#{token}/save" t-att-data-saving="opt['saving']"
+                  t-att-data-saved-at="opt['saved']" t-att-data-retrying="opt['retry']" t-att-data-closed="opt['closed']" novalidate="novalidate">
 
               <!-- 1. the role -->
               <section class="pbrq-q" id="role">
                 <t t-call="pb_hiring.rq_q_head">
                   <t t-set="qn" t-value="1"/><t t-set="qkey" t-value="'role'"/><t t-set="done" t-value="answers.get('role')"/>
                   <t t-set="qfor" t-value="'f_title'"/>
-                  <t t-set="qtitle" t-value="'The role'"/>
-                  <t t-set="qhelp" t-value="'What it is called, which part of the business and which country. The recruiter filled these in — change anything that is wrong.'"/>
+                  <t t-set="qtitle" t-value="opt['role']"/>
+                  <t t-set="qhelp" t-value="opt['role_help']"/>
                 </t>
+                <div class="pbrq-f pbrq-reach">
+                  <span class="pbrq-q-t" id="pbrq-reach-label" t-esc="opt['question']"/>
+                  <div class="pbrq-choices" role="radiogroup" aria-labelledby="pbrq-reach-label">
+                    <label t-foreach="opt['reach']" t-as="choice" t-attf-class="pbrq-choice #{rec.pb_reach == choice[0] and 'is-on' or ''}">
+                      <input type="radio" name="pb_reach" t-att-value="choice[0]" t-att-checked="rec.pb_reach == choice[0]"/>
+                      <span t-esc="choice[1]"/>
+                    </label>
+                  </div>
+                  <div class="pbrq-f pbrq-several">
+                    <label for="pbrq-countries" class="pbrq-l" id="pbrq-min"
+                           t-att-data-minimum="opt['minimum']" t-att-data-label="opt['work_countries']"
+                           t-esc="opt['work_countries'] if len(rec.pb_reach_country_ids) >= 2 else opt['minimum']"/>
+                    <select class="pbrq-in" id="pbrq-countries" multiple="multiple" name="pb_reach_country_ids" size="5">
+                      <option t-foreach="opt['countries']" t-as="cn" t-att-value="cn['id']"
+                              t-att-data-rank="cn['rank']" t-att-selected="cn['id'] in rec.pb_reach_country_ids.ids" t-esc="cn['name']"/>
+                    </select>
+                    <div id="pbrq-picks" class="pbrq-choices" aria-live="polite"/>
+                  </div>
+                </div>
                 <div class="pbrq-grid3">
                   <div class="pbrq-f">
                     <span class="pbrq-l">Role name</span>
@@ -125,13 +144,17 @@
                     </select>
                   </div>
                   <div class="pbrq-f">
-                    <span class="pbrq-l">Country</span>
-                    <select class="pbrq-in" name="country_id">
-                      <option value="">Choose…</option>
+                    <label for="pbrq-team" class="pbrq-l">
+                      <span class="pbrq-one" t-esc="opt['country']"/>
+                      <span class="pbrq-wide" t-esc="opt['team_question']"/>
+                    </label>
+                    <select id="pbrq-team" class="pbrq-in" name="country_id">
+                      <option value="" t-esc="opt['choose']"/>
                       <t t-foreach="opt['countries']" t-as="cn">
                         <option t-att-value="cn['id']" t-att-selected="cn['id'] == rec.country_id.id" t-esc="cn['name']"/>
                       </t>
                     </select>
+                    <small class="pbrq-q-help pbrq-wide" t-esc="opt['team_help']"/>
                   </div>
                 </div>
               </section>
@@ -141,7 +164,7 @@
                 <t t-call="pb_hiring.rq_q_head">
                   <t t-set="qn" t-value="2"/><t t-set="qkey" t-value="'why'"/><t t-set="done" t-value="answers.get('why')"/>
                   <t t-set="qfor" t-value="'f_why_' + (rec.role_type or 'new_role')"/>
-                  <t t-set="qtitle" t-value="'Why is the role needed?'"/>
+                  <t t-set="qtitle" t-value="opt['why']"/>
                   <t t-set="qhelp" t-value="False"/>
                 </t>
                 <div class="pbrq-choices" role="radiogroup">
@@ -160,7 +183,7 @@
                   <t t-call="pb_hiring.rq_q_head">
                     <t t-set="qn" t-value="3"/><t t-set="qkey" t-value="'headcount'"/><t t-set="done" t-value="answers.get('headcount')"/>
                     <t t-set="qfor" t-value="'f_headcount'"/>
-                    <t t-set="qtitle" t-value="'How many people?'"/>
+                    <t t-set="qtitle" t-value="opt['number']"/>
                     <t t-set="qhelp" t-value="False"/>
                   </t>
                   <div class="pbrq-stepper">
@@ -173,10 +196,10 @@
                   <t t-call="pb_hiring.rq_q_head">
                     <t t-set="qn" t-value="4"/><t t-set="qkey" t-value="'city'"/><t t-set="done" t-value="answers.get('city')"/>
                     <t t-set="qfor" t-value="'f_city'"/>
-                    <t t-set="qtitle" t-value="'Which city or site?'"/>
+                    <t t-set="qtitle" t-value="opt['site']"/>
                     <t t-set="qhelp" t-value="False"/>
                   </t>
-                  <input id="f_city" class="pbrq-in" type="text" name="location" maxlength="120" t-att-value="rec.location or ''" placeholder="Ho Chi Minh City, the Jakarta office, working from home…"/>
+                  <input id="f_city" class="pbrq-in" type="text" name="location" maxlength="120" t-att-value="rec.location or ''" placeholder="City office or working from home…"/>
                 </div>
               </section>
 
@@ -185,12 +208,12 @@
                 <t t-call="pb_hiring.rq_q_head">
                   <t t-set="qn" t-value="5"/><t t-set="qkey" t-value="'reports_to'"/><t t-set="done" t-value="answers.get('reports_to')"/>
                   <t t-set="qfor" t-value="'f_manager'"/>
-                  <t t-set="qtitle" t-value="'Who will they report to?'"/>
+                  <t t-set="qtitle" t-value="opt['reports']"/>
                   <t t-set="qhelp" t-value="False"/>
                 </t>
                 <select id="f_manager" class="pbrq-in" name="reporting_manager_id">
                   <option value="">Choose a person…</option>
-                  <optgroup t-if="opt['people']" t-att-label="(rec.department_id.name or 'This department')">
+                  <optgroup t-if="opt['people']" t-att-label="(rec.department_id.name or opt['department'])">
                     <t t-foreach="opt['people']" t-as="pp">
                       <option t-att-value="pp['id']" t-att-selected="pp['id'] == rec.reporting_manager_id.id"><t t-esc="pp['name']"/><t t-if="pp.get('job_title')"> — <t t-esc="pp['job_title']"/></t></option>
                     </t>
@@ -208,7 +231,7 @@
                 <t t-call="pb_hiring.rq_q_head">
                   <t t-set="qn" t-value="6"/><t t-set="qkey" t-value="'level'"/><t t-set="done" t-value="answers.get('level')"/>
                   <t t-set="qfor" t-value="'f_level'"/>
-                  <t t-set="qtitle" t-value="'How senior is it?'"/>
+                  <t t-set="qtitle" t-value="opt['senior']"/>
                   <t t-set="qhelp" t-value="False"/>
                 </t>
                 <input id="f_level" class="pbrq-in" type="text" name="pb_role_level" maxlength="120" t-att-value="rec.pb_role_level or ''" list="pbrq-levels" placeholder="Junior, experienced, team lead, head of…"/>
@@ -220,10 +243,10 @@
                 <t t-call="pb_hiring.rq_q_head">
                   <t t-set="qn" t-value="7"/><t t-set="qkey" t-value="'needs'"/><t t-set="done" t-value="answers.get('needs')"/>
                   <t t-set="qfor" t-value="'f_needs'"/>
-                  <t t-set="qtitle" t-value="'What will the person need to be able to do?'"/>
-                  <t t-set="qhelp" t-value="'A few lines is plenty — or attach a job description you already have.'"/>
+                  <t t-set="qtitle" t-value="opt['skills']"/>
+                  <t t-set="qhelp" t-value="opt['skills_help']"/>
                 </t>
-                <textarea id="f_needs" class="pbrq-in pbrq-ta" name="requirements" rows="5" maxlength="6000" placeholder="Visit forty farms a month, keep the records honest, and train the new field officers…"><t t-esc="rec.requirements or ''"/></textarea>
+                <textarea id="f_needs" class="pbrq-in pbrq-ta" name="requirements" rows="5" maxlength="6000" placeholder="Help customers and train new staff…"><t t-esc="rec.requirements or ''"/></textarea>
                 <div class="pbrq-file">
                   <t t-call="pb_hiring.rq_icon"><t t-set="icon" t-value="'fileText'"/><t t-set="isz" t-value="16"/></t>
                   <span t-if="rec.pb_jd_filename">Attached: <b t-esc="rec.pb_jd_filename"/></span>
@@ -240,8 +263,8 @@
                 <t t-call="pb_hiring.rq_q_head">
                   <t t-set="qn" t-value="8"/><t t-set="qkey" t-value="'budget'"/><t t-set="done" t-value="answers.get('budget')"/>
                   <t t-set="qfor" t-value="'f_budget'"/>
-                  <t t-set="qtitle" t-value="'What do you expect it to cost in a year?'"/>
-                  <t t-set="qhelp" t-value="'Everything the role costs the company in a year: pay, contributions and benefits. Your best estimate is fine.'"/>
+                  <t t-set="qtitle" t-value="opt['cost']"/>
+                  <t t-set="qhelp" t-value="opt['cost_help']"/>
                 </t>
                 <div class="pbrq-money">
                   <input id="f_budget" class="pbrq-in pbrq-amt" type="text" inputmode="decimal" name="budget_cost" t-att-value="rec.budget_cost and ('%.0f' % rec.budget_cost) or ''" placeholder="0" autocomplete="off"/>
@@ -262,7 +285,7 @@
                 <t t-call="pb_hiring.rq_q_head">
                   <t t-set="qn" t-value="9"/><t t-set="qkey" t-value="'close_by'"/><t t-set="done" t-value="answers.get('close_by')"/>
                   <t t-set="qfor" t-value="'f_close'"/>
-                  <t t-set="qtitle" t-value="'By when should it be filled?'"/>
+                  <t t-set="qtitle" t-value="opt['when']"/>
                   <t t-set="qhelp" t-value="False"/>
                 </t>
                 <input id="f_close" class="pbrq-in pbrq-date" type="date" name="pb_target_close_date" t-att-value="rec.pb_target_close_date or ''"/>
@@ -289,7 +312,7 @@
               <!-- optional: anything else (RFIT F1) -->
               <section class="pbrq-q" id="remarks">
                 <label class="pbrq-l" for="f_remarks">Anything else we should know <span class="pbrq-opt">optional</span></label>
-                <textarea id="f_remarks" class="pbrq-in pbrq-ta" name="remarks" rows="3" maxlength="2000" placeholder="For example: they must speak Bahasa, or the start date cannot move."><t t-esc="rec.remarks or ''"/></textarea>
+                <textarea id="f_remarks" class="pbrq-in pbrq-ta" name="remarks" rows="3" maxlength="2000" placeholder="For example, the start date cannot change."><t t-esc="rec.remarks or ''"/></textarea>
               </section>
 
               <!-- confidential -->
@@ -307,8 +330,8 @@
                   <t t-call="pb_hiring.rq_icon"><t t-set="icon" t-value="'userCheck'"/><t t-set="isz" t-value="16"/></t>
                   Sending it in is your agreement to the role. HR agrees it next; the recruiter can start meeting people meanwhile.
                 </p>
-                <p class="pbrq-missing" id="pbrq-missing" t-if="missing">Still to answer: <span t-esc="', '.join(missing)"/></p>
-                <p class="pbrq-missing" id="pbrq-missing" t-else="" hidden="hidden"/>
+                <p class="pbrq-missing" id="pbrq-missing" t-att-data-lead="opt['missing']" t-if="missing">Still to answer: <span t-esc="', '.join(missing)"/></p>
+                <p class="pbrq-missing" id="pbrq-missing" t-att-data-lead="opt['missing']" t-else="" hidden="hidden"/>
                 <button type="submit" class="pbrq-btn pbrq-btn--primary" id="pbrq-send">
                   <t t-call="pb_hiring.rq_icon"><t t-set="icon" t-value="'send'"/><t t-set="isz" t-value="18"/></t>
                   Send in
@@ -323,7 +346,7 @@
 
             <p class="pbrq-fine">
               <t t-call="pb_hiring.rq_icon"><t t-set="icon" t-value="'lock'"/><t t-set="isz" t-value="13"/></t>
-              This link is yours; there is nothing to sign in to. Questions? Ask <t t-esc="contact or 'the hiring team'"/>.
+              This link is yours; there is nothing to sign in to. Questions? Ask <t t-esc="contact or opt['hiring_team']"/>.
             </p>
           </t>
 
@@ -361,13 +384,14 @@
                 </t>
               </ol>
               <dl class="pbrq-summary">
-                <div><dt>Role</dt><dd><t t-esc="rec.title"/> · <t t-esc="rec.department_id.name"/><t t-if="rec.country_id"> · <t t-esc="rec.country_id.name"/></t></dd></div>
+                <div><dt>Role</dt><dd><t t-esc="rec.title"/> · <t t-esc="rec.department_id.name"/><t t-if="rec._pb_where_words()"> · <t t-esc="rec._pb_where_words()"/></t></dd></div>
+                <div t-if="rec.pb_reach != 'one' and rec.country_id"><dt t-esc="opt['team']"/><dd t-esc="rec.country_id.name"/></div>
                 <div><dt>How many</dt><dd t-esc="rec.headcount"/></div>
                 <div t-if="rec.location"><dt>Where</dt><dd t-esc="rec.location"/></div>
                 <div t-if="rec.reporting_manager_id"><dt>Reports to</dt><dd t-esc="rec.reporting_manager_id.name"/></div>
                 <div t-if="rec.pb_role_level"><dt>Level</dt><dd t-esc="rec.pb_role_level"/></div>
                 <div><dt>Expected cost a year</dt><dd t-esc="budget_text"/></div>
-                <div t-if="rec.pb_target_close_date"><dt>Filled by</dt><dd t-esc="rec.pb_target_close_date"/></div>
+                <div t-if="rec.pb_target_close_date"><dt>Filled by</dt><dd><span t-field="rec.pb_target_close_date"/></dd></div>
                 <div t-if="rec.is_confidential"><dt>Confidential</dt><dd>Yes</dd></div>
               </dl>
               <p t-if="budget_tone == 'over'" class="pbrq-budget is-over">
@@ -375,7 +399,7 @@
                 <span t-esc="budget_note"/>
               </p>
             </div>
-            <p class="pbrq-fine">To change something now, ask <t t-esc="contact or 'the hiring team'"/>.</p>
+            <p class="pbrq-fine">To change something now, ask <t t-esc="contact or opt['hiring_team']"/>.</p>
           </t>
 
           <!-- ==================== closed or unknown ==================== -->
@@ -414,7 +438,7 @@
             </header>
             <div t-if="thanks" class="pbrq-thanks" role="status">
               <t t-call="pb_hiring.rq_icon"><t t-set="icon" t-value="'checkCircle'"/><t t-set="isz" t-value="18"/></t>
-              <span>Thank you — your comment is with <t t-esc="contact or 'the recruiter'"/>.</span>
+              <span>Thank you — your comment is with <t t-esc="contact or recruiter_label"/>.</span>
             </div>
             <article class="pbrq-card pbrq-advert"><t t-out="jd.body"/></article>
             <form class="pbrq-card" t-attf-action="/hiring/j/#{token}/comment" method="post">
@@ -432,7 +456,7 @@
             <section t-if="comments" class="pbrq-card">
               <div class="pbrq-q-t">Comments so far</div>
               <t t-foreach="comments" t-as="cm">
-                <div class="pbrq-comment"><b t-esc="cm.author_name"/> <span class="pbrq-trail-when" t-esc="cm.create_date and cm.create_date.strftime('%d %b') or ''"/><p t-esc="cm.body"/></div>
+                <div class="pbrq-comment"><b t-esc="cm.author_name"/> <span class="pbrq-trail-when" t-field="cm.create_date" t-options='{"widget": "date"}'/><p t-esc="cm.body"/></div>
               </t>
             </section>
           </t>

@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, tools
 from odoo.addons.pb_hiring.models.hiring_common import flag, leg
 
 
@@ -27,6 +27,54 @@ class JoiningHiring(models.Model):
 class JoiningOffer(models.Model):
     _inherit = 'pb.joining'
 
+    def write(self, vals):
+        if 'email' not in vals:
+            return super().write(vals)
+        # Only a joining address is evidence of where its sign-in code goes.
+        # Keep previous periods separate from changes to the application.
+        before = {}
+        for joining in self:
+            old = tools.email_normalize(joining.email or '')
+            if old == tools.email_normalize(vals['email'] or '') and not vals.get('erased_at'):
+                continue
+            # sudo: only messages for this joining and company, before the edit.
+            domain = [
+                ('model', '=', 'pb.joining'), ('res_id', '=', joining.id),
+                ('record_company_id', 'in', [False, joining.company_id.id]),
+            ]
+            last = self.env['mail.mail'].sudo().search(domain, order='id desc', limit=1)
+            before[joining.id] = (last.id or 0, old, domain)
+        result = super().write(vals)
+        # sudo: invalidate the former address's code and update only the
+        # protected history for the linked application after the write passed.
+        for joining in self.sudo().browse(list(before)):
+            last, old, domain = before[joining.id]
+            # A confirmed retry can still be waiting when the address changes
+            # again. Stop only invitations to the old address with this link.
+            if last and old:
+                pending = self.env['mail.mail'].sudo().search(domain + [
+                    ('id', '<=', last), ('state', '=', 'outgoing'),
+                    ('email_cc', '=', False), ('recipient_ids', '=', False)])
+                pending.filtered(lambda m: tools.mail.email_normalize_all(m.email_to or '') == [old]
+                                 and '/join/' + joining.token in (m.body_html or '')).write({'state': 'cancel'})
+            if joining.code_hash:
+                joining.write({'code_hash': False, 'code_until': False, 'code_by_hr': False})
+            app = joining.applicant_id
+            if not app or app.company_id != joining.company_id or app.pb_anonymised_on:
+                continue
+            history = dict(app.pb_mail_history or {})
+            periods = dict(history.get('joining', {}))
+            key = str(joining.id)
+            previous = periods.get(key, [])
+            if joining.erased_at:
+                periods.pop(key, None)
+            elif last and (not previous or last > previous[-1][0]):
+                periods[key] = [*previous, [last, old]]
+            if periods != history.get('joining', {}):
+                history['joining'] = periods
+                app.write({'pb_mail_history': history})
+        return result
+
     @api.model
     def _open_for_offer(self, offer):
         offer.ensure_one()
@@ -40,7 +88,7 @@ class JoiningOffer(models.Model):
             'origin': 'hiring', 'offer_id': offer.id, 'company_id': offer.company_id.id,
             'job_title': offer.job_title or req.title, 'job_id': req.job_id.id, 'department_id': req.department_id.id,
             'manager_id': (offer.reporting_manager_id or req.reporting_manager_id).id,
-            'payroll_country': (req.country_id or offer.company_id.country_id).code or 'XX',
+            'payroll_country': offer._pb_hire_country().code or 'XX',
             'first_day': offer.expected_join_date or offer.start_date, 'lang': app.pb_lang or offer.company_id.partner_id.lang,
         })
         j._send_link()

@@ -44,6 +44,7 @@ SUBMISSION_STATES = [
     ('withdrawn', 'Withdrawn'),
 ]
 COARSE_STAGES = [
+    ('merged', 'Merged'),
     ('in_review', 'In review'),
     ('interviewing', 'Interviewing'),
     ('offer', 'Offer'),
@@ -60,6 +61,8 @@ def coarse_of(app):
     app = app.sudo().with_context(active_test=False)
     if not app:
         return ''
+    if app.pb_merged_into_id:
+        return 'merged'
     key = app.stage_id.pb_key or ''
     family = app.stage_id.pb_family or 'open'
     if key == 'joined' or app.application_status == 'hired':
@@ -312,6 +315,13 @@ class PbHiringAgencySubmission(models.Model):
     def _figures(self, subs):
         subs = subs.sudo()
         accepted = subs.filtered(lambda s: s.state == 'accepted' and s.applicant_id)
+        # Keep every claim, but count the person only for the owning agency.
+        owners = {}
+        for claim in accepted.sorted(lambda s: (s.submitted_on, s.id)):
+            app = claim.applicant_id
+            if not app.pb_agency_vendor_id or app.pb_agency_vendor_id == claim.vendor_id:
+                owners.setdefault(app.id, claim.id)
+        accepted = accepted.browse(list(owners.values()))
         apps = accepted.mapped('applicant_id').with_context(active_test=False)
         reached = set()
         if apps:

@@ -83,8 +83,7 @@ class PbHiringOfferDocStudio(models.Model):
         """The country the role is in: the hiring request's country, else the
         company's (the same order as Hiring's own letter pick)."""
         self.ensure_one()
-        req = self.requisition_id.sudo()
-        return req.country_id or self.company_id.sudo().country_id
+        return self.sudo()._pb_hire_country()
 
     def _pbds_offer_template(self):
         """The wording this offer prints: the letter Hiring picked, swapped for

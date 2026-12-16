@@ -189,8 +189,8 @@
                 <p>
                     We are hiring
                     <strong><t t-out="object.title or ''"/></strong>
-                    (<t t-out="object.department_id.name or ''"/><t t-if="object.location or object.country_id">,
-                    <t t-out="object.location or object.country_id.name or ''"/></t>).
+                    (<t t-out="object.department_id.name or ''"/><t t-if="object._pb_where_words(with_location=True)">,
+                    <t t-out="object._pb_where_words(with_location=True)"/></t>).
                     If you know somebody good, put them forward — it takes a
                     minute and you can follow how far they get.
                 </p>

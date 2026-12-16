@@ -268,12 +268,7 @@ patch(PbHiringBoard.prototype, {
         return _t("Kept until %s", this.dayLong(r.until));
     },
 
-    dayLong(stored) {
-        if (!stored) { return ""; }
-        const when = new Date(`${String(stored).slice(0, 10)}T00:00:00`);
-        if (isNaN(when.getTime())) { return String(stored); }
-        return when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-    },
+    dayLong(stored) { return this.boardDate(stored, "d MMM yyyy"); },
 
     keepLongerLabel(r) { return _t("Keep %s more months", (r && r.months) || 12); },
 

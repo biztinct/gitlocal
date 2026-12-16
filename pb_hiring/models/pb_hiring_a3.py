@@ -203,7 +203,10 @@ class PbHiringA3(models.AbstractModel):
         covered = self._safe(lambda: self._cover_scope(), default=[])
         req = self.env['pb.hiring.requisition'].sudo().browse(
             as_id(requisition_id))
-        if covered and req.recruiter_id.id not in covered:
+        # A recruiter can work in more than one company. Keep the same
+        # company boundary as the board before reading the role for a cover.
+        if covered and (req.recruiter_id.id not in covered or
+                        (req.company_id and req.company_id not in self.env.companies)):
             raise AccessError(_(
                 "You are standing in for somebody, and this is not one of "
                 "their roles."))
@@ -551,7 +554,13 @@ class PbHiringA3(models.AbstractModel):
             vals['start_date'] = payload['start_date']
         if payload.get('template_id'):
             vals['letter_template_id'] = as_id(payload['template_id'])
+        if offer.requisition_id.pb_reach != 'one':
+            if 'pb_hire_country_id' in payload:
+                vals['pb_hire_country_id'] = as_id(payload['pb_hire_country_id']) or False
+            if payload.get('currency_id'):
+                vals['currency_id'] = as_id(payload['currency_id'])
         if vals:
+            # The role's recruiter or cover may update only these offer fields.
             offer.sudo().write(vals)
         return {'id': offer.id, 'offer': self._offer_row(offer, full=True)}
 

@@ -7,6 +7,8 @@ set wins over a starter). `P3Case`'s fresh company gets its Standard preset
 and its three starters in `setUpClass`, the way an upgrade lays them.
 """
 
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -328,6 +330,15 @@ class TestRoleStudioP2(P3Case):
         self.assertIn('assignment', self._keys(req.pb_visible_stage_ids))
         res = self._studio(self.recruiter).stages_reset(req.id)
         self.assertFalse(res['ok'])
+
+    def test_missing_talent_lead_points_to_the_country_setup(self):
+        req = self._new(title='DEMO shop assistant')
+        studio = self._studio(self.recruiter)
+        with patch.object(type(studio), '_lead_of', return_value=False):
+            rows = studio.checks(req.id)['rows']
+        warning = next(row for row in rows if row.get('setup') == 'countries')
+        self.assertEqual(warning['country_id'], req.country_id.id)
+        self.assertEqual(warning['kind'], 'warn')
 
     def test_18_check_has_a_stages_row_and_open_still_works(self):
         req = self._new(scorecard_family='tech', pb_signoff_path='ask',

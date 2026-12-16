@@ -125,7 +125,7 @@ class TestRecruitCommsP8(CommsCase):
         res = self.facade._mail_candidate('next_round', app)
         self.assertTrue(res['fell_back'])
         self.assertIn('Good news about', self._new(before).subject)
-        note = app.message_ids.filtered(lambda m: 'English went instead' in (m.body or ''))
+        note = app.message_ids.filtered(lambda m: 'Email queued in English' in (m.body or ''))
         self.assertTrue(note, 'the timeline does not say English stood in')
 
     # ------------------------------------------------------------- test 2

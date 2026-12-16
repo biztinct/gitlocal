@@ -80,9 +80,34 @@
         <xpath expr="//sheet/group[group/field[@name='currency_id']]" position="move"/>
       </xpath>
       <xpath expr="//field[@name='currency_id'][not(ancestor::list)][1]" position="before">
-        <field name="pb_role_country_id"/>
+        <field name="pb_reach" invisible="1"/>
+        <field name="pb_role_country_id" invisible="pb_reach != 'one'"/>
+        <field name="pb_hire_country_options" invisible="1"/>
+        <field name="pb_hire_country_id" invisible="pb_reach == 'one'" readonly="state != 'draft'"
+               widget="pb_hire_country"/>
         <field name="pb_local_currency_id" invisible="1"/>
         <field name="salary_currency_ids" invisible="1"/>
+      </xpath>
+      <xpath expr="//field[@name='start_date']" position="attributes">
+        <attribute name="widget">pb_offer_date</attribute>
+      </xpath>
+      <xpath expr="//field[@name='signed_on']" position="attributes">
+        <attribute name="widget">pb_offer_date</attribute>
+      </xpath>
+      <xpath expr="//field[@name='sent_on']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
+      <xpath expr="//field[@name='decided_on']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
+      <xpath expr="//field[@name='closed_on']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
+      <xpath expr="//field[@name='pb_cost_at']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
+      <xpath expr="//field[@name='pb_sign_checked_at']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
       </xpath>
       <xpath expr="//page[@name='overview']//field[@name='currency_id']" position="attributes">
         <attribute name="string">Salary currency</attribute>
@@ -90,7 +115,7 @@
         <attribute name="context">{'active_test': False}</attribute>
         <attribute name="options">{'no_create': True, 'no_open': True}</attribute>
         <attribute name="readonly">state != 'draft'</attribute>
-        <attribute name="help">Starts in the role country’s currency. Changing it keeps the pay amounts you entered. Review them before sending the offer.</attribute>
+        <attribute name="help">The starting currency is the currency of the country that employs them. Changing the currency keeps the amounts you entered. Check them before sending the offer.</attribute>
       </xpath>
       <xpath expr="//page[@name='overview']//group[field[@name='currency_id']]" position="inside">
         <div class="text-muted" colspan="2" invisible="state != 'draft' or not pb_local_currency_id or currency_id == pb_local_currency_id">

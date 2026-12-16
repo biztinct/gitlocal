@@ -105,6 +105,7 @@ class DocuSignOffer(models.Model):
 
     def action_prepare_esign(self):
         self._sign_gate()
+        self._require_hire_country()
         self._sign_lock()
         if self.pb_envelope_id:
             return self.action_open_esign()

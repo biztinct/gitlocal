@@ -57,7 +57,7 @@
                 <p>
                     <t t-out="object.company_id.pb_hiring_brand or object.company_id.name or ''"/>
                     would like <strong><t t-out="object.pb_agency_name or ''"/></strong> to help find
-                    a <strong><t t-out="object.title or ''"/></strong><t t-if="object.country_id"> in <t t-out="object.country_id.name or ''"/></t>.
+                    a <strong><t t-out="object.title or ''"/></strong><t t-if="object._pb_where_words()"> in <t t-out="object._pb_where_words()"/></t>.
                 </p>
                 <p t-if="object.pb_target_close_date">We would like to close it by <strong><t t-out="object.pb_target_close_date or ''"/></strong>.</p>
                 <p style="margin:22px 0;">

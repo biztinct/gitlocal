@@ -8,6 +8,8 @@ class InterviewBooking(http.Controller):
     @http.route('/hiring/book/<token>', type='http', auth='public', website=True, methods=['GET','POST'], sitemap=False)
     def book(self, token, **post):
         booking = request.env['pb.hiring.booking'].sudo().search([('token', '=', token)], limit=1)
+        if booking and booking.applicant_id.pb_merged_into_id:
+            return request.render('pb_hiring.booking_closed', {})
         if not booking or booking.state not in ('ready', 'booked') or booking.expires_at <= fields.Datetime.now():
             return request.not_found()
         zone_name = post.get('tz') if post.get('tz') in pytz.all_timezones else booking.tz

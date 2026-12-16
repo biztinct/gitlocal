@@ -405,7 +405,15 @@ export function controlFor(header) {
     while (next && next.classList && next.classList.contains("lrn-egline")) {
         next = next.nextElementSibling || null;
     }
-    return next && next.matches && next.matches(CONTROL_SEL) ? next : null;
+    if (focusLabels.has(header) && next?.matches?.('[role="group"], [role="switch"], .pbgs-choices')) {
+        return next;
+    }
+    if (next?.matches?.(CONTROL_SEL)) {
+        return next;
+    }
+    // A label can wrap a formatted number or a select with an icon.
+    // Restrict the search to its own label so adjacent fields stay separate.
+    return focusLabels.has(header) ? header.closest?.("label")?.querySelector?.(CONTROL_SEL) || null : null;
 }
 
 /* The value a box held when the help first saw it: "default" means the
@@ -717,6 +725,13 @@ export function fieldTitle(card, header) {
 /* Mark one place and give it its (i) (once). True when something was added. */
 function layOne(doc, header, card, onOpen) {
     markHeader(header, card.key);
+    if (card.focus_help) {
+        focusLabels.add(header);
+        const control = controlFor(header);
+        if (control) {
+            focusHeaders.set(control, header);
+        }
+    }
     if (bareTarget(header, card)) {
         // Hover works on the element itself; a keyboard reaches it by Tab
         // (focus opens the card, as a tooltip does).
@@ -794,6 +809,7 @@ function markHeader(header, key) {
 
 /* Undo what marking added to an element. */
 function unmark(el) {
+    focusLabels.delete(el);
     el.classList.remove("lrn-fhl", "lrn-fhl-on", "lrn-fhl-pulse", "lrn-fhl-bare");
     el.removeAttribute("data-lrn-fhl");
     if (el.getAttribute("data-lrn-fhl-tab")) {
@@ -1014,6 +1030,7 @@ export function closeFieldCard(refocus) {
         return false;
     }
     cardEl.hidden = true;
+    leaveInlineCard();
     cardEl.classList.remove("in", "lrn-fc-docked");
     document.body.classList.remove("lrn-help-docked");
     pinned = false;
@@ -1078,6 +1095,7 @@ function labelRect(el) {
 }
 
 function unionRect(a, b) {
+    if (!a) { return b; }
     if (!b) {
         return a;
     }
@@ -1089,28 +1107,65 @@ function unionRect(a, b) {
 }
 
 /** Place the floating card by the header of the open field. */
+function leaveInlineCard() {
+    if (cardEl.classList.contains("lrn-fc-inline")) {
+        cardEl.classList.remove("lrn-fc-inline");
+        document.body.appendChild(cardEl);
+    }
+}
+
 function place() {
     if (!fieldCardOpen() || cardEl.classList.contains("lrn-fc-docked")) {
         return;
     }
-    const header = helpHeader(cardKey) || (cardBtn && cardBtn.isConnected ? cardBtn : null);
+    // Repeated rows share a key. Keep the card beside the row that opened it.
+    const header = (cardHeader?.isConnected && cardHeader) || helpHeader(cardKey) || (cardBtn && cardBtn.isConnected ? cardBtn : null);
     if (!header) {
         return;
     }
+    // A tall editor may leave no free space in the viewport. Let its
+    // heading opt into normal document flow instead of covering the editor.
+    const inline = cardData?.focus_help && header.closest?.("[data-help-inline]");
+    if (inline) {
+        if (inline.nextElementSibling !== cardEl) {
+            inline.insertAdjacentElement("afterend", cardEl);
+        }
+        cardEl.classList.add("lrn-fc-inline");
+        cardEl.classList.remove("above");
+        cardEl.style.left = cardEl.style.top = cardEl.style.width = cardEl.style.maxHeight = "";
+        return;
+    }
+    leaveInlineCard();
     const control = controlFor(header);
     const line = control && lineEl && lineEl.isConnected && lineEl.dataset.key === cardKey ? lineEl : null;
     const view = { w: window.innerWidth, h: window.innerHeight };
     // Width first: the height depends on it.
-    const anchorRect = labelRect(header);
+    const region = cardData?.focus_help && header.closest?.("[data-help-region]");
+    const anchorRect = cardData?.focus_help ? rectOf(region || header) : labelRect(header);
+    const firstRow = header.tagName === "SUMMARY" && header.parentElement?.open && header.nextElementSibling;
+    const protectedRect = unionRect(region ? anchorRect : null,
+        unionRect(control ? rectOf(control) : null, firstRow ? rectOf(firstRow) : null));
     const at0 = placeCard({ anchor: anchorRect, control: null, card: { h: 0 }, view, dock: dockWidth() });
     cardEl.style.width = `${at0.width}px`;
+    cardEl.style.maxHeight = "";
     const at = placeCard({
         anchor: anchorRect,
-        control: control ? unionRect(rectOf(control), line ? rectOf(line) : null) : null,
+        control: protectedRect ? unionRect(protectedRect, line ? rectOf(line) : null) : null,
         card: { h: cardEl.offsetHeight || 320 },
         view,
         dock: dockWidth(),
     });
+    // When neither side fits, scroll the card within the larger free space.
+    if (cardData?.focus_help && at.side !== "beside") {
+        const above = anchorRect.top - 16;
+        const bottom = Math.max(anchorRect.bottom, protectedRect?.bottom || 0);
+        const below = view.h - bottom - 16;
+        if (cardEl.offsetHeight > Math.max(above, below)) {
+            cardEl.style.maxHeight = `${Math.max(0, above, below)}px`;
+            at.side = above > below ? "above" : "below";
+            at.top = above > below ? 8 : bottom + 8;
+        }
+    }
     cardEl.style.left = `${at.left}px`;
     cardEl.style.top = `${at.top}px`;
     cardEl.classList.toggle("above", at.side === "above");
@@ -1152,12 +1207,14 @@ function draw() {
     el.classList.toggle("pinned", pinned);
     document.body.classList.toggle("lrn-help-docked", mode === "dock");
     if (mode === "dock") {
+        leaveInlineCard();
         const navbar = document.querySelector(".o_main_navbar");
         const top = navbar ? Math.max(0, Math.round(navbar.getBoundingClientRect().bottom)) : 0;
         document.documentElement.style.setProperty("--lrn-dock-top", `${top}px`);
         el.style.left = "";
         el.style.top = "";
         el.style.width = "";
+        el.style.maxHeight = "";
     } else {
         place();
     }
@@ -1188,7 +1245,7 @@ export function openFieldCard(btn, card, opts = {}) {
     }
     if (fieldCardOpen() && cardKey === card.key) {
         if (via === "click" || via === "line") {
-            if (cardVia === "hover" || cardVia === "focus") {
+            if (cardVia === "hover" || cardVia === "focus" || (cardVia === "kbd" && cardData?.focus_help)) {
                 // A click on a card the pointer opened keeps it open.
                 cardVia = via;
                 return;
@@ -1555,6 +1612,15 @@ function canHover() {
     }
 }
 
+// Opt-in fields also respond on the input itself. Discard stale associations
+// after a screen change, without adding listeners to product components.
+const focusHeaders = new WeakMap();
+const focusLabels = new WeakSet();
+function hoverTarget(target) {
+    const label = focusHeaders.get(target) || focusHeaders.get(target?.closest?.('[role="group"], .pbgs-choices'));
+    return label?.isConnected && label.hasAttribute("data-lrn-fhl") ? label : target;
+}
+
 const hover = new HoverIntent({
     open: (key, h) => layer && layer.openKey(key, "hover", h),
     close: () => closeFieldCard(false),
@@ -1592,6 +1658,15 @@ export function handleClick(ev) {
             layer.openKey(eg.getAttribute("data-fceg"), "line");
         }
         return;
+    }
+    // On touch, let the field keep its native behaviour (including select
+    // pickers). A focus event may already have opened the same card.
+    if (layer && !canHover() && !layer.blocked()) {
+        const label = hoverTarget(t);
+        if (label !== t && focusLabels.has(label)) {
+            layer.openKey(label.getAttribute("data-lrn-fhl"), "focus", label);
+            return;
+        }
     }
     // PLAINWORDS P1b — a touch screen has no hover: a tap on a marked place
     // with no (i) that does nothing of its own (a chip, a strip, a heading —
@@ -1686,7 +1761,7 @@ export function handleMove(ev) {
     const held = heldOver;
     heldOver = null;
     if (held && ev && ev.target && (held === ev.target || (held.contains && held.contains(ev.target)))) {
-        hover.over(held);
+        hover.over(hoverTarget(held));
     }
 }
 
@@ -1703,7 +1778,7 @@ export function handleOver(ev) {
         heldOver = ev.target;
         return;
     }
-    hover.over(ev.target);
+    hover.over(hoverTarget(ev.target));
 }
 
 export function handleOut(ev) {
@@ -1715,7 +1790,7 @@ export function handleOut(ev) {
         lineHover = false;
         maybeDropLine();
     }
-    hover.out(ev.target, ev.relatedTarget);
+    hover.out(hoverTarget(ev.target), hoverTarget(ev.relatedTarget));
 }
 
 /** Focus on a box whose label has help: the line under it; a pinned card
@@ -1737,7 +1812,12 @@ export function handleFocusIn(ev) {
     if (bare && refocusing !== t && keyboardFocus(t) && !layer.blocked()) {
         layer.openKey(bare.getAttribute("data-lrn-fhl"), "kbd", bare);
     }
-    const header = headerForControl(t, layer.doc);
+    const info = t.closest?.(".lrn-i[data-learn-field]");
+    const header = info ? info.closest(HL_SEL) : headerForControl(t, layer.doc);
+    const keyHere = header?.getAttribute("data-lrn-fhl");
+    if (keyHere && layer.card(keyHere)?.focus_help && refocusing !== t && keyboardFocus(t) && !layer.blocked()) {
+        layer.openKey(keyHere, "kbd", header);
+    }
     if (!header) {
         if (egLine() && !(lineControl && lineControl.contains && lineControl.contains(t))) {
             maybeDropLine();
@@ -1763,10 +1843,10 @@ export function handleFocusOut(ev) {
     setTimeout(maybeDropLine, 0);
     const from = ev && ev.target;
     if (from && fieldCardOpen() && cardVia === "kbd" && !pinned
-            && (from === cardHeader || (from.contains && from.contains(cardHeader)))) {
+            && (from === cardHeader || controlFor(cardHeader)?.contains?.(from) || from === controlFor(cardHeader) || cardHeader?.contains?.(from) || (from.contains && from.contains(cardHeader)))) {
         setTimeout(() => {
             const now = document.activeElement;
-            if (fieldCardOpen() && cardVia === "kbd" && !pinned && now !== cardHeader
+            if (fieldCardOpen() && cardVia === "kbd" && !pinned && now !== cardHeader && now !== controlFor(cardHeader) && !controlFor(cardHeader)?.contains?.(now) && !cardHeader?.contains?.(now)
                     && !(now && hostOf(cardHeader) === now)
                     && !(now && cardEl && cardEl.contains(now))) {
                 closeFieldCard(false);

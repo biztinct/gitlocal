@@ -296,7 +296,7 @@ class PbHiringAutomation(models.AbstractModel):
         now = fields.Datetime.now()
         cap = max(1, number(self.env, P_REMINDER_CAP, 400))
         return self.env['pb.hiring.interview'].sudo().search([
-            ('state', '=', 'scheduled'),
+            ('state', '=', 'scheduled'), ('applicant_id.pb_merged_into_id', '=', False),
             ('start', '>=', now + low),
             ('start', '<=', now + high),
             (stamp_field, '=', False),
@@ -356,6 +356,7 @@ class PbHiringAutomation(models.AbstractModel):
             ('due_at', '<=', cutoff),
             ('due_at', '>=', now - timedelta(days=stop)),
             ('interview_id.state', 'in', ('scheduled', 'done')),
+            ('applicant_id.pb_merged_into_id', '=', False),
             '|', ('last_reminded_at', '=', False),
             ('last_reminded_at', '<=', now - timedelta(hours=every)),
         ], order='due_at', limit=cap)
@@ -387,6 +388,7 @@ class PbHiringAutomation(models.AbstractModel):
             ('due_at', '<=', now - timedelta(days=days)),
             ('due_at', '>=', now - timedelta(days=stop)),
             ('interview_id.state', 'in', ('scheduled', 'done')),
+            ('applicant_id.pb_merged_into_id', '=', False),
             # RFIT F1 (REC-020, RF-D9): the talent lead hears only after a
             # reminder has actually gone to the panellist, and the delay
             # counts from that reminder.
@@ -413,6 +415,7 @@ class PbHiringAutomation(models.AbstractModel):
             ('state', '=', 'pending'),
             ('ask_sent_at', '=', False),
             ('interview_id.state', 'in', ('scheduled', 'done')),
+            ('applicant_id.pb_merged_into_id', '=', False),
             ('interview_id.stop', '<=', now),
             ('interview_id.stop', '>=', now - timedelta(hours=6)),
         ], limit=cap)

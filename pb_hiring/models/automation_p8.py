@@ -543,6 +543,8 @@ class PbHiringAutomationRule(models.Model):
         if self.env.context.get('pb_automation_depth', 0) >= MAX_DEPTH:
             return []
         app = app.sudo() if app else self.env['hr.applicant']
+        if app and app.pb_merged_into_id:
+            return []
         req = (req or (app.pb_requisition_id if app else False)
                or (record.requisition_id if record is not None and 'requisition_id' in record
                    else False))
@@ -702,6 +704,9 @@ class PbHiringAutomationRun(models.Model):
         rule = self.rule_id.sudo()
         app = self.applicant_id.sudo().with_context(active_test=False)
         req = self.requisition_id.sudo()
+        if app and app.pb_merged_into_id:
+            self.write({'state': 'skipped', 'ran_at': fields.Datetime.now(), 'result': _('Merged')})
+            return {'status': 'skipped', 'text': self.result}
         if not rule._effective():
             self.write({'state': 'skipped', 'ran_at': fields.Datetime.now(),
                         'result': _('The rule was switched off before its time came.')})

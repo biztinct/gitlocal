@@ -190,6 +190,7 @@ class TestRoleStudioP6b(P3Case):
         self.assertFalse(req.budget_confirmed)
         self.assertFalse(req.referral_open)
         self.assertEqual(set(REQUEST_FIELD_STEP), {
+            'pb_reach', 'pb_reach_country_ids',
             'title', 'department_id', 'country_id', 'role_type', 'headcount',
             'location', 'reporting_manager_id', 'pb_role_level', 'requirements',
             'budget_cost', 'currency_id', 'pb_target_close_date', 'pb_assignment'})

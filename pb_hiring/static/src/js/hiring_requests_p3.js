@@ -73,8 +73,8 @@ patch(PbHiringBoard.prototype, {
         } catch (e) {
             this.notif.add(_t("That could not be saved. Check your answers and try again."), { type: "danger" });
         }
+        // refresh already reloads the open role and keeps the current section.
         await this.refresh();
-        await this.openRole(d.id, { tab: this.state.roleTab || "board" });
     },
 
     // ---------------------------------------------------- ask a manager

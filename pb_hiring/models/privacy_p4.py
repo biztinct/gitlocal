@@ -504,7 +504,8 @@ class HiringApplicantPrivacy(models.Model):
         """The clean-up itself: every candidate past their date that it may
         take, one savepoint each. Returns honest counts."""
         today = fields.Date.context_today(self)
-        dom = [('pb_retention_until', '<', today), ('pb_anonymised_on', '=', False)]
+        dom = [('pb_retention_until', '<', today), ('pb_anonymised_on', '=', False),
+               ('pb_merged_into_id', '=', False)]
         if companies:
             dom.append(('company_id', 'in', companies.ids))
         apps = self.sudo().with_context(active_test=False).search(dom, order='pb_retention_until, id',

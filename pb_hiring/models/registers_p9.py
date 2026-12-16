@@ -191,7 +191,7 @@ class PbHiringRegistersP9(models.AbstractModel):
             uid = as_id(f.get('recruiter_id'))
             jobs = {j: r for j, r in jobs.items() if r.recruiter_id.id == uid}
 
-        domain = [('job_id', 'in', list(jobs) or [0])]
+        domain = [('job_id', 'in', list(jobs) or [0]), ('pb_merged_into_id', '=', False)]
         family = f.get('family') or ''
         if family in FAMILY_DOMAINS:
             domain += FAMILY_DOMAINS[family]
@@ -228,6 +228,7 @@ class PbHiringRegistersP9(models.AbstractModel):
                     'can_move': bool(role.get('can_move')),
                 })
                 cards.append(card)
+        self._person_marks(cards)
         # Newest move first, as a role's own board orders its columns.
         cards.sort(key=lambda c: (c.get('days_in_stage') or 0, -(c.get('id') or 0)))
 

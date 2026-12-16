@@ -8276,6 +8276,184 @@
       "blocks": [
         {
           "body": {
+            "en": "Open the candidate and expand Emails. Open a failed message to see why. Sent means it left the system. It cannot tell you whether it reached their inbox or they read it.",
+            "vi": "Mở ứng viên rồi mở Email. Chọn thư gửi lỗi để xem lý do. Đã gửi chỉ nghĩa là thư đã rời hệ thống. Không thể biết thư đã đến hộp thư hay đã được đọc."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Hiring › Candidate › Emails.",
+            "vi": "Tuyển dụng › Ứng viên › Email."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "hiremail",
+      "label": {
+        "en": "Did my email reach the candidate?",
+        "vi": "Ứng viên đã nhận email chưa?"
+      },
+      "offer": true,
+      "phrases": [
+        "email reach",
+        "sent email",
+        "failed email",
+        "nhận email",
+        "Did my email reach the candidate?",
+        "Ứng viên đã nhận email chưa?"
+      ],
+      "practice_key": "",
+      "screens": "hiringrole,hiring,hiringsetup,hiring_request",
+      "show_me": [],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
+            "en": "Open Applications on the candidate. Check the names and roles. Press Merge into one, choose Keep, tick the copies to put away and check the details. Confirm only if they match. Interviews stay with their role.",
+            "vi": "Mở Hồ sơ ứng tuyển của ứng viên. Kiểm tra tên và vị trí. Bấm Gộp, chọn bản giữ và đánh dấu bản cần cất. Chỉ xác nhận khi đúng người. Phỏng vấn vẫn thuộc vị trí cũ."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Hiring › Candidate › Applications.",
+            "vi": "Tuyển dụng › Ứng viên › Đơn ứng tuyển."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "hiremerge",
+      "label": {
+        "en": "How do I merge the same person?",
+        "vi": "Làm sao gộp hồ sơ cùng người?"
+      },
+      "offer": true,
+      "phrases": [
+        "merge",
+        "duplicate candidate",
+        "gộp hồ sơ",
+        "How do I merge the same person?",
+        "Làm sao gộp hồ sơ cùng người?"
+      ],
+      "practice_key": "",
+      "screens": "hiringrole,hiring,hiringsetup,hiring_request",
+      "show_me": [],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
+            "en": "In Hiring set-up, open Currency and rates. Choose Rates from and Add a currency. Type how many units equal one hiring unit. Press Save rates. Check Saved rates.",
+            "vi": "Trong Thiết lập tuyển dụng, mở Tiền tệ và tỷ giá. Chọn ngày áp dụng và thêm đồng tiền. Nhập giá trị một đơn vị tiền tuyển dụng. Lưu rồi kiểm tra tỷ giá đã lưu."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Hiring › Set-up › Currency and rates.",
+            "vi": "Tuyển dụng › Thiết lập › Tiền tệ và tỷ giá."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "hirerates",
+      "label": {
+        "en": "How do I set exchange rates?",
+        "vi": "Làm sao đặt tỷ giá?"
+      },
+      "offer": true,
+      "phrases": [
+        "exchange rates",
+        "hiring currency",
+        "tỷ giá",
+        "How do I set exchange rates?",
+        "Làm sao đặt tỷ giá?"
+      ],
+      "practice_key": "",
+      "screens": "hiringsetup,hiring,hiringrole,hiring_request",
+      "show_me": [],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
+            "en": "Press Open a role. Under Where can this person work? choose Anywhere. Choose the team country, finish the required steps and check the role before opening it.",
+            "vi": "Bấm Mở một vị trí. Ở nơi làm việc, chọn Bất kỳ đâu. Chọn nước phụ trách, hoàn tất các bước bắt buộc rồi kiểm tra trước khi mở."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Hiring › Open a role › The role.",
+            "vi": "Tuyển dụng › Mở một vị trí › Vị trí."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "hireworld",
+      "label": {
+        "en": "How do I open a role for any country?",
+        "vi": "Làm sao tuyển ở mọi nước?"
+      },
+      "offer": true,
+      "phrases": [
+        "worldwide",
+        "any country",
+        "anywhere",
+        "toàn cầu",
+        "How do I open a role for any country?",
+        "Làm sao tuyển ở mọi nước?"
+      ],
+      "practice_key": "",
+      "screens": "hiring,hiringrole,hiringsetup,hiring_request",
+      "show_me": [],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
             "en": "Insights › <b>Hiring</b>. One sentence on top, then the figures: days to fill, days to an offer, offers accepted.",
             "vi": "Phân tích › <b>Tuyển dụng</b>. Một câu ở trên cùng, rồi các số liệu: số ngày tuyển, số ngày tới lời mời, số lời mời được nhận lời."
           },
@@ -24515,13 +24693,15 @@
     {
       "action_tags": "pb_hiring_board",
       "blurb": {
-        "en": "One role's board: a column per stage, a card per candidate, and the Closed list on the right.",
-        "vi": "Bảng của một vị trí: mỗi giai đoạn một cột, mỗi ứng viên một thẻ, và danh sách Đã đóng ở bên phải."
+        "en": "Check the job description in Details. Open a candidate to compare applications and check sent emails.",
+        "vi": "Xem mô tả công việc trong Chi tiết. Mở ứng viên để so sánh hồ sơ và xem thư đã gửi."
       },
       "hub": null,
       "key": "hiringrole",
       "live_fallback": "",
-      "models": [],
+      "models": [
+        "pb.hiring.offer"
+      ],
       "name": {
         "en": "A role's board",
         "vi": "Bảng của một vị trí"
@@ -24533,11 +24713,30 @@
       },
       "open": "",
       "places": [
-        "pb_hiring_hub:overview/role"
+        "pb_hiring_hub:overview/role",
+        "pb_hiring_hub:roles/role",
+        "pb_hiring_hub:applicants",
+        "pb_hiring_hub:offers",
+        "pb_hiring_hub:interviews/role",
+        "pb_hiring_hub:bank/role"
       ],
       "sequence": 410,
       "sidebar_key": "",
       "suggest": [
+        {
+          "key": "hiremail",
+          "label": {
+            "en": "Did my email reach the candidate?",
+            "vi": "Ứng viên đã nhận email chưa?"
+          }
+        },
+        {
+          "key": "hiremerge",
+          "label": {
+            "en": "How do I merge the same person?",
+            "vi": "Làm sao gộp hồ sơ cùng người?"
+          }
+        },
         {
           "key": "movecandidate",
           "label": {
@@ -24571,8 +24770,8 @@
     {
       "action_tags": "pb_hiring_board",
       "blurb": {
-        "en": "Hiring: every role on one board, four steps each, with its hiring request as a label on the card.",
-        "vi": "Tuyển dụng: mọi vị trí trên một bảng, mỗi vị trí bốn bước, với đề xuất tuyển dụng là một nhãn trên thẻ."
+        "en": "Choose Anywhere for a worldwide search. The country team you pick still handles the role.",
+        "vi": "Chọn Bất kỳ đâu để tuyển toàn cầu. Nhóm ở nước đã chọn vẫn phụ trách."
       },
       "hub": null,
       "key": "hiring",
@@ -24589,11 +24788,19 @@
       },
       "open": "",
       "places": [
-        "pb_hiring_hub:overview"
+        "pb_hiring_hub:overview",
+        "pb_hiring_hub:roles"
       ],
       "sequence": 420,
       "sidebar_key": "",
       "suggest": [
+        {
+          "key": "hireworld",
+          "label": {
+            "en": "How do I open a role for any country?",
+            "vi": "Làm sao tuyển ở mọi nước?"
+          }
+        },
         {
           "key": "raisehire",
           "label": {
@@ -24625,7 +24832,7 @@
       ]
     },
     {
-      "action_tags": "pb_hiring_board",
+      "action_tags": "pb_hiring_role_studio",
       "blurb": {
         "en": "Open a role in the guided set-up: nine steps, three of them required.",
         "vi": "Mở một vị trí trong phần thiết lập có hướng dẫn: chín bước, ba bước bắt buộc."
@@ -24674,8 +24881,8 @@
     {
       "action_tags": "pb_hiring_setup",
       "blurb": {
-        "en": "Hiring set-up: the stages, the stage templates new roles start from, forms, scorecards, emails, rules and who does what.",
-        "vi": "Thiết lập tuyển dụng: các giai đoạn, mẫu giai đoạn cho vị trí mới, mẫu đơn, phiếu đánh giá, email, quy tắc và ai làm việc gì."
+        "en": "Set hiring rates and prepare your careers page. Save a draft before putting the page live.",
+        "vi": "Đặt tỷ giá tuyển dụng và soạn trang tuyển dụng. Lưu nháp trước khi đăng."
       },
       "hub": null,
       "key": "hiringsetup",
@@ -24691,10 +24898,19 @@
         "vi": "Hãy đọc tên các giai đoạn như một quản lý của ứng viên sẽ đọc. Đổi tên chỗ chưa rõ; nó thay đổi trên mọi bảng cùng lúc."
       },
       "open": "pb_hiring.action_pb_hiring_setup",
-      "places": [],
+      "places": [
+        "pb_hiring_hub:setup"
+      ],
       "sequence": 440,
       "sidebar_key": "",
       "suggest": [
+        {
+          "key": "hirerates",
+          "label": {
+            "en": "How do I set exchange rates?",
+            "vi": "Làm sao đặt tỷ giá?"
+          }
+        },
         {
           "key": "hiringsetup",
           "label": {
@@ -26369,6 +26585,26 @@
             "name": {
               "en": "Overview",
               "vi": "Tổng quan"
+            }
+          },
+          "roles": {
+            "line": {
+              "en": "Check open roles and who is hiring.",
+              "vi": "Xem vị trí đang mở và người phụ trách."
+            },
+            "name": {
+              "en": "Roles",
+              "vi": "Vị trí"
+            }
+          },
+          "setup": {
+            "line": {
+              "en": "Set exchange rates and edit the careers page.",
+              "vi": "Đặt tỷ giá và sửa trang tuyển dụng."
+            },
+            "name": {
+              "en": "Set-up",
+              "vi": "Thiết lập"
             }
           }
         },
@@ -30941,14 +31177,18 @@
               "anchor": "rep-hi-open",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "For a worldwide search choose Anywhere. Choose which country’s team handles it too. For a shortlist, choose Several countries and add each one.",
+                "vi": "Để tuyển toàn cầu, chọn Bất kỳ đâu và nước có nhóm phụ trách. Nếu chỉ tuyển ở vài nước, chọn Nhiều quốc gia rồi thêm từng nước."
+              },
               "kicker": {
                 "en": "Step 1",
                 "vi": "Bước 1"
               },
               "lines": [],
               "look": {
-                "en": "Step 1, The role: Role name, Department, Country, How many people, Why is it needed? and What kind of role is it?",
-                "vi": "Bước 1, Vị trí: Tên vị trí, Phòng ban, Quốc gia, Bao nhiêu người, Vì sao cần vị trí này? và Đây là loại vị trí nào?"
+                "en": "On The role, name the job and department. Choose where the person can work, how many people you need and why.",
+                "vi": "Trong Vị trí, nhập tên việc và phòng ban. Chọn nơi làm việc, số người và lý do tuyển."
               },
               "means": {
                 "en": "The kind of role fills in the usual stages, interviews, advert and form for the steps after it.",
@@ -31013,6 +31253,10 @@
               "anchor": "rep-hi-signoff",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Check Currency before entering the yearly cost. An amount marked “about” uses a dated rate. The original cost stays as you typed it.",
+                "vi": "Kiểm tra tiền tệ trước khi nhập chi phí năm. Số gần đúng dùng tỷ giá có ngày áp dụng. Chi phí gốc vẫn giữ nguyên."
+              },
               "kicker": {
                 "en": "Sign-off",
                 "vi": "Phê duyệt"
@@ -31236,6 +31480,10 @@
               "anchor": "hb-editsetup",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Read the full job description under Details. Before entering pay on Offers, check Country that employs them and the salary currency.",
+                "vi": "Đọc mô tả công việc trong Chi tiết. Trước khi nhập lương ở Lời mời, kiểm tra nước thuê và đồng tiền trả lương."
+              },
               "kicker": {
                 "en": "Change it later",
                 "vi": "Đổi sau này"
@@ -31384,6 +31632,10 @@
               "anchor": "hb-drawer",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "In Emails, Sent does not prove delivery. In Applications, check for duplicates. Choose Merge into one only when you are sure it is the same person.",
+                "vi": "Trong Email, Đã gửi không đảm bảo thư đã đến. Trong Hồ sơ ứng tuyển, kiểm tra bản trùng. Chỉ gộp khi chắc chắn là cùng người."
+              },
               "kicker": {
                 "en": "One person",
                 "vi": "Một người"
@@ -33208,6 +33460,10 @@
               "anchor": "hs-cards",
               "body": "",
               "consequence": "",
+              "eg": {
+                "en": "Open Currency and rates. Check the date, enter what one unit buys and press Save rates. In Careers page, save a draft and check both previews before publishing.",
+                "vi": "Mở Tiền tệ và tỷ giá. Kiểm tra ngày, nhập giá trị một đơn vị rồi lưu tỷ giá. Trong Trang tuyển dụng, lưu nháp và xem thử cả hai cỡ trước khi đăng."
+              },
               "kicker": {
                 "en": "What & why",
                 "vi": "Là gì & vì sao"
@@ -46587,5 +46843,5 @@
       }
     }
   ],
-  "version": "22c917f708d2"
+  "version": "9c2360bd1801"
 }

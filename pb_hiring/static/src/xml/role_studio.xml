@@ -125,6 +125,30 @@
                  t-att-disabled="fro('title')" aria-required="true" t-att-aria-invalid="err('title') ? 'true' : false" t-on-input="(ev) => this.onText('title', ev)"/>
           <small t-if="err('title')" class="pbor-err" role="alert" t-esc="err('title')"/>
         </label>
+        <div class="pbor-wide pbgs-col" t-att-id="fid('pb_reach')" tabindex="-1">
+          <h3>Where can this person work?</h3>
+          <GsChoiceTiles t-props="reachProps"/>
+          <small t-if="err('pb_reach')" class="pbor-err" role="alert" t-esc="err('pb_reach')"/>
+          <t t-if="r.pb_reach === 'several'">
+            <label class="pbgs-f">
+              <span>Countries where they can work<em aria-hidden="true">*</em></span>
+              <select t-att-id="fid('pb_reach_country_ids')" t-on-change="addCountry"
+                      t-att-disabled="fro('country_id') or fro('pb_reach_country_ids')" aria-required="true">
+                <option value="" t-esc="words.choose"/>
+                <option t-foreach="availableCountries" t-as="co" t-key="co.id" t-att-value="co.id" t-esc="co.name"/>
+              </select>
+              <small t-if="err('pb_reach_country_ids')" class="pbor-err" role="alert" t-esc="err('pb_reach_country_ids')"/>
+              <small t-elif="r.pb_reach_country_ids.length &lt; 2" class="pbor-line">Choose at least two countries.</small>
+            </label>
+            <div t-if="pickedCountries.length" class="pbor-chips" aria-live="polite">
+              <span t-foreach="pickedCountries" t-as="co" t-key="co.id" class="pbor-chip">
+                <t t-esc="co.name"/>
+                <button type="button" t-if="!fro('country_id') and !fro('pb_reach_country_ids')" class="pbor-chip-x"
+                        t-att-aria-label="removeCountryLabel(co)" t-on-click="(ev) => this.removeCountry(co.id, ev)"><t t-out="icon('x',13)"/></button>
+              </span>
+            </div>
+          </t>
+        </div>
         <label t-attf-class="pbgs-f {{err('department_id') ? 'is-bad' : ''}}">
           <span>Department<em aria-hidden="true">*</em></span>
           <select t-att-id="fid('department_id')" aria-required="true" t-att-aria-invalid="err('department_id') ? 'true' : false" t-att-disabled="fro('department_id')" t-on-change="(ev) => this.onSelect('department_id', ev)">
@@ -135,7 +159,8 @@
           <small t-elif="fwhy('department_id')" class="pbor-line" t-esc="fwhy('department_id')"/>
         </label>
         <label t-attf-class="pbgs-f {{err('country_id') ? 'is-bad' : ''}}">
-          <span>Country<em t-if="request" aria-hidden="true">*</em></span>
+          <span t-if="r.pb_reach === 'one'">Country<em t-if="request" aria-hidden="true">*</em></span>
+          <span t-else=""><span>Which country's team handles this role?<em t-if="request" aria-hidden="true">&#160;*</em></span></span>
           <select t-att-id="fid('country_id')" t-att-aria-required="request ? 'true' : false" t-att-disabled="fro('country_id')" t-on-change="(ev) => this.onSelect('country_id', ev)">
             <option value="" t-att-selected="!r.country_id" t-esc="words.choose"/>
             <optgroup t-if="usualCountries.length" t-att-label="words.usualCountries">
@@ -145,12 +170,13 @@
               <option t-foreach="otherCountries" t-as="co" t-key="co.id" t-att-value="co.id" t-att-selected="co.id === r.country_id" t-esc="co.name"/>
             </optgroup>
           </select>
+          <small t-if="r.pb_reach !== 'one'" class="pbor-line">This decides the recruiter, the talent lead and the sign-off.</small>
           <small t-if="err('country_id')" class="pbor-err" role="alert" t-esc="err('country_id')"/>
         </label>
         <label t-attf-class="pbgs-f {{err('location') ? 'is-bad' : ''}}">
-          <span>Where they would work<em t-if="request" aria-hidden="true">*</em></span>
+          <span>Where they would work<em t-if="request and r.pb_reach === 'one'" aria-hidden="true">*</em></span>
           <input t-att-id="fid('location')" type="text" maxlength="120" autocomplete="off" t-att-value="r.location" t-att-placeholder="words.wherePlaceholder" t-att-disabled="fro('location')"
-                 t-att-aria-required="request ? 'true' : false" t-att-aria-invalid="err('location') ? 'true' : false" t-on-input="(ev) => this.onText('location', ev)"/>
+                 t-att-aria-required="request and r.pb_reach === 'one' ? 'true' : false" t-att-aria-invalid="err('location') ? 'true' : false" t-on-input="(ev) => this.onText('location', ev)"/>
           <small t-if="err('location')" class="pbor-err" role="alert" t-esc="err('location')"/>
         </label>
         <div t-attf-class="pbgs-f {{err('headcount') ? 'is-bad' : ''}}">
@@ -165,7 +191,7 @@
       </div>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Why is it needed?</h3>
+      <h3 data-help="reason">Why is it needed?</h3>
       <GsChoiceTiles t-props="typeProps"/>
     </section>
     <!-- OPENROLE P6b: a team head's request asks the old wizard's step 2 here; the
@@ -202,11 +228,11 @@
       <small t-if="err('pb_jd_file')" class="pbor-err" role="alert" t-esc="err('pb_jd_file')"/>
     </section>
     <section t-if="!request" class="pbgs-card pbgs-pad pbgs-col">
-      <h3>What kind of role is it?</h3>
+      <h3 data-help="kind">What kind of role is it?</h3>
       <GsChoiceTiles t-props="kindProps"/>
       <p t-if="fwhy('scorecard_family')" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="fwhy('scorecard_family')"/></p>
     </section>
-    <section t-if="!request" class="pbgs-card pbgs-pad"><GsSwitchRow t-props="confidentialProps"/></section>
+    <section t-if="!request" class="pbgs-card pbgs-pad" data-help="private"><GsSwitchRow t-props="confidentialProps"/></section>
     <details t-if="!request" class="pbgs-card pbor-more">
       <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> More</summary>
       <div class="pbgs-pad pbgs-grid">
@@ -422,7 +448,7 @@
   <t t-name="pb_hiring.RoleStudioStepStages">
     <!-- OPENROLE P6: an open role removes or adds back stages; it keeps its template -->
     <section t-if="!editing" class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Start from a template</h3>
+      <h3 data-help="stage_template">Start from a template</h3>
       <GsChoiceTiles t-props="tileProps"/>
       <p t-if="movedLine" class="pbor-quiet pbor-moved">
         <t t-out="icon('info',14)"/><span t-esc="movedLine"/>
@@ -430,9 +456,9 @@
       </p>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('stages')" tabindex="-1">
-      <h3>This role's stages</h3>
+      <h3 data-help="stages">This role's stages</h3>
       <ol class="pbor-stages">
-        <li t-foreach="rows" t-as="row" t-key="row.id" t-attf-class="pbor-stage {{row.always_on ? 'is-fixed' : ''}}">
+        <li t-foreach="rows" t-as="row" t-key="row.id" data-help-region="" t-attf-class="pbor-stage {{row.always_on ? 'is-fixed' : ''}}">
           <span class="pbor-stage-n" t-esc="row_index + 1"/>
           <span class="pbor-stage-t">
             <b t-esc="row.name"/>
@@ -446,7 +472,7 @@
       </ol>
       <div t-if="hidden.length and st.can_shape and !ro" class="pbor-addback">
         <div class="pbgs-lab">Add a stage back</div>
-        <button t-foreach="hidden" t-as="row" t-key="row.id" type="button" class="pbor-add" t-att-disabled="!canShape"
+        <button data-help-region="" t-foreach="hidden" t-as="row" t-key="row.id" type="button" class="pbor-add" t-att-disabled="!canShape"
                 t-att-aria-label="addLabel(row)" t-on-click="() => this.api.addStage(row)">
           <span class="pbor-add-ic" t-out="icon('plus',15)"/>
           <span class="pbor-stage-t"><b t-esc="row.name"/><small t-if="row.meaning" t-esc="row.meaning"/></span>
@@ -549,7 +575,7 @@
 
       <div class="pbor-iv-grid">
         <div class="pbor-iv-row">
-          <div class="pbgs-lab" t-esc="words.format"/>
+          <div class="pbgs-lab" data-help="format" t-esc="words.format"/>
           <div class="pbor-seg" role="group" t-att-aria-label="words.format">
             <button t-foreach="modeTiles" t-as="md" t-key="md.value" type="button" t-attf-class="pbor-seg-b {{rd.mode === md.value ? 'is-on' : ''}}"
                     t-att-aria-pressed="rd.mode === md.value ? 'true' : 'false'" t-att-disabled="!canShape" t-on-click="() => this.pickMode(rd, md.value)">
@@ -558,7 +584,7 @@
           </div>
         </div>
         <div class="pbor-iv-row">
-          <div class="pbgs-lab" t-esc="words.length"/>
+          <div class="pbgs-lab" data-help="length" t-esc="words.length"/>
           <div class="pbor-seg" role="group" t-att-aria-label="words.length">
             <button t-foreach="lengths" t-as="ln" t-key="ln" type="button" t-attf-class="pbor-seg-b {{rd.minutes === ln and !isOther(rd) ? 'is-on' : ''}}"
                     t-att-aria-pressed="rd.minutes === ln and !isOther(rd) ? 'true' : 'false'" t-att-disabled="!canShape" t-on-click="() => this.pickLength(rd, ln)" t-esc="minutesLabel(ln)"/>
@@ -621,12 +647,12 @@
   <t t-name="pb_hiring.RoleStudioStepAdvert">
     <t t-call="pb_hiring.RoleStudioLock"/>
     <section class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Start from a template</h3>
+      <h3 data-help="advert_template">Start from a template</h3>
       <GsChoiceTiles t-props="tileProps"/>
       <small t-if="err('template')" class="pbor-err" role="alert" t-esc="err('template')"/>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col pbor-ad">
-      <h3>The advert</h3>
+      <h3 data-help-inline="">The advert</h3>
       <p t-if="!draft" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noAdvert"/></p>
       <t t-else="">
         <div class="pbgs-grid">
@@ -647,7 +673,7 @@
           <p t-else="" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.notWritten"/></p>
         </div>
         <p t-if="isFinal" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.finalNote"/></p>
-        <div t-if="ad.can_edit" class="pbor-template-row">
+        <div t-if="ad.can_edit" class="pbor-template-row" data-help-inline="">
           <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="!canEdit" t-on-click="() => this.api.editAdvert()"><t t-out="icon('pencil',15)"/><t t-esc="words.editText"/></button>
         </div>
         <!-- OPENROLE P6 (§3.2): on an open role a new draft becomes the advert in use here -->
@@ -680,7 +706,7 @@
       <small t-if="err('pb_jd_file')" class="pbor-err" role="alert" t-esc="err('pb_jd_file')"/>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Comments</h3>
+      <h3 data-help="comments">Comments</h3>
       <t t-if="ad.share_to">
         <p t-if="ad.shared" class="pbor-quiet"><t t-out="icon('send',14)"/><span t-esc="sharedLine"/></p>
         <ul t-if="ad.comments.length" class="pbor-comments">
@@ -703,19 +729,19 @@
   <!-- ============ step 7: the application form (OPENROLE P4) ============ -->
   <t t-name="pb_hiring.RoleStudioStepForm">
     <section class="pbgs-card pbgs-pad pbgs-col">
-      <h3>Pick a form</h3>
+      <h3 data-help="form">Pick a form</h3>
       <GsChoiceTiles t-props="tileProps"/>
       <small t-if="err('template')" class="pbor-err" role="alert" t-esc="err('template')"/>
     </section>
     <section t-if="mine" class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('question')" tabindex="-1">
-      <h3>The questions</h3>
+      <h3 data-help="questions">The questions</h3>
       <ol class="pbor-stages">
         <li t-foreach="rows" t-as="row" t-key="row.id" t-attf-class="pbor-stage {{row.locked ? 'is-fixed' : ''}}">
           <span class="pbor-stage-n" t-esc="row_index + 1"/>
           <span class="pbor-stage-t"><b t-esc="row.label"/><small t-if="row.kind_label" t-esc="row.kind_label"/></span>
           <span t-if="row.locked" class="pbor-stage-lock" t-att-title="words.alwaysAsked"><t t-out="icon('lock',13)"/><t t-esc="words.alwaysAsked"/></span>
           <t t-else="">
-            <span class="pbor-req"><span class="pbor-req-t" aria-hidden="true" t-esc="words.required"/>
+            <span class="pbor-req"><span class="pbor-req-t" t-esc="words.required"/>
               <button type="button" role="switch" class="pbgs-sw-b" t-att-aria-checked="row.required ? 'true' : 'false'"
                       t-att-aria-label="requiredLabel(row)" t-att-disabled="!canShape" t-on-click="() => this.api.questionRequired(row, !row.required)"/>
             </span>
@@ -754,7 +780,7 @@
       <h3 t-esc="words.whereNow"/>
       <p t-if="!nowRows.length" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.notPostedAnywhere"/></p>
       <ul t-else="" class="pbor-went">
-        <li t-foreach="nowRows" t-as="pc" t-key="pc_index" t-attf-class="pbor-went-i {{pc.live ? 'is-done' : ''}}">
+        <li data-help-region="" t-foreach="nowRows" t-as="pc" t-key="pc_index" t-attf-class="pbor-went-i {{pc.live ? 'is-done' : ''}}">
           <span class="pbor-went-ic" t-out="icon(pc.live ? 'checkCircle' : 'circle',16)"/>
           <span class="pbor-stage-t"><b t-esc="pc.name"/><small t-esc="pc.line"/></span>
         </li>
@@ -766,10 +792,10 @@
     </section>
     <t t-else="">
     <section class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('places')" tabindex="-1">
-      <h3 t-esc="words.readyNow"/>
+      <h3 data-help="readyNow" t-esc="words.readyNow"/>
       <p t-if="!readyRows.length" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noPlaceReady"/></p>
       <div class="pbor-places">
-        <div t-foreach="readyRows" t-as="row" t-key="row.channel_id" t-attf-class="pbgs-sw pbor-place {{row.on ? 'is-on' : ''}} {{row.locked ? 'is-locked' : ''}}">
+        <div data-help-region="" t-foreach="readyRows" t-as="row" t-key="row.channel_id" t-attf-class="pbgs-sw pbor-place {{row.on ? 'is-on' : ''}} {{row.locked ? 'is-locked' : ''}}">
           <span class="pbor-place-ic" t-out="icon(row.icon,16)"/>
           <span class="pbgs-sw-t">
             <b t-esc="row.name"/>
@@ -789,7 +815,7 @@
     <details t-if="notReady.length" class="pbgs-card pbor-more pbor-notready">
       <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> <t t-esc="foldTitle"/></summary>
       <ul class="pbgs-pad pbor-nr">
-        <li t-foreach="notReady" t-as="row" t-key="row.channel_id"><span class="pbor-place-ic" t-out="icon(row.icon,15)"/><span class="pbor-stage-t"><b t-esc="row.name"/><small t-esc="row.why_not"/></span></li>
+        <li data-help-region="" t-foreach="notReady" t-as="row" t-key="row.channel_id"><span class="pbor-place-ic" t-out="icon(row.icon,15)"/><span class="pbor-stage-t"><b t-esc="row.name"/><small t-esc="row.why_not"/></span></li>
       </ul>
       <p t-if="pl.can_setup" class="pbgs-pad pbor-nr-foot"><button type="button" class="pbgs-link" t-on-click="() => this.api.setUpPlaces()" t-esc="words.setUpPlaces"/></p>
     </details>
@@ -799,7 +825,7 @@
   <!-- ============ step 9's card: after the offer (OPENROLE P5, read-only) ============ -->
   <t t-name="pb_hiring.RoleStudioAfterOffer">
     <section class="pbgs-card pbgs-pad pbgs-col pbor-after" t-att-aria-busy="after.busy ? 'true' : 'false'">
-      <h3 t-esc="words.afterTitle"/>
+      <h3 data-help="afterTitle" t-esc="words.afterTitle"/>
       <p class="pbgs-sub" t-esc="words.afterLead"/>
       <p t-if="after.failed" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.couldNotRead"/></p>
       <p t-elif="!after.data" class="pbor-quiet"><t t-out="icon('loader',14)"/></p>

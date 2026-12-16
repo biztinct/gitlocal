@@ -14,7 +14,7 @@
        ====================================================================== -->
   <template id="application_journey" name="Application journey"><t t-call="website.layout">
     <t t-set="additional_title" t-value="job.name"/>
-    <main class="pb-apply" t-att-data-preview="'1' if preview else None" t-att-lang="lang[:2]">
+    <main class="pb-apply" t-att-style="pc and pc['style'] or None" t-att-data-careers="pc and pc['layout'] or None" t-att-data-preview="'1' if preview else None" t-att-lang="lang[:2]">
       <div class="pb-apply-wrap">
         <div t-if="preview" class="pba-preview-banner"><t t-out="ic('eye', 15)"/><span t-esc="tx['preview_banner']"/><span class="pba-preview-lang" t-esc="lang_word"/></div>
 

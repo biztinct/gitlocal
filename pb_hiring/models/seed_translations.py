@@ -282,6 +282,36 @@ def fill_shared_templates(env):
     return changed
 
 
+def refresh_role_locations(env):
+    """Upgrade only the original, noupdate mail bodies. Leave personal edits alone."""
+    from .forms_p2 import _raw
+
+    for suffix, key in (('data', 'requisition_recruiter'), ('requests', 'referral_open'),
+                        ('p7', 'agency_assigned')):
+        xml_id = 'mail_template_' + key
+        template = env.ref('pb_hiring.' + xml_id, raise_if_not_found=False)
+        if not template or not template.active:
+            continue
+        with file_open('pb_hiring/data/mail_template_%s.xml' % suffix, 'rb') as source:
+            body = etree.parse(source).find(".//record[@id='%s']/field[@name='body_html']" % xml_id)
+        english = ''.join(etree.tostring(child, encoding='unicode') for child in body)
+        old = 'object.country_id' if suffix == 'p7' else 'object.location or object.country_id'
+        new = 'object._pb_where_words()' if suffix == 'p7' else 'object._pb_where_words(with_location=True)'
+        stored = _raw(template, 'body_html').get(template.id, {})
+        changes = {}
+        for lang, _name in env['res.lang'].get_installed():
+            if lang not in stored or lang not in ('en_US', 'vi_VN', 'id_ID'):
+                continue
+            local = template.with_context(lang=lang)
+            text = english if lang == 'en_US' else local.env._(english)
+            previous = text.replace('t-if="%s"' % new, 't-if="%s"' % old).replace(
+                't-out="%s"' % new, 't-out="%s"' % (old + ".name or ''"))
+            if stored[lang] == template._fields['body_html'].convert_to_cache(previous, local):
+                changes[lang] = text
+        if changes:
+            template.update_field_translations('body_html', changes)
+
+
 def fill_xml_seed_translations(env):
     """Fill missing translations only while the complete English field matches its XML seed."""
     fields_by_model = {

@@ -2,15 +2,25 @@
 <templates xml:space="preserve">
     <t t-name="pb_hiring.PremiumSections">
         <t t-if="props.className !== 'pb-hire-sections' or !screen" t-call="web.Notebook"/>
-        <GuidedStudio t-elif="current" studio="studio" readonly="true" header="false" rootClass="'phr-studio'" asideLabel="screen.preview">
+        <GuidedStudio t-elif="current" studio="studio" filter="() => !compactOffer" readonly="true" header="false" rootClass="'phr-studio'" asideLabel="screen.preview">
+            <t t-set-slot="rail-empty">
+                <div t-if="compactOffer" class="phr-offer-steps">
+                    <button t-foreach="steps" t-as="step" t-key="step.key" type="button"
+                            t-att-disabled="disabledPages.includes(step.key)"
+                            t-att-aria-current="current.key === step.key ? 'step' : false"
+                            t-att-class="{'is-warn': invalidPages.has(step.key)}" t-on-click="() => this.go(step.key)">
+                        <span t-esc="step_index + 1"/><b t-esc="step.title"/>
+                    </button>
+                </div>
+            </t>
             <t t-set-slot="back"><span class="phr-symbol" aria-hidden="true" t-out="icon(screen.icon,20)"/></t>
             <t t-set-slot="crumb"><strong class="phr-title" t-esc="screen.title"/></t>
             <t t-set-slot="top-extra">
                 <span class="phr-save-state" role="status"><t t-if="record.isNew">New record</t><t t-elif="record.dirty">Unsaved changes</t><t t-else="">Saved</t></span>
                 <button t-if="env.canEditHiring() and hasChanges" class="pbgs-btn pbgs-btn--pri" type="button" t-on-click="save"><t t-out="icon('check',16)"/>Save changes</button>
             </t>
-            <div class="phr-section-heading"><h1 tabindex="-1" t-esc="current.title"/></div>
-            <div class="phr-field-card" t-ref="activePane"><t t-slot="{{state.currentPage}}"/>
+            <div class="phr-section-heading" t-att-data-section="current.name"><h1 tabindex="-1" t-esc="current.title"/></div>
+            <div class="phr-field-card" t-att-data-model="kind" t-ref="activePane"><t t-slot="{{state.currentPage}}"/>
                 <div t-if="kind === 'pb.hiring.jd' and ['draft','feedback'].includes(current.name) and env.canEditHiring()" class="phr-comment">
                     <label for="phr-jd-comment">Add a comment</label><textarea id="phr-jd-comment" class="form-control" rows="2" maxlength="4000" t-model="feedback.comment"/>
                     <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="!feedback.comment.trim() or feedback.posting" t-on-click="addComment">Post comment</button>

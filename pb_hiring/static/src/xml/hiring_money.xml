@@ -28,8 +28,8 @@
         <t t-set="values" t-value="rateValues"/>
         <div t-foreach="rateRows" t-as="cu" t-key="cu.id" class="pbhr-rate-line">
           <label>
-            <span>1 <t t-esc="rateBase.name"/> =</span>
-            <input type="text" class="pbhr-in" inputmode="decimal" autocomplete="off" t-att-value="rateText(values[cu.id])" t-att-readonly="!rateData.can_edit" t-att-disabled="state.busy" t-on-input="ev => this.typeRate(cu, ev)" t-on-keydown="rateKey"/>
+            <span><span class="visually-hidden">Exchange rate</span>1 <t t-esc="rateBase.name"/> =</span>
+            <input type="text" class="pbhr-in" inputmode="decimal" aria-label="Exchange rate" autocomplete="off" t-att-value="rateText(values[cu.id])" t-att-readonly="!rateData.can_edit" t-att-disabled="state.busy" t-on-input="ev => this.typeRate(cu, ev)" t-on-keydown="rateKey"/>
             <span t-esc="cu.name"/>
           </label>
           <div t-if="!cu.active" class="pbhr-rate-switch">

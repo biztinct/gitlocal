@@ -94,7 +94,8 @@ class HiringAnalyticsReview(models.AbstractModel):
     def _agency_split(self, requests):
         """Attribute a joined person to their submitting agency, not the role."""
         apps = self.env['hr.applicant'].sudo().with_context(active_test=False).search([
-            ('pb_requisition_id', 'in', requests.ids)])
+            ('pb_requisition_id', 'in', requests.ids),
+            '|', ('pb_merged_into_id', '=', False), ('pb_merged_elsewhere', '=', True)])
         offers = self.env['pb.hiring.offer'].sudo().search([
             ('requisition_id', 'in', requests.ids), ('state', '=', 'joined')])
         result = []

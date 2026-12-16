@@ -151,6 +151,8 @@ msgstr "Posisi yang sedang dibuka"
 #. module: rize_website
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "Other teams"
 msgstr "Tim lain"
 
@@ -176,37 +178,37 @@ msgstr "Jumlah orang yang dibutuhkan"
 #: code:addons/rize_website/controllers/careers.py:0
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
 msgid "Posted"
-msgstr "Tanggal pemasangan"
+msgstr "Diposting"
 
 #. module: rize_website
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
 msgid "Posted %d days ago"
-msgstr "Dipasang %d hari lalu"
+msgstr "Diposting %d hari lalu"
 
 #. module: rize_website
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
 msgid "Posted %d weeks ago"
-msgstr "Dipasang %d minggu lalu"
+msgstr "Diposting %d minggu lalu"
 
 #. module: rize_website
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
 msgid "Posted %s"
-msgstr "Dipasang pada %s"
+msgstr "Diposting pada %s"
 
 #. module: rize_website
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
 msgid "Posted today"
-msgstr "Dipasang hari ini"
+msgstr "Diposting hari ini"
 
 #. module: rize_website
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
 msgid "Posted yesterday"
-msgstr "Dipasang kemarin"
+msgstr "Diposting kemarin"
 
 #. module: rize_website
 #. odoo-python
@@ -215,7 +217,8 @@ msgid "Remote"
 msgstr "Kerja jarak jauh"
 
 #. module: rize_website
-#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
 msgid "Role, team or skill"
 msgstr "Posisi, tim, atau keterampilan"
 
@@ -427,3 +430,93 @@ msgstr "Belum menemukan posisi yang cocok?"
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "Rize is growing across Southeast Asia and India. Follow us to hear about new roles first."
 msgstr "Rize berkembang di Asia Tenggara dan India. Ikuti kami untuk segera mendapat kabar tentang posisi baru."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_nav
+msgid "Main"
+msgstr "Utama"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_footer
+msgid "<span class=\"rz-foot__tag\">Modernizing the world's most essential crop.</span>"
+msgstr "<span class=\"rz-foot__tag\">Memodernisasi budi daya tanaman pangan terpenting di dunia.</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_footer
+msgid "Powered by"
+msgstr "Didukung oleh"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_footer
+msgid "Rize on LinkedIn"
+msgstr "Rize di LinkedIn"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Real work, real impact</span>"
+msgstr "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Kerja nyata, dampak nyata</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Modernizing the world's most <span class=\"rz-gold-text\">essential crop.</span>"
+msgstr "Memodernisasi budi daya <span class=\"rz-gold-text\">tanaman pangan terpenting di dunia.</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "We're building the infrastructure for future-proof farming — affordable finance, AI-driven agronomy and market access that boost farmer incomes while preserving our planet's water and soil."
+msgstr "Kami membantu petani memperoleh pembiayaan terjangkau, menerapkan saran pertanian berbasis AI, dan menjangkau pasar. Dengan begitu, petani dapat meningkatkan pendapatan sambil menjaga air dan tanah."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Visit rize.farm"
+msgstr "Kunjungi rize.farm"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Why Rize</span>"
+msgstr "<span class=\"rz-eyebrow\"><span class=\"rz-eyebrow__dot\"/>Mengapa Rize</span>"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "What you'll help build"
+msgstr "Yang akan Anda bantu wujudkan"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Affordable finance"
+msgstr "Pembiayaan terjangkau"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Credit that rice farmers can actually use, so better seasons are within reach."
+msgstr "Kredit yang sesuai kebutuhan petani padi agar panen lebih baik."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "AI-driven agronomy"
+msgstr "Agronomi berbasis AI"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Field advice built on data, helping every farm grow more from every hectare."
+msgstr "Saran berdasarkan data lapangan untuk meningkatkan hasil setiap hektare."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Market access"
+msgstr "Akses pasar"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Fair routes to buyers, so the extra harvest turns into extra income."
+msgstr "Akses yang adil ke pembeli agar tambahan hasil panen meningkatkan pendapatan."
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Water and soil"
+msgstr "Air dan tanah"
+
+#. module: rize_website
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+msgid "Farming that saves water and protects the land for the next generation."
+msgstr "Pertanian yang menghemat air dan menjaga lahan untuk generasi berikutnya."

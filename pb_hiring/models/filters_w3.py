@@ -210,14 +210,15 @@ class PbHiringFilters(models.AbstractModel):
             return dom
         if kind == 'interviews':
             since = fields.Datetime.now() - timedelta(days=IV_WINDOW_DAYS)
-            dom = [('company_id', 'in', co), '|', ('start', '>=', since),
+            dom = [('company_id', 'in', co), ('applicant_id.pb_merged_into_id', '=', False),
+                   '|', ('start', '>=', since),
                    '&', ('state', 'in', ('scheduled', 'done')),
                    ('feedback_ids.state', '=', 'pending')]
             if covered:
                 dom = ['&', ('requisition_id.recruiter_id', 'in', covered)] + dom
             return dom
         if kind == 'applicants':
-            return [('job_id', 'in', list(self._pbf_app_jobs()) or [0])]
+            return [('job_id', 'in', list(self._pbf_app_jobs()) or [0]), ('pb_merged_into_id', '=', False)]
         return [('company_id', 'in', co)]
 
     def _pbf_search_fields(self):
@@ -622,7 +623,9 @@ class PbHiringFilters(models.AbstractModel):
                                      ('due_at', '<', now)])])])
         iv_week = Domain('pb_interview_ids', 'any', unlogged_live + [('start', '<=', week_end)])
         iv_any = Domain('pb_interview_ids', 'any', unlogged_live)
-        duplicate = Domain([('pb_possible_duplicate_id', '!=', False),
+        duplicate = Domain([('pb_possible_duplicate_id.pb_requisition_id', 'in', self._person_roles().ids),
+                            ('pb_possible_duplicate_id.pb_merged_into_id', '=', False),
+                            ('pb_possible_duplicate_id.pb_anonymised_on', '=', False),
                             ('pb_same_person_id', '=', False)])
         return {'waiting': waiting, 'late': late, 'iv_week': iv_week,
                 'iv_any': iv_any, 'duplicate': duplicate}
@@ -793,6 +796,7 @@ class PbHiringFilters(models.AbstractModel):
                     'can_move': bool(role.get('can_move')),
                 })
                 cards[card['id']] = card
+        self._person_marks(list(cards.values()))
         out = {
             'allowed': True,
             'cards': [cards[i] for i in apps.ids if i in cards],

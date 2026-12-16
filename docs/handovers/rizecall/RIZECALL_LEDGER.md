@@ -34,6 +34,8 @@ Done means: tested on a local copy and on a server clone, walked in a browser, l
 | RD4 | Stored money is never converted. Converted amounts are worked out when read and always say "about" with the rate's date | Fable |
 | RD5 | Every role keeps `country_id` as the country that handles it, also when the role is worldwide (about 100 readers depend on it) | Fable |
 | RD6 | Offers stay in the local currency of the country; the hiring currency is shown beside them | Fable |
+| RD7 | An application is the only person record. All of a person's applications show together; merging puts others away into one chosen application, also across roles; interviews of another role never move (client's own words: fields combine and move into a chosen job) | Fable |
+| RD8 | Careers page: the client asked to change colours and layout themselves, so it is a set-up screen with draft, live and go back, shared by every client; no new design is imposed | Fable |
 
 ## Lessons
 
@@ -55,7 +57,31 @@ Done means: tested on a local copy and on a server clone, walked in a browser, l
 | P1 round 2 | Codex gpt-6.3-astra, high | 16 Dec, about 17:35 / 17:44 | Full suites on a clean copy: 929 tests, the same 14 failures as the old code | |
 | P1 check and walk 2 | Opus 5.5 high; Sonnet 5.5 medium, both new | 16 Dec, 18:20 / 19:32 | All nine points hold; small items left | fixed by the orchestrator: mixed saved note, rates typed ahead, symbol spacing |
 | Check of the orchestrator's fixes | Codex gpt-6.3-astra, high, read only | 16 Dec, about 20:17 | Two gaps in the typed-ahead rates | fixed; affected tests 0 failed |
+| P2 build | Codex gpt-6.3-astra, high | 16 Dec, 20:20 / 20:47 | Upgrade clean; suites of six modules: one real new failure (country change refused with an offer out) | yes, round 1, 11 points |
+| P2 check and walk | Opus 5.5 high; Sonnet 5.5 medium, both new | 16 Dec, 20:50 / 21:10 | No blocker; one-country roles differed in three ways; screens A to H work | in round 1 |
+| P2 round 1 | Codex gpt-6.3-astra, high | 16 Dec, 21:40 / 21:48 | 98 affected tests: only failures main already has, plus one wrong test, corrected by the orchestrator | re-check follows |
+| P3 finder | Haiku 5.5, low | 16 Dec, 20:50 | Orchestrator read the gaps | no |
+| P2 re-check and walk 2 | Opus 5.5 high; Sonnet 5.5 medium, both new | 16 Dec, 22:15 / 22:40 | All 11 fixes hold; one gap for people who joined | fixed by the orchestrator with a test; two display points went to P3 round 1 |
+| P3 build | Codex gpt-6.3-astra, high | 16 Dec, 22:15 / 22:29 | 17 affected tests, 0 failed | yes, round 1, 10 points |
+| P3 check | Opus 5.5 high, new | 16 Dec, 22:31 / 22:40 | Access holds; six problems (resend to a rejected person, lost text, over-hiding) | in round 1 |
+| P3 round 1 | Codex gpt-6.3-astra, high | 16 Dec, 22:42 / 23:00 | full suites, re-check and walk follow | |
+| P4 and P5 finders | Haiku 5.5, low (two) | 16 Dec, 22:35 and 22:50 | Orchestrator re-read the call notes: merge across roles, and careers look is self-service | no |
+
+| P1 to P3 full tests | orchestrator | 16 Dec, 22:50 / 17 Dec 00:39 | 1,171 tests, 30 failures, all on the list of the code before | no |
+| P3 re-check, walk | Opus 5.5 high; Sonnet 5.5 medium | 16 Dec, 23:40 | Try again could resend an old video link; joining link to another address | round 2, 10 points |
+| P4 build, rounds 1 and 2 | Codex gpt-6.3-astra, high | 17 Dec, 00:00 / 01:20 | Every merge failed where the survey add-on is missing (orchestrator fix); shared addresses, pools, pay answer, followers | two rounds |
+| P4 checks and walk | Opus 5.5 high (two); Sonnet 5.5 medium | 17 Dec, 00:20 / 01:00 | All points hold after round 2; 50 tests pass | |
+| P5 build, round 1 | Codex gpt-6.3-astra, high | 17 Dec, 01:12 / 02:17 | WebP saving fails in this system; t-field on dd crashes a page; unreadable text with the dark set; a query per role | round 1, 19 points |
+| P5 check and walk | Opus 5.5 high; Sonnet 5.5 medium | 17 Dec, 01:17 / 01:45 | see above | |
 
 Left for P3: on a phone in dark mode the candidate drawer's "CV profile" and "CV review and reminders" headings are almost invisible (about 1.1:1); "0 VNDa month" lacks a space on the offer; the budget sentence shows twice on the role page.
 
 Lesson RL3: run long local jobs under `caffeinate -i`; the computer slept for 30 minutes in the middle of one.
+- RL4: the image tool in this system registers only a few formats; import the WebP plugin explicitly, and test through a fresh server process.
+- RL5: QWeb refuses `t-field` on `dd`, `li`, `tr`, `td`. Render every changed page in a test.
+- RL6: check that a field exists on a model before searching it; optional add-ons are not installed on the live databases.
+
+### 17 December 2026, server check (orchestrator)
+- P5 round 2 checked by a screen walk: offer page unreadable in dark mode (ours, put back to the live look), "More" icon over its word, help label and tab labels too faint. Fixed by the orchestrator, reviewed by gpt-6.3-astra.
+- RL7: the server's PostgreSQL has JIT, the local Homebrew one does not. `_person_groups` took 10 s without table statistics (plan order) and 5 s with them (JIT compile of a 10 ms query). Edges first with OFFSET 0, `SET LOCAL jit = off`. Any recursive or large CTE must be timed on the server clone.
+- RL8: the local machine has no PDF tool. Make the offer letter on the clone.

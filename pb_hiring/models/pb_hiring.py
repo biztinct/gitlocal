@@ -27,6 +27,7 @@ from datetime import date, timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .reading import job_description
 from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     BUDGET_STATUS, DEBRIEF_DECISIONS, DELAY_KINDS, FINAL_KINDS, GROUP_ADMIN,
@@ -262,6 +263,7 @@ class PbHiring(models.AbstractModel):
             'department': req.department_id.name or '',
             'country_id': req.country_id.id,
             'country': req.country_id.name or '',
+            'where': req._pb_where_words(with_location=True) if req.pb_reach != 'one' else '',
             'location': req.location or '',
             'headcount': req.headcount or 1,
             'state': req.state,
@@ -361,7 +363,8 @@ class PbHiring(models.AbstractModel):
         cap = int(limit or BOARD_LIMIT)
         since = fields.Datetime.now() - timedelta(days=42)
         rows = self.env['pb.hiring.interview'].search(
-            [('company_id', 'in', co_ids), '|', ('start', '>=', since),
+            [('company_id', 'in', co_ids), ('applicant_id.pb_merged_into_id', '=', False),
+                   '|', ('start', '>=', since),
              '&', ('state', 'in', ('scheduled', 'done')),
              ('feedback_ids.state', '=', 'pending')],
             order='start', limit=cap)
@@ -374,9 +377,10 @@ class PbHiring(models.AbstractModel):
         start = rec.start
         bucket = 'past'
         if rec.state == 'scheduled' and start:
-            if start.date() == today:
+            day = fields.Datetime.context_timestamp(self, start).date()
+            if day == today:
                 bucket = 'today'
-            elif today < start.date() <= today + timedelta(days=7):
+            elif today < day <= today + timedelta(days=7):
                 bucket = 'week'
             elif start > now:
                 bucket = 'later'
@@ -458,8 +462,10 @@ class PbHiring(models.AbstractModel):
         req = self.env['pb.hiring.requisition'].browse(as_id(requisition_id))
         if not req.exists():
             raise UserError(_("That hiring request is no longer there."))
+        req.check_access('read')
         row = self._row(req)
         row.update({
+            'job_description': self._safe(lambda: job_description(req), default=False),
             'requirements': req.requirements or '',
             'remarks': req.remarks or '',
             'closing_note': req.closing_note or '',
@@ -487,15 +493,13 @@ class PbHiring(models.AbstractModel):
                 req.selected_applicant_id.sudo().partner_name or '',
             'panel_people': self._safe(lambda: self._panel_people(req),
                                        default=[]),
-            'jds': [{'id': j.id, 'version': j.version or 1,
-                     'title': j.title or '', 'state': j.state,
-                     'state_label': dict(j._fields['state']._description_selection(j.env)).get(
-                         j.state, ''),
-                     'summary': j.summary or '',
-                     'is_current': bool(j.is_current),
-                     'approved_on': str(j.approved_on) if j.approved_on
-                     else ''}
-                    for j in req.jd_ids],
+            'jds': self._safe(lambda: [{
+                'id': j.id, 'version': j.version or 1,
+                'title': j.title or '', 'state': j.state,
+                'state_label': dict(j._fields['state']._description_selection(j.env)).get(j.state, ''),
+                'summary': j.summary or '', 'is_current': bool(j.is_current),
+                'approved_on': str(j.approved_on or ''),
+            } for j in req.jd_ids], default=[]),
             # EVERY LIST IN THIS DRAWER IS ITS OWN PROBE. Found live on
             # 2026-09-15: the person who ASKED for a role holds no hiring
             # group by definition, had no read on the advert pack, and
@@ -564,7 +568,7 @@ class PbHiring(models.AbstractModel):
                 'email': app.email_from or '',
                 'stage': app.stage_id.name or '',
                 'stage_seq': app.stage_id.sequence or 0,
-                'source': app.source_id.name or '',
+                'source': self._board_source(app),
                 'screen': app.pb_screen or '',
                 'screen_label': selection_labels(self.env, 'hr.applicant', 'pb_screen').get(app.pb_screen, ''),
                 'status': app.application_status or '',
@@ -638,6 +642,9 @@ class PbHiring(models.AbstractModel):
         }
         if payload.get('country_id'):
             vals['country_id'] = as_id(payload['country_id'])
+        if 'pb_reach' in payload or 'pb_reach_country_ids' in payload:
+            vals.update(Requisition._pb_reach_values(
+                payload.get('pb_reach', 'one'), payload.get('pb_reach_country_ids', [])))
         if payload.get('target_start_date'):
             vals['target_start_date'] = payload['target_start_date']
         if not vals['title'] or not vals['department_id']:

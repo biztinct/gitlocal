@@ -2,6 +2,8 @@
 import { Component, onWillStart, useState, useSubEnv } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
+import { formatDate, formatDateTime } from "@web/core/l10n/dates";
+import { DateTimeField, dateField, dateTimeField } from "@web/views/fields/datetime/datetime_field";
 import { Notebook } from "@web/core/notebook/notebook";
 import { useService } from "@web/core/utils/hooks";
 import { formView } from "@web/views/form/form_view";
@@ -9,6 +11,7 @@ import { FormController } from "@web/views/form/form_controller";
 import { FormRenderer } from "@web/views/form/form_renderer";
 import { kanbanView } from "@web/views/kanban/kanban_view";
 import { KanbanController } from "@web/views/kanban/kanban_controller";
+import { SelectionField, selectionField } from "@web/views/fields/selection/selection_field";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { GuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { gsIcon } from "@pb_guided_studio/js/icons";
@@ -28,6 +31,21 @@ const screens = {
 };
 const parts = ["profile","cv","portfolio","assignment","attachments","answers","scorecards","expected_pay"];
 
+// Share one display format with the offer summary. The native picker still
+// handles typed dates in the user's language.
+function offerDate(value, withTime) {
+    return withTime ? formatDateTime(value, {format: "d MMM yyyy, HH:mm"})
+        : formatDate(value, {format: "d MMM yyyy"});
+}
+
+class OfferDateField extends DateTimeField {
+    getFormattedValue(index) {
+        return offerDate(this.values[index], this.field.type === "datetime" && this.props.showTime);
+    }
+}
+registry.category("fields").add("pb_offer_date", {...dateField, component: OfferDateField});
+registry.category("fields").add("pb_offer_datetime", {...dateTimeField, component: OfferDateField});
+
 function display(record, name) {
     const value = record.data[name];
     const field = record.fields[name];
@@ -38,6 +56,9 @@ function display(record, name) {
     if (field.type === "monetary") {
         const currency = record.data.currency_id?.display_name;
         return [currency, Number(value).toLocaleString()].filter(Boolean).join(" ");
+    }
+    if (record.resModel === "pb.hiring.offer" && value.isLuxonDateTime) {
+        return offerDate(value, field.type === "datetime");
     }
     if (value.toLocaleString && value.isLuxonDateTime) return value.toLocaleString();
     if (value.records) return String(value.count);
@@ -83,6 +104,7 @@ class HiringSections extends Notebook {
     get record() { return this.env.model.root; }
     get kind() { return this.record.resModel; }
     get screen() { return screens[this.kind]; }
+    get compactOffer() { return this.kind === "pb.hiring.offer" && this.env.isSmall; }
     get steps() {
         return this.navItems.map(([key, page]) => ({key, title: page.title, name: page.name, fields: page.fieldNames || []}));
     }
@@ -110,8 +132,12 @@ class HiringSections extends Notebook {
         requestAnimationFrame(() => this.root?.el?.querySelector(".pbgs-stage h1")?.focus({preventScroll: true}));
     }
     get facts() {
-        return this.screen.facts.filter(name => name in this.record.data)
-            .map(name => ({name, label:this.record.fields[name].string, value:display(this.record,name)}));
+        const labels = this.kind === "pb.hiring.offer" ? {
+            candidate_email: _t("Candidate signer"), pbds_letter_lang: _t("Letter language"),
+        } : {};
+        const extra = Object.keys(labels).filter(name => this.current.fields.includes(name));
+        return [...this.screen.facts, ...extra].filter(name => name in this.record.data)
+            .map(name => ({name, label:labels[name] || this.record.fields[name].string, value:display(this.record,name)}));
     }
     value(name) { return display(this.record,name); }
     get visibleParts() { return parts.filter(name => this.record.data[name]).map(name => this.record.fields[name].string); }
@@ -216,6 +242,16 @@ class SourceHistory extends Component {
     }
 }
 registry.category("fields").add("pb_source_history", {component: SourceHistory, supportedTypes: ["json"]});
+
+// Keep the standard searchable selection and its many2one update. The
+// offer supplies the whole list in the same order as the hiring board.
+class HireCountry extends SelectionField {
+    setup() { this.type = "many2one"; }
+    get options() {
+        return (this.props.record.data.pb_hire_country_options || []).map(c => [c.id, c.name]);
+    }
+}
+registry.category("fields").add("pb_hire_country", {...selectionField, component: HireCountry});
 
 class PayrollInputs extends Component {
     static template = "pb_hiring.PayrollInputs";

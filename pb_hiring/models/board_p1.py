@@ -29,13 +29,13 @@ doctrine this module already uses for covers (R89, R157).
 """
 
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import html2plaintext
+from odoo.tools import format_date, format_datetime, html2plaintext
 
 from .hiring_common import (
     selection_labels,
@@ -421,6 +421,7 @@ class PbHiringBoardP1(models.AbstractModel):
         req = app.pb_requisition_id
         if for_move:
             self._require_move(req)
+            app._pb_require_unmerged()
             return app
         user = self.env.user
         if user.has_group(GROUP_USER) or user.has_group(GROUP_MANAGER) \
@@ -530,6 +531,7 @@ class PbHiringBoardP1(models.AbstractModel):
         """Anybody who can read the role may leave a note — the line
         manager's one write on the board (RC-D1)."""
         app = self._applicant(payload.get('applicant_id'))
+        app._pb_require_unmerged()
         body = (payload.get('body') or '').strip()
         if not body:
             raise UserError(_("Write the note first."))
@@ -603,7 +605,7 @@ class PbHiringBoardP1(models.AbstractModel):
         counts = {}
         rows = self.env['hr.applicant'].sudo().with_context(
             active_test=False).search_read(
-                [('job_id', '=', req.job_id.id)], ['stage_id', 'active'],
+                [('job_id', '=', req.job_id.id), ('pb_merged_into_id', '=', False)], ['stage_id', 'active'],
                 limit=2000)
         for r in rows:
             if r['stage_id']:
@@ -643,7 +645,7 @@ class PbHiringBoardP1(models.AbstractModel):
             return []
         req = req.sudo()
         Applicant = self.env['hr.applicant'].sudo().with_context(active_test=False)
-        domain = [('job_id', '=', req.job_id.id)]
+        domain = [('job_id', '=', req.job_id.id), ('pb_merged_into_id', '=', False)]
         # NAV P3a: the Applicants register builds the SAME cards for a chosen
         # slice of this role's people (its filters and its 600 cap run across
         # every role), so it names them here instead of copying this method.
@@ -670,7 +672,22 @@ class PbHiringBoardP1(models.AbstractModel):
         for app in apps:
             out.append(self._card(app, ivs.get(app.id, []), docs.get(app.id, 0),
                                   req, now, today, can_recruit))
+        if only is None:
+            self._person_marks(out)
         return out
+
+    def _board_when(self, value, pattern='EEE d MMM, HH:mm'):
+        return format_datetime(self.env, value, tz=self.env.context.get('tz'), dt_format=pattern)
+
+    def _source_label(self, source):
+        if source == 'Careers page':
+            return _('Careers page')
+        return _('Manual entry / import') if source == 'Manual entry / import' else source
+
+    def _board_source(self, app):
+        touch = app.pb_application_touch
+        source = app.source_id.name or (touch.get('source') if isinstance(touch, dict) else '') or ''
+        return self._source_label(source)
 
     @api.model
     def _card(self, app, ivs, doc_count, req, now, today, can_recruit):
@@ -680,12 +697,11 @@ class PbHiringBoardP1(models.AbstractModel):
         if not app.active and family == 'open':
             family = 'closed'           # refused through the old path
         applied = app.create_date or now
-        applied_days = max(0, (today - applied.date()).days)
+        applied_date = fields.Datetime.context_timestamp(self, applied).date()
+        applied_days = max(0, (today - applied_date).days)
         since = app.date_last_stage_update or applied
         days_here = max(0, (now - since).days)
-        touch = app.pb_application_touch or {}
-        source = app.source_id.name or (touch.get('source') if isinstance(
-            touch, dict) else '') or ''
+        source = self._board_source(app)
         referral = app.pb_referral_ids[:1]
         referred_by = referral.employee_id.name if referral else ''
         live = [i for i in ivs if i.state == 'scheduled' and i.start and i.start > now]
@@ -739,7 +755,8 @@ class PbHiringBoardP1(models.AbstractModel):
             if key in ('offer', 'post_offer'):
                 flags.append('offer')
         elif key == 'on_hold' and app.pb_hold_until:
-            chips.append({'label': _('Look again %s', app.pb_hold_until.strftime('%d %b')), 'tone': 'amber'})
+            when = format_date(self.env, app.pb_hold_until, date_format='d MMM')
+            chips.append({'label': _('Look again %s', when), 'tone': 'amber'})
         if referred_by:
             chips.append({'label': _('Referred by %s', referred_by), 'tone': ''})
         if app.pb_portfolio:
@@ -761,7 +778,7 @@ class PbHiringBoardP1(models.AbstractModel):
             'stage_seq': stage.sequence or 0,
             'family': family,
             'active': bool(app.active),
-            'applied_on': str(applied.date()),
+            'applied_on': str(applied_date),
             'applied_days': applied_days,
             'days_in_stage': days_here,
             'source': source,
@@ -804,7 +821,8 @@ class PbHiringBoardP1(models.AbstractModel):
         closed = {s['key']: s['count'] for s in stages if s['family'] == 'closed'}
         can_move = self._can_move(req)
         interviews = self._safe(lambda: self.env['pb.hiring.interview'].sudo().search(
-            [('requisition_id', '=', req.id)], order='start', limit=300), default=[])
+            [('requisition_id', '=', req.id), ('applicant_id.pb_merged_into_id', '=', False)],
+            order='start', limit=300), default=[])
         iv_rows = [self._interview_row(i) for i in interviews]
         offers_out = self._safe(lambda: len(req.sudo().offer_ids.filtered(
             lambda o: o.state in ('sent', 'accepted', 'signed'))), default=0)
@@ -937,9 +955,11 @@ class PbHiringBoardP1(models.AbstractModel):
         app = app.sudo()
         answers = app.pb_form_answers if 'pb_form_answers' in app._fields \
             and isinstance(app.pb_form_answers, dict) else {}
-        for value in answers.values():
-            if isinstance(value, dict) and 'amount' in value and value.get('currency'):
-                return value['currency']
+        question = app.pb_form_id.field_ids.filtered(lambda f: f.kind == 'expected_pay')[:1]
+        # Older applications can have the standard answer without a saved form.
+        value = answers.get(question.key if question else 'expected_pay')
+        if isinstance(value, dict) and 'amount' in value and value.get('currency'):
+            return value['currency']
         req = app.pb_requisition_id if 'pb_requisition_id' in app._fields else False
         cur = (req.country_id.currency_id if req and req.country_id else False) \
             or (req.currency_id if req else False) or app.company_id.currency_id
@@ -980,7 +1000,6 @@ class PbHiringBoardP1(models.AbstractModel):
         if can_recruit and 'salary_expected' in app._fields:
             proposed = app['salary_proposed'] if 'salary_proposed' in app._fields else 0.0
             money = dict(self._expected_pay(app), proposed=proposed or 0.0)
-        touch = app.pb_application_touch if isinstance(app.pb_application_touch, dict) else {}
         linkedin = app.pb_linkedin or (app['linkedin_profile'] if 'linkedin_profile' in app._fields else '') or ''
         return {
             'id': app.id,
@@ -991,8 +1010,8 @@ class PbHiringBoardP1(models.AbstractModel):
             'stage_key': app.stage_id.pb_key or '',
             'family': app.stage_id.pb_family or 'open',
             'active': bool(app.active),
-            'applied_on': str((app.create_date or now).date()),
-            'source': app.source_id.name or touch.get('source', '') or '',
+            'applied_on': str(fields.Datetime.context_timestamp(self, app.create_date or now).date()),
+            'source': self._board_source(app),
             'location': app.pb_location or '',
             'email': app.email_from or '',
             'phone': app.partner_phone or '',
@@ -1076,10 +1095,10 @@ class PbHiringBoardP1(models.AbstractModel):
         family = app.stage_id.pb_family or 'open'
         name = (app.partner_name or '').split(' ')[-1] or _('them')
         if family == 'closed' or not app.active:
-            when = (app.date_last_stage_update or now).strftime('%d %b')
+            when = self._board_when(app.date_last_stage_update or now, 'd MMM')
             if key == 'on_hold' and app.pb_hold_until:
                 return {'text': _("On hold until %s. Look again then, or move them back now.",
-                                  app.pb_hold_until.strftime('%d %b'))}
+                                  format_date(self.env, app.pb_hold_until, date_format='d MMM'))}
             return {'text': _("Closed as %(stage)s on %(when)s. Drag them back if that was a mistake.",
                               stage=app.stage_id.name or '', when=when)}
         if family == 'done':
@@ -1088,7 +1107,7 @@ class PbHiringBoardP1(models.AbstractModel):
         if past_open:
             iv = past_open[0]
             box = {'text': _("Round %(n)s was on %(when)s. How did it go?",
-                             n=iv.round_no or 1, when=iv.start.strftime('%a %d %b'))}
+                             n=iv.round_no or 1, when=self._board_when(iv.start, 'EEE d MMM'))}
             if can_recruit:
                 # RFIT F1: the client's three words (REC-019) — and until one
                 # is pressed the candidate waits where they are.
@@ -1106,7 +1125,7 @@ class PbHiringBoardP1(models.AbstractModel):
             iv = late.interview_id
             who = late.panel_employee_id.name or _('someone')
             box = {'text': _("Round %(n)s happened on %(when)s. %(in)s of %(total)s opinions are in; %(who)s's is late.",
-                             n=iv.round_no or 1, when=iv.start.strftime('%a %d %b'),
+                             n=iv.round_no or 1, when=self._board_when(iv.start, 'EEE d MMM'),
                              who=who, **{'in': iv.feedback_in, 'total': iv.feedback_total})}
             if can_recruit:
                 box.update({'verb': 'remind_opinion', 'label': _('Remind %s', who.split(' ')[-1]),
@@ -1120,7 +1139,7 @@ class PbHiringBoardP1(models.AbstractModel):
             iv = live.sorted('start')[0]
             panel = ', '.join(iv.panel_employee_ids.sudo().mapped('name')) or _('the panel')
             return {'text': _("Round %(n)s is on %(when)s with %(panel)s.",
-                              n=iv.round_no or 1, when=iv.start.strftime('%a %d %b, %H:%M'),
+                              n=iv.round_no or 1, when=self._board_when(iv.start),
                               panel=panel)}
         pending = ivs.filtered(lambda i: i.state == 'done' and i.feedback_in < i.feedback_total)
         if pending:
@@ -1169,9 +1188,10 @@ class PbHiringBoardP1(models.AbstractModel):
 
         def add(at, kind, text, by=''):
             if at:
-                items.append({'at': str(at), 'kind': kind, 'text': text, 'by': by or ''})
+                day = fields.Datetime.context_timestamp(self, at).date() if isinstance(at, datetime) else at
+                items.append({'at': str(at), 'local_day': str(day), 'kind': kind, 'text': text, 'by': by or ''})
 
-        source = app.source_id.name or ''
+        source = self._board_source(app)
         add(app.create_date, 'applied', _('Applied via %s', source) if source else _('Applied'))
         if app.pb_screen_on and app.pb_screen:
             add(app.pb_screen_on, 'first_look',
@@ -1260,7 +1280,7 @@ class PbHiringBoardP1(models.AbstractModel):
         stage_status = _("%(n)s stages, %(p)s presets, last changed by %(who)s on %(when)s",
                          n=len(stages), p=n_presets,
                          who=last.write_uid.name or _('the system'),
-                         when=(last.write_date or fields.Datetime.now()).strftime('%d %b')) \
+                         when=self._board_when(last.write_date or fields.Datetime.now(), 'd MMM')) \
             if last else _("The standard stages")
 
         def act(xmlid):

@@ -272,7 +272,7 @@
                   <div class="pbhr-card-sub">
                     <span t-esc="row.name"/>
                     <span t-if="row.department"> · <t t-esc="row.department"/></span>
-                    <span t-if="row.location or row.country"> · <t t-esc="row.location or row.country"/></span>
+                    <span t-if="row.where or row.location or row.country"> · <t t-esc="row.where or row.location or row.country"/></span>
                   </div>
                 </div>
                 <div class="pbhr-card-people">
@@ -289,16 +289,16 @@
               </div>
 
               <div class="pbhr-chips">
-                <span class="pbim-badge pbhr-state" t-att-class="'pbhr-state--' + row.state" t-esc="row.state_label"/>
+                <span class="pbim-badge pbhr-state" aria-label="Role status" t-att-class="'pbhr-state--' + row.state" t-esc="row.state_label"/>
                 <!-- RECRUIT P3: the request, as its own chip -->
-                <span class="pbim-badge pbhr-reqchip" data-coach="hi-reqchip" t-att-class="'is-' + (row.request_tone or '')" t-att-title="row.offer_block_reason or ''">
+                <span class="pbim-badge pbhr-reqchip" aria-label="Hiring request" data-coach="hi-reqchip" t-att-class="'is-' + (row.request_tone or '')" t-att-title="row.offer_block_reason or ''">
                   <t t-esc="row.request_label"/><t t-if="row.reminded_ago"> · <t t-esc="row.reminded_ago"/></t>
                 </span>
                 <span t-if="row.is_confidential" class="pbim-badge pbhr-reqchip is-rose"><t t-out="ic('eyeOff',12)"/> Confidential</span>
                 <!-- RFIT F1 (RF-D5): sent in, and no rule named a recruiter -->
                 <button t-if="row.no_recruiter and state.canSetup" type="button" class="pbim-badge pbhr-reqchip is-amber pbhr-f2-chipbtn" title="Nobody recruits in this country yet. Name them in Hiring set-up › Countries." t-on-click.stop="() =&gt; this.f2OpenCountries(row.country_id)"><t t-out="ic('userX',12)"/> No recruiter yet</button>
                 <span t-elif="row.no_recruiter" class="pbim-badge pbhr-reqchip is-amber" title="No hiring rule names a recruiter for this country. The talent lead has a to-do to choose one."><t t-out="ic('userX',12)"/> No recruiter yet</span>
-                <span class="pbim-badge pbhr-budget" t-att-class="'pbhr-budget--' + row.budget_status" t-att-title="row.budget_note">
+                <span class="pbim-badge pbhr-budget" aria-label="Budget" t-att-class="'pbhr-budget--' + row.budget_status" t-att-title="row.budget_note">
                   <t t-out="ic(budgetIcon(row.budget_status),13)"/>
                   <t t-if="row.budget_status === 'over' and !row.money_locked">
                     Over by <t t-esc="money(row.budget_over_by, row.budget_currency)"/>
@@ -838,27 +838,27 @@
           </div>
           <div class="pbim-modal__body pbhr-form">
             <label class="pbhr-f pbhr-f--wide">
-              <span>What it is</span>
+              <span data-help="pay_name">What it is</span>
               <input class="pbhr-in" t-model="state.lineForm.name" placeholder="Basic pay"/>
             </label>
             <label class="pbhr-f">
-              <span>Kind</span>
+              <span data-help="pay_kind">Kind</span>
               <select class="pbhr-in" t-model="state.lineForm.kind">
                 <option t-foreach="state.offerKinds" t-as="ok" t-key="ok.key" t-att-value="ok.key" t-esc="ok.label"/>
               </select>
             </label>
             <label class="pbhr-f">
-              <span>How often</span>
+              <span data-help="pay_period">How often</span>
               <select class="pbhr-in" t-model="state.lineForm.period">
                 <option t-foreach="state.offerPeriods" t-as="op" t-key="op.key" t-att-value="op.key" t-esc="op.label"/>
               </select>
             </label>
             <label class="pbhr-f">
-              <span>Amount</span>
+              <span data-help="pay_amount">Amount</span>
               <input class="pbhr-in" type="number" step="1000" t-model="state.lineForm.amount"/>
             </label>
             <label class="pbhr-f pbhr-f--wide">
-              <span>Note, if it needs one</span>
+              <span data-help="pay_note">Note, if it needs one</span>
               <input class="pbhr-in" t-model="state.lineForm.note" placeholder="Paid with the first full month's salary."/>
             </label>
           </div>
@@ -922,12 +922,12 @@
           </div>
           <div class="pbim-modal__body pbhr-form">
             <label class="pbhr-f pbhr-f--wide">
-              <span>The signed letter</span>
+              <span data-help="signed">The signed letter</span>
               <input class="pbhr-in" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" t-on-change="onSignedFile"/>
             </label>
             <!-- RECRUIT P6 (G-42): several signed documents; this is the first -->
             <label class="pbhr-f">
-              <span>What it is</span>
+              <span data-help="signed_kind">What it is</span>
               <select class="pbhr-in" t-model="state.signing.kind">
                 <option value="offer_letter">Signed offer letter</option>
                 <option value="employment_agreement">Employment agreement</option>
@@ -936,7 +936,7 @@
               </select>
             </label>
             <label class="pbhr-f">
-              <span>Signed on</span>
+              <span data-help="signed_on">Signed on</span>
               <input class="pbhr-in" type="date" t-model="state.signing.signed_on"/>
             </label>
           </div>
@@ -995,7 +995,7 @@
         </div>
       </div>
 
-    <div t-if="state.messageForm" class="pbim-modal-scrim pbhr-scrim"><div class="pbim-modal pbhr-dialog" role="dialog" aria-modal="true" aria-label="Candidate email"><div class="pbim-modal__head"><div><div class="pbhr-drawer-title">Keep the conversation moving.</div><p t-esc="state.messageForm.name"/><p t-if="state.messageForm.many" class="pbhr-drawer-sub">Each person gets their own copy, with their own name in it.</p></div><button class="pbim-btn ghost" t-on-click="() =&gt; state.messageForm = null">×</button></div><div class="pbim-modal__body"><label class="pbhr-f"><span>Email template</span><select class="pbhr-in" t-model="state.messageForm.key" t-on-change="() =&gt; state.messageForm.preview = null"><option value="received">Application received</option><option value="phone">Let’s chat</option><option value="assignment">Assignment</option><option value="on_hold">On hold / delay</option><option value="cv_reject">Application not progressing</option></select></label><label t-foreach="messageFields" t-as="field" t-key="field" class="pbhr-f pbhr-jd-section"><span t-esc="field.replaceAll('_',' ')"/><input class="pbhr-in" t-model="state.messageForm.values[field]" t-on-input="() =&gt; state.messageForm.preview = null"/></label><div t-if="state.messageForm.preview" class="pbhr-email-preview"><b t-esc="state.messageForm.preview.subject"/><p t-esc="state.messageForm.preview.body"/></div></div><div class="pbim-modal__foot"><button class="pbim-btn ghost" t-on-click="previewMessage">Preview email</button><button class="pbim-btn primary" t-att-disabled="!state.messageForm.preview or state.messageForm.busy" t-on-click="sendMessage">Queue email</button></div></div></div>
+    <div t-if="state.messageForm" class="pbim-modal-scrim pbhr-scrim"><div class="pbim-modal pbhr-dialog" role="dialog" aria-modal="true" aria-label="Candidate email"><div class="pbim-modal__head"><div><div class="pbhr-drawer-title">Keep the conversation moving.</div><p t-esc="state.messageForm.name"/><p t-if="state.messageForm.many" class="pbhr-drawer-sub">Each person gets their own copy, with their own name in it.</p></div><button class="pbim-btn ghost" t-on-click="() =&gt; state.messageForm = null">×</button></div><div class="pbim-modal__body"><label class="pbhr-f"><span>Email template</span><select class="pbhr-in" t-model="state.messageForm.key" t-on-change="() =&gt; state.messageForm.preview = null"><option value="received">Application received</option><option value="phone">Let’s chat</option><option value="assignment">Assignment</option><option value="on_hold">On hold / delay</option><option value="cv_reject">Application not progressing</option></select></label><label t-foreach="messageFields" t-as="field" t-key="field" class="pbhr-f pbhr-jd-section"><span t-esc="messageFieldLabel(field)"/><input class="pbhr-in" t-model="state.messageForm.values[field]" t-on-input="() =&gt; state.messageForm.preview = null"/></label><div t-if="state.messageForm.preview" class="pbhr-email-preview"><b t-esc="state.messageForm.preview.subject"/><p t-esc="state.messageForm.preview.body"/></div></div><div class="pbim-modal__foot"><button class="pbim-btn ghost" t-on-click="previewMessage">Preview email</button><button class="pbim-btn primary" t-att-disabled="!state.messageForm.preview or state.messageForm.busy" t-on-click="sendMessage">Queue email</button></div></div></div>
       <t t-call="pb_hiring.P1Overlays"/>
       <t t-call="pb_hiring.P3Overlays"/>
       <t t-call="pb_hiring.P4Overlays"/>
@@ -1015,7 +1015,36 @@
   <t t-name="pb_hiring.RoleDetails">
     <div class="pbhr-scrim pbhr-details">
       <div class="pbim-panel pbhr-details-body">
-        <nav t-if="state.roleTab !== 'offers'" class="pbhr-workspace-nav" aria-label="Role details"><button t-foreach="detailSections" t-as="section" t-key="section.key" t-att-class="{on:state.drawerSection === section.key}" t-on-click="() =&gt; {state.drawerSection = section.key;}"><t t-esc="section.label"/></button></nav><!-- ========================= the money ========================= -->
+        <nav t-if="state.roleTab !== 'offers'" class="pbhr-workspace-nav" aria-label="Role details"><button t-foreach="detailSections" t-as="section" t-key="section.key" t-att-data-help="'section-' + section.key" t-att-class="{on:state.drawerSection === section.key}" t-on-click="() =&gt; {state.drawerSection = section.key;}"><t t-esc="section.label"/></button></nav>
+        <section t-if="state.drawerSection === 'description'" class="pbhr-description">
+          <t t-set="jd" t-value="state.drawer.job_description"/>
+          <t t-set="canEdit" t-value="advert.can_edit and ['setup', 'open'].includes(state.drawer.state)"/>
+          <div class="pbhr-description-actions">
+            <t t-if="jd">
+              <span t-esc="descriptionVersion(jd)"/>
+              <span t-if="!jd.current" class="pbim-badge pbhr-draft">
+                <t t-if="jd.final">Final, not in use</t>
+                <t t-else="">Draft, not in use yet</t>
+              </span>
+            </t>
+            <span t-else="">No job description yet.</span>
+            <div t-if="jd or canEdit" class="pbhr-description-buttons">
+              <button t-if="jd" type="button" class="pbim-btn ghost" t-on-click="copyDescription"><t t-out="ic('copy',14)"/> Copy the text</button>
+              <button t-if="canEdit" type="button" class="pbim-btn ghost" t-on-click="() => this.openSetupStep('advert')">
+                <t t-out="ic('pencil',14)"/> <t t-if="jd">Edit the advert</t><t t-else="">Write the advert</t>
+              </button>
+            </div>
+          </div>
+          <article t-if="jd" t-ref="jobDescription">
+            <h2 t-esc="jd.title"/>
+            <div t-out="descriptionBody"/>
+            <t t-if="jd.requirements">
+              <h3>What we are looking for</h3>
+              <p class="pbhr-description-requirements" t-esc="jd.requirements"/>
+            </t>
+          </article>
+        </section>
+            <!-- ========================= the money ========================= -->
             <!-- OPENROLE P6: the budget is shown once, with the request (finding 12) -->
             <div t-if="state.drawerSection === 'request'" class="pbhr-money" t-att-class="'pbhr-money--' + state.drawer.budget_status">
               <div class="pbhr-money-ic">
@@ -1023,7 +1052,7 @@
               </div>
               <div>
                 <b t-esc="state.drawer.budget_label"/>
-                <p t-esc="state.drawer.budget_note"/>
+                <p t-if="!req.figures" t-esc="state.drawer.budget_note"/>
               </div>
               <button t-if="state.canRecruit or state.canRaise" class="pbim-btn ghost" t-on-click="() =&gt; this.act('refresh_budget', { requisition_id: state.drawer.id })">
                 <t t-out="ic('refresh',14)"/> Read it again
@@ -1187,19 +1216,34 @@
                           <t t-out="ic('lock',16)"/> <small>The offer's figures are with the hiring team</small>
                         </div>
                         <div t-else="" class="pbhr-offer-n">
-                          <t t-esc="money(offer.monthly_total, offer.currency)"/>
-                          <small>a month</small>
+                          <t t-esc="money(offer.monthly_total, offer.currency)"/><t t-esc="' '"/><small>a month</small>
                           <span t-if="offer.monthly_total_about" class="pbhr-about" t-esc="offer.monthly_total_about"/>
                         </div>
                         <div class="pbhr-offer-sub">
-                          <t t-if="!offer.money_locked"><t t-esc="money(offer.annual_total, offer.currency)"/>
-                          a year · </t>starts <t t-esc="offer.start_date"/>
+                          <t t-if="!offer.money_locked"><t t-esc="money(offer.annual_total, offer.currency)"/><t t-esc="' '"/>a year · </t>starts <t t-esc="offer.start_date"/>
                           <span t-if="offer.annual_total_about" class="pbhr-about" t-esc="offer.annual_total_about"/>
                         </div>
                       </div>
                       <span class="pbim-badge" t-esc="offer.state_label"/>
                     </div>
 
+                    <div t-if="offer.hire_countries" class="pbhr-line pbhr-hire-place">
+                      <label class="pbhr-line-main">
+                        <span>Country that employs them</span>
+                        <select class="pbhr-in" t-att-disabled="offer.state !== 'draft' or state.busy"
+                                t-on-change="(ev) => this.setOfferField('pb_hire_country_id', ev.target.value * 1)">
+                          <option value="" t-att-selected="!offer.hire_country_id">Choose…</option>
+                          <option t-foreach="offer.hire_countries" t-as="co" t-key="co.id" t-att-selected="co.id === offer.hire_country_id" t-att-value="co.id" t-esc="co.name"/>
+                        </select>
+                      </label>
+                      <label t-if="!offer.money_locked" class="pbhr-line-main">
+                        <span>Salary currency</span>
+                        <select class="pbhr-in" t-att-disabled="offer.state !== 'draft' or state.busy"
+                                t-on-change="(ev) => this.setOfferField('currency_id', ev.target.value * 1)">
+                          <option t-foreach="offer.salary_currencies" t-as="cur" t-key="cur.id" t-att-selected="cur.id === offer.currency_id" t-att-value="cur.id" t-esc="cur.name"/>
+                        </select>
+                      </label>
+                    </div>
                     <div class="pbhr-lines">
                       <div t-foreach="offer.lines" t-as="ol" t-key="ol.id" class="pbhr-line">
                         <div class="pbhr-line-main">
@@ -1255,7 +1299,7 @@
                           <option t-att-value="ltp.id" t-att-selected="ltp.id === offer.template_id" t-esc="ltp.name"/>
                         </t>
                       </select>
-                      <button class="pbim-btn ghost" t-on-click="previewLetter">
+                      <button class="pbim-btn ghost" data-help="letter" t-on-click="previewLetter">
                         <t t-out="ic('eye',14)"/> Read the letter
                       </button>
                       <button t-if="offer.has_letter" class="pbim-btn ghost" t-on-click="openLetterPdf">

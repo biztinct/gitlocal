@@ -15,6 +15,7 @@
 
     // ------------------------------------------------ the home card chip
     .pbim-badge.pbhr-reqchip {
+        text-transform: none;
         background: var(--pbim-soft); color: var(--pbim-primary-strong);
         &.is-amber { background: var(--pbim-amber-soft); color: var(--pbim-amber); }
         &.is-green { background: var(--pbim-green-soft); color: var(--pbim-green); }

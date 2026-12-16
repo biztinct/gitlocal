@@ -116,6 +116,7 @@ class HiringBooking(models.Model):
         people = self.panel_ids.user_id | self.organiser_id
         interviews = self.env['pb.hiring.interview'].sudo().search([
             ('company_id', '=', self.company_id.id), ('state', '=', 'scheduled'),
+            ('applicant_id.pb_merged_into_id', '=', False),
             ('start', '<', stop), ('stop', '>', start), '|', '|',
             ('panel_employee_ids', 'in', self.panel_ids.ids),
             ('panel_employee_ids.user_id', 'in', people.ids), ('recruiter_id', 'in', people.ids)])
@@ -159,7 +160,7 @@ class HiringBooking(models.Model):
         self.ensure_one()
         self.env.cr.execute('SELECT id FROM pb_hiring_booking WHERE id=%s FOR UPDATE', [self.id])
         self.invalidate_recordset()
-        if self.state != 'ready' or self.expires_at <= fields.Datetime.now():
+        if self.applicant_id.pb_merged_into_id or self.state != 'ready' or self.expires_at <= fields.Datetime.now():
             raise UserError(_('This booking link has expired or has already been used.'))
         slot = self.slot_ids.filtered(lambda s: s.id == slot_id)
         if not slot or slot.start <= fields.Datetime.now() + timedelta(minutes=30):

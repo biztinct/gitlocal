@@ -3,6 +3,8 @@ import secrets
 from datetime import timedelta
 from urllib.parse import urlencode, urlsplit
 
+from markupsafe import escape
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -91,17 +93,20 @@ class CatalogueChannel(models.Model):
                     or not html2plaintext(job.website_description or '').strip()):
                 continue
             country = req.country_id or req.company_id.country_id
-            if not country or not (req.location or job.address_id.city):
+            if not country or (req.pb_reach == 'one' and not (req.location or job.address_id.city)):
                 continue
             if self.key == 'linkedin' and self._linkedin_advert_issue(job):
                 continue
             query = urlencode({'utm_source': self.utm_source_id.name, 'utm_medium': 'website'})
+            description = str(job.website_description)
+            if req.pb_reach != 'one':
+                description = '<p>%s</p>%s' % (escape(req._pb_where_words()), description)
             items.append(dict(
                 id='%s-%s' % (website.id, row.id), title=job.name,
                 url='%s%s?%s' % (base, job.website_url, query),
                 apply_url='%s/jobs/apply/%s?%s' % (base, job.id, query),
-                city=req.location or job.address_id.city, country=country.name,
-                company=req.company_id.name, description=str(job.website_description),
+                city=req.location or (job.address_id.city if req.pb_reach == 'one' else ''), country=country.name,
+                company=req.company_id.name, description=description,
                 published=job.published_date or row.feed_started.date(),
                 updated=(job.write_date or row.feed_started).date(), expires=row.feed_expires,
             ))
@@ -289,6 +294,8 @@ class CatalogueWorkspace(models.AbstractModel):
         panel = super().job_board_detail(role_id)
         req = self._workspace_role(role_id)
         panel['feed_description'] = html2plaintext(req.job_id.website_description or '')
+        if req.pb_reach != 'one':
+            panel['feed_description'] = req._pb_where_words() + '\n' + panel['feed_description']
         for row in panel['rows']:
             spec = CATALOGUE.get(row['key'])
             if not spec:
@@ -326,7 +333,8 @@ class CatalogueWorkspace(models.AbstractModel):
                 raise UserError(_('Choose an expiry date from today through the next 90 days.'))
             sites = self.env['website'].sudo().search([('company_id', '=', req.company_id.id)])
             eligible = sites.filtered(lambda w: req.job_id.pb_hiring_accepts_applications(w))
-            if (not eligible or not html2plaintext(req.job_id.website_description or '').strip() or not (req.location or req.job_id.address_id.city)
+            if (not eligible or not html2plaintext(req.job_id.website_description or '').strip()
+                    or (req.pb_reach == 'one' and not (req.location or req.job_id.address_id.city))
                     or not (req.country_id or req.company_id.country_id)):
                 raise UserError(_('Complete the published careers advert, location and company website first.'))
             if ch.key == 'linkedin':

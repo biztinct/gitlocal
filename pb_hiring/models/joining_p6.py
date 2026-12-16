@@ -989,8 +989,7 @@ class HiringOfferJoining(models.Model):
         """The documents this market usually signs, each with whether it is
         on the offer yet (a hint, never a gate)."""
         self.ensure_one()
-        req = self.requisition_id.sudo()
-        country = req.country_id or self.company_id.country_id
+        country = self._pb_hire_country()
         code = (country.code or '').upper()
         rows = COUNTRY_DOC_SETS.get(code, DEFAULT_DOC_SET)
         have = set(self.document_ids.mapped('kind'))

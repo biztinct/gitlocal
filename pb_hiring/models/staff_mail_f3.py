@@ -161,6 +161,8 @@ class PbHiringStaffMail(models.AbstractModel):
     # ---------------------------------------------------------- the seed
     @api.model
     def _seed_f3(self):
+        from .seed_translations import refresh_role_locations
+        refresh_role_locations(self.env)
         return seed_staff(self.env)
 
     # ---------------------------------------------------------- the reader
@@ -255,7 +257,7 @@ class PbHiringStaffMail(models.AbstractModel):
             values.update({
                 'department': rec.department_id.name or '',
                 'headcount': str(rec.headcount or 1),
-                'where': rec.location or rec.country_id.name or '',
+                'where': rec._pb_where_words(with_location=True),
                 'wanted_by': day(rec.pb_target_close_date) if 'pb_target_close_date' in rec._fields else '',
                 'requested_for': rec.requested_by_id.name or '',
                 'recruiter': rec.recruiter_id.name or '',

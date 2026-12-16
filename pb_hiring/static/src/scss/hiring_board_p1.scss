@@ -17,7 +17,7 @@
 //  Everything below is written in tokens, so both themes are one stylesheet.
 // =====================================================================
 
-@mixin pbhr-dark-tokens {
+@mixin pbhr-dark-palette {
     color-scheme: dark;
     --pbim-bg: #14131C;
     --pbim-surface: #1C1B26;
@@ -49,8 +49,19 @@
     --pbhr-toast-bg: #ECEAF4;
     --pbhr-toast-ink: #14131C;
     --pbhr-on-primary: #14131C;
+}
+
+@mixin pbhr-dark-tokens {
+    @include pbhr-dark-palette;
+    &.pbhr-setup .pbhr-head-id .pbim-h1 { color: var(--pbim-ink) !important; }
     background: var(--pbim-bg);
     color: var(--pbim-text);
+
+    // Keep labels readable even with the drawer open and its scrim above the board.
+    .pbhr-board.is-dim .pbhr-col:not(.pbhr-rail), .pbhr-board .pbhr-kc.is-out { opacity: 1; }
+    .pbhr-board .pbhr-col .pbhr-col-name { color: var(--pbim-ink); }
+    .pbhr-board .pbhr-kc .pbhr-kc-sub { color: var(--pbim-text); }
+    .pbhr-board .pbhr-kc .pbhr-kc-chip.is-amber { color: #ffdc99; background: var(--pbim-amber-soft); }
 
     // the hard-coded light corners of the older sheet
     .pbhr-scr-group { background: var(--pbim-surface); }
@@ -72,12 +83,24 @@
     .pbim-panel, .pbim-modal { background: var(--pbim-surface); border-color: var(--pbim-line); color: var(--pbim-text); }
 }
 
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .pbhr { @include pbhr-dark-tokens; }
+@mixin pbhr-dark-screen {
+    .pbhr { @include pbhr-dark-tokens; }
+    .pbim.pbhub:has(.pbhr-setup) {
+        .pbhub-location, .pbhub-rail, .pbhub-more { @include pbhr-dark-palette; }
+    }
 }
-[data-theme="dark"] .pbhr { @include pbhr-dark-tokens; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { @include pbhr-dark-screen; }
+}
+[data-theme="dark"] { @include pbhr-dark-screen; }
 
 .pbhr {
+    // Keep small labels legible on white cards and tinted columns.
+    --pbim-muted: #526079;
+    --pbim-amber: #874400;
+    --pbim-cyan: #1D52C8;
+    --pbim-green: #23683F;
+    --pbim-rose: #BD1C55;
     --pbhr-kc-bg: #FFFFFF;
     --pbhr-col-bg: #F4F5FB;
     --pbhr-toast-bg: #1E1B2E;
@@ -147,7 +170,7 @@
         margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em;
         color: var(--pbim-ink); line-height: 1.2;
     }
-    .pbhr-role-where { color: var(--pbim-muted); font-weight: 600; }
+    .pbhr-role-where { color: var(--pbim-text); font-weight: 600; }
     .pbhr-role-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .pbhr-role-by { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--pbim-muted); margin-left: 4px; }
     .pbhr-role-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -201,7 +224,6 @@
         min-height: 320px;
         scroll-snap-type: x proximity;
     }
-    .pbhr-board.is-dim .pbhr-col:not(.pbhr-rail) { opacity: .55; }
     .pbhr-col {
         flex: 0 0 224px; display: flex; flex-direction: column; gap: 8px;
         padding: 10px; border-radius: 14px; min-height: 260px;
@@ -306,7 +328,7 @@
         &.is-focus { box-shadow: 0 0 0 3px var(--pbim-ring); border-color: var(--pbim-primary); }
         &.is-open { border-color: var(--pbim-primary); background: var(--pbim-soft); }
         &.is-sel { border-color: var(--pbim-primary); box-shadow: 0 0 0 2px var(--pbim-primary); }
-        &.is-out { opacity: .7; }
+        &.is-out { border-style: dashed; }
         &.o_dragged {
             cursor: grabbing; z-index: 1000; border-color: var(--pbim-primary);
             box-shadow: var(--pbim-sh-lg), 0 18px 38px -14px rgba(30, 27, 46, .45);
@@ -417,6 +439,46 @@
     // ------------------------------------------------------- the details tab
     .pbhr-details { margin-top: 4px; }
     .pbhr-details-body { padding: 16px 20px; }
+    .pbhr-description {
+        min-width: 0; max-width: 100%;
+        color: var(--pbim-text); overflow-wrap: anywhere;
+        article { max-width: 70ch; font-size: 14px; line-height: 1.7; }
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--pbim-ink); font-weight: 700; line-height: 1.35;
+            font-size: 16px; margin: 1.25em 0 .5em;
+        }
+        article > h2 { font-size: 22px; margin-top: 18px; }
+        p, ul, ol, blockquote { margin: 0 0 12px; }
+        ul, ol { padding-inline-start: 1.5em; }
+        ul { list-style: disc; }
+        ol { list-style: decimal; }
+        li { margin-bottom: 4px; }
+        a { color: var(--pbim-text); text-decoration: underline; }
+        .pbhr-description-table { max-width: 100%; overflow-x: auto; margin: 0 0 12px; }
+        a:focus-visible, .pbhr-description-table:focus-visible { outline: 2px solid var(--pbim-primary-strong); }
+        table { width: 100%; min-width: 28rem; border-collapse: collapse; }
+        th, td { border: 1px solid var(--pbim-line); padding: 8px 12px; text-align: start; vertical-align: top; }
+        th { background: var(--pbim-soft); color: var(--pbim-ink); }
+        pre, .pbhr-description-requirements { white-space: pre-wrap; font: inherit; color: inherit; }
+    }
+    .pbhr-description-actions {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        color: var(--pbim-muted); font-size: 13px;
+        .pbim-badge.pbhr-draft { color: var(--pbim-ink); text-transform: none; }
+    }
+    .pbhr-description-buttons {
+        display: flex; gap: 8px; margin-inline-start: auto; min-width: 0;
+        @media (max-width: 540px) {
+            width: 100%;
+            .pbim-btn {
+                flex: 1 1 0; min-width: 0; padding: 8px 6px; justify-content: center;
+                white-space: normal; line-height: 1.35; text-align: center;
+            }
+        }
+    }
+    .pbhr-workspace-nav button:focus-visible, .pbhr-description-buttons button:focus-visible {
+        outline: 2px solid var(--pbim-primary-strong); outline-offset: 2px;
+    }
     .pbhr-details .pbhr-drawer-foot {
         display: flex; gap: 8px; align-items: center; padding: 12px 0;
         background: transparent; border: 0;
@@ -476,6 +538,7 @@
         padding: 6px; border-radius: 8px; cursor: pointer;
         &:hover { background: var(--pbim-line-2); color: var(--pbim-ink); }
     }
+    .pbhr-cd-kv .pbhr-lock { margin-inline-start: 4px; }
     .pbhr-lock {
         display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
         font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 6px;
@@ -511,6 +574,42 @@
     }
     .pbhr-cd-firstlook { display: flex; gap: 6px; flex-wrap: wrap;
         .pbim-btn { padding: 6px 10px; font-size: 12.5px; }
+    }
+    .pbhr-emails {
+        font-size: 13px; overflow-wrap: anywhere;
+        p { margin: 8px 0; }
+        .pbhr-email-switch { color: var(--pbim-text); line-height: 1.5; }
+        .pbhr-email-link {
+            margin-inline-start: 4px; border: 0; padding: 0; background: none;
+            font: inherit; color: var(--pbim-primary-strong); text-decoration: underline;
+        }
+        .pbhr-cd-firstlook { align-items: center; }
+        .pbhr-cd-firstlook strong, .pbhr-cd-firstlook label { width: 100%; min-width: 0; }
+        button:focus-visible { outline: 2px solid var(--pbim-primary-strong); outline-offset: 2px; }
+    }
+    .pbhr-email {
+        border-bottom: 1px solid var(--pbim-line); padding: 8px 0;
+        .pbhr-email-row {
+            display: grid; gap: 5px; width: 100%; text-align: start; padding: 8px;
+            color: var(--pbim-text); background: transparent; border: 0; border-radius: 8px;
+            font: inherit; overflow-wrap: anywhere;
+            &:enabled:hover, &[aria-expanded="true"] { background: var(--pbim-soft); }
+            strong { color: var(--pbim-ink); font-weight: 650; }
+        }
+        .pbhr-email-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+        .pbhr-email-status {
+            display: inline-flex; align-items: center; gap: 5px; font-weight: 650;
+            &::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pbim-muted); }
+            padding: 2px 7px; border-radius: 6px; color: var(--pbim-ink);
+            &.is-sent { background: var(--pbim-green-soft); }
+            &.is-outgoing { background: var(--pbim-amber-soft); }
+            &.is-exception { background: var(--pbim-rose-soft); }
+            &.is-sent::before { background: var(--pbim-green); }
+            &.is-outgoing::before { background: var(--pbim-amber); }
+            &.is-exception::before { background: var(--pbim-rose); }
+        }
+        .pbhr-email-help { padding-inline: 8px; }
+        .pbhr-email-body { white-space: pre-wrap; line-height: 1.6; padding: 12px 8px; }
     }
     .pbhr-tl {
         display: flex; flex-direction: column; gap: 6px; padding-left: 12px;
@@ -695,3 +794,53 @@
 }
 .pbhr .pbhr-p5-family b { font-size: 13px; color: var(--pbim-ink); }
 .pbhr .pbhr-p5-round-card { flex: none; font-size: 12.5px; font-weight: 600; color: var(--pbim-ink); }
+
+// Applications, including the in-place merge choices.
+.pbhr {
+    .pbhr-apps-count {
+        display: inline-block; color: var(--pbim-primary-strong);
+        background: var(--pbim-soft); padding: 2px 6px; border-radius: 7px; font-size: 12px;
+    }
+    .pbhr-cdrawer .pbhr-apps {
+        flex: none; min-width: 0; overflow-wrap: anywhere;
+        color: var(--pbim-text); font-size: 13px; line-height: 1.5;
+        h3, h4, legend {
+            margin: 0; color: var(--pbim-ink); font: inherit; font-weight: 700;
+        }
+        h3 { display: flex; align-items: center; gap: 6px; margin-right: auto; font-size: 15px; }
+        h4, p, fieldset, .pbhr-cd-firstlook { margin: 10px 0 0; }
+        .pbhr-apps-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .pbhr-apps-item, fieldset {
+            padding: 8px 12px; border-radius: 10px; margin-top: 7px;
+            border: 1px solid var(--pbim-line); min-width: 0;
+            &.is-current { background: var(--pbim-soft); border-color: var(--pbim-primary); }
+        }
+        strong, .pbhr-apps-highlight { color: var(--pbim-primary-strong); font-weight: 700; }
+        .pbhr-apps-open {
+            display: block; width: 100%; padding: 0; text-align: left; border: 0;
+            background: transparent; color: var(--pbim-ink); overflow-wrap: anywhere;
+            &:disabled { opacity: 1; cursor: default; }
+            &:enabled:hover b { text-decoration: underline; }
+            strong { margin-left: 6px; }
+        }
+        .pbhr-apps-open span, label span span { display: block; color: var(--pbim-text); }
+        .pbhr-linkish { margin-top: 5px; white-space: normal; color: var(--pbim-primary-strong); }
+        label {
+            display: flex; gap: 9px; align-items: flex-start; margin: 0;
+            padding: 7px 0; cursor: pointer; color: var(--pbim-ink); font-weight: 400;
+            input { flex: none; width: 17px; height: 17px; margin-top: 2px; accent-color: var(--pbim-primary); }
+        }
+        .pbim-btn { white-space: normal; height: auto; min-height: 34px; }
+        .pbhr-apps-error { color: var(--pbim-ink); font-weight: 700; }
+        :focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 3px; }
+    }
+}
+
+// The phone rail scrolls horizontally. Let the full job board label set its width.
+@media (max-width: 767px) {
+    .pbim.pbhub .pbhub-rail__b[data-lens="jobboards"] {
+        width: max-content;
+        padding-inline: 8px;
+        .pbhub-rail__l { display: block; width: auto; white-space: nowrap; overflow: visible; }
+    }
+}

@@ -30,24 +30,27 @@
 
         <!-- ~~~ Hero: the photograph, Rize's own words, the search bar ~~~ -->
         <section t-attf-class="rz-cx-hero #{'' if rz_where_opts else 'rz-cx-hero--solo'}">
-          <div class="rz-cx-hero__photo" aria-hidden="true"></div>
+          <div class="rz-cx-hero__photo" aria-hidden="true"><img t-if="pc and pc['banner']" t-att-src="pc['banner']" alt=""/></div>
           <div class="rz-cx-hero__inner">
             <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span>Real work, real impact</span>
-            <h1 class="rz-cx-hero__title">Modernizing the world's most <span class="rz-gold-text">essential crop.</span></h1>
-            <p class="rz-cx-hero__sub">We're building the infrastructure for future-proof farming — affordable finance, AI-driven agronomy and market access that boost farmer incomes while preserving our planet's water and soil.</p>
+            <h1 t-if="pc and pc['heading'] and not pc.get('default_heading')" class="rz-cx-hero__title" t-esc="pc['heading']"/>
+            <h1 t-else="" class="rz-cx-hero__title">Modernizing the world's most <span class="rz-gold-text">essential crop.</span></h1>
+            <p t-if="pc and pc['line'] and not pc.get('default_line')" class="rz-cx-hero__sub" t-esc="pc['line']"/>
+            <p t-else="" class="rz-cx-hero__sub">We're building the infrastructure for future-proof farming — affordable finance, AI-driven agronomy and market access that boost farmer incomes while preserving our planet's water and soil.</p>
             <ul t-if="rz_stats['roles']" class="rz-cx-stats">
               <li><strong t-esc="rz_stats['roles']"/> open <t t-if="rz_stats['roles'] == 1">role</t><t t-else="">roles</t></li>
-              <li t-if="rz_stats['teams'] &gt; 1"><strong t-esc="rz_stats['teams']"/> teams</li>
-              <li t-if="rz_stats['markets'] &gt; 1"><strong t-esc="rz_stats['markets']"/> countries</li>
+              <li t-if="rz_stats['teams'] &gt; 1 and (not pc or 'team' in pc['facts'])"><strong t-esc="rz_stats['teams']"/> teams</li>
+              <li t-if="rz_stats['markets'] &gt; 1 and (not pc or 'place' in pc['facts'])"><strong t-esc="rz_stats['markets']"/> countries</li>
             </ul>
           </div>
 
-          <form t-if="rz_any_roles" action="/jobs#find" method="get" class="rz-cx-search" role="search">
-            <label class="rz-cx-search__field rz-cx-search__field--what">
+          <form t-if="rz_any_roles and (not pc or 'search' in pc['filters'] or rz_where_opts)" action="/jobs#find" method="get" class="rz-cx-search" role="search">
+            <input t-if="pc and pc['preview']" type="hidden" name="careers_preview" value="1"/>
+            <label t-if="not pc or 'search' in pc['filters']" class="rz-cx-search__field rz-cx-search__field--what">
               <span class="rz-cx-search__label">What</span>
               <span class="rz-cx-search__control">
                 <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'search'"/></t>
-                <input type="search" name="search" t-att-value="search or ''" placeholder="Role, team or skill" autocomplete="off"/>
+                <input type="search" name="search" t-att-value="search or ''" t-att-placeholder="rz_search_hint" autocomplete="off"/>
               </span>
             </label>
             <label t-if="rz_where_opts" class="rz-cx-search__field">
@@ -135,25 +138,28 @@
 
                 <ol t-if="jobs" class="rz-cx-list">
                   <li t-foreach="jobs" t-as="job" t-attf-style="--rz-i: #{job_index}">
-                    <t t-set="j" t-value="job.sudo()"/>
+                    <t t-set="j" t-value="job if pc and pc.get('sample') else job.sudo()"/>
                     <t t-set="c" t-value="rz_cards[j.id]"/>
-                    <a t-attf-href="/jobs/#{ slug(job) }" class="rz-cx-job">
+                    <h2 t-if="pc and pc['layout'] == 'teams' and 'team' in pc['facts'] and (not job_index or j.department_id != jobs[job_index - 1].department_id)" class="pc-team">
+                      <t t-if="j.department_id" t-esc="j.department_id.name"/><t t-else="">Other teams</t>
+                    </h2>
+                    <a t-attf-href="/jobs/#{ 'sample' if pc and pc.get('sample') else slug(job) }#{'?careers_preview=1' if pc and pc['preview'] else ''}" class="rz-cx-job">
                       <div class="rz-cx-job__main">
                         <div class="rz-cx-job__top">
-                          <span class="rz-cx-job__team" t-esc="j.department_id.name or 'Rize'"/>
-                          <span t-if="c['is_new'] and j.website_published" class="rz-cx-badge">New</span>
+                          <span t-if="not pc or 'team' in pc['facts']" class="rz-cx-job__team" t-esc="j.department_id.name or 'Rize'"/>
+                          <span t-if="c['is_new'] and j.website_published and (not pc or 'date' in pc['facts'])" class="rz-cx-badge">New</span>
                           <span t-if="not j.website_published" class="rz-cx-badge rz-cx-badge--muted">Not public yet</span>
                         </div>
                         <h2 class="rz-cx-job__title" t-esc="j.name"/>
                         <ul class="rz-cx-meta">
-                          <li><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t><t t-esc="c['where']"/></li>
-                          <li t-if="j.contract_type_id"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'briefcase'"/></t><t t-esc="j.contract_type_id.name"/></li>
+                          <li t-if="not pc or 'place' in pc['facts']"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t><t t-esc="c['where']"/></li>
+                          <li t-if="j.contract_type_id and (not pc or 'type' in pc['facts'])"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'briefcase'"/></t><t t-esc="j.contract_type_id.name"/></li>
                           <li t-if="j.no_of_recruitment &gt; 1"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'users'"/></t><t t-esc="j.no_of_recruitment"/> people wanted</li>
                         </ul>
                         <p t-if="c['summary']" class="rz-cx-job__sum" t-esc="c['summary']"/>
                       </div>
                       <div class="rz-cx-job__side">
-                        <span t-if="c['posted_label']" class="rz-cx-job__posted" t-esc="c['posted_label']"/>
+                        <span t-if="c['posted_label'] and (not pc or 'date' in pc['facts'])" class="rz-cx-job__posted" t-esc="c['posted_label']"/>
                         <span class="rz-cx-job__go">View role <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'arrow'"/></t></span>
                       </div>
                     </a>
@@ -209,6 +215,7 @@
         </script>
 
         <!-- ~~~ How hiring works ~~~ -->
+        <t t-if="pc" t-call="pb_hiring.careers_about"/>
         <section class="rz-cx-band rz-cx-how" aria-labelledby="rz-how">
           <div class="rz-cx-band__head">
             <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span>No surprises</span>
@@ -314,24 +321,24 @@
           </span>
           <span itemprop="jobLocation" itemscope="itemscope" itemtype="https://schema.org/Place">
             <span itemprop="address" itemscope="itemscope" itemtype="https://schema.org/PostalAddress">
-              <meta t-if="j.address_id.city" itemprop="addressLocality" t-att-content="j.address_id.city"/>
+              <meta t-if="c.get('city')" itemprop="addressLocality" t-att-content="c['city']"/>
               <meta t-if="c.get('country')" itemprop="addressCountry" t-att-content="c['country'].code"/>
             </span>
           </span>
 
           <header class="rz-cx-rhero">
-            <div class="rz-cx-hero__photo" aria-hidden="true"></div>
+            <div class="rz-cx-hero__photo" aria-hidden="true"><img t-if="pc and pc['banner']" t-att-src="pc['banner']" alt=""/></div>
             <div class="rz-cx-rhero__inner">
-              <a href="/jobs#find" class="rz-back">
+              <a t-attf-href="/jobs#{'?careers_preview=1' if pc and pc['preview'] else ''}#find" class="rz-back">
                 <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'back'"/></t>
                 All open roles
               </a>
-              <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span><t t-esc="rz_team_name"/></span>
+              <span t-if="not pc or 'team' in pc['facts']" class="rz-eyebrow"><span class="rz-eyebrow__dot"></span><t t-esc="rz_team_name"/></span>
               <h1 class="rz-cx-rhero__title" t-esc="j.name"/>
               <ul class="rz-cx-meta rz-cx-meta--light">
-                <li><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t><t t-esc="c.get('where') or 'Remote'"/></li>
-                <li t-if="j.contract_type_id"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'briefcase'"/></t><t t-esc="j.contract_type_id.name"/></li>
-                <li t-if="c.get('posted_label')"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'clock'"/></t><t t-esc="c['posted_label']"/></li>
+                <li t-if="not pc or 'place' in pc['facts']"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t><t t-esc="c.get('where') or 'Remote'"/></li>
+                <li t-if="j.contract_type_id and (not pc or 'type' in pc['facts'])"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'briefcase'"/></t><t t-esc="j.contract_type_id.name"/></li>
+                <li t-if="c.get('posted_label') and (not pc or 'date' in pc['facts'])"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'clock'"/></t><t t-esc="c['posted_label']"/></li>
               </ul>
             </div>
           </header>
@@ -347,7 +354,7 @@
 
             <aside class="rz-cx-side" aria-label="About this role">
               <div class="rz-cx-side__card">
-                <a t-if="can_apply" class="rz-btn rz-btn--gold rz-btn--lg rz-cx-side__apply" t-attf-href="/jobs/apply/#{ slug(job) }">Apply for this role</a>
+                <a t-if="can_apply" class="rz-btn rz-btn--gold rz-btn--lg rz-cx-side__apply" t-attf-href="/jobs/apply/#{ slug(job) }#{'?careers_preview=1' if pc and pc['preview'] else ''}">Apply for this role</a>
                 <div t-else="" class="rz-role__closed" role="note">
                   <div>
                     <strong>Not public yet</strong>
@@ -357,11 +364,11 @@
                 <p t-if="can_apply" class="rz-cx-side__hint">Takes about five minutes. No account needed.</p>
 
                 <dl class="rz-cx-facts">
-                  <div t-if="j.department_id"><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'team'"/></t>Team</dt><dd t-esc="j.department_id.name"/></div>
-                  <div><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t>Location</dt><dd t-esc="c.get('where') or 'Remote'"/></div>
-                  <div t-if="j.contract_type_id"><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'briefcase'"/></t>Job type</dt><dd t-esc="j.contract_type_id.name"/></div>
+                  <div t-if="j.department_id and (not pc or 'team' in pc['facts'])"><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'team'"/></t>Team</dt><dd t-esc="j.department_id.name"/></div>
+                  <div t-if="not pc or 'place' in pc['facts']"><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t>Location</dt><dd t-esc="c.get('where') or 'Remote'"/></div>
+                  <div t-if="j.contract_type_id and (not pc or 'type' in pc['facts'])"><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'briefcase'"/></t>Job type</dt><dd t-esc="j.contract_type_id.name"/></div>
                   <div t-if="j.no_of_recruitment &gt; 1"><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'users'"/></t>People wanted</dt><dd t-esc="j.no_of_recruitment"/></div>
-                  <div t-if="c.get('posted')"><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'clock'"/></t>Posted</dt><dd t-esc="c['posted'].strftime('%-d %b %Y')"/></div>
+                  <div t-if="c.get('posted') and (not pc or 'date' in pc['facts'])"><dt><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'clock'"/></t>Posted</dt><dd t-esc="c['date_label']"/></div>
                 </dl>
 
                 <div t-if="rz_share and j.website_published" class="rz-cx-share">
@@ -385,25 +392,25 @@
 
           <div t-if="can_apply" class="rz-role__foot">
             <p>Sounds like you? The form takes a few minutes.</p>
-            <a class="rz-btn rz-btn--gold rz-btn--lg" t-attf-href="/jobs/apply/#{ slug(job) }">Apply for this role</a>
+            <a class="rz-btn rz-btn--gold rz-btn--lg" t-attf-href="/jobs/apply/#{ slug(job) }#{'?careers_preview=1' if pc and pc['preview'] else ''}">Apply for this role</a>
           </div>
 
           <section t-if="rz_more" class="rz-cx-more" aria-labelledby="rz-more">
             <h2 id="rz-more">More open roles</h2>
             <div class="rz-cx-more__grid">
-              <a t-foreach="rz_more" t-as="pair" t-attf-href="/jobs/#{ slug(pair[0]) }" class="rz-cx-mini">
-                <span class="rz-cx-job__team" t-esc="pair[0].department_id.name or 'Rize'"/>
+              <a t-foreach="rz_more" t-as="pair" t-attf-href="/jobs/#{ slug(pair[0]) }#{'?careers_preview=1' if pc and pc['preview'] else ''}" class="rz-cx-mini">
+                <span t-if="not pc or 'team' in pc['facts']" class="rz-cx-job__team" t-esc="pair[0].department_id.name or 'Rize'"/>
                 <strong t-esc="pair[0].name"/>
-                <span class="rz-cx-mini__where"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t><t t-esc="pair[1]['where']"/></span>
+                <span t-if="not pc or 'place' in pc['facts']" class="rz-cx-mini__where"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t><t t-esc="pair[1]['where']"/></span>
               </a>
             </div>
-            <a href="/jobs#find" class="rz-cx-more__all">See every open role <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'arrow'"/></t></a>
+            <a t-attf-href="/jobs#{'?careers_preview=1' if pc and pc['preview'] else ''}#find" class="rz-cx-more__all">See every open role <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'arrow'"/></t></a>
           </section>
 
           <!-- Phones: the Apply button stays in reach while reading. -->
           <div t-if="can_apply" class="rz-cx-applybar">
             <span class="rz-cx-applybar__title" t-esc="j.name"/>
-            <a class="rz-btn rz-btn--gold" t-attf-href="/jobs/apply/#{ slug(job) }">Apply</a>
+            <a class="rz-btn rz-btn--gold" t-attf-href="/jobs/apply/#{ slug(job) }#{'?careers_preview=1' if pc and pc['preview'] else ''}">Apply</a>
           </div>
         </article>
       </t>

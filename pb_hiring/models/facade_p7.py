@@ -134,7 +134,8 @@ class PbHiringP7(models.AbstractModel):
         if not req.job_id:
             return {}
         groups = self.env['hr.applicant'].sudo().with_context(active_test=False)._read_group(
-            [('job_id', '=', req.job_id.id), ('source_id', '!=', False)],
+            [('job_id', '=', req.job_id.id), ('source_id', '!=', False),
+            '|', ('pb_merged_into_id', '=', False), ('pb_merged_elsewhere', '=', True)],
             ['source_id'], ['__count'])
         return {src.id: n for src, n in groups}
 
@@ -174,7 +175,7 @@ class PbHiringP7(models.AbstractModel):
         total = sum(r['apps'] for r in out_rows)
         return {
             'id': req.id, 'title': req.title or '', 'state': req.state,
-            'country': (req.country_id or req.company_id.partner_id.country_id).name or '',
+            'country': req._pb_where_words() or req.company_id.partner_id.country_id.name or '',
             'on_page': on_page, 'confidential': bool(req.is_confidential),
             'has_job': bool(req.job_id), 'mail_on': mail_on,
             'can_setup': self._can_write(), 'can_invite': self._p7_can_invite(),
@@ -193,7 +194,7 @@ class PbHiringP7(models.AbstractModel):
             'id': rc.id, 'channel_id': ch.id, 'key': ch.key, 'kind': kind,
             'kind_label': selection_labels(self.env, 'pb.hiring.channel', 'kind').get(kind, ''),
             'name': seed_text(ch.name), 'icon': ICONS.get(kind, 'link'),
-            'hint': seed_text(ch.posting_url_hint), 'source': ch.utm_source_id.name or '',
+            'hint': seed_text(ch.posting_url_hint), 'source': self._source_label(ch.utm_source_id.name) or '',
             'link': link, 'apps': n, 'contact_email': ch.contact_email or '',
             'can_send': bool(ch.contact_email and ch.platform_id),
             'mail_on': mail_on,

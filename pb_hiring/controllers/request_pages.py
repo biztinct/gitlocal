@@ -25,7 +25,7 @@ from odoo import SUPERUSER_ID, _, http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
-from ..models.hiring_common import ROLE_TYPES
+from ..models.hiring_common import selection_labels
 
 _logger = logging.getLogger(__name__)
 
@@ -96,10 +96,44 @@ class PbHiringRequestPages(http.Controller):
             [('active', '=', True)], ['name'], order='name')
         countries = env['res.country'].sudo().search_read(
             [], ['name'], order='name')
+        # Only active country IDs for this role's company, to order the list.
+        usual = env['pb.hiring.country.rule'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True)]).country_id | company.country_id
+        rec._pb_rank_countries(countries)
+        countries.sort(key=lambda c: c['id'] not in usual.ids)
         return {'departments': sorted(depts, key=lambda d: d['name'] or ''),
                 'people': people, 'others': others,
                 'currencies': currencies, 'countries': countries,
-                'role_types': ROLE_TYPES}
+                # Use the website reader's language even on existing translated views.
+                'reach': [('one', env._("One country")), ('several', env._("Several countries")),
+                          ('anywhere', env._("Anywhere"))],
+                'country': env._("Country"), 'choose': env._("Choose…"),
+                'question': env._("Where can this person work?"),
+                'minimum': env._("Choose at least two countries."),
+                'work_countries': env._("Countries where they can work"),
+                'team_question': env._("Which country's team handles this role?"),
+                'team_help': env._("This decides the recruiter, the talent lead and the sign-off."),
+                'team': env._("Team handling the role"),
+                'role': env._("The role"),
+                'role_help': env._("What it is called, which part of the business and which country. The recruiter filled these in — change anything that is wrong."),
+                'why': env._("Why is the role needed?"),
+                'number': env._("How many people?"),
+                'site': env._("Which city or site?"),
+                'reports': env._("Who will they report to?"),
+                'senior': env._("How senior is it?"),
+                'skills': env._("What will the person need to be able to do?"),
+                'skills_help': env._("A few lines is plenty — or attach a job description you already have."),
+                'cost': env._("What do you expect it to cost in a year?"),
+                'cost_help': env._("Everything the role costs the company in a year: pay, contributions and benefits. Your best estimate is fine."),
+                'when': env._("By when should it be filled?"),
+                'department': env._("This department"),
+                'hiring_team': env._("the hiring team"),
+                'saving': env._("Saving…"),
+                'saved': env._("Saved"),
+                'closed': env._("This request is closed."),
+                'retry': env._("Not saved yet — trying again"),
+                'missing': env._("Still to answer:"),
+                'role_types': list(selection_labels(env, 'pb.hiring.requisition', 'role_type').items())}
 
     def _values(self, token, rec, status, problem=''):
         vals = {'status': status, 'token': token, 'problem': problem}
@@ -152,7 +186,7 @@ class PbHiringRequestPages(http.Controller):
         return self._render(token, rec, status, problem)
 
     @http.route('/hiring/r/<string:token>/save', type='http', auth='public',
-                methods=['POST'], csrf=False, sitemap=False)
+                website=True, methods=['POST'], csrf=False, sitemap=False)
     def hiring_request_save(self, token, **post):
         """One field (or a few) saved. JSON in, JSON out. `csrf=False` for
         the reason every token page has it: the visitor has no session."""
@@ -169,7 +203,8 @@ class PbHiringRequestPages(http.Controller):
             data = request.httprequest.get_json(silent=True) or post or {}
             if not isinstance(data, dict):
                 data = {}
-            self._actor(rec)._page_save(data)
+            with request.env.cr.savepoint():
+                self._actor(rec)._page_save(data)
         except UserError as exc:
             return self._json({'ok': False, 'error': str(exc)}, status=400)
         except Exception:               # noqa: BLE001 — never a traceback
@@ -181,7 +216,7 @@ class PbHiringRequestPages(http.Controller):
         questions = rec._page_questions()
         tone, note = rec._page_budget_note()
         return self._json({
-            'ok': True, 'answered': sum(1 for _k, ok in questions if ok),
+            'ok': True, 'where': rec._pb_where_words(), 'answered': sum(1 for _k, ok in questions if ok),
             'total': len(questions), 'answers': dict(questions),
             'budget_note': note, 'budget_tone': tone,
             'missing': rec._missing_for_send_in(),
@@ -224,7 +259,10 @@ class PbHiringRequestPages(http.Controller):
                          if not hasattr(v, 'filename')}
             if 'is_confidential' not in fields_in:
                 fields_in['is_confidential'] = ''
-            actor._page_save(fields_in)
+            if 'pb_reach' in fields_in:
+                fields_in['pb_reach_country_ids'] = request.httprequest.form.getlist('pb_reach_country_ids')
+            with request.env.cr.savepoint():
+                actor._page_save(fields_in)
             actor._request_send_in(by_employee=rec.asked_employee_id
                                    or rec.requested_by_id)
         except (UserError, AccessError) as exc:
@@ -248,6 +286,7 @@ class PbHiringRequestPages(http.Controller):
         return request.render('pb_hiring.hiring_jd_page', {
             'status': status, 'token': token, 'jd': jd, 'req': req,
             'thanks': kw.get('done') == '1',
+            'recruiter_label': request.env._('the recruiter'),
             'comments': jd.comment_ids[:30] if jd and status == 'ok' else [],
             'company': (req.company_id._hiring_brand() if req else ''),
             'contact': (req.recruiter_id.name or '') if req else '',

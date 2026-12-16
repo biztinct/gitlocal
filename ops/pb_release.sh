@@ -179,7 +179,15 @@ fi
 check_before_live_changes
 TD=$(date +%s)
 service odoo-server stop || { service odoo-server start; finish STOP_FAILED 1; }
-if systemctl is-active --quiet odoo-server || ss -Hlt 'sport = :8069' | grep -q .; then
+# The stop command only sends the signal; the program needs a moment to close.
+# Wait for it (up to 90 s) and still refuse to copy files if it stays up.
+for _ in $(seq 90); do
+  systemctl is-active --quiet odoo-server || ss -Hlt 'sport = :8069' | grep -q . || \
+    pgrep -u odoo -f '^python3 /odoo/odoo-server/odoo-bin -c /etc/odoo-server.conf$' >/dev/null || break
+  sleep 1
+done
+if systemctl is-active --quiet odoo-server || ss -Hlt 'sport = :8069' | grep -q . || \
+    pgrep -u odoo -f '^python3 /odoo/odoo-server/odoo-bin -c /etc/odoo-server.conf$' >/dev/null; then
   service odoo-server start
   finish STOP_FAILED 1
 fi

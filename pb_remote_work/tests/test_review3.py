@@ -74,7 +74,7 @@ class TestRemoteThirdReview(ReviewFixtures, TransactionCase):
         decided, stops reading the private answers."""
         sent_back = self.abroad_request()
         self.assertEqual(self.reads(self.head_user, sent_back), (True, True))
-        self.decide(sent_back, self.mgr_user, 'return', reason='DEMO dates')
+        self.decide(sent_back, self.mgr_user, 'return')
         self.assertEqual(self.reads(self.head_user, sent_back), (False, False))
         self.assertEqual(self.reads(self.mgr_user, sent_back), (True, True), 'decided it')
 

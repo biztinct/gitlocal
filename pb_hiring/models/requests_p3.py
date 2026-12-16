@@ -739,7 +739,7 @@ class HiringRequestP3(models.Model):
         add('why', rec.role_type, [_('why the role is needed')])
         add('headcount', rec.headcount and rec.headcount >= 1,
             [_('how many people')])
-        add('city', (rec.location or '').strip(),
+        add('city', rec.pb_reach != 'one' or (rec.location or '').strip(),
             [_('where the role is based')])
         add('reports_to', rec.reporting_manager_id,
             [_('who they would report to')])
@@ -792,6 +792,10 @@ class HiringRequestP3(models.Model):
             if dept and dept.company_id in (rec.company_id, self.env[
                     'res.company']):
                 vals['department_id'] = dept.id
+        if 'pb_reach' in values or 'pb_reach_country_ids' in values:
+            vals.update(rec._pb_reach_values(
+                values.get('pb_reach', rec.pb_reach),
+                values.get('pb_reach_country_ids', rec.pb_reach_country_ids.ids)))
         if 'country_id' in values:
             country = self.env['res.country'].sudo().browse(
                 as_id(values['country_id'])).exists()
@@ -971,7 +975,7 @@ class HiringRequestP3(models.Model):
                              "lead was asked to choose one.", country))
         else:
             summary = _("New hiring request: %(role)s (%(country)s)",
-                        role=rec.title or '', country=country)
+                        role=rec.title or '', country=rec._pb_where_words() or country)
             note = _("%(who)s sent it in. %(n)s to find.",
                      who=sender.name or '',
                      n=_('%(n)s %(word)s', n=rec.headcount or 1,

@@ -500,6 +500,8 @@ class LearnGuide(models.AbstractModel):
             out['target'] = target.strip()
         if f.get('use_heading') is True:
             out['use_heading'] = True
+        if f.get('focus_help') is True:
+            out['focus_help'] = True
         if f.get('info') is False:
             out['info'] = False
         return out

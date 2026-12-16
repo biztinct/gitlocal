@@ -123,6 +123,8 @@ function t1() {
           "no plain on a worked-out field: how it is worked out leads");
     check(!panel.fieldTabs(dbare).some((t) => t.key === "where"),
           "… and is then not said twice under Where it comes from");
+    check(!panel.fieldTabs({...STAGE, plain: STAGE.filled_by, source_values: []}).some(t => t.key === "where"),
+          "an identical explanation appears only once");
     // One tab's worth: no strip.
     const one = { key: "x", column: "Lonely", plain: "Words.", note: "Only a note.", note_kind: "do" };
     const oh = panel.fieldCardHTML(one, {});
@@ -505,6 +507,73 @@ async function t5() {
     info.removeLine();
     layer.stop();
     check(!doc.querySelector(".lrn-fhl") && !doc.querySelector(".lrn-i"), "the layer stopped: no mark and no (i) left");
+}
+
+// A formatted number in a guided form has a wrapper between label and input.
+function guidedRegions() {
+    page();
+    const width = window.innerWidth;
+    const wrap = doc.createElement("section");
+    wrap.innerHTML = '<h3 class="lrn-fhl" data-help-inline="" data-lrn-fhl="body">The advert</h3><textarea></textarea>'
+        + '<div data-help-region=""><b class="lrn-fhl" data-lrn-fhl="stage">Interview</b><small>Meet the team</small></div>'
+        + '<div data-help-region=""><b class="lrn-fhl" data-lrn-fhl="channel">Careers page</b><button>Post</button></div>';
+    doc.body.appendChild(wrap);
+    const open = (key) => info.openFieldCard(wrap.querySelector(`[data-lrn-fhl="${key}"]`),
+        {key, column: key, focus_help: true, plain: "DEMO help"}, {via: "kbd"});
+    for (const w of [1440, 390]) {
+        window.innerWidth = w;
+        open("body");
+        const card = doc.querySelector(".lrn-fieldcard");
+        check(card.classList.contains("lrn-fc-inline") && card.nextElementSibling === wrap.querySelector("textarea"),
+            `editor help takes its own space at ${w}`);
+        info.closeFieldCard(false);
+        check(card.parentElement === doc.body && !card.classList.contains("lrn-fc-inline"), "close restores the floating card");
+    }
+    for (const key of ["stage", "channel"]) {
+        const label = wrap.querySelector(`[data-lrn-fhl="${key}"]`);
+        label.rect = {left: 20, top: 105, width: 100, height: 20};
+        label.parentElement.rect = {left: 10, top: 100, width: 370, height: 130};
+        open(key);
+        check(doc.querySelector(".lrn-fieldcard").style.top === "238px", `${key} help clears the entire row at 390`);
+        info.closeFieldCard(false);
+    }
+    window.innerWidth = width;
+}
+
+async function guidedField() {
+    page();
+    const wrap = doc.createElement("label");
+    wrap.innerHTML = '<span id="cost-label" class="cost-label">Yearly cost</span><span><input id="cost"/></span>';
+    doc.body.appendChild(wrap);
+    const options = doc.createElement("div");
+    options.innerHTML = '<h3 class="group-label">Format</h3><div role="group"><button>Phone</button></div>'
+        + '<h3 class="group-label">Pick a form</h3><div class="pbgs-choices"><button>Short</button></div>';
+    doc.body.appendChild(options);
+    FIELDS.push({key: "choice", column: "Format", target: ":root .group-label", focus_help: true, plain: "Choose one."});
+    FIELDS.push({key: "cost", column: "Yearly cost", target: ":root .cost-label",
+        focus_help: true, plain: "Enter the cost for one year.", example: "24,000."});
+    startLayer();
+    for (const heading of options.querySelectorAll(".group-label")) {
+        check(info.controlFor(heading) === heading.nextElementSibling, "help leaves the whole set of choices clear");
+    }
+    const input = doc.getElementById("cost");
+    const label = doc.getElementById("cost-label");
+    check(info.controlFor(label) === input, "the card clears the nested number input");
+    input.focus();
+    doc.fire("focusin", input);
+    check(info.cardState().key === "cost" && info.cardState().via === "kbd", "Tab opens the field card");
+    info.closeFieldCard(false);
+    HOVERLESS = true;
+    const event = doc.fire("click", input);
+    check(!event.defaultPrevented && info.cardState().key === "cost", "a tap opens help without eating the edit");
+    HOVERLESS = false;
+    info.closeFieldCard(false);
+    doc.fire("mouseover", input);
+    doc.fire("mousemove", input);
+    await sleep(400);
+    check(info.cardState().key === "cost" && info.cardState().via === "hover", "resting on the input opens its help");
+    layer.stop();
+    FIELDS.splice(-2);
 }
 
 // =================================================================== T6
@@ -1014,6 +1083,8 @@ t2();
 await t3();
 t4();
 await t5();
+await guidedField();
+guidedRegions();
 t6();
 t7();
 await t7b();

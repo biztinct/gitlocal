@@ -36,7 +36,7 @@
         <div class="pbhr-su-cards" data-coach="hs-cards">
           <button t-foreach="state.data.cards" t-as="cd" t-key="cd.key" type="button" class="pbim-panel pbhr-su-card" t-att-class="{ 'is-live': cd.live, 'is-off': !cd.action and !cd.live and !cd.inline }" t-on-click="() =&gt; this.openCard(cd)">
             <span class="pbhr-su-card-ic"><t t-out="ic(cd.icon,18)"/></span>
-            <span class="pbhr-su-card-t" t-esc="cd.title"/>
+            <span class="pbhr-su-card-t" t-att-data-help="cd.key" t-esc="cd.title"/>
             <span class="pbhr-su-card-s" t-esc="cd.status"/>
             <span t-if="cd.chip" class="pbhr-pill pbhr-su-card-chip" t-att-class="cd.chip_tone ? 'is-' + cd.chip_tone : ''" t-esc="cd.chip"/>
             <span class="pbhr-su-card-go">
@@ -195,7 +195,7 @@
             <input type="checkbox" t-att-checked="state.data.switches.line_managers_move" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('line_managers_move')"/>
             <span><b>Let line managers move candidates on their own roles</b><small>Off: only recruiters and the talent lead move candidates. Line managers still see the board, open anyone and leave notes.</small></span>
           </label>
-          <label class="pbhr-su-switch">
+          <label class="pbhr-su-switch pbhr-candidate-mail-switch">
             <input type="checkbox" t-att-checked="state.data.switches.candidate_mail" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('candidate_mail')"/>
             <span><b>Email candidates from here</b><small>Off: nothing is sent to a candidate from the board — useful while a new company is being set up.</small></span>
           </label>

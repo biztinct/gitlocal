@@ -886,7 +886,7 @@ export function fieldTabs(card) {
     // Where it comes from: how the value is filled — unless that sentence is
     // already the card's lead (a worked-out field without plain words) — and
     // the values its source field can hold.
-    const filled = card.filled_by && !(card.derived && !card.plain) ? card.filled_by : "";
+    const filled = card.filled_by && card.filled_by !== card.plain && !(card.derived && !card.plain) ? card.filled_by : "";
     const src = (card.source_values || []).map((v) => `<span class="lrn-fc-chip src">${esc(v.label)}</span>`).join("");
     if (filled || src) {
         out.push({ key: "where", html: `${filled ? `<p class="lrn-fc-where">${esc(filled)}</p>` : ""}${src ? `<div class="lrn-fc-chips">${src}</div>` : ""}` });

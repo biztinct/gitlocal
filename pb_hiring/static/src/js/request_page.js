@@ -56,6 +56,8 @@ function setupRequest(form) {
 
     const apply = (res) => {
         if (!res || !res.ok) { return; }
+        const where = document.getElementById("pbrq-where");
+        if (where && res.where !== undefined) where.textContent = res.where ? ` · ${res.where}` : "";
         if (count) { count.textContent = String(res.answered); }
         if (bar && res.total) { bar.style.width = `${Math.round((res.answered * 100) / res.total)}%`; }
         for (const [key, ok] of Object.entries(res.answers || {})) {
@@ -81,7 +83,8 @@ function setupRequest(form) {
 
     const flush = async () => {
         if (closed || !pending.size) { return true; }
-        if (inflight) { await inflight; }
+        while (inflight) { await inflight; }
+        if (closed || !pending.size) { return !closed; }
         const body = Object.fromEntries(pending);
         pending.clear();
         say(form.dataset.saving || "Saving…");
@@ -95,13 +98,18 @@ function setupRequest(form) {
             try { res = await resp.json(); } catch { res = {}; }
             if (resp.status === 409) {
                 closed = true;
-                say(res.error || "This request is closed.", "bad");
+                say(res.error || form.dataset.closed, "bad");
+                return false;
+            }
+            if (resp.status === 400 && res.error) {
+                say(res.error, "bad");
                 return false;
             }
             if (!resp.ok || !res.ok) { throw new Error(res.error || String(resp.status)); }
             retry = 0;
             apply(res);
-            say(`${form.dataset.savedAt || "Saved"} · ${now()}`, "ok");
+            if (picker.validity.valid) say(`${form.dataset.savedAt || "Saved"} · ${now()}`, "ok");
+            else say(minimum.textContent, "bad");
             return true;
         }).catch(() => {
             // Put the answers back and try again later: a train tunnel must
@@ -126,6 +134,64 @@ function setupRequest(form) {
         say(form.dataset.typing || "…");
     };
 
+    // Keep the native multi-select as the submitted value, including when
+    // JavaScript is off. Only save the two answers together once valid.
+    const countries = form.elements.pb_reach_country_ids;
+    const picks = document.getElementById("pbrq-picks");
+    const minimum = document.getElementById("pbrq-min");
+    const picker = document.createElement("select");
+    picker.className = "pbrq-in";
+    picker.id = "pbrq-add-country";
+    minimum.htmlFor = picker.id;
+    countries.hidden = true;
+    countries.after(picker);
+    const drawCountries = () => {
+        form.dataset.reach = form.elements.pb_reach.value;
+        picker.replaceChildren(new Option(form.elements.country_id.options[0].text, ""));
+        picks.replaceChildren();
+        for (const option of countries.options) {
+            if (!option.selected) {
+                picker.add(new Option(option.text, option.value));
+            }
+        }
+        const selected = Array.from(countries.selectedOptions).sort((a, b) => a.dataset.rank - b.dataset.rank);
+        const incomplete = form.dataset.reach === "several" && selected.length < 2;
+        minimum.textContent = incomplete ? minimum.dataset.minimum : minimum.dataset.label;
+        picker.setCustomValidity(incomplete ? minimum.dataset.minimum : "");
+        for (const [index, option] of selected.entries()) {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "pbrq-choice is-on";
+            chip.textContent = option.text + " ×";
+            chip.addEventListener("click", () => {
+                option.selected = false;
+                saveReach();
+                (picks.children[index] || picker).focus();
+            });
+            picks.append(chip);
+        }
+    };
+    const saveReach = () => {
+        const reach = form.elements.pb_reach.value;
+        if (reach !== "several") countries.selectedIndex = -1;
+        drawCountries();
+        const ids = Array.from(countries.selectedOptions, o => o.value);
+        pending.delete("pb_reach");
+        pending.delete("pb_reach_country_ids");
+        if (!picker.validity.valid) {
+            say(minimum.textContent, "bad");
+            return;
+        }
+        pending.set("pb_reach", reach);
+        pending.set("pb_reach_country_ids", ids);
+        flush();
+    };
+    drawCountries();
+    picker.addEventListener("change", () => {
+        const option = Array.from(countries.options).find(o => o.value === picker.value);
+        if (option) option.selected = true;
+        saveReach();
+    });
     form.addEventListener("input", (ev) => {
         const el = ev.target;
         if (el.matches("input[type=text], input[type=number], textarea, input[type=date]")) { queue(el); }
@@ -138,6 +204,7 @@ function setupRequest(form) {
             }
         }
         if (el.type === "checkbox") { el.closest(".pbrq-toggle")?.classList.toggle("is-on", el.checked); }
+        if (el.name === "pb_reach") return saveReach();
         queue(el, true);
     });
     form.addEventListener("focusout", (ev) => {
@@ -166,8 +233,10 @@ function setupRequest(form) {
     form.addEventListener("submit", async (ev) => {
         if (form.dataset.sending) { return; }
         ev.preventDefault();
+        if (!picker.reportValidity()) return;
         const btn = document.getElementById("pbrq-send");
         if (btn) { btn.disabled = true; btn.classList.add("is-busy"); }
+        if (inflight) await inflight;
         await flush();
         form.dataset.sending = "1";
         form.submit();
@@ -185,7 +254,7 @@ function setupRequest(form) {
 
     // Leaving with unsaved answers: say so.
     window.addEventListener("beforeunload", (ev) => {
-        if (pending.size && !form.dataset.sending) { ev.preventDefault(); ev.returnValue = ""; }
+        if ((pending.size || inflight || !picker.validity.valid) && !form.dataset.sending) { ev.preventDefault(); ev.returnValue = ""; }
     });
 
     const problem = document.getElementById("pbrq-problem");
