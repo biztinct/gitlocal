@@ -13,31 +13,45 @@
 
       <div t-else="" class="pbhd-wrap">
 
-        <!-- ============================ hero ============================
-             The headline is ONE expression (R34): a sentence split across
-             several t-esc nodes loses the whitespace between them. -->
-        <div class="pbim-hero pbhd-hero">
-          <div t-if="!props.embedded" class="pbhd-hero__id">
-            <div class="pbim-eyebrow">
-              <span class="pbhd-i" t-out="ic('sun', 15)"/> Workforce <t t-if="managing"> · Settings</t>
+        <h1 t-if="!props.embedded" class="pbim-h1">Holiday calendars</h1>
+        <section class="hd-tools" aria-label="Calendar controls">
+          <div class="hd-line">
+            <div class="pbhd-view-tabs">
+              <button t-foreach="viewTabs" t-as="view" t-key="view.key" t-att-class="{on:state.view === view.key}"
+                      t-att-aria-pressed="state.view === view.key ? 'true' : 'false'"
+                      t-on-click="() => state.view = view.key" t-esc="view.label"/>
             </div>
-            <h1 class="pbim-h1">Holiday calendars</h1>
-          </div>
-          <div class="pbhd-headline">
-            <span class="pbhd-headline__ic" t-out="ic('sun', 20)"/>
-            <span class="pbhd-headline__tx" t-esc="headline"/>
-          </div>
-          <div class="pbhd-years" role="group" aria-label="Year">
+            <div class="pbhd-years" role="group" aria-label="Year">
             <button t-foreach="years" t-as="y" t-key="y" class="pbhd-year" t-att-class="{ 'is-on': y === state.year }" t-att-aria-current="y === state.year ? 'true' : false" t-on-click="() =&gt; this.pickYear(y)">
               <span t-esc="y"/>
             </button>
           </div>
-        </div>
-
-        <!-- ========================= the columns ========================= -->
-        <div class="pbhd-journey-bar"><div class="pbhd-view-tabs"><button t-foreach="viewTabs" t-as="view" t-key="view.key" t-att-class="{on:state.view === view.key}" t-on-click="() =&gt; state.view = view.key"><t t-esc="view.label"/></button></div><select t-if="state.view === 'month' or state.view === 'compare'" class="pbhd-select" aria-label="Filter by entity" t-model="state.company"><option value="all">All entities</option><option t-foreach="companyOptions" t-as="company" t-key="company.id" t-att-value="'' + company.id" t-esc="company.name"/></select><button t-if="canEdit" class="pbim-btn primary" t-on-click="() =&gt; this.startImport()">Import or copy</button>
-          <button t-if="canEdit and d.admin" class="pbim-btn ghost" t-on-click="newCalendar">+ Add calendar</button>
-        </div>
+          </div>
+          <div class="hd-line">
+            <div class="hd-country" t-if="state.view === 'year'" role="group" aria-label="Country of work">
+              <b>Country of work</b>
+              <button t-foreach="countries" t-as="c" t-key="c.country_code"
+                      t-att-aria-pressed="state.country === c.country_code ? 'true' : 'false'"
+                      t-on-click="() => state.country = c.country_code" t-esc="c.country"/>
+            </div>
+            <select t-if="state.view === 'month' or state.view === 'compare'" class="pbhd-select" aria-label="Filter by entity" t-model="state.company">
+              <option value="all">All entities</option>
+              <option t-foreach="companyOptions" t-as="company" t-key="company.id" t-att-value="'' + company.id" t-esc="company.name"/>
+            </select>
+            <div class="hd-actions">
+              <button t-if="canEdit and d.admin" class="pbim-btn ghost" t-on-click="newCalendar">+ Add calendar</button>
+              <button t-if="canEdit" class="pbim-btn ghost" t-on-click="() => this.startImport()">Import or copy</button>
+              <button t-if="state.view === 'year' and !canEdit" class="pbim-btn ghost" t-on-click="downloadYear">Download CSV</button>
+              <button t-if="state.view === 'year' and canEdit" class="pbim-btn primary hd-standard"
+                      t-att-disabled="state.busy or !hasStandard" t-on-click="openStandard">
+                <span t-out="ic('calendar', 15)"/>Add standard holidays
+              </button>
+            </div>
+          </div>
+          <div t-if="canEdit and state.view === 'year' and !state.busy and !hasStandard" class="hd-note">
+            No standard dates for this selection. Choose another year or import your own dates.
+          </div>
+        </section>
         <div t-if="state.newCal" class="wf-countries">
           <label>Company<select class="pbhd-select" t-model="state.newCal.company"><option t-foreach="companyOptions" t-as="co" t-key="co.id" t-att-value="'' + co.id" t-esc="co.name"/></select></label>
           <label>Country of work<select class="pbhd-select" t-model="state.newCal.code"><option t-foreach="d.choices" t-as="c" t-key="c.code" t-att-value="c.code" t-esc="c.name"/></select></label>
@@ -48,12 +62,8 @@
           <button class="pbim-btn ghost" t-on-click="() => state.newCal = null">Cancel</button>
         </div>
         <t t-if="state.view === 'year'">
-          <div class="wf-countries"><b>Country of work</b>
-            <button t-foreach="countries" t-as="c" t-key="c.country_code" t-att-class="state.country === c.country_code ? 'pbim-btn primary' : 'pbim-btn ghost'" t-on-click="() => state.country = c.country_code" t-esc="c.country"/>
-            <button class="pbim-btn ghost" t-on-click="downloadYear">Download CSV</button>
-          </div>
           <div class="pbto pbto--embedded wf-year">
-            <PbtoHolidays t-key="state.year + state.country" scope="{ country: state.country, include_calendars: true }" publicView="!canEdit" manage="canEdit" year="state.year" refreshKey="state.revision" onCountry="code => state.country = code" onChanged.bind="load"/>
+            <PbtoHolidays t-key="state.year + state.country" scope="{ country: state.country, include_calendars: true }" publicView="!canEdit" manage="canEdit" download.bind="downloadYear" year="state.year" refreshKey="state.revision" onCountry="code => state.country = code" onChanged.bind="load"/>
           </div>
         </t>
         <section t-if="state.view === 'month'" class="pbhd-month-panel"><div class="pbhd-month-head"><div><span class="pbim-eyebrow">PLAN TOGETHER</span><h2 t-esc="monthLabel"/></div><div><div class="pbhd-month-nav"><button class="pbim-btn ghost" aria-label="Previous month" t-on-click="() =&gt; this.changeMonth(-1)"><span t-out="ic('chevronLeft', 16)"/></button><button class="pbim-btn ghost" aria-label="Next month" t-on-click="() =&gt; this.changeMonth(1)"><span t-out="ic('chevron', 16)"/></button></div></div></div><div class="pbhd-calendar-scroll"><div class="pbhd-month-grid"><b t-foreach="weekdays" t-as="weekday" t-key="weekday_index" class="pbhd-weekday" t-esc="weekday"/><div t-foreach="calendarDays" t-as="day" t-key="day.iso" class="pbhd-day" t-att-class="{outside:!day.current,today:day.today}"><span class="pbhd-day-number" t-esc="day.day"/><div t-foreach="day.events" t-as="event" t-key="event.ekey" class="pbhd-day-event" t-att-class="'pbhd-ev--' + (event.kind or 'public') + (event.kind === 'collective' ? ' collective' : '')" t-att-title="event.company + ' · ' + event.name"><small t-esc="event.country"/><b t-esc="event.name"/></div></div></div></div><p class="pbhd-legend"><span class="pbhd-key pbhd-key--public">Public holiday</span><span class="pbhd-key pbhd-key--company">Company holiday</span><span class="pbhd-key pbhd-key--collective">Collective leave</span><span class="pbhd-legend-note">Every entry here changes how working days are counted for the people of that country.</span></p></section><section t-if="state.view === 'imports'" class="pbhd-review-panel"><span class="pbim-eyebrow">REVIEW AND PUBLISH</span><h2>Calendar versions</h2><p>Import a draft, resolve differences, then publish to the working calendar. Each version keeps its source and decisions.</p><div t-if="!state.workspace.batches.length" class="pbim-empty">No calendar versions yet. Import a calendar to start a review.</div><div t-foreach="state.workspace.batches" t-as="batch" t-key="batch.id" class="pbhd-version"><div><b t-esc="batch.name"/><p t-esc="batch.source"/></div><span class="pbim-badge" t-att-class="batch.state === 'published' ? 'ok' : 'pbhd-badge-wait'" t-esc="batchBadge(batch)"/><button class="pbim-btn ghost" t-on-click="() =&gt; this.openBatch(batch)">Open version</button><button t-if="batch.state === 'published' and canEdit" class="pbim-btn ghost" t-on-click="() => this.restoreBatch(batch)">Copy for review</button></div></section><section t-if="state.view === 'policies'" class="pbhd-review-panel"><div class="pbhd-month-head"><div><span class="pbim-eyebrow">POLICY REFERENCE</span><h2>Leave, clearly explained.</h2></div></div><p>This reference does not change leave allocations. Entries marked “HR review needed” are draft source information.</p><div t-if="!state.workspace.policies.length" class="pbim-empty">Add your company’s leave policy reference to make it available here.</div><div class="pbhd-policy-scroll"><table t-if="state.workspace.policies.length" class="pbhd-policy-table"><thead><tr><th>Leave category</th><th>Country</th><th>Entitlement</th><th>Carry-forward / rule</th><th>Review</th></tr></thead><tbody><tr t-foreach="state.workspace.policies" t-as="policy" t-key="policy.id"><td t-esc="policy.name"/><td t-esc="policy.country"/><td t-esc="policy.entitlement"/><td t-esc="policy.carry_rule"/><td><span class="pbim-badge" t-att-class="policy.reviewed ? 'ok' : 'pbhd-badge-wait'" t-esc="policyBadge(policy)"/></td></tr></tbody></table></div></section><div class="pbhd-cols" t-if="state.view === 'compare'">
@@ -181,8 +191,8 @@
         </div>
       </div>
     <div t-if="state.importing" class="pbim-modal-scrim pbhd-scrim"><div class="pbim-modal pbhd-import-modal" role="dialog" aria-modal="true" aria-label="Calendar review"><div class="pbim-modal__head"><div><span class="pbim-eyebrow">IMPORT → REVIEW → PUBLISH</span><h2>Review holidays for <t t-esc="state.year"/></h2></div><button class="pbim-btn ghost" aria-label="Close" t-on-click="() =&gt; this.closeImport()">×</button></div><div class="pbim-modal__body"><t t-if="!state.importing.batch"><label class="pbhd-import-field">Entity<select class="pbhd-select" t-model="state.importing.company_id" t-att-disabled="!!state.importing.lines" t-on-change="ev => state.importing.country = d.companies.find(c => String(c.company_id || c.id) === ev.target.value)?.country_code || ''"><option value="">Choose entity</option><option t-foreach="companyOptions" t-as="company" t-key="company.id" t-att-value="'' + company.id" t-esc="company.name"/></select></label><label t-if="importCountries.length" class="pbhd-import-field">Country of work<select class="pbhd-select" t-model="state.importing.country" t-att-disabled="!!state.importing.lines"><option t-foreach="importCountries" t-as="ic_col" t-key="ic_col.key" t-att-value="ic_col.country_code" t-esc="ic_col.country"/></select></label><div class="wf-countries">
-          <button t-if="Object.keys(standardDates).length" class="pbim-btn primary" t-att-disabled="!!state.importing.lines" t-on-click="() => this.fillDates(false)">Add standard holidays · <t t-esc="state.year"/></button>
-          <span t-else="">No standard dates for this year. Paste your local dates below.</span>
+          <button t-if="Object.keys(standardDates).length and !state.importing.lines" class="pbim-btn primary" t-att-disabled="!!state.importing.lines" t-on-click="() => this.fillDates(false)">Add standard holidays · <t t-esc="state.year"/></button>
+          <span t-elif="!Object.keys(standardDates).length">No standard dates for this year. Paste your local dates below.</span>
           <button class="pbim-btn ghost" t-att-disabled="!!state.importing.lines" t-on-click="() => this.fillDates(true)">Copy last year</button>
           <label>Load CSV · Name, Start, End, Type<input type="file" accept=".csv,text/csv" t-att-disabled="!!state.importing.lines" t-on-change="importCsv"/></label>
           <p>Check dates against local announcements. Edit names and dates below before review. Existing days are skipped. Clear the list to change countries.</p>

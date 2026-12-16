@@ -54,6 +54,7 @@ export class PbtoHolidays extends Component {
     static components = { PbHolidays, PbtoHolidayFix };
     static props = {
         scope: { type: Object },
+        download: { type: Function, optional: true },
         publicView: { type: Boolean, optional: true },
         manage: { type: Boolean, optional: true },
         year: { type: Number, optional: true },
@@ -124,7 +125,19 @@ export class PbtoHolidays extends Component {
     get canPrev() { return this.years.length && this.state.year > this.years[0]; }
     get canNext() { return this.years.length && this.state.year < this.years[this.years.length - 1]; }
     get kinds() { return this.d.kinds || []; }
-    get title() { return _t("Holiday calendar %s", this.state.year); }
+    get title() {
+        if (!this.props.year || this.showCompare || !this.v.name) return _t("Holiday calendar %s", this.state.year);
+        return _t("%(country)s · %(year)s", {country: this.v.name, year: this.state.year});
+    }
+    get yearSummary() {
+        const dates = Object.keys(this.v.days || {}).sort();
+        if (!dates.length) return _t("No holidays yet");
+        const next = dates.find(day => day >= this.d.today);
+        if (!next) return _t("No more holidays this year");
+        return _t("%(date)s · %(name)s", {
+            date: DateTime.fromISO(next).toFormat("d MMM"), name: this.v.days[next].name,
+        });
+    }
     get catchup() { return this.d.catchup || {}; }
     get catchupLines() {
         if (this.countryMode) { return this.catchup.sentence ? [this.catchup] : []; }

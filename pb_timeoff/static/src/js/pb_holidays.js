@@ -259,32 +259,17 @@ export class PbHolidays extends Component {
         ];
     }
 
-    /**
-     * The headline, built as ONE expression.
-     *
-     * A sentence split across several `t-esc` nodes loses the whitespace
-     * between them and reads "Next: Tếton Tue" (R34).
-     */
-    get headline() {
-        const n = this.d.next || this.d.next_ahead;
-        if (!n) {
-            return _t("No public holidays are on any calendar yet.");
-        }
-        const away = n.days_away;
-        const when = away <= 0 ? _t("today")
-            : away === 1 ? _t("tomorrow")
-            : _t("%s away", counted(away, _t("day"), _t("days")));
-        const line = _t("Next: %(what)s at %(where)s on %(when_date)s — %(away)s",
-                        { what: n.name, where: n.company,
-                          when_date: n.label || n.date, away: when });
-        // The year being looked at runs out before the question does, so the
-        // sentence says which year it has had to look past. Built as ONE
-        // expression: a sentence split across several `t-esc` nodes loses the
-        // whitespace between them (R34).
-        return this.d.next
-            ? line
-            : _t("Nothing else in %(year)s. %(line)s",
-                 { year: this.state.year, line });
+    get hasStandard() {
+        return Object.keys(this.state.workspace.standards?.[this.state.country] || {}).length > 0;
+    }
+    async openStandard() {
+        if (this.state.busy || !this.hasStandard) return;
+        const matches = this.d.companies.filter(c => c.country_code === this.state.country);
+        const target = matches.find(c => String(c.company_id || c.id) === this.state.company) || matches[0];
+        if (!target) return;
+        this.startImport(target);
+        await this.fillDates(false);
+        if (!this.state.importing.lines) this.state.importing = null;
     }
 
     columnNote(col) {

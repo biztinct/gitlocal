@@ -453,3 +453,59 @@
     color: var(--pbim-ink, #1B1733); background: var(--pbim-soft, #F1F4F9); border-radius: 10px; padding: 8px 10px;
     > span:first-child { flex: none; margin-top: 1px; color: var(--pbim-muted, #64748B); }
     &.is-bad { background: #FCE7EF; color: #9F1239; > span:first-child { color: #9F1239; } } }
+
+// The Settings page owns scrolling. Let the entire year and list size the panel.
+.pbsf-embed--holidays > .pbhd.pbim-page {
+    height: auto;
+    overflow: visible;
+}
+.pbhd {
+    .pbhd-wrap { gap: 12px; min-width: 0; }
+    .hd-tools {
+        background: var(--pbim-surface, #fff);
+        border: 1px solid var(--pbim-line, #dce2ed);
+        border-radius: 15px;
+        padding: 0 14px;
+        box-shadow: 0 2px 6px rgba(34,31,75,.035);
+        .hd-line, .hd-country, .hd-actions, .pbhd-years {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+        }
+        .hd-line { padding: 10px 0; gap: 10px; }
+        .hd-line + .hd-line { border-top: 1px solid var(--pbim-line, #e0e5ef); }
+        .hd-country, .pbhd-view-tabs { margin-right: auto; }
+        .hd-country b { color:#4b5974; font-size:12px; margin-right:4px; }
+        .pbhd-view-tabs button, .hd-country button, .pbhd-year {
+            padding: 7px 11px; font-size: 13px; line-height: 18px; font-weight: 600;
+            background: transparent; color: #445370; border: 0; border-radius: 8px;
+            &:hover { background: #efeffa; color: #33277f; }
+        }
+        .pbhd-view-tabs button.on { color: #47369d; background: #eeebfb; }
+        .hd-country button { border: 1px solid #d8dfed; border-radius: 18px; }
+        .pbhd-years { gap: 1px; padding: 3px; background: #f2f4fa; border-radius: 10px; }
+        .pbhd-year { padding: 5px 10px; }
+        .pbhd-year.is-on, .hd-country button[aria-pressed=true] {
+            background: #5545ac; border-color: #5545ac;
+            &, span { color: #fff !important; }
+        }
+        .pbim-btn { min-height: 34px; font-size: 13px; padding: 7px 11px; }
+        .hd-standard:not(:disabled) { background: #5545ac; color: white; }
+        .hd-standard:not(:disabled):hover { background: #403186; }
+        .hd-standard:disabled { opacity: 1; background: #eef1f7; color: #495571; }
+        .hd-actions { margin-left: auto; }
+    }
+    .wf-year .panel-h { padding: 12px 16px; gap: 8px; }
+    .hd-summary { font-size: 13px; color: #485975; overflow-wrap: anywhere; }
+    .wf-year .hol-cols { padding-top: 10px; }
+    .wf-year .mm .gr span.we { color: #485975; }
+    .wf-year .mm .gr em { color: #52617b; }
+    .wf-year .hl.past { opacity: 1; }
+    @media (max-width: 767px) {
+        .hd-tools { padding: 0 8px; }
+        .hd-tools .hd-actions { margin-left: 0; }
+        .hd-tools .pbhd-year { padding: 5px 7px; }
+        .hd-tools .pbhd-view-tabs button, .hd-tools .hd-country button { padding: 6px 8px; }
+        .hd-tools .hd-standard { order: -1; width: 100%; justify-content: center; }
+        .wf-year .panel-h { padding: 10px; }
+    }
+}
+.pbto .hd-note, .pbhd .hd-note { color: #485975; padding: 8px 12px; font-size: 13px; }

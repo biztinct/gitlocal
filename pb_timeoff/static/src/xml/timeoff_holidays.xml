@@ -9,6 +9,7 @@
     <section class="pbto-panel pbto-cal pbto-hol">
       <div class="panel-h">
         <div class="ttl"><span t-out="ic('sun', 18)"/> <t t-esc="title"/></div>
+        <span t-if="props.year and countryMode and !showCompare and !state.loading" class="hd-summary" t-esc="yearSummary"/>
         <span class="sp"/>
         <div t-if="countryMode" class="seg" role="group" aria-label="How to show the holidays">
           <button t-if="!props.year or showCompare" type="button" t-attf-class="{{ showCompare ? '' : 'on' }}" t-att-aria-pressed="showCompare ? 'false' : 'true'"
@@ -21,9 +22,10 @@
           <b t-esc="state.year"/>
           <button type="button" class="icb" aria-label="Next year" title="Next year" t-att-disabled="!canNext" t-on-click="() => this.setYear(1)"><span t-out="ic('chevronR', 16)"/></button>
         </div>
-        <t t-if="canAdd">
-          <button type="button" class="pbto-btn tiny primary" t-on-click="() => this.openDialog('one')"><span t-out="ic('plus', 14)"/><span>Add a day</span></button>
-          <button type="button" class="pbto-btn tiny ghost" t-on-click="() => this.openDialog('import')"><span t-out="ic('upload', 14)"/><span>Import calendar</span></button>
+        <t t-if="canAdd and !showCompare">
+          <button type="button" class="pbto-btn tiny ghost" t-on-click="props.download">Download CSV</button>
+          <button type="button" class="pbto-btn tiny ghost" t-on-click="() => this.openDialog('many')">Paste a list</button>
+          <button type="button" class="pbto-btn tiny primary" t-on-click="() => this.openDialog('one')"><span t-out="ic('plus', 14)"/>Add a day</button>
         </t>
       </div>
 
@@ -79,20 +81,9 @@
         </t>
 
         <!-- ================= Year view, one country ================= -->
-        <t t-else=""><t t-if="!(v.holidays or []).length">
-          <div class="pbto-empty hol-empty">
-            <span class="i" t-out="ic('sun', 30)"/>
-            <div class="t" t-esc="emptyCountryText"/>
-            <div t-if="canAdd" class="s">Add them in one of three ways.</div>
-            <div t-elif="props.manage and !(d.targets or []).length" class="s">No working-hours calendar is set to this country yet. Set one under Working-hours calendars below.</div>
-            <div t-else="" class="s">Your HR team can add holidays in Workforce settings.</div>
-            <div t-if="canAdd" class="hol-ways">
-              <button type="button" class="pbto-btn primary" t-on-click="() => this.openDialog('one')"><span t-out="ic('plus', 14)"/><span>Add a day</span></button>
-              <button type="button" class="pbto-btn ghost" t-on-click="() => this.openDialog('import')"><span t-out="ic('upload', 14)"/><span>Import calendar</span></button>
-              <button type="button" class="pbto-btn ghost" t-on-click="() => this.openDialog('many')"><span t-out="ic('list', 14)"/><span>Paste a list</span></button>
-            </div>
-          </div>
-        </t>
+        <t t-else="">
+          <div t-if="!props.year and !(v.holidays or []).length" class="hd-note" t-esc="emptyCountryText"/>
+          <div t-if="props.manage and !(d.targets or []).length" class="hd-note">Add a working calendar for this country first.</div>
           <div t-attf-class="hol-cols {{ state.loading ? 'is-busy' : '' }}">
             <div class="hol-left">
               <div class="hol-key">

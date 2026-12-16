@@ -237,7 +237,7 @@ const BUILDERS = {
     // ---- P8c. The Workforce set-up studio is itself a guided-studio shell: it sits in a window-high frame and the
     // outer page's shell rules are kept away from it (settings_studio.scss, P8c). Its tag, never the old
     // `pb_workforce_setup` (pb_workforce_setup's takeover maps that one; without the module it is the old panel).
-    holiday_board: () => clientAction("pb_holidays", "pbsf-embed--tall"),
+    holiday_board: () => clientAction("pb_holidays", "pbsf-embed--holidays"),
     workforce_setup: () => clientAction("pb_workforce_setup_studio", "pbsf-embed--tall pbsf-embed--studio"),
     // Workflow Studio is an iframe app (pb_lifecycle): the frame keeps the iframe's own 600px minimum
     workflow_studio: () => clientAction("pb_workflow_studio", "pbsf-embed--tall pbsf-embed--frame"),

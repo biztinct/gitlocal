@@ -102,7 +102,7 @@
           </t>
         </t>
         <t t-else="">
-          <p t-if="step.cards.length" class="pbsf-source" aria-live="polite">
+          <p t-if="step.cards.length and (inplace(step) || {}).embed !== 'holiday_board'" class="pbsf-source" aria-live="polite">
             <t t-out="icon('info', 15)"/><t t-if="!loading" t-esc="sourceText"/>
             <span t-else="" class="pbgs-skel pbsf-skel-l"/>
           </p>
