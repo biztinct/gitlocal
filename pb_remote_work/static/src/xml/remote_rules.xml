@@ -31,7 +31,7 @@
 </t>
 
 <t t-name="pb_remote_work.RemoteRules">
-<section class="pbim pbgs pbrr" aria-label="Remote work rules">
+<section class="pbim pbgs pbrr" aria-label="Remote work rules" t-ref="root">
   <div t-if="state.loading" class="pbrr-card pbrr-skel" role="status" aria-busy="true">
     <span class="pbrr-skel-l"/><span class="pbrr-skel-l pbrr-skel-l--short"/><span class="visually-hidden">Loading the remote work rules</span>
   </div>

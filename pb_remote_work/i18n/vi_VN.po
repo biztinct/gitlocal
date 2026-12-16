@@ -3384,3 +3384,54 @@ msgstr ""
 msgid "Your requests are still below. You can withdraw one that is waiting."
 msgstr ""
 "Các yêu cầu của bạn vẫn ở bên dưới. Bạn có thể rút lại yêu cầu đang chờ."
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_biz_approval_decision
+msgid "Approval Decision"
+msgstr "Quyết định phê duyệt"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_biz_approval_delegation
+msgid "Approval Hand-over"
+msgstr "Bàn giao phê duyệt"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__rw_cover_ids
+msgid "Covering hand-overs"
+msgstr "Các bàn giao đang thay thế"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid ""
+"Stop using these rules? Your changes that are not saved will be lost. Staff "
+"will no longer see Remote work. Requests already sent stay as they are."
+msgstr ""
+"Ngừng dùng các quy định này? Những thay đổi chưa lưu của bạn sẽ bị mất. Nhân"
+" viên sẽ không còn thấy mục Làm việc từ xa. Các yêu cầu đã gửi vẫn giữ "
+"nguyên."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid ""
+"The company and the country of remote work rules cannot change. To cover "
+"another company or country, add new rules for it."
+msgstr ""
+"Không thể đổi công ty và quốc gia của quy định làm việc từ xa. Để áp dụng "
+"cho công ty hoặc quốc gia khác, hãy thêm quy định mới cho nơi đó."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "not a working day"
+msgstr "không phải ngày làm việc"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"%s does not work on these office days, so they are never asked to come in."
+msgstr ""
+"%s không làm việc vào các ngày lên văn phòng này, nên họ không bao giờ được "
+"yêu cầu lên văn phòng."

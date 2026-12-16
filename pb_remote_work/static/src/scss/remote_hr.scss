@@ -52,7 +52,12 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
     .pbrr-lead { margin: 2px 0 14px; }
     .pbrr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 20px; }
     main, aside { min-width: 0; }
-    aside { align-self: start; position: sticky; top: 0; }
+    // the floating helper button sits in the bottom right corner, over this
+    // column: the side panel ends above it and scrolls on its own, so the
+    // button never covers the try-it panel at any scroll position
+    aside { align-self: start; position: sticky; top: 0;
+            max-height: calc(100vh - var(--pbrr-chrome, 46px) - 112px); overflow-y: auto;
+            overscroll-behavior: contain; scrollbar-gutter: stable; }
     .pbrr-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
     .pbrr-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
     .pbrr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -156,7 +161,7 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
 
     @media (max-width: 1179px) {
         .pbrr-layout { grid-template-columns: minmax(0, 1fr); }
-        aside { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+        aside { position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
     }
     @media (max-width: 759px) {
         // keep room under the last panel for the floating helper button

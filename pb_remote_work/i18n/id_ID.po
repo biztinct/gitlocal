@@ -3418,3 +3418,54 @@ msgid "Your requests are still below. You can withdraw one that is waiting."
 msgstr ""
 "Permintaan Anda masih ada di bawah. Anda bisa menarik permintaan yang masih "
 "menunggu."
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_biz_approval_decision
+msgid "Approval Decision"
+msgstr "Keputusan persetujuan"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_biz_approval_delegation
+msgid "Approval Hand-over"
+msgstr "Serah terima persetujuan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__rw_cover_ids
+msgid "Covering hand-overs"
+msgstr "Serah terima yang menggantikan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid ""
+"Stop using these rules? Your changes that are not saved will be lost. Staff "
+"will no longer see Remote work. Requests already sent stay as they are."
+msgstr ""
+"Berhenti memakai aturan ini? Perubahan Anda yang belum disimpan akan hilang."
+" Karyawan tidak akan melihat Kerja jarak jauh lagi. Permintaan yang sudah "
+"dikirim tetap seperti semula."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid ""
+"The company and the country of remote work rules cannot change. To cover "
+"another company or country, add new rules for it."
+msgstr ""
+"Perusahaan dan negara pada aturan kerja jarak jauh tidak bisa diubah. Untuk "
+"perusahaan atau negara lain, tambahkan aturan baru untuknya."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "not a working day"
+msgstr "bukan hari kerja"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"%s does not work on these office days, so they are never asked to come in."
+msgstr ""
+"%s tidak bekerja pada hari-hari ke kantor ini, jadi mereka tidak pernah "
+"diminta datang ke kantor."

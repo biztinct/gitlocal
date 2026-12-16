@@ -24,9 +24,10 @@
 import re
 import threading
 import uuid
+from datetime import timedelta
 from unittest.mock import patch
 
-from odoo import SUPERUSER_ID, api, http
+from odoo import SUPERUSER_ID, api, fields, http
 from odoo.exceptions import AccessError, UserError
 from odoo.modules.registry import Registry
 from odoo.orm import environments
@@ -211,7 +212,12 @@ class TestRemoteReview(ReviewFixtures, TransactionCase):
         # HR of the company reads them all
         hr_detail = rec.with_user(self.hr_mgr_user)._approval_detail(self.request_of(rec))
         self.assertTrue(private <= {r['head'] for r in hr_detail['rows']}, hr_detail)
-        # a cover seated in the manager's place reads them too
+        # a cover seated in the manager's place, while their hand-over runs,
+        # reads them too (the engine seats a cover when the step opens)
+        self.env['biz.approval.delegation'].sudo().create({
+            'company_id': self.company.id, 'principal_user_id': self.mgr_user.id,
+            'delegate_user_id': self.standin_user.id, 'reason': 'DEMO away',
+            'date_to': fields.Date.context_today(self.env['res.users']) + timedelta(days=3)})
         seat = self.active_step(rec).seat_ids[:1]
         seat.sudo().write({'acting_user_id': self.standin_user.id})
         rec.invalidate_recordset()
@@ -233,10 +239,10 @@ class TestRemoteReview(ReviewFixtures, TransactionCase):
         with self.assertRaisesRegex(UserError, 'Someone else changed these rules'):
             hr.rules_save(self.policy.id, {'days_per_year': 30}, first)
         self.assertNotEqual(self.policy.days_per_year, 30)
-        hr.rules_save(self.policy.id, {'days_per_year': 30}, second)
+        third = hr.rules_save(self.policy.id, {'days_per_year': 30}, second)['values']['revision']
         self.assertEqual(self.policy.days_per_year, 30)
         # stop and start move it on too
-        stopped = hr.rules_stop(self.policy.id)['values']['revision']
+        stopped = hr.rules_stop(self.policy.id, third)['values']['revision']
         self.assertEqual(int(stopped), int(second) + 2)
 
     # ------------------------------------------------------- 5. other company
@@ -263,7 +269,8 @@ class TestRemoteReview(ReviewFixtures, TransactionCase):
         other_hr.browse(own.id).write({'note': 'DEMO fine'})
         self.assertEqual(own.note, 'DEMO fine')
         # the rules themselves cannot be moved into another company either
-        with self.assertRaises(AccessError):
+        # (no rules change company at all since the third check)
+        with self.assertRaises(UserError):     # AccessError is a UserError too
             self.env(user=self.other_hr_user)['pb.remote.policy'].browse(theirs.id).write(
                 {'company_id': self.company.id})
 

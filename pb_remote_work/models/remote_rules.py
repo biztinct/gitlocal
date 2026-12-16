@@ -515,6 +515,21 @@ class PbRemoteRules(models.AbstractModel):
         return out
 
     @api.model
+    def _rw_work_days(self, cal_ids, first, last):
+        """``{calendar id: set of dates}`` the people on each calendar work,
+        counted as `working_days` counts them: days with working time on the
+        calendar; no calendar, or flexible hours, Monday to Friday. Holidays
+        are a separate question (`_cal_holidays`)."""
+        T = self.env['pb.timeoff'].sudo()
+        Cal = self.env['resource.calendar'].sudo()
+        out = {}
+        for cid, days in T._cal_working(list(cal_ids), first, last).items():
+            cal = Cal.browse(cid).exists() if cid else Cal
+            out[cid] = {d for d in days if d.weekday() < 5} \
+                if (not cal or cal.flexible_hours) else set(days)
+        return out
+
+    @api.model
     def office_days(self, employees, first, last):
         """``{employee id: {date: {'kind', 'label'}}}`` for the days from
         ``first`` to ``last`` that are office days of each person, read in
@@ -529,8 +544,9 @@ class PbRemoteRules(models.AbstractModel):
 
         Nobody else gets a day: people no rules in use cover, rules with
         office days off, job titles left out, people with a current remote
-        arrangement, and any day that is a public holiday of that person
-        (skipped; the cycle does not move). It never creates a shift and
+        arrangement, any day that is a public holiday of that person, and any
+        day the person does not work on their own working hours (a day off of
+        a part-time schedule): skipped, and the cycle does not move. It never creates a shift and
         never touches attendance, lateness or pay: it is only words."""
         emps = employees.sudo().exists() if employees else self.env['hr.employee']
         out = {}
@@ -564,6 +580,7 @@ class PbRemoteRules(models.AbstractModel):
         T = self.env['pb.timeoff'].sudo()
         places = T._cal_emp_calendars(emp_ids)
         holidays = T._cal_holidays(set(places.values()), first, last)
+        work = self._rw_work_days({place[0] for place in places.values()} | {0}, first, last)
         leave_days = defaultdict(set)
         Leave = self.env['hr.leave'].sudo()
         for lv in Leave.search([('employee_id', 'in', emp_ids), ('state', '=', 'validate'),
@@ -583,11 +600,13 @@ class PbRemoteRules(models.AbstractModel):
                 d += timedelta(days=1)
         words = {'office': _("Office day"), 'remote': _("Remote work"), 'leave': _("On leave")}
         for emp_id, pol in cover.items():
-            hol = holidays.get(places.get(emp_id), {})
+            place = places.get(emp_id) or (0, 0)
+            hol = holidays.get(place, {})
+            works = work.get(place[0], set())
             ends = arrangements.get(emp_id, [])
             days = {}
             for day in dates_of[pol.id]:
-                if hol.get(day):
+                if hol.get(day) or day not in works:
                     continue
                 if any(end is False or end is None or day <= end for end in ends):
                     continue
@@ -610,7 +629,7 @@ class PbRemoteRules(models.AbstractModel):
         is still an office day). Only rules with office days; one read of
         the people and one of their holidays."""
         pol = policy.sudo()
-        skipped = [o['date'] for o in preview or [] if o.get('skipped')]
+        skipped = [o['date'] for o in preview or [] if o.get('skipped') and o.get('reason') == 'holiday']
         Emp = self.env['hr.employee'].sudo()
         if not skipped or not pol.office_days_on or not pol.country_id.code \
                 or 'payroll_country' not in Emp._fields:
@@ -625,9 +644,15 @@ class PbRemoteRules(models.AbstractModel):
         T = self.env['pb.timeoff'].sudo()
         places = T._cal_emp_calendars(emps.ids)
         holidays = T._cal_holidays(set(places.values()), min(skipped), max(skipped))
+        work = self._rw_work_days({place[0] for place in places.values()} | {0},
+                                  min(skipped), max(skipped))
         out = []
         for day in skipped:
-            n = sum(1 for emp_id in emps.ids if not holidays.get(places.get(emp_id), {}).get(day))
+            n = 0
+            for emp_id in emps.ids:
+                place = places.get(emp_id) or (0, 0)
+                if day in work.get(place[0], set()) and not holidays.get(place, {}).get(day):
+                    n += 1
             if n:
                 out.append({'date': day, 'count': n})
         return out
@@ -635,9 +660,11 @@ class PbRemoteRules(models.AbstractModel):
     @api.model
     def office_preview(self, policy, today, count=6, employee=None):
         """The next ``count`` office days from ``today`` for the rules
-        screen: ``[{date, skipped, holiday}]``. A holiday of the sample
-        person (or of the company's own working hours) is listed as skipped,
-        with its name; skipped days do not count toward ``count``."""
+        screen: ``[{date, skipped, reason, holiday}]``. A holiday of the
+        sample person (or of the company's own working hours) is listed as
+        skipped, with its name (``reason`` ``holiday``); so is a day they do
+        not work (``reason`` ``off``, as `office_days` tells that person).
+        Skipped days do not count toward ``count``."""
         pol = policy.sudo()
         if not (pol.office_days_on and pol.office_first_date):
             return []
@@ -650,12 +677,22 @@ class PbRemoteRules(models.AbstractModel):
         else:
             place = (pol.company_id.resource_calendar_id.id or 0, pol.company_id.id)
         hol = T._cal_holidays({place}, today, last).get(place, {}) if dates else {}
+        works = self._rw_work_days({place[0]}, today, last).get(place[0], set()) if dates else set()
         out, kept = [], 0
         for day in dates:
             names = hol.get(day) or []
-            out.append({'date': day, 'skipped': bool(names),
-                        'holiday': ', '.join(h['name'] for h in names)})
-            if not names:
+            if names:
+                row = {'date': day, 'skipped': True, 'reason': 'holiday',
+                       'holiday': ', '.join(h['name'] for h in names)}
+            elif day not in works:
+                row = {'date': day, 'skipped': True, 'reason': 'off',
+                       'holiday': self.env._("not a working day")}
+            else:
+                row = {'date': day, 'skipped': False, 'reason': '', 'holiday': ''}
+            out.append(row)
+            if len(out) >= count + 2:       # a short list, even for someone who is never in
+                break
+            if not row['skipped']:
                 kept += 1
                 if kept >= count:
                     break

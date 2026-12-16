@@ -41,6 +41,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools.misc import format_datetime
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import manager_step, route
 
@@ -196,10 +197,19 @@ class PbRemoteWork(models.Model):
     decided_at = fields.Datetime(string='Decided on', readonly=True)
 
     #: A seat is also a read (ledger AM60): an approver reads the request
-    #: through this, and nothing else.
+    #: through this, and nothing else. REBUILT, never only added to
+    #: (`_rw_sync_readers`): whoever holds an open seat now, plus whoever
+    #: actually decided a step. Somebody a step was moved away from, before
+    #: they decided, drops out.
     seat_user_ids = fields.Many2many(
         'res.users', 'pb_remote_work_seat_rel', 'request_id', 'user_id',
         string='Asked to decide', copy=False)
+    #: The hand-overs that put a cover on an open seat. The read rule lets the
+    #: cover in only while the hand-over runs (state and dates are checked at
+    #: the read), so a hand-over that ends closes the door that same day.
+    rw_cover_ids = fields.Many2many(
+        'biz.approval.delegation', 'pb_remote_work_cover_rel', 'request_id',
+        'delegation_id', string='Covering hand-overs', copy=False)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -426,14 +436,72 @@ class PbRemoteWork(models.Model):
         n = int(self.sudo().working_days or 0)
         return self.env._("1 working day") if n == 1 else self.env._("%s working days", n)
 
+    # ------------------------------------------------------------- readers
+    def _rw_approval_requests(self):
+        self.ensure_one()
+        return self.env['biz.approval.request'].sudo().search(
+            [('res_model', '=', self._name), ('res_id', '=', self.id)])
+
+    def _rw_readers(self):
+        """``(users, hand-overs)`` who may read this request as an approver.
+
+        users: whoever holds an OPEN seat on any attempt (a step still to be
+        decided, now or later), plus whoever actually decided a step (approved,
+        sent back or turned down: the decision rows, and the seats that say so).
+        hand-overs: for an open seat a cover acts on, the hand-over that put
+        them there. The cover reads only while it runs (checked at the read).
+        A seat moved to someone else (``reassigned``) or no longer needed
+        (``closed``) counts for nobody who did not decide."""
+        self.ensure_one()
+        requests = self._rw_approval_requests()
+        Delegation = self.env['biz.approval.delegation'].sudo()
+        users = requests.decision_ids.filtered(
+            lambda d: d.action in ('approve', 'return', 'reject')).user_id
+        covers = Delegation
+        for seat in requests.seat_ids:
+            if seat.status in ('approved', 'returned', 'rejected'):
+                users |= seat.acting_user_id
+            if seat.status != 'open':
+                continue
+            users |= seat.user_id
+            acting = seat.acting_user_id
+            if acting and acting != seat.user_id:
+                covers |= Delegation.search([
+                    ('principal_user_id', '=', seat.user_id.id),
+                    ('delegate_user_id', '=', acting.id),
+                    ('company_id', '=', seat.request_id.company_id.id),
+                    ('state', 'in', ('draft', 'active'))])
+        return users, covers
+
+    def _rw_sync_readers(self):
+        """Rebuild the stored readers from the seats and decisions as they are
+        now. Called whenever a seat, a decision or a hand-over changes."""
+        for rec in self.sudo().exists():
+            users, covers = rec._rw_readers()
+            if set(users.ids) != set(rec.seat_user_ids.ids) \
+                    or set(covers.ids) != set(rec.rw_cover_ids.ids):
+                with feature_writes():
+                    rec.write({'seat_user_ids': [(6, 0, users.ids)],
+                               'rw_cover_ids': [(6, 0, covers.ids)]})
+
+    @api.model
+    def _rw_sync_for_requests(self, approval_requests):
+        ids = {r.res_id for r in approval_requests.sudo()
+               if r.res_model == self._name and r.res_id}
+        if ids:
+            self.sudo().browse(sorted(ids))._rw_sync_readers()
+
     def _rw_private_ok(self, request=None):
         """May the person reading (``self.env.uid``, kept under sudo) see the
         private answers: why, the phone and the address while away?
 
-        Only the person asking, HR of the request's company, and somebody
-        seated on the request (the approver, or whoever covers for them).
-        Everyone else who can see the request (a senior manager through
-        "My team") reads the rest of it without those three."""
+        Only the person asking, HR of the request's company, whoever holds an
+        open seat now, a cover whose hand-over is running today, and anyone who
+        actually decided a step. Everyone else who can see the request (a
+        senior manager through "My team", an approver the step was moved away
+        from before they decided) reads the rest of it without those three.
+        Worked out afresh from the seats and decisions, never from the stored
+        list. ``request`` is accepted for the callers and not needed."""
         self.ensure_one()
         rec = self.sudo()
         uid = self.env.uid
@@ -444,9 +512,12 @@ class PbRemoteWork(models.Model):
             return True
         if user.has_group('hr.group_hr_user') and rec.company_id in user.company_ids:
             return True
-        request = request or rec.approval_request_id
-        seats = request.sudo().step_ids.seat_ids if request else self.env['biz.approval.request.seat']
-        return uid in (seats.acting_user_id | seats.user_id | seats.backup_user_id).ids
+        users, covers = rec._rw_readers()
+        if uid in users.ids:
+            return True
+        today = fields.Date.context_today(rec)
+        return any(c.delegate_user_id.id == uid and c.state in ('draft', 'active')
+                   and c.date_from <= today <= c.date_to for c in covers)
 
     def _approval_detail(self, request):
         self.ensure_one()
@@ -476,6 +547,41 @@ class PbRemoteWork(models.Model):
                  for item in rec.item_ids[:20]]
         return {'title': _('The request'),
                 'columns': [], 'rows': rows, 'chips': chips, 'note': ''}
+
+    # ------------------------------------- words in the reader's language
+    #: The step names the default route is laid with, as saved (English).
+    #: A step somebody renamed in the route builder keeps their own words.
+    _RW_STEP_WORDS = {'mgr': 'Their manager', 'head': 'Country head', 'ceo': 'CEO', 'hr': 'HR is told'}
+
+    def _approval_title(self, request):
+        """The request's title in the reader's language (saved in the sender's)."""
+        self.ensure_one()
+        rec = self.sudo()
+        return self.env._("Remote work · %(who)s · %(where)s", who=rec.employee_id.name or '',
+                          where=rec.city or rec.country_id.name or '')
+
+    def _approval_step_title(self, request, step):
+        _ = self.env._
+        if self._RW_STEP_WORDS.get(step.key) != (step.title or ''):
+            return None
+        return {'mgr': _('Their manager'), 'head': _('Country head'), 'ceo': _('CEO'),
+                'hr': _('HR is told')}[step.key]
+
+    def _approval_when_label(self, request, value):
+        """A due or sent time in the reader's language and time zone."""
+        if not value:
+            return ''
+        return format_datetime(self.env, value, tz=self.env.user.tz or 'UTC',
+                               dt_format='EEE d MMM, HH:mm')
+
+    def _approval_workflow_name(self, request):
+        """The default route's name in the reader's language; a renamed route
+        keeps its own name."""
+        name = request.sudo().version_id.workflow_id.name or ''
+        return self.env._('Remote work') if name == 'Remote work' else None
+
+    def _approval_state_label(self, request):
+        return dict(request._fields['state']._description_selection(self.env)).get(request.state) or ''
 
     # ---------------------------------------------------- the decision hook
     def _rw_is_last_step(self, request, step):
@@ -722,32 +828,62 @@ class ResCompanyRemoteWorkSeed(models.Model):
 
 
 class BizApprovalRequestSeatRemoteWork(models.Model):
-    """A seat on a remote-work request is also a permission to read it."""
+    """A seat on a remote-work request is also a permission to read it: the
+    request's readers are rebuilt whenever a seat appears or changes."""
     _inherit = 'biz.approval.request.seat'
 
     @api.model_create_multi
     def create(self, vals_list):
         seats = super().create(vals_list)
-        for seat in seats:
-            request = seat.step_id.request_id
-            if request.res_model != 'pb.remote.work' or not request.res_id:
-                continue
-            row = self.env['pb.remote.work'].sudo().browse(request.res_id).exists()
-            people = {seat.acting_user_id.id, seat.user_id.id}
-            people.discard(False)
-            if row and people:
-                with feature_writes():
-                    row.write({'seat_user_ids': [(4, uid) for uid in sorted(people)]})
+        self.env['pb.remote.work']._rw_sync_for_requests(seats.sudo().step_id.request_id)
         return seats
 
     def write(self, vals):
         result = super().write(vals)
-        if 'acting_user_id' in vals:
-            for seat in self:
-                request = seat.step_id.request_id
-                if request.res_model == 'pb.remote.work' and request.res_id and seat.acting_user_id:
-                    row = self.env['pb.remote.work'].sudo().browse(request.res_id).exists()
-                    if row:
-                        with feature_writes():
-                            row.write({'seat_user_ids': [(4, seat.acting_user_id.id)]})
+        if {'status', 'acting_user_id', 'user_id', 'step_id'} & set(vals):
+            self.env['pb.remote.work']._rw_sync_for_requests(self.sudo().step_id.request_id)
+        return result
+
+
+class BizApprovalDecisionRemoteWork(models.Model):
+    """Whoever decided a step keeps reading the request they decided."""
+    _inherit = 'biz.approval.decision'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        decisions = super().create(vals_list)
+        self.env['pb.remote.work']._rw_sync_for_requests(decisions.sudo().request_id)
+        return decisions
+
+
+class BizApprovalDelegationRemoteWork(models.Model):
+    """A hand-over made, changed or removed: the requests whose open seats it
+    may cover look again."""
+    _inherit = 'biz.approval.delegation'
+
+    @api.model
+    def _rw_touched(self, principals):
+        if not principals:
+            return
+        seats = self.env['biz.approval.request.seat'].sudo().search([
+            ('status', '=', 'open'), ('user_id', 'in', principals.ids),
+            ('request_id.res_model', '=', 'pb.remote.work')])
+        self.env['pb.remote.work']._rw_sync_for_requests(seats.request_id)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        rows = super().create(vals_list)
+        self._rw_touched(rows.sudo().principal_user_id)
+        return rows
+
+    def write(self, vals):
+        before = self.sudo().principal_user_id
+        result = super().write(vals)
+        self._rw_touched(before | self.sudo().principal_user_id)
+        return result
+
+    def unlink(self):
+        principals = self.sudo().principal_user_id
+        result = super().unlink()
+        self._rw_touched(principals)
         return result

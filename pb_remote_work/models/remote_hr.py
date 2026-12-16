@@ -141,29 +141,27 @@ class PbRemoteHr(models.AbstractModel):
 
     # ------------------------------------------------- "someone else saved"
     @api.model
-    def _rh_claim(self, pol, revision=None):
-        """Move the rules' edit number on by one, in ONE guarded UPDATE.
-
-        With ``revision`` (the number the screen loaded) the UPDATE only
-        happens when the number is still that one; otherwise someone else
-        saved first. Two saves at the same instant: the second waits for the
+    def _rh_claim(self, pol, revision):
+        """Move the rules' edit number on by one, in ONE guarded UPDATE, only
+        when the number is still ``revision`` (the number the screen loaded);
+        otherwise someone else saved first. Every save, start and stop from the
+        screen sends it: a call without one is refused (0 is a real number, the
+        first one). Two saves at the same instant: the second waits for the
         first's row lock and, under REPEATABLE READ, fails to serialize; the
         server replays it, it now reads the new number and is refused here."""
+        if revision is None or isinstance(revision, bool) or revision == '':
+            raise self._rh_bad_input()
+        try:
+            expected = int(revision)
+        except (TypeError, ValueError):
+            raise self._rh_bad_input() from None
         cr = self.env.cr
-        if revision in (None, False, ''):
-            cr.execute("UPDATE pb_remote_policy SET edit_version = COALESCE(edit_version, 0) + 1 "
-                       "WHERE id = %s", [pol.id])
-        else:
-            try:
-                expected = int(revision)
-            except (TypeError, ValueError):
-                expected = -1
-            cr.execute("UPDATE pb_remote_policy SET edit_version = COALESCE(edit_version, 0) + 1 "
-                       "WHERE id = %s AND COALESCE(edit_version, 0) = %s RETURNING id",
-                       [pol.id, expected])
-            if not cr.fetchone():
-                raise UserError(self.env._(
-                    "Someone else changed these rules a moment ago. Reload to see their change."))
+        cr.execute("UPDATE pb_remote_policy SET edit_version = COALESCE(edit_version, 0) + 1 "
+                   "WHERE id = %s AND COALESCE(edit_version, 0) = %s RETURNING id",
+                   [pol.id, expected])
+        if not cr.fetchone():
+            raise UserError(self.env._(
+                "Someone else changed these rules a moment ago. Reload to see their change."))
         pol.invalidate_recordset(['edit_version'])
 
     # ================================================================ words
@@ -425,25 +423,26 @@ class PbRemoteHr(models.AbstractModel):
         return self.rules_load(pol.id)
 
     @api.model
-    def rules_start(self, policy_id):
+    def rules_start(self, policy_id, revision=None):
         """"Start using these rules": refused, in plain words, while anything
-        is missing."""
+        is missing, and refused to a screen older than the last change."""
         _ = self.env._
         pol = self._rh_policy(policy_id)
+        self._rh_claim(pol, revision)
         blockers = [p['text'] for p in pol._rw_start_problems() if p['kind'] == 'block']
         if blockers:
             raise UserError(_("Not yet. %s", ' '.join(blockers)))
         if not pol.in_use:
-            self._rh_claim(pol)
             pol.write({'in_use': True, 'in_use_since': fields.Datetime.now()})
         return self.rules_load(pol.id)
 
     @api.model
-    def rules_stop(self, policy_id):
+    def rules_stop(self, policy_id, revision=None):
         """Stop using the rules: nobody is covered any more; every request
-        stays as it is and readable."""
+        stays as it is and readable. Refused to a screen older than the last
+        change."""
         pol = self._rh_policy(policy_id)
-        self._rh_claim(pol)
+        self._rh_claim(pol, revision)
         pol.write({'in_use': False})
         return self.rules_load(pol.id)
 
@@ -512,6 +511,10 @@ class PbRemoteHr(models.AbstractModel):
                    'skipped': o['skipped'], 'holiday': o['holiday']}
                   for o in preview]
         warnings = []
+        if emp and preview and all(o['skipped'] for o in preview):
+            office = office[:2]
+            warnings.append(_("%s does not work on these office days, so they are never asked "
+                              "to come in.", emp.name))
         if not emp:
             # the list follows the company's working hours; say so when some
             # covered people follow hours without that holiday

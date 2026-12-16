@@ -14,7 +14,8 @@
         <field name="name">Remote work: approvers read what they decide</field>
         <field name="model_id" ref="model_pb_remote_work"/>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
-        <field name="domain_force">[('seat_user_ids', 'in', [user.id])]</field>
+        <field name="domain_force">['|', ('seat_user_ids', 'in', [user.id]),
+            ('rw_cover_ids', 'any', [('delegate_user_id', '=', user.id), ('state', 'in', ('draft', 'active')), ('date_from', '&lt;=', 'today'), ('date_to', '&gt;=', 'today')])]</field>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>
@@ -29,7 +30,8 @@
         <field name="name">Remote work equipment: approvers read what they decide</field>
         <field name="model_id" ref="model_pb_remote_work_item"/>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
-        <field name="domain_force">[('request_id.seat_user_ids', 'in', [user.id])]</field>
+        <field name="domain_force">['|', ('request_id.seat_user_ids', 'in', [user.id]),
+            ('request_id.rw_cover_ids', 'any', [('delegate_user_id', '=', user.id), ('state', 'in', ('draft', 'active')), ('date_from', '&lt;=', 'today'), ('date_to', '&gt;=', 'today')])]</field>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>

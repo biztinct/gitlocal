@@ -677,7 +677,7 @@ class PbApprovalInbox(models.AbstractModel):
             'process_key': request.process_id.key,
             'area': request.process_id.area or 'other',
             'icon': request.process_id._area_icon(),
-            'title': request.title,
+            'title': self._own_words(request, '_approval_title') or request.title,
             'sub': self._request_context_label(request),
             'amount': request.amount or 0.0,
             'currency': request.currency_id.name or '',
@@ -689,17 +689,22 @@ class PbApprovalInbox(models.AbstractModel):
             'count': self._card_count(request),
             'kind': self._kind_label(request),
             'workflow': _('%(name)s · v%(rev)s',
-                          name=request.version_id.workflow_id.name or '',
+                          name=self._own_words(request, '_approval_workflow_name')
+                          or request.version_id.workflow_id.name or '',
                           rev=request.version_id.revision),
             'submitted_by': request.submitter_uid.name or '',
             'submitted_at': fields.Datetime.to_string(
                 request.submitted_at) or '',
+            'submitted_label': self._own_words(
+                request, '_approval_when_label', request.submitted_at) or '',
             'due_at': fields.Datetime.to_string(request.due_at) or '',
+            'due_label': self._own_words(
+                request, '_approval_when_label', request.due_at) or '',
             'late': bool(request.due_at
                          and request.due_at < fields.Datetime.now()
                          and request.state in ('pending', 'blocked')),
             'state': request.state,
-            'state_label': dict(
+            'state_label': self._own_words(request, '_approval_state_label') or dict(
                 request._fields['state'].selection).get(request.state, ''),
             'mine': mine,
             # WDGAP QF1 — may this card be ticked and approved with others?
@@ -718,7 +723,7 @@ class PbApprovalInbox(models.AbstractModel):
             'nobody_note': nobody,
             'badges': badges,
             'route': [{
-                'title': s.title or '',
+                'title': self._own_words(request, '_approval_step_title', s) or s.title or '',
                 'status': ('done' if s.status == 'done'
                            else 'current' if s.status == 'active'
                            else 'bad' if s.status in ('blocked', 'returned')
@@ -1009,6 +1014,23 @@ class PbApprovalInbox(models.AbstractModel):
             'cancel': _('withdrew it'),
         }.get(action, action or '')
 
+    def _own_words(self, request, hook, *args):
+        """PORTAL3 P4 review — a record may give the words its approval shows
+        in the READER's language: the request's title and step names are saved
+        in the language of whoever sent it, and dates are otherwise shaped by
+        the reader's machine. The hooks are optional (`_approval_title`,
+        `_approval_step_title`, `_approval_when_label`,
+        `_approval_state_label`); a kind without them, or a hook that answers
+        nothing, keeps today's words. The class is asked first, so other kinds
+        cost no lookup."""
+        model = request.res_model
+        if not (model and model in self.env and hasattr(self.env[model], hook)):
+            return None
+        record = self._record_of(request)
+        if not record:
+            return None
+        return self._safe(lambda: getattr(record, hook)(request, *args)) or None
+
     def _record_of(self, request):
         """The business record, or an empty recordset. Never raises.
 
@@ -1243,7 +1265,7 @@ class PbApprovalInbox(models.AbstractModel):
     def _step_payload(self, request, step):
         return {
             'key': step.key,
-            'title': step.title or '',
+            'title': self._own_words(request, '_approval_step_title', step) or step.title or '',
             'kind': step.kind or '',
             'included': bool(step.included),
             'reason': self._route_reason(request, step),
@@ -1256,6 +1278,7 @@ class PbApprovalInbox(models.AbstractModel):
                              else 'next'),
             'block_reason': self._blocked_message(request, step),
             'due_at': fields.Datetime.to_string(step.due_at) or '',
+            'due_label': self._own_words(request, '_approval_when_label', step.due_at) or '',
             'joint': step.kind == 'joint',
             'seats': [{
                 'key': seat.key,
@@ -1546,7 +1569,7 @@ class PbApprovalInbox(models.AbstractModel):
                     except AccessError:
                         raise UserError(_(
                             "You cannot open this request.")) from None
-                    row['title'] = request.title or ''
+                    row['title'] = self._own_words(request, '_approval_title') or request.title or ''
                     step = self._current_step(request)
                     allowed, why = self._can_bulk(request, step)
                     if not allowed:
@@ -1809,7 +1832,8 @@ class PbApprovalInbox(models.AbstractModel):
             'res_id': request.res_id,
             'request_id': request.id,
             'source': source,
-            'title': request.title or request.process_id.name or '',
+            'title': self._own_words(request, '_approval_title') or request.title
+            or request.process_id.name or '',
             'subtitle': request.process_id.name or '',
             'when': fields.Datetime.to_string(request.submitted_at) or '',
             'when_iso': fields.Datetime.to_string(request.submitted_at) or '',

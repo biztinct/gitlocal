@@ -20,7 +20,7 @@ deleted by the screen).
 import pytz
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from odoo.addons.base.models.res_partner import _tz_get
 
@@ -162,6 +162,14 @@ class PbRemotePolicy(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        # PORTAL3 P4 review: the people, approvers, HR logins, job titles and
+        # arrangements of these rules all belong to one company and one
+        # country, so neither moves once the rules exist: make new rules.
+        for key in ('company_id', 'country_id'):
+            if key in vals and any(rec[key].id != (vals[key] or False) for rec in self.sudo()):
+                raise UserError(self.env._(
+                    "The company and the country of remote work rules cannot change. "
+                    "To cover another company or country, add new rules for it."))
         companies = self.sudo().company_id
         if vals.get('company_id'):
             companies |= self.env['res.company'].browse(vals['company_id'])

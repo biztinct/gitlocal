@@ -7,3 +7,4 @@ from . import test_hr
 from . import test_race
 from . import test_fixes
 from . import test_review
+from . import test_review3

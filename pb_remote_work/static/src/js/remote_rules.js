@@ -10,11 +10,17 @@
  * employee's send runs, on the unsaved answers, writing nothing.
  *
  * Changes are kept on the page until "Save changes"; "Saved" shows after,
- * and leaving with unsaved changes asks first.
+ * and leaving with unsaved changes asks first. Pressing the browser's Back
+ * button and choosing to stay puts this page's address back (the browser has
+ * already moved it). "Stop using these rules" with unsaved changes says they
+ * will be lost. Save, start and stop send the edit number the screen loaded,
+ * so a screen older than somebody else's change is told to reload.
  */
-import { Component, onWillStart, onWillUnmount, useState } from "@odoo/owl";
+import { Component, onMounted, onPatched, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { browser } from "@web/core/browser/browser";
+import { router } from "@web/core/browser/router";
 import { _t } from "@web/core/l10n/translation";
 import { useSetupAction } from "@web/search/action_hook";
 import { GsField, GsSwitchRow, GsExample } from "@pb_guided_studio/js/parts";
@@ -91,6 +97,21 @@ export class RemoteRules extends Component {
         });
         this.alive = true;
         this.seq = 0;
+        // the floating helper button sits in the bottom right corner, over the
+        // side panel: the panel always ends above it, wherever the page is
+        // scrolled (before the panel sticks its top is lower, so a fixed
+        // height cannot do it)
+        this.root = useRef("root");
+        this.fit = () => {
+            cancelAnimationFrame(this.fitFrame);
+            this.fitFrame = requestAnimationFrame(() => this.fitAside());
+        };
+        onMounted(() => {
+            window.addEventListener("scroll", this.fit, true);
+            window.addEventListener("resize", this.fit);
+            this.fit();
+        });
+        onPatched(() => this.fit());
         this.unload = (ev) => { if (this.state.dirty) { ev.preventDefault(); ev.returnValue = ""; } };
         window.addEventListener("beforeunload", this.unload);
         useSetupAction({ beforeLeave: () => this.leaveOk() });
@@ -99,14 +120,48 @@ export class RemoteRules extends Component {
             this.alive = false;
             clearTimeout(this.timer);
             window.removeEventListener("beforeunload", this.unload);
+            window.removeEventListener("scroll", this.fit, true);
+            window.removeEventListener("resize", this.fit);
+            cancelAnimationFrame(this.fitFrame);
         });
+    }
+
+    /** Room kept under the side panel for the floating helper button. */
+    fitAside() {
+        const aside = this.root.el?.querySelector(".pbrr-layout > aside");
+        if (!aside) return;
+        if (getComputedStyle(aside).position !== "sticky") {
+            aside.style.removeProperty("max-height");
+            return;
+        }
+        const top = Math.max(aside.getBoundingClientRect().top, 0);
+        aside.style.maxHeight = `${Math.max(240, Math.floor(window.innerHeight - top - 112))}px`;
     }
 
     message(e) { return e?.data?.message || _t("That did not work. Check your connection and try again."); }
 
     leaveOk() {
         if (!this.state.dirty) return true;
-        return window.confirm(_t("You have changes that are not saved. Leave without saving them?"));
+        const leave = window.confirm(_t("You have changes that are not saved. Leave without saving them?"));
+        if (!leave) this.keepAddress();
+        return leave;
+    }
+
+    /** Remember where this page is the moment the first unsaved change is made. */
+    markDirty() {
+        if (!this.state.dirty) {
+            this.home = { url: browser.location.href, state: copy(router.current) };
+        }
+        this.state.dirty = true;
+        this.state.saved = false;
+    }
+
+    /** The person chose to stay: if Back already moved the address, put ours back. */
+    keepAddress() {
+        const home = this.home;
+        if (home && browser.location.href !== home.url) {
+            router.pushState(home.state, { replace: true, sync: true });
+        }
     }
 
     // ------------------------------------------------------------ loading
@@ -181,29 +236,25 @@ export class RemoteRules extends Component {
     // ------------------------------------------------------------- editing
     change(key, value) {
         if (this.state.busy) return false;
+        this.markDirty();
         this.v[key] = value;
-        this.state.dirty = true;
-        this.state.saved = false;
         this.refresh();
         return true;
     }
     num(key, value) { return this.change(key, Number(value)); }
 
     addArrangement() {
+        this.markDirty();
         this.v.arrangements = [...this.v.arrangements, { id: false, employee: false, note: "", date_to: "" }];
-        this.state.dirty = true;
-        this.state.saved = false;
     }
     setArrangement(row, key, value) {
+        this.markDirty();
         row[key] = value;
-        this.state.dirty = true;
-        this.state.saved = false;
         if (key === "employee" || key === "date_to") this.refresh();
     }
     removeArrangement(index) {
+        this.markDirty();
         this.v.arrangements = this.v.arrangements.filter((_, i) => i !== index);
-        this.state.dirty = true;
-        this.state.saved = false;
         this.refresh();
     }
 
@@ -253,7 +304,8 @@ export class RemoteRules extends Component {
         if (this.state.dirty || this.state.saveError) return;
         this.state.busy = true;
         try {
-            const data = await this.orm.call(MODEL, "rules_start", [this.state.policyId]);
+            const data = await this.orm.call(MODEL, "rules_start",
+                [this.state.policyId, this.state.data.values.revision]);
             this.take(data);
             await this.reloadOverview();
             this.notification.add(_t("These rules are in use. Staff they cover now see Remote work."), { type: "success" });
@@ -265,10 +317,14 @@ export class RemoteRules extends Component {
     }
 
     async stopUsing() {
-        if (!window.confirm(_t("Stop using these rules? Staff will no longer see Remote work. Requests already sent stay as they are."))) return;
+        const words = this.state.dirty
+            ? _t("Stop using these rules? Your changes that are not saved will be lost. Staff will no longer see Remote work. Requests already sent stay as they are.")
+            : _t("Stop using these rules? Staff will no longer see Remote work. Requests already sent stay as they are.");
+        if (!window.confirm(words)) return;
         this.state.busy = true;
         try {
-            const data = await this.orm.call(MODEL, "rules_stop", [this.state.policyId]);
+            const data = await this.orm.call(MODEL, "rules_stop",
+                [this.state.policyId, this.state.data.values.revision]);
             this.take(data);
             await this.reloadOverview();
             this.notification.add(_t("These rules are no longer in use."), { type: "info" });

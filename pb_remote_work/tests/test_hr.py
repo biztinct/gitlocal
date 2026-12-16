@@ -154,7 +154,7 @@ class TestRemoteHr(HrFixtures, TransactionCase):
         self.assertIn('Choose the country head.', texts)
         self.assertIn('Choose the CEO.', texts)
         with self.assertRaises(UserError) as caught:
-            hr.rules_start(pid)
+            hr.rules_start(pid, data['values']['revision'])
         self.assertIn('Choose the country head.', str(caught.exception))
         # a country head without a login, a CEO without a login and no stand-in
         self.ceo.user_id = False
@@ -168,12 +168,12 @@ class TestRemoteHr(HrFixtures, TransactionCase):
         data = hr.rules_save(pid, {'country_head': self.head.id, 'standin': self.standin_user.id},
                              data['values']['revision'])
         self.assertFalse([p for p in data['problems'] if p['kind'] == 'block'])
-        data = hr.rules_start(pid)
+        data = hr.rules_start(pid, data['values']['revision'])
         self.assertTrue(data['values']['in_use'])
         self.assertTrue(Me.policy_for(sg_emp), 'in use: covers the people of that country')
         rec = self.send(self.vals(), emp=sg_emp)
         # stop: covers nobody, the request stays readable
-        hr.rules_stop(pid)
+        hr.rules_stop(pid, data['values']['revision'])
         self.assertFalse(Me.policy_for(sg_emp))
         self.assertEqual(hr.request_detail(rec.id)['person'], sg_emp.name)
         self.assertEqual(self.env['pb.remote.policy'].browse(pid).exists().id, pid)
