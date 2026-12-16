@@ -379,7 +379,7 @@ class CandidateMail:
             label = _('Stopped')
             if mail.pb_merge_stopped:
                 reason = _('The applications were merged.')
-            elif self._failure(mail)[0] == 'blocked':
+            elif address in self.blocked or self._failure(mail)[0] == 'blocked':
                 reason = _('Address blocked')
         else:
             label = _('Did not go')
@@ -387,7 +387,9 @@ class CandidateMail:
             destination = self._destination(mail)
             changed = (mail.model == 'pb.hiring.interview'
                        and _interview_changed(self.records[mail.model].browse(mail.res_id), mail))
-            if changed:
+            if address in self.blocked:
+                reason = _('Address blocked')
+            elif changed:
                 reason = _('The interview details have changed. Send a new invitation.')
             # Never resend to an additional recipient the confirmation did not name.
             eligible = (not changed and recipients == {address} and address not in self.blocked
@@ -612,6 +614,12 @@ def pending_candidate_mail(env, apps):
             continue
         rows = env[model].sudo().search([('applicant_id', 'in', apps.ids),
                                          ('company_id', 'in', apps.company_id.ids)])
+        if model == 'pb.hiring.interview':
+            # A future arranged interview can only merge within its role.
+            # Its own record moves intact, so all three queues must keep it.
+            now = fields.Datetime.now()
+            rows = rows.filtered(lambda iv: not (
+                iv.state == 'scheduled' and iv.start and iv.start > now))
         if rows:
             documents[model] = rows.ids
             owners.update({(model, row.id): row.applicant_id for row in rows})

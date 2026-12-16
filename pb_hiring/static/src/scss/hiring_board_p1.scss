@@ -84,6 +84,12 @@
 [data-theme="dark"] .pbhr { @include pbhr-dark-tokens; }
 
 .pbhr {
+    // Keep small labels legible on white cards and tinted columns.
+    --pbim-muted: #526079;
+    --pbim-amber: #874400;
+    --pbim-cyan: #1D52C8;
+    --pbim-green: #23683F;
+    --pbim-rose: #BD1C55;
     --pbhr-kc-bg: #FFFFFF;
     --pbhr-col-bg: #F4F5FB;
     --pbhr-toast-bg: #1E1B2E;
@@ -207,7 +213,6 @@
         min-height: 320px;
         scroll-snap-type: x proximity;
     }
-    .pbhr-board.is-dim .pbhr-col:not(.pbhr-rail) { opacity: .55; }
     .pbhr-col {
         flex: 0 0 224px; display: flex; flex-direction: column; gap: 8px;
         padding: 10px; border-radius: 14px; min-height: 260px;
@@ -312,7 +317,7 @@
         &.is-focus { box-shadow: 0 0 0 3px var(--pbim-ring); border-color: var(--pbim-primary); }
         &.is-open { border-color: var(--pbim-primary); background: var(--pbim-soft); }
         &.is-sel { border-color: var(--pbim-primary); box-shadow: 0 0 0 2px var(--pbim-primary); }
-        &.is-out { opacity: .7; }
+        &.is-out { border-style: dashed; }
         &.o_dragged {
             cursor: grabbing; z-index: 1000; border-color: var(--pbim-primary);
             box-shadow: var(--pbim-sh-lg), 0 18px 38px -14px rgba(30, 27, 46, .45);
@@ -817,5 +822,14 @@
         .pbim-btn { white-space: normal; height: auto; min-height: 34px; }
         .pbhr-apps-error { color: var(--pbim-ink); font-weight: 700; }
         :focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 3px; }
+    }
+}
+
+// The phone rail scrolls horizontally. Let the full job board label set its width.
+@media (max-width: 767px) {
+    .pbim.pbhub .pbhub-rail__b[data-lens="jobboards"] {
+        width: max-content;
+        padding-inline: 8px;
+        .pbhub-rail__l { display: block; width: auto; white-space: nowrap; overflow: visible; }
     }
 }

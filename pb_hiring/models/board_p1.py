@@ -35,7 +35,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import html2plaintext
+from odoo.tools import format_date, format_datetime, html2plaintext
 
 from .hiring_common import (
     selection_labels,
@@ -676,6 +676,17 @@ class PbHiringBoardP1(models.AbstractModel):
             self._person_marks(out)
         return out
 
+    def _board_when(self, value, pattern='EEE d MMM, HH:mm'):
+        return format_datetime(self.env, value, tz=self.env.context.get('tz'), dt_format=pattern)
+
+    def _source_label(self, source):
+        return _('Manual entry / import') if source == 'Manual entry / import' else source
+
+    def _board_source(self, app):
+        touch = app.pb_application_touch
+        source = app.source_id.name or (touch.get('source') if isinstance(touch, dict) else '') or ''
+        return self._source_label(source)
+
     @api.model
     def _card(self, app, ivs, doc_count, req, now, today, can_recruit):
         stage = app.stage_id
@@ -684,12 +695,11 @@ class PbHiringBoardP1(models.AbstractModel):
         if not app.active and family == 'open':
             family = 'closed'           # refused through the old path
         applied = app.create_date or now
-        applied_days = max(0, (today - applied.date()).days)
+        applied_date = fields.Datetime.context_timestamp(self, applied).date()
+        applied_days = max(0, (today - applied_date).days)
         since = app.date_last_stage_update or applied
         days_here = max(0, (now - since).days)
-        touch = app.pb_application_touch or {}
-        source = app.source_id.name or (touch.get('source') if isinstance(
-            touch, dict) else '') or ''
+        source = self._board_source(app)
         referral = app.pb_referral_ids[:1]
         referred_by = referral.employee_id.name if referral else ''
         live = [i for i in ivs if i.state == 'scheduled' and i.start and i.start > now]
@@ -743,7 +753,8 @@ class PbHiringBoardP1(models.AbstractModel):
             if key in ('offer', 'post_offer'):
                 flags.append('offer')
         elif key == 'on_hold' and app.pb_hold_until:
-            chips.append({'label': _('Look again %s', app.pb_hold_until.strftime('%d %b')), 'tone': 'amber'})
+            when = format_date(self.env, app.pb_hold_until, date_format='d MMM')
+            chips.append({'label': _('Look again %s', when), 'tone': 'amber'})
         if referred_by:
             chips.append({'label': _('Referred by %s', referred_by), 'tone': ''})
         if app.pb_portfolio:
@@ -765,7 +776,7 @@ class PbHiringBoardP1(models.AbstractModel):
             'stage_seq': stage.sequence or 0,
             'family': family,
             'active': bool(app.active),
-            'applied_on': str(applied.date()),
+            'applied_on': str(applied_date),
             'applied_days': applied_days,
             'days_in_stage': days_here,
             'source': source,
@@ -987,7 +998,6 @@ class PbHiringBoardP1(models.AbstractModel):
         if can_recruit and 'salary_expected' in app._fields:
             proposed = app['salary_proposed'] if 'salary_proposed' in app._fields else 0.0
             money = dict(self._expected_pay(app), proposed=proposed or 0.0)
-        touch = app.pb_application_touch if isinstance(app.pb_application_touch, dict) else {}
         linkedin = app.pb_linkedin or (app['linkedin_profile'] if 'linkedin_profile' in app._fields else '') or ''
         return {
             'id': app.id,
@@ -998,8 +1008,8 @@ class PbHiringBoardP1(models.AbstractModel):
             'stage_key': app.stage_id.pb_key or '',
             'family': app.stage_id.pb_family or 'open',
             'active': bool(app.active),
-            'applied_on': str((app.create_date or now).date()),
-            'source': app.source_id.name or touch.get('source', '') or '',
+            'applied_on': str(fields.Datetime.context_timestamp(self, app.create_date or now).date()),
+            'source': self._board_source(app),
             'location': app.pb_location or '',
             'email': app.email_from or '',
             'phone': app.partner_phone or '',
@@ -1083,10 +1093,10 @@ class PbHiringBoardP1(models.AbstractModel):
         family = app.stage_id.pb_family or 'open'
         name = (app.partner_name or '').split(' ')[-1] or _('them')
         if family == 'closed' or not app.active:
-            when = (app.date_last_stage_update or now).strftime('%d %b')
+            when = self._board_when(app.date_last_stage_update or now, 'd MMM')
             if key == 'on_hold' and app.pb_hold_until:
                 return {'text': _("On hold until %s. Look again then, or move them back now.",
-                                  app.pb_hold_until.strftime('%d %b'))}
+                                  format_date(self.env, app.pb_hold_until, date_format='d MMM'))}
             return {'text': _("Closed as %(stage)s on %(when)s. Drag them back if that was a mistake.",
                               stage=app.stage_id.name or '', when=when)}
         if family == 'done':
@@ -1095,7 +1105,7 @@ class PbHiringBoardP1(models.AbstractModel):
         if past_open:
             iv = past_open[0]
             box = {'text': _("Round %(n)s was on %(when)s. How did it go?",
-                             n=iv.round_no or 1, when=iv.start.strftime('%a %d %b'))}
+                             n=iv.round_no or 1, when=self._board_when(iv.start, 'EEE d MMM'))}
             if can_recruit:
                 # RFIT F1: the client's three words (REC-019) — and until one
                 # is pressed the candidate waits where they are.
@@ -1113,7 +1123,7 @@ class PbHiringBoardP1(models.AbstractModel):
             iv = late.interview_id
             who = late.panel_employee_id.name or _('someone')
             box = {'text': _("Round %(n)s happened on %(when)s. %(in)s of %(total)s opinions are in; %(who)s's is late.",
-                             n=iv.round_no or 1, when=iv.start.strftime('%a %d %b'),
+                             n=iv.round_no or 1, when=self._board_when(iv.start, 'EEE d MMM'),
                              who=who, **{'in': iv.feedback_in, 'total': iv.feedback_total})}
             if can_recruit:
                 box.update({'verb': 'remind_opinion', 'label': _('Remind %s', who.split(' ')[-1]),
@@ -1127,7 +1137,7 @@ class PbHiringBoardP1(models.AbstractModel):
             iv = live.sorted('start')[0]
             panel = ', '.join(iv.panel_employee_ids.sudo().mapped('name')) or _('the panel')
             return {'text': _("Round %(n)s is on %(when)s with %(panel)s.",
-                              n=iv.round_no or 1, when=iv.start.strftime('%a %d %b, %H:%M'),
+                              n=iv.round_no or 1, when=self._board_when(iv.start),
                               panel=panel)}
         pending = ivs.filtered(lambda i: i.state == 'done' and i.feedback_in < i.feedback_total)
         if pending:
@@ -1178,7 +1188,7 @@ class PbHiringBoardP1(models.AbstractModel):
             if at:
                 items.append({'at': str(at), 'kind': kind, 'text': text, 'by': by or ''})
 
-        source = app.source_id.name or ''
+        source = self._board_source(app)
         add(app.create_date, 'applied', _('Applied via %s', source) if source else _('Applied'))
         if app.pb_screen_on and app.pb_screen:
             add(app.pb_screen_on, 'first_look',
@@ -1267,7 +1277,7 @@ class PbHiringBoardP1(models.AbstractModel):
         stage_status = _("%(n)s stages, %(p)s presets, last changed by %(who)s on %(when)s",
                          n=len(stages), p=n_presets,
                          who=last.write_uid.name or _('the system'),
-                         when=(last.write_date or fields.Datetime.now()).strftime('%d %b')) \
+                         when=self._board_when(last.write_date or fields.Datetime.now(), 'd MMM')) \
             if last else _("The standard stages")
 
         def act(xmlid):

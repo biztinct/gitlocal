@@ -126,7 +126,7 @@ export class PbHiringHub extends Component {
                 ? def.propsFromContext(ctx) : (def.props || {});
             // RAIL FIT 2026-11-02: Access keeps its own short rail word now;
             // the old "Access & delegations" override made it two lines.
-            return { ...def, props };
+            return { ...def, label: def.key === "access" ? _t("Access") : def.label, props };
         });
     }
 

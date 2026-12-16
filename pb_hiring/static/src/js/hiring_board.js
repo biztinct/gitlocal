@@ -31,6 +31,7 @@
 import { Component, markup, useState, onWillStart, onWillUpdateProps, useRef, useExternalListener, onWillUnmount } from "@odoo/owl";
 import { CandidateApplications } from "./candidate_applications";
 import { registry } from "@web/core/registry";
+import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
@@ -1059,6 +1060,12 @@ export class PbHiringBoard extends Component {
     get messageFields() {
         return this.state.journey.message_fields?.[this.state.messageForm?.key] || [];
     }
+    messageFieldLabel(field) {
+        if (field === "duration") { return _t("Duration (minutes)"); }
+        if (field === "scheduling_link") { return _t("Scheduling link"); }
+        const words = field.replaceAll("_", " ");
+        return words.charAt(0).toUpperCase() + words.slice(1);
+    }
     async previewMessage() {
         const f = this.state.messageForm;
         f.preview = await this.act("message_preview", {applicant_id: f.applicant_id, key: f.key, values: {...f.values}}, {reload: false, silent: true});
@@ -1181,39 +1188,25 @@ export class PbHiringBoard extends Component {
      * never right and is always close, which is the useful kind of default.
      */
     defaultStart() {
-        const when = new Date();
-        when.setDate(when.getDate() + 1);
-        when.setHours(10, 0, 0, 0);
-        const pad = (n) => String(n).padStart(2, "0");
-        return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-`
-            + `${pad(when.getDate())}T${pad(when.getHours())}:`
-            + `${pad(when.getMinutes())}`;
+        return luxon.DateTime.now().setZone(user.tz || "UTC").plus({ days: 1 })
+            .set({ hour: 10, minute: 0 }).toFormat("yyyy-MM-dd'T'HH:mm");
     }
 
-    /**
-     * A `datetime-local` value is the reader's own wall clock; the server
-     * stores naive UTC. Converting here rather than on the server is what
-     * makes "ten o'clock" mean ten o'clock to the person who typed it.
-     */
     toServerTime(local) {
         if (!local) { return ""; }
-        const when = new Date(local);
-        if (isNaN(when.getTime())) { return ""; }
-        const pad = (n) => String(n).padStart(2, "0");
-        return `${when.getUTCFullYear()}-${pad(when.getUTCMonth() + 1)}-`
-            + `${pad(when.getUTCDate())} ${pad(when.getUTCHours())}:`
-            + `${pad(when.getUTCMinutes())}:00`;
+        const when = luxon.DateTime.fromISO(local, { zone: user.tz || "UTC" });
+        return when.isValid ? when.toUTC().toFormat("yyyy-MM-dd HH:mm:ss") : "";
     }
 
-    /** A stored naive-UTC string, back on the reader's own clock. */
-    localWhen(stored) {
+    boardDate(stored, format) {
         if (!stored) { return ""; }
-        const when = new Date(`${String(stored).replace(" ", "T")}Z`);
-        if (isNaN(when.getTime())) { return String(stored); }
-        return when.toLocaleString(undefined, {
-            day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-        });
+        // A bare calendar date must never move to the previous day.
+        const zone = user.tz || "UTC";
+        const when = luxon.DateTime.fromSQL(String(stored), { zone: String(stored).length === 10 ? zone : "UTC" });
+        return when.isValid ? when.setZone(zone).setLocale(user.lang).toFormat(format) : String(stored);
     }
+
+    localWhen(stored) { return this.boardDate(stored, "d MMM, HH:mm"); }
 
     // --------------------------------------------------------- arranging one
     async startSchedule(candidate) {
@@ -2242,11 +2235,16 @@ export class PbHiringBoard extends Component {
     }
 
     // -------------------------------------------------- the candidate drawer
-    async openCand(id, { quiet = false } = {}) {
+    async openCand(id, { quiet = false, focusApplications = false } = {}) {
         if (!quiet) { this.state.candBusy = true; }
         this.state.focusId = id;
         try {
-            this.state.cand = await this.orm.call("pb.hiring", "get_candidate", [id]);
+            const candidate = await this.orm.call("pb.hiring", "get_candidate", [id]);
+            if (focusApplications) {
+                this.applicationsRevision = (this.applicationsRevision || 0) + 1;
+                candidate.focusApplications = this.applicationsRevision;
+            }
+            this.state.cand = candidate;
         } catch (e) {
             this.fail(e);
         } finally {
@@ -2261,11 +2259,12 @@ export class PbHiringBoard extends Component {
      *  Looked up by registry, so this screen never imports the strip. */
     get wfStrip() { return registry.category("pb_record_strips").get("workflow", null); }
 
-    async openApplication(row) {
+    async openApplication(row, focusApplications = false) {
         if (this.state.drawer && this.state.drawer.id !== row.role_id) {
             await this.openRole(row.role_id);
         }
-        await this.openCand(row.id);
+        await this.openCand(row.id, { focusApplications });
+        if (focusApplications) { return; }
         const drawer = document.querySelector(".pbhr .pbhr-cdrawer");
         if (drawer) { drawer.scrollTop = 0; }
     }
@@ -2275,7 +2274,7 @@ export class PbHiringBoard extends Component {
         this.closeCand();
         this.clearSel();
         await Promise.all([this.reloadRole(), this.refreshKitList()]);
-        await this.openApplication(row);
+        await this.openApplication(row, true);
     }
 
     // RECRUIT P2: the role's application form — edit it, or start again
@@ -2348,19 +2347,9 @@ export class PbHiringBoard extends Component {
         await this.act("add_candidate", { requisition_id: this.state.drawer.id }, { reload: false });
     }
 
-    whenShort(stored) {
-        if (!stored) { return ""; }
-        const when = new Date(`${String(stored).replace(" ", "T")}Z`);
-        if (isNaN(when.getTime())) { return String(stored); }
-        return when.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    }
+    whenShort(stored) { return this.boardDate(stored, "ccc d MMM, HH:mm"); }
 
-    dayShort(stored) {
-        if (!stored) { return ""; }
-        const when = new Date(`${String(stored).replace(" ", "T")}Z`);
-        if (isNaN(when.getTime())) { return String(stored); }
-        return when.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-    }
+    dayShort(stored) { return this.boardDate(stored, "d MMM"); }
 
     get lockedTitle() { return _t("Only recruiters and the talent lead move candidates"); }
 

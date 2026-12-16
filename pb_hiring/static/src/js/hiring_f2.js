@@ -17,6 +17,7 @@
  * the server refuses what it should and says why; this file draws and asks.
  */
 import { patch } from "@web/core/utils/patch";
+import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import { onMounted, onWillUnmount, useEffect, useRef, useExternalListener } from "@odoo/owl";
 import { PbHiringBoard } from "./hiring_board";
@@ -456,13 +457,12 @@ patch(PbHiringBoard.prototype, {
         const form = this.state.scheduling;
         const office = form && form.office;
         if (!office || !office.tz || !form.start) { return ""; }
-        const when = new Date(form.start);
-        if (isNaN(when.getTime())) { return ""; }
         try {
-            const opts = { hour: "2-digit", minute: "2-digit" };
-            const mine = when.toLocaleTimeString(undefined, opts);
-            const theirs = when.toLocaleTimeString(undefined, { ...opts, timeZone: office.tz });
-            if (mine === theirs) { return ""; }
+            const when = luxon.DateTime.fromISO(form.start, { zone: user.tz || "UTC", locale: user.lang });
+            const there = when.setZone(office.tz);
+            if (!when.isValid || !there.isValid || when.offset === there.offset) { return ""; }
+            const mine = when.toFormat("HH:mm");
+            const theirs = there.toFormat("HH:mm");
             return _t("%(mine)s your time · %(theirs)s in %(country)s", {
                 mine, theirs, country: office.country || office.tz,
             });

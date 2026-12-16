@@ -203,6 +203,18 @@ class HiringMerge(models.AbstractModel):
         if owner:
             _save(log, keep, {'pb_agency_vendor_id': owner.id})
 
+    def _can_follow_kept(self, keep, user):
+        if not user.active or user.share or keep.company_id not in user.company_ids:
+            return False
+        # Check before subscribing. A subscription itself can grant record access.
+        reader = self.with_user(user).with_context(allowed_company_ids=[keep.company_id.id])
+        return (keep.with_env(reader.env).has_access('read')
+                and keep.pb_requisition_id in reader._person_roles(keep.pb_requisition_id.id))
+
+    def _merge_pools(self, applications, company):
+        pools = applications.talent_pool_ids | applications.pool_applicant_id.talent_pool_ids
+        return pools.filtered(lambda pool: not pool.company_id or pool.company_id == company)
+
     def _merge_additions(self, log, keep, others):
         """Copy only missing memberships, skill levels and internal followers.
         The original skill history, CV reviews and star rating never move.
@@ -211,8 +223,7 @@ class HiringMerge(models.AbstractModel):
         for field in ('talent_pool_ids', 'categ_ids', 'pb_cv_skill_ids'):
             incoming = others[field]
             if field == 'talent_pool_ids':
-                incoming |= others.pool_applicant_id.talent_pool_ids
-                incoming = incoming.filtered(lambda pool: not pool.company_id or pool.company_id == keep.company_id)
+                incoming = self._merge_pools(others, keep.company_id)
             missing = incoming - keep[field]
             if missing:
                 log['memberships'][field] = missing.ids
@@ -240,7 +251,7 @@ class HiringMerge(models.AbstractModel):
         for follower in others.message_follower_ids:
             partner = follower.partner_id
             if partner.id in existing or not partner.active or not any(
-                    u.active and not u.share and keep.company_id in u.company_ids for u in partner.user_ids):
+                    self._can_follow_kept(keep, u) for u in partner.user_ids):
                 continue
             existing.add(partner.id)
             added = followers.create({'res_model': 'hr.applicant', 'res_id': keep.id,
@@ -359,10 +370,11 @@ class HiringMerge(models.AbstractModel):
         keep._message_log(message_type='comment', body=_(
             'Applications merged. You can read the earlier applications under Applications.'))
         count = len(log['stopped'])
-        note = _('Applications merged.')
-        if count:
-            note = (_('Applications merged. We stopped one message.') if count == 1
-                    else _('Applications merged. We stopped %s messages.', count))
+        moved = [change[0] for change in log['changes']]
+        note = _('Applications merged. Notes (%(notes)s) · Files (%(files)s) · Tags (%(tags)s) · Pools (%(pools)s) · Emails stopped (%(stopped)s)',
+                 notes=moved.count('pb.hiring.note'), files=moved.count('ir.attachment'),
+                 tags=len(log['memberships'].get('categ_ids', [])),
+                 pools=len(log['memberships'].get('talent_pool_ids', [])), stopped=count)
         return {'id': keep.id, 'note': note, 'stopped': count}
 
     def _act_take_apart(self, payload):
@@ -370,7 +382,9 @@ class HiringMerge(models.AbstractModel):
         roles = self._person_roles()
         keep = self._person_apps([as_id(payload.get('keep'))], roles)
         history = keep.pb_merge_history
-        if not history or fields.Datetime.now() > (
+        if not history:
+            raise UserError(_('There is nothing to take apart.'))
+        if fields.Datetime.now() > (
                 fields.Datetime.to_datetime(history[-1]['at']) + timedelta(days=30)):
             raise UserError(_('You can only take applications apart within 30 days.'))
         log = history[-1]

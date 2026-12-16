@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { Component, useState, useRef, onPatched } from "@odoo/owl";
+import { Component, useState, useRef, onMounted, onPatched } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
@@ -17,9 +17,13 @@ export class CandidateApplications extends Component {
             portfolio: _t("Portfolio"), pay: _t("Expected pay"), notice: _t("Notice period") };
         const heading = useRef("heading");
         const error = useRef("error");
+        const openers = { merge: useRef("mergeButton"), undo: useRef("undoButton") };
+        onMounted(() => {
+            if (this.props.candidate.focusApplications) { heading.el?.focus(); }
+        });
         onPatched(() => {
             if (this.focusNext) {
-                (error.el || heading.el)?.focus();
+                (error.el || openers[this.focusNext]?.el || heading.el)?.focus();
                 this.focusNext = false;
             }
         });
@@ -59,12 +63,26 @@ export class CandidateApplications extends Component {
         return _t("I checked that %s and %s are the same person.", this.named.name, row.name);
     }
 
+    get moveSummary() {
+        const rows = this.selected;
+        const sum = (key) => rows.reduce((n, row) => n + row[key], 0);
+        const added = (key, existing) => {
+            const ids = new Set(rows.flatMap((row) => row[key]));
+            for (const id of existing) { ids.delete(id); }
+            return ids.size;
+        };
+        return _t("To move — notes (%(notes)s), files (%(files)s), tags (%(tags)s), pools (%(pools)s).", {
+            notes: sum("notes"), files: sum("files"), tags: added("tags", this.kept.tags),
+            pools: added("pools", this.kept.direct_pools),
+        });
+    }
+
     get waitingSummary() {
         const count = this.selected.reduce((n, row) => n + (row.waiting || 0), 0);
-        if (!count) { return ""; }
+        if (!count) { return _t("No emails will stop."); }
         return count === 1
-            ? _t("One message will stop. Taking the applications apart will not send it.")
-            : _t("%s messages will stop. Taking the applications apart will not send them.", count);
+            ? _t("One email will stop. Undoing the merge will not send it.")
+            : _t("%s emails will stop. Undoing the merge will not send them.", count);
     }
 
     get ready() {
@@ -77,9 +95,9 @@ export class CandidateApplications extends Component {
     }
 
     panel(mode) {
+        this.focusNext = mode ? "heading" : this.state.mode;
         this.state.mode = mode;
         this.state.error = "";
-        this.focusNext = true;
         if (mode === "merge") { this.choose(this.data.suggested); }
     }
 
@@ -132,7 +150,7 @@ export class CandidateApplications extends Component {
             await this.props.changed(row, result.note);
         } catch (error) {
             this.state.error = error.data?.message || _t("Please open the applications again and try once more.");
-            this.focusNext = true;
+            this.focusNext = "error";
         } finally {
             this.state.busy = false;
         }

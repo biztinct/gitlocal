@@ -139,6 +139,17 @@ class TestCandidateEmails(PrivacyCase):
         with self.assertRaises(AccessError):
             self.reader.get_candidate_emails(foreign.id)
 
+    def test_blocked_address_without_diagnostic(self):
+        if not hasattr(self.mail, '_biz_all_recipients_blocked'):
+            self.skipTest('The demo domain filter is not installed.')
+        address = 'demo@sub.blocked.example'
+        self.app.email_from = address
+        for state in ('exception', 'cancel'):
+            mail = self._send_row(state=state, email_to=address, failure_reason=False)
+            row = self._rows()[mail.id]
+            self.assertEqual(row['reason'], 'Address blocked')
+            self.assertFalse(row['retry'] or row['correct'])
+
     def test_status_and_safe_reasons(self):
         expected = {}
         for failure, detail, label in (

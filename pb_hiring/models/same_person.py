@@ -8,7 +8,7 @@ from psycopg2.errors import LockNotAvailable, SerializationFailure
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import SQL, format_date
+from odoo.tools import SQL
 
 from .hiring_common import as_id
 from .email_log import pending_candidate_mail
@@ -132,13 +132,15 @@ class Applicant(models.Model):
 class Hiring(models.AbstractModel):
     _inherit = 'pb.hiring'
 
-    def _person_role_query(self):
+    def _person_role_query(self, role_id=None):
         """Same reader rules and cover scope as the Applicants register.
         Confidential links are limited to the assigned recruiter or lead."""
         roles = self.env['pb.hiring.requisition']
         domain = [('company_id', 'in', self.env.companies.ids)]
         if self.env.user.share or not self._can_recruit():
             return None
+        if role_id:
+            domain.append(('id', '=', role_id))
         covered = self._cover_scope()
         if covered:
             # sudo: stand-ins may only see their assigned recruiters' roles.
@@ -148,8 +150,8 @@ class Hiring(models.AbstractModel):
             domain.extend(['|', ('is_confidential', '=', False), ('recruiter_id', '=', self.env.uid)])
         return roles._search(domain)
 
-    def _person_roles(self):
-        query = self._person_role_query()
+    def _person_roles(self, role_id=None):
+        query = self._person_role_query(role_id)
         return self.env['pb.hiring.requisition'].browse(list(query) if query is not None else [])
 
     def _person_edit_roles(self):
@@ -271,10 +273,10 @@ class Hiring(models.AbstractModel):
             if (not app.pb_requisition_id or app.pb_requisition_id not in roles
                     or not app.company_id or app.company_id not in self.env.companies
                     or app.pb_requisition_id.company_id != app.company_id):
-                raise AccessError(_('You cannot change application %s.', app.id))
+                raise AccessError(_('This application is not available.'))
             self._require_recruit(app.pb_requisition_id)
         if not apps or len(apps) != len(ids):
-            raise UserError(_('Someone else changed these applications. Open them again.'))
+            raise AccessError(_('This application is not available.'))
         return apps
 
     def _person_suggestions(self, app, roles, group):
@@ -354,7 +356,8 @@ class Hiring(models.AbstractModel):
             'phone': app.partner_phone or '', 'location': app.pb_location or '',
             'linkedin': app.pb_linkedin or app.linkedin_profile or '',
             'portfolio': app.pb_portfolio or '',
-            'pay': '%s %s' % (app.salary_expected, self._pb_expected_currency(app)) if app.salary_expected else '',
+            'pay': f'{app.salary_expected:,}'.removesuffix('.0') + ' ' + self._pb_expected_currency(app)
+                   if app.salary_expected else '',
             'notice': str(answers.get('q_notice') or ''),
         }
 
@@ -364,25 +367,24 @@ class Hiring(models.AbstractModel):
             lambda iv: iv.state == 'scheduled' and iv.start and iv.start > now).sorted('start')[:1]
         if not future:
             return ''
-        day = fields.Datetime.context_timestamp(self, future.start).date()
         return _('Cancel or finish the interview for %(role)s on %(date)s before merging.',
                  role=app.pb_requisition_id.title or app.pb_requisition_id.name,
-                 date=format_date(self.env, day, date_format='d MMM y'))
+                 date=self._board_when(future.start, 'EEE d MMM y, HH:mm'))
 
     def _person_row(self, app):
         req = app.pb_requisition_id
         agency = app.pb_agency_vendor_id or app.pb_agency_submission_ids.filtered(
             lambda s: s.state == 'accepted').sorted('submitted_on')[:1].vendor_id
         merged = app.pb_merged_into_id
-        date = format_date(self.env, app.create_date.date(), date_format='d MMM y')
+        date = self._board_when(app.create_date, 'd MMM y, HH:mm')
         return {
             'id': app.id, 'name': app.partner_name or '', 'role': req.title or req.name,
             'name_key': app.pb_name_key or '', 'future': self._future_interview(app),
             'role_id': req.id, 'recruiter': req.recruiter_id.name or '', 'date': _('Applied %s', date),
-            'stage': app.stage_id.name or '', 'result': _('Merged') if merged else (
+            'stage': app.stage_id.name or _('No stage yet'), 'result': _('Merged') if merged else (
                 _('Hired') if app.application_status == 'hired' else
                 _('Not selected') if app.refuse_reason_id else _('Closed') if not app.active else ''),
-            'source': agency.name or app.source_id.name or '', 'agency': agency.id,
+            'source': agency.name or self._board_source(app) or _('Source unknown'), 'agency': agency.id,
             'merged': bool(merged), 'contact': any(i.state in ('scheduled', 'done', 'no_show')
                                                    for i in app.pb_interview_ids),
             'values': self._person_values(app) if not merged else {},
@@ -408,6 +410,13 @@ class Hiring(models.AbstractModel):
         if (self.env.user.share or app.company_id not in self.env.companies
                 or app.pb_anonymised_on or not app.pb_merged_elsewhere):
             return False
+        # sudo: check the signed-in user's share on this application only.
+        # Feedback links work independently. A panel assignment alone never
+        # opens a drawer, and revoking the original share closes it again.
+        if not self.env['pb.hiring.share'].sudo().search_count([
+                ('applicant_id', '=', app.id), ('user_id', '=', self.env.uid),
+                ('active', '=', True)], limit=1):
+            return False
         # sudo: only the signed-in interviewer's own current or submitted opinion.
         return self.env['pb.hiring.feedback'].sudo().search_count([
             ('applicant_id', '=', app.id), ('company_id', '=', app.company_id.id),
@@ -422,20 +431,6 @@ class Hiring(models.AbstractModel):
                     ('applicant_id', '=', app.id), ('company_id', '=', app.company_id.id),
                     ('panel_user_id', '=', self.env.uid), ('state', '=', 'pending'),
                     ('interview_id.state', 'not in', ('cancelled', 'rescheduled'))])]
-
-    @api.model
-    def _applicant(self, applicant_id, for_move=False):
-        try:
-            return super()._applicant(applicant_id, for_move=for_move)
-        except AccessError:
-            if for_move:
-                raise
-            # sudo: check only the named application for this panel assignment.
-            app = self.env['hr.applicant'].sudo().with_context(active_test=False).browse(
-                as_id(applicant_id)).exists()
-            if app and self._person_panel_reader(app):
-                return app
-            raise
 
     @api.model
     def get_candidate(self, applicant_id):
@@ -469,8 +464,18 @@ class Hiring(models.AbstractModel):
             waiting = defaultdict(int)
             for owner, _item, _address in pending_candidate_mail(self.env, available):
                 waiting[owner.id] += 1
-            for row in rows:
-                row['waiting'] = waiting[row['id']]
+            # sudo: count only checked applications, without reading note
+            # contents or file data. Deduplicate memberships after selection.
+            notes = {owner.id: count for owner, count in self.env['pb.hiring.note'].sudo().with_context(
+                active_test=False)._read_group([('applicant_id', 'in', available.ids)], ['applicant_id'], ['__count'])}
+            files = dict(self.env['ir.attachment'].sudo().with_context(active_test=False)._read_group(
+                [('res_model', '=', 'hr.applicant'), ('res_id', 'in', available.ids)], ['res_id'], ['__count']))
+            for row, owner in zip(rows, ordered):
+                if owner.pb_merged_into_id:
+                    continue
+                pools = self._merge_pools(owner, owner.company_id)
+                row.update(waiting=waiting[owner.id], notes=notes.get(owner.id, 0), files=files.get(owner.id, 0),
+                           tags=owner.categ_ids.ids, pools=pools.ids, direct_pools=owner.talent_pool_ids.ids)
         suggested = max(available, key=lambda a: (a.stage_id.pb_family == 'done',
                         a.stage_id.pb_family != 'closed' and a.active, a.stage_id.sequence), default=None)
         again = available.filtered(lambda a: a.pb_requisition_id == app.pb_requisition_id
@@ -482,14 +487,14 @@ class Hiring(models.AbstractModel):
         result['applications'] = {
             'rows': rows, 'possible': [self._person_row(a) for a in possible],
             'suggested': suggested.id if suggested else False, 'undo': can_undo,
-            'again': _('Applied again on %s', format_date(self.env, again[-1].create_date.date(),
-                                                         date_format='d MMM')) if repeat else '',
+            'again': _('Applied again on %s', self._board_when(again[-1].create_date, 'd MMM')) if repeat else '',
             'agencies': [s.vendor_id.name for s in app.pb_agency_submission_ids.sorted('submitted_on')],
             'claims': [r.employee_id.name for r in app.pb_referral_ids.sorted('submitted_on')],
         }
         if app.pb_merged_into_id:
             result['my_feedback'] = self._person_feedback_links(app)
-            result.update(merged=True, can_move=False, can_recruit=False, can_move_credit=False, family='closed',
+            result.update(merged=True, read_only_recruiter=True, can_move=False, can_recruit=False,
+                          can_move_credit=False, family='closed',
                           next={'text': _('Merged')}, share=None, notes=None)
             if app.pb_merged_into_id.id in group:
                 result['reason'] = _('Merged into %s', app.pb_merged_into_id.partner_name or _('Candidate'))

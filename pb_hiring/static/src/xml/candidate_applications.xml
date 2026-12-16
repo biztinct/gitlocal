@@ -4,9 +4,9 @@
     <section class="pbhr-cd-sec pbhr-apps" t-att-class="{ 'is-editing': state.mode }" aria-label="Applications" t-on-keydown="handleKey">
       <div class="pbhr-apps-head">
         <h3 tabindex="-1" t-ref="heading"><t t-out="ic('briefcase', 15)"/> Applications</h3>
-        <button t-if="!state.mode and !props.candidate.merged and available.length > 1" type="button"
+        <button t-ref="mergeButton" t-if="!state.mode and !props.candidate.merged and available.length > 1" type="button"
                 class="pbim-btn ghost" t-att-disabled="state.busy" t-on-click="() => this.panel('merge')">Merge into one</button>
-        <button t-if="!state.mode and data.undo" type="button" class="pbim-btn ghost"
+        <button t-ref="undoButton" t-if="!state.mode and data.undo" type="button" class="pbim-btn ghost"
                 t-att-disabled="state.busy" t-on-click="() => this.panel('undo')">Take apart</button>
       </div>
       <p t-if="data.agencies.length > 1"><b>Agencies</b> · <t t-esc="data.agencies.join(' · ')"/></p>
@@ -48,7 +48,7 @@
                    t-att-disabled="state.busy" t-on-change="() => this.choose(row.id)"/>
             <span><b>Keep</b> · <t t-esc="row.name"/> · <t t-esc="row.role"/><t t-if="row.id === data.suggested"> · <strong>Suggested</strong></t>
               <span><t t-esc="row.date"/> · <t t-esc="row.stage"/><t t-if="row.result"> · <t t-esc="row.result"/></t></span>
-              <span t-if="row.source" t-esc="row.source"/>
+              <span><t t-esc="row.source"/> · #<t t-esc="row.id"/></span>
             </span>
           </label>
           <label t-if="row.id !== state.keep">
@@ -79,8 +79,11 @@
             <t t-esc="opt.value"/>
           </label>
         </fieldset>
-        <p t-if="waitingSummary" role="status" class="pbhr-apps-highlight" t-esc="waitingSummary"/>
-        <p>Their details and files move here. The others are put away. You can undo this for 30 days.</p>
+        <div t-if="selected.length" role="status">
+          <p t-esc="moveSummary"/>
+          <p class="pbhr-apps-highlight" t-esc="waitingSummary"/>
+        </div>
+        <p>You can undo this for 30 days.</p>
       </t>
       <p t-else="">Take the last merge apart? New items will stay on the application you kept.</p>
       <p t-if="state.error" class="pbhr-apps-error" role="alert" t-ref="error" tabindex="-1" t-esc="state.error"/>

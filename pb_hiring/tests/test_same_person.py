@@ -14,6 +14,7 @@ from odoo.tests import TransactionCase, tagged
 
 from ..controllers import booking as booking_controller, candidate_file
 from ..models.application_merge import KEEP, PERSON, ROLE, SPECIAL
+from ..models.comms_p8 import HiringMessageTemplateP8
 from ..models.same_person import Hiring, _name_key
 from .test_privacy_p4 import PrivacyCase
 from .test_role_studio_static import ROOT, VENDOR, _js_strings, _py_strings, _xml_texts
@@ -77,13 +78,53 @@ class TestApplicationInventory(TransactionCase):
         tree = etree.parse(str(ROOT / 'static/src/xml/candidate_applications.xml'))
         for choice in ("tick('names'", "tick('confirmed'"):
             self.assertTrue(tree.xpath('//input[contains(@t-on-change, $choice)]', choice=choice))
-        for text in ('nameWarning(row)', 'row.future', 'waitingSummary'):
+        for text in ('nameWarning(row)', 'row.future', 'waitingSummary', 'moveSummary'):
             self.assertTrue(tree.xpath('//*[@t-esc=$text]', text=text))
         self.assertTrue(tree.xpath('//button[@t-on-click="merge" and @t-att-disabled="!ready"]'))
+
+        for opener in ('mergeButton', 'undoButton'):
+            self.assertTrue(tree.xpath('//button[@t-ref=$name]', name=opener))
+        for key in ('date', 'stage', 'source'):
+            self.assertTrue(tree.xpath('//label[.//input[@name="keep_application"]]//*[@t-esc=$name]',
+                                       name='row.' + key))
+        drawer = etree.parse(str(ROOT / 'static/src/xml/hiring_board_p1.xml'))
+        self.assertIn('read_only_recruiter', drawer.xpath('//div[contains(., "Ask the recruiter for the CV")'
+                                                          ' and @class="pbhr-p4-lockline"]/@t-if')[0])
+        self.assertIn('read_only_recruiter', drawer.xpath('//span[contains(@t-att-class, "cand.locked")]/@t-elif')[0])
+
+    def test_duration_is_a_number_before_the_template_adds_its_unit(self):
+        template = MagicMock()
+        for typed in ('30', 30, '30 minutes', ' 30 MIN ', '30 phút', '30 menit'):
+            tokens = HiringMessageTemplateP8._pb_tokens(template, None, {'duration': typed})
+            self.assertEqual(tokens['duration'], '30')
+        board = (ROOT / 'static/src/xml/hiring_board.xml').read_text()
+        self.assertIn('t-esc="messageFieldLabel(field)"', board)
+
+    def test_small_labels_in_light_mode(self):
+        def luminance(rgb):
+            channels = [int(rgb[i:i+2], 16) / 255 for i in (0, 2, 4)]
+            return sum(w * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4)
+                       for w, v in zip((.2126, .7152, .0722), channels))
+
+        css = (ROOT / 'static/src/scss/hiring_board_p1.scss').read_text()
+        for key, backgrounds in [('amber', ('FEF3C7', 'FFFFFF')), ('muted', ('F4F5FB', 'EDEAF8')),
+                                 ('cyan', ('E5EDFD',)), ('green', ('E3F2E9',)), ('rose', ('FCE7EF',))]:
+            ink = css.rsplit('--pbim-' + key + ': #', 1)[1][:6]
+            for bg in backgrounds:
+                self.assertGreaterEqual((luminance(bg) + .05) / (luminance(ink) + .05), 4.5)
+        self.assertIn('.pbhub-rail__b[data-lens="jobboards"]', css)
+        self.assertRegex((ROOT / 'static/src/scss/hiring_p3.scss').read_text(),
+                         r'\.pbhr-reqchip\s*\{[^}]*text-transform: none')
 
     def test_translations(self):
         for lang in ('vi_VN', 'id_ID'):
             entries = {e.msgid: e for e in polib.pofile(str(ROOT / 'i18n' / (lang + '.po')))}
+            for key in ('Manual entry / import', 'Access', 'Duration (minutes)', 'Scheduling link', 'Address blocked'):
+                self.assertTrue(entries[key].msgstr)
+                self.assertNotEqual(entries[key].msgstr, key)
+            if lang == 'id_ID':
+                self.assertEqual(entries['Set-up'].msgstr, 'Penyiapan')
+                self.assertEqual(entries['Settings'].msgstr, 'Pengaturan')
             for path, extract in (('models/same_person.py', _py_strings),
                                   ('models/application_merge.py', _py_strings),
                                   ('static/src/xml/candidate_applications.xml', _xml_texts),
@@ -174,6 +215,37 @@ class TestSamePerson(PrivacyCase):
         self._link(self.app, second, True)
         self.assertEqual(len(self._list()['rows']), 1)
         self.assertFalse(self._list(second)['possible'])
+
+    def test_missing_and_hidden_numbers_have_the_same_answer(self):
+        secret = self._new(self._role(is_confidential=True, recruiter_id=self.other_recruiter.id))
+        missing = self.env['hr.applicant'].browse(2147483647)
+        self.assertFalse(missing.exists())
+        for app in (secret, missing):
+            with self.assertRaises(AccessError) as error:
+                self._merge(app)
+            self.assertEqual(str(error.exception), 'This application is not available.')
+            with self.assertRaises(AccessError) as error:
+                self._link(self.app, app)
+            self.assertEqual(str(error.exception), 'This application is not available.')
+        with self.assertRaisesRegex(UserError, 'There is nothing to take apart'):
+            self._undo()
+
+    def test_local_interview_date_and_same_role_details(self):
+        # A late UTC start falls on the following morning in Sydney.
+        local = self.reader.with_context(tz='Australia/Sydney', lang='en_US')
+        self.assertEqual(local._board_when('2026-12-17 23:00:00'), 'Fri 18 Dec, 10:00')
+        old = self._new(salary_expected=1500, pb_form_answers={
+            'expected_pay': {'amount': 1500, 'currency': 'IDR'}})
+        iv = self._schedule(applicant_id=old.id, start=self._tomorrow(23))
+        local_day = (iv.start + timedelta(days=1)).date()
+        with patch.object(fields.Date, 'context_today', return_value=local_day):
+            self.assertEqual(local._interview_row(iv)['bucket'], 'today')
+        drawer = local.get_candidate(old.id)
+        row = next(r for r in drawer['applications']['rows'] if r['id'] == old.id)
+        self.assertIn(local._board_when(iv.start), drawer['next']['text'])
+        self.assertIn(local._board_when(iv.start, 'EEE d MMM y, HH:mm'), row['future'])
+        self.assertTrue(row['date'] and row['stage'] and row['source'])
+        self.assertEqual(row['values']['pay'], '1,500 IDR')
 
     def test_transitive_and_legacy_links_and_suggestions(self):
         self.app.write({'partner_phone': '+61400000011'})
@@ -287,7 +359,9 @@ class TestSamePerson(PrivacyCase):
             'applicant_id': old.id, 'panel_ids': [(6, 0, self.panel_one.ids)], 'state': 'ready'})
         note = self.env['pb.hiring.note'].sudo().create({'applicant_id': old.id, 'body': 'DEMO Note'})
         file = self.cv.copy({'res_id': old.id, 'name': 'DEMO File.pdf'})
-        future = next(r['future'] for r in self._list()['rows'] if r['id'] == old.id)
+        preview = next(r for r in self._list()['rows'] if r['id'] == old.id)
+        self.assertEqual((preview['notes'], preview['files']), (1, 1))
+        future = preview['future']
         self.assertIn(role.title, future)
         self.assertIn(str(iv.start.year), future)
         with self.assertRaises(UserError) as error:
@@ -306,6 +380,9 @@ class TestSamePerson(PrivacyCase):
         self.assertEqual(sum(s['count'] for s in self.reader._funnel(role)), 0)
         self.assertEqual(next(r['result'] for r in self._list()['rows'] if r['id'] == old.id), 'Merged')
         drawer = self.reader.get_candidate(old.id)
+        self.assertTrue(drawer['read_only_recruiter'])
+        self.assertTrue(self.admin.get_candidate(old.id)['read_only_recruiter'])
+        self.assertFalse(drawer['can_recruit'])
         self.assertTrue(drawer['interviews'])
         self.assertTrue(drawer['answers'])
         self.assertFalse(drawer['can_move'])
@@ -532,6 +609,9 @@ class TestSamePerson(PrivacyCase):
         for app, skill, level in ((self.app, a, low), (old, a, high), (old, b, high), (old, c, high)):
             self.env['hr.applicant.skill'].sudo().create({
                 'applicant_id': app.id, 'skill_type_id': kind.id, 'skill_id': skill.id, 'skill_level_id': level.id})
+        preview = {r['id']: r for r in self._list()['rows']}
+        self.assertEqual(set(preview[old.id]['tags']) - set(preview[self.app.id]['tags']), {tags[1].id})
+        self.assertEqual(set(preview[old.id]['pools']), {pools[0].id, pools[2].id})
         review = self.env['pb.hiring.cv.review'].sudo().create({'applicant_id': old.id})
         old.write({'pb_cv_skill_ids': [fields.Command.link(c.id)]})
         self._merge(old)
@@ -588,6 +668,7 @@ class TestSamePerson(PrivacyCase):
         self.assertEqual(next(r['waiting'] for r in self._list()['rows'] if r['id'] == old.id), 3)
         result = self._merge(old)
         self.assertEqual(result['stopped'], 3)
+        self.assertIn('Emails stopped (3)', result['note'])
         self.assertEqual(len(self.app.pb_merge_history[-1]['stopped']), 3)
         self.assertFalse(post.exists() or notice.exists())
         self.assertTrue(internal.exists() and msg.exists())
@@ -602,6 +683,46 @@ class TestSamePerson(PrivacyCase):
             if app == self.app:
                 self._undo()
         self.assertFalse(post.exists() or notice.exists())
+
+    def test_future_interview_keeps_its_own_waiting_invitation(self):
+        old = self._new()
+        iv = self._schedule(applicant_id=old.id)
+        invite, ordinary = self.env['mail.mail'].sudo().create([
+            {'model': doc._name, 'res_id': doc.id, 'email_to': old.email_from, 'state': 'outgoing',
+             'subject': 'DEMO Interview', 'body_html': '<p>DEMO Invitation</p>', 'auto_delete': False}
+            for doc in (iv, old)])
+        partner = self.env['res.partner'].sudo().create({'name': 'DEMO Alex', 'email': old.email_from})
+        post = self.env['mail.scheduled.message'].sudo().create({
+            'model': iv._name, 'res_id': iv.id, 'subject': 'DEMO Scheduled',
+            'scheduled_date': iv.start - timedelta(hours=1), 'author_id': self.recruiter.partner_id.id,
+            'partner_ids': [fields.Command.link(partner.id)]})
+        self.assertEqual(next(r['waiting'] for r in self._list()['rows'] if r['id'] == old.id), 1)
+        self.assertEqual(self._merge(old)['stopped'], 1)
+        self.assertEqual(iv.applicant_id, self.app)
+        self.assertEqual((iv.state, invite.state, ordinary.state), ('scheduled', 'outgoing', 'cancel'))
+        self.assertTrue(post.exists())
+        self._undo()
+        self.assertEqual(iv.applicant_id, old)
+        self.assertEqual((invite.state, ordinary.state), ('outgoing', 'cancel'))
+
+    def test_feedback_alone_never_opens_a_drawer(self):
+        role = self._role(default_share_with='nobody')
+        old = self._new(role)
+        iv = self._schedule(applicant_id=old.id, requisition_id=role.id)
+        iv.write({'start': fields.Datetime.now() - timedelta(days=1)})
+        panel = self.facade.with_user(self.panel_user)
+        mine = iv.feedback_ids.filtered(lambda f: f.panel_user_id == self.panel_user)
+        with self.assertRaises(AccessError):
+            panel.get_candidate(old.id)
+        self._merge(old, acknowledged=old.ids)
+        with self.assertRaises(AccessError):
+            panel.get_candidate(old.id)
+        with patch.object(candidate_file, 'request', new=MagicMock()) as http:
+            http.env = panel.env
+            candidate_file.CandidateFile().my_feedback(mine.id)
+            http.redirect.assert_called_once_with('/hiring/f/%s' % mine.token)
+        self.assertEqual(mine._request_for_token(mine.token)[1], 'ok')
+        self.assertTrue(mine.submit([], 'yes', 'DEMO Feedback'))
 
     def test_panel_keeps_only_the_original_view_and_feedback(self):
         role = self._role()
@@ -639,10 +760,27 @@ class TestSamePerson(PrivacyCase):
             self.facade.with_user(self.stranger).get_candidate(old.id)
         original.write({'name': 'DEMO Replacement.pdf'})
         self.assertFalse(panel.get_candidate(old.id)['documents'])
+        self.env['pb.hiring.share'].sudo()._grant(old, self.panel_user, '')
+        with self.assertRaises(AccessError):
+            panel.get_candidate(old.id)
+
+    def test_followers_must_already_be_allowed_on_the_kept_role(self):
+        old = self._new(self._role())
+        self.app = self._new(self._role(is_confidential=True))
+        barred = self.stranger.partner_id | self.other_recruiter.partner_id
+        old.message_subscribe(partner_ids=(barred | self.lead.partner_id).ids)
+        self.assertFalse(barred & self.app.message_partner_ids)
+        self._merge(old)
+        self.assertFalse(barred & self.app.message_partner_ids)
+        self.assertIn(self.lead.partner_id, self.app.message_partner_ids)
+        self.assertTrue(barred <= old.message_partner_ids)
+        self.assertFalse(self.env['mail.notification'].sudo().search_count([
+            ('mail_message_id.model', '=', 'hr.applicant'), ('mail_message_id.res_id', '=', self.app.id),
+            ('res_partner_id', 'in', barred.ids)]))
 
     def test_internal_followers_and_open_approval(self):
         old = self._new()
-        internal = self.stranger.partner_id
+        internal = self.lead.partner_id
         external = self.env['res.partner'].sudo().create({'name': 'DEMO External', 'email': 'outside@example.test'})
         old.message_subscribe(partner_ids=(internal | external | self.panel_user.partner_id).ids)
         self.app.message_subscribe(partner_ids=self.panel_user.partner_id.ids)

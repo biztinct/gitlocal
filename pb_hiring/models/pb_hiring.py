@@ -377,9 +377,10 @@ class PbHiring(models.AbstractModel):
         start = rec.start
         bucket = 'past'
         if rec.state == 'scheduled' and start:
-            if start.date() == today:
+            day = fields.Datetime.context_timestamp(self, start).date()
+            if day == today:
                 bucket = 'today'
-            elif today < start.date() <= today + timedelta(days=7):
+            elif today < day <= today + timedelta(days=7):
                 bucket = 'week'
             elif start > now:
                 bucket = 'later'
@@ -567,7 +568,7 @@ class PbHiring(models.AbstractModel):
                 'email': app.email_from or '',
                 'stage': app.stage_id.name or '',
                 'stage_seq': app.stage_id.sequence or 0,
-                'source': app.source_id.name or '',
+                'source': self._board_source(app),
                 'screen': app.pb_screen or '',
                 'screen_label': selection_labels(self.env, 'hr.applicant', 'pb_screen').get(app.pb_screen, ''),
                 'status': app.application_status or '',

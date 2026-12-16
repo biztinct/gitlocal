@@ -37357,6 +37357,8 @@ msgid "Save candidate"
 msgstr "Lưu ứng viên"
 
 #. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_res_users__pb_scheduling_link
 msgid "Scheduling link"
 msgstr "Liên kết đặt lịch"
@@ -43720,3 +43722,81 @@ msgstr "· Trang ban đầu"
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Rounded corners"
 msgstr "Bo tròn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "This application is not available."
+msgstr "Không thể mở hồ sơ này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "No stage yet"
+msgstr "Chưa có giai đoạn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Source unknown"
+msgstr "Chưa ghi nhận nguồn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "There is nothing to take apart."
+msgstr "Không có hồ sơ nào đã gộp để tách."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Manual entry / import"
+msgstr "Nhập thủ công / nhập từ tệp"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Duration (minutes)"
+msgstr "Thời lượng (phút)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
+msgid "Access"
+msgstr "Quyền truy cập"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "To move — notes (%(notes)s), files (%(files)s), tags (%(tags)s), pools (%(pools)s)."
+msgstr "Sẽ chuyển %(notes)s ghi chú, %(files)s tệp, %(tags)s thẻ và %(pools)s nhóm ứng viên."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "No emails will stop."
+msgstr "Không có email nào bị dừng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "One email will stop. Undoing the merge will not send it."
+msgstr "Một email sẽ bị dừng. Khi tách hồ sơ, email này vẫn sẽ không được gửi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "%s emails will stop. Undoing the merge will not send them."
+msgstr "%s email sẽ bị dừng. Khi tách hồ sơ, các email này vẫn sẽ không được gửi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "You can undo this for 30 days."
+msgstr "Bạn có thể tách lại hồ sơ trong vòng 30 ngày."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged. Notes (%(notes)s) · Files (%(files)s) · Tags (%(tags)s) · Pools (%(pools)s) · Emails stopped (%(stopped)s)"
+msgstr "Đã gộp hồ sơ. Ghi chú (%(notes)s) · Tệp (%(files)s) · Thẻ (%(tags)s) · Nhóm ứng viên (%(pools)s) · Email đã dừng (%(stopped)s)"

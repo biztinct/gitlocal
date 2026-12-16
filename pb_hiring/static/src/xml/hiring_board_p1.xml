@@ -306,7 +306,7 @@
               <div class="pbhr-cd-sub"><t t-esc="cand.role"/> · <b t-esc="cand.stage"/></div>
             </div>
             <button t-if="cand.can_recruit and cand.share" type="button" class="pbhr-p4-hero" t-att-class="{ 'is-on': !cand.share.private, 'is-flash': isFlash(cand.id) }" t-on-click="() =&gt; this.openShare([cand.id])" title="Share with… (S)"><t t-out="ic(cand.share.private ? 'lock' : 'share2',11)"/> <t t-esc="candLockTitle(cand)"/></button>
-            <span t-elif="!cand.can_recruit" class="pbhr-p4-hero" t-att-class="{ 'is-on': !cand.locked }"><t t-out="ic(cand.locked ? 'lock' : 'share2',11)"/> <t t-esc="candLockTitle(cand)"/></span>
+            <span t-elif="!cand.can_recruit and !cand.read_only_recruiter" class="pbhr-p4-hero" t-att-class="{ 'is-on': !cand.locked }"><t t-out="ic(cand.locked ? 'lock' : 'share2',11)"/> <t t-esc="candLockTitle(cand)"/></span>
             <button type="button" class="pbhr-cd-x" t-on-click="closeCand" title="Close (Esc)"><t t-out="ic('x',16)"/></button>
           </div>
           <div class="pbhr-cd-nav">
@@ -320,8 +320,8 @@
             <t t-if="cand.applied_on"><span>Applied</span><b><t t-esc="dayShort(cand.applied_on)"/><t t-if="cand.source"> · <t t-esc="cand.source"/></t></b></t>
             <t t-if="cand.referral_line"><span>Referral</span><b><t t-esc="cand.referral_line"/><button t-if="cand.can_move_credit" type="button" class="pbhr-linkish pbhr-f2-credit-go" t-on-click="() =&gt; this.f2CreditStart(cand)">Change who gets the credit</button></b></t>
             <t t-if="cand.location"><span>Based in</span><b t-esc="cand.location"/></t>
-            <t t-if="cand.email and cand.can_recruit"><span>Email</span><b t-esc="cand.email"/></t>
-            <t t-if="cand.phone and cand.can_recruit"><span>Phone</span><b t-esc="cand.phone"/></t>
+            <t t-if="cand.email and (cand.can_recruit or cand.read_only_recruiter)"><span>Email</span><b t-esc="cand.email"/></t>
+            <t t-if="cand.phone and (cand.can_recruit or cand.read_only_recruiter)"><span>Phone</span><b t-esc="cand.phone"/></t>
             <t t-if="cand.money and cand.money.expected"><span>Expects</span><b><t t-esc="money(cand.money.expected, cand.money.currency)"/><span class="pbhr-lock"><t t-out="ic('lock',10)"/> <t t-esc="cand.money_who or tr('Recruiters and you')"/></span><small t-if="cand.money.about" class="pbhr-about" t-esc="cand.money.about"/></b></t>
             <t t-if="cand.linkedin and !cand.can_recruit"><span>LinkedIn</span><b><a t-att-href="cand.linkedin" target="_blank" rel="noopener noreferrer" t-esc="cand.linkedin"/></b></t>
             <t t-if="cand.portfolio and !cand.can_recruit"><span>Portfolio</span><b><a t-att-href="cand.portfolio" target="_blank" rel="noopener noreferrer" t-esc="cand.portfolio"/></b></t>
@@ -333,9 +333,9 @@
             <a t-foreach="cand.my_feedback" t-as="item" t-key="item.id" class="pbim-btn primary"
                target="_blank" rel="noopener noreferrer" t-att-href="item.url" t-esc="item.label"/>
           </div>
-          <CandidateApplications t-if="cand.applications" t-key="'apps-' + cand.id" candidate="cand"
+          <CandidateApplications t-if="cand.applications" t-key="'apps-' + cand.id + '-' + (cand.focusApplications or 0)" candidate="cand"
                                  open.bind="openApplication" changed.bind="applicationsChanged"/>
-          <CandidateEmails t-if="cand.can_recruit" t-key="cand.id" candidate="cand" onQueued.bind="refreshEmailHistory"/>
+          <CandidateEmails t-if="cand.can_recruit or cand.read_only_recruiter" t-key="cand.id" candidate="cand" onQueued.bind="refreshEmailHistory"/>
 
           <!-- RECRUIT P4: who sees this person, or what is not shared with the reader -->
           <div t-if="cand.can_recruit" class="pbhr-cd-firstlook">
@@ -343,16 +343,16 @@
             <button class="pbim-btn ghost" t-on-click="() => this.candidateConnection('action_booking_invitation')">Find panel availability</button>
             <button class="pbim-btn ghost" t-on-click="candidateConnectionDetails">CV review and reminders</button>
           </div>
-          <section t-if="cand.can_recruit and cand.cv_profile" class="pbhr-cd-sec" aria-label="CV profile">
+          <section t-if="(cand.can_recruit or cand.read_only_recruiter) and cand.cv_profile" class="pbhr-cd-sec" aria-label="CV profile">
             <div class="l" data-help="cv">CV profile</div><p t-esc="cand.cv_profile.note or labels.extractCvHint"/>
-            <button t-if="cand.cv_profile.state === 'review'" class="pbim-btn primary mb-2" t-on-click="() => this.candidateConnection('action_review_cv')">Review extracted CV</button>
+            <button t-if="cand.can_recruit and cand.cv_profile.state === 'review'" class="pbim-btn primary mb-2" t-on-click="() => this.candidateConnection('action_review_cv')">Review extracted CV</button>
             <p t-if="cand.cv_profile.skills.length"><strong>Skills mentioned in CV: </strong><t t-esc="cand.cv_profile.skills.join(', ')"/></p>
             <t t-foreach="cand.cv_profile.employment" t-as="job" t-key="job_index"><p><strong t-esc="job.title or labels.roleNotSupplied"/> · <span t-esc="job.employer or labels.employerNotSupplied"/><br/><span t-esc="job.start or '?'"/> – <span t-esc="job.current ? labels.present : (job.end or '?')"/></p></t>
             <details t-if="cand.cv_profile.experience"><summary>Employment evidence</summary><p style="white-space: pre-wrap" t-esc="cand.cv_profile.experience"/></details>
             <details t-if="cand.cv_profile.education"><summary>Education</summary><p style="white-space: pre-wrap" t-esc="cand.cv_profile.education"/></details>
           </section>
           <t t-call="pb_hiring.P4DrawerShare"/>
-          <t t-call="pb_hiring.P4DrawerLocks"/>
+          <t t-if="!cand.read_only_recruiter" t-call="pb_hiring.P4DrawerLocks"/>
 
           <!-- the Next box: computed from the record on the server -->
           <div t-if="!cand.merged" class="pbhr-cd-next" data-coach="hb-cnext">
@@ -416,7 +416,7 @@
           <!-- documents -->
           <div class="pbhr-cd-sec">
             <div class="l" data-help="documents">Documents</div>
-            <div t-if="!cand.can_recruit and !cand.documents.length" class="pbhr-p4-lockline"><t t-out="ic('lock',12)"/> No files have been shared with you. Ask the recruiter for the CV if you need it.</div>
+            <div t-if="!cand.can_recruit and !cand.read_only_recruiter and !cand.documents.length" class="pbhr-p4-lockline"><t t-out="ic('lock',12)"/> No files have been shared with you. Ask the recruiter for the CV if you need it.</div>
             <div t-elif="!cand.documents.length" class="pbhr-col-empty">No files yet. A CV sent with the application lands here.</div>
             <div t-else="" class="pbhr-tl">
               <a t-foreach="cand.documents" t-as="dc" t-key="dc.id" t-att-href="dc.url" target="_blank" rel="noopener"><t t-out="ic('paperclip',12)"/> <t t-esc="dc.name"/> · open<t t-if="dc.kind and !cand.can_recruit"> · <t t-esc="partWord(dc.kind)"/></t></a>

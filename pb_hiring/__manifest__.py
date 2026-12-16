@@ -185,7 +185,7 @@ WHAT THIS MODULE IS
     # fields on the role: pb_signoff_path, pb_outside_agreed_by_id/_on).
     # 19.0.2.38.0 — OPENROLE P6b: a team head's "Raise a hiring request" is the
     # guided screen in request mode (no stored field); the 4-step pop-up is gone.
-    'version': '19.0.2.47.0',
+    'version': '19.0.2.47.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -366,6 +366,9 @@ WHAT THIS MODULE IS
             'pb_hiring/static/src/js/role_studio.js',
             'pb_hiring/static/src/xml/role_studio.xml',
             'pb_hiring/static/src/js/role_list.js',  # OPENROLE P6: list rows open the role's page
+        ],
+        'web.assets_unit_tests': [
+            'pb_hiring/static/tests/candidate_applications.test.js',
         ],
         'web.assets_frontend': [
             'pb_hiring/static/src/scss/careers_page.scss',

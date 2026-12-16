@@ -508,15 +508,7 @@ patch(PbHiringBoard.prototype, {
 
     appliedWord(c) { return this.dayOnly(c.applied_on); },
 
-    /** A date with no time ("2026-10-18") on the reader's calendar. `dayShort`
-     *  reads a stored datetime as UTC, which moves a bare date back a day
-     *  for anybody west of Greenwich. */
-    dayOnly(value) {
-        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || "").slice(0, 10));
-        if (!m) { return ""; }
-        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
-            .toLocaleDateString(undefined, { day: "numeric", month: "short" });
-    },
+    dayOnly(value) { return this.dayShort(String(value || "").slice(0, 10)); },
 
     onRegRowClick(ev, card) {
         if (card.can_move && (ev.shiftKey || ev.metaKey || ev.ctrlKey || this.state.sel.length)) {

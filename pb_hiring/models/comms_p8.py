@@ -188,6 +188,10 @@ class HiringMessageTemplateP8(models.Model):
                   'sender_name': recruiter.name or '', 'hr_name': recruiter.name or ''}
         for k, v in (values or {}).items():
             tokens[k] = v(lang) if callable(v) else v
+        # Templates supply the unit in the candidate's own language.
+        if tokens.get('duration'):
+            tokens['duration'] = re.sub(r'^(\d+)\s*(?:minutes?|mins?\.?|phút|menit)$', r'\1',
+                                        str(tokens['duration']).strip(), flags=re.I)
         return tokens
 
     def _pb_render(self, applicant, values=None, lang='en_US', text=None):

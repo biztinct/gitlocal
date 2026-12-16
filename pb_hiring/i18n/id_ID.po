@@ -25238,7 +25238,7 @@ msgstr "Siapkan"
 #: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
 #: code:addons/pb_hiring/static/src/js/hiring_palette.js:0
 msgid "Set-up"
-msgstr "Pengaturan"
+msgstr "Penyiapan"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_jd__shared_on
@@ -27943,6 +27943,8 @@ msgid "Say when it is."
 msgstr "Sebutkan waktunya."
 
 #. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_res_users__pb_scheduling_link
 msgid "Scheduling link"
 msgstr "Tautan penjadwalan"
@@ -43604,3 +43606,81 @@ msgstr "· Halaman asli"
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Rounded corners"
 msgstr "Sudut membulat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "This application is not available."
+msgstr "Lamaran ini tidak tersedia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "No stage yet"
+msgstr "Belum ada tahap"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Source unknown"
+msgstr "Sumber belum dicatat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "There is nothing to take apart."
+msgstr "Tidak ada lamaran gabungan untuk dipisahkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Manual entry / import"
+msgstr "Entri manual / impor"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Duration (minutes)"
+msgstr "Durasi (menit)"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
+msgid "Access"
+msgstr "Akses"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "To move — notes (%(notes)s), files (%(files)s), tags (%(tags)s), pools (%(pools)s)."
+msgstr "Yang akan dipindahkan — catatan (%(notes)s), berkas (%(files)s), tag (%(tags)s), kelompok kandidat (%(pools)s)."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "No emails will stop."
+msgstr "Tidak ada email yang akan dihentikan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "One email will stop. Undoing the merge will not send it."
+msgstr "Satu email akan dihentikan. Email ini tidak akan dikirim saat lamaran dipisahkan kembali."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "%s emails will stop. Undoing the merge will not send them."
+msgstr "%s email akan dihentikan. Email ini tidak akan dikirim saat lamaran dipisahkan kembali."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
+msgid "You can undo this for 30 days."
+msgstr "Anda bisa membatalkan penggabungan ini dalam 30 hari."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged. Notes (%(notes)s) · Files (%(files)s) · Tags (%(tags)s) · Pools (%(pools)s) · Emails stopped (%(stopped)s)"
+msgstr "Lamaran digabungkan. Catatan (%(notes)s) · Berkas (%(files)s) · Tag (%(tags)s) · Kelompok kandidat (%(pools)s) · Email dihentikan (%(stopped)s)"

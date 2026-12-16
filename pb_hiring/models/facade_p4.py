@@ -18,7 +18,7 @@ from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import html2plaintext
+from odoo.tools import format_date, html2plaintext
 
 from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
@@ -482,7 +482,7 @@ class PbHiringP4(models.AbstractModel):
             [('applicant_id', '=', app.id), ('user_id', '=', self.env.uid)], limit=1)
         out['shared_by'] = (_('Shared with you by %(who)s on %(when)s',
                               who=mine.granted_by_id.name or _("the role's default"),
-                              when=(mine.granted_on or fields.Datetime.now()).strftime('%d %b'))
+                              when=self._board_when(mine.granted_on or fields.Datetime.now(), 'd MMM'))
                             if mine and parts else '')
         if 'profile' in parts:
             out.update({k: res.get(k) or '' for k in (
@@ -515,7 +515,7 @@ class PbHiringP4(models.AbstractModel):
         if live:
             first = sorted(live, key=lambda i: i['start'])[0]
             text = _('Round %(n)s is on %(when)s.', n=first.get('round_no') or 1,
-                     when=fields.Datetime.to_datetime(first['start']).strftime('%a %d %b, %H:%M'))
+                     when=self._board_when(first['start']))
         else:
             text = _('%(name)s is at %(stage)s. The recruiter moves them on.',
                      name=out['name'] or '', stage=out['stage'] or '')
@@ -1020,7 +1020,7 @@ class PbHiringP4(models.AbstractModel):
                 'screen': r['pb_screen'] or '',
                 'screen_label': screen.get(r['pb_screen'], ''),
                 'source_id': r['source_id'][0] if r['source_id'] else False,
-                'source': r['source_id'][1] if r['source_id'] else '',
+                'source': self._source_label(r['source_id'][1]) if r['source_id'] else '',
                 'applied_on': str(r['create_date'].date()) if r['create_date'] else '',
                 'expires_on': str(r['pb_retention_until'] or ''),
                 'in_pools': [pools.get(t, '') for t in r['talent_pool_ids']],
@@ -1359,13 +1359,13 @@ class PbHiringP4(models.AbstractModel):
         if app.pb_retention_extended_on:
             raise UserError(_("%(who)s already kept them longer on %(when)s. It can be done once.",
                               who=app.pb_retention_extended_by_id.name or _('Somebody'),
-                              when=app.pb_retention_extended_on.strftime('%d %b %Y')))
+                              when=self._board_when(app.pb_retention_extended_on, 'd MMM y')))
         app.sudo().write({'pb_retention_extended_by_id': self.env.uid,
                           'pb_retention_extended_on': fields.Datetime.now()})
         app.sudo().message_post(body=_("Kept longer, until %s.", app.pb_retention_until),
                                 message_type='comment', subtype_xmlid='mail.mt_note')
         return {'until': str(app.pb_retention_until or ''),
-                'note': _("Kept until %s.", app.pb_retention_until.strftime('%d %b %Y')
+                'note': _("Kept until %s.", format_date(self.env, app.pb_retention_until, date_format='d MMM y')
                           if app.pb_retention_until else '')}
 
     @api.model
