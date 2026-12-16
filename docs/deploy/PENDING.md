@@ -7,6 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | My Payobook: Policies page (/my/policies) and Leave calendar (/my/leave-calendar) | Ready for the next combined release. No data change or migration. Local: Policies 40 tests 0 failed; pb_timeoff 285 tests, 0 failed, the same 9 errors as main without it. Two independent checks, no access or privacy finding open. Server copy claude_clone: upgrade 0 errors. Playwright functional 66 checks pass; Playwright measurements 1440, 1280, 768, 390 in English and Vietnamese, lowest contrast 4.76, no overflow, focus visible; Chrome MCP design review on desktop against Public holidays and Business trips, no blockers (its window could not be narrowed: phone and tablet pixels reviewed in Playwright captures only). DEMO Cal Me. | afebfcdd4 | pb_me_payai 19.0.1.2.0, pb_timeoff 19.0.1.25.1 on all five (pb_me_portal: one test file only, no upgrade) | 16 December 14:06 Sydney, Claude. Next ordinary window 17 December 1:00 am. |
+| Attendance shift matching for repeated clock-out taps | In progress. Needs isolated tests, including real shift changes, overnight work and administrator review. No change to recorded punches. | Draft | pb_attendance_policy where installed on all five active databases | 16 Dec 2026, 15:48 Sydney. Next combined window after checks. |
 
 ## Released
 
