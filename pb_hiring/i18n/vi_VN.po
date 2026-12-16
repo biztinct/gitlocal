@@ -42789,3 +42789,89 @@ msgstr "Email cho ứng viên đang tắt."
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Turn them on in Hiring set-up under Switches."
 msgstr "Hãy bật trong mục Công tắc ở Thiết lập tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Cancel or finish the interview for %(role)s on %(date)s before merging."
+msgstr "Hãy hủy hoặc hoàn tất buổi phỏng vấn cho vị trí %(role)s vào ngày %(date)s trước khi gộp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Give feedback for round %s"
+msgstr "Nhận xét vòng %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Finish or withdraw the approval for %(role)s (#%(number)s) before merging."
+msgstr "Hãy hoàn tất hoặc rút yêu cầu phê duyệt cho vị trí %(role)s (#%(number)s) trước khi gộp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged. We stopped one message."
+msgstr "Đã gộp đơn và dừng gửi một thư."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged. We stopped %s messages."
+msgstr "Đã gộp đơn và dừng gửi %s thư."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Scheduled message"
+msgstr "Thư hẹn giờ gửi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Confirm that %(first)s and %(second)s are the same person."
+msgstr "Hãy xác nhận %(first)s và %(second)s là cùng một người."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "The applications were merged."
+msgstr "Các đơn ứng tuyển đã được gộp."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "One message will stop. Taking the applications apart will not send it."
+msgstr "Một thư sẽ bị dừng gửi. Khi tách đơn, thư này vẫn sẽ không được gửi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "%s messages will stop. Taking the applications apart will not send them."
+msgstr "%s thư sẽ bị dừng gửi. Khi tách đơn, các thư này vẫn sẽ không được gửi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "I checked that %s and %s are the same person."
+msgstr "Tôi đã kiểm tra và xác nhận %s và %s là cùng một người."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_name_key
+msgid "Name for matching"
+msgstr "Tên dùng để đối chiếu"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_confirmed_ids
+msgid "Confirmed applications"
+msgstr "Đơn đã xác nhận"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_bank_from_merge
+msgid "Kept in the Resume bank"
+msgstr "Đã lưu trong kho hồ sơ"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_merge_stopped
+msgid "Stopped when applications were merged"
+msgstr "Dừng gửi khi gộp đơn"

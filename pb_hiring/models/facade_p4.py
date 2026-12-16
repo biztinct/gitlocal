@@ -150,9 +150,12 @@ class PbHiringP4(models.AbstractModel):
         `/web/content/<id>` on their own: they have no read on the candidate).
         """
         app = app.sudo()
-        atts = self.env['ir.attachment'].sudo().search(
-            [('res_model', '=', 'hr.applicant'), ('res_id', '=', app.id)],
-            order='id desc', limit=60)
+        if app.pb_merged_elsewhere:
+            atts = self._person_panel_files(app)
+        else:
+            atts = self.env['ir.attachment'].sudo().search(
+                [('res_model', '=', 'hr.applicant'), ('res_id', '=', app.id)],
+                order='id desc', limit=60)
         rows = self._classify_documents(app, atts)
         out = []
         for att, kind in rows:
@@ -938,7 +941,8 @@ class PbHiringP4(models.AbstractModel):
         co = self.env.companies.ids or [self.env.company.id]
         dom = [('company_id', 'in', co), ('pb_anonymised_on', '=', False), ('pb_merged_into_id', '=', False)]
         if not p.get('include_all'):
-            dom += ['|', ('pb_screen', '=', 'future_fit'), ('talent_pool_ids', '!=', False)]
+            dom += ['|', '|', ('pb_screen', '=', 'future_fit'), ('talent_pool_ids', '!=', False),
+                    ('pb_bank_from_merge', '=', True)]
         Applicant = self.env['hr.applicant'].sudo().with_context(active_test=False)
         fnames = ['partner_name', 'email_from', 'email_normalized', 'job_id', 'pb_country_id',
                   'pb_requisition_id', 'categ_ids', 'source_id', 'pb_screen', 'create_date',

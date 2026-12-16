@@ -329,6 +329,10 @@
             <t t-if="cand.reason"><span>Reason</span><b t-esc="cand.reason"/></t>
           </div>
 
+          <div t-if="cand.my_feedback and cand.my_feedback.length" class="pbhr-cd-firstlook">
+            <a t-foreach="cand.my_feedback" t-as="item" t-key="item.id" class="pbim-btn primary"
+               target="_blank" rel="noopener noreferrer" t-att-href="item.url" t-esc="item.label"/>
+          </div>
           <CandidateApplications t-if="cand.applications" t-key="'apps-' + cand.id" candidate="cand"
                                  open.bind="openApplication" changed.bind="applicationsChanged"/>
           <CandidateEmails t-if="cand.can_recruit" t-key="cand.id" candidate="cand" onQueued.bind="refreshEmailHistory"/>

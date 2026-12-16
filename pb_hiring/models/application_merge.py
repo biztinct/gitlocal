@@ -1,10 +1,12 @@
 """Reversible hiring merges. Only the server builds or replays the journal."""
-from datetime import timedelta
+from datetime import date, timedelta
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.biz_approval_workflow.models.engine import _OPEN_STATES
 
 from .hiring_common import as_id
+from .email_log import pending_candidate_mail
 
 # Keep this inventory in step with the source-tree test, including optional addons.
 PERSON = {'pb.hiring.note': 'applicant_id', 'ir.attachment': 'res_id'}
@@ -15,17 +17,22 @@ ROLE = {
                      'survey.user_input'), 'applicant_id'),
     'mail.activity': 'res_id', 'pb.hiring.requisition': 'selected_applicant_id',
 }
-SPECIAL = {'pb.hiring.share': 'applicant_id', 'pb.hiring.offer': 'applicant_id',
+# Copy subscriptions for internal users only. Open approvals block a merge.
+# Ratings and workflow positions/visits remain on the original document.
+SPECIAL = {'mail.followers': 'res_id', 'biz.approval.request': 'res_id',
+           'mail.scheduled.message': 'res_id', 'mail.message.schedule': 'mail_message_id',
+           'pb.hiring.share': 'applicant_id', 'pb.hiring.offer': 'applicant_id',
            'pb.hiring.bgv': 'applicant_id'}
 # Related fields follow their parent. Original forms, skills, pool, provenance,
 # transient selections and messages belong to the original application.
 KEEP = {
+    'rating.rating': 'res_id', 'pb.workflow.record.stage': 'res_id', 'pb.workflow.stage.visit': 'res_id',
     'pb.hiring.feedback': 'applicant_id', 'pb.hiring.reschedule': 'applicant_id',
     'pb.hiring.bgv.item': 'applicant_id', 'pb.hiring.docreq': 'applicant_id',
     'pb.joining': 'applicant_id', 'pb.hiring.prejoin': 'applicant_id',
     'pb.hiring.cv.review': 'applicant_id', 'hr.applicant.skill': 'applicant_id',
     'hr.applicant': 'pool_applicant_id pb_origin_applicant_id pb_same_person_id '
-                    'pb_possible_duplicate_id pb_merged_into_id pb_different_ids',
+                    'pb_possible_duplicate_id pb_merged_into_id pb_different_ids pb_confirmed_ids',
     'hr.talent.pool': 'talent_ids', 'hr.job': 'application_ids',
     'hr.employee': 'applicant_ids', 'res.partner': 'applicant_ids',
     'pb.hiring.requisition': 'applicant_ids', 'survey.invite': 'applicant_id',
@@ -40,6 +47,8 @@ def _value(row, key):
     field = row._fields[key]
     if field.type == 'many2one':
         return value.id or False
+    if field.type == 'date':
+        return fields.Date.to_string(value) if value else False
     if field.type == 'datetime':
         return fields.Datetime.to_string(value) if value else False
     return value
@@ -92,9 +101,9 @@ class HiringMerge(models.AbstractModel):
                 continue
             if key == 'pay':
                 updates['salary_expected'] = src.salary_expected
-                pay_key = next((k for k, v in answers.items() if isinstance(v, dict) and 'amount' in v),
-                               'expected_pay')
-                answers[pay_key] = {'amount': src.salary_expected, 'currency': self._pb_expected_currency(src)}
+                question = keep.pb_form_id.field_ids.filtered(lambda f: f.kind == 'expected_pay')[:1]
+                if question:
+                    answers[question.key] = {'amount': src.salary_expected, 'currency': self._pb_expected_currency(src)}
             elif key == 'notice':
                 answers['q_notice'] = src.pb_form_answers['q_notice']
             elif key == 'location':
@@ -119,8 +128,9 @@ class HiringMerge(models.AbstractModel):
                            pb_consent_text=latest.pb_consent_text, pb_lang=latest.pb_lang)
         return updates
 
-    def _merge_check(self, keep, apps, roles, acknowledged):
+    def _merge_check(self, keep, apps, roles, acknowledged, names):
         others = apps - keep
+        named = keep if keep.pb_name_key else apps.filtered('pb_name_key').sorted('id')[:1]
         for app in apps:
             title = '%s (#%s)' % (app.pb_requisition_id.title, app.id)
             if app.company_id != keep.company_id:
@@ -134,9 +144,24 @@ class HiringMerge(models.AbstractModel):
             if app.employee_id or app.date_closed or app.stage_id.hired_stage or app.stage_id.pb_key == 'joined' \
                     or app.stage_id.pb_family == 'done':
                 raise UserError(_('%s is for someone who was hired.', title))
-            if app.pb_requisition_id != keep.pb_requisition_id and self._person_row(app)['contact'] \
-                    and app.id not in acknowledged:
-                raise UserError(_('Confirm that you want to close %s after an interview.', title))
+            if app.pb_requisition_id != keep.pb_requisition_id:
+                future = self._future_interview(app)
+                if future:
+                    raise UserError(future)
+                if self._person_row(app)['contact'] and app.id not in acknowledged:
+                    raise UserError(_('Confirm that you want to close %s after an interview.', title))
+            if (named and app.pb_name_key and named.pb_name_key != app.pb_name_key
+                    and app.id not in names):
+                raise UserError(_('Confirm that %(first)s and %(second)s are the same person.',
+                                  first=named.partner_name, second=app.partner_name))
+        # sudo: only unresolved requests on the checked applications can block this action.
+        approval = self.env['biz.approval.request'].sudo().search([
+            ('res_model', '=', 'hr.applicant'), ('res_id', 'in', others.ids),
+            ('state', 'in', _OPEN_STATES)], limit=1)
+        if approval:
+            blocked = others.browse(approval.res_id)
+            raise UserError(_('Finish or withdraw the approval for %(role)s (#%(number)s) before merging.',
+                              role=blocked.pb_requisition_id.title, number=blocked.id))
         for model in ('pb.hiring.offer', 'pb.hiring.bgv'):
             # sudo: check even inactive offers and checks on the selected applications.
             blocked = self.env[model].sudo().with_context(active_test=False).search(
@@ -178,6 +203,84 @@ class HiringMerge(models.AbstractModel):
         if owner:
             _save(log, keep, {'pb_agency_vendor_id': owner.id})
 
+    def _merge_additions(self, log, keep, others):
+        """Copy only missing memberships, skill levels and internal followers.
+        The original skill history, CV reviews and star rating never move.
+        """
+        log['memberships'] = {}
+        for field in ('talent_pool_ids', 'categ_ids', 'pb_cv_skill_ids'):
+            incoming = others[field]
+            if field == 'talent_pool_ids':
+                incoming |= others.pool_applicant_id.talent_pool_ids
+                incoming = incoming.filtered(lambda pool: not pool.company_id or pool.company_id == keep.company_id)
+            missing = incoming - keep[field]
+            if missing:
+                log['memberships'][field] = missing.ids
+                keep.write({field: [fields.Command.link(key) for key in missing.ids]})
+        if any(a.pb_screen == 'future_fit' or a.pb_bank_from_merge for a in others):
+            _save(log, keep, {'pb_bank_from_merge': True})
+        have = set(keep.applicant_skill_ids.skill_id.ids)
+        log['skills'] = []
+        for skill in others.applicant_skill_ids.sorted(
+                lambda s: (s.valid_to or date.max, s.valid_from or s.create_date.date(), s.id),
+                reverse=True):
+            if skill.skill_id.id in have:
+                continue
+            have.add(skill.skill_id.id)
+            # Computed, editable skill fields need explicit values on a copy.
+            added = skill.copy({'applicant_id': keep.id, 'skill_id': skill.skill_id.id,
+                                'skill_level_id': skill.skill_level_id.id, 'skill_type_id': skill.skill_type_id.id,
+                                'valid_from': skill.valid_from, 'valid_to': skill.valid_to})
+            log['skills'].append([added.id, {k: _value(added, k) for k in
+                ('skill_id', 'skill_type_id', 'skill_level_id', 'valid_from', 'valid_to')}])
+        log['followers'] = []
+        # sudo: copy only active, internal subscriptions on these applications.
+        followers = self.env['mail.followers'].sudo()
+        existing = set(keep.message_follower_ids.partner_id.ids)
+        for follower in others.message_follower_ids:
+            partner = follower.partner_id
+            if partner.id in existing or not partner.active or not any(
+                    u.active and not u.share and keep.company_id in u.company_ids for u in partner.user_ids):
+                continue
+            existing.add(partner.id)
+            added = followers.create({'res_model': 'hr.applicant', 'res_id': keep.id,
+                                      'partner_id': partner.id,
+                                      'subtype_ids': [fields.Command.set(follower.subtype_ids.ids)]})
+            log['followers'].append([added.id, partner.id, sorted(added.subtype_ids.ids)])
+
+    def _undo_additions(self, log, keep):
+        for field, keys in log.get('memberships', {}).items():
+            if field in ('talent_pool_ids', 'categ_ids', 'pb_cv_skill_ids'):
+                remove = set(keep[field].ids).intersection(keys)
+                if remove:
+                    keep.write({field: [fields.Command.unlink(key) for key in remove]})
+        for key, snapshot in log.get('skills', []):
+            skill = keep.applicant_skill_ids.filtered(lambda s: s.id == key)
+            if skill and all(_value(skill, k) == v for k, v in snapshot.items()):
+                skill.unlink()
+        for key, partner, subtypes in log.get('followers', []):
+            row = keep.message_follower_ids.filtered(lambda f: f.id == key)
+            if row and row.partner_id.id == partner and sorted(row.subtype_ids.ids) == subtypes:
+                row.unlink()
+
+    def _stop_merge_mail(self, log, others):
+        # Stopped sends are evidence, never an undo instruction. A scheduled
+        # post has no queued mail yet, so keep a cancelled log entry for it.
+        stopped = log['stopped'] = []
+        for app, item, address in pending_candidate_mail(self.env, others):
+            if item._name == 'mail.mail':
+                item.write({'state': 'cancel', 'pb_merge_stopped': True})
+                mail = item
+            else:
+                message = item.mail_message_id if item._name == 'mail.message.schedule' else item
+                # sudo: create only a stopped history entry for the checked recipient.
+                mail = self.env['mail.mail'].sudo().create({
+                    'model': 'hr.applicant', 'res_id': app.id, 'email_to': address,
+                    'state': 'cancel', 'auto_delete': False, 'pb_merge_stopped': True,
+                    'subject': message.subject or _('Scheduled message'), 'body_html': message.body or ''})
+                item.unlink()
+            stopped.append([item._name, item.id, mail.id])
+
     def _merge_related(self, log, keep, others):
         same = others.filtered(lambda a: a.pb_requisition_id == keep.pb_requisition_id)
         if same:
@@ -200,6 +303,10 @@ class HiringMerge(models.AbstractModel):
                 old = _value(row, pointer)
                 values = {pointer: keep.id}
                 if model == 'ir.attachment':
+                    if old not in same.ids:
+                        # A panellist may still read only this original file,
+                        # never a replacement or another role's documents.
+                        log.setdefault('panel_files', {})[str(row.id)] = [old, row.checksum, row.name, row.pb_form_key]
                     # Never restore a revoked bearer token on undo.
                     if row.access_token:
                         row.write({'access_token': False})
@@ -216,6 +323,9 @@ class HiringMerge(models.AbstractModel):
         roles = self._person_edit_roles()
         selected = payload.get('ids')
         acknowledged = payload.get('acknowledged', [])
+        names = payload.get('names', [])
+        if not isinstance(names, list):
+            names = []
         choices = payload.get('choices', {})
         if not isinstance(selected, list) or not isinstance(acknowledged, list) or not isinstance(choices, dict):
             raise UserError(_('Choose 2 to 25 different applications.'))
@@ -225,10 +335,12 @@ class HiringMerge(models.AbstractModel):
         apps = self._person_apps(ids, roles)
         apps._pb_lock_people()
         keep, others = apps[:1], apps[1:]
-        self._merge_check(keep, apps, roles, acknowledged)
+        self._merge_check(keep, apps, roles, acknowledged, names)
         updates = self._merge_details(keep, apps, choices)
         log = {'ids': ids, 'by': self.env.uid, 'at': fields.Datetime.to_string(fields.Datetime.now()),
                'changes': [], 'roles': [a.pb_requisition_id.id for a in apps]}
+        self._stop_merge_mail(log, others)
+        self._merge_additions(log, keep, others)
         # sudo: a single upper bound on existing mail, never its contents.
         # An interview reassignment must not change who a past email was for.
         log['last_mail'] = self.env['mail.mail'].sudo().search([], order='id desc', limit=1).id or 0
@@ -246,7 +358,12 @@ class HiringMerge(models.AbstractModel):
         keep.write({'pb_merge_history': [*(keep.pb_merge_history or []), log]})
         keep._message_log(message_type='comment', body=_(
             'Applications merged. You can read the earlier applications under Applications.'))
-        return {'id': keep.id, 'note': _('Applications merged.')}
+        count = len(log['stopped'])
+        note = _('Applications merged.')
+        if count:
+            note = (_('Applications merged. We stopped one message.') if count == 1
+                    else _('Applications merged. We stopped %s messages.', count))
+        return {'id': keep.id, 'note': note, 'stopped': count}
 
     def _act_take_apart(self, payload):
         self._require_write()
@@ -262,6 +379,7 @@ class HiringMerge(models.AbstractModel):
         if keep.pb_merge_history != history or [a.pb_requisition_id.id for a in apps] != log['roles'] \
                 or any(a.pb_merged_into_id != keep or a.pb_anonymised_on for a in apps[1:]):
             raise UserError(_('Someone else changed these applications. Open them again.'))
+        self._undo_additions(log, keep)
         for model, key, old, after in reversed(log['changes']):
             # sudo: trusted private journal only. Deleted or reassigned rows
             # and details edited since the merge are left alone.

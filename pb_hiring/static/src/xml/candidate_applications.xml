@@ -46,7 +46,7 @@
           <label>
             <input type="radio" name="keep_application" t-att-checked="row.id === state.keep"
                    t-att-disabled="state.busy" t-on-change="() => this.choose(row.id)"/>
-            <span><b>Keep</b> · <t t-esc="row.role"/><t t-if="row.id === data.suggested"> · <strong>Suggested</strong></t>
+            <span><b>Keep</b> · <t t-esc="row.name"/> · <t t-esc="row.role"/><t t-if="row.id === data.suggested"> · <strong>Suggested</strong></t>
               <span><t t-esc="row.date"/> · <t t-esc="row.stage"/><t t-if="row.result"> · <t t-esc="row.result"/></t></span>
               <span t-if="row.source" t-esc="row.source"/>
             </span>
@@ -56,9 +56,15 @@
                    t-att-disabled="state.busy or (state.ids.length >= 24 and !state.ids.includes(row.id))"
                    t-on-change="() => this.tick('ids', row.id)"/> Put away
           </label>
+          <label t-if="state.ids.includes(row.id) and differentName(row)" class="pbhr-apps-highlight">
+            <input type="checkbox" t-att-disabled="state.busy" t-att-checked="state.names.includes(row.id)"
+                   t-on-change="() => this.tick('names', row.id)"/>
+            <span t-esc="nameWarning(row)"/>
+          </label>
           <t t-if="state.ids.includes(row.id) and row.role_id !== kept.role_id">
-            <p t-esc="row.closure"/>
-            <label t-if="row.contact"><input type="checkbox" t-att-disabled="state.busy"
+            <p t-if="row.future" class="pbhr-apps-error" role="alert" t-esc="row.future"/>
+            <p t-else="" t-esc="row.closure"/>
+            <label t-if="row.contact and !row.future"><input type="checkbox" t-att-disabled="state.busy"
                t-att-checked="state.confirmed.includes(row.id)" t-on-change="() => this.tick('confirmed', row.id)"/>
                An interview was booked or held. Close this application anyway.</label>
           </t>
@@ -73,6 +79,7 @@
             <t t-esc="opt.value"/>
           </label>
         </fieldset>
+        <p t-if="waitingSummary" role="status" class="pbhr-apps-highlight" t-esc="waitingSummary"/>
         <p>Their details and files move here. The others are put away. You can undo this for 30 days.</p>
       </t>
       <p t-else="">Take the last merge apart? New items will stay on the application you kept.</p>

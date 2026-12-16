@@ -102,6 +102,8 @@ class VisibilityFacade(models.AbstractModel):
         if tokenised:
             for row in rows:
                 row['url'] = '/hiring/candidate-file/%s' % row['id']
+                if app.sudo().pb_merged_elsewhere:
+                    row['url'] += '?application=%s' % app.id
         return rows
 
     @api.model

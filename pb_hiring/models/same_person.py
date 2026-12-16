@@ -1,6 +1,8 @@
 """Application history. Identity edges never grant permission to read a role."""
 from collections import defaultdict
+from copy import deepcopy
 from datetime import timedelta
+import unicodedata
 
 from psycopg2.errors import LockNotAvailable, SerializationFailure
 
@@ -9,17 +11,37 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import SQL, format_date
 
 from .hiring_common import as_id
+from .email_log import pending_candidate_mail
 
 
 PRIVATE = {'pb_merged_into_id', 'pb_merged_elsewhere', 'pb_merge_history',
-           'pb_same_person_id', 'pb_different_ids', 'pb_separate_email'}
+           'pb_same_person_id', 'pb_different_ids', 'pb_separate_email', 'pb_confirmed_ids',
+           'pb_name_key', 'pb_bank_from_merge'}
+
+
+def _name_key(name):
+    folded = unicodedata.normalize('NFKD', (name or '').casefold().replace('đ', 'd'))
+    return ' '.join(sorted(''.join(c for c in folded if not unicodedata.combining(c)).split()))
 
 
 class Applicant(models.Model):
     _inherit = 'hr.applicant'
 
+    _person_email_idx = models.Index('(company_id, email_normalized)')
+    pb_name_key = fields.Char(string='Name for matching', compute='_compute_pb_name_key',
+                              store=True, groups='base.group_system')
+    # An extra edge is needed when both legacy pointers already lead out of scope.
+    pb_confirmed_ids = fields.Many2many('hr.applicant', 'pb_hiring_confirmed_rel', 'app_id', 'other_id',
+                                        string='Confirmed applications', copy=False, groups='base.group_system')
+
+    @api.depends('partner_name')
+    def _compute_pb_name_key(self):
+        for app in self:
+            app.pb_name_key = _name_key(app.partner_name) or False
+
     pb_merged_into_id = fields.Many2one('hr.applicant', string='Merged into', index='btree_not_null',
                                         ondelete='restrict', copy=False, readonly=True)
+    pb_bank_from_merge = fields.Boolean(string='Kept in the Resume bank', copy=False, readonly=True)
     pb_merged_elsewhere = fields.Boolean(string='Merged into another role', copy=False, readonly=True)
     pb_merge_history = fields.Json(string='Merge history', copy=False, readonly=True,
                                    groups='base.group_system')
@@ -41,7 +63,23 @@ class Applicant(models.Model):
         if set(vals).intersection({'active', 'stage_id', 'job_id', 'pb_requisition_id', 'company_id'}) \
                 and 'pb_merged_into_id' not in vals:
             self._pb_require_unmerged()
-        return super().write(vals)
+        result = super().write(vals)
+        edited = {'categ_ids', 'talent_pool_ids', 'pb_cv_skill_ids'}.intersection(vals)
+        if edited:
+            # sudo: after a permitted edit, retire only the membership ids
+            # removed from this application. Adding one back is a new choice.
+            for app in self.sudo().with_context(active_test=False):
+                if not app.pb_merge_history:
+                    continue
+                history = deepcopy(app.pb_merge_history)
+                for log in history:
+                    additions = log.get('memberships', {})
+                    for field in edited.intersection(additions):
+                        current = set(app[field].ids)
+                        additions[field] = [i for i in additions[field] if i in current]
+                if history != app.pb_merge_history:
+                    app.write({'pb_merge_history': history})
+        return result
 
     def _pb_require_unmerged(self):
         if any(a.pb_merged_into_id for a in self):
@@ -57,7 +95,10 @@ class Applicant(models.Model):
         if app.pb_merged_into_id and not app.pb_merged_into_id.pb_anonymised_on:
             raise UserError(_('Remove the person from the application you kept.'))
         children = app.search([('pb_merged_into_id', '=', app.id)])
-        app.write({'pb_merge_history': False, 'pb_different_ids': [fields.Command.clear()]})
+        app.write({'pb_merge_history': False, 'pb_bank_from_merge': False, 'pb_different_ids': [fields.Command.clear()],
+                   'pb_confirmed_ids': [fields.Command.clear()]})
+        app.search([('pb_confirmed_ids', 'in', app.ids)]).write({
+            'pb_confirmed_ids': [fields.Command.unlink(app.id)]})
         app.search([('pb_different_ids', 'in', app.ids)]).write({
             'pb_different_ids': [fields.Command.unlink(app.id)]})
         app.pb_agency_submission_ids.write({
@@ -117,9 +158,11 @@ class Hiring(models.AbstractModel):
         return self._person_roles()
 
     def _person_groups(self, ids, roles=None, *, cards=False):
-        """One query for the whole page. UNION terminates cycles in legacy
-        two-way links. Neither a hidden role nor a removed person can bridge
-        two groups. Merged rows are history, never additional live cards."""
+        """Walk the page together. A NULL id represents an address to look
+        up once, even for 200 identical cards. Its members get an email edge
+        only if fewer than three distinct visible names use the address.
+        Explicit links and merge history are independent of that decision.
+        """
         groups = defaultdict(set)
         if not ids:
             return groups
@@ -134,29 +177,80 @@ class Hiring(models.AbstractModel):
             return groups
         self.env['pb.hiring.requisition'].flush_model(['company_id'])
         self.env['hr.applicant'].flush_model([
-            'pb_requisition_id', 'pb_anonymised_on', 'company_id', 'email_normalized',
-            'pb_same_person_id', 'pb_merged_into_id', 'pb_separate_email'])
+            'pb_requisition_id', 'pb_anonymised_on', 'company_id', 'email_normalized', 'pb_name_key',
+            'pb_same_person_id', 'pb_merged_into_id', 'pb_separate_email', 'pb_confirmed_ids'])
+        # UNION deduplicates each (application, arrival kind) across all roots.
+        # Separate indexed arms avoid an OR join over every pair of applicants.
         rows = self.env.execute_query(SQL("""
             WITH RECURSIVE visible AS NOT MATERIALIZED (
                 SELECT a.id, a.company_id, a.pb_same_person_id, a.pb_merged_into_id,
-                       a.email_normalized AS email, a.pb_separate_email AS separate
+                       a.email_normalized, a.pb_name_key, a.pb_separate_email
                   FROM hr_applicant a JOIN pb_hiring_requisition r
                     ON r.id = a.pb_requisition_id AND r.company_id = a.company_id
                  WHERE r.id IN %s AND a.pb_anonymised_on IS NULL
-            ), links(root, id) AS (
-                SELECT id, id FROM visible WHERE id IN %s
+            ), walk(id, company_id, email) AS (
+                SELECT id, company_id, NULL::varchar FROM visible WHERE id IN %s
                 UNION
-                SELECT l.root, b.id FROM links l JOIN visible a ON a.id = l.id
-                  JOIN visible b ON b.company_id = a.company_id AND (
-                       (b.email = a.email AND a.email <> '' AND NOT COALESCE(a.separate, false)
-                        AND NOT COALESCE(b.separate, false)) OR b.id = a.pb_same_person_id
-                    OR b.pb_same_person_id = a.id OR b.id = a.pb_merged_into_id
-                    OR b.pb_merged_into_id = a.id)
-            ) SELECT l.root, l.id FROM links l JOIN visible v ON v.id = l.id
-               WHERE NOT %s OR v.pb_merged_into_id IS NULL
-        """, scope, tuple(ids), cards))
-        for root, other in rows:
-            groups[root].add(other)
+                SELECT step.* FROM walk w
+                CROSS JOIN LATERAL (
+                    SELECT NULL::integer, a.company_id, a.email_normalized
+                      FROM visible a WHERE a.id = w.id AND a.email_normalized <> ''
+                       AND NOT COALESCE(a.pb_separate_email, false)
+                    UNION ALL
+                    SELECT b.id, b.company_id, NULL::varchar FROM visible b
+                      JOIN LATERAL (
+                          SELECT pb_same_person_id AS target FROM hr_applicant WHERE id = w.id
+                          UNION ALL SELECT pb_merged_into_id FROM hr_applicant WHERE id = w.id
+                          UNION ALL SELECT id FROM hr_applicant WHERE pb_same_person_id = w.id
+                          UNION ALL SELECT id FROM hr_applicant WHERE pb_merged_into_id = w.id
+                          UNION ALL SELECT other_id FROM pb_hiring_confirmed_rel WHERE app_id = w.id
+                          UNION ALL SELECT app_id FROM pb_hiring_confirmed_rel WHERE other_id = w.id
+                      ) edges ON b.id = edges.target
+                     WHERE b.company_id = w.company_id AND w.id IS NOT NULL
+                    UNION ALL
+                    SELECT unnest(array_agg(m.id) FILTER (WHERE NOT COALESCE(m.pb_separate_email, false))),
+                           w.company_id, w.email
+                      FROM visible m
+                     WHERE w.id IS NULL AND m.company_id = w.company_id AND m.email_normalized = w.email
+                    HAVING count(DISTINCT m.pb_name_key) < 3
+                ) step
+            )
+            SELECT a.id, w.company_id, w.email, a.pb_same_person_id, a.pb_merged_into_id,
+                   ARRAY(SELECT other_id FROM pb_hiring_confirmed_rel WHERE app_id = a.id)
+              FROM walk w JOIN hr_applicant a ON a.id = w.id
+        """, scope, tuple(ids)))
+        return self._person_components(ids, rows, cards)
+
+    @staticmethod
+    def _person_components(ids, rows, cards):
+        # Build each component once, including explicit edges through archived
+        # history. Never traverse a pointer unless its endpoint was authorised.
+        companies = {key: company for key, company, *_ in rows}
+        edges, emails, merged = defaultdict(set), {}, set()
+        for key, company, email, same, parent, extra in rows:
+            if parent:
+                merged.add(key)
+            if email:
+                same_email = emails.setdefault((company, email), key)
+                edges[key].add(same_email)
+                edges[same_email].add(key)
+            for other in (same, parent, *extra):
+                if companies.get(other) == company:
+                    edges[key].add(other)
+                    edges[other].add(key)
+        groups = defaultdict(set)
+        for root in ids:
+            if root in groups or root not in companies:
+                continue
+            todo, seen = [root], set()
+            while todo:
+                key = todo.pop()
+                if key not in seen:
+                    seen.add(key)
+                    todo.extend(edges[key] - seen)
+            members = seen - merged if cards else seen
+            for key in seen:
+                groups[key] = members
         return groups
 
     def _person_marks(self, cards):
@@ -184,13 +278,15 @@ class Hiring(models.AbstractModel):
         return apps
 
     def _person_suggestions(self, app, roles, group):
-        # Read only phone/profile matches in the already checked role scope.
+        # Read shared addresses and phone/profile matches in the already checked role scope.
         domain = [('company_id', '=', app.company_id.id), ('pb_requisition_id', 'in', roles.ids),
                   ('pb_requisition_id.company_id', '=', app.company_id.id),
                   ('pb_anonymised_on', '=', False), ('pb_merged_into_id', '=', False),
                   ('id', 'not in', list(group) + app.pb_different_ids.ids)]
         links = [s.strip().rstrip('/') for s in (app.pb_linkedin, app.linkedin_profile) if s and s.strip()]
         matches = []
+        if app.email_normalized:
+            matches.append(('email_normalized', '=', app.email_normalized))
         if app.partner_phone_sanitized:
             matches.append(('partner_phone_sanitized', '=', app.partner_phone_sanitized))
         if links:
@@ -198,7 +294,7 @@ class Hiring(models.AbstractModel):
             matches += [('pb_linkedin', 'in', urls), ('linkedin_profile', 'in', urls)]
         if not matches:
             return app.browse()
-        return app.search(domain + ['|'] * (len(matches) - 1) + matches, order='create_date, id')
+        return app.search(domain + ['|'] * (len(matches) - 1) + matches, order='create_date desc, id desc', limit=25)
 
     def _act_same_person(self, payload):
         roles = self._person_edit_roles()
@@ -223,10 +319,14 @@ class Hiring(models.AbstractModel):
             if detached:
                 if detached.pb_merge_history:
                     raise UserError(_('Take the applications apart first.'))
-                detached.write({'pb_same_person_id': False,
-                                'pb_separate_email': bool(detached.email_normalized and any(
-                                    a.email_normalized == detached.email_normalized for a in rest))})
-                self._person_star(rest)
+                # Never clear a pointer into a role outside this reader's view.
+                if detached.pb_same_person_id in rest:
+                    detached.write({'pb_same_person_id': False})
+                detached.write({'pb_separate_email': bool(detached.email_normalized and any(
+                    a.email_normalized == detached.email_normalized for a in rest)),
+                    'pb_confirmed_ids': [fields.Command.unlink(key) for key in rest.ids]})
+                rest.write({'pb_confirmed_ids': [fields.Command.unlink(detached.id)]})
+                self._person_star(rest, people)
             other.write({'pb_different_ids': [fields.Command.link(i) for i in rest.ids]})
             rest.write({'pb_different_ids': [fields.Command.link(other.id)]})
             rest.filtered(lambda a: a.pb_possible_duplicate_id == other).write({'pb_possible_duplicate_id': False})
@@ -238,10 +338,15 @@ class Hiring(models.AbstractModel):
         self._person_star(people)
         return {'note': _('Applications linked.')}
 
-    def _person_star(self, apps):
+    def _person_star(self, apps, visible=None):
+        visible = visible if visible is not None else apps
         first = apps[:1]
-        first.write({'pb_same_person_id': apps[1:2].id or False})
-        (apps - first).write({'pb_same_person_id': first.id})
+        for app in apps:
+            target = apps[1:2] if app == first else first
+            if not app.pb_same_person_id or app.pb_same_person_id in visible:
+                app.write({'pb_same_person_id': target.id or False})
+            elif target:
+                app.write({'pb_confirmed_ids': [fields.Command.link(target.id)]})
 
     def _person_values(self, app):
         answers = app.pb_form_answers if isinstance(app.pb_form_answers, dict) else {}
@@ -253,6 +358,17 @@ class Hiring(models.AbstractModel):
             'notice': str(answers.get('q_notice') or ''),
         }
 
+    def _future_interview(self, app):
+        now = fields.Datetime.now()
+        future = app.pb_interview_ids.filtered(
+            lambda iv: iv.state == 'scheduled' and iv.start and iv.start > now).sorted('start')[:1]
+        if not future:
+            return ''
+        day = fields.Datetime.context_timestamp(self, future.start).date()
+        return _('Cancel or finish the interview for %(role)s on %(date)s before merging.',
+                 role=app.pb_requisition_id.title or app.pb_requisition_id.name,
+                 date=format_date(self.env, day, date_format='d MMM y'))
+
     def _person_row(self, app):
         req = app.pb_requisition_id
         agency = app.pb_agency_vendor_id or app.pb_agency_submission_ids.filtered(
@@ -261,6 +377,7 @@ class Hiring(models.AbstractModel):
         date = format_date(self.env, app.create_date.date(), date_format='d MMM y')
         return {
             'id': app.id, 'name': app.partner_name or '', 'role': req.title or req.name,
+            'name_key': app.pb_name_key or '', 'future': self._future_interview(app),
             'role_id': req.id, 'recruiter': req.recruiter_id.name or '', 'date': _('Applied %s', date),
             'stage': app.stage_id.name or '', 'result': _('Merged') if merged else (
                 _('Hired') if app.application_status == 'hired' else
@@ -272,14 +389,70 @@ class Hiring(models.AbstractModel):
             'closure': _('Their application for %s will be closed as merged.', req.title or req.name),
         }
 
+    def _person_panel_files(self, app):
+        """Only unchanged documents originally on this application qualify.
+        The normal per-part sharing policy and file route still apply.
+        """
+        parent = app.pb_merged_into_id
+        if not parent or not app.pb_merged_elsewhere or app.pb_anonymised_on:
+            return self.env['ir.attachment']
+        evidence = {int(key): snapshot for log in parent.pb_merge_history or []
+                    for key, snapshot in log.get('panel_files', {}).items() if snapshot[0] == app.id}
+        # sudo: only the old documents, still on the kept application.
+        files = self.env['ir.attachment'].sudo().search([
+            ('id', 'in', list(evidence)), ('res_model', '=', 'hr.applicant'),
+            ('res_id', '=', parent.id)], order='id desc', limit=60)
+        return files.filtered(lambda f: evidence[f.id][1:] == [f.checksum, f.name, f.pb_form_key])
+
+    def _person_panel_reader(self, app):
+        if (self.env.user.share or app.company_id not in self.env.companies
+                or app.pb_anonymised_on or not app.pb_merged_elsewhere):
+            return False
+        # sudo: only the signed-in interviewer's own current or submitted opinion.
+        return self.env['pb.hiring.feedback'].sudo().search_count([
+            ('applicant_id', '=', app.id), ('company_id', '=', app.company_id.id),
+            ('panel_user_id', '=', self.env.uid), ('state', 'in', ('pending', 'submitted')),
+            ('interview_id.state', 'not in', ('cancelled', 'rescheduled'))], limit=1)
+
+    def _person_feedback_links(self, app):
+        # sudo: links go only to the assigned internal user on the old role.
+        return [{'id': row.id, 'url': '/hiring/my-feedback/%s' % row.id,
+                 'label': _('Give feedback for round %s', row.interview_id.round_no or 1)}
+                for row in self.env['pb.hiring.feedback'].sudo().search([
+                    ('applicant_id', '=', app.id), ('company_id', '=', app.company_id.id),
+                    ('panel_user_id', '=', self.env.uid), ('state', '=', 'pending'),
+                    ('interview_id.state', 'not in', ('cancelled', 'rescheduled'))])]
+
+    @api.model
+    def _applicant(self, applicant_id, for_move=False):
+        try:
+            return super()._applicant(applicant_id, for_move=for_move)
+        except AccessError:
+            if for_move:
+                raise
+            # sudo: check only the named application for this panel assignment.
+            app = self.env['hr.applicant'].sudo().with_context(active_test=False).browse(
+                as_id(applicant_id)).exists()
+            if app and self._person_panel_reader(app):
+                return app
+            raise
+
     @api.model
     def get_candidate(self, applicant_id):
         app = self._applicant(applicant_id)
         roles = self._person_roles()
-        if app.pb_merged_into_id and app.pb_requisition_id not in roles:
+        panel_only = app.pb_merged_into_id and app.pb_requisition_id not in roles
+        if panel_only and not self._person_panel_reader(app):
             raise AccessError(_('This candidate is on a role you are not part of.'))
         result = super().get_candidate(applicant_id)
         result['duplicate'] = None
+        if panel_only:
+            # Only the signed-in panellist's own pending feedback links.
+            result['my_feedback'] = self._person_feedback_links(app)
+            result.update(merged=True, can_move=False, can_recruit=False, can_move_credit=False,
+                          family='closed', next={'text': _('Merged')}, reason=_('Merged'),
+                          share=None, notes=None, referral_claims=[], referral_line='')
+            return result
         if not roles or app.pb_anonymised_on or not app.pb_requisition_id:
             return result
         group = self._person_groups([app.id], roles)[app.id]
@@ -287,11 +460,17 @@ class Hiring(models.AbstractModel):
             return result
         ordered = app.browse(sorted(group)).sorted(lambda a: (a.create_date, a.id))
         available = ordered.filtered(lambda a: not a.pb_merged_into_id)
-        possible = self._person_suggestions(app, roles, group)
+        possible = self._person_suggestions(app, roles, group) if not app.pb_merged_into_id else app.browse()
         previous = app.pb_same_person_id or app.pb_possible_duplicate_id
         if previous and (previous in available or previous in possible):
             result['duplicate'] = dict(self._person_row(previous), same=bool(app.pb_same_person_id))
         rows = [self._person_row(a) for a in ordered]
+        if len(available) > 1 and not app.pb_merged_into_id:
+            waiting = defaultdict(int)
+            for owner, _item, _address in pending_candidate_mail(self.env, available):
+                waiting[owner.id] += 1
+            for row in rows:
+                row['waiting'] = waiting[row['id']]
         suggested = max(available, key=lambda a: (a.stage_id.pb_family == 'done',
                         a.stage_id.pb_family != 'closed' and a.active, a.stage_id.sequence), default=None)
         again = available.filtered(lambda a: a.pb_requisition_id == app.pb_requisition_id
@@ -309,7 +488,8 @@ class Hiring(models.AbstractModel):
             'claims': [r.employee_id.name for r in app.pb_referral_ids.sorted('submitted_on')],
         }
         if app.pb_merged_into_id:
-            result.update(merged=True, can_move=False, can_recruit=False, family='closed',
+            result['my_feedback'] = self._person_feedback_links(app)
+            result.update(merged=True, can_move=False, can_recruit=False, can_move_credit=False, family='closed',
                           next={'text': _('Merged')}, share=None, notes=None)
             if app.pb_merged_into_id.id in group:
                 result['reason'] = _('Merged into %s', app.pb_merged_into_id.partner_name or _('Candidate'))

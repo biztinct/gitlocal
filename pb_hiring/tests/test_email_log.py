@@ -453,7 +453,7 @@ class TestCandidateEmails(PrivacyCase):
             'name': 'DEMO Joining', 'job_title': 'DEMO Role', 'offer_id': offer.id,
             'company_id': self.company.id, 'payroll_country': self.env.company.country_id.code or 'XX',
             'first_day': fields.Date.today(), 'email': 'demo.join@example.org',
-            'link_sent_at': fields.Datetime.now(), 'link_mode': 'email'})
+            'link_sent_at': self.env.cr.now().replace(microsecond=0), 'link_mode': 'email'})
         rows = self._rows()
         self.assertEqual(rows[-joining.id]['subject'], 'Joining invitation')
         unrelated = self._send_row(email_to=joining.email)

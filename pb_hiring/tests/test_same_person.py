@@ -1,17 +1,20 @@
 """RIZECALL P4. Identity, role boundaries and reversible moves."""
 import ast
 from datetime import timedelta
+from time import perf_counter
 from unittest.mock import MagicMock, patch
 
 import polib
+from lxml import etree
 from psycopg2.errors import SerializationFailure
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
-from ..controllers import booking as booking_controller
+from ..controllers import booking as booking_controller, candidate_file
 from ..models.application_merge import KEEP, PERSON, ROLE, SPECIAL
+from ..models.same_person import Hiring, _name_key
 from .test_privacy_p4 import PrivacyCase
 from .test_role_studio_static import ROOT, VENDOR, _js_strings, _py_strings, _xml_texts
 
@@ -51,6 +54,33 @@ class TestApplicationInventory(TransactionCase):
         self.assertIn(('pb.hiring.interview', 'applicant_id'), {(m, k) for m, k, _ in found})
         self.assertFalse([r for r in found if r[:2] not in policies])
 
+    def test_generic_pointers_and_optional_survey(self):
+        self.assertTrue({'mail.followers', 'biz.approval.request', 'mail.scheduled.message',
+                         'mail.message.schedule'} <= SPECIAL.keys())
+        self.assertTrue({'rating.rating', 'pb.workflow.record.stage', 'pb.workflow.stage.visit',
+                         'pb.hiring.cv.review'} <= KEEP.keys())
+        self.assertIn('pointer not in self.env[model]._fields',
+                      (ROOT / 'models/application_merge.py').read_text())
+
+    def test_name_and_visible_components(self):
+        self.assertEqual(_name_key('DEMO Đặng Ánh'), _name_key('anh demo DANG'))
+        self.assertNotEqual(_name_key('DEMO Alex'), _name_key('DEMO Alexa'))
+        # Two visible cards on a shared address have no qualifying email edge.
+        rows = [(1, 1, None, 99, None, [3]), (2, 1, None, 99, None, []),
+                (3, 1, 'other', None, None, []), (4, 1, 'other', None, 3, []),
+                (5, 2, 'other', 1, None, [])]
+        self.assertEqual(Hiring._person_components([1, 2], rows, False)[1], {1, 3, 4})
+        self.assertEqual(Hiring._person_components([1, 2], rows, True)[1], {1, 3})
+        self.assertEqual(Hiring._person_components([1, 2], rows, True)[2], {2})
+
+    def test_panel_has_independent_checks_and_a_message_summary(self):
+        tree = etree.parse(str(ROOT / 'static/src/xml/candidate_applications.xml'))
+        for choice in ("tick('names'", "tick('confirmed'"):
+            self.assertTrue(tree.xpath('//input[contains(@t-on-change, $choice)]', choice=choice))
+        for text in ('nameWarning(row)', 'row.future', 'waitingSummary'):
+            self.assertTrue(tree.xpath('//*[@t-esc=$text]', text=text))
+        self.assertTrue(tree.xpath('//button[@t-on-click="merge" and @t-att-disabled="!ready"]'))
+
     def test_translations(self):
         for lang in ('vi_VN', 'id_ID'):
             entries = {e.msgid: e for e in polib.pofile(str(ROOT / 'i18n' / (lang + '.po')))}
@@ -67,7 +97,12 @@ class TestApplicationInventory(TransactionCase):
                     self.assertIn('module: pb_hiring', entry.comment)
                     self.assertIn('odoo-python' if path.endswith('.py') else 'odoo-javascript', entry.comment)
                     self.assertIn(('code:addons/pb_hiring/' + path, '0'), entry.occurrences, word)
-            for key in ('merged_into_id', 'merged_elsewhere', 'different_ids', 'merge_history', 'separate_email'):
+            self.assertIn(('code:addons/pb_hiring/models/email_log.py', '0'),
+                          entries['The applications were merged.'].occurrences)
+            self.assertIn(('model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_merge_stopped', ''),
+                          entries['Stopped when applications were merged'].occurrences)
+            for key in ('merged_into_id', 'merged_elsewhere', 'different_ids', 'merge_history', 'separate_email',
+                        'name_key', 'confirmed_ids', 'bank_from_merge'):
                 ref = 'model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_' + key
                 self.assertTrue(any((ref, '') in e.occurrences and e.msgstr for e in entries.values()))
             for key in ('referral__state', 'agency_submission__coarse_stage'):
@@ -252,6 +287,13 @@ class TestSamePerson(PrivacyCase):
             'applicant_id': old.id, 'panel_ids': [(6, 0, self.panel_one.ids)], 'state': 'ready'})
         note = self.env['pb.hiring.note'].sudo().create({'applicant_id': old.id, 'body': 'DEMO Note'})
         file = self.cv.copy({'res_id': old.id, 'name': 'DEMO File.pdf'})
+        future = next(r['future'] for r in self._list()['rows'] if r['id'] == old.id)
+        self.assertIn(role.title, future)
+        self.assertIn(str(iv.start.year), future)
+        with self.assertRaises(UserError) as error:
+            self._merge(old, acknowledged=old.ids)
+        self.assertEqual(str(error.exception), future)
+        iv.write({'start': fields.Datetime.now() - timedelta(days=1)})
         with self.assertRaises(UserError):
             self._merge(old)
         self._merge(old, acknowledged=old.ids)
@@ -374,14 +416,25 @@ class TestSamePerson(PrivacyCase):
     def test_conflicting_fields_cannot_be_invented(self):
         old = self._new(pb_location='DEMO East', salary_expected=1800,
                         pb_form_answers={'expected_pay': {'amount': 1800, 'currency': 'USD'}})
-        self.app.write({'pb_location': 'DEMO West'})
+        bonus = {'amount': 250, 'currency': 'EUR'}
+        self.app.write({'pb_location': 'DEMO West', 'pb_form_id': self.req.pb_form_id.id,
+                        'pb_form_answers': {'a_bonus': bonus}})
         with self.assertRaises(UserError):
             self._merge(old, choices={'location': -1})
         self._merge(old, choices={'location': old.id})
         self.assertEqual(self.app.pb_location, old.pb_location)
+        self.assertEqual(self.app.pb_form_answers['a_bonus'], bonus)
+        self.assertEqual(self.app.pb_form_answers['expected_pay'], {'amount': 1800, 'currency': 'USD'})
         self.assertEqual(self.reader._pb_expected_currency(self.app), 'USD')
         self._undo()
         self.assertEqual(self.app.pb_location, 'DEMO West')
+        self.assertEqual(self.app.pb_form_answers, {'a_bonus': bonus})
+        self.app.write({'pb_form_id': False})
+        self._merge(old, choices={'location': old.id})
+        self.assertEqual(self.app.salary_expected, 1800)
+        self.assertEqual(self.app.pb_form_answers, {'a_bonus': bonus})
+        self._undo()
+        self.assertFalse(self.app.salary_expected)
 
     def test_two_hundred_cards_one_group_query(self):
         apps = self.env['hr.applicant'].sudo().with_context(pb_no_automation=True).create([
@@ -396,3 +449,220 @@ class TestSamePerson(PrivacyCase):
         self.assertEqual(self.env.cr.sql_log_count - before, 1)
         self.assertEqual(len(cards), 200)
         self.assertTrue(all(c.get('applications_label') == '2 applications' for c in cards))
+
+    def test_shared_email_requires_confirmation_and_is_bounded(self):
+        self.app.write({'partner_name': 'DEMO Đặng Ánh'})
+        variant = self._new(partner_name='ANH demo Dang')
+        other = self._new(partner_name='DEMO Mel')
+        self.assertEqual(len(self._list()['rows']), 3)
+        with self.assertRaisesRegex(UserError, 'Đặng Ánh.*DEMO Mel'):
+            self._merge(other)
+        self._merge(other, names=other.ids)
+        self._undo()
+        third = self._new(partner_name='DEMO Lee')
+        self.assertEqual([r['id'] for r in self._list()['rows']], self.app.ids)
+        self.assertSetEqual({r['id'] for r in self._list()['possible']}, {variant.id, other.id, third.id})
+        with self.assertRaisesRegex(UserError, 'Link these'):
+            self._merge(other, names=other.ids)
+        self._link(self.app, other)
+        with self.assertRaisesRegex(UserError, 'same person'):
+            self._merge(other, acknowledged=other.ids)
+        self._merge(other, names=other.ids)
+        self._undo()
+        self._link(self.app, third, True)
+        self.assertNotIn(third.id, [r['id'] for r in self._list()['possible']])
+
+    def test_busy_shared_address_board_budget(self):
+        apps = self.env['hr.applicant'].sudo().with_context(
+            tracking_disable=True, pb_no_automation=True, mail_create_nosubscribe=True).create([
+                {'partner_name': 'DEMO Shared %s' % i,
+                 'email_from': 'shared@example.test' if i < 500 else 'demo-many-%s@example.test' % i,
+                 'company_id': self.company.id, 'job_id': self.req.job_id.id, 'pb_requisition_id': self.req.id}
+                for i in range(5000)])
+        self.env.flush_all()
+        cards = [{'id': key} for key in apps[:200].ids]
+        self.reader._person_marks(cards)
+        timings = []
+        for _ in range(3):
+            before = self.env.cr.sql_log_count
+            start = perf_counter()
+            self.reader._person_marks(cards)
+            timings.append(perf_counter() - start)
+            self.assertEqual(self.env.cr.sql_log_count - before, 1)
+        self.assertLess(sorted(timings)[1], 0.1, timings)
+        self.assertFalse(any(c.get('applications_label') for c in cards))
+        panel = self._list(apps[0])
+        self.assertEqual(len(panel['rows']), 1)
+        self.assertEqual(len(panel['possible']), 25)
+
+    def test_both_legacy_pointers_outside_the_reader_scope_survive(self):
+        confidential = self._role(is_confidential=True, recruiter_id=self.other_recruiter.id)
+        hidden = self._new(confidential, email_from='hidden@example.test')
+        other_hidden = self._new(confidential, email_from='elsewhere@example.test')
+        self.app.write({'pb_same_person_id': hidden.id, 'partner_phone': '+61400000021'})
+        other = self._new(email_from='else@example.test', pb_same_person_id=other_hidden.id,
+                          partner_phone=self.app.partner_phone)
+        self._link(self.app, other)
+        self.assertEqual({r['id'] for r in self._list()['rows']}, {self.app.id, other.id})
+        self.assertEqual(self.app.pb_same_person_id, hidden)
+        self.assertEqual(other.pb_same_person_id, other_hidden)
+        self._link(self.app, other, True)
+        self.assertEqual(len(self._list()['rows']), 1)
+        self.assertFalse(self._list()['possible'])
+        self.assertEqual(self.app.pb_same_person_id, hidden)
+        self.assertEqual(other.pb_same_person_id, other_hidden)
+
+    def test_pools_skills_tags_and_later_edits(self):
+        role = self._role()
+        old = self._new(role, priority='3', pb_screen='future_fit')
+        self.app.write({'priority': '1'})
+        pools = self.env['hr.talent.pool'].sudo().create([{'name': 'DEMO Pool %s' % i} for i in range(3)])
+        tags = self.env['hr.applicant.category'].sudo().create([{'name': 'DEMO Tag %s' % i} for i in range(3)])
+        self.app.write({'categ_ids': [fields.Command.link(tags[0].id)]})
+        old.write({'talent_pool_ids': [fields.Command.set((pools[0] | pools[2]).ids)],
+                   'categ_ids': [fields.Command.set(tags[:2].ids)]})
+        kind = self.env['hr.skill.type'].sudo().create({
+            'name': 'DEMO Languages',
+            'skill_ids': [fields.Command.create({'name': 'DEMO Skill %s' % i}) for i in range(3)],
+            'skill_level_ids': [fields.Command.create({'name': 'DEMO Basic', 'level_progress': 10,
+                                                       'default_level': True}),
+                                fields.Command.create({'name': 'DEMO Fluent', 'level_progress': 100})]})
+        low, high = kind.skill_level_ids.sorted('level_progress')
+        a, b, c = kind.skill_ids
+        for app, skill, level in ((self.app, a, low), (old, a, high), (old, b, high), (old, c, high)):
+            self.env['hr.applicant.skill'].sudo().create({
+                'applicant_id': app.id, 'skill_type_id': kind.id, 'skill_id': skill.id, 'skill_level_id': level.id})
+        review = self.env['pb.hiring.cv.review'].sudo().create({'applicant_id': old.id})
+        old.write({'pb_cv_skill_ids': [fields.Command.link(c.id)]})
+        self._merge(old)
+        self.assertEqual(review.applicant_id, old)
+        self.assertEqual(self.app.priority, '1')
+        self.assertIn(self.app, pools[0].talent_ids)
+        self.assertEqual(self.app.categ_ids, tags[:2])
+        self.assertEqual(self.app.pb_cv_skill_ids, c)
+        self.assertEqual(len(self.app.applicant_skill_ids), 3)
+        self.assertEqual(self.app.applicant_skill_ids.filtered(lambda s: s.skill_id == a).skill_level_id, low)
+        self.app.applicant_skill_ids.filtered(lambda s: s.skill_id == b).write({'skill_level_id': low.id})
+        self.app.write({'talent_pool_ids': [fields.Command.unlink(pools[0].id)],
+                        'categ_ids': [fields.Command.link(tags[2].id)]})
+        self.assertIn(self.app.id, [r['id'] for r in self.reader.search_bank({'tag_ids': tags[2].ids})['rows']])
+        self.app.write({'talent_pool_ids': [fields.Command.link(pools[1].id), fields.Command.link(pools[0].id)]})
+        self._undo()
+        self.assertEqual(self.app.talent_pool_ids, pools[:2])
+        self.assertEqual(old.talent_pool_ids, pools[0] | pools[2])
+        self.assertEqual(self.app.categ_ids, tags[0] | tags[2])
+        self.assertFalse(self.app.pb_cv_skill_ids)
+        self.assertEqual(self.app.applicant_skill_ids.skill_id, a | b)
+        self.assertEqual(self.app.applicant_skill_ids.skill_level_id, low)
+        self.assertEqual(len(old.applicant_skill_ids), 3)
+        self.assertFalse(self.app.pb_bank_from_merge)
+
+    def test_future_fit_without_a_pool_stays_in_the_bank(self):
+        old = self._new(pb_screen='future_fit')
+        self._merge(old)
+        self.assertFalse(self.app.talent_pool_ids)
+        self.assertIn(self.app.id, [r['id'] for r in self.reader.search_bank({'q': self.app.email_from})['rows']])
+        self._undo()
+        self.assertNotIn(self.app.id, [r['id'] for r in self.reader.search_bank({'q': self.app.email_from})['rows']])
+
+    def test_stops_only_waiting_candidate_mail_and_never_requeues(self):
+        old = self._new()
+        to = self.env['res.partner'].sudo().create({'name': 'DEMO Alex', 'email': old.email_from})
+        at = self._tomorrow()
+        Mail = self.env['mail.mail'].sudo()
+        queued, staff, sent, kept = Mail.create([
+            {'model': 'hr.applicant', 'res_id': app.id, 'email_to': email, 'state': state,
+             'subject': 'DEMO Message', 'body_html': '<p>DEMO Hello</p>', 'auto_delete': False}
+            for app, email, state in ((old, old.email_from, 'outgoing'), (old, 'staff@example.test', 'outgoing'),
+                                      (old, old.email_from, 'sent'), (self.app, self.app.email_from, 'outgoing'))])
+        post, internal = self.env['mail.scheduled.message'].sudo().create([
+            {'model': 'hr.applicant', 'res_id': old.id, 'subject': 'DEMO Scheduled',
+             'scheduled_date': at, 'author_id': self.recruiter.partner_id.id,
+             'partner_ids': [fields.Command.link(partner.id)], 'is_note': partner != to}
+            for partner in (to, self.panel_user.partner_id)])
+        msg = self.env['mail.message'].sudo().create({
+            'model': 'hr.applicant', 'res_id': old.id, 'subject': 'DEMO Notice',
+            'message_type': 'comment', 'partner_ids': [fields.Command.link(to.id)]})
+        notice = self.env['mail.message.schedule'].sudo().create({
+            'mail_message_id': msg.id, 'scheduled_datetime': at})
+        self.assertEqual(next(r['waiting'] for r in self._list()['rows'] if r['id'] == old.id), 3)
+        result = self._merge(old)
+        self.assertEqual(result['stopped'], 3)
+        self.assertEqual(len(self.app.pb_merge_history[-1]['stopped']), 3)
+        self.assertFalse(post.exists() or notice.exists())
+        self.assertTrue(internal.exists() and msg.exists())
+        self.assertEqual((staff.state, sent.state, kept.state), ('outgoing', 'sent', 'outgoing'))
+        for app in (self.app, old):
+            rows = self.reader.get_candidate_emails(app.id)['rows']
+            stopped = [r for r in rows if r['state'] == 'cancel']
+            self.assertEqual(len(stopped), 3)
+            self.assertTrue(all(r['label'] == 'Stopped' and r['reason'] == 'The applications were merged.'
+                                and not r['retry'] for r in stopped))
+            self.assertEqual(queued.state, 'cancel')
+            if app == self.app:
+                self._undo()
+        self.assertFalse(post.exists() or notice.exists())
+
+    def test_panel_keeps_only_the_original_view_and_feedback(self):
+        role = self._role()
+        old = self._new(role)
+        iv = self._schedule(applicant_id=old.id, requisition_id=role.id)
+        iv.write({'start': fields.Datetime.now() - timedelta(days=1)})
+        original = self.cv.copy({'res_id': old.id, 'name': 'DEMO CV.pdf'})
+        self.env['pb.hiring.share'].sudo()._grant(old, self.panel_user, 'profile,cv')
+        panel = self.facade.with_user(self.panel_user)
+        before = panel.get_candidate(old.id)
+        mine = iv.feedback_ids.filtered(lambda f: f.panel_user_id == self.panel_user)
+        self._merge(old, acknowledged=old.ids)
+        after = panel.get_candidate(old.id)
+        self.assertEqual(before['parts'], after['parts'])
+        self.assertFalse(after.get('applications') or after.get('money') or after['can_move'] or after['can_recruit'])
+        self.assertEqual([d['id'] for d in after['documents']], original.ids)
+        self.assertIn('application=%s' % old.id, after['documents'][0]['url'])
+        self.assertEqual([r['id'] for r in after['my_feedback']], mine.ids)
+        with patch.object(candidate_file, 'request', new=MagicMock()) as http:
+            http.env = panel.env
+            controller = candidate_file.CandidateFile()
+            http.redirect.return_value = http.make_response.return_value = http.not_found.return_value = ''
+            controller.my_feedback(mine.id)
+            http.redirect.assert_called_once_with('/hiring/f/%s' % mine.token)
+            controller.file(original.id, str(old.id))
+            http.make_response.assert_called_once()
+            controller.file(self.cv.id, str(old.id))
+            http.not_found.assert_called_once()
+            controller.my_feedback((iv.feedback_ids - mine)[:1].id)
+            self.assertEqual(http.not_found.call_count, 2)
+        self.assertEqual(mine._request_for_token(mine.token)[1], 'ok')
+        self.assertTrue(mine.submit([], 'yes', 'DEMO Feedback'))
+        self.assertFalse(panel.get_candidate(old.id)['my_feedback'])
+        with self.assertRaises(AccessError):
+            self.facade.with_user(self.stranger).get_candidate(old.id)
+        original.write({'name': 'DEMO Replacement.pdf'})
+        self.assertFalse(panel.get_candidate(old.id)['documents'])
+
+    def test_internal_followers_and_open_approval(self):
+        old = self._new()
+        internal = self.stranger.partner_id
+        external = self.env['res.partner'].sudo().create({'name': 'DEMO External', 'email': 'outside@example.test'})
+        old.message_subscribe(partner_ids=(internal | external | self.panel_user.partner_id).ids)
+        self.app.message_subscribe(partner_ids=self.panel_user.partner_id.ids)
+        approval = self.env['biz.approval.request'].sudo().create({
+            'res_model': 'hr.applicant', 'res_id': old.id, 'title': 'DEMO Check',
+            'company_id': self.company.id, 'process_id': self.env['biz.approval.process'].sudo().search([], limit=1).id,
+            'state': 'pending'})
+        with self.assertRaisesRegex(UserError, 'approval'):
+            self._merge(old)
+        approval.write({'state': 'blocked'})
+        with self.assertRaisesRegex(UserError, 'approval'):
+            self._merge(old)
+        approval.write({'state': 'applied'})
+        self._merge(old)
+        self.assertEqual(approval.res_id, old.id)
+        self.assertIn(internal, self.app.message_partner_ids)
+        self.assertNotIn(external, self.app.message_partner_ids)
+        self.app.message_subscribe(partner_ids=self.other_recruiter.partner_id.ids)
+        self._undo()
+        self.assertNotIn(internal, self.app.message_partner_ids)
+        self.assertIn(internal, old.message_partner_ids)
+        self.assertIn(self.panel_user.partner_id, self.app.message_partner_ids)
+        self.assertIn(self.other_recruiter.partner_id, self.app.message_partner_ids)

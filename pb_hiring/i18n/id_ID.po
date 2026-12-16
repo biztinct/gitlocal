@@ -42669,3 +42669,89 @@ msgstr "Email untuk kandidat dinonaktifkan."
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Turn them on in Hiring set-up under Switches."
 msgstr "Aktifkan di bagian Pengaturan aktif atau nonaktif dalam Pengaturan rekrutmen."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Cancel or finish the interview for %(role)s on %(date)s before merging."
+msgstr "Batalkan atau selesaikan wawancara untuk posisi %(role)s pada %(date)s sebelum menggabungkan lamaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/same_person.py:0
+msgid "Give feedback for round %s"
+msgstr "Beri masukan untuk putaran %s"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Finish or withdraw the approval for %(role)s (#%(number)s) before merging."
+msgstr "Selesaikan atau tarik permintaan persetujuan untuk posisi %(role)s (#%(number)s) sebelum menggabungkan lamaran."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged. We stopped one message."
+msgstr "Lamaran digabung. Satu pesan dihentikan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Applications merged. We stopped %s messages."
+msgstr "Lamaran digabung. Pengiriman %s pesan dihentikan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Scheduled message"
+msgstr "Pesan terjadwal"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/application_merge.py:0
+msgid "Confirm that %(first)s and %(second)s are the same person."
+msgstr "Pastikan %(first)s dan %(second)s adalah orang yang sama."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "The applications were merged."
+msgstr "Lamaran sudah digabung."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "One message will stop. Taking the applications apart will not send it."
+msgstr "Pengiriman satu pesan akan dihentikan. Pesan tetap tidak dikirim jika lamaran dipisahkan lagi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "%s messages will stop. Taking the applications apart will not send them."
+msgstr "Pengiriman %s pesan akan dihentikan. Pesan tetap tidak dikirim jika lamaran dipisahkan lagi."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/candidate_applications.js:0
+msgid "I checked that %s and %s are the same person."
+msgstr "Saya sudah memastikan bahwa %s dan %s adalah orang yang sama."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_name_key
+msgid "Name for matching"
+msgstr "Nama untuk pencocokan"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_confirmed_ids
+msgid "Confirmed applications"
+msgstr "Lamaran terkonfirmasi"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_bank_from_merge
+msgid "Kept in the Resume bank"
+msgstr "Disimpan di bank CV"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_merge_stopped
+msgid "Stopped when applications were merged"
+msgstr "Dihentikan saat lamaran digabung"

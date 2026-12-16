@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta
 from hashlib import sha256
 from html import unescape
+import json
 import re
 
 from odoo import _, api, fields, models, tools
@@ -14,6 +15,8 @@ from .hiring_common import as_id, flag, P_CANDIDATE_MAIL, P_OFFER_MAIL
 from .reading import mail_text
 
 PAGE = 20
+DOCUMENTS = ('pb.hiring.offer', 'pb.hiring.interview', 'pb.hiring.docreq',
+             'pb.hiring.prejoin', 'pb.hiring.booking', 'pb.joining')
 
 
 def _addresses(*values):
@@ -25,8 +28,7 @@ def _documents(env, app):
     """The same narrow scope for address changes, page reads and retries."""
     company = app.company_id or app.pb_requisition_id.company_id
     records = {app._name: app}
-    for model in ('pb.hiring.offer', 'pb.hiring.interview', 'pb.hiring.docreq',
-                  'pb.hiring.prejoin', 'pb.hiring.booking', 'pb.joining'):
+    for model in DOCUMENTS:
         if model not in env:
             continue
         # sudo: only the IDs belonging to this application and company.
@@ -83,6 +85,8 @@ def _interview_changed(interview, mail):
 
 class OutgoingMail(models.Model):
     _inherit = 'mail.mail'
+
+    pb_merge_stopped = fields.Boolean(string='Stopped when applications were merged', readonly=True, copy=False)
 
     # The first queue time is create_date. Later edits (for instance a
     # subject correction) must not restart the clock. Include admin retries.
@@ -373,7 +377,9 @@ class CandidateMail:
                 reason = _('Waiting: email may be switched off. Ask your administrator.')
         elif mail.state == 'cancel':
             label = _('Stopped')
-            if self._failure(mail)[0] == 'blocked':
+            if mail.pb_merge_stopped:
+                reason = _('The applications were merged.')
+            elif self._failure(mail)[0] == 'blocked':
                 reason = _('Address blocked')
         else:
             label = _('Did not go')
@@ -589,3 +595,71 @@ class HiringEmailLog(models.AbstractModel):
     def retry_candidate_email(self, applicant_id, mail_id, confirmed_to=False):
         log = self._candidate_mail(applicant_id, lock=True)
         return log.retry(as_id(mail_id), confirmed_to)
+
+
+def pending_candidate_mail(env, apps):
+    """Preview and confirm use identical recipient checks. Look up documents
+    for the selection in batches, then apply P3 address periods to queued mail.
+    Never use subject text or a substring match to decide whom to stop.
+    """
+    if not apps:
+        return
+    owners = {('hr.applicant', app.id): app for app in apps}
+    documents = {'hr.applicant': apps.ids}
+    # sudo: these applications have passed the role and company checks.
+    for model in DOCUMENTS:
+        if model not in env:
+            continue
+        rows = env[model].sudo().search([('applicant_id', 'in', apps.ids),
+                                         ('company_id', 'in', apps.company_id.ids)])
+        if rows:
+            documents[model] = rows.ids
+            owners.update({(model, row.id): row.applicant_id for row in rows})
+
+    def scope(prefix=''):
+        return Domain.OR(Domain(prefix + 'model', '=', model) & Domain(prefix + 'res_id', 'in', ids)
+                         for model, ids in documents.items())
+
+    # sudo: only the three queues for the above documents. Staff-only sends stay.
+    logs = {}
+    for mail in env['mail.mail'].sudo().search(scope() & Domain('state', '=', 'outgoing')):
+        app = owners[mail.model, mail.res_id]
+        if mail.record_company_id and mail.record_company_id != app.company_id:
+            continue
+        if app.id not in logs:
+            logs[app.id] = CandidateMail(env, app)
+        log = logs[app.id]
+        address = log._address(mail, log._recipients(mail))
+        if address:
+            yield app, mail, address
+    posts = env['mail.scheduled.message'].sudo().search(scope())
+    notices = env['mail.message.schedule'].sudo().search(scope('mail_message_id.'))
+    for queue in (posts, notices):
+        for item in queue:
+            post = item._name == 'mail.scheduled.message'
+            message = item if post else item.mail_message_id
+            app = owners[message.model, message.res_id]
+            address = tools.email_normalize(app.email_from or '')
+            if not address:
+                continue
+            document = env[message.model].sudo().browse(message.res_id)
+            # Include implicit followers only when this subtype actually notifies them.
+            try:
+                params = json.loads(item.notification_parameters or '{}')
+            except ValueError:
+                params = {}
+            values = {}
+            if post:
+                values = {'partner_ids': item.partner_ids.ids, 'author_id': item.author_id.id,
+                          'message_type': 'comment', 'outgoing_email_to': False,
+                          'subtype_id': env.ref('mail.mt_note' if item.is_note else 'mail.mt_comment').id}
+            recipients = _addresses(*message.partner_ids.mapped('email'))
+            if hasattr(document, '_notify_get_recipients'):
+                data = document._notify_get_recipients(
+                    env['mail.message'] if post else message, msg_vals=values,
+                    notify_skip_followers=isinstance(params, dict) and params.get('notify_skip_followers', False))
+                recipients.update(r['email_normalized'] for r in data)
+            if not post:
+                recipients.update(_addresses(message.outgoing_email_to))
+            if address in recipients:
+                yield app, item, address

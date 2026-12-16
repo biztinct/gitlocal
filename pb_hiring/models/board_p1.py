@@ -942,9 +942,11 @@ class PbHiringBoardP1(models.AbstractModel):
         app = app.sudo()
         answers = app.pb_form_answers if 'pb_form_answers' in app._fields \
             and isinstance(app.pb_form_answers, dict) else {}
-        for value in answers.values():
-            if isinstance(value, dict) and 'amount' in value and value.get('currency'):
-                return value['currency']
+        question = app.pb_form_id.field_ids.filtered(lambda f: f.kind == 'expected_pay')[:1]
+        # Older applications can have the standard answer without a saved form.
+        value = answers.get(question.key if question else 'expected_pay')
+        if isinstance(value, dict) and 'amount' in value and value.get('currency'):
+            return value['currency']
         req = app.pb_requisition_id if 'pb_requisition_id' in app._fields else False
         cur = (req.country_id.currency_id if req and req.country_id else False) \
             or (req.currency_id if req else False) or app.company_id.currency_id

@@ -12,7 +12,7 @@ export class CandidateApplications extends Component {
         this.orm = useService("orm");
         this.ic = ic;
         this.state = useState({ mode: "", busy: false, error: "", keep: 0,
-            ids: [], confirmed: [], choices: {} });
+            ids: [], confirmed: [], names: [], choices: {} });
         this.labels = { phone: _t("Phone"), location: _t("Location"), linkedin: _t("LinkedIn"),
             portfolio: _t("Portfolio"), pay: _t("Expected pay"), notice: _t("Notice period") };
         const heading = useRef("heading");
@@ -46,10 +46,33 @@ export class CandidateApplications extends Component {
         return fields;
     }
 
+    get named() {
+        return this.kept.name_key ? this.kept :
+            this.selected.filter((r) => r.name_key).sort((a, b) => a.id - b.id)[0];
+    }
+
+    differentName(row) {
+        return row.name_key && this.named && row.name_key !== this.named.name_key;
+    }
+
+    nameWarning(row) {
+        return _t("I checked that %s and %s are the same person.", this.named.name, row.name);
+    }
+
+    get waitingSummary() {
+        const count = this.selected.reduce((n, row) => n + (row.waiting || 0), 0);
+        if (!count) { return ""; }
+        return count === 1
+            ? _t("One message will stop. Taking the applications apart will not send it.")
+            : _t("%s messages will stop. Taking the applications apart will not send them.", count);
+    }
+
     get ready() {
         const s = this.state;
         return s.ids.length && s.ids.length < 25 && !s.busy
-            && this.selected.every((r) => !r.contact || r.role_id === this.kept.role_id || s.confirmed.includes(r.id))
+            && this.selected.every((r) => !this.differentName(r) || s.names.includes(r.id))
+            && this.selected.every((r) => r.role_id === this.kept.role_id ||
+                (!r.future && (!r.contact || s.confirmed.includes(r.id))))
             && this.conflicts.every((f) => s.choices[f.key]);
     }
 
@@ -66,6 +89,7 @@ export class CandidateApplications extends Component {
             .slice(0, 24).map((r) => r.id);
         this.state.choices = {};
         this.state.confirmed = [];
+        this.state.names = [];
     }
 
     tick(key, id) {
@@ -73,6 +97,8 @@ export class CandidateApplications extends Component {
         this.state[key] = list.includes(id) ? list.filter((i) => i !== id) : [...list, id];
         if (key === "ids") {
             this.state.choices = {};
+            // A new selection can change the comparison name if the kept one is blank.
+            this.state.names = this.kept.name_key ? this.state.names.filter((i) => this.state.ids.includes(i)) : [];
             this.state.confirmed = this.state.confirmed.filter((i) => this.state.ids.includes(i));
         }
     }
@@ -90,8 +116,8 @@ export class CandidateApplications extends Component {
 
     merge() {
         if (!this.ready) { return; }
-        const { keep, ids, confirmed, choices } = this.state;
-        return this.save("merge_applications", { keep, ids, acknowledged: confirmed, choices });
+        const { keep, ids, confirmed, names, choices } = this.state;
+        return this.save("merge_applications", { keep, ids, acknowledged: confirmed, names, choices });
     }
 
     undo() { return this.save("take_apart", { keep: this.props.candidate.id }); }
