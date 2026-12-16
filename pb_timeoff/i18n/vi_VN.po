@@ -5923,8 +5923,8 @@ msgstr "Tìm theo tên"
 #. odoo-python
 #: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_home_leave_calendar
-msgid "See who is away in your country"
-msgstr "Xem ai đang nghỉ ở nước bạn"
+msgid "See who is away"
+msgstr "Xem ai đang nghỉ"
 
 #. module: pb_timeoff
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar

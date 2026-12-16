@@ -52,7 +52,7 @@ try:
         'tone': 'teal',
         'seq': pb_me_home.GROUPS.index('time') * 100 + 10,
         'title': _lt('Leave calendar'),
-        'text': _lt('See who is away in your country'),
+        'text': _lt('See who is away'),
     })
 except Exception:                           # noqa: BLE001 — a tile is not fatal
     _logger.warning('pb_timeoff: the leave calendar tile could not be placed',

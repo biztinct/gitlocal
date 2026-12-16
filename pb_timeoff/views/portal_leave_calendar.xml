@@ -54,7 +54,7 @@
     <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
       <t t-if="pbme_home" t-call="portal.portal_docs_entry">
         <t t-set="title">Leave calendar</t>
-        <t t-set="text">See who is away in your country</t>
+        <t t-set="text">See who is away</t>
         <t t-set="url" t-value="'/my/leave-calendar'"/>
         <t t-set="config_card" t-value="True"/>
       </t>

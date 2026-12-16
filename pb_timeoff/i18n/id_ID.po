@@ -5764,8 +5764,8 @@ msgstr "Cari berdasarkan nama"
 #. odoo-python
 #: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_home_leave_calendar
-msgid "See who is away in your country"
-msgstr "Lihat siapa yang cuti di negara Anda"
+msgid "See who is away"
+msgstr "Lihat siapa yang cuti"
 
 #. module: pb_timeoff
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar

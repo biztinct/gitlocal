@@ -373,7 +373,7 @@ class TestLeaveCalendarPage(LcFixture, HttpCase):
         self.assertEqual(meta['seq'], pb_me_home.GROUPS.index('time') * 100 + 10)
         shown = self.env['pb.me.home'].tile_meta('/my/leave-calendar')
         self.assertEqual(shown['title'], 'Leave calendar')
-        self.assertEqual(shown['text'], 'See who is away in your country')
+        self.assertEqual(shown['text'], 'See who is away')
         self._login(self.u_me)
         home = self.url_open('/my/home').text
         self.assertIn('/my/holidays', home)
