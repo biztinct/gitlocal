@@ -1,0 +1,1323 @@
+# Translation of Payobook.
+# This file contains the translation of the following modules:
+# 	* pb_remote_work
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 00:10+0000\n"
+"PO-Revision-Date: 2026-12-16 00:10+0000\n"
+"Last-Translator: \n"
+"Language-Team: Vietnamese\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%(dates)s · %(days)s"
+msgstr "%(dates)s · %(days)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "%(h)s h %(m)s min"
+msgstr "%(h)s giờ %(m)s phút"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%(left)s of %(limit)s left"
+msgstr "Còn %(left)s / %(limit)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "%(place)s is %(diff)s away from %(city)s. The most allowed is %(max)s."
+msgstr "%(place)s lệch %(diff)s so với %(city)s. Tối đa được phép là %(max)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%s approved"
+msgstr "%s đã duyệt"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%s days"
+msgstr "%s ngày"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "%s hours"
+msgstr "%s giờ"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "%s minutes"
+msgstr "%s phút"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "%s remote work requests refused"
+msgstr "%s yêu cầu làm việc từ xa bị từ chối"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "%s remote work requests sent back — change and send again"
+msgstr "%s yêu cầu làm việc từ xa bị trả lại — sửa và gửi lại"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%s waiting"
+msgstr "%s đang chờ"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_work.py:0
+msgid "%s working days"
+msgstr "%s ngày làm việc"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "1 day"
+msgstr "1 ngày"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "1 hour"
+msgstr "1 giờ"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "1 remote work request refused"
+msgstr "1 yêu cầu làm việc từ xa bị từ chối"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "1 remote work request sent back — change and send again"
+msgstr "1 yêu cầu làm việc từ xa bị trả lại — sửa và gửi lại"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_work.py:0
+msgid "1 working day"
+msgstr "1 ngày làm việc"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "<b>Not ready yet.</b>"
+msgstr "<b>Chưa sẵn sàng.</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<b>Note from the approver:</b>"
+msgstr "<b>Ghi chú của người phê duyệt:</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_alert
+msgid "<b>That did not go through.</b>"
+msgstr "<b>Chưa gửi được.</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "<b>This cannot be sent.</b>"
+msgstr "<b>Không thể gửi yêu cầu này.</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "<b>You can send this.</b>"
+msgstr "<b>Bạn có thể gửi yêu cầu này.</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<option value=\"\">Choose a country</option>"
+msgstr "<option value=\"\">Chọn quốc gia</option>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_tz
+msgid "<option value=\"\">Choose the time zone</option>"
+msgstr "<option value=\"\">Chọn múi giờ</option>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<small>Another city in the country.</small>"
+msgstr "<small>Một thành phố khác trong nước.</small>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.team_approval_remote_ticks
+msgid "<span>I approve taking this equipment</span>"
+msgstr "<span>Tôi đồng ý cho mang thiết bị này</span>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.team_approval_remote_ticks
+msgid "<span>I approve working from abroad</span>"
+msgstr "<span>Tôi đồng ý cho làm việc ở nước ngoài</span>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<span>I understand that I pay these costs.</span>"
+msgstr "<span>Tôi hiểu rằng tôi tự trả các chi phí này.</span>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.work_nav_remote
+msgid "<span>Remote work</span>"
+msgstr "<span>Làm việc từ xa</span>"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__max_time_difference
+msgid "A place abroad more hours away than this cannot be asked for. Exactly this many is allowed."
+msgstr "Không thể xin làm việc ở nơi lệch giờ nhiều hơn mức này. Lệch đúng bằng mức này thì được."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__abroad_approved_by
+msgid "Abroad approved by"
+msgstr "Người duyệt làm việc ở nước ngoài"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__abroad_approved_at
+msgid "Abroad approved on"
+msgstr "Ngày duyệt làm việc ở nước ngoài"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Address"
+msgstr "Địa chỉ"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Address where you will stay"
+msgstr "Địa chỉ nơi bạn sẽ ở"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__contact_address
+msgid "Address while away"
+msgstr "Địa chỉ khi đi vắng"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Another request of yours is being sent right now. Try again in a moment."
+msgstr "Một yêu cầu khác của bạn đang được gửi. Hãy thử lại sau ít phút."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Apply for annual leave"
+msgstr "Xin nghỉ phép năm"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__approval_request_id
+msgid "Approval"
+msgstr "Phê duyệt"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__approval_state
+msgid "Approval status"
+msgstr "Trạng thái phê duyệt"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__approved
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__country_head_id
+msgid "Approves after the manager. When the manager is the country head, one approval is enough."
+msgstr "Duyệt sau quản lý. Nếu quản lý cũng là giám đốc quốc gia thì chỉ cần một lần duyệt."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__ceo_id
+msgid "Approves alone for the leadership team and for the people who report to the CEO."
+msgstr "Tự duyệt cho ban lãnh đạo và những người báo cáo trực tiếp cho CEO."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__ceo_standin_user_id
+msgid "Approves for the CEO"
+msgstr "Duyệt thay CEO"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__ceo_standin_user_id
+msgid "Approves in place of the CEO while the CEO has no login."
+msgstr "Duyệt thay CEO khi CEO chưa có tài khoản đăng nhập."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__equipment_rule
+msgid "Ask about company equipment taken abroad"
+msgstr "Hỏi về thiết bị công ty mang ra nước ngoài"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Ask again"
+msgstr "Xin lại"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Ask here only when you will work outside %(city)s, or outside %(country)s."
+msgstr "Chỉ xin ở đây khi bạn làm việc ngoài %(city)s, hoặc ngoài %(country)s."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Ask to work from another city or another country for a few days."
+msgstr "Xin làm việc ở thành phố khác hoặc nước khác trong vài ngày."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0 model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_home_remote model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Ask to work from another place"
+msgstr "Xin làm việc ở nơi khác"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__seat_user_ids
+msgid "Asked to decide"
+msgstr "Người được hỏi ý kiến"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "At most %(hours)s from %(city)s. Needs its own approval."
+msgstr "Lệch tối đa %(hours)s so với %(city)s. Cần được duyệt riêng."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_remote_missing
+msgid "Back to remote work"
+msgstr "Quay lại làm việc từ xa"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__ceo_id
+msgid "CEO"
+msgstr "CEO"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__cancel_kind__cancelled model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__cancelled
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Cancelled by the person who asked."
+msgstr "Người xin đã hủy."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Change and send again"
+msgstr "Sửa và gửi lại"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Check my request"
+msgstr "Kiểm tra yêu cầu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose a real time zone for the home city."
+msgstr "Hãy chọn đúng múi giờ cho thành phố nơi bạn sống."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose only equipment that is yours."
+msgstr "Chỉ chọn thiết bị đang giao cho bạn."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose the country you will work from."
+msgstr "Hãy chọn quốc gia bạn sẽ làm việc."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose the first and the last day."
+msgstr "Hãy chọn ngày đầu và ngày cuối."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose the first office day."
+msgstr "Hãy chọn ngày đầu tiên lên văn phòng."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose the time zone of the place you will work from."
+msgstr "Hãy chọn múi giờ của nơi bạn sẽ làm việc."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Choose where and when. The summary fills in here."
+msgstr "Hãy chọn nơi và thời gian. Bản tóm tắt sẽ hiện ở đây."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose where you will work."
+msgstr "Hãy chọn nơi bạn sẽ làm việc."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__city model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "City"
+msgstr "Thành phố"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__company_id model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__company_id model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__company_id model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Company equipment taken abroad"
+msgstr "Thiết bị công ty mang ra nước ngoài"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Company equipment you will take"
+msgstr "Thiết bị công ty bạn sẽ mang theo"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__days_per_year
+msgid "Counted per calendar year. It starts again on 1 January. Nothing carries forward."
+msgstr "Tính theo năm dương lịch. Bắt đầu lại vào ngày 1 tháng 1. Không chuyển sang năm sau."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__country_id model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__country_id model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Country"
+msgstr "Quốc gia"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0 code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__country_head_id
+msgid "Country head"
+msgstr "Giám đốc quốc gia"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Dates"
+msgstr "Ngày"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__decided_at
+msgid "Decided on"
+msgstr "Ngày quyết định"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__item_ids
+msgid "Equipment"
+msgstr "Thiết bị"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__equipment_approved_by
+msgid "Equipment approved by"
+msgstr "Người duyệt thiết bị"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__equipment_approved_at
+msgid "Equipment approved on"
+msgstr "Ngày duyệt thiết bị"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__assignment_ref
+msgid "Equipment hand-over"
+msgstr "Bàn giao thiết bị"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_every_weeks
+msgid "Every how many weeks"
+msgstr "Bao nhiêu tuần một lần"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__date_from model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "First day"
+msgstr "Ngày đầu"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_first_date
+msgid "First office day"
+msgstr "Ngày lên văn phòng đầu tiên"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "For a place abroad, the last person to approve also approves working abroad."
+msgstr "Với nơi ở nước ngoài, người phê duyệt cuối cùng cũng duyệt việc làm ở nước ngoài."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "HR"
+msgstr "Nhân sự"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "HR is told"
+msgstr "Báo cho Nhân sự"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "HR is told, and does not approve: %s."
+msgstr "Nhân sự được báo và không phê duyệt: %s."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__hr_user_ids
+msgid "HR people to tell"
+msgstr "Người bên Nhân sự cần báo"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__home_city
+msgid "Home city"
+msgstr "Thành phố nơi làm việc"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__home_tz
+msgid "Home time zone"
+msgstr "Múi giờ nơi làm việc"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__cancel_kind
+msgid "How it ended"
+msgstr "Kết thúc thế nào"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "In %(country)s, outside %(city)s"
+msgstr "Trong %(country)s, ngoài %(city)s"
+
+#. module: pb_remote_work
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__place_kind__country
+msgid "In the country, outside the home city"
+msgstr "Trong nước, ngoài thành phố nơi làm việc"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_remote_missing
+msgid "It may have been removed, or it is not one of yours."
+msgstr "Có thể yêu cầu đã bị xóa, hoặc không phải của bạn."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__name
+msgid "Item"
+msgstr "Món đồ"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_excluded_job_ids
+msgid "Job titles left out"
+msgstr "Chức danh không áp dụng"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__max_time_difference
+msgid "Largest time difference (hours)"
+msgstr "Lệch giờ tối đa (giờ)"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__date_to model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Last day"
+msgstr "Ngày cuối"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__leadership_ids
+msgid "Leadership team"
+msgstr "Ban lãnh đạo"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Left in %s after this"
+msgstr "Còn lại năm %s sau yêu cầu này"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Left this year"
+msgstr "Còn lại năm nay"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__limits
+msgid "Limits used"
+msgstr "Giới hạn đã dùng"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "My Work"
+msgstr "Công việc của tôi"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "No CEO is named in the remote work rules yet. HR can name one."
+msgstr "Quy định làm việc từ xa chưa có CEO. Nhân sự có thể chọn một người."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "No country head is named in the remote work rules yet. HR can name one."
+msgstr "Quy định làm việc từ xa chưa có giám đốc quốc gia. Nhân sự có thể chọn một người."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "No requests yet"
+msgstr "Chưa có yêu cầu nào"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "No time difference"
+msgstr "Không lệch giờ"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Nobody can approve for the CEO yet: the CEO has no login and nobody stands in. HR can name a stand-in."
+msgstr "Chưa ai phê duyệt thay CEO: CEO chưa có tài khoản và chưa có người thay. Nhân sự có thể chọn người thay."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Nobody can be found to decide this step yet."
+msgstr "Chưa tìm được người quyết định bước này."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Not named yet"
+msgstr "Chưa có tên"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__note
+msgid "Note"
+msgstr "Ghi chú"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__return_note
+msgid "Note from the approver"
+msgstr "Ghi chú của người duyệt"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_days_on
+msgid "Office days"
+msgstr "Ngày lên văn phòng"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Office days repeat every 1 to 52 weeks."
+msgstr "Ngày lên văn phòng lặp lại mỗi 1 đến 52 tuần."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "One request can have at most %s working days. Choose a shorter period."
+msgstr "Mỗi yêu cầu có tối đa %s ngày làm việc. Hãy chọn thời gian ngắn hơn."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "One request can have up to %s working days. It all starts again on 1 January."
+msgstr "Mỗi yêu cầu có tối đa %s ngày làm việc. Mọi thứ bắt đầu lại vào ngày 1 tháng 1."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Only a request that is being sent can go for approval."
+msgstr "Chỉ yêu cầu đang được gửi mới có thể đi phê duyệt."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Only a request that is waiting can be withdrawn."
+msgstr "Chỉ rút lại được yêu cầu đang chờ."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Only an approved request that has not started can be cancelled."
+msgstr "Chỉ hủy được yêu cầu đã duyệt và chưa bắt đầu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Outside %s"
+msgstr "Ngoài %s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__place_kind__abroad
+msgid "Outside the country"
+msgstr "Ngoài nước"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__cost_ack
+msgid "Pays own costs"
+msgstr "Tự trả chi phí"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_exception_ids
+msgid "People with an existing remote arrangement"
+msgstr "Người đã có thỏa thuận làm việc từ xa"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__employee_id model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__employee_id
+msgid "Person"
+msgstr "Người"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Phone"
+msgstr "Điện thoại"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Phone number"
+msgstr "Số điện thoại"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__contact_phone
+msgid "Phone while away"
+msgstr "Điện thoại khi đi vắng"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__policy_id
+msgid "Policy"
+msgstr "Quy định"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__refused
+msgid "Refused"
+msgstr "Bị từ chối"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0 model:biz.approval.process,name:pb_remote_work.process_remote_work model_terms:ir.ui.view,arch_db:pb_remote_work.portal_breadcrumbs_remote model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_home_remote model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Remote work"
+msgstr "Làm việc từ xa"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_work
+msgid "Remote work request"
+msgstr "Yêu cầu làm việc từ xa"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_policy
+msgid "Remote work rules"
+msgstr "Quy định làm việc từ xa"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Remote work rules do not cover you."
+msgstr "Quy định làm việc từ xa không áp dụng cho bạn."
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_policy_exception
+msgid "Remote work rules: a person with an existing arrangement"
+msgstr "Quy định làm việc từ xa: người đã có thỏa thuận"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "Remote work · %(where)s · %(when)s"
+msgstr "Làm việc từ xa · %(where)s · %(when)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Remote work · %(who)s · %(where)s"
+msgstr "Làm việc từ xa · %(who)s · %(where)s"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_work_item
+msgid "Remote work: company equipment taken abroad"
+msgstr "Làm việc từ xa: thiết bị công ty mang ra nước ngoài"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__request_id
+msgid "Request"
+msgstr "Yêu cầu"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Requests"
+msgstr "Yêu cầu"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__requests_per_year
+msgid "Requests a year"
+msgstr "Số yêu cầu mỗi năm"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Requests a year must be between 1 and 366."
+msgstr "Số yêu cầu mỗi năm phải từ 1 đến 366."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Requests left after this"
+msgstr "Số yêu cầu còn lại sau yêu cầu này"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__policy_id
+msgid "Rules"
+msgstr "Quy định"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Say in a few words why you need this."
+msgstr "Hãy viết ngắn gọn vì sao bạn cần."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Send for approval"
+msgstr "Gửi đi phê duyệt"
+
+#. module: pb_remote_work
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__draft
+msgid "Sent back"
+msgstr "Đã trả lại"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Sent back — your turn"
+msgstr "Bị trả lại — đến lượt bạn"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__sent_at
+msgid "Sent on"
+msgstr "Ngày gửi"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Sent on %s"
+msgstr "Gửi ngày %s"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Something else"
+msgstr "Thứ khác"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Taking company equipment abroad needs approval first. Tick what you will take."
+msgstr "Mang thiết bị công ty ra nước ngoài cần được duyệt trước. Hãy đánh dấu thứ bạn sẽ mang."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Taking equipment abroad needs its own yes from the last approver, and it was not given."
+msgstr "Mang thiết bị ra nước ngoài cần người phê duyệt cuối cùng đồng ý riêng, nhưng chưa có."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "That is not your record."
+msgstr "Đây không phải hồ sơ của bạn."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "That is your home country. Choose “In %s” instead."
+msgstr "Đó là quốc gia của bạn. Hãy chọn “Trong %s”."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The CEO decides"
+msgstr "CEO quyết định"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The country head has no login that can approve yet. HR can sort this out."
+msgstr "Giám đốc quốc gia chưa có tài khoản để phê duyệt. Nhân sự có thể xử lý việc này."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "The first day cannot be in the past."
+msgstr "Ngày đầu không được là ngày đã qua."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "The largest time difference must be between 0 and 26 hours."
+msgstr "Mức lệch giờ lớn nhất phải từ 0 đến 26 giờ."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "The last day cannot be before the first day."
+msgstr "Ngày cuối không được trước ngày đầu."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__country_id
+msgid "The people whose country of work is this country follow these rules."
+msgstr "Những người làm việc tại quốc gia này theo các quy định này."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The person who would approve this is the person asking. HR needs to name someone else."
+msgstr "Người phê duyệt lại chính là người xin. Nhân sự cần chọn người khác."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The request"
+msgstr "Yêu cầu"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_tz
+msgid "The time difference of a place abroad is measured from this time zone."
+msgstr "Lệch giờ của nơi ở nước ngoài được tính từ múi giờ này."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "The time in %s is not known here. Ask HR before you send this."
+msgstr "Chưa biết giờ ở %s. Hãy hỏi Nhân sự trước khi gửi."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Their manager"
+msgstr "Quản lý của họ"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Their manager decides first"
+msgstr "Quản lý của họ quyết định trước"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Their manager is the country head"
+msgstr "Quản lý của họ là giám đốc quốc gia"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.team_approval_remote_ticks
+msgid "These are needed only to approve. You can send it back or turn it down without them."
+msgstr "Chỉ cần đánh dấu khi phê duyệt. Bạn có thể trả lại hoặc từ chối mà không cần đánh dấu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "These dates have no working days. Choose other dates."
+msgstr "Những ngày này không có ngày làm việc nào. Hãy chọn ngày khác."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__hr_user_ids
+msgid "They are told about every request. They never approve."
+msgstr "Họ được báo về mọi yêu cầu. Họ không bao giờ duyệt."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "This company already has remote work rules for this country. Change those instead."
+msgstr "Công ty đã có quy định làm việc từ xa cho quốc gia này. Hãy sửa quy định đó."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_tz
+msgid "This country has more than one time zone. Choose the one of the city you will work from."
+msgstr "Quốc gia này có nhiều múi giờ. Hãy chọn múi giờ của thành phố bạn sẽ làm việc."
+
+#. module: pb_remote_work
+#: model:ir.model.constraint,message:pb_remote_work.constraint_pb_remote_policy_exception_employee_once
+msgid "This person is already on the list."
+msgstr "Người này đã có trong danh sách."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "This request can no longer be changed."
+msgstr "Yêu cầu này không thể sửa nữa."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_remote_missing
+msgid "This request cannot be found"
+msgstr "Không tìm thấy yêu cầu này"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "This request has %(n)s working days. One request can have at most %(max)s."
+msgstr "Yêu cầu này có %(n)s ngày làm việc. Mỗi yêu cầu có tối đa %(max)s ngày."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This request is no longer waiting for approval."
+msgstr "Yêu cầu này không còn chờ phê duyệt."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This request no longer meets the rules: %s"
+msgstr "Yêu cầu này không còn đúng quy định: %s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Tick to confirm that you pay your own costs."
+msgstr "Hãy đánh dấu để xác nhận bạn tự trả chi phí."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Tick “I approve taking this equipment” before you approve."
+msgstr "Hãy đánh dấu “Tôi đồng ý cho mang thiết bị này” trước khi phê duyệt."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Tick “I approve working from abroad” before you approve."
+msgstr "Hãy đánh dấu “Tôi đồng ý cho làm việc ở nước ngoài” trước khi phê duyệt."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0 model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Time difference"
+msgstr "Lệch giờ"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__time_difference
+msgid "Time difference (hours)"
+msgstr "Lệch giờ (giờ)"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__tz model_terms:ir.ui.view,arch_db:pb_remote_work.rw_tz
+msgid "Time zone"
+msgstr "Múi giờ"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__date_to
+msgid "Until"
+msgstr "Đến ngày"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__submitted
+msgid "Waiting for approval"
+msgstr "Đang chờ phê duyệt"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Waiting — nobody can approve yet"
+msgstr "Đang chờ — chưa có người phê duyệt"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "When?"
+msgstr "Khi nào?"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__place_kind
+msgid "Where"
+msgstr "Ở đâu"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Where will you work?"
+msgstr "Bạn sẽ làm việc ở đâu?"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "While you are abroad"
+msgstr "Khi bạn ở nước ngoài"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Who approves"
+msgstr "Ai phê duyệt"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__purpose
+msgid "Why"
+msgstr "Lý do"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Why do you need this?"
+msgstr "Vì sao bạn cần?"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Withdraw"
+msgstr "Rút lại"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__cancel_kind__withdrawn
+msgid "Withdrawn"
+msgstr "Đã rút lại"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Withdrawn by the person who asked."
+msgstr "Người xin đã rút lại."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__allow_abroad
+msgid "Working abroad can be asked for"
+msgstr "Được xin làm việc ở nước ngoài"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Working abroad needs its own yes from the last approver, and it was not given."
+msgstr "Làm việc ở nước ngoài cần người phê duyệt cuối cùng đồng ý riêng, nhưng chưa có."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.team_approval_remote_ticks
+msgid "Working abroad needs your own yes"
+msgstr "Làm việc ở nước ngoài cần bạn đồng ý riêng"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0 model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__working_days model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Working days"
+msgstr "Ngày làm việc"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__days_per_year
+msgid "Working days a year"
+msgstr "Số ngày làm việc mỗi năm"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Working days a year must be between 1 and 366."
+msgstr "Số ngày làm việc mỗi năm phải từ 1 đến 366."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__day_split
+msgid "Working days by year"
+msgstr "Ngày làm việc theo năm"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__days_per_request
+msgid "Working days in one request"
+msgstr "Số ngày làm việc trong một yêu cầu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Working days in one request must be at least 1 and not more than the working days a year."
+msgstr "Số ngày làm việc trong một yêu cầu phải ít nhất là 1 và không quá số ngày của cả năm."
+
+#. module: pb_remote_work
+#: model:biz.approval.process,description:pb_remote_work.process_remote_work
+msgid "Working from another city or another country for a few days."
+msgstr "Làm việc ở thành phố khác hoặc nước khác trong vài ngày."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Working from home in %s is normal."
+msgstr "Làm việc ở nhà tại %s là bình thường."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Working from home in %s is normal. You do not need to ask."
+msgstr "Làm việc ở nhà tại %s là bình thường. Bạn không cần xin phép."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_city
+msgid "Working from home inside this city is normal and needs no request."
+msgstr "Làm việc tại nhà trong thành phố này là bình thường và không cần xin."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0 code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Working outside %s is not allowed under your company's rules."
+msgstr "Theo quy định của công ty, bạn không được làm việc ngoài %s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Write a phone number where you can be reached."
+msgstr "Hãy ghi số điện thoại để liên lạc với bạn."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Write the address where you will stay."
+msgstr "Hãy ghi địa chỉ nơi bạn sẽ ở."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Write the city you will work from."
+msgstr "Hãy ghi thành phố bạn sẽ làm việc."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Write the home city."
+msgstr "Hãy ghi thành phố nơi bạn sống."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "You already have a request for some of these days."
+msgstr "Bạn đã có yêu cầu cho một số ngày này."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "You can apply for annual leave instead."
+msgstr "Thay vào đó, bạn có thể xin nghỉ phép năm."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "You do not need to ask, and it is never counted."
+msgstr "Bạn không cần xin phép, và ngày đó không bị tính."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "You have %(left)s working days left in %(year)s. This request needs %(n)s."
+msgstr "Bạn còn %(left)s ngày làm việc trong năm %(year)s. Yêu cầu này cần %(n)s ngày."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "You have already used your %(max)s requests for %(year)s."
+msgstr "Bạn đã dùng hết %(max)s yêu cầu của năm %(year)s."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "You have no company equipment on your list."
+msgstr "Bạn không có thiết bị công ty nào trong danh sách."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "You pay for your own travel and for any cost of working away."
+msgstr "Bạn tự trả tiền đi lại và mọi chi phí khi làm việc ở nơi khác."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "You pay for your own travel and for any cost of working away. The company does not pay any of it."
+msgstr "Bạn tự trả tiền đi lại và mọi chi phí khi làm việc ở nơi khác. Công ty không trả khoản nào."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Your manager"
+msgstr "Quản lý của bạn"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "Your remote work request was refused."
+msgstr "Yêu cầu làm việc từ xa của bạn bị từ chối."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "Your remote work request was sent back to you. Change it and send it again."
+msgstr "Yêu cầu làm việc từ xa của bạn bị trả lại. Hãy sửa và gửi lại."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Your request"
+msgstr "Yêu cầu của bạn"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_toast
+msgid "Your request was cancelled. Its days are free again."
+msgstr "Bạn đã hủy yêu cầu. Số ngày đó được trả lại."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_toast
+msgid "Your request was sent for approval."
+msgstr "Yêu cầu của bạn đã được gửi đi phê duyệt."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_toast
+msgid "Your request was withdrawn. Its days are free again."
+msgstr "Bạn đã rút lại yêu cầu. Số ngày đó được trả lại."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Your requests"
+msgstr "Các yêu cầu của bạn"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Your requests will appear here once you send them."
+msgstr "Yêu cầu sẽ hiện ở đây sau khi bạn gửi."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "deciding now"
+msgstr "đang quyết định"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "done"
+msgstr "xong"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "next"
+msgstr "tiếp theo"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "nobody yet"
+msgstr "chưa có ai"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "not needed"
+msgstr "không cần"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "sent back"
+msgstr "bị trả lại"

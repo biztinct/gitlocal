@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- PORTAL3 P3 — remote work on My Payobook. The page reuses pb_me_portal's
+       .pbme kit and pb_ess_workforce's My Work shell (nav pills, icons);
+       `.pbrw-*` is this module's thin layer (static/src/scss/remote_work.scss).
+       Every word is here or in the helper's `_lt` labels; the script holds no
+       words. Nothing here is drawn for a person no rules record covers. -->
+
+  <!-- ============================================================= -->
+  <!--  Breadcrumbs                                                   -->
+  <!-- ============================================================= -->
+  <template id="portal_breadcrumbs_remote" name="Remote work breadcrumbs"
+            inherit_id="portal.portal_breadcrumbs" priority="39">
+    <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+      <li t-if="page_name == 'work_remote'" class="breadcrumb-item active">Remote work</li>
+    </xpath>
+  </template>
+
+  <!-- ============================================================= -->
+  <!--  The tile on the employee home (only for covered people)       -->
+  <!-- ============================================================= -->
+  <template id="portal_my_home_remote" name="Remote work home tile"
+            inherit_id="portal.portal_my_home" customize_show="True" priority="28">
+    <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+      <t t-if="pbme_home and request.env['pb.me.remote'].visible_for_user()" t-call="portal.portal_docs_entry">
+        <t t-set="title">Remote work</t>
+        <t t-set="text">Ask to work from another place</t>
+        <t t-set="url" t-value="'/my/work/remote'"/>
+        <t t-set="config_card" t-value="True"/>
+      </t>
+    </xpath>
+  </template>
+
+  <!-- ============================================================= -->
+  <!--  The My Work pill, after Overtime (only for covered people)    -->
+  <!-- ============================================================= -->
+  <template id="work_nav_remote" name="My Work nav: remote work"
+            inherit_id="pb_ess_workforce.work_nav">
+    <xpath expr="//a[@href='/my/work/overtime']" position="after">
+      <a t-if="request.env['pb.me.remote'].visible_for_user()" t-attf-class="pbew-nav__i #{page_name == 'work_remote' and 'is-on' or ''}" href="/my/work/remote">
+        <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="15"/></t><span>Remote work</span>
+      </a>
+    </xpath>
+  </template>
+
+  <!-- ============================================================= -->
+  <!--  Small parts                                                   -->
+  <!-- ============================================================= -->
+  <template id="rw_toast" name="Remote work: toast">
+    <div t-if="done" class="pbrw-toast" role="status" aria-live="polite">
+      <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'check-circle'"/><t t-set="isz" t-value="16"/></t>
+      <span t-if="done == 'sent'">Your request was sent for approval.</span>
+      <span t-elif="done == 'withdrawn'">Your request was withdrawn. Its days are free again.</span>
+      <span t-else="">Your request was cancelled. Its days are free again.</span>
+    </div>
+  </template>
+
+  <template id="rw_alert" name="Remote work: error line">
+    <div t-if="error" class="pbrw-alert" role="alert">
+      <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'alert'"/><t t-set="isz" t-value="18"/></t>
+      <div><b>That did not go through.</b> <span t-out="error"/></div>
+    </div>
+  </template>
+
+  <!-- The quiet meter: approved (solid), waiting (striped), left (empty). -->
+  <template id="rw_meter_row" name="Remote work: one meter">
+    <div class="pbrw-m">
+      <div class="pbrw-m-top">
+        <span class="pbrw-m-name" t-out="m_name"/>
+        <span class="pbrw-m-left" t-out="m_left"/>
+      </div>
+      <div class="pbrw-bar" aria-hidden="true">
+        <i class="pbrw-bar-ok" t-attf-style="width: #{m_ok_pct}%"/><i class="pbrw-bar-wait" t-attf-style="width: #{m_wait_pct}%"/>
+      </div>
+      <div class="pbrw-m-key">
+        <span class="pbrw-key pbrw-key--ok" t-out="m_ok"/>
+        <span class="pbrw-key pbrw-key--wait" t-out="m_wait"/>
+      </div>
+    </div>
+  </template>
+
+  <!-- ============================================================= -->
+  <!--  The summary beside the form (the script swaps it in place)    -->
+  <!-- ============================================================= -->
+  <template id="rw_summary" name="Remote work: summary">
+    <aside class="pbrw-sum pbme-card" data-pbrw-live="summary" aria-live="polite" aria-labelledby="pbrw-sum-h">
+      <h2 class="pbrw-h2" id="pbrw-sum-h">Your request</h2>
+      <p t-if="not answered" class="pbrw-quiet">Choose where and when. The summary fills in here.</p>
+      <t t-else="">
+        <dl class="pbrw-facts">
+          <div><dt>Working days</dt><dd><b t-out="check['working_days']"/></dd></div>
+          <div t-foreach="left_rows" t-as="row"><dt t-out="row['label']"/><dd t-att-class="'is-low' if row['low'] else None"><b t-out="row['value']"/></dd></div>
+          <div t-if="check['requests_left'] is not None"><dt>Requests left after this</dt><dd t-att-class="'is-low' if check['requests_left'] &lt; 0 else None"><b t-out="requests_left_shown"/></dd></div>
+          <div t-if="check['abroad'] and check['time_diff_label']"><dt>Time difference</dt><dd><b t-out="check['time_diff_label']"/></dd></div>
+        </dl>
+        <div t-if="check['ok']" class="pbrw-verdict is-ok">
+          <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'check-circle'"/><t t-set="isz" t-value="18"/></t>
+          <p><b>You can send this.</b></p>
+        </div>
+        <div t-elif="check['blocked']" class="pbrw-verdict is-no">
+          <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'alert'"/><t t-set="isz" t-value="18"/></t>
+          <div>
+            <p><b>This cannot be sent.</b> <span t-out="check['reason']"/></p>
+            <p>You can apply for annual leave instead.</p>
+            <a class="pbme-btn pbrw-btn-leave" href="/my/work/leave">Apply for annual leave</a>
+          </div>
+        </div>
+        <div t-else="" class="pbrw-verdict is-todo">
+          <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'arrow-right'"/><t t-set="isz" t-value="18"/></t>
+          <p><b>Not ready yet.</b> <span t-out="check['reason']"/></p>
+        </div>
+      </t>
+      <h3 class="pbrw-h3">Who approves</h3>
+      <ol class="pbrw-route">
+        <li t-foreach="approvers['steps']" t-as="s"><b t-if="s['name']" t-out="s['name']"/><b t-else="">Not named yet</b> <span t-out="s['role']"/></li>
+      </ol>
+      <p t-if="words['hr_told']" class="pbrw-small" t-out="words['hr_told']"/>
+      <p t-if="policy.allow_abroad" class="pbrw-small">For a place abroad, the last person to approve also approves working abroad.</p>
+    </aside>
+  </template>
+
+  <!-- The time zone question: only for a country whose zones differ. -->
+  <template id="rw_tz" name="Remote work: time zone">
+    <div class="pbrw-tz" data-pbrw-live="tz" data-pbrw-abroad="" t-att-hidden="None if (tz_choices and vals.get('place_kind') == 'abroad') else 'hidden'">
+      <label class="pbme-flabel" for="pbrw-tz">Time zone</label>
+      <select id="pbrw-tz" name="tz" class="pbrw-input">
+        <option value="">Choose the time zone</option>
+        <option t-foreach="tz_choices" t-as="z" t-att-value="z['value']" t-att-selected="'selected' if z['value'] == vals.get('tz') else None" t-out="z['label']"/>
+      </select>
+      <p class="pbrw-help">This country has more than one time zone. Choose the one of the city you will work from.</p>
+    </div>
+  </template>
+
+  <!-- ============================================================= -->
+  <!--  /my/work/remote                                               -->
+  <!-- ============================================================= -->
+  <template id="portal_my_remote" name="Remote work (ESS)">
+    <t t-call="portal.portal_layout">
+      <t t-set="abroad" t-value="vals.get('place_kind') == 'abroad'"/>
+      <t t-set="m" t-value="meter"/>
+      <div class="pbme pbew pbrw">
+        <t t-call="pb_me_portal.ess_hero">
+          <t t-set="hero_eyebrow">My Work</t>
+          <t t-set="hero_title">Remote work</t>
+          <t t-set="hero_sub">Ask to work from another city or another country for a few days.</t>
+        </t>
+        <t t-call="pb_ess_workforce.work_nav"/>
+        <t t-call="pb_remote_work.rw_toast"/>
+        <t t-call="pb_remote_work.rw_alert"/>
+
+        <div class="pbrw-top">
+          <section class="pbrw-intro pbme-card" aria-labelledby="pbrw-intro-h">
+            <span class="pbrw-intro-ic" aria-hidden="true"><t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="20"/></t></span>
+            <div>
+              <h2 class="pbrw-h2" id="pbrw-intro-h" t-out="words['intro_title']"/>
+              <p>You do not need to ask, and it is never counted.</p>
+              <p t-out="words['intro_where']"/>
+              <p class="pbrw-small">You pay for your own travel and for any cost of working away.</p>
+            </div>
+          </section>
+          <section class="pbrw-meter pbme-card" aria-labelledby="pbrw-meter-h">
+            <h2 class="pbrw-h2" id="pbrw-meter-h">Left this year <span class="pbrw-year" t-out="m['year']"/></h2>
+            <t t-call="pb_remote_work.rw_meter_row">
+              <t t-set="m_name">Working days</t>
+              <t t-set="m_left" t-value="m['days_left_label']"/>
+              <t t-set="m_ok" t-value="m['days_ok_label']"/><t t-set="m_wait" t-value="m['days_wait_label']"/>
+              <t t-set="m_ok_pct" t-value="m['days_pct_ok']"/><t t-set="m_wait_pct" t-value="m['days_pct_wait']"/>
+            </t>
+            <t t-call="pb_remote_work.rw_meter_row">
+              <t t-set="m_name">Requests</t>
+              <t t-set="m_left" t-value="m['reqs_left_label']"/>
+              <t t-set="m_ok" t-value="m['reqs_ok_label']"/><t t-set="m_wait" t-value="m['reqs_wait_label']"/>
+              <t t-set="m_ok_pct" t-value="m['reqs_pct_ok']"/><t t-set="m_wait_pct" t-value="m['reqs_pct_wait']"/>
+            </t>
+            <p class="pbrw-small" t-out="words['per_request']"/>
+          </section>
+        </div>
+
+        <div class="pbrw-grid">
+          <form class="pbrw-form pbme-card" method="post" action="/my/work/remote" data-pbrw-form="" aria-labelledby="pbrw-form-h">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input t-if="draft" type="hidden" name="draft_id" t-att-value="draft.id"/>
+            <h2 class="pbrw-h2" id="pbrw-form-h"><t t-if="draft">Change and send again</t><t t-else="">Ask to work from another place</t></h2>
+            <p t-if="draft and draft.return_note" class="pbrw-returned"><b>Note from the approver:</b> <span t-out="draft.return_note"/></p>
+
+            <fieldset class="pbrw-q">
+              <legend class="pbrw-legend"><span class="pbrw-n" t-out="1"/>Where will you work?</legend>
+              <div class="pbrw-places">
+                <label class="pbrw-place">
+                  <input type="radio" name="place_kind" value="country" t-att-checked="'checked' if vals.get('place_kind') == 'country' else None"/>
+                  <span class="pbrw-place-body"><b t-out="words['place_country']"/><small>Another city in the country.</small></span>
+                </label>
+                <label t-if="policy.allow_abroad" class="pbrw-place">
+                  <input type="radio" name="place_kind" value="abroad" t-att-checked="'checked' if abroad else None"/>
+                  <span class="pbrw-place-body"><b t-out="words['place_abroad']"/><small t-out="words['place_abroad_sub']"/></span>
+                </label>
+              </div>
+              <p t-if="not policy.allow_abroad" class="pbrw-help" t-out="words['abroad_off']"/>
+              <div class="pbrw-abroad" data-pbrw-abroad="" t-att-hidden="None if abroad else 'hidden'">
+                <label class="pbme-flabel" for="pbrw-country">Country</label>
+                <select id="pbrw-country" name="country_id" class="pbrw-input">
+                  <option value="">Choose a country</option>
+                  <option t-foreach="countries" t-as="cty" t-att-value="cty.id" t-att-selected="'selected' if str(cty.id) == str(vals.get('country_id') or '') else None" t-out="cty.name"/>
+                </select>
+              </div>
+              <label class="pbme-flabel" for="pbrw-city">City</label>
+              <input id="pbrw-city" type="text" name="city" maxlength="80" class="pbrw-input" autocomplete="off" t-att-value="vals.get('city') or ''"/>
+              <t t-call="pb_remote_work.rw_tz"/>
+            </fieldset>
+
+            <fieldset class="pbrw-q">
+              <legend class="pbrw-legend"><span class="pbrw-n" t-out="2"/>When?</legend>
+              <div class="pbrw-two">
+                <div><label class="pbme-flabel" for="pbrw-from">First day</label><input id="pbrw-from" type="date" name="date_from" class="pbrw-input" t-att-min="today" t-att-value="vals.get('date_from') or ''"/></div>
+                <div><label class="pbme-flabel" for="pbrw-to">Last day</label><input id="pbrw-to" type="date" name="date_to" class="pbrw-input" t-att-min="today" t-att-value="vals.get('date_to') or ''"/></div>
+              </div>
+              <label class="pbme-flabel" for="pbrw-why">Why do you need this?</label>
+              <textarea id="pbrw-why" name="purpose" rows="2" maxlength="500" class="pbrw-input" t-out="vals.get('purpose') or ''"/>
+            </fieldset>
+
+            <fieldset class="pbrw-q pbrw-abroad" data-pbrw-abroad="" t-att-hidden="None if abroad else 'hidden'">
+              <legend class="pbrw-legend"><span class="pbrw-n" t-out="3"/>While you are abroad</legend>
+              <label class="pbme-flabel" for="pbrw-phone">Phone number</label>
+              <input id="pbrw-phone" type="tel" name="contact_phone" maxlength="40" class="pbrw-input" autocomplete="tel" t-att-value="vals.get('contact_phone') or ''"/>
+              <label class="pbme-flabel" for="pbrw-addr">Address where you will stay</label>
+              <textarea id="pbrw-addr" name="contact_address" rows="2" maxlength="500" class="pbrw-input" t-out="vals.get('contact_address') or ''"/>
+              <t t-if="policy.equipment_rule">
+                <p class="pbrw-sub">Company equipment you will take</p>
+                <p class="pbrw-help">Taking company equipment abroad needs approval first. Tick what you will take.</p>
+                <label t-foreach="equipment" t-as="e" class="pbrw-tick">
+                  <input type="checkbox" name="asset_ids" t-att-value="e['id']" t-att-checked="'checked' if e['checked'] else None"/>
+                  <span t-out="e['label']"/>
+                </label>
+                <p t-if="not equipment" class="pbrw-help">You have no company equipment on your list.</p>
+                <label class="pbme-flabel" for="pbrw-other">Something else</label>
+                <input id="pbrw-other" type="text" name="other_item" maxlength="200" class="pbrw-input" t-att-value="vals.get('other_item') or ''"/>
+              </t>
+            </fieldset>
+
+            <div class="pbrw-cost">
+              <p>You pay for your own travel and for any cost of working away. The company does not pay any of it.</p>
+              <label class="pbrw-tick">
+                <input type="checkbox" name="cost_ack" value="1" t-att-checked="'checked' if vals.get('cost_ack') else None"/>
+                <span>I understand that I pay these costs.</span>
+              </label>
+            </div>
+
+            <div class="pbrw-actions">
+              <button type="submit" name="action" value="send" class="pbme-btn pbme-btn--primary pbrw-send">Send for approval</button>
+              <button type="submit" name="action" value="check" class="pbme-btn pbrw-check" data-pbrw-check="">Check my request</button>
+            </div>
+          </form>
+          <t t-call="pb_remote_work.rw_summary"/>
+        </div>
+
+        <section class="pbrw-list" aria-labelledby="pbrw-list-h">
+          <h2 class="pbrw-h2" id="pbrw-list-h">Your requests</h2>
+          <div t-if="not rows" class="pbme-empty">
+            <div class="pbme-empty-ic"><t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="26"/></t></div>
+            <h3>No requests yet</h3>
+            <p>Your requests will appear here once you send them.</p>
+          </div>
+          <ul t-else="" class="pbrw-rows">
+            <li t-foreach="rows" t-as="r" class="pbrw-row pbme-card">
+              <div class="pbrw-row-main">
+                <div class="pbrw-row-what">
+                  <b class="pbrw-row-where" t-out="r['where']"/>
+                  <span class="pbrw-row-sub" t-out="r['sub']"/>
+                </div>
+                <span t-attf-class="pbrw-pill pbrw-pill--#{r['status']['tone']}" t-out="r['status']['label']"/>
+              </div>
+              <ol t-if="r['steps']" class="pbrw-row-steps">
+                <li t-foreach="r['steps']" t-as="s" t-attf-class="pbrw-st is-#{s['status']}">
+                  <span class="pbrw-st-role" t-out="s['role']"/>
+                  <b t-if="s['name']" t-out="s['name']"/>
+                  <span class="pbrw-st-state"><t t-if="s['status'] == 'done'">done</t><t t-elif="s['status'] == 'active'">deciding now</t><t t-elif="s['status'] == 'blocked'">nobody yet</t><t t-elif="s['status'] == 'returned'">sent back</t><t t-elif="s['status'] == 'skipped'">not needed</t><t t-else="">next</t></span>
+                </li>
+              </ol>
+              <p t-if="r['block_reason']" class="pbrw-row-why"><t t-out="r['block_reason']"/></p>
+              <p t-if="r['note']" class="pbrw-row-note"><b>Note from the approver:</b> <span t-out="r['note']"/></p>
+              <p t-if="r['sent']" class="pbrw-small" t-out="r['sent']"/>
+              <div t-if="r['can_withdraw'] or r['can_cancel'] or r['can_change'] or r['can_again']" class="pbrw-row-act">
+                <a t-if="r['can_change']" class="pbme-btn pbme-btn--primary" t-attf-href="/my/work/remote?change=#{r['id']}#pbrw-form-h">Change and send again</a>
+                <form t-if="r['can_withdraw']" method="post" t-attf-action="/my/work/remote/#{r['id']}/withdraw">
+                  <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                  <button type="submit" class="pbme-btn">Withdraw</button>
+                </form>
+                <form t-if="r['can_cancel']" method="post" t-attf-action="/my/work/remote/#{r['id']}/cancel">
+                  <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                  <button type="submit" class="pbme-btn">Cancel</button>
+                </form>
+                <a t-if="r['can_again']" class="pbme-btn" t-attf-href="/my/work/remote?again=#{r['id']}#pbrw-form-h">Ask again</a>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </t>
+  </template>
+
+  <template id="portal_remote_missing" name="Remote work: not found (ESS)">
+    <t t-call="portal.portal_layout">
+      <div class="pbme pbew pbrw">
+        <div class="pbme-empty">
+          <div class="pbme-empty-ic"><t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="26"/></t></div>
+          <h3>This request cannot be found</h3>
+          <p>It may have been removed, or it is not one of yours.</p>
+          <a href="/my/work/remote" class="pbme-btn pbme-btn--primary">Back to remote work</a>
+        </div>
+      </div>
+    </t>
+  </template>
+
+</odoo>

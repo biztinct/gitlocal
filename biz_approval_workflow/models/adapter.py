@@ -129,6 +129,17 @@ class BizApprovalAdapterMixin(models.AbstractModel):
         """Lock whatever must not move while the approval is open."""
         return True
 
+    def _approval_decision_check(self, request, step, action, inputs):
+        """PORTAL3 P3 — may this decision be recorded? Raise a UserError (in
+        plain words) to refuse it.
+
+        The engine asks before EVERY decision, from every door. ``inputs`` is
+        the extra answer the door passed in the ``approval_inputs`` context
+        (a dict; empty when the door has none), e.g. a tick only the last
+        approver gives. The default accepts everything.
+        """
+        return True
+
     def _approval_batch_safe(self, request):
         """Is this one safe to sweep up in a "approve everything easy" press?
 

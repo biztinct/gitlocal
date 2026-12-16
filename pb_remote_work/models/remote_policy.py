@@ -1,0 +1,173 @@
+# Part of Payobook. See LICENSE file for full copyright and licensing details.
+"""`pb.remote.policy` — the remote-work rules for one company and country.
+
+Every number the rules use is a field here: nothing about remote work is
+written in code. An administrator fills the record (P4 draws the screen); a
+database with no active record shows nobody anything.
+
+ONE ACTIVE RECORD PER COMPANY AND COUNTRY. The person is covered by the record
+of their company and their country of work (`hr.employee.payroll_country`,
+or the company's own country when that is empty).
+"""
+
+import pytz
+
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+
+from odoo.addons.base.models.res_partner import _tz_get
+
+#: The largest time difference anywhere on earth, in hours (UTC-12 to UTC+14).
+MAX_TZ_SPAN = 26.0
+
+
+class PbRemotePolicy(models.Model):
+    _name = 'pb.remote.policy'
+    _description = 'Remote work rules'
+    _order = 'company_id, country_id, id'
+
+    name = fields.Char(string='Name', required=True, default='Remote work rules')
+    active = fields.Boolean(default=True)
+    company_id = fields.Many2one(
+        'res.company', string='Company', required=True, index=True,
+        default=lambda self: self.env.company)
+    country_id = fields.Many2one(
+        'res.country', string='Country', required=True,
+        help='The people whose country of work is this country follow these rules.')
+
+    # ----------------------------------------------------------- home
+    home_city = fields.Char(
+        string='Home city', required=True,
+        help='Working from home inside this city is normal and needs no request.')
+    home_tz = fields.Selection(
+        _tz_get, string='Home time zone', required=True, default='Asia/Ho_Chi_Minh',
+        help='The time difference of a place abroad is measured from this time zone.')
+
+    # ----------------------------------------------------------- limits
+    days_per_year = fields.Integer(
+        string='Working days a year', default=20, required=True,
+        help='Counted per calendar year. It starts again on 1 January. Nothing carries forward.')
+    requests_per_year = fields.Integer(string='Requests a year', default=2, required=True)
+    days_per_request = fields.Integer(
+        string='Working days in one request', default=10, required=True)
+    max_time_difference = fields.Float(
+        string='Largest time difference (hours)', default=5.0, required=True,
+        help='A place abroad more hours away than this cannot be asked for. Exactly this many is allowed.')
+    allow_abroad = fields.Boolean(string='Working abroad can be asked for', default=True)
+    equipment_rule = fields.Boolean(
+        string='Ask about company equipment taken abroad', default=True)
+
+    # ----------------------------------------------------------- people
+    country_head_id = fields.Many2one(
+        'hr.employee', string='Country head',
+        help='Approves after the manager. When the manager is the country head, one approval is enough.')
+    ceo_id = fields.Many2one(
+        'hr.employee', string='CEO',
+        help='Approves alone for the leadership team and for the people who report to the CEO.')
+    ceo_standin_user_id = fields.Many2one(
+        'res.users', string='Approves for the CEO',
+        help='Approves in place of the CEO while the CEO has no login.')
+    leadership_ids = fields.Many2many(
+        'hr.employee', 'pb_remote_policy_leader_rel', 'policy_id', 'employee_id',
+        string='Leadership team')
+    hr_user_ids = fields.Many2many(
+        'res.users', 'pb_remote_policy_hr_rel', 'policy_id', 'user_id',
+        string='HR people to tell',
+        help='They are told about every request. They never approve.')
+
+    # ----------------------------------------------------------- office days
+    office_days_on = fields.Boolean(string='Office days')
+    office_first_date = fields.Date(string='First office day')
+    office_every_weeks = fields.Integer(string='Every how many weeks', default=1)
+    office_excluded_job_ids = fields.Many2many(
+        'hr.job', 'pb_remote_policy_office_job_rel', 'policy_id', 'job_id',
+        string='Job titles left out')
+    office_exception_ids = fields.One2many(
+        'pb.remote.policy.exception', 'policy_id',
+        string='People with an existing remote arrangement')
+
+    # ------------------------------------------------------------ checks
+    @api.constrains('days_per_year', 'requests_per_year', 'days_per_request',
+                    'max_time_difference')
+    def _check_numbers(self):
+        for rec in self:
+            if not 1 <= rec.days_per_year <= 366:
+                raise ValidationError(self.env._(
+                    "Working days a year must be between 1 and 366."))
+            if not 1 <= rec.requests_per_year <= 366:
+                raise ValidationError(self.env._(
+                    "Requests a year must be between 1 and 366."))
+            if not 1 <= rec.days_per_request <= rec.days_per_year:
+                raise ValidationError(self.env._(
+                    "Working days in one request must be at least 1 and not more than the working days a year."))
+            if not 0 <= rec.max_time_difference <= MAX_TZ_SPAN:
+                raise ValidationError(self.env._(
+                    "The largest time difference must be between 0 and 26 hours."))
+
+    @api.constrains('home_city', 'home_tz')
+    def _check_home(self):
+        for rec in self:
+            if not (rec.home_city or '').strip():
+                raise ValidationError(self.env._("Write the home city."))
+            if rec.home_tz not in pytz.all_timezones_set:
+                raise ValidationError(self.env._("Choose a real time zone for the home city."))
+
+    @api.constrains('office_days_on', 'office_first_date', 'office_every_weeks')
+    def _check_office(self):
+        for rec in self:
+            if not rec.office_days_on:
+                continue
+            if not rec.office_first_date:
+                raise ValidationError(self.env._("Choose the first office day."))
+            if not 1 <= rec.office_every_weeks <= 52:
+                raise ValidationError(self.env._(
+                    "Office days repeat every 1 to 52 weeks."))
+
+    @api.constrains('active', 'company_id', 'country_id')
+    def _check_one_active(self):
+        for rec in self.filtered('active'):
+            twin = self.with_context(active_test=True).search_count([
+                ('id', '!=', rec.id), ('company_id', '=', rec.company_id.id),
+                ('country_id', '=', rec.country_id.id)])
+            if twin:
+                raise ValidationError(self.env._(
+                    "This company already has remote work rules for this country. Change those instead."))
+
+    # ----------------------------------------------------------- lookups
+    @api.model
+    def _rw_country_code(self, employee):
+        """The person's country of work: their own, else their company's."""
+        employee = employee.sudo()
+        code = getattr(employee, 'payroll_country', False) or ''
+        return code or employee.company_id.country_id.code or ''
+
+    @api.model
+    def _rw_for_employee(self, employee):
+        """The active rules covering ``employee`` (sudo), or an empty record."""
+        Policy = self.sudo()
+        if not employee:
+            return Policy.browse()
+        employee = employee.sudo()[:1]
+        code = self._rw_country_code(employee)
+        if not code or not employee.company_id:
+            return Policy.browse()
+        return Policy.search([
+            ('active', '=', True),
+            ('company_id', '=', employee.company_id.id),
+            ('country_id.code', '=', code)], limit=1)
+
+
+class PbRemotePolicyException(models.Model):
+    _name = 'pb.remote.policy.exception'
+    _description = 'Remote work rules: a person with an existing arrangement'
+    _order = 'policy_id, id'
+
+    policy_id = fields.Many2one('pb.remote.policy', required=True, ondelete='cascade', index=True)
+    company_id = fields.Many2one(related='policy_id.company_id', store=True)
+    employee_id = fields.Many2one('hr.employee', string='Person', required=True)
+    note = fields.Char(string='Note')
+    date_to = fields.Date(string='Until')
+
+    _employee_once = models.Constraint(
+        'UNIQUE(policy_id, employee_id)',
+        'This person is already on the list.')

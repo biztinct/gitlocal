@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pb_remote_policy_hr,pb.remote.policy hr,model_pb_remote_policy,hr.group_hr_user,1,0,0,0
+access_pb_remote_policy_hr_manager,pb.remote.policy hr manager,model_pb_remote_policy,hr.group_hr_manager,1,1,1,1
+access_pb_remote_policy_exception_hr,pb.remote.policy.exception hr,model_pb_remote_policy_exception,hr.group_hr_user,1,0,0,0
+access_pb_remote_policy_exception_hr_manager,pb.remote.policy.exception hr manager,model_pb_remote_policy_exception,hr.group_hr_manager,1,1,1,1
+access_pb_remote_work_user,pb.remote.work approver,model_pb_remote_work,base.group_user,1,0,0,0
+access_pb_remote_work_hr,pb.remote.work hr,model_pb_remote_work,hr.group_hr_user,1,1,0,0
+access_pb_remote_work_item_user,pb.remote.work.item approver,model_pb_remote_work_item,base.group_user,1,0,0,0
+access_pb_remote_work_item_hr,pb.remote.work.item hr,model_pb_remote_work_item,hr.group_hr_user,1,1,0,0

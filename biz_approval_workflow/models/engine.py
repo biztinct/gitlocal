@@ -1661,6 +1661,16 @@ class BizApprovalEngine(models.AbstractModel):
                     "decide it. Someone who looks after approvals can move "
                     "it."))
 
+        # PORTAL3 P3: the record may need more than a press to approve (the
+        # last approver of remote work abroad ticks "I approve working from
+        # abroad"). Every door reaches this line, so the record decides here.
+        # The extra answers travel in the `approval_inputs` context; a door
+        # that has none passes nothing and the record refuses if it must.
+        if hasattr(record, '_approval_decision_check'):
+            record._approval_decision_check(
+                request, step, action,
+                dict(self.env.context.get('approval_inputs') or {}))
+
         # ---------------------------------------------------- independence
         sg = D.normalise(request.version_id.definition)['safeguards']
         conflict = None
