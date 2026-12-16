@@ -456,6 +456,16 @@ class WorkRoster(models.Model):
         for previous in preceding:
             finish = pytz.utc.localize(previous.pb_attendance_id.check_out).astimezone(zone)
             points = {p for p in points if p > finish}
+        # Use the clock ledger's double-tap window for matching only. Keep
+        # the actual first and last timestamps for pay, including seconds.
+        # Anchor each cluster on its first tap to avoid chaining short gaps.
+        tap = timedelta(minutes=max(0, self.company_id.pb_clock_double_tap_min or 0))
+        anchor = None
+        cluster = {}
+        for point in sorted(points):
+            if anchor is None or point - anchor >= tap:
+                anchor = point
+            cluster[point] = anchor
         candidates = []
         for rule in policy.shift_ids.filtered(lambda r: r.template_id.id in rules.values.get('match_templates', [])):
             template = rule.template_id
@@ -467,7 +477,8 @@ class WorkRoster(models.Model):
             limit = min(end+timedelta(hours=rules.values.get('capture_after_hours') or policy.capture_after),
                         start+timedelta(hours=24-policy.capture_before))
             inside = sorted(p for p in points if start-timedelta(hours=policy.capture_before) <= p < limit)
-            if len(inside) < 2 or abs((inside[0]-start).total_seconds())/60 > rules.values['match_minutes']:
+            if (len(inside) < 2 or cluster[inside[0]] == cluster[inside[-1]]
+                    or abs((inside[0]-start).total_seconds())/60 > rules.values['match_minutes']):
                 continue
             if inside[-1]-start > timedelta(hours=24):
                 continue
@@ -482,8 +493,9 @@ class WorkRoster(models.Model):
         if any(midnight <= p < first for p in points):
             return {'error': _('An earlier punch needs review. Check the previous night and the start of this shift.')}
         first_matches = [c for c in candidates if c[5] == first]
-        if any(c[5] != first and c[5] not in {m[6] for m in first_matches}
-               and c[6] > max(m[6] for m in first_matches) for c in candidates):
+        boundaries = {cluster[first]} | {cluster[m[6]] for m in first_matches}
+        last = max(m[6] for m in first_matches)
+        if any(cluster[c[5]] not in boundaries and c[6] > last for c in candidates):
             return {'error': _('More than one shift could fit. Choose the shift in Review roster.')}
         candidates = first_matches
         starts = sorted({c[3] for c in candidates})

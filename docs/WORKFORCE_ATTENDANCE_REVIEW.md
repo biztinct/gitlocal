@@ -17,6 +17,12 @@ For example, if only complete half hours count, select **Count full blocks** and
 
 Choose **Save and activate** once the examples are correct. **Attendance updates** shows progress for past roster dates from the start date. Wait for **Waiting** to reach zero for the affected dates. Check **Needs review** separately. Submitted or approved overtime and closed days stay protected.
 
+## When a person taps twice
+
+Open **Workforce → Timesheets → Attendance & hours → Time clocks → How punches become days**. Check **Taps closer than this count once**. With two minutes selected, clock-outs at 20:35:58 and 20:36:00 represent the same end of a shift when matching shifts automatically. The last clock-out stays on the record. A tap at 20:37:58 is exactly two minutes after the first and needs a separate check. Set the value to zero only if every tap should count separately.
+
+Two taps at arrival alone do not prove a complete shift. Check the previous night and the following morning. Keep the original records and confirm any missing time with the supervisor.
+
 ## When hours are missing
 
 | What you see | What to check |

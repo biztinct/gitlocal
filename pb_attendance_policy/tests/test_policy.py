@@ -326,6 +326,43 @@ class TestPolicy(TransactionCase):
         events[0].punch_local = self.start_local+timedelta(hours=5)
         self.assertIn('error', self.roster._work_match(SimpleNamespace(values=v)))
 
+    def test_repeated_finish_is_one_boundary_even_with_a_morning_arrival(self):
+        from ..models.work_rules import defaults
+        self.roster.company_id.pb_clock_double_tap_min = 2
+        night = self.template.copy({'name': 'Night', 'code': 'TEST-TAP-NIGHT',
+            'start_hour': 19.5, 'end_hour': 4.5, 'is_overnight': True})
+        self.policy.write({'shift_ids': [Command.create({'template_id': night.id,
+            'normal_end_offset': 9., 'break_start_offset': 4., 'break_hours': 1.})]})
+        v = SimpleNamespace(values=dict(defaults(), shift_choice='auto', capture_after_hours=4,
+            match_templates=[self.template.id, night.id]))
+        Event = self.env['pb.clock.connector.event'].sudo()
+        end = self.start_local + timedelta(hours=13)
+        extra = Event.create([{'connector_id': self.connector.id, 'user_code': self.employee.barcode,
+            'row_hash': 'additional-tap-%s' % i, 'state': 'ready', 'punch_local': dt, 'raw_json': '{}'}
+            for i, dt in enumerate([end + timedelta(seconds=3), self.start_local + timedelta(days=1)])])
+        matched = self.roster._work_match(v)
+        self.assertEqual(matched['shift_template_id'], self.template.id)
+        self.assertEqual(matched['end_datetime'], self.start + timedelta(hours=13, seconds=3))
+        self.roster.company_id.pb_clock_double_tap_min = 0
+        self.assertIn('More than one', self.roster._work_match(v)['error'])
+        self.roster.company_id.pb_clock_double_tap_min = 2
+        # A tap exactly on the boundary, even after an intermediate tap,
+        # is distinct. A possible second shift still needs a person.
+        extra[0].punch_local = end + timedelta(minutes=2)
+        Event.create({'connector_id': self.connector.id, 'user_code': self.employee.barcode,
+            'row_hash': 'mid-tap', 'state': 'ready', 'punch_local': end + timedelta(minutes=1),
+            'raw_json': '{}'})
+        self.assertIn('More than one', self.roster._work_match(v)['error'])
+
+    def test_repeated_arrival_alone_is_not_a_complete_shift(self):
+        from ..models.work_rules import defaults
+        self.roster.company_id.pb_clock_double_tap_min = 2
+        events = self.env['pb.clock.connector.event'].search(
+            [('connector_id', '=', self.connector.id)], order='punch_local')
+        events[-1].punch_local = self.start_local + timedelta(seconds=3)
+        v = SimpleNamespace(values=dict(defaults(), shift_choice='auto', match_templates=[self.template.id]))
+        self.assertIn('No clear shift', self.roster._work_match(v)['error'])
+
     def test_paid_holiday_without_punches_and_one_punch(self):
         from ..models.work_rules import defaults
         self.roster.pb_day_kind = 'holiday'
