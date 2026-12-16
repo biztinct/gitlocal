@@ -46,7 +46,13 @@ class TestDescription(P3Case):
             self.assertIn('href="https://demo.invalid"', jd['body'])
             self.assertFalse(jd['requirements'])
             self.assertTrue(all('body' not in row for row in page['jds']))
+        self.assertFalse(jd['final'])
         draft.action_make_final()
+        role.write({'jd_current_id': False})
+        final = read(self.boss_user)['job_description']
+        self.assertTrue(final['final'])
+        self.assertFalse(final['current'])
+        role.write({'jd_current_id': draft.id})
         versions.create({'requisition_id': role.id, 'body': '<p>DEMO Future words</p>'})
         role.write({'requirements': 'DEMO Proofreading', 'is_confidential': True})
         page = read(self.boss_user)
@@ -76,7 +82,6 @@ class TestCandidateEmails(PrivacyCase):
         self.mail = self.env['mail.mail'].sudo()
         self.address = 'demo.person@example.org'
         self.app.email_from = self.address
-        self.app.date_last_stage_update = fields.Datetime.now() - timedelta(days=2)
         # The records stay in this transaction. Allow only this fixture to
         # demonstrate retry regardless of the clone's demo-domain policy.
         params = self.env['ir.config_parameter'].sudo()
@@ -158,6 +163,7 @@ class TestCandidateEmails(PrivacyCase):
         fresh = self._send_row(state='outgoing')
         with patch.object(type(self.env['ir.mail_server']), 'search_count', return_value=0):
             self.assertFalse(self._rows()[fresh.id]['reason'])
+        self.app.date_last_stage_update = fields.Datetime.now() - timedelta(days=2)
         requeued = self._send_row()
         self._age(requeued, hours=2)
         self.assertTrue(self._retry(requeued))
@@ -214,9 +220,6 @@ class TestCandidateEmails(PrivacyCase):
         old = self._send_row()
         self._age(old, days=31)
         offer = self.offer()
-        # Drafting moved the candidate. ORM create_date uses the transaction
-        # clock even if the test crossed a wall-clock second in the meantime.
-        self.app.date_last_stage_update = self.env.cr.now()
         failed = self._send_row(offer, body_html='<a href="/hiring/o/%s">DEMO Open</a>' % offer.token)
         booking = self.env['pb.hiring.booking'].sudo().create({
             'applicant_id': self.app.id, 'panel_ids': [(4, self.panel_one.id)], 'state': 'ready',
@@ -239,6 +242,70 @@ class TestCandidateEmails(PrivacyCase):
         self.assertFalse(self._rows()[fresh.id]['retry'])
         with self.assertRaises(UserError):
             self._retry(fresh)
+
+    def test_same_transaction_stage_move_and_later_move(self):
+        stage = self.env['hr.recruitment.stage']._pb_stage
+        self.app.write({'stage_id': stage('shortlist').id})
+        # Emulate a slow request crossing a second after the transaction began.
+        self.app.date_last_stage_update = self.env.cr.now() + timedelta(seconds=2)
+        failed = self._send_row()
+        self.assertTrue(self._rows()[failed.id]['retry'])
+        self.app.write({'stage_id': stage('phone').id})
+        self.assertFalse(self._rows()[failed.id]['retry'])
+        with self.assertRaises(UserError):
+            self._retry(failed)
+        new = self._send_row()
+        self.assertTrue(self._rows()[new.id]['retry'])
+        self.assertTrue(self._retry(new))
+
+    def test_default_and_disabled_candidate_mail(self):
+        params = self.env['ir.config_parameter'].sudo()
+        key = 'pb_hiring.candidate_mail'
+        params.set_param(key, False)
+        self.assertFalse(params.search([('key', '=', key)]))
+        failed = self._send_row(failure_type='mail_smtp')
+        self.assertTrue(self._page()['candidate_mail'])
+        self.assertTrue(self._rows()[failed.id]['retry'])
+        params.set_param(key, '0')
+        self.assertFalse(self._page()['candidate_mail'])
+        self.assertFalse(self._page()['can_setup'])
+        self.assertTrue(self.reader.with_user(self.lead).get_candidate_emails(self.app.id)['can_setup'])
+        self.assertFalse(self._rows()[failed.id]['retry'])
+        with self.assertRaises(UserError):
+            self._retry(failed)
+        params.set_param(key, False)
+        self.assertTrue(self._retry(failed))
+
+    def test_interview_retry_checks_the_saved_invitation(self):
+        url = 'https://demo.invalid/meet?a=1&b=2'
+        iv = self._schedule(mode='video', location=url)
+        failed = self._send_row(iv, body_html='<a href="https://demo.invalid/meet?a=1&amp;b=2">DEMO Join</a>')
+        self.assertTrue(self._rows()[failed.id]['retry'])
+        iv.write({'video_link_sent_at': fields.Datetime.now()})
+        self.assertTrue(self._rows()[failed.id]['retry'])
+        iv.write({'videocall_url': 'https://demo.invalid/replacement'})
+        row = self._rows()[failed.id]
+        self.assertFalse(row['retry'])
+        self.assertEqual(row['reason'], 'The interview details have changed. Send a new invitation.')
+        with self.assertRaisesRegex(UserError, 'interview details have changed'):
+            self._retry(failed)
+        self.assertEqual(failed.state, 'exception')
+        room = self._schedule(location='DEMO North & East', start=self._tomorrow(15))
+        printed = self._send_row(room, body_html='<p>DEMO North &amp; East</p>')
+        omitted = self._send_row(room, body_html='<p>DEMO See your calendar</p>')
+        self.assertTrue(self._rows()[printed.id]['retry'])
+        room.write({'location': 'DEMO North'})
+        self.assertFalse(self._rows()[printed.id]['retry'])
+        self.assertTrue(self._rows()[omitted.id]['retry'])
+        room.write({'start': room.start + timedelta(hours=1)})
+        self.assertFalse(self._rows()[omitted.id]['retry'])
+        with self.assertRaises(UserError):
+            self._retry(omitted)
+        room.write({'location': False})
+        pending = self._send_row(room, body_html='<p>We will confirm the place separately.</p>')
+        self.assertTrue(self._rows()[pending.id]['retry'])
+        room.write({'location': 'DEMO West'})
+        self.assertFalse(self._rows()[pending.id]['retry'])
 
     def test_no_retry_after_a_move_even_if_the_stage_is_restored(self):
         stage = self.env['hr.recruitment.stage']._pb_stage
@@ -336,6 +403,47 @@ class TestCandidateEmails(PrivacyCase):
         matching = [n['text'] for n in notes if subject in n['text']]
         self.assertTrue(matching)
         self.assertNotIn(offer.token, str(matching))
+
+    def test_joining_retry_only_uses_sign_in_address(self):
+        if 'pb.joining' not in self.env:
+            self.skipTest('Joining is optional')
+        original = 'demo.join@example.org'
+        joining = self.env['pb.joining'].sudo().create({
+            'name': 'DEMO Joining', 'job_title': 'DEMO Role', 'offer_id': self.offer().id,
+            'company_id': self.company.id, 'payroll_country': self.company.country_id.code or 'XX',
+            'first_day': fields.Date.today(), 'email': original, 'link_mode': 'email'})
+        body = '<a href="/join/%s">DEMO Join</a>' % joining.token
+        wrong = self._send_row(joining, email_to=original, body_html=body, failure_type='mail_email_invalid')
+        staff = self._send_row(joining, email_to=self.address, body_html=body)
+        misplaced = self._send_row(body_html=body)
+        rows = self._rows()
+        self.assertNotIn(staff.id, rows)
+        self.assertFalse(rows[misplaced.id]['retry'])
+        self.assertTrue(rows[wrong.id]['correct'])
+        self.assertFalse(rows[wrong.id]['retry'] or rows[wrong.id]['new_to'])
+        with self.assertRaises(UserError):
+            self.reader.retry_candidate_email(self.app.id, wrong.id, self.address)
+        changed = 'demo.signin@example.org'
+        joining.code_hash = 'DEMO old digest'
+        result = self.reader.correct_candidate_email(self.app.id, wrong.id, changed)
+        self.assertFalse(result['address'])
+        self.assertEqual(joining.email, changed)
+        self.assertFalse(joining.code_hash)
+        self.assertEqual(self.app.email_from, self.address)
+        self.assertEqual(self._rows()[wrong.id]['to'], original)
+        self.assertEqual(self._rows()[wrong.id]['new_to'], changed)
+        joining.email = 'demo.final@example.org'
+        with self.assertRaises(UserError):
+            self.reader.retry_candidate_email(self.app.id, wrong.id, changed)
+        self.assertEqual(self._rows()[wrong.id]['new_to'], joining.email)
+        self.assertTrue(self.reader.retry_candidate_email(self.app.id, wrong.id, joining.email))
+        self.assertEqual(wrong.email_to, joining.email)
+        self.assertEqual(self._rows()[wrong.id]['to'], joining.email)
+        pending_staff = self._send_row(joining, email_to=self.address, body_html=body, state='outgoing')
+        joining.email = 'demo.updated@example.org'
+        self.assertEqual(wrong.state, 'cancel')
+        self.assertEqual(pending_staff.state, 'outgoing')
+        self.assertEqual(self._rows()[wrong.id]['to'], 'demo.final@example.org')
 
     def test_joining_date_without_mail_and_retained_invitation(self):
         if 'pb.joining' not in self.env:
@@ -435,6 +543,40 @@ class TestEmailLogWords(TransactionCase):
                 '<a href="mailto:demo@example.org">Email</a> <a href="tel:1234">Phone</a>')
         self.assertEqual(mail_text('', body, '(private link)')[1], 'About Email Phone')
 
+    def test_split_codes_and_nonbreaking_spaces(self):
+        for word in ('code', 'OTP', 'PIN', 'mã', 'kode'):
+            for digits in ('482 913', '48-29-13', '482&nbsp;913', '482\u00a0913'):
+                for gap in (': ', '&nbsp;', '\u00a0: '):
+                    value = word + gap + digits
+                    subject, body, _ = mail_text(value, '<p>%s</p>' % value, '(private link)')
+                    self.assertNotRegex(subject + body, r'[0-9]', value)
+        for value in ('2026-12-17', '17-12-2026', '14:35', '0912 345 678', '+84 28 3822 1234',
+                      '25 000 000', '25000000 VND', '25,000,000'):
+            value = 'Code: ' + value
+            self.assertEqual(mail_text(value, value, '(private link)')[:2], (value, value))
+        self.assertEqual(mail_text('Postal code 700000', '', '')[0], 'Postal code 700000')
+        self.assertNotIn('482', mail_text('OTP: 482 913 FOR DEMO', '', '')[0])
+        self.assertNotIn('482', mail_text('', '<p>482 913</p>', '', code_email=True)[1])
+
+    def test_drawer_refresh_switch_and_reader_layout(self):
+        board = (ROOT / 'static/src/js/hiring_board.js').read_text()
+        child = board[board.index('class CandidateEmails'):board.index('export class PbHiringBoard')]
+        self.assertIn('onWillUpdateProps', child)
+        self.assertIn('next.candidate !== this.props.candidate', child)
+        self.assertIn('if (loadId !== this.loadId)', child)
+        drawer = etree.parse(str(ROOT / 'static/src/xml/hiring_board_p1.xml'))
+        self.assertEqual(drawer.xpath('//CandidateEmails/@candidate'), ['cand'])
+        self.assertTrue(drawer.xpath('//p[@t-if="state.switchedOff"]/button[@t-if="state.canSetup"]'))
+        self.assertTrue(drawer.xpath('//p[@class="pbhr-email-help"]'))
+        details = etree.parse(str(ROOT / 'static/src/xml/hiring_board.xml'))
+        self.assertEqual(len(details.xpath('//div[@class="pbhr-description-buttons"]/button')), 2)
+        self.assertTrue(details.xpath('//t[@t-if="jd.final"]'))
+        style = (ROOT / 'static/src/scss/hiring_board_p1.scss').read_text()
+        self.assertIn('.pbhr-workspace-nav button:focus-visible', style)
+        self.assertIn('.pbhr-email-help { padding-inline: 8px;', style)
+        self.assertRegex(style, r'pbhr-draft [^}]*text-transform: none')
+        self.assertRegex(style, r'pbhr-description-buttons [^}]*@media \(max-width: 540px\)')
+
     def test_secret_values_only(self):
         marker = '(private link)'
         for phrase in ('Code: 1234', 'Your code is 12345678', 'OTP: A1BC', 'Mã là 123456',
@@ -487,7 +629,8 @@ class TestEmailLogWords(TransactionCase):
         for lang in ('vi_VN', 'id_ID'):
             entries = {e.msgid: e for e in polib.pofile(str(ROOT / 'i18n' / (lang + '.po')))}
             for word, field in [('Email history limits', 'hr_applicant__pb_mail_history'),
-                                ('Queued again on', 'mail_mail__pb_requeued_at')]:
+                                ('Queued again on', 'mail_mail__pb_requeued_at'),
+                                ('Interview details when emailed', 'mail_mail__pb_interview_facts')]:
                 entry = entries[word]
                 self.assertTrue(entry.msgstr)
                 self.assertIn('module: pb_hiring', entry.comment)

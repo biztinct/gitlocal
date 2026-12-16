@@ -28,7 +28,7 @@
  * job boards and screening are the RECRUITER's; agreeing, closing and filling
  * a role are the hiring MANAGER's.
  */
-import { Component, markup, useState, onWillStart, useRef, useExternalListener, onWillUnmount } from "@odoo/owl";
+import { Component, markup, useState, onWillStart, onWillUpdateProps, useRef, useExternalListener, onWillUnmount } from "@odoo/owl";
 import { CandidateApplications } from "./candidate_applications";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -157,14 +157,29 @@ const CV_STAGES = ["screening", "shortlist", "panel_review"];
 // to another card discards its pending reads, preview and confirmation.
 class CandidateEmails extends Component {
     static template = "pb_hiring.CandidateEmails";
-    static props = { applicantId: Number, onQueued: Function };
+    static props = { candidate: Object, onQueued: Function };
 
     setup() {
         this.orm = useService("orm");
         this.ic = ic;
+        this.action = useService("action");
+        this.loadId = 0;
         this.sentHelp = _t("It left our mail server. We cannot see whether it was opened.");
         this.state = useState({ open: false, busy: false, error: "", rows: [], more: false,
-            selected: null, confirm: null, cursor: false, editing: false, address: "" });
+            selected: null, confirm: null, cursor: false, editing: false, address: "",
+            switchedOff: false, canSetup: false });
+        // An action replaces the drawer data even when the same person stays
+        // open. Discard stale buttons and any earlier pending page immediately.
+        onWillUpdateProps((next) => {
+            if (this.state.open && next.candidate !== this.props.candidate) { this.load(); }
+        });
+    }
+
+    openSwitches() {
+        return this.action.doAction({
+            type: "ir.actions.client", tag: "pb_hiring_setup", name: _t("Hiring set-up"),
+            context: { pb_setup_focus: "candidate_mail" },
+        });
     }
 
     toggle() {
@@ -192,11 +207,11 @@ class CandidateEmails extends Component {
         s.error = "";
         try {
             const result = await this.orm.call("pb.hiring", "correct_candidate_email",
-                [this.props.applicantId, row.id, s.address]);
-            Object.assign(row, result.row);
-            s.editing = false;
-            s.address = "";
-            this.props.onQueued(this.props.applicantId, result.address);
+                [this.props.candidate.id, row.id, s.address]);
+            this.props.onQueued(this.props.candidate.id, result.address);
+            // Other failures can now have a different retry destination too.
+            await this.load();
+            if (s.rows.some((item) => item.id === row.id)) { s.selected = row.id; }
         } catch {
             s.error = _t("Could not save the address. Check it and refresh the list.");
         } finally {
@@ -206,7 +221,8 @@ class CandidateEmails extends Component {
 
     async load(append = false) {
         const s = this.state;
-        if (s.busy) { return; }
+        if (append && s.busy) { return; }
+        const loadId = ++this.loadId;
         s.busy = true;
         s.error = "";
         if (!append) {
@@ -214,15 +230,18 @@ class CandidateEmails extends Component {
         }
         try {
             const page = await this.orm.call("pb.hiring", "get_candidate_emails",
-                [this.props.applicantId, s.cursor]);
+                [this.props.candidate.id, s.cursor]);
+            if (loadId !== this.loadId) { return; }
+            s.switchedOff = !page.candidate_mail;
+            s.canSetup = page.can_setup;
             const seen = new Set(s.rows.map((row) => row.id));
             s.rows.push(...page.rows.filter((row) => !seen.has(row.id)));
             s.more = page.more;
             s.cursor = page.cursor;
         } catch {
-            s.error = _t("Could not load emails. Please refresh.");
+            if (loadId === this.loadId) { s.error = _t("Could not load emails. Please refresh."); }
         } finally {
-            s.busy = false;
+            if (loadId === this.loadId) { s.busy = false; }
         }
     }
 
@@ -233,14 +252,18 @@ class CandidateEmails extends Component {
         s.confirm = null;
         try {
             await this.orm.call("pb.hiring", "retry_candidate_email",
-                [this.props.applicantId, row.id, row.new_to || row.to]);
+                [this.props.candidate.id, row.id, row.new_to || row.to]);
         } catch {
-            s.error = _t("Could not queue this email. Refresh to check its status.");
+            await this.load();
+            const fresh = s.rows.find((item) => item.id === row.id);
+            if (!fresh || fresh.retry || !fresh.reason) {
+                s.error = _t("Could not queue this email. Refresh to check its status.");
+            }
             return;
         } finally {
             s.busy = false;
         }
-        this.props.onQueued(this.props.applicantId);
+        this.props.onQueued(this.props.candidate.id);
         await this.load();
     }
 }

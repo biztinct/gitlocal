@@ -195,7 +195,7 @@
             <input type="checkbox" t-att-checked="state.data.switches.line_managers_move" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('line_managers_move')"/>
             <span><b>Let line managers move candidates on their own roles</b><small>Off: only recruiters and the talent lead move candidates. Line managers still see the board, open anyone and leave notes.</small></span>
           </label>
-          <label class="pbhr-su-switch">
+          <label class="pbhr-su-switch pbhr-candidate-mail-switch">
             <input type="checkbox" t-att-checked="state.data.switches.candidate_mail" t-att-disabled="!state.data.can_edit" t-on-change="() =&gt; this.toggleSwitch('candidate_mail')"/>
             <span><b>Email candidates from here</b><small>Off: nothing is sent to a candidate from the board — useful while a new company is being set up.</small></span>
           </label>

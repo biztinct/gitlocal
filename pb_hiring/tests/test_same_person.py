@@ -1,7 +1,7 @@
 """RIZECALL P4. Identity, role boundaries and reversible moves."""
 import ast
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import polib
 from psycopg2.errors import SerializationFailure
@@ -271,8 +271,9 @@ class TestSamePerson(PrivacyCase):
             self.reader.act('candidate_note', {'applicant_id': old.id, 'body': 'DEMO Too late'})
         with self.assertRaisesRegex(UserError, 'expired'):
             booking._book(0)
-        with patch.object(booking_controller, 'request') as http:
+        with patch.object(booking_controller, 'request', new=MagicMock()) as http:
             http.env = self.env
+            http.render.return_value = ''
             booking_controller.InterviewBooking().book(booking.token)
             http.render.assert_called_once_with('pb_hiring.booking_closed', {})
         self._undo()
@@ -303,6 +304,10 @@ class TestSamePerson(PrivacyCase):
         self.assertEqual(rows[mail.id]['to'], old.email_from)
         with self.assertRaises(AccessError):
             self.reader.retry_candidate_email(self.app.id, mail.id, self.app.email_from)
+        self._undo()
+        self.assertEqual(iv.applicant_id, old)
+        self.assertNotIn(mail.id, [r['id'] for r in self.reader.get_candidate_emails(self.app.id)['rows']])
+        self.assertIn(mail.id, [r['id'] for r in self.reader.get_candidate_emails(old.id)['rows']])
 
     def test_twelve_applications_expiry_and_erasure(self):
         others = self.env['hr.applicant'].sudo()

@@ -1022,13 +1022,18 @@
           <div class="pbhr-description-actions">
             <t t-if="jd">
               <span t-esc="descriptionVersion(jd)"/>
-              <span t-if="!jd.current" class="pbim-badge pbhr-draft">Draft, not in use yet</span>
-              <button type="button" class="pbim-btn ghost" t-on-click="copyDescription"><t t-out="ic('copy',14)"/> Copy the text</button>
+              <span t-if="!jd.current" class="pbim-badge pbhr-draft">
+                <t t-if="jd.final">Final, not in use</t>
+                <t t-else="">Draft, not in use yet</t>
+              </span>
             </t>
             <span t-else="">No job description yet.</span>
-            <button t-if="canEdit" type="button" class="pbim-btn ghost" t-on-click="() => this.openSetupStep('advert')">
-              <t t-out="ic('pencil',14)"/> <t t-if="jd">Edit the advert</t><t t-else="">Write the advert</t>
-            </button>
+            <div t-if="jd or canEdit" class="pbhr-description-buttons">
+              <button t-if="jd" type="button" class="pbim-btn ghost" t-on-click="copyDescription"><t t-out="ic('copy',14)"/> Copy the text</button>
+              <button t-if="canEdit" type="button" class="pbim-btn ghost" t-on-click="() => this.openSetupStep('advert')">
+                <t t-out="ic('pencil',14)"/> <t t-if="jd">Edit the advert</t><t t-else="">Write the advert</t>
+              </button>
+            </div>
           </div>
           <article t-if="jd" t-ref="jobDescription">
             <h2 t-esc="jd.title"/>

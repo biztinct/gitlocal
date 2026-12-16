@@ -3,6 +3,7 @@ import re
 from html import unescape
 from urllib.parse import unquote, urlsplit
 
+from babel.core import get_global
 from lxml import etree, html
 
 from odoo.tools.misc import format_datetime
@@ -62,7 +63,7 @@ def job_description(req):
     return {
         'title': jd.title or req.title, 'version': jd.version,
         'body': html.tostring(root, encoding='unicode', method='html'),
-        'current': bool(current),
+        'current': bool(current), 'final': jd.state == 'final',
         'since': format_datetime(req.env, jd.approved_on, dt_format='d MMM y') if current else '',
         'requirements': '' if check in text or check in continuous else requirements,
     }
@@ -75,12 +76,22 @@ _URL = re.compile(
     r"""\b[\w.-]+\.[a-z]{2,}[/?]|[/?][^\s<>?"']*\?[\w-]*token=)[^\s<>"']+""")
 _PRIVATE = re.compile(r'/(hiring/(?:o|d|book|l|b|w|f|r|j)|join)/([\w-]+)')
 _TOKEN = re.compile(r'(?i)(?:[?&#](?:[\w-]*token|signature|sig|auth|key|code|secret)=|/token/)([^&#/\s]+)')
-_VALUE = r'(?:\d{4,8}|(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+)'
+# Match the separators in the original string, including a literal entity
+# in a plain subject. Never normalise the displayed text just to find a code.
+_SPACE = r'(?:[^\S\r\n]|&nbsp;)'
+_DIGITS = (
+    r'(?!(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2}-\d{4})\b)'
+    rf'(?!\d{{1,3}}(?:{_SPACE}\d{{3}}){{2,}}\b)'
+    rf'\d(?:(?:{_SPACE}|-)?\d){{3,7}}'
+)
+_VALUE = rf'(?:{_DIGITS}|(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+)'
 _CODE = re.compile(
-    r'(?i)\b(?:otp|pin|code|passcode|mã(?: xác minh| xác nhận| bảo mật| otp)?(?: của bạn)?|'
-    r'kode(?: verifikasi| keamanan| otp)?(?: anda)?)\b(?:[ \t]*(?::|(?:is|là|adalah|yaitu)\b[ \t]*:?))'
-    r'\s*(?P<value>' + _VALUE + r')(?![\w-]|[ .]\d|:\d)')
-_ALONE = re.compile(r'(?m)^[ \t]*(?P<value>' + _VALUE + r')[ \t]*$')
+    r'(?i)(?<!postal )(?<!zip )\b(?:otp|pin|code|passcode|mã(?: xác minh| xác nhận| bảo mật| otp)?(?: của bạn)?|'
+    r'kode(?: verifikasi| keamanan| otp)?(?: anda)?)\b'
+    rf'(?=[:\s]|&nbsp;)(?:{_SPACE}*(?:is|là|adalah|yaitu)\b)?(?:{_SPACE}*:)?'
+    rf'(?:\s|&nbsp;)*(?P<value>{_VALUE})(?![\w-]|(?:{_SPACE}|[.,:/])\d)')
+_CURRENCY = re.compile(rf'{_SPACE}+([A-Z]{{3}})\b')
+_ALONE = re.compile(rf'(?im)^{_SPACE}*(?P<value>{_VALUE}){_SPACE}*$')
 
 
 # The three stock joining-code subjects. Joining normally deletes these
@@ -133,6 +144,9 @@ def mail_text(subject, body, marker, tokens=(), *, code_email=False):
         private(match[0])
 
     def hide(match):
+        currency = _CURRENCY.match(match.string, match.end('value'))
+        if currency and currency[1] in get_global('all_currencies'):
+            return match[0]
         return match[0][:match.start('value') - match.start()] + '••••'
 
     def clean(value):

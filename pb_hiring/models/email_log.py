@@ -1,5 +1,7 @@
 """Candidate-only projections of retained outgoing mail, never a mailbox search."""
 from datetime import datetime, timedelta
+from hashlib import sha256
+from html import unescape
 import re
 
 from odoo import _, api, fields, models, tools
@@ -7,6 +9,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 from odoo.tools.misc import format_datetime
 
+from .comms_i18n_p8 import WORDS
 from .hiring_common import as_id, flag, P_CANDIDATE_MAIL, P_OFFER_MAIL
 from .reading import mail_text
 
@@ -49,12 +52,61 @@ def _mail_tokens(records):
             for token in rows.mapped('token') if token}
 
 
+def _interview_place(interview):
+    # Same priority as the candidate template's "where" value.
+    return (interview._pb_join_link() or interview.location or '').strip()
+
+
+def _interview_facts(interview, body):
+    place = _interview_place(interview)
+    printed = (place in body if place else
+               any(words['where_later'] in body for words in WORDS.values()))
+    return {'start': fields.Datetime.to_string(interview.start),
+            'place': sha256(place.encode()).hexdigest() if printed else False}
+
+
+def _interview_changed(interview, mail):
+    body = unescape(str(mail.body_html or ''))
+    saved = mail.pb_interview_facts
+    if saved:
+        # A custom template can leave the place out altogether.
+        current = _interview_facts(interview, body)
+        return saved['start'] != current['start'] or bool(saved['place'] and saved['place'] != current['place'])
+    # Older invitations predate the snapshot. Require the actual rendered
+    # time and place, in any of the languages the sender supports.
+    place = _interview_place(interview)
+    if place and place not in body:
+        return True
+    when = interview._pb_values('interview_invite')['when']
+    return not any(when(lang) in body for lang in ('en_US', 'vi_VN', 'id_ID'))
+
+
 class OutgoingMail(models.Model):
     _inherit = 'mail.mail'
 
     # The first queue time is create_date. Later edits (for instance a
     # subject correction) must not restart the clock. Include admin retries.
     pb_requeued_at = fields.Datetime(string='Queued again on', readonly=True, copy=False)
+
+    # Keep a timestamp and a digest only. A video URL can itself be private.
+    pb_interview_facts = fields.Json(string='Interview details when emailed', readonly=True, copy=False,
+                                     groups='base.group_system')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Hiring's candidate sender creates mail as the system. Do not
+        # grant another caller access to an interview through mail creation.
+        invites = [v for v in vals_list if self.env.su and v.get('model') == 'pb.hiring.interview'
+                   and v.get('res_id')]
+        if invites:
+            ids = {v['res_id'] for v in invites}
+            interviews = {iv.id: iv for iv in self.env['pb.hiring.interview'].browse(list(ids)).exists()}
+            for vals in invites:
+                interview = interviews.get(vals['res_id'])
+                if interview:
+                    body = unescape(str(vals.get('body_html') or ''))
+                    vals['pb_interview_facts'] = _interview_facts(interview, body)
+        return super().create(vals_list)
 
     def write(self, vals):
         if vals.get('state') == 'outgoing':
@@ -97,10 +149,11 @@ class ApplicantMailHistory(models.Model):
             history = dict(app.pb_mail_history or {})
             if app.pb_anonymised_on or app.company_id.id != company_id:
                 history = {}
-            elif last:
+            else:
+                # Zero matters too: a first move can produce the first email.
                 if move:
                     history['stage_end'] = last
-                if old != tools.email_normalize(app.email_from or ''):
+                if last and old != tools.email_normalize(app.email_from or ''):
                     periods = history.get('addresses', [])
                     if not periods or last > periods[-1][0]:
                         history['addresses'] = [*periods, [last, old]]
@@ -142,9 +195,14 @@ class CandidateMail:
         history = app.pb_mail_history or {}
         self.periods = history.get('addresses', [])
         self.redirected = history.get('redirected', {})
-        self.stage_end = history.get('stage_end', 0)
+        self.stage_end = history.get('stage_end')
+        self.joining_periods = history.get('joining', {})
+        self.candidate_mail = flag(env, P_CANDIDATE_MAIL)
         self.addresses = {addr for _, addr in self.periods if addr}
         self.addresses.update(self.redirected.values())
+        for joining in self.records.get('pb.joining', ()):
+            self.addresses.update(address for _, address in self.joining_periods.get(str(joining.id), [])
+                                  if address)
         if self.current:
             self.addresses.add(self.current)
         # A separate joining address is evidence for that document only. It
@@ -173,11 +231,23 @@ class CandidateMail:
         self.mail = env['mail.mail'].sudo()
         self.blocked = self._blocked_addresses()
 
+    def _destination(self, mail):
+        if mail.model == 'pb.joining':
+            joining = self.records[mail.model].browse(mail.res_id)
+            return tools.email_normalize(joining.email or '')
+        return self.current
+
     def _address(self, mail, recipients):
-        then = next((address for last, address in self.periods if mail.id <= last), self.current)
+        if mail.model == 'pb.joining' and self.records[mail.model].browse(mail.res_id).erased_at:
+            return False
+        periods = (self.joining_periods.get(str(mail.res_id), [])
+                   if mail.model == 'pb.joining' else self.periods)
+        then = next((address for last, address in periods if mail.id <= last), self._destination(mail))
         then = self.redirected.get(str(mail.id), then)
         if then and then in recipients:
             return then
+        if mail.model == 'pb.joining':
+            return False
         other = self.other.get((mail.model, mail.res_id))
         return other if other in recipients else False
 
@@ -188,9 +258,16 @@ class CandidateMail:
                 or app.application_status != 'ongoing' or app.pb_screen in ('rejected', 'future_fit', 'other_role')
                 or app.stage_id.hired_stage or app.stage_id.pb_family != 'open'
                 or not req or req.state != 'open' or not req.job_id.active
-                or app.job_id != req.job_id or mail.id <= self.stage_end
-                or (app.date_last_stage_update and app.date_last_stage_update > mail.create_date)
-                or (app.pb_screen_on and app.pb_screen_on > mail.create_date)):
+                or app.job_id != req.job_id or app.pb_merged_into_id):
+            return False
+        # create_date is the transaction start. The stage clock can already
+        # be seconds later when a move queues its email. Use the pre-move
+        # mail id for tracked moves, even when the previous id was zero.
+        if self.stage_end is not None:
+            if mail.id <= self.stage_end:
+                return False
+        elif app.create_date != mail.create_date and any(
+                at and at > mail.create_date for at in (app.date_last_stage_update, app.pb_screen_on)):
             return False
         if any(o.state in ('joined', 'dropped', 'declined', 'refused')
                or o.candidate_decision == 'declined' or o.join_status in ('confirmed', 'dropped')
@@ -269,7 +346,8 @@ class CandidateMail:
                 if match.state != 'ready' or match.expires_at <= self.now:
                     return False
             elif route == 'join':
-                if match._for_token(token)[1] != 'ok':
+                # A joining link must never follow an application's address.
+                if mail.model != 'pb.joining' or match._for_token(token)[1] != 'ok':
                     return False
             elif route == 'hiring/l':
                 if match._request_for_token(token, 'laptop')[1] != 'ok':
@@ -300,20 +378,26 @@ class CandidateMail:
         else:
             label = _('Did not go')
             kind, reason = self._failure(mail)
+            destination = self._destination(mail)
+            changed = (mail.model == 'pb.hiring.interview'
+                       and _interview_changed(self.records[mail.model].browse(mail.res_id), mail))
+            if changed:
+                reason = _('The interview details have changed. Send a new invitation.')
             # Never resend to an additional recipient the confirmation did not name.
-            eligible = (recipients == {address} and address not in self.blocked
+            eligible = (not changed and recipients == {address} and address not in self.blocked
                         and kind != 'blocked' and self.now - at <= timedelta(days=30)
                         and self._still_current(mail)
-                        and flag(self.env, P_OFFER_MAIL if mail.model == 'pb.hiring.offer'
-                                 else P_CANDIDATE_MAIL)
+                        and (flag(self.env, P_OFFER_MAIL) if mail.model == 'pb.hiring.offer'
+                             else self.candidate_mail)
                         and self._valid_links(mail, links))
             if eligible and kind == 'wrong':
-                if not self.current or self.current == address:
+                if not destination or destination == address:
                     correct = True
-                elif self.current not in self.blocked:
-                    new_to = self.current
+                elif destination not in self.blocked:
+                    new_to = destination
                     retry = True
-            elif eligible and address in (self.current, self.other.get((mail.model, mail.res_id))):
+            elif eligible and (address == destination or (
+                    mail.model != 'pb.joining' and address == self.other.get((mail.model, mail.res_id)))):
                 retry = True
         return {'id': mail.id, 'subject': subject or address, 'body': body, 'to': address,
                 'when': format_datetime(self.env, at, dt_format='d MMM y, HH:mm'),
@@ -388,8 +472,11 @@ class CandidateMail:
             else:
                 rows.append(log._row(next(mails), value))
         more = len(matches) > PAGE
-        return {'rows': rows, 'more': more, 'cursor': {
-            'at': window[-1][0].isoformat(), 'id': window[-1][1]} if more else False}
+        can_setup = not self.candidate_mail and (
+            self.env['pb.hiring']._can_write() or self.env.user.has_group('base.group_system'))
+        return {'rows': rows, 'more': more, 'candidate_mail': self.candidate_mail,
+                'can_setup': can_setup,
+                'cursor': {'at': window[-1][0].isoformat(), 'id': window[-1][1]} if more else False}
 
     def _locked_mail(self, mail_id):
         mail = self.mail.search(self.domain & Domain('id', '=', mail_id), limit=1)
@@ -398,6 +485,11 @@ class CandidateMail:
         if not mail.try_lock_for_update():
             return False
         mail.invalidate_recordset()
+        if mail.model in ('pb.joining', 'pb.hiring.interview'):
+            document = self.records[mail.model].browse(mail.res_id)
+            if not document.try_lock_for_update():
+                raise UserError(_('Please refresh the email list.'))
+            document.invalidate_recordset()
         return mail
 
     def correct(self, mail_id, address):
@@ -408,15 +500,20 @@ class CandidateMail:
         normalized = tools.email_normalize(address)
         if (not normalized or normalized != address.lower() or len(address) > 128
                 or not re.fullmatch(r'[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+', address)
-                or normalized == self.current):
+                or normalized == self._destination(mail)):
             raise UserError(_('Enter a different, valid email address.'))
-        # sudo: correct only the authorised application. Detach the old contact
-        # before the email inverse runs, so it cannot rewrite a shared contact.
-        self.app.write({'partner_id': False, 'email_from': normalized})
+        # sudo: only the gated document. A joining correction must change
+        # the sign-in destination, never the application or shared contact.
+        joining = mail.model == 'pb.joining'
+        if joining:
+            self.records[mail.model].browse(mail.res_id).write({'email': normalized})
+        else:
+            self.app.write({'partner_id': False, 'email_from': normalized})
         updated = CandidateMail(self.env, self.app)
-        if updated.current != normalized:
+        if updated._destination(mail) != normalized:
             raise UserError(_('Please refresh the email list.'))
-        return {'address': normalized, 'row': updated._row(mail, updated._recipients(mail))}
+        return {'address': False if joining else normalized,
+                'row': updated._row(mail, updated._recipients(mail))}
 
     def retry(self, mail_id, confirmed_to):
         mail = self._locked_mail(mail_id)
@@ -427,6 +524,9 @@ class CandidateMail:
         expected = row['new_to'] or row['to']
         if (not row['retry'] or (row['new_to'] and not confirmed_to)
                 or (confirmed_to and confirmed_to != expected)):
+            if mail.model == 'pb.hiring.interview' and _interview_changed(
+                    self.records[mail.model].browse(mail.res_id), mail):
+                raise UserError(_('The interview details have changed. Send a new invitation.'))
             raise UserError(_('This email cannot be sent again.'))
         values = {'state': 'outgoing', 'failure_type': False, 'failure_reason': False,
                   'scheduled_date': False}

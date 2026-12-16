@@ -1420,6 +1420,7 @@ msgstr "Chỉ chuyên viên tuyển dụng và trưởng nhóm tuyển dụng m�
 #: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
 #: code:addons/pb_hiring/static/src/js/role_studio.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 msgid "Hiring set-up"
 msgstr "Thiết lập tuyển dụng"
 
@@ -42759,3 +42760,32 @@ msgstr "Bạn chỉ có thể tách đơn trong vòng 30 ngày."
 #: code:addons/pb_hiring/models/same_person.py:0
 msgid "You cannot change application %s."
 msgstr "Bạn không thể thay đổi đơn ứng tuyển %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "The interview details have changed. Send a new invitation."
+msgstr "Thông tin phỏng vấn đã thay đổi. Hãy gửi lời mời mới."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_interview_facts
+msgid "Interview details when emailed"
+msgstr "Thông tin phỏng vấn khi gửi email"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Final, not in use"
+msgstr "Bản chính thức, hiện không sử dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Candidate emails are off."
+msgstr "Email cho ứng viên đang tắt."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Turn them on in Hiring set-up under Switches."
+msgstr "Hãy bật trong mục Công tắc ở Thiết lập tuyển dụng."

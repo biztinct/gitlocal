@@ -331,7 +331,7 @@
 
           <CandidateApplications t-if="cand.applications" t-key="'apps-' + cand.id" candidate="cand"
                                  open.bind="openApplication" changed.bind="applicationsChanged"/>
-          <CandidateEmails t-if="cand.can_recruit" t-key="cand.id" applicantId="cand.id" onQueued.bind="refreshEmailHistory"/>
+          <CandidateEmails t-if="cand.can_recruit" t-key="cand.id" candidate="cand" onQueued.bind="refreshEmailHistory"/>
 
           <!-- RECRUIT P4: who sees this person, or what is not shared with the reader -->
           <div t-if="cand.can_recruit" class="pbhr-cd-firstlook">
@@ -579,6 +579,11 @@
         </button>
       </div>
       <t t-if="state.open">
+        <p t-if="state.switchedOff" class="pbhr-email-switch" role="status">
+          <span>Candidate emails are off.</span>
+          <button t-if="state.canSetup" type="button" class="pbhr-email-link" t-on-click="openSwitches">Turn them on in Hiring set-up under Switches.</button>
+          <span t-else=""> Turn them on in Hiring set-up under Switches.</span>
+        </p>
         <p t-if="state.error" role="alert" t-esc="state.error"/>
         <p t-elif="!state.rows.length and !state.busy">No emails to this person yet.</p>
         <div t-foreach="state.rows" t-as="row" t-key="row.id" class="pbhr-email">
@@ -594,7 +599,7 @@
             <span t-if="row.reason" class="pbhr-email-reason" t-esc="row.reason"/>
           </button>
           <t t-if="state.selected === row.id">
-            <p t-if="row.state === 'sent'" t-esc="sentHelp"/>
+            <p t-if="row.state === 'sent'" class="pbhr-email-help" t-esc="sentHelp"/>
             <div class="pbhr-email-body" t-esc="row.body"/>
             <div t-if="row.correct" class="pbhr-cd-firstlook">
               <button t-if="!state.editing" type="button" class="pbim-btn ghost" t-att-disabled="state.busy"

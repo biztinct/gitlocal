@@ -186,7 +186,7 @@ class HiringMerge(models.AbstractModel):
         # sudo: only pointers to checked applications, never arbitrary models
         # or IDs from the client. Include inactive shares, files and activities.
         for model, pointer in {**PERSON, **ROLE}.items():
-            if model not in self.env:
+            if model not in self.env or pointer not in self.env[model]._fields:
                 continue
             source = others if model in PERSON or model in ('mail.activity', 'pb.hiring.requisition') else same
             if not source:

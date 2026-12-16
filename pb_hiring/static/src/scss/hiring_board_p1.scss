@@ -442,9 +442,20 @@
     .pbhr-description-actions {
         display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
         color: var(--pbim-muted); font-size: 13px;
-        .pbim-badge.pbhr-draft { color: var(--pbim-ink); }
-        button:first-of-type { margin-inline-start: auto; }
-        button:focus-visible { outline: 2px solid var(--pbim-primary-strong); outline-offset: 2px; }
+        .pbim-badge.pbhr-draft { color: var(--pbim-ink); text-transform: none; }
+    }
+    .pbhr-description-buttons {
+        display: flex; gap: 8px; margin-inline-start: auto; min-width: 0;
+        @media (max-width: 540px) {
+            width: 100%;
+            .pbim-btn {
+                flex: 1 1 0; min-width: 0; padding: 8px 6px; justify-content: center;
+                white-space: normal; line-height: 1.35; text-align: center;
+            }
+        }
+    }
+    .pbhr-workspace-nav button:focus-visible, .pbhr-description-buttons button:focus-visible {
+        outline: 2px solid var(--pbim-primary-strong); outline-offset: 2px;
     }
     .pbhr-details .pbhr-drawer-foot {
         display: flex; gap: 8px; align-items: center; padding: 12px 0;
@@ -545,6 +556,11 @@
     .pbhr-emails {
         font-size: 13px; overflow-wrap: anywhere;
         p { margin: 8px 0; }
+        .pbhr-email-switch { color: var(--pbim-text); line-height: 1.5; }
+        .pbhr-email-link {
+            margin-inline-start: 4px; border: 0; padding: 0; background: none;
+            font: inherit; color: var(--pbim-primary-strong); text-decoration: underline;
+        }
         .pbhr-cd-firstlook { align-items: center; }
         .pbhr-cd-firstlook strong, .pbhr-cd-firstlook label { width: 100%; min-width: 0; }
         button:focus-visible { outline: 2px solid var(--pbim-primary-strong); outline-offset: 2px; }
@@ -570,6 +586,7 @@
             &.is-outgoing::before { background: var(--pbim-amber); }
             &.is-exception::before { background: var(--pbim-rose); }
         }
+        .pbhr-email-help { padding-inline: 8px; }
         .pbhr-email-body { white-space: pre-wrap; line-height: 1.6; padding: 12px 8px; }
     }
     .pbhr-tl {

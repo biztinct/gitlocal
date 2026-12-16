@@ -2542,6 +2542,7 @@ msgstr "%(who)s di %(stage)s: tergantung yang Anda bagikan"
 #: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 #: model:ir.actions.client,name:pb_hiring.action_pb_hiring_setup
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 msgid "Hiring set-up"
 msgstr "Pengaturan rekrutmen"
 
@@ -42639,3 +42640,32 @@ msgstr "Lamaran hanya bisa dipisahkan dalam waktu 30 hari."
 #: code:addons/pb_hiring/models/same_person.py:0
 msgid "You cannot change application %s."
 msgstr "Anda tidak bisa mengubah lamaran %s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "The interview details have changed. Send a new invitation."
+msgstr "Detail wawancara telah berubah. Kirim undangan baru."
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_interview_facts
+msgid "Interview details when emailed"
+msgstr "Detail wawancara saat email dikirim"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Final, not in use"
+msgstr "Versi final, tidak sedang digunakan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Candidate emails are off."
+msgstr "Email untuk kandidat dinonaktifkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Turn them on in Hiring set-up under Switches."
+msgstr "Aktifkan di bagian Pengaturan aktif atau nonaktif dalam Pengaturan rekrutmen."
