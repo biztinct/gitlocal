@@ -110,4 +110,88 @@
     </t>
   </template>
 
+  <!-- ================================================================ -->
+  <!--  Policies (portal3 P1): the files HR published, to read and        -->
+  <!--  download. `.pbpo-*` is this page's thin layer                     -->
+  <!--  (static/src/scss/policies.scss). Does not depend on PayAI.        -->
+  <!-- ================================================================ -->
+
+  <template id="portal_breadcrumbs_pbpo" name="Policies: breadcrumbs"
+            inherit_id="portal.portal_breadcrumbs" priority="40">
+    <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+      <li t-if="page_name == 'pbpo_list'" class="breadcrumb-item active">Policies</li>
+    </xpath>
+  </template>
+
+  <template id="portal_my_home_pbpo" name="Policies: home tile"
+            inherit_id="portal.portal_my_home" customize_show="True" priority="25">
+    <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+      <t t-if="pbme_home" t-call="portal.portal_docs_entry">
+        <t t-set="title">Policies</t>
+        <t t-set="text">Company rules and guides</t>
+        <t t-set="url" t-value="'/my/policies'"/>
+        <t t-set="config_card" t-value="True"/>
+      </t>
+    </xpath>
+  </template>
+
+  <!-- Lucide "search", drawn here so pb_me_portal's icon set is not edited. -->
+  <template id="pbpo_search_glyph" name="Search glyph">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+  </template>
+
+  <template id="portal_my_policies" name="Policies">
+    <t t-call="portal.portal_layout">
+      <div class="pbme pbpo">
+        <t t-call="pb_me_portal.ess_hero">
+          <t t-set="hero_title">Policies</t>
+          <t t-set="hero_sub">The rules and guides your company has shared with you.</t>
+        </t>
+
+        <p t-if="failed" class="pbpo-note" role="alert">The policies could not be loaded just now. Please try again in a minute.</p>
+
+        <form t-if="search" class="pbpo-search" method="get" action="/my/policies" role="search" data-pbpo-search="">
+          <label class="visually-hidden" for="pbpo-q">Search by title</label>
+          <span class="pbpo-search-ic" aria-hidden="true"><t t-call="pb_me_payai.pbpo_search_glyph"/></span>
+          <input id="pbpo-q" type="search" name="q" class="pbpo-search-in" t-att-value="q" autocomplete="off" placeholder="Search by title" data-pbpo-q=""/>
+          <button type="submit" class="pbme-btn pbpo-search-go" data-pbpo-go="">Search</button>
+        </form>
+
+        <div t-if="not failed and not total" class="pbme-empty pbpo-empty">
+          <div class="pbme-empty-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'clipboard-list'"/><t t-set="isz" t-value="26"/></t></div>
+          <h3>No policies yet</h3>
+          <p>When HR publishes a policy, it appears here.</p>
+        </div>
+
+        <ul t-if="rows" class="pbpo-grid" data-pbpo-grid="">
+          <li t-foreach="rows" t-as="rw" class="pbpo-card" t-att-data-pbpo-title="rw['title'].lower()">
+            <div class="pbpo-card-top">
+              <span class="pbpo-ic" aria-hidden="true"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'file-text'"/><t t-set="isz" t-value="20"/></t></span>
+              <span t-if="rw['language']" class="pbpo-lang" t-out="rw['language']"/>
+            </div>
+            <h2 class="pbpo-title" t-out="rw['title']"/>
+            <p class="pbpo-meta">
+              <span>Updated</span> <t t-out="rw['updated']"/>
+              <span class="pbpo-dot" aria-hidden="true"/>
+              <span t-if="rw['kind'] == 'pdf'">PDF</span><span t-elif="rw['kind'] == 'word'">Word</span><span t-else="">Text</span>
+              <span class="pbpo-dot" aria-hidden="true"/>
+              <t t-out="rw['size']"/>
+            </p>
+            <p t-if="rw['preview']" class="pbpo-preview" t-out="rw['preview']"/>
+            <div class="pbpo-actions">
+              <a t-if="rw['can_read']" class="pbme-btn pbme-btn--primary" t-att-href="rw['url']" target="_blank" rel="noopener"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'file-text'"/><t t-set="isz" t-value="15"/></t>Read</a>
+              <a t-attf-class="pbme-btn #{'' if rw['can_read'] else 'pbme-btn--primary'}" t-attf-href="#{rw['url']}?download=1"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'download'"/><t t-set="isz" t-value="15"/></t>Download</a>
+            </div>
+          </li>
+        </ul>
+
+        <p class="pbpo-none" data-pbpo-none="" t-att-hidden="None if (total and not rows) else 'hidden'">No policy has that title. Clear the search to see them all.</p>
+
+        <p t-if="can_ask" class="pbpo-ask">
+          <a href="/my/ask-policy"><t t-call="pb_me_payai.pbpa_sparkles"><t t-set="isz" t-value="15"/></t>Ask about a policy</a>
+        </p>
+      </div>
+    </t>
+  </template>
+
 </odoo>

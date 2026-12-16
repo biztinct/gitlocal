@@ -3,10 +3,13 @@
     # The opening line of the description is what the Apps list prints, so it
     # is a USER-VISIBLE string and carries no programme code.
     'name': 'Payobook PayAI for Employees',
-    'summary': 'Employees ask PayAI about company policies, answered only '
-               'from the policy files HR uploads',
+    'summary': 'Employees read the policy files HR publishes, and can ask '
+               'PayAI about them, answered only from those files',
     'description': """
 PayAI on the employee's own pages, for company policies only.
+
+  * **Policies page.** Employees open and download the files HR has
+    published for them, with or without PayAI.
 
   * **Answers only from the company's own policy files.** HR uploads the
     handbook and policy files and publishes them. PayAI answers from those
@@ -30,7 +33,7 @@ PayAI on the employee's own pages, for company policies only.
 
 Built as WDGAP Step 6, phase S6-B.
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -53,6 +56,8 @@ Built as WDGAP Step 6, phase S6-B.
         'web.assets_frontend': [
             'pb_me_payai/static/src/scss/ask_policy.scss',
             'pb_me_payai/static/src/js/ask_policy.js',
+            'pb_me_payai/static/src/scss/policies.scss',
+            'pb_me_payai/static/src/js/policies.js',
         ],
         'web.assets_backend': [
             'pb_me_payai/static/src/scss/policy_desk.scss',

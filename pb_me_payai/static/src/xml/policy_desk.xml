@@ -14,7 +14,7 @@
                 <header class="pbpd-head">
                     <div>
                         <h2 class="pbpd-h1">Company policies</h2>
-                        <p class="pbpd-sub">Upload the handbook and policy files. Employees ask PayAI about them on their own pages, and PayAI answers only from these words.</p>
+                        <p class="pbpd-sub">Upload the handbook and policy files. Employees read them on their own pages. When PayAI is on, it answers only from these words.</p>
                     </div>
                 </header>
 
@@ -110,7 +110,7 @@
                             <t t-out="ic('upload', 14)"/><span>Upload</span>
                         </button>
                     </div>
-                    <p class="pbpd-foot">PDF with text, Word (.docx) or plain text, up to 10 MB. A file stays private until you publish it.</p>
+                    <p class="pbpd-foot">PDF with text, Word (.docx) or plain text, up to 10 MB. A file stays private until you publish it. Once published, employees can read and download it, and PayAI can answer from it.</p>
 
                     <div t-if="!d.documents.length" class="pbpd-empty pbpd-empty--in">
                         <span class="pbpd-empty-ic" t-out="ic('bookOpen', 22)"/>
@@ -131,7 +131,7 @@
                             </div>
                             <div class="pbpd-row-act">
                                 <button type="button" t-att-class="doc.published ? 'pbpd-pub is-on' : 'pbpd-pub'" role="switch"
-                                        t-att-aria-checked="doc.published ? 'true' : 'false'" t-att-disabled="state.busy or !doc.readable"
+                                        t-att-aria-checked="doc.published ? 'true' : 'false'" t-att-disabled="state.busy"
                                         t-on-click="() => this.publish(doc)">
                                     <span class="pbpd-pub-knob"/><span t-if="doc.published">Published</span><span t-else="">Not published</span>
                                 </button>

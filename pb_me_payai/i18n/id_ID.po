@@ -32,8 +32,8 @@ msgid ""
 "<span class=\"pbpa-thinking\" aria-live=\"polite\" data-pbpa-"
 "thinking=\"\">Reading the policies…</span>"
 msgstr ""
-"<span class=\"pbpa-thinking\" aria-live=\"polite\" "
-"data-pbpa-thinking=\"\">Membaca kebijakan…</span>"
+"<span class=\"pbpa-thinking\" aria-live=\"polite\" data-pbpa-"
+"thinking=\"\">Membaca kebijakan…</span>"
 
 #. module: pb_me_payai
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_ask_policy
@@ -238,12 +238,8 @@ msgstr "Dokumen"
 #: model:ir.model.fields,help:pb_me_payai.field_res_config_settings__pb_policy_ai_person_day
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.res_config_settings_view_form_pb_me_payai
 msgid "Each question PayAI answers costs a little on the AI account."
-msgstr "Setiap pertanyaan yang dijawab PayAI memakan sedikit biaya di akun AI."
-
-#. module: pb_me_payai
-#: model:ir.model.fields,field_description:pb_me_payai.field_pb_policy_document__published
-msgid "Employees can ask about it"
-msgstr "Karyawan dapat bertanya tentangnya"
+msgstr ""
+"Setiap pertanyaan yang dijawab PayAI memakan sedikit biaya di akun AI."
 
 #. module: pb_me_payai
 #: model:ir.model.fields,field_description:pb_me_payai.field_res_company__pb_policy_ai_on
@@ -251,12 +247,6 @@ msgstr "Karyawan dapat bertanya tentangnya"
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.res_config_settings_view_form_pb_me_payai
 msgid "Employees may ask PayAI about company policies"
 msgstr "Karyawan boleh bertanya kepada PayAI tentang kebijakan perusahaan"
-
-#. module: pb_me_payai
-#. odoo-javascript
-#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
-msgid "Employees no longer ask about it."
-msgstr "Karyawan tidak lagi bertanya tentangnya."
 
 #. module: pb_me_payai
 #: model:ir.model.fields.selection,name:pb_me_payai.selection__pb_policy_document__language__en_us
@@ -388,9 +378,9 @@ msgid ""
 "Names, phone numbers and amounts are taken out, and nothing says who asked. "
 "Use the questions PayAI could not answer to fill gaps in the policies."
 msgstr ""
-"Nama, nomor telepon, dan jumlah uang dihapus, dan tidak ada yang "
-"menunjukkan siapa yang bertanya. Gunakan pertanyaan yang tidak dapat "
-"dijawab PayAI untuk menutup celah di kebijakan."
+"Nama, nomor telepon, dan jumlah uang dihapus, dan tidak ada yang menunjukkan"
+" siapa yang bertanya. Gunakan pertanyaan yang tidak dapat dijawab PayAI "
+"untuk menutup celah di kebijakan."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -403,24 +393,6 @@ msgstr "Belum ada file kebijakan"
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "No questions here yet."
 msgstr "Belum ada pertanyaan di sini."
-
-#. module: pb_me_payai
-#. odoo-python
-#: code:addons/pb_me_payai/models/policy_desk.py:0
-msgid ""
-"No words could be read from %(name)s. A scanned file has no words: upload "
-"the original document instead."
-msgstr ""
-"Tidak ada kata yang dapat dibaca dari %(name)s. File pindaian tidak "
-"memiliki kata: unggah dokumen aslinya."
-
-#. module: pb_me_payai
-#. odoo-python
-#: code:addons/pb_me_payai/models/policy_desk.py:0
-msgid "No words could be read from this file, so it cannot be published."
-msgstr ""
-"Tidak ada kata yang dapat dibaca dari file ini, jadi tidak dapat "
-"diterbitkan."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -456,8 +428,8 @@ msgstr "Belum disiapkan. Administrator menambahkannya di pengaturan PayAI."
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "Nothing PayAI could not answer. The policies cover what people asked."
 msgstr ""
-"Tidak ada yang gagal dijawab PayAI. Kebijakan sudah mencakup yang "
-"ditanyakan orang."
+"Tidak ada yang gagal dijawab PayAI. Kebijakan sudah mencakup yang ditanyakan"
+" orang."
 
 #. module: pb_me_payai
 #: model:ir.model.fields,field_description:pb_me_payai.field_pb_policy_document__section_count
@@ -479,11 +451,8 @@ msgstr "Mati. Karyawan tidak melihatnya."
 #. module: pb_me_payai
 #. odoo-javascript
 #: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
-msgid ""
-"On, but no policy is published yet. Employees do not see it until one is."
-msgstr ""
-"Menyala, tetapi belum ada kebijakan yang diterbitkan. Karyawan belum "
-"melihatnya sampai ada yang diterbitkan."
+msgid "On, but PayAI has no published policy it can read yet. Employees cannot ask it questions until there is one."
+msgstr "Aktif, tetapi PayAI belum punya kebijakan terbit yang dapat dibacanya. Karyawan belum bisa bertanya sampai ada satu."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -518,11 +487,6 @@ msgid "Only for these departments"
 msgstr "Hanya untuk departemen ini"
 
 #. module: pb_me_payai
-#: model:ir.model.fields,help:pb_me_payai.field_pb_policy_document__published
-msgid "Only published files are searched for an employee question."
-msgstr "Hanya file yang diterbitkan yang dicari untuk pertanyaan karyawan."
-
-#. module: pb_me_payai
 #. odoo-python
 #: code:addons/pb_me_payai/controllers/download.py:0
 #: code:addons/pb_me_payai/models/policy_desk.py:0
@@ -533,16 +497,6 @@ msgstr "Hanya tim HR yang mengelola kebijakan perusahaan."
 #: model:ir.model.fields,field_description:pb_me_payai.field_pb_policy_question__outcome
 msgid "Outcome"
 msgstr "Hasil"
-
-#. module: pb_me_payai
-#. odoo-javascript
-#: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
-msgid ""
-"PDF with text, Word (.docx) or plain text, up to 10 MB. A file stays private"
-" until you publish it."
-msgstr ""
-"PDF berisi teks, Word (.docx) atau teks biasa, maksimal 10 MB. File tetap "
-"pribadi sampai Anda menerbitkannya."
 
 #. module: pb_me_payai
 #: model:ir.model,name:pb_me_payai.model_payroll_ai_config
@@ -591,6 +545,9 @@ msgstr "Per orang per hari"
 #. module: pb_me_payai
 #. odoo-javascript
 #: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_breadcrumbs_pbpo
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_home_pbpo
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
 msgid "Policies"
 msgstr "Kebijakan"
 
@@ -637,12 +594,6 @@ msgstr "Pertanyaan kebijakan: jumlah harian per orang"
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "Published"
 msgstr "Diterbitkan"
-
-#. module: pb_me_payai
-#. odoo-javascript
-#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
-msgid "Published. Employees can ask about it."
-msgstr "Diterbitkan. Karyawan dapat bertanya tentangnya."
 
 #. module: pb_me_payai
 #: model:ir.model.fields,field_description:pb_me_payai.field_payroll_ai_config__purpose
@@ -707,12 +658,6 @@ msgstr "Muat ulang halaman. Jika terus terjadi, beri tahu administrator Anda."
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "Remove"
 msgstr "Hapus"
-
-#. module: pb_me_payai
-#. odoo-javascript
-#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
-msgid "Remove “%s”? Employees can no longer ask about it."
-msgstr "Hapus “%s”? Karyawan tidak dapat lagi bertanya tentangnya."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -826,8 +771,8 @@ msgstr "Kebijakan itu sudah tidak ada."
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_ask_policy
 msgid "The company has used today's questions. Ask HR, or try again tomorrow."
 msgstr ""
-"Perusahaan sudah memakai jatah pertanyaan hari ini. Tanya HR, atau coba "
-"lagi besok."
+"Perusahaan sudah memakai jatah pertanyaan hari ini. Tanya HR, atau coba lagi"
+" besok."
 
 #. module: pb_me_payai
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_ask_policy
@@ -893,12 +838,11 @@ msgstr "Unggah file PDF, Word (.docx) atau file teks."
 #. odoo-javascript
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid ""
-"Upload the handbook and policy files. Employees ask PayAI about them on "
-"their own pages, and PayAI answers only from these words."
+"Upload the handbook and policy files. Employees read them on their own "
+"pages. When PayAI is on, it answers only from these words."
 msgstr ""
-"Unggah buku panduan dan file kebijakan. Karyawan bertanya kepada PayAI "
-"tentangnya di halaman mereka sendiri, dan PayAI hanya menjawab dari "
-"kata-kata ini."
+"Unggah buku panduan karyawan dan berkas kebijakan. Karyawan membacanya di "
+"halaman mereka. Saat PayAI aktif, PayAI hanya menjawab dari isi berkas ini."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -967,9 +911,9 @@ msgid ""
 "names, phone numbers and amounts taken out. Only the matching policy text "
 "goes with it."
 msgstr ""
-"Pertanyaan Anda dikirim ke layanan AI perusahaan tanpa nama Anda, dan "
-"dengan nama, nomor telepon, serta jumlah uang dihapus. Hanya teks kebijakan "
-"yang cocok yang ikut dikirim."
+"Pertanyaan Anda dikirim ke layanan AI perusahaan tanpa nama Anda, dan dengan"
+" nama, nomor telepon, serta jumlah uang dihapus. Hanya teks kebijakan yang "
+"cocok yang ikut dikirim."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -1000,3 +944,137 @@ msgstr "bagian"
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "used the AI account"
 msgstr "memakai akun AI"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "<span>Updated</span>"
+msgstr "<span>Diperbarui</span>"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Ask about a policy"
+msgstr "Tanya tentang kebijakan"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_home_pbpo
+msgid "Company rules and guides"
+msgstr "Aturan dan panduan perusahaan"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Download"
+msgstr "Unduh"
+
+#. module: pb_me_payai
+#. odoo-javascript
+#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
+msgid "Employees can no longer read it."
+msgstr "Karyawan tidak bisa lagi membacanya."
+
+#. module: pb_me_payai
+#: model:ir.model.fields,help:pb_me_payai.field_pb_policy_document__published
+msgid ""
+"Employees can open and download this file on their own pages. PayAI also "
+"uses it to answer their questions, when PayAI is on."
+msgstr ""
+"Karyawan dapat membuka dan mengunduh berkas ini di halaman mereka. PayAI "
+"juga memakainya untuk menjawab pertanyaan mereka, saat PayAI aktif."
+
+#. module: pb_me_payai
+#: model:ir.model.fields,field_description:pb_me_payai.field_pb_policy_document__published
+msgid "Employees can read it"
+msgstr "Karyawan dapat membacanya"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "No policies yet"
+msgstr "Belum ada kebijakan"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "No policy has that title. Clear the search to see them all."
+msgstr ""
+"Tidak ada kebijakan dengan judul itu. Hapus pencarian untuk melihat "
+"semuanya."
+
+#. module: pb_me_payai
+#. odoo-python
+#: code:addons/pb_me_payai/models/policy_desk.py:0
+msgid ""
+"No words could be read from %(name)s. Employees can still open it, but PayAI"
+" cannot answer from it. To let PayAI use it, upload the original document."
+msgstr ""
+"Tidak ada kata yang dapat dibaca dari %(name)s. Karyawan tetap dapat "
+"membukanya, tetapi PayAI tidak dapat menjawab dari berkas ini. Agar PayAI "
+"dapat memakainya, unggah dokumen aslinya."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "PDF"
+msgstr "PDF"
+
+#. module: pb_me_payai
+#. odoo-javascript
+#: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
+msgid ""
+"PDF with text, Word (.docx) or plain text, up to 10 MB. A file stays private"
+" until you publish it. Once published, employees can read and download it, "
+"and PayAI can answer from it."
+msgstr ""
+"PDF dengan teks, Word (.docx) atau teks biasa, maksimal 10 MB. Berkas tetap "
+"pribadi sampai Anda menerbitkannya. Setelah diterbitkan, karyawan dapat "
+"membaca dan mengunduhnya, dan PayAI dapat menjawab dari berkas itu."
+
+#. module: pb_me_payai
+#. odoo-javascript
+#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
+msgid "Published. Employees can read it."
+msgstr "Diterbitkan. Karyawan dapat membacanya."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Read"
+msgstr "Baca"
+
+#. module: pb_me_payai
+#. odoo-javascript
+#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
+msgid "Remove “%s”? Employees can no longer read it."
+msgstr "Hapus “%s”? Karyawan tidak akan bisa lagi membacanya."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Search"
+msgstr "Cari"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Search by title"
+msgstr "Cari berdasarkan judul"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Text"
+msgstr "Teks"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid ""
+"The policies could not be loaded just now. Please try again in a minute."
+msgstr ""
+"Kebijakan tidak dapat dimuat saat ini. Silakan coba lagi dalam semenit."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "The rules and guides your company has shared with you."
+msgstr "Aturan dan panduan yang dibagikan perusahaan Anda kepada Anda."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "When HR publishes a policy, it appears here."
+msgstr "Saat HR menerbitkan kebijakan, kebijakan itu muncul di sini."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Word"
+msgstr "Word"

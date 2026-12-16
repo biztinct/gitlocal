@@ -198,14 +198,17 @@ class TestPolicyAnswer(TransactionCase):
             Desk.with_user(self.hr_manager).set_limits(-1, 30)
         self.assertEqual(d['usage']['today']['all'], 0)
 
-    def test_p13b_scan_without_words_cannot_be_published(self):
+    def test_p13b_scan_without_words_can_be_published_for_reading(self):
+        # portal3 P1: "published" also means employees can read the file, so a
+        # scan with no words may be published; PayAI simply has nothing in it.
         Desk = self.env['pb.policy.desk']
         up = Desk.with_user(self.hr).upload('DEMO Scan', 'scan.pdf',
                                             base64.b64encode(b'%PDF-1.4 not really a pdf').decode())
         self.assertIn('No words could be read', up['note'])
         doc = self.env['pb.policy.document'].search([('name', '=', 'DEMO Scan')])
-        with self.assertRaises(UserError):
-            Desk.with_user(self.hr).set_published(doc.id, True)
+        Desk.with_user(self.hr).set_published(doc.id, True)
+        self.assertTrue(doc.published)
+        self.assertFalse(doc.section_ids)
 
     # P15 — the answer door, reached over RPC, only ever answers for yourself
     def test_p15_never_for_somebody_else(self):

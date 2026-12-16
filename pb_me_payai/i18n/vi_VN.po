@@ -32,8 +32,8 @@ msgid ""
 "<span class=\"pbpa-thinking\" aria-live=\"polite\" data-pbpa-"
 "thinking=\"\">Reading the policies…</span>"
 msgstr ""
-"<span class=\"pbpa-thinking\" aria-live=\"polite\" "
-"data-pbpa-thinking=\"\">Đang đọc các chính sách…</span>"
+"<span class=\"pbpa-thinking\" aria-live=\"polite\" data-pbpa-"
+"thinking=\"\">Đang đọc các chính sách…</span>"
 
 #. module: pb_me_payai
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_ask_policy
@@ -109,8 +109,8 @@ msgid ""
 "Ask PayAI about the company's policies. It answers only from the policy "
 "files HR has shared, and tells you which one it used."
 msgstr ""
-"Hỏi PayAI về chính sách của công ty. PayAI chỉ trả lời từ các tệp chính "
-"sách phòng nhân sự đã chia sẻ, và cho bạn biết đã dùng tệp nào."
+"Hỏi PayAI về chính sách của công ty. PayAI chỉ trả lời từ các tệp chính sách"
+" phòng nhân sự đã chia sẻ, và cho bạn biết đã dùng tệp nào."
 
 #. module: pb_me_payai
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_home_pbpa
@@ -242,22 +242,11 @@ msgid "Each question PayAI answers costs a little on the AI account."
 msgstr "Mỗi câu hỏi PayAI trả lời tốn một chút chi phí trên tài khoản AI."
 
 #. module: pb_me_payai
-#: model:ir.model.fields,field_description:pb_me_payai.field_pb_policy_document__published
-msgid "Employees can ask about it"
-msgstr "Nhân viên có thể hỏi về tệp này"
-
-#. module: pb_me_payai
 #: model:ir.model.fields,field_description:pb_me_payai.field_res_company__pb_policy_ai_on
 #: model:ir.model.fields,field_description:pb_me_payai.field_res_config_settings__pb_policy_ai_on
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.res_config_settings_view_form_pb_me_payai
 msgid "Employees may ask PayAI about company policies"
 msgstr "Nhân viên có thể hỏi PayAI về chính sách công ty"
-
-#. module: pb_me_payai
-#. odoo-javascript
-#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
-msgid "Employees no longer ask about it."
-msgstr "Nhân viên không còn hỏi về tệp này."
 
 #. module: pb_me_payai
 #: model:ir.model.fields.selection,name:pb_me_payai.selection__pb_policy_document__language__en_us
@@ -309,8 +298,8 @@ msgstr "Từ tìm kiếm của tiêu đề"
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_ask_policy
 msgid "I could not answer just now. Try again in a few minutes, or ask HR."
 msgstr ""
-"Tôi chưa trả lời được lúc này. Hãy thử lại sau vài phút, hoặc hỏi phòng "
-"nhân sự."
+"Tôi chưa trả lời được lúc này. Hãy thử lại sau vài phút, hoặc hỏi phòng nhân"
+" sự."
 
 #. module: pb_me_payai
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_ask_policy
@@ -405,22 +394,6 @@ msgid "No questions here yet."
 msgstr "Chưa có câu hỏi nào ở đây."
 
 #. module: pb_me_payai
-#. odoo-python
-#: code:addons/pb_me_payai/models/policy_desk.py:0
-msgid ""
-"No words could be read from %(name)s. A scanned file has no words: upload "
-"the original document instead."
-msgstr ""
-"Không đọc được chữ nào từ %(name)s. Tệp quét không có chữ: hãy tải lên tài "
-"liệu gốc."
-
-#. module: pb_me_payai
-#. odoo-python
-#: code:addons/pb_me_payai/models/policy_desk.py:0
-msgid "No words could be read from this file, so it cannot be published."
-msgstr "Không đọc được chữ nào từ tệp này, nên không thể công bố."
-
-#. module: pb_me_payai
 #. odoo-javascript
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "No words found"
@@ -477,11 +450,8 @@ msgstr "Tắt. Nhân viên không thấy."
 #. module: pb_me_payai
 #. odoo-javascript
 #: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
-msgid ""
-"On, but no policy is published yet. Employees do not see it until one is."
-msgstr ""
-"Đang bật, nhưng chưa công bố chính sách nào. Nhân viên chưa thấy cho đến "
-"khi có một chính sách được công bố."
+msgid "On, but PayAI has no published policy it can read yet. Employees cannot ask it questions until there is one."
+msgstr "Đang bật, nhưng PayAI chưa có chính sách đã đăng nào mà nó đọc được. Nhân viên chưa thể đặt câu hỏi cho đến khi có."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -514,11 +484,6 @@ msgid "Only for these departments"
 msgstr "Chỉ cho các phòng ban này"
 
 #. module: pb_me_payai
-#: model:ir.model.fields,help:pb_me_payai.field_pb_policy_document__published
-msgid "Only published files are searched for an employee question."
-msgstr "Chỉ các tệp đã công bố được tìm kiếm cho câu hỏi của nhân viên."
-
-#. module: pb_me_payai
 #. odoo-python
 #: code:addons/pb_me_payai/controllers/download.py:0
 #: code:addons/pb_me_payai/models/policy_desk.py:0
@@ -529,16 +494,6 @@ msgstr "Chỉ phòng nhân sự quản lý chính sách công ty."
 #: model:ir.model.fields,field_description:pb_me_payai.field_pb_policy_question__outcome
 msgid "Outcome"
 msgstr "Kết quả"
-
-#. module: pb_me_payai
-#. odoo-javascript
-#: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
-msgid ""
-"PDF with text, Word (.docx) or plain text, up to 10 MB. A file stays private"
-" until you publish it."
-msgstr ""
-"PDF có chữ, Word (.docx) hoặc văn bản thường, tối đa 10 MB. Tệp được giữ "
-"riêng tư cho đến khi bạn công bố."
 
 #. module: pb_me_payai
 #: model:ir.model,name:pb_me_payai.model_payroll_ai_config
@@ -552,8 +507,8 @@ msgid ""
 "PayAI answers only from the policy files HR publishes, never with personal "
 "figures. Every question uses this company's AI account."
 msgstr ""
-"PayAI chỉ trả lời từ các tệp chính sách phòng nhân sự công bố, không bao "
-"giờ có số liệu cá nhân. Mỗi câu hỏi dùng tài khoản AI của công ty này."
+"PayAI chỉ trả lời từ các tệp chính sách phòng nhân sự công bố, không bao giờ"
+" có số liệu cá nhân. Mỗi câu hỏi dùng tài khoản AI của công ty này."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -587,6 +542,9 @@ msgstr "Mỗi người mỗi ngày"
 #. module: pb_me_payai
 #. odoo-javascript
 #: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_breadcrumbs_pbpo
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_home_pbpo
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
 msgid "Policies"
 msgstr "Chính sách"
 
@@ -633,12 +591,6 @@ msgstr "Câu hỏi chính sách: số lần mỗi người mỗi ngày"
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "Published"
 msgstr "Đã công bố"
-
-#. module: pb_me_payai
-#. odoo-javascript
-#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
-msgid "Published. Employees can ask about it."
-msgstr "Đã công bố. Nhân viên có thể hỏi về tệp này."
 
 #. module: pb_me_payai
 #: model:ir.model.fields,field_description:pb_me_payai.field_payroll_ai_config__purpose
@@ -702,12 +654,6 @@ msgstr "Tải lại trang. Nếu vẫn xảy ra, hãy báo quản trị viên."
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "Remove"
 msgstr "Gỡ bỏ"
-
-#. module: pb_me_payai
-#. odoo-javascript
-#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
-msgid "Remove “%s”? Employees can no longer ask about it."
-msgstr "Gỡ bỏ “%s”? Nhân viên sẽ không thể hỏi về tệp này nữa."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -840,8 +786,8 @@ msgid ""
 "The question is kept without your name, so HR can improve the policies. "
 "Nothing records who asked it."
 msgstr ""
-"Câu hỏi được lưu mà không có tên bạn, để phòng nhân sự cải thiện chính "
-"sách. Không có gì ghi lại ai đã hỏi."
+"Câu hỏi được lưu mà không có tên bạn, để phòng nhân sự cải thiện chính sách."
+" Không có gì ghi lại ai đã hỏi."
 
 #. module: pb_me_payai
 #: model:ir.model.fields,field_description:pb_me_payai.field_pb_policy_document__text
@@ -887,19 +833,19 @@ msgstr "Tải lên tệp PDF, Word (.docx) hoặc tệp văn bản."
 #. odoo-javascript
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid ""
-"Upload the handbook and policy files. Employees ask PayAI about them on "
-"their own pages, and PayAI answers only from these words."
+"Upload the handbook and policy files. Employees read them on their own "
+"pages. When PayAI is on, it answers only from these words."
 msgstr ""
-"Tải lên sổ tay nhân viên và các tệp chính sách. Nhân viên hỏi PayAI về "
-"chúng trên trang của mình, và PayAI chỉ trả lời từ những nội dung này."
+"Tải lên sổ tay nhân viên và các tệp chính sách. Nhân viên đọc chúng trên "
+"trang của mình. Khi PayAI đang bật, PayAI chỉ trả lời từ những nội dung này."
 
 #. module: pb_me_payai
 #. odoo-javascript
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "Upload the staff handbook first: it answers most questions people ask."
 msgstr ""
-"Hãy tải lên sổ tay nhân viên trước: sổ tay trả lời hầu hết câu hỏi mọi "
-"người hay hỏi."
+"Hãy tải lên sổ tay nhân viên trước: sổ tay trả lời hầu hết câu hỏi mọi người"
+" hay hỏi."
 
 #. module: pb_me_payai
 #. odoo-javascript
@@ -993,3 +939,135 @@ msgstr "mục"
 #: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
 msgid "used the AI account"
 msgstr "đã dùng tài khoản AI"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "<span>Updated</span>"
+msgstr "<span>Cập nhật</span>"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Ask about a policy"
+msgstr "Hỏi về một chính sách"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_home_pbpo
+msgid "Company rules and guides"
+msgstr "Quy định và hướng dẫn của công ty"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Download"
+msgstr "Tải xuống"
+
+#. module: pb_me_payai
+#. odoo-javascript
+#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
+msgid "Employees can no longer read it."
+msgstr "Nhân viên không còn đọc được tệp này."
+
+#. module: pb_me_payai
+#: model:ir.model.fields,help:pb_me_payai.field_pb_policy_document__published
+msgid ""
+"Employees can open and download this file on their own pages. PayAI also "
+"uses it to answer their questions, when PayAI is on."
+msgstr ""
+"Nhân viên có thể mở và tải tệp này trên trang của họ. PayAI cũng dùng tệp "
+"này để trả lời câu hỏi của họ, khi PayAI đang bật."
+
+#. module: pb_me_payai
+#: model:ir.model.fields,field_description:pb_me_payai.field_pb_policy_document__published
+msgid "Employees can read it"
+msgstr "Nhân viên có thể đọc tệp này"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "No policies yet"
+msgstr "Chưa có chính sách nào"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "No policy has that title. Clear the search to see them all."
+msgstr "Không có chính sách nào có tên đó. Xóa ô tìm kiếm để xem tất cả."
+
+#. module: pb_me_payai
+#. odoo-python
+#: code:addons/pb_me_payai/models/policy_desk.py:0
+msgid ""
+"No words could be read from %(name)s. Employees can still open it, but PayAI"
+" cannot answer from it. To let PayAI use it, upload the original document."
+msgstr ""
+"Không đọc được chữ nào từ %(name)s. Nhân viên vẫn mở được tệp này, nhưng "
+"PayAI không thể trả lời từ tệp này. Để PayAI dùng được, hãy tải lên tài liệu"
+" gốc."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "PDF"
+msgstr "PDF"
+
+#. module: pb_me_payai
+#. odoo-javascript
+#: code:addons/pb_me_payai/static/src/xml/policy_desk.xml:0
+msgid ""
+"PDF with text, Word (.docx) or plain text, up to 10 MB. A file stays private"
+" until you publish it. Once published, employees can read and download it, "
+"and PayAI can answer from it."
+msgstr ""
+"PDF có chữ, Word (.docx) hoặc văn bản thường, tối đa 10 MB. Tệp được giữ "
+"riêng tư cho đến khi bạn công bố. Khi đã công bố, nhân viên có thể đọc và "
+"tải tệp, và PayAI có thể trả lời từ tệp."
+
+#. module: pb_me_payai
+#. odoo-javascript
+#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
+msgid "Published. Employees can read it."
+msgstr "Đã công bố. Nhân viên có thể đọc tệp này."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Read"
+msgstr "Đọc"
+
+#. module: pb_me_payai
+#. odoo-javascript
+#: code:addons/pb_me_payai/static/src/js/policy_desk.js:0
+msgid "Remove “%s”? Employees can no longer read it."
+msgstr "Gỡ bỏ “%s”? Nhân viên sẽ không đọc được tệp này nữa."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Search"
+msgstr "Tìm"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Search by title"
+msgstr "Tìm theo tên"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Text"
+msgstr "Văn bản"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid ""
+"The policies could not be loaded just now. Please try again in a minute."
+msgstr "Chưa tải được các chính sách lúc này. Vui lòng thử lại sau một phút."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "The rules and guides your company has shared with you."
+msgstr "Các quy định và hướng dẫn công ty đã chia sẻ với bạn."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "When HR publishes a policy, it appears here."
+msgstr ""
+"Khi bộ phận Nhân sự công bố một chính sách, chính sách đó sẽ hiện ở đây."
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
+msgid "Word"
+msgstr "Word"

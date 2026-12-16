@@ -165,7 +165,7 @@ class PbPolicyDesk(models.AbstractModel):
         res['note'] = (_("Read %(n)s sections from %(name)s. Publish it when it is ready for employees.",
                          n=doc.section_count, name=doc.name)
                        if doc.section_ids else
-                       _("No words could be read from %(name)s. A scanned file has no words: upload the original document instead.",
+                       _("No words could be read from %(name)s. Employees can still open it, but PayAI cannot answer from it. To let PayAI use it, upload the original document.",
                          name=doc.name))
         return res
 
@@ -175,8 +175,6 @@ class PbPolicyDesk(models.AbstractModel):
         doc = self.env['pb.policy.document'].browse(int(document_id or 0)).exists()
         if not doc or doc.company_id != self.env.company:
             raise UserError(_("That policy is not there any more."))
-        if published and not doc.section_ids:
-            raise UserError(_("No words could be read from this file, so it cannot be published."))
         doc.write({'published': bool(published)})
         return self.get_desk()
 

@@ -189,8 +189,9 @@ class PbPolicyDocument(models.Model):
     language = fields.Selection(LANGS, string='Language', default='any',
                                 required=True)
     published = fields.Boolean(
-        string='Employees can ask about it', default=False,
-        help='Only published files are searched for an employee question.')
+        string='Employees can read it', default=False,
+        help='Employees can open and download this file on their own pages. '
+             'PayAI also uses it to answer their questions, when PayAI is on.')
     department_ids = fields.Many2many(
         'hr.department', string='Only for these departments',
         help='Leave empty for everyone in the company.')

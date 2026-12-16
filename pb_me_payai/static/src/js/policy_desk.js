@@ -145,11 +145,11 @@ export class PbPolicyDesk extends Component {
 
     publish(doc) {
         return this.run("set_published", [doc.id, !doc.published],
-            doc.published ? _t("Employees no longer ask about it.") : _t("Published. Employees can ask about it."));
+            doc.published ? _t("Employees can no longer read it.") : _t("Published. Employees can read it."));
     }
 
     remove(doc) {
-        if (!window.confirm(_t("Remove “%s”? Employees can no longer ask about it.", doc.name))) { return; }
+        if (!window.confirm(_t("Remove “%s”? Employees can no longer read it.", doc.name))) { return; }
         return this.run("remove", [doc.id], _t("Removed."));
     }
 
@@ -157,7 +157,7 @@ export class PbPolicyDesk extends Component {
         const d = this.state.d;
         if (!d.ready) { return _t("Not available yet: this company has no AI account set up."); }
         if (!d.on) { return _t("Off. Employees do not see it."); }
-        if (!d.published) { return _t("On, but no policy is published yet. Employees do not see it until one is."); }
+        if (!d.published) { return _t("On, but PayAI has no published policy it can read yet. Employees cannot ask it questions until there is one."); }
         return _t("On. Employees see Company policies on their own pages.");
     }
 
