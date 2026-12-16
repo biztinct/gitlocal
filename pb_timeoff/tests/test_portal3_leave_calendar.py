@@ -276,6 +276,32 @@ class TestLeaveCalendarFacts(LcFixture, TransactionCase):
         self.assertTrue(cell['more'].startswith('+'))
         self.assertEqual(cell['total'], 7)
 
+    def test_12_half_day_today_is_not_back_tomorrow(self):
+        with patch.object(leave_calendar_mine.PbLeaveCalendarMine, '_lcm_today',
+                          return_value=self.tue):
+            page = self._page(month=self.month)
+        ivan = [p for p in page['away_today'] if p['name'] == 'LC3 Ivan'][0]
+        self.assertEqual(ivan['part_label'], 'Half day')
+        self.assertEqual(ivan['back_label'], '')
+        alice = [p for p in page['away_today'] if p['name'] == 'LC3 Alice'][0]
+        self.assertTrue(alice['back_label'].startswith('Back on'))
+
+    def test_13_today_note_is_true_on_a_day_off(self):
+        def note(day):
+            with patch.object(leave_calendar_mine.PbLeaveCalendarMine, '_lcm_today',
+                              return_value=day):
+                return self._page(month=self.month, q='zzzz-nobody')['today_note']
+        quiet = self.mon + timedelta(days=7)      # a working day, nobody away
+        self.assertEqual(note(quiet), 'Everyone is in today')
+        self.assertEqual(note(self.sat), 'Today is not a working day.')
+        self.assertEqual(note(self.wed), 'Today is a holiday: LC3 Founders Day.')
+
+    def test_14_month_label_and_default_day(self):
+        page = self._page(month=self.month)
+        self.assertEqual(page['month_label'],
+                         '%s %s' % (self.first.strftime('%B'), self.first.year))
+        self.assertTrue(page['day'], 'the opened day always exists')
+
     def test_11_query_count_does_not_grow_with_people(self):
         def count():
             self.env.flush_all()
@@ -395,8 +421,8 @@ class TestLeaveCalendarWords(TransactionCase):
         for name in self.FILES:
             have = {e.msgid for e in polib.pofile(str(root / 'i18n' / name))}
             self.assertFalse(sorted(code - have), name)
-            for sentence in ('Leave calendar', 'Away today', 'Everyone is in today', 'Today',
-                             'Search by name', 'Nobody is away this month.', 'Day by day',
+            for sentence in ('Leave calendar', 'Away today', 'Today',
+                             'Search by name', 'Skip to the day\'s list', 'Nobody is away this month.', 'Day by day',
                              'Your country of work is not set yet. Please ask HR to add it.'):
                 self.assertIn(sentence, have, name)
                 self.assertIn(sentence, view)

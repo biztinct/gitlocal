@@ -5861,7 +5861,8 @@ msgid "Employee portal: who is away in my country"
 msgstr "Cổng nhân viên: ai đang nghỉ ở nước tôi"
 
 #. module: pb_timeoff
-#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
 msgid "Everyone is in today"
 msgstr "Hôm nay mọi người đều đi làm"
 
@@ -5944,3 +5945,26 @@ msgstr "Bạn"
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Your country of work is not set yet. Please ask HR to add it."
 msgstr "Quốc gia làm việc của bạn chưa được đặt. Hãy nhờ bộ phận Nhân sự thêm vào."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "Today is a holiday: %(name)s."
+msgstr "Hôm nay là ngày lễ: %(name)s."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "Today is not a working day."
+msgstr "Hôm nay không phải ngày làm việc."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_calendar_mine.py:0
+msgid "%(month_name)s %(year)s"
+msgstr "Tháng %(month_num)s, %(year)s"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+msgid "Skip to the day's list"
+msgstr "Chuyển đến danh sách ngày đã chọn"

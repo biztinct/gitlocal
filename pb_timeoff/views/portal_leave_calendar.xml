@@ -93,7 +93,7 @@
             <p t-if="not lc['away_today']" class="pblc-allin">
               <t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'check'"/><t t-set="isz" t-value="16"/></t>
               <span t-if="lc['q']">Nobody with that name is away today.</span>
-              <span t-else="">Everyone is in today</span>
+              <span t-else="" t-esc="lc['today_note']"/>
             </p>
             <ul t-else="" class="pblc-faces">
               <li t-foreach="lc['away_today']" t-as="pe" class="pblc-face">
@@ -134,16 +134,17 @@
             <p t-elif="lc['q'] and not lc['visible_any']" class="pblc-quiet">Nobody with that name is away this month.</p>
 
             <!-- == the month grid (wide screens) == -->
-            <div class="pblc-grid" role="grid" t-att-aria-label="lc['month_label']">
-              <div class="pblc-row pblc-row--h" role="row">
-                <span t-foreach="lc['weekdays']" t-as="wd" class="pblc-wd" role="columnheader" t-esc="wd"/>
+            <a class="pbme-btn pblc-skip visually-hidden-focusable" href="#pblc-day">Skip to the day's list</a>
+            <div class="pblc-grid">
+              <div class="pblc-row pblc-row--h">
+                <span t-foreach="lc['weekdays']" t-as="wd" class="pblc-wd" t-esc="wd"/>
               </div>
-              <div t-foreach="lc['weeks']" t-as="wk" class="pblc-row" role="row">
+              <div t-foreach="lc['weeks']" t-as="wk" class="pblc-row">
                 <t t-foreach="wk" t-as="ce">
-                  <div t-if="not ce['in_month']" class="pblc-cell is-out" role="gridcell"/>
-                  <div t-else="" role="gridcell"
+                  <div t-if="not ce['in_month']" class="pblc-cell is-out"/>
+                  <div t-else=""
                        t-attf-class="pblc-cell #{ce['today'] and 'is-today' or ''} #{ce['weekend'] and 'is-off' or ''} #{ce['holiday'] and 'is-hol' or ''} #{ce['selected'] and 'is-sel' or ''}">
-                    <a class="pblc-num" t-att-href="ce['url']" t-att-aria-label="ce['weekday_label']" t-att-aria-current="ce['today'] and 'date' or None"><t t-esc="ce['num']"/></a>
+                    <a class="pblc-num" t-att-href="ce['url']" t-att-aria-label="ce['weekday_label']" t-att-aria-current="ce['today'] and 'date' or None"><span class="pblc-n" t-esc="ce['num']"/></a>
                     <span t-if="ce['holiday']" class="pblc-hol" t-esc="ce['holiday']"/>
                     <ul t-if="ce['shown']" class="pblc-names">
                       <li t-foreach="ce['shown']" t-as="pe" class="pblc-nm"><t t-esc="pe['name']"/><span t-if="pe['part_label']" class="pblc-half" t-esc="pe['part_label']"/></li>

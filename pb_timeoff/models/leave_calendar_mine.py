@@ -257,6 +257,25 @@ class PbLeaveCalendarMine(models.AbstractModel):
             params.append(('q', q))
         return '/my/leave-calendar?%s%s' % (url_encode(params), anchor)
 
+    @api.model
+    def _lcm_today_note(self, emp, today, data):
+        """The true sentence when nobody is away today: a day off for the
+        viewer (weekend, holiday) is not "everyone is in"."""
+        _ = self.env._
+        place = data['places'].get(emp.id)
+        if place:
+            hol = (data['holidays'].get(place, {}).get(today) or [])
+            if hol:
+                return _('Today is a holiday: %(name)s.', name=hol[0]['name'])
+            working = data['working'].get(place[0], set())
+            if len(working) >= LOOKAHEAD_DAYS + 1:        # no fixed hours: Mon-Fri
+                off = today.weekday() >= 5
+            else:
+                off = today not in working
+            if off:
+                return _('Today is not a working day.')
+        return _('Everyone is in today')
+
     # =============================================================== the page
     @api.model
     def page(self, employee, month=None, day=None, q=None):
@@ -275,7 +294,9 @@ class PbLeaveCalendarMine(models.AbstractModel):
         out = {
             'today': today.isoformat(),
             'month': first.strftime('%Y-%m'),
-            'month_label': format_date(self.env, first, date_format='MMMM y'),
+            'month_label': _('%(month_name)s %(year)s',
+                             month_name=format_date(self.env, first, date_format='LLLL'),
+                             month_num=first.month, year=first.year),
             'prev': (_add_months(first, -1).strftime('%Y-%m')
                      if first > _add_months(this, -MONTHS_BACK) else ''),
             'next': (_add_months(first, 1).strftime('%Y-%m')
@@ -330,15 +351,17 @@ class PbLeaveCalendarMine(models.AbstractModel):
 
         # ---- today and the days after (for "Away today")
         ahead_last = today + timedelta(days=LOOKAHEAD_DAYS)
-        ahead = self._lcm_load(list(names), today, ahead_last)
+        ahead = self._lcm_load(list(names), today, ahead_last, extra_ids=[emp.id])
         today_entries = ahead['by_day'].get(today, {})
         strip, strip_total = people_of(today_entries, TODAY_SHOWN)
         for p in strip:
             back = self._lcm_back_on(p['id'], today, ahead)
+            # a half day or part of a day today: the person is back today
             p['back_label'] = (_('Back on %(date)s',
                                  date=format_date(self.env, back, date_format='EEE d MMM'))
-                               if back else '')
+                               if back and not p['part'] else '')
         out['away_today'] = strip
+        out['today_note'] = self._lcm_today_note(emp, today, ahead)
         out['away_today_total'] = strip_total
         more = max(strip_total - len(strip), 0)
         out['away_today_more'] = _('+%(n)s more', n=more) if more else ''
@@ -350,7 +373,12 @@ class PbLeaveCalendarMine(models.AbstractModel):
         except (TypeError, ValueError):
             sel = None
         if sel is None or not (first <= sel <= last):
-            sel = today if first <= today <= last else None
+            if first <= today <= last:
+                sel = today
+            else:
+                # the first day somebody is away, else the 1st: the opened
+                # day's list always exists (the skip link goes to it)
+                sel = min(by_day) if by_day else first
         out['selected'] = sel.isoformat() if sel else ''
 
         def day_cell(d):
