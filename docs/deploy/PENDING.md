@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Attendance matching and November review | In development. Awaiting isolated recalculation, export tests and Chrome. | draft | pb_attendance_policy, pb_time_hub on five where installed | 16 December 11:59 Sydney |
 | Compact holiday calendar and standard holidays | Ready for next combined release. Clone codex1612 passed 37 tests. Chrome 1589, 1694 (1210 panel), 1440 and 390 px. Demo India 2026 empty then 18 standard holidays edited and published by HR manager, duplicate check, December, country switch, read-only views and 7.41 to 1 year contrast verified. | d31e94eb6 | pb_timeoff 19.0.1.24.5, pb_settings 19.0.1.22.3 across all five where installed | 16 December 11:56 Sydney, morning release already used |
 
 ## Released
