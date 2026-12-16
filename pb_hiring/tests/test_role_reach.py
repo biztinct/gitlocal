@@ -436,7 +436,10 @@ class TestReachCandidate(PrivacyCase):
         offer = self._draft()
         offer.sudo().write({'state': 'sent'})
         studio = self.env['pb.hiring.role.studio'].with_user(self.recruiter)
-        for reach, ids in [('one', []), ('several', [self.india.id, self.env.ref('base.sg').id])]:
+        for state, reach, ids in [
+                (state, reach, ids) for state in ('sent', 'joined')
+                for reach, ids in [('one', []), ('several', [self.india.id, self.env.ref('base.sg').id])]]:
+            offer.sudo().write({'state': state})
             res = studio.save(self.req.id, dict(pb_reach=reach, pb_reach_country_ids=ids))
             self.assertFalse(res['ok'], res)
             self.assertEqual(res['field'], 'pb_reach')

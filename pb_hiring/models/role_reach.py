@@ -134,7 +134,8 @@ class RoleReach(models.Model):
         wider._pb_lock_reach()
         offers = self.env['pb.hiring.offer'].sudo().search([
             ('requisition_id', 'in', wider.ids),
-            ('state', 'in', ('draft', 'submitted', 'manager_ok', 'hr_ok', 'sent', 'accepted', 'signed'))])
+            ('state', 'in', ('draft', 'submitted', 'manager_ok', 'hr_ok', 'sent', 'accepted',
+                              'signed', 'joined'))])
         if not offers:
             return super().write(vals)
         before = {r.id: (r.pb_reach, set(r.pb_reach_country_ids.ids)) for r in wider}
@@ -154,7 +155,7 @@ class RoleReach(models.Model):
             excludes = ((previous != 'one' and role.pb_reach == 'one' and country != role.country_id)
                         or (narrowed and country not in role.pb_reach_country_ids))
             if country and (country != offer._pb_hire_country()
-                            or (excludes and offer.state in ('sent', 'accepted', 'signed'))):
+                            or (excludes and offer.state in ('sent', 'accepted', 'signed', 'joined'))):
                 if offer.state in ('submitted', 'manager_ok', 'hr_ok'):
                     raise ValidationError(_("Keep the country of the offer sent for sign-off."))
                 raise ValidationError(_("Keep the country of the offer that has already gone out."))
