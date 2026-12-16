@@ -6,6 +6,7 @@ here: planned vs entered vs worked_hours, an empty day, an unplanned day, and
 the two access rails (non-officer, cross-company).
 """
 
+from unittest.mock import patch
 from datetime import date, datetime, time, timedelta
 
 from odoo.exceptions import AccessError
@@ -185,7 +186,9 @@ class TestTimeHubFacade(TransactionCase):
         empty = self.env['hr.department'].create({
             'name': 'P1a Empty', 'company_id': self.company.id})
         self._shift(self._day(0))          # belongs to self.dept, not `empty`
-        s = self.Hub.get_hub_summary(empty.id, self.week.isoformat())
+        # A real company can have unrelated clock alerts even in an empty department.
+        with patch.object(type(self.Hub), '_extra_ribbon', return_value=[]):
+            s = self.Hub.get_hub_summary(empty.id, self.week.isoformat())
         self.assertEqual(s['open_exceptions'], 0)
         self.assertEqual(s['ribbon']['tone'], 'green')
         self.assertEqual(s['lens_counts']['exceptions'], 0)

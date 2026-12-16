@@ -111,3 +111,24 @@ class TestTimeReview(TransactionCase):
             self.assertNotEqual(regular['E8'].attrib['s'], regular['F8'].attrib['s'])
             self.assertIn('Daily Regular', z.read('xl/workbook.xml').decode())
             self.assertIn('Daily Overtime', z.read('xl/workbook.xml').decode())
+
+    def test_paid_holiday_estimate_and_incomplete_day(self):
+        row = dict(code='A', name='Employee', department='', days={
+            '2026-11-01': dict(holiday='Example', requests=[], holiday_off=True),
+            '2026-11-02': dict(holiday='Example', requests=[])})
+        result = self.review._holiday_detail([row])
+        self.assertEqual(result[0][9], 1)
+        self.assertIsNone(result[1][9])
+
+    def test_probation_report_separates_dates_once(self):
+        if 'pb.work.arrangement' not in self.env:
+            self.skipTest('No work arrangements')
+        self.env['pb.work.arrangement'].create({'employee_id': self.emp.id,
+            'company_id': self.env.company.id, 'kind': 'probation', 'date_from': '2026-11-01',
+            'date_to': '2026-11-02', 'reason': 'Test period'})
+        self.ot('2026-11-02', 2)
+        self.ot('2026-11-03', 3)
+        rows = self.review._data('2026-11-01', '2026-11-03', self.filters)['rows']
+        result = self.review._employment_rows(rows, date(2026, 11, 1), date(2026, 11, 3))
+        self.assertEqual([(r['period'], r['totals']['overtime']) for r in result],
+                         [('Probation', 2), ('Outside probation', 3)])

@@ -165,6 +165,18 @@ class WorkRules(models.Model):
         self._scope(True)
         rows = self.env['pb.work.recalculation'].sudo().search([
             ('rule_id', '=', self.id), ('state', '=', 'review')])
+        # Revisit automatically selected overnight shifts and generated holiday
+        # requests as well. Earlier matches may have consumed the next arrival.
+        # The queue still checks freezes, approval and newer rules for each day.
+        if self.values.get('shift_choice') == 'auto':
+            templates = self.env['hr.shift.template'].sudo().browse(self.values.get('match_templates', [])).exists()
+            nights = templates.filtered(lambda t: t.end_hour < t.start_hour)
+            rows |= self.env['pb.work.recalculation'].sudo().search([
+                ('rule_id', '=', self.id), ('state', '=', 'done'),
+                ('roster_id.state', '=', 'published'), ('roster_id.pb_corrected_in', '=', False),
+                ('roster_id.pb_work_shift_confirmed', '=', False),
+                ('roster_id.pb_work_auto_matched', '=', True), '|',
+                ('roster_id.pb_day_kind', '=', 'holiday'), ('roster_id.shift_template_id', 'in', nights.ids)])
         rows.write({'state': 'queued', 'note': False})
         self.env.ref('pb_attendance_policy.cron_work_recalculation').sudo()._trigger()
         return self.attendance_progress()
@@ -430,6 +442,20 @@ class WorkRoster(models.Model):
         except (pytz.AmbiguousTimeError, pytz.NonExistentTimeError):
             return {'error': _('A clock-change time needs HR review.')}
         points.update(pytz.utc.localize(p.punch_utc).astimezone(zone) for p in ledger)
+        # No attendance row or synthetic clock-out on a paid day off. A single
+        # punch, even outside the usual shift, still needs investigation.
+        if (self.state == 'published' and policy.state == 'active' and self.pb_day_kind == 'holiday' and not self.pb_attendance_id
+                and not any(p.date() == self.date for p in points)
+                and self.date in self.env['pb.clock.payroll']._holidays(
+                    self.employee_id, self.date, self.date).get(self.employee_id.id, {})):
+            return {'holiday_off': True}
+        # A verified overnight finish belongs to the preceding work date.
+        preceding = self.search([('employee_id', '=', self.employee_id.id),
+            ('date', '=', self.date-timedelta(days=1)), ('state', 'in', ['published', 'completed']),
+            ('pb_attendance_id.check_out', '>=', midnight.astimezone(pytz.utc).replace(tzinfo=None))])
+        for previous in preceding:
+            finish = pytz.utc.localize(previous.pb_attendance_id.check_out).astimezone(zone)
+            points = {p for p in points if p > finish}
         candidates = []
         for rule in policy.shift_ids.filtered(lambda r: r.template_id.id in rules.values.get('match_templates', [])):
             template = rule.template_id
@@ -447,9 +473,19 @@ class WorkRoster(models.Model):
                 continue
             score = abs((inside[0]-start).total_seconds())/60
             finish = abs((inside[-1]-end).total_seconds())/60
-            candidates.append((score, finish, template.id, start, max(end, inside[-1])))
+            candidates.append((score, finish, template.id, start, max(end, inside[-1]), inside[0], inside[-1]))
         if not candidates:
             return {'error': _('No clear shift match. Check the punches and choose the shift in Review roster.')}
+        # Compare starts against the same first punch. A day shift's last
+        # punch cannot also open a night shift ending on tomorrow's arrival.
+        first = min(c[5] for c in candidates)
+        if any(midnight <= p < first for p in points):
+            return {'error': _('An earlier punch needs review. Check the previous night and the start of this shift.')}
+        first_matches = [c for c in candidates if c[5] == first]
+        if any(c[5] != first and c[5] not in {m[6] for m in first_matches}
+               and c[6] > max(m[6] for m in first_matches) for c in candidates):
+            return {'error': _('More than one shift could fit. Choose the shift in Review roster.')}
+        candidates = first_matches
         starts = sorted({c[3] for c in candidates})
         best_by_start = [min((c for c in candidates if c[3] == start), key=lambda c: (c[1], c[2])) for start in starts]
         best_by_start.sort(key=lambda c: (c[0], c[1], c[2]))
@@ -467,12 +503,25 @@ class WorkRoster(models.Model):
             reqs = self.env['hr.overtime.request'].search([('employee_id', '=', self.employee_id.id), ('date', '=', self.date), ('state', 'in', ['approved', 'submitted'])])
             if not reqs and self.state == 'published':
                 match = self._work_match(rules)
+                if match.get('holiday_off'):
+                    self.with_context(_attendance_calc=_CALC_TOKEN).write({
+                        'pb_calculation_status': 'Paid holiday without punches'})
+                    return True
                 if match.get('error'):
                     self.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_calculation_status': match['error']})
                     return False
                 values = dict(match, pb_work_auto_matched=True)
                 if any((self[k].id if self._fields[k].type == 'many2one' else self[k]) != v for k, v in values.items()):
-                    self.with_context(_attendance_calc=_CALC_TOKEN).write(values)
+                    # Do not leave a guessed overnight window on the roster
+                    # when validation fails. It would also block the next day.
+                    with self.env.cr.savepoint() as sp:
+                        self.with_context(_attendance_calc=_CALC_TOKEN).write(values)
+                        if super()._process_calculation():
+                            return True
+                        status = self.pb_calculation_status
+                        sp.rollback()
+                    self.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_calculation_status': status})
+                    return False
         return super()._process_calculation()
 
     def _policy_breaks(self, rule, start):

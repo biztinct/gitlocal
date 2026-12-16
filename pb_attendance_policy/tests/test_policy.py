@@ -307,3 +307,52 @@ class TestPolicy(TransactionCase):
         self.assertTrue(self.roster.pb_work_auto_matched)
         self.assertEqual(self.roster.pb_normal_hours, 8)
         self.assertEqual(self.roster.pb_overtime_hours, 4)
+
+    def test_day_finish_is_not_a_second_shift_start(self):
+        from ..models.work_rules import defaults
+        night = self.template.copy({'name': 'Overnight', 'code': 'TEST-NIGHT',
+            'start_hour': 19.5, 'end_hour': 4.5, 'is_overnight': True})
+        self.policy.write({'shift_ids': [Command.create({'template_id': night.id,
+            'normal_end_offset': 9., 'break_start_offset': 4., 'break_hours': 1.})]})
+        v = dict(defaults(), shift_choice='auto', match_templates=[self.template.id, night.id])
+        self.env['pb.clock.connector.event'].sudo().create({'connector_id': self.connector.id,
+            'row_hash': 'policy-next', 'state': 'ready', 'user_code': self.employee.barcode,
+            'punch_local': self.start_local+timedelta(days=1), 'raw_json': '{}'})
+        events = self.env['pb.clock.connector.event'].search([('connector_id', '=', self.connector.id)], order='punch_local')
+        events[0].punch_local = self.start_local-timedelta(hours=1)
+        events[1].punch_local = self.start_local+timedelta(hours=12)
+        match = self.roster._work_match(SimpleNamespace(values=v))
+        self.assertEqual(match['shift_template_id'], self.template.id)
+        events[0].punch_local = self.start_local+timedelta(hours=5)
+        self.assertIn('error', self.roster._work_match(SimpleNamespace(values=v)))
+
+    def test_paid_holiday_without_punches_and_one_punch(self):
+        from ..models.work_rules import defaults
+        self.roster.pb_day_kind = 'holiday'
+        self.policy.action_activate()
+        self.roster.action_publish()
+        v = dict(defaults(), shift_choice='auto', match_templates=[self.template.id])
+        events = self.env['pb.clock.connector.event'].search([('connector_id', '=', self.connector.id)])
+        with patch.object(type(self.env['pb.clock.payroll']), '_holidays',
+                          return_value={self.employee.id: {self.day: 'Paid holiday'}}):
+            events[0].punch_local = self.start_local+timedelta(days=2)
+            self.assertIn('error', self.roster._work_match(SimpleNamespace(values=v)))
+            events[1].punch_local = self.start_local+timedelta(days=3)
+            self.assertTrue(self.roster._work_match(SimpleNamespace(values=v))['holiday_off'])
+        self.assertFalse(self.roster.pb_attendance_id)
+
+    def test_generated_holiday_uses_company_country_if_missing(self):
+        self.env.company.country_id = self.env.ref('base.vn')
+        self.employee.country_id = False
+        cfg = self.env['hr.overtime.config']
+        data = dict(company_id=self.env.company.id, overtime_type='holiday', name='Holiday')
+        cfg.create(dict(data, rate_multiplier=2.5))
+        specific = cfg.create(dict(data, country_id=self.env.company.country_id.id, rate_multiplier=3.))
+        self.roster.pb_day_kind = 'holiday'
+        self.policy.action_activate()
+        self.roster.action_publish()
+        self.roster.action_recalculate()
+        req = self.env['hr.overtime.request'].search([('pb_policy_roster_id', '=', self.roster.id),
+                                                       ('overtime_type', '=', 'holiday')])
+        self.assertEqual(req.overtime_config_id, specific)
+        self.assertEqual(req.rate_multiplier, 3.)

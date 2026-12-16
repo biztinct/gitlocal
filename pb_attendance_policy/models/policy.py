@@ -348,6 +348,8 @@ class Roster(models.Model):
             ('punch_utc', '<=', high.astimezone(pytz.utc).replace(tzinfo=None)),
             ('state', 'in', ['matched', 'paired', 'middle', 'held', 'ignored_duplicate_tap'])])
         points.extend(pytz.utc.localize(p.punch_utc).astimezone(zone) for p in ledger)
+        if any(p.attendance_id and p.attendance_id != self.pb_attendance_id for p in ledger):
+            return {'error': 'A punch is already linked to other attendance. Review both shifts.'}
         if self.pb_corrected_in and self.pb_corrected_out:
             points = [pytz.utc.localize(dt).astimezone(zone) for dt in (self.pb_corrected_in, self.pb_corrected_out)]
             if points[0] < low or points[-1] > high:
@@ -458,13 +460,21 @@ class Roster(models.Model):
                     company_id=self.company_id.id, date=self.date, overtime_type='night', pb_policy_roster_id=self.id))
         elif night:
             night.unlink()
+        # Refresh stored draft rates on recalculation, including old rows
+        # created without a nationality. Approved requests are guarded above.
+        existing.exists()._compute_overtime_config()
         self.with_context(_attendance_calc=_CALC_TOKEN).write({
             'pb_category': result['category'],
             'pb_attendance_id': row.id, 'pb_calculation_json': raw,
             'pb_calculation_status': result.get('overtime_review') or 'In timesheets; attendance and overtime approval required',
             'pb_normal_hours': result['normal_hours'], 'pb_overtime_hours': hours,
             'pb_deduction_hours': result['penalty_hours'], 'pb_worked_hours': result['worked_hours']})
-        for p in self.env['pb.clock.punch'].browse(result['source_punch_ids']):
+        Punch = self.env['pb.clock.punch']
+        current = Punch.browse(result['source_punch_ids'])
+        previous = Punch.search([('attendance_id', '=', row.id), ('state', 'in', ['paired', 'middle'])])
+        for p in previous - current:
+            Pair._apply(p, {'attendance_id': False, 'work_day': False, 'state': 'matched', 'note': False})
+        for p in current:
             Pair._apply(p, {'attendance_id': row.id, 'work_day': self.date,
                 'state': 'paired' if p.punch_utc in (ci, co) else 'middle', 'note': False})
         return True
@@ -639,6 +649,15 @@ class Attendance(models.Model):
 class Overtime(models.Model):
     _inherit = 'hr.overtime.request'
     pb_policy_roster_id = fields.Many2one('hr.shift.planning', readonly=True, copy=False, ondelete='restrict')
+
+    @api.depends('overtime_type', 'company_id')
+    def _compute_overtime_config(self):
+        super()._compute_overtime_config()
+        for req in self:
+            if (req.pb_policy_roster_id and not req.employee_id.sudo().country_id
+                    and req.company_id.country_id):
+                req.overtime_config_id = self.env['hr.overtime.config']._pb_pick(
+                    req.overtime_type, req.company_id.country_id, req.company_id)
 
     @api.model_create_multi
     def create(self, vals_list):
