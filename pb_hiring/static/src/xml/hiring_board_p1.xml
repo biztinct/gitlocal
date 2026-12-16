@@ -20,7 +20,7 @@
           <h1 class="pbhr-role-h1">
             <t t-if="state.drawer" t-esc="state.drawer.title"/>
             <t t-else="">Opening the role…</t>
-            <span t-if="state.drawer and (state.drawer.country or state.drawer.location)" class="pbhr-role-where"> · <t t-esc="state.drawer.country or state.drawer.location"/></span>
+            <span t-if="state.drawer and (state.drawer.where or state.drawer.country or state.drawer.location)" class="pbhr-role-where"> · <t t-esc="state.drawer.where or state.drawer.country or state.drawer.location"/></span>
           </h1>
           <div t-if="state.drawer" class="pbhr-role-chips">
             <!-- OPENROLE P6: the team and the seats are set-up; the hiring team changes them in the set-up -->
@@ -258,6 +258,7 @@
         <t t-elif="cd.waiting" t-esc="cd.waiting"/>
         <t t-else="" t-esc="cd.sub"/>
       </div>
+      <small t-if="cd.reach_note" class="pbhr-reach-note" t-esc="cd.reach_note"/>
       <div t-if="cd.chips.length" class="pbhr-kc-chips">
         <span t-foreach="cd.chips" t-as="ch" t-key="ch_index" class="pbhr-kc-chip" t-att-class="ch.tone ? 'is-' + ch.tone : ''" t-esc="ch.label"/>
       </div>
@@ -300,6 +301,7 @@
             <span class="pbhr-cand-av" t-att-class="'pbhr-av--' + (cand.id % 6)" t-esc="initials(cand.name)"/>
             <div class="pbhr-cd-id">
               <h2 t-esc="cand.name"/>
+              <small t-if="cand.reach_note" class="pbhr-reach-note" t-esc="cand.reach_note"/>
               <div class="pbhr-cd-sub"><t t-esc="cand.role"/> · <b t-esc="cand.stage"/></div>
             </div>
             <button t-if="cand.can_recruit and cand.share" type="button" class="pbhr-p4-hero" t-att-class="{ 'is-on': !cand.share.private, 'is-flash': isFlash(cand.id) }" t-on-click="() =&gt; this.openShare([cand.id])" title="Share with… (S)"><t t-out="ic(cand.share.private ? 'lock' : 'share2',11)"/> <t t-esc="candLockTitle(cand)"/></button>
@@ -319,7 +321,7 @@
             <t t-if="cand.location"><span>Based in</span><b t-esc="cand.location"/></t>
             <t t-if="cand.email and cand.can_recruit"><span>Email</span><b t-esc="cand.email"/></t>
             <t t-if="cand.phone and cand.can_recruit"><span>Phone</span><b t-esc="cand.phone"/></t>
-            <t t-if="cand.money and cand.money.expected"><span>Expects</span><b><t t-esc="money(cand.money.expected, cand.money.currency)"/> <span class="pbhr-lock"><t t-out="ic('lock',10)"/> <t t-esc="cand.money_who or tr('Recruiters and you')"/></span><small t-if="cand.money.about" class="pbhr-about" t-esc="cand.money.about"/></b></t>
+            <t t-if="cand.money and cand.money.expected"><span>Expects</span><b><t t-esc="money(cand.money.expected, cand.money.currency)"/><span class="pbhr-lock"><t t-out="ic('lock',10)"/> <t t-esc="cand.money_who or tr('Recruiters and you')"/></span><small t-if="cand.money.about" class="pbhr-about" t-esc="cand.money.about"/></b></t>
             <t t-if="cand.linkedin and !cand.can_recruit"><span>LinkedIn</span><b><a t-att-href="cand.linkedin" target="_blank" rel="noopener noreferrer" t-esc="cand.linkedin"/></b></t>
             <t t-if="cand.portfolio and !cand.can_recruit"><span>Portfolio</span><b><a t-att-href="cand.portfolio" target="_blank" rel="noopener noreferrer" t-esc="cand.portfolio"/></b></t>
             <t t-if="cand.screen_label"><span>First look</span><b t-esc="cand.screen_label"/></t>

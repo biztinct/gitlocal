@@ -96,9 +96,24 @@ class PbHiringRequestPages(http.Controller):
             [('active', '=', True)], ['name'], order='name')
         countries = env['res.country'].sudo().search_read(
             [], ['name'], order='name')
+        # Only active country IDs for this role's company, to order the list.
+        usual = env['pb.hiring.country.rule'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True)]).country_id | company.country_id
+        rec._pb_rank_countries(countries)
+        countries.sort(key=lambda c: c['id'] not in usual.ids)
         return {'departments': sorted(depts, key=lambda d: d['name'] or ''),
                 'people': people, 'others': others,
                 'currencies': currencies, 'countries': countries,
+                # Use the website reader's language even on existing translated views.
+                'reach': [('one', env._("One country")), ('several', env._("Several countries")),
+                          ('anywhere', env._("Anywhere"))],
+                'country': env._("Country"), 'choose': env._("Choose…"),
+                'question': env._("Where can this person work?"),
+                'minimum': env._("Choose at least two countries."),
+                'work_countries': env._("Countries where they can work"),
+                'team_question': env._("Which country's team handles this role?"),
+                'team_help': env._("This decides the recruiter, the talent lead and the sign-off."),
+                'team': env._("Team handling the role"),
                 'role_types': ROLE_TYPES}
 
     def _values(self, token, rec, status, problem=''):
@@ -152,7 +167,7 @@ class PbHiringRequestPages(http.Controller):
         return self._render(token, rec, status, problem)
 
     @http.route('/hiring/r/<string:token>/save', type='http', auth='public',
-                methods=['POST'], csrf=False, sitemap=False)
+                website=True, methods=['POST'], csrf=False, sitemap=False)
     def hiring_request_save(self, token, **post):
         """One field (or a few) saved. JSON in, JSON out. `csrf=False` for
         the reason every token page has it: the visitor has no session."""
@@ -169,7 +184,8 @@ class PbHiringRequestPages(http.Controller):
             data = request.httprequest.get_json(silent=True) or post or {}
             if not isinstance(data, dict):
                 data = {}
-            self._actor(rec)._page_save(data)
+            with request.env.cr.savepoint():
+                self._actor(rec)._page_save(data)
         except UserError as exc:
             return self._json({'ok': False, 'error': str(exc)}, status=400)
         except Exception:               # noqa: BLE001 — never a traceback
@@ -181,7 +197,7 @@ class PbHiringRequestPages(http.Controller):
         questions = rec._page_questions()
         tone, note = rec._page_budget_note()
         return self._json({
-            'ok': True, 'answered': sum(1 for _k, ok in questions if ok),
+            'ok': True, 'where': rec._pb_where_words(), 'answered': sum(1 for _k, ok in questions if ok),
             'total': len(questions), 'answers': dict(questions),
             'budget_note': note, 'budget_tone': tone,
             'missing': rec._missing_for_send_in(),
@@ -224,7 +240,10 @@ class PbHiringRequestPages(http.Controller):
                          if not hasattr(v, 'filename')}
             if 'is_confidential' not in fields_in:
                 fields_in['is_confidential'] = ''
-            actor._page_save(fields_in)
+            if 'pb_reach' in fields_in:
+                fields_in['pb_reach_country_ids'] = request.httprequest.form.getlist('pb_reach_country_ids')
+            with request.env.cr.savepoint():
+                actor._page_save(fields_in)
             actor._request_send_in(by_employee=rec.asked_employee_id
                                    or rec.requested_by_id)
         except (UserError, AccessError) as exc:

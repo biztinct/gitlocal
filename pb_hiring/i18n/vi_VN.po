@@ -6061,6 +6061,9 @@ msgstr "Tất cả phòng ban"
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__country_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__country_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset__country_id
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
 msgid "Country"
 msgstr "Quốc gia"
 
@@ -9686,8 +9689,11 @@ msgstr "Quản lý khu vực"
 
 #. module: pb_hiring
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/controllers/request_pages.py:0
 msgid "Choose…"
 msgstr "Chọn…"
 
@@ -37129,7 +37135,9 @@ msgid "Roles I recruit"
 msgstr "Vị trí tôi phụ trách"
 
 #. module: pb_hiring
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "Salary currency"
 msgstr "Đồng tiền trả lương"
 
@@ -39665,9 +39673,11 @@ msgid "Set on the four templates the product ships, so a re-seed can recognise t
 msgstr "Đánh dấu bốn mẫu có sẵn để hệ thống nhận ra khi cập nhật. Mẫu do người dùng tạo để trống mục này."
 
 #. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/premium_views.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
-msgid "Starts in the role country’s currency. Changing it keeps the pay amounts you entered. Review them before sending the offer."
-msgstr "Ban đầu dùng đồng tiền của quốc gia nơi tuyển. Khi đổi loại tiền, các số tiền đã nhập vẫn giữ nguyên. Hãy kiểm tra trước khi gửi thư mời."
+msgid "The starting currency is the currency of the country that employs them. Changing the currency keeps the amounts you entered. Check them before sending the offer."
+msgstr "Ban đầu dùng đồng tiền của quốc gia tuyển dụng người này. Khi đổi loại tiền, các số tiền đã nhập vẫn giữ nguyên. Hãy kiểm tra trước khi gửi thư mời."
 
 #. module: pb_hiring
 #: model:ir.model.fields,help:pb_hiring.field_res_company__pb_budget_flag_user_ids
@@ -39807,8 +39817,8 @@ msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/seed_translations.py:0
-msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    would like <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> to help find\n                    a <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object.country_id\"> in <t t-out=\"object.country_id.name or ''\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">We would like to close it by <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Open the role and put someone forward</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Put candidates forward on the portal, with their CV and their\n                    agreement. We cannot accept somebody who is already a candidate\n                    with us or who applied in the last six months; the portal tells\n                    you the date if so.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
-msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    muốn nhờ <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> hỗ trợ tuyển <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object.country_id\"> tại <t t-out=\"object.country_id.name or ''\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">Chúng tôi muốn tuyển xong trước <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Mở vị trí và giới thiệu ứng viên</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Hãy gửi hồ sơ ứng viên qua cổng thông tin, kèm CV và sự đồng ý của họ. Chúng tôi không thể tiếp nhận lại người đang là ứng viên hoặc đã ứng tuyển trong sáu tháng qua. Cổng thông tin sẽ hiển thị ngày nếu gặp trường hợp này.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    would like <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> to help find\n                    a <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object._pb_where_words()\"> in <t t-out=\"object._pb_where_words()\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">We would like to close it by <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Open the role and put someone forward</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Put candidates forward on the portal, with their CV and their\n                    agreement. We cannot accept somebody who is already a candidate\n                    with us or who applied in the last six months; the portal tells\n                    you the date if so.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    muốn nhờ <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> hỗ trợ tuyển <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object._pb_where_words()\"> tại <t t-out=\"object._pb_where_words()\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">Chúng tôi muốn tuyển xong trước <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Mở vị trí và giới thiệu ứng viên</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Hãy gửi hồ sơ ứng viên qua cổng thông tin, kèm CV và sự đồng ý của họ. Chúng tôi không thể tiếp nhận lại người đang là ứng viên hoặc đã ứng tuyển trong sáu tháng qua. Cổng thông tin sẽ hiển thị ngày nếu gặp trường hợp này.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
 
 #. module: pb_hiring
 #. odoo-python
@@ -39951,8 +39961,8 @@ msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/seed_translations.py:0
-msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> is on your\n                    desk: the hiring rule for its country names you as the\n                    recruiter.\n                </p>\n                <ul>\n                    <li>Part of the business:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>How many:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object.location or object.country_id\">Where:\n                        <strong><t t-out=\"object.location or object.country_id.name or ''\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Wanted by:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">For:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Open <strong>Hiring</strong> in Payobook; the role is on\n                    the home page. You can publish it and meet candidates\n                    straight away — the hiring request only has to be agreed\n                    before an offer is sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
-msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> được giao cho bạn theo quy tắc tuyển dụng của quốc gia này.\n                </p>\n                <ul>\n                    <li>Đơn vị:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>Số người:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object.location or object.country_id\">Địa điểm:\n                        <strong><t t-out=\"object.location or object.country_id.name or ''\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Cần tuyển trước:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">Tuyển cho:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Mở <strong>Tuyển dụng</strong> trong Payobook. Vị trí nằm trên trang chính. Bạn có thể đăng tin và gặp ứng viên ngay. Chỉ cần duyệt yêu cầu trước khi gửi thư mời nhận việc.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> is on your\n                    desk: the hiring rule for its country names you as the\n                    recruiter.\n                </p>\n                <ul>\n                    <li>Part of the business:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>How many:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object._pb_where_words(with_location=True)\">Where:\n                        <strong><t t-out=\"object._pb_where_words(with_location=True)\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Wanted by:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">For:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Open <strong>Hiring</strong> in Payobook; the role is on\n                    the home page. You can publish it and meet candidates\n                    straight away — the hiring request only has to be agreed\n                    before an offer is sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> được giao cho bạn theo quy tắc tuyển dụng của quốc gia này.\n                </p>\n                <ul>\n                    <li>Đơn vị:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>Số người:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object._pb_where_words(with_location=True)\">Địa điểm:\n                        <strong><t t-out=\"object._pb_where_words(with_location=True)\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Cần tuyển trước:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">Tuyển cho:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Mở <strong>Tuyển dụng</strong> trong Payobook. Vị trí nằm trên trang chính. Bạn có thể đăng tin và gặp ứng viên ngay. Chỉ cần duyệt yêu cầu trước khi gửi thư mời nhận việc.\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
 
 #. module: pb_hiring
 #. odoo-python
@@ -40011,8 +40021,8 @@ msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/seed_translations.py:0
-msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    We are hiring\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object.location or object.country_id\">,\n                    <t t-out=\"object.location or object.country_id.name or ''\"/></t>).\n                    If you know somebody good, put them forward — it takes a\n                    minute and you can follow how far they get.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Refer someone\n                    </a>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
-msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Chúng tôi đang tuyển\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object.location or object.country_id\">,\n                    <t t-out=\"object.location or object.country_id.name or ''\"/></t>). Nếu biết người phù hợp, hãy giới thiệu họ. Chỉ mất một phút và bạn có thể theo dõi tiến độ của họ.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Giới thiệu ứng viên\n                    </a>\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    We are hiring\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object._pb_where_words(with_location=True)\">,\n                    <t t-out=\"object._pb_where_words(with_location=True)\"/></t>).\n                    If you know somebody good, put them forward — it takes a\n                    minute and you can follow how far they get.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Refer someone\n                    </a>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Xin chào,</p>\n                <p>\n                    Chúng tôi đang tuyển\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object._pb_where_words(with_location=True)\">,\n                    <t t-out=\"object._pb_where_words(with_location=True)\"/></t>). Nếu biết người phù hợp, hãy giới thiệu họ. Chỉ mất một phút và bạn có thể theo dõi tiến độ của họ.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Giới thiệu ứng viên\n                    </a>\n                </p>\n                <br/>\n                Nhóm tuyển dụng\n            </div>\n        "
 
 #. module: pb_hiring
 #. odoo-python
@@ -41964,3 +41974,195 @@ msgstr "Chưa thể đối chiếu yêu cầu này với ngân sách."
 #: code:addons/pb_hiring/models/requisition.py:0
 msgid "This request is priced in %(asked)s and the budget for %(dept)s is kept in %(held)s."
 msgstr "Yêu cầu này tính bằng %(asked)s còn ngân sách của %(dept)s được ghi bằng %(held)s."
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_reach
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_reach
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Where can this person work?"
+msgstr "Người này có thể làm việc ở đâu?"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__pb_reach__one
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "One country"
+msgstr "Một quốc gia"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__pb_reach__several
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Several countries"
+msgstr "Nhiều quốc gia"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__pb_reach__anywhere
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Anywhere"
+msgstr "Bất cứ đâu"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_reach_country_ids
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Countries where they can work"
+msgstr "Các quốc gia có thể làm việc"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "Anywhere in the world"
+msgstr "Bất cứ đâu trên thế giới"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "%(places)s or %(last)s"
+msgstr "%(places)s hoặc %(last)s"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "%(places)s and %(count)s more"
+msgstr "%(places)s và %(count)s quốc gia khác"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Which country's team handles this role?"
+msgstr "Nhóm ở quốc gia nào phụ trách vị trí này?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "This decides the recruiter, the talent lead and the sign-off."
+msgstr "Lựa chọn này xác định người tuyển dụng, trưởng nhóm tuyển dụng và quy trình phê duyệt."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Team handling the role"
+msgstr "Nhóm phụ trách vị trí"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: code:addons/pb_hiring/static/src/js/role_studio.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Choose at least two countries."
+msgstr "Chọn ít nhất hai quốc gia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "Choose where this person can work."
+msgstr "Chọn nơi người này có thể làm việc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "Choose countries from the list."
+msgstr "Chọn quốc gia trong danh sách."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "Choose Several countries to keep this list."
+msgstr "Chọn Nhiều quốc gia để giữ danh sách này."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep the country of the offer that has already gone out."
+msgstr "Giữ lại quốc gia trong thư mời làm việc đã gửi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/forms_p2.py:0
+msgid "Lives outside this role's countries"
+msgstr "Sống ngoài các quốc gia của vị trí này"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/models/offer.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_hire_country_id
+msgid "Country that employs them"
+msgstr "Quốc gia tuyển dụng người này"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+msgid "Choose the country that employs them before sending the offer."
+msgstr "Chọn quốc gia tuyển dụng trước khi gửi thư mời làm việc."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "You can only choose a country on a draft offer for several countries or anywhere."
+msgstr "Bạn chỉ có thể chọn quốc gia trong thư mời làm việc nháp cho vị trí ở nhiều quốc gia hoặc bất cứ đâu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep the country of the offer sent for sign-off."
+msgstr "Giữ nguyên quốc gia trong thư mời làm việc đã gửi để phê duyệt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "Someone else is updating this role. Please try again in a moment."
+msgstr "Có người khác đang cập nhật vị trí này. Vui lòng thử lại sau giây lát."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_hire_country_options
+msgid "Employing countries"
+msgstr "Các quốc gia tuyển dụng"

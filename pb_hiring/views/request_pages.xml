@@ -74,7 +74,7 @@
               <h1 class="pbrq-h1" t-esc="rec.title"/>
               <p class="pbrq-sub">
                 <t t-if="rec.department_id"><t t-esc="rec.department_id.name"/></t>
-                <t t-if="rec.country_id"> · <t t-esc="rec.country_id.name"/></t>
+                <span id="pbrq-where"><t t-if="rec._pb_where_words()"> · <t t-esc="rec._pb_where_words()"/></t></span>
                 <t t-if="rec.headcount"> · <t t-esc="rec.headcount"/> <t t-if="rec.headcount == 1">person</t><t t-else="">people</t></t>
               </p>
               <div class="pbrq-ask" t-if="rec.asked_by_id">
@@ -110,6 +110,25 @@
                   <t t-set="qtitle" t-value="'The role'"/>
                   <t t-set="qhelp" t-value="'What it is called, which part of the business and which country. The recruiter filled these in — change anything that is wrong.'"/>
                 </t>
+                <div class="pbrq-f pbrq-reach">
+                  <span class="pbrq-q-t" id="pbrq-reach-label" t-esc="opt['question']"/>
+                  <div class="pbrq-choices" role="radiogroup" aria-labelledby="pbrq-reach-label">
+                    <label t-foreach="opt['reach']" t-as="choice" t-attf-class="pbrq-choice #{rec.pb_reach == choice[0] and 'is-on' or ''}">
+                      <input type="radio" name="pb_reach" t-att-value="choice[0]" t-att-checked="rec.pb_reach == choice[0]"/>
+                      <span t-esc="choice[1]"/>
+                    </label>
+                  </div>
+                  <div class="pbrq-f pbrq-several">
+                    <label for="pbrq-countries" class="pbrq-l" id="pbrq-min"
+                           t-att-data-minimum="opt['minimum']" t-att-data-label="opt['work_countries']"
+                           t-esc="opt['work_countries'] if len(rec.pb_reach_country_ids) >= 2 else opt['minimum']"/>
+                    <select class="pbrq-in" id="pbrq-countries" multiple="multiple" name="pb_reach_country_ids" size="5">
+                      <option t-foreach="opt['countries']" t-as="cn" t-att-value="cn['id']"
+                              t-att-data-rank="cn['rank']" t-att-selected="cn['id'] in rec.pb_reach_country_ids.ids" t-esc="cn['name']"/>
+                    </select>
+                    <div id="pbrq-picks" class="pbrq-choices" aria-live="polite"/>
+                  </div>
+                </div>
                 <div class="pbrq-grid3">
                   <div class="pbrq-f">
                     <span class="pbrq-l">Role name</span>
@@ -125,13 +144,17 @@
                     </select>
                   </div>
                   <div class="pbrq-f">
-                    <span class="pbrq-l">Country</span>
-                    <select class="pbrq-in" name="country_id">
-                      <option value="">Choose…</option>
+                    <label for="pbrq-team" class="pbrq-l">
+                      <span class="pbrq-one" t-esc="opt['country']"/>
+                      <span class="pbrq-wide" t-esc="opt['team_question']"/>
+                    </label>
+                    <select id="pbrq-team" class="pbrq-in" name="country_id">
+                      <option value="" t-esc="opt['choose']"/>
                       <t t-foreach="opt['countries']" t-as="cn">
                         <option t-att-value="cn['id']" t-att-selected="cn['id'] == rec.country_id.id" t-esc="cn['name']"/>
                       </t>
                     </select>
+                    <small class="pbrq-q-help pbrq-wide" t-esc="opt['team_help']"/>
                   </div>
                 </div>
               </section>
@@ -361,7 +384,8 @@
                 </t>
               </ol>
               <dl class="pbrq-summary">
-                <div><dt>Role</dt><dd><t t-esc="rec.title"/> · <t t-esc="rec.department_id.name"/><t t-if="rec.country_id"> · <t t-esc="rec.country_id.name"/></t></dd></div>
+                <div><dt>Role</dt><dd><t t-esc="rec.title"/> · <t t-esc="rec.department_id.name"/><t t-if="rec._pb_where_words()"> · <t t-esc="rec._pb_where_words()"/></t></dd></div>
+                <div t-if="rec.pb_reach != 'one' and rec.country_id"><dt t-esc="opt['team']"/><dd t-esc="rec.country_id.name"/></div>
                 <div><dt>How many</dt><dd t-esc="rec.headcount"/></div>
                 <div t-if="rec.location"><dt>Where</dt><dd t-esc="rec.location"/></div>
                 <div t-if="rec.reporting_manager_id"><dt>Reports to</dt><dd t-esc="rec.reporting_manager_id.name"/></div>

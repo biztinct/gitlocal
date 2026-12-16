@@ -304,6 +304,10 @@ class PbNewHireHiring(models.AbstractModel):
         if buddy and self._person(buddy.id):
             draft['buddy_id'] = buddy.id
             draft['buddy_name'] = buddy.name or ''
+        # Hiring is optional and may still be on its single-country version.
+        hire_country = getattr(o, '_pb_hire_country', None)
+        if not joining_country and hire_country and getattr(o, 'pb_reach', 'one') != 'one':
+            joining_country = hire_country().code
         if joining_country:
             draft['payroll_country'] = joining_country
         note = ''
@@ -317,7 +321,10 @@ class PbNewHireHiring(models.AbstractModel):
                 draft['wage'] = row['wage']
         saved = self.env['pb.pay.builder']._pbpb_offer_values(o)
         if saved and o.state == 'signed':
-            country = draft.get('payroll_country') or o.requisition_id.country_id.code or self._company().country_id.code or ''
+            country = draft.get('payroll_country')
+            if not country:
+                employer = hire_country() if hire_country else o.requisition_id.country_id or self._company().country_id
+                country = employer.code or ''
             currency = self._currency_for(country) if country else self._company_currency()
             scheme = saved['scheme']
             allowed = [opt['id'] for opt in self._scheme_options(country)]

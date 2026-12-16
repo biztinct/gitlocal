@@ -125,6 +125,30 @@
                  t-att-disabled="fro('title')" aria-required="true" t-att-aria-invalid="err('title') ? 'true' : false" t-on-input="(ev) => this.onText('title', ev)"/>
           <small t-if="err('title')" class="pbor-err" role="alert" t-esc="err('title')"/>
         </label>
+        <div class="pbor-wide pbgs-col" t-att-id="fid('pb_reach')" tabindex="-1">
+          <h3>Where can this person work?</h3>
+          <GsChoiceTiles t-props="reachProps"/>
+          <small t-if="err('pb_reach')" class="pbor-err" role="alert" t-esc="err('pb_reach')"/>
+          <t t-if="r.pb_reach === 'several'">
+            <label class="pbgs-f">
+              <span t-if="r.pb_reach_country_ids.length &lt; 2 and !err('pb_reach_country_ids')">Choose at least two countries.</span>
+              <span t-else="">Countries where they can work</span>
+              <select t-att-id="fid('pb_reach_country_ids')" t-on-change="addCountry"
+                      t-att-disabled="fro('country_id') or fro('pb_reach_country_ids')" t-att-aria-required="r.pb_reach_country_ids.length &lt; 2 ? 'true' : 'false'">
+                <option value="" t-esc="words.choose"/>
+                <option t-foreach="availableCountries" t-as="co" t-key="co.id" t-att-value="co.id" t-esc="co.name"/>
+              </select>
+              <small t-if="err('pb_reach_country_ids')" class="pbor-err" role="alert" t-esc="err('pb_reach_country_ids')"/>
+            </label>
+            <div class="pbor-chips" aria-live="polite">
+              <span t-foreach="pickedCountries" t-as="co" t-key="co.id" class="pbor-chip">
+                <t t-esc="co.name"/>
+                <button type="button" t-if="!fro('country_id') and !fro('pb_reach_country_ids')" class="pbor-chip-x"
+                        t-att-aria-label="removeCountryLabel(co)" t-on-click="(ev) => this.removeCountry(co.id, ev)"><t t-out="icon('x',13)"/></button>
+              </span>
+            </div>
+          </t>
+        </div>
         <label t-attf-class="pbgs-f {{err('department_id') ? 'is-bad' : ''}}">
           <span>Department<em aria-hidden="true">*</em></span>
           <select t-att-id="fid('department_id')" aria-required="true" t-att-aria-invalid="err('department_id') ? 'true' : false" t-att-disabled="fro('department_id')" t-on-change="(ev) => this.onSelect('department_id', ev)">
@@ -135,7 +159,8 @@
           <small t-elif="fwhy('department_id')" class="pbor-line" t-esc="fwhy('department_id')"/>
         </label>
         <label t-attf-class="pbgs-f {{err('country_id') ? 'is-bad' : ''}}">
-          <span>Country<em t-if="request" aria-hidden="true">*</em></span>
+          <span t-if="r.pb_reach === 'one'">Country<em t-if="request" aria-hidden="true">*</em></span>
+          <span t-else=""><span>Which country's team handles this role?<em t-if="request" aria-hidden="true">&#160;*</em></span></span>
           <select t-att-id="fid('country_id')" t-att-aria-required="request ? 'true' : false" t-att-disabled="fro('country_id')" t-on-change="(ev) => this.onSelect('country_id', ev)">
             <option value="" t-att-selected="!r.country_id" t-esc="words.choose"/>
             <optgroup t-if="usualCountries.length" t-att-label="words.usualCountries">
@@ -145,12 +170,13 @@
               <option t-foreach="otherCountries" t-as="co" t-key="co.id" t-att-value="co.id" t-att-selected="co.id === r.country_id" t-esc="co.name"/>
             </optgroup>
           </select>
+          <small t-if="r.pb_reach !== 'one'" class="pbor-line">This decides the recruiter, the talent lead and the sign-off.</small>
           <small t-if="err('country_id')" class="pbor-err" role="alert" t-esc="err('country_id')"/>
         </label>
         <label t-attf-class="pbgs-f {{err('location') ? 'is-bad' : ''}}">
-          <span>Where they would work<em t-if="request" aria-hidden="true">*</em></span>
+          <span>Where they would work<em t-if="request and r.pb_reach === 'one'" aria-hidden="true">*</em></span>
           <input t-att-id="fid('location')" type="text" maxlength="120" autocomplete="off" t-att-value="r.location" t-att-placeholder="words.wherePlaceholder" t-att-disabled="fro('location')"
-                 t-att-aria-required="request ? 'true' : false" t-att-aria-invalid="err('location') ? 'true' : false" t-on-input="(ev) => this.onText('location', ev)"/>
+                 t-att-aria-required="request and r.pb_reach === 'one' ? 'true' : false" t-att-aria-invalid="err('location') ? 'true' : false" t-on-input="(ev) => this.onText('location', ev)"/>
           <small t-if="err('location')" class="pbor-err" role="alert" t-esc="err('location')"/>
         </label>
         <div t-attf-class="pbgs-f {{err('headcount') ? 'is-bad' : ''}}">

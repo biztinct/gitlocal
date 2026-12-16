@@ -79,7 +79,7 @@ REPLACEMENT_TYPES = ('replacement', 'sensitive_replacement')
 
 #: What the screen may write. Everything else in `vals` is ignored (test 6).
 WHITELIST = (
-    'title', 'department_id', 'country_id', 'location', 'headcount',
+    'title', 'department_id', 'country_id', 'pb_reach', 'pb_reach_country_ids', 'location', 'headcount',
     'role_type', 'scorecard_family', 'is_confidential', 'pb_role_level',
     'pb_staff_posting', 'budget_cost', 'currency_id', 'pb_target_close_date',
     'requirements', 'requested_by_id', 'recruiter_id', 'reporting_manager_id',
@@ -104,6 +104,7 @@ SELECTIONS = ('role_type', 'scorecard_family', 'pb_signoff_path',
 #: The step that holds each field — a refusal lands there (GS-20).
 FIELD_STEP = {
     'title': 'role', 'department_id': 'role', 'country_id': 'role',
+    'pb_reach': 'role', 'pb_reach_country_ids': 'role',
     'location': 'role', 'headcount': 'role', 'role_type': 'role',
     'scorecard_family': 'role', 'is_confidential': 'role',
     'pb_role_level': 'role', 'pb_staff_posting': 'role',
@@ -169,6 +170,7 @@ AFTER_NAMES = 5
 REQUEST_STEPS = ('role', 'signoff', 'interviews', 'check')
 REQUEST_FIELD_STEP = {
     'title': 'role', 'department_id': 'role', 'country_id': 'role',
+    'pb_reach': 'role', 'pb_reach_country_ids': 'role',
     'role_type': 'role', 'headcount': 'role', 'location': 'role',
     'reporting_manager_id': 'role', 'pb_role_level': 'role',
     'requirements': 'role',
@@ -530,6 +532,7 @@ class PbHiringRoleStudio(models.AbstractModel):
                 usual.add(company.country_id.id)
         countries = self.env['res.country'].search_read(
             [], ['name', 'code', 'currency_id'], order='name')
+        self.env['pb.hiring.requisition']._pb_rank_countries(countries)
         for country in countries:
             country['currency_id'] = country['currency_id'][0] if country['currency_id'] else False
         first = [dict(c, usual=True) for c in countries if c['id'] in usual]
@@ -614,6 +617,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         role = dict.fromkeys(WHITELIST, False)
         role.update({
             'id': False, 'name': '', 'title': '', 'location': '',
+            'pb_reach': 'one', 'pb_reach_country_ids': [],
             'pb_role_level': '', 'requirements': '', 'ask_message': '',
             'headcount': 1, 'role_type': 'new_role', 'is_confidential': False,
             'budget_cost': 0.0, 'currency_id': currency.id,
@@ -663,6 +667,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'id': req.id, 'name': req.name or '', 'title': req.title or '',
             'department_id': req.department_id.id or False,
             'country_id': req.country_id.id or False,
+            'pb_reach': req.pb_reach, 'pb_reach_country_ids': req.pb_reach_country_ids.ids,
             'location': req.location or '', 'headcount': req.headcount or 1,
             'role_type': req.role_type or 'new_role',
             'scorecard_family': req.scorecard_family or False,
@@ -1157,12 +1162,21 @@ class PbHiringRoleStudio(models.AbstractModel):
     # =====================================================================
     #  Saving a step
     # =====================================================================
-    def _clean(self, vals):
+    def _clean(self, vals, req=None):
         """(values, refusal): the whitelist, typed and checked at the door."""
         Model = self.env['pb.hiring.requisition']
         recruiters = None
         out = {}
+        if 'pb_reach' in vals or 'pb_reach_country_ids' in vals:
+            try:
+                out.update(Model._pb_reach_values(
+                    vals.get('pb_reach', req.pb_reach if req else 'one'),
+                    vals.get('pb_reach_country_ids', req.pb_reach_country_ids.ids if req else [])))
+            except ValidationError as exc:
+                return None, self._refusal('role', 'pb_reach_country_ids', str(exc))
         for key in WHITELIST:
+            if key in out:
+                continue
             if key not in vals or key not in Model._fields:
                 continue
             value = vals[key]
@@ -1261,6 +1275,8 @@ class PbHiringRoleStudio(models.AbstractModel):
     @staticmethod
     def _differs(req, key, value):
         current = req[key]
+        if key == 'pb_reach_country_ids':
+            return set(current.ids) != set(value[0][2])
         if key in M2O:
             return (current.id or False) != (value or False)
         if key in DATE_KEYS:
@@ -1277,6 +1293,12 @@ class PbHiringRoleStudio(models.AbstractModel):
         """A model refusal, re-worded on the step that caused it (GS-20).
         Model writes run in English so their messages can be matched."""
         message = str(error)
+        if 'country of the offer sent for sign-off' in message:
+            return self._refusal('role', 'pb_reach', _(
+                "Keep the country of the offer sent for sign-off."))
+        if 'country of the offer' in message:
+            return self._refusal('role', 'pb_reach', _(
+                "Keep the country of the offer that has already gone out."))
         if 'at least one person' in message:
             return self._refusal('role', 'headcount', _(
                 "Type how many people, from 1 to 500."))
@@ -1298,11 +1320,19 @@ class PbHiringRoleStudio(models.AbstractModel):
                 "That could not be saved. Check your answers and try again."))
         Model = self.env['pb.hiring.requisition']
         req = self._role(role_id, 'write') if role_id else Model
-        out, refused = self._clean(vals)
+        out, refused = self._clean(vals, req)
         if refused:
             return refused
         if req:
-            req.lock_for_update()
+            if req.pb_reach == 'one' and out.get('pb_reach', 'one') == 'one':
+                # Keep the original studio lock, with a plain message if the row is busy.
+                if not req.try_lock_for_update():
+                    return self._refusal('role', '', req._pb_busy_words())
+            else:
+                try:
+                    req._pb_lock_reach()
+                except UserError as exc:
+                    return self._refusal('role', 'pb_reach', str(exc))
             live = self._mode(req) != 'setup'
             # OPENROLE P6 (§3.1): every changed field passes its step's rule
             # (`_edit_rule`) — the same answer the screen drew its locks from.
@@ -3238,7 +3268,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             row('ok', _("%(title)s · %(n)s to hire", title=req.title or '',
                         n=seats),
                 ' · '.join(x for x in (rec.department_id.name,
-                                       rec.country_id.name) if x), 'role')
+                                       rec._pb_where_words()) if x), 'role')
         if live:
             row('ok', _("The request: %s", req._request_chip()[0]), '',
                 'signoff')
@@ -3563,6 +3593,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             # the part of the business they run, when it is only one
             'department_id': mine.id if mine and len(mine) == 1 else False,
             'country_id': company.country_id.id or False, 'location': '',
+            'pb_reach': 'one', 'pb_reach_country_ids': [],
             'headcount': 1, 'role_type': 'new_role',
             'reporting_manager_id': me.id or False, 'pb_role_level': '',
             'requirements': '', 'budget_cost': 0.0,
@@ -3670,7 +3701,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         # answer the send-in checklist (`_request_checklist`) demands is asked
         # here, on its step — where the role is based was the only one the
         # old wizard let through.
-        if not (out.get('location') or '').strip():
+        if out.get('pb_reach', 'one') == 'one' and not (out.get('location') or '').strip():
             row('bad', _("Say where the role is based."), 'role', 'location')
         if not out.get('reporting_manager_id'):
             row('bad', _("Say who they will report to."), 'role',
@@ -3709,6 +3740,8 @@ class PbHiringRoleStudio(models.AbstractModel):
             'company_id': company.id, 'department_id': dept.id if dept else False,
             'currency_id': cur.id, 'budget_cost': out.get('budget_cost') or 0.0,
             'country_id': out.get('country_id') or False,
+            'pb_reach': out.get('pb_reach', 'one'),
+            'pb_reach_country_ids': out.get('pb_reach_country_ids', []),
             'requested_by_id': me.id or False, 'title': title})
         over_names = ''
         if dept and (out.get('budget_cost') or 0.0) > 0:
@@ -3732,8 +3765,7 @@ class PbHiringRoleStudio(models.AbstractModel):
                         n=out.get('headcount') or 1), 'role',
                 line=' · '.join(x for x in (
                     dept.name if dept else '',
-                    self.env['res.country'].browse(out.get('country_id') or 0)
-                    .exists().name or '') if x))
+                    rec._pb_where_words()) if x))
         if 'signoff' not in bad_steps:
             row('ok', _("Expected yearly cost: %s",
                         rec._money(out.get('budget_cost') or 0.0, cur)),
@@ -3842,11 +3874,14 @@ class PbHiringRoleStudio(models.AbstractModel):
             ('title', '=', (out.get('title') or '').strip()),
             ('department_id', '=', dept.id),
             ('country_id', '=', out.get('country_id') or False),
+            ('pb_reach', '=', out.get('pb_reach', 'one')),
             ('headcount', '=', out.get('headcount') or 1),
             # OPENROLE P8 (D1): a request made here leaves already sent in
             ('state', '=', 'setup'),
             ('request_state', 'in', ('writing',) + SENT_STATES[:3]),
-            ('create_date', '>=', since)], order='id desc', limit=1)
+            ('create_date', '>=', since)], order='id desc').filtered(
+                lambda r: set(r.pb_reach_country_ids.ids) == set(
+                    out['pb_reach_country_ids'][0][2] if 'pb_reach_country_ids' in out else []))[:1]
 
     def _request_rounds(self, req, rounds):
         """The discussions, through the studio's one seam for rounds
@@ -3902,6 +3937,8 @@ class PbHiringRoleStudio(models.AbstractModel):
             'location': out.get('location') or '',
             'requirements': out.get('requirements') or '',
             'country_id': out.get('country_id') or False,
+            'pb_reach': out.get('pb_reach', 'one'),
+            'pb_reach_country_ids': out['pb_reach_country_ids'][0][2] if 'pb_reach_country_ids' in out else [],
             'role_level': out.get('pb_role_level') or '',
             'assignment': bool(out.get('pb_assignment')),
             'target_close_date': out.get('pb_target_close_date') or False,

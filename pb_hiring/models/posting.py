@@ -146,7 +146,7 @@ class PbHiringPosting(models.Model):
         The agreed advert IS the body, and the only thing added is the line
         that tells a reader where to go.
         """
-        where = req.location or (req.country_id.name or '')
+        where = req._pb_where_words(with_location=True)
         subject = _("%(title)s — %(where)s", title=req.title or job.name,
                     where=where) if where else (req.title or job.name)
         # RECRUIT P7: a channel's own tracked link when the pack is for one

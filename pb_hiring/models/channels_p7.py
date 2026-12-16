@@ -196,7 +196,9 @@ class PbHiringChannel(models.Model):
         self.ensure_one()
         if not self.active or (req.company_id and self.company_id != req.company_id):
             return False
-        if self.every_country:
+        if self.every_country or req.pb_reach == 'anywhere':
+            return True
+        if req.pb_reach == 'several' and req.pb_reach_country_ids & self.country_ids:
             return True
         country = req.country_id or req.company_id.partner_id.country_id
         return bool(country) and country in self.country_ids

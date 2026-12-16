@@ -2650,6 +2650,9 @@ msgstr "Siapa yang mengurus rekrutmen di tiap negara. Sebuah negara siap jika se
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_country_rule__country_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__country_id
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_stage_preset__country_id
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
 msgid "Country"
 msgstr "Negara"
 
@@ -4169,8 +4172,11 @@ msgstr "Pilih siapa yang menyetujui biayanya"
 
 #. module: pb_hiring
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/controllers/request_pages.py:0
 msgid "Choose…"
 msgstr "Pilih…"
 
@@ -27720,7 +27726,9 @@ msgid "Roles I recruit"
 msgstr "Posisi yang saya tangani"
 
 #. module: pb_hiring
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "Salary currency"
 msgstr "Mata uang gaji"
 
@@ -30648,8 +30656,8 @@ msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/seed_translations.py:0
-msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    would like <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> to help find\n                    a <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object.country_id\"> in <t t-out=\"object.country_id.name or ''\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">We would like to close it by <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Open the role and put someone forward</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Put candidates forward on the portal, with their CV and their\n                    agreement. We cannot accept somebody who is already a candidate\n                    with us or who applied in the last six months; the portal tells\n                    you the date if so.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
-msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    meminta <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> untuk membantu mencari <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object.country_id\"> di <t t-out=\"object.country_id.name or ''\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">Kami berharap posisi ini terisi paling lambat <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Buka posisi dan ajukan kandidat</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Ajukan kandidat melalui portal dengan menyertakan CV dan persetujuannya. Kami belum bisa menerima orang yang sudah menjadi kandidat atau pernah melamar dalam enam bulan terakhir. Jika demikian, portal akan menampilkan tanggalnya.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    would like <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> to help find\n                    a <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object._pb_where_words()\"> in <t t-out=\"object._pb_where_words()\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">We would like to close it by <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Open the role and put someone forward</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Put candidates forward on the portal, with their CV and their\n                    agreement. We cannot accept somebody who is already a candidate\n                    with us or who applied in the last six months; the portal tells\n                    you the date if so.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733; font-size:14px; line-height:1.55;\">\n                <p>\n                    <t t-out=\"object.company_id.pb_hiring_brand or object.company_id.name or ''\"/>\n                    meminta <strong><t t-out=\"object.pb_agency_name or ''\"/></strong> untuk membantu mencari <strong><t t-out=\"object.title or ''\"/></strong><t t-if=\"object._pb_where_words()\"> di <t t-out=\"object._pb_where_words()\"/></t>.\n                </p>\n                <p t-if=\"object.pb_target_close_date\">Kami berharap posisi ini terisi paling lambat <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong>.</p>\n                <p style=\"margin:22px 0;\">\n                    <a t-att-href=\"object.pb_agency_portal_url\" style=\"display:inline-block; padding:12px 22px; border-radius:10px; background:#4F46E5; color:#ffffff; text-decoration:none; font-weight:700;\">Buka posisi dan ajukan kandidat</a>\n                </p>\n                <t t-if=\"object.jd_current_id and object.jd_current_id.body\">\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                    <div><t t-out=\"object.jd_current_id.body\"/></div>\n                    <hr style=\"border:none; border-top:1px solid #E2E8F0; margin:20px 0;\"/>\n                </t>\n                <p style=\"color:#64748B;\">\n                    Ajukan kandidat melalui portal dengan menyertakan CV dan persetujuannya. Kami belum bisa menerima orang yang sudah menjadi kandidat atau pernah melamar dalam enam bulan terakhir. Jika demikian, portal akan menampilkan tanggalnya.\n                </p>\n                <t t-out=\"object.company_id.name or ''\"/>\n            </div>\n        "
 
 #. module: pb_hiring
 #. odoo-python
@@ -30792,8 +30800,8 @@ msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/seed_translations.py:0
-msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> is on your\n                    desk: the hiring rule for its country names you as the\n                    recruiter.\n                </p>\n                <ul>\n                    <li>Part of the business:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>How many:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object.location or object.country_id\">Where:\n                        <strong><t t-out=\"object.location or object.country_id.name or ''\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Wanted by:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">For:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Open <strong>Hiring</strong> in Payobook; the role is on\n                    the home page. You can publish it and meet candidates\n                    straight away — the hiring request only has to be agreed\n                    before an offer is sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
-msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> menjadi tanggung jawab Anda sesuai aturan rekrutmen negara tersebut.\n                </p>\n                <ul>\n                    <li>Bagian perusahaan:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>Jumlah orang:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object.location or object.country_id\">Lokasi:\n                        <strong><t t-out=\"object.location or object.country_id.name or ''\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Dibutuhkan paling lambat:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">Untuk:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Buka <strong>Rekrutmen</strong> di Payobook. Posisi ini ada di halaman utama. Anda sudah dapat menerbitkan iklan dan menemui kandidat. Permintaan harus disetujui sebelum penawaran dikirim.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> is on your\n                    desk: the hiring rule for its country names you as the\n                    recruiter.\n                </p>\n                <ul>\n                    <li>Part of the business:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>How many:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object._pb_where_words(with_location=True)\">Where:\n                        <strong><t t-out=\"object._pb_where_words(with_location=True)\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Wanted by:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">For:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Open <strong>Hiring</strong> in Payobook; the role is on\n                    the home page. You can publish it and meet candidates\n                    straight away — the hiring request only has to be agreed\n                    before an offer is sent.\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    <strong><t t-out=\"object.title or ''\"/></strong> menjadi tanggung jawab Anda sesuai aturan rekrutmen negara tersebut.\n                </p>\n                <ul>\n                    <li>Bagian perusahaan:\n                        <strong><t t-out=\"object.department_id.name or ''\"/></strong></li>\n                    <li>Jumlah orang:\n                        <strong><t t-out=\"object.headcount or 1\"/></strong></li>\n                    <li t-if=\"object._pb_where_words(with_location=True)\">Lokasi:\n                        <strong><t t-out=\"object._pb_where_words(with_location=True)\"/></strong></li>\n                    <li t-if=\"object.pb_target_close_date\">Dibutuhkan paling lambat:\n                        <strong><t t-out=\"object.pb_target_close_date or ''\"/></strong></li>\n                    <li t-if=\"object.requested_by_id\">Untuk:\n                        <strong><t t-out=\"object.requested_by_id.name or ''\"/></strong></li>\n                </ul>\n                <p>\n                    Buka <strong>Rekrutmen</strong> di Payobook. Posisi ini ada di halaman utama. Anda sudah dapat menerbitkan iklan dan menemui kandidat. Permintaan harus disetujui sebelum penawaran dikirim.\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
 
 #. module: pb_hiring
 #. odoo-python
@@ -30852,8 +30860,8 @@ msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/seed_translations.py:0
-msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    We are hiring\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object.location or object.country_id\">,\n                    <t t-out=\"object.location or object.country_id.name or ''\"/></t>).\n                    If you know somebody good, put them forward — it takes a\n                    minute and you can follow how far they get.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Refer someone\n                    </a>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
-msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Kami sedang mencari\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object.location or object.country_id\">,\n                    <t t-out=\"object.location or object.country_id.name or ''\"/></t>). Jika Anda mengenal orang yang cocok, silakan ajukan rujukan. Hanya perlu sebentar dan Anda dapat mengikuti perkembangannya.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Ajukan rujukan\n                    </a>\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
+msgid "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Hello,</p>\n                <p>\n                    We are hiring\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object._pb_where_words(with_location=True)\">,\n                    <t t-out=\"object._pb_where_words(with_location=True)\"/></t>).\n                    If you know somebody good, put them forward — it takes a\n                    minute and you can follow how far they get.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Refer someone\n                    </a>\n                </p>\n                <br/>\n                The hiring team\n            </div>\n        "
+msgstr "<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n                <p>Halo,</p>\n                <p>\n                    Kami sedang mencari\n                    <strong><t t-out=\"object.title or ''\"/></strong>\n                    (<t t-out=\"object.department_id.name or ''\"/><t t-if=\"object._pb_where_words(with_location=True)\">,\n                    <t t-out=\"object._pb_where_words(with_location=True)\"/></t>). Jika Anda mengenal orang yang cocok, silakan ajukan rujukan. Hanya perlu sebentar dan Anda dapat mengikuti perkembangannya.\n                </p>\n                <p style=\"margin:24px 0;\">\n                    <a t-att-href=\"(object.get_base_url() or '') + '/my/refer'\" style=\"background:#4F46E5; color:#FFFFFF; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;\">\n                        Ajukan rujukan\n                    </a>\n                </p>\n                <br/>\n                Tim rekrutmen\n            </div>\n        "
 
 #. module: pb_hiring
 #. odoo-python
@@ -38741,9 +38749,11 @@ msgid "Somebody can be confirmed as joined once their offer is signed. This one 
 msgstr "Status Sudah bergabung baru dapat dikonfirmasi setelah penawaran ditandatangani. Statusnya “%s”. Catat salinan bertanda tangan dahulu."
 
 #. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/premium_views.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_offer
-msgid "Starts in the role country’s currency. Changing it keeps the pay amounts you entered. Review them before sending the offer."
-msgstr "Awalnya menggunakan mata uang negara posisi. Jika diubah, nominal gaji tetap seperti yang dimasukkan. Periksa sebelum mengirim penawaran."
+msgid "The starting currency is the currency of the country that employs them. Changing the currency keeps the amounts you entered. Check them before sending the offer."
+msgstr "Mata uang awal mengikuti negara tempat orang ini dipekerjakan. Mengubah mata uang tidak mengubah jumlah yang Anda masukkan. Periksa jumlahnya sebelum mengirim tawaran kerja."
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -41839,3 +41849,195 @@ msgstr "Kami belum bisa membandingkan permintaan ini dengan anggaran."
 #: code:addons/pb_hiring/models/requisition.py:0
 msgid "This request is priced in %(asked)s and the budget for %(dept)s is kept in %(held)s."
 msgstr "Permintaan ini menggunakan %(asked)s, sedangkan anggaran %(dept)s menggunakan %(held)s."
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_reach
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_reach
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Where can this person work?"
+msgstr "Di mana orang ini bisa bekerja?"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__pb_reach__one
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "One country"
+msgstr "Satu negara"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__pb_reach__several
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Several countries"
+msgstr "Beberapa negara"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_requisition__pb_reach__anywhere
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Anywhere"
+msgstr "Di mana saja"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_requisition__pb_reach_country_ids
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Countries where they can work"
+msgstr "Negara tempat mereka bisa bekerja"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "Anywhere in the world"
+msgstr "Di mana saja di dunia"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "%(places)s or %(last)s"
+msgstr "%(places)s atau %(last)s"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "%(places)s and %(count)s more"
+msgstr "%(places)s dan %(count)s negara lainnya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Which country's team handles this role?"
+msgstr "Tim di negara mana yang menangani posisi ini?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "This decides the recruiter, the talent lead and the sign-off."
+msgstr "Pilihan ini menentukan perekrut, kepala tim rekrutmen, dan alur persetujuan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hiring/static/src/js/role_studio_steps.js:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Team handling the role"
+msgstr "Tim yang menangani posisi"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+#: code:addons/pb_hiring/views/request_pages.xml:0
+#: code:addons/pb_hiring/static/src/js/role_studio.js:0
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
+#: code:addons/pb_hiring/controllers/request_pages.py:0
+msgid "Choose at least two countries."
+msgstr "Pilih setidaknya dua negara."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "Choose where this person can work."
+msgstr "Pilih tempat orang ini bisa bekerja."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "Choose countries from the list."
+msgstr "Pilih negara dari daftar."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "Choose Several countries to keep this list."
+msgstr "Pilih Beberapa negara untuk menyimpan daftar ini."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep the country of the offer that has already gone out."
+msgstr "Pertahankan negara dalam tawaran kerja yang sudah dikirim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/forms_p2.py:0
+msgid "Lives outside this role's countries"
+msgstr "Tinggal di luar negara yang tercantum untuk posisi ini"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: code:addons/pb_hiring/models/offer.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_hire_country_id
+msgid "Country that employs them"
+msgstr "Negara tempat mereka dipekerjakan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+msgid "Choose the country that employs them before sending the offer."
+msgstr "Pilih negara tempat mereka dipekerjakan sebelum mengirim tawaran kerja."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/countries_f2.py:0
+msgid "You can only choose a country on a draft offer for several countries or anywhere."
+msgstr "Anda hanya bisa memilih negara pada draf tawaran untuk posisi di beberapa negara atau di mana saja."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+#: code:addons/pb_hiring/models/role_studio.py:0
+msgid "Keep the country of the offer sent for sign-off."
+msgstr "Pertahankan negara dalam tawaran kerja yang dikirim untuk persetujuan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/role_reach.py:0
+msgid "Someone else is updating this role. Please try again in a moment."
+msgstr "Orang lain sedang memperbarui posisi ini. Coba lagi sebentar lagi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/offer.py:0
+#: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_hire_country_options
+msgid "Employing countries"
+msgstr "Negara tempat bekerja"

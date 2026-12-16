@@ -41,18 +41,18 @@ import { money } from "./role_studio_steps";
 
 const MODEL = "pb.hiring.role.studio";
 const HUB = "pb_hiring.action_pb_hiring_hub";
-const KEYS = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
+const KEYS = ["title", "department_id", "country_id", "pb_reach", "pb_reach_country_ids", "location", "headcount", "role_type", "scorecard_family",
     "is_confidential", "pb_role_level", "pb_staff_posting", "budget_cost", "currency_id", "pb_target_close_date",
     "requirements", "requested_by_id", "recruiter_id", "reporting_manager_id", "ask_message", "remind_every_days",
     "pb_signoff_path", "pb_outside_agreed_by_id", "pb_outside_agreed_on",
     // OPENROLE P6 (§4)
     "remarks", "target_start_date", "recruiter_manager_id", "pb_assignment"];
-const KEPT_NEW = ["title", "department_id", "country_id", "location", "headcount", "role_type", "scorecard_family",
+const KEPT_NEW = ["title", "department_id", "country_id", "pb_reach", "pb_reach_country_ids", "location", "headcount", "role_type", "scorecard_family",
     "is_confidential"];
 const REPLACEMENTS = ["replacement", "sensitive_replacement"];
 /** OPENROLE P6b: what request mode sends (the server keeps only the old wizard's
  *  fields, `REQUEST_FIELD_STEP`), plus `interviews` and the files' names. */
-const REQ_KEYS = ["title", "department_id", "country_id", "role_type", "headcount", "location",
+const REQ_KEYS = ["title", "department_id", "country_id", "pb_reach", "pb_reach_country_ids", "role_type", "headcount", "location",
     "reporting_manager_id", "pb_role_level", "requirements", "budget_cost", "currency_id",
     "pb_target_close_date", "pb_assignment"];
 /** The first bytes of a PDF, an old Word file and a new one (the server checks again). */
@@ -351,7 +351,7 @@ export class PbRoleStudio extends Component {
         if (boss && boss.id === this.state.r.reporting_manager_id) this.state.people.reporting_manager_id = boss;
         else if (!this.state.r.reporting_manager_id) delete this.state.people.reporting_manager_id;
         this.state.reqOk = Boolean(String(this.state.r.title || "").trim() && this.state.r.department_id
-            && this.state.r.country_id);
+            && this.state.r.country_id && (r.pb_reach !== "several" || r.pb_reach_country_ids?.length >= 2));
         this.state.dirty = true;
         this.state.reopened = true;     // the steps answered before count as looked at
         this.studio.toast(this.words.restored, {kind: "info", action: {label: this.words.startAgain,
@@ -539,6 +539,7 @@ export class PbRoleStudio extends Component {
         if (key === "headcount" && value !== "") value = Math.round(Number(value));
         if (key === "budget_cost") value = Number(value) || 0;
         if (["pb_target_close_date", "pb_outside_agreed_on"].includes(key)) value = value || false;
+        if (key === "pb_reach" && value !== "several") r.pb_reach_country_ids = [];
         r[key] = value;
         if (key === "department_id" && !r.id && !this.state.touched.currency_id && !r.budget_cost) {
             const opts = this.state.data.options;
@@ -987,6 +988,9 @@ export class PbRoleStudio extends Component {
         const fail = (step, field, message) => ({ok: false, step, field, message});
         if (!String(r.title || "").trim()) return fail("role", "title", w.needName);
         if (!r.department_id) return fail("role", "department_id", w.needDept);
+        if (r.pb_reach === "several" && !(r.pb_reach_country_ids?.length >= 2)) {
+            return fail("role", "pb_reach_country_ids", _t("Choose at least two countries."));
+        }
         const n = Number(r.headcount);
         if (!Number.isInteger(n) || n < 1 || n > 500) return fail("role", "headcount", _t("Type how many people, from 1 to 500."));
         if (!this.id && this.state.team?.paused) return fail("role", "department_id", this.state.team.paused);

@@ -31,7 +31,7 @@ def render_feed(provider, jobs):
             put(node, 'partnerJobId', job['id'])
             put(node, 'title', job['title'])
             put(node, 'applyUrl', job['apply_url'])
-            put(node, 'location', ', '.join([job['city'], job['country']]))
+            put(node, 'location', ', '.join(filter(None, [job['city'], job['country']])))
             put(node, 'listDate', job['published'].strftime('%m/%d/%Y'))
             put(node, 'expirationDate', job['expires'].strftime('%m/%d/%Y'))
         else:

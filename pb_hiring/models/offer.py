@@ -136,6 +136,12 @@ class PbHiringOffer(models.Model):
     currency_id = fields.Many2one(
         'res.currency', string='Currency', required=True,
         default=lambda self: self.env.company.currency_id)
+    pb_reach = fields.Selection(related='requisition_id.pb_reach')
+    pb_hire_country_id = fields.Many2one(
+        'res.country', string='Country that employs them', compute='_compute_hire_country',
+        store=True, readonly=False, copy=False)
+    pb_hire_country_options = fields.Json(
+        string='Employing countries', compute='_compute_hire_country_options')
     salary_currency_ids = fields.Many2many(
         'res.currency', compute='_compute_salary_currencies',
         string='Work location currencies', context={'active_test': False})
@@ -209,8 +215,60 @@ class PbHiringOffer(models.Model):
     # =====================================================================
     #  Names and small computes
     # =====================================================================
-    @api.depends('requisition_id.country_id.currency_id', 'requisition_id.currency_id',
-                 'requisition_id.company_id')
+    @api.depends('requisition_id.country_id', 'requisition_id.pb_reach')
+    def _compute_hire_country(self):
+        # Backfills existing single-country offers on upgrade. A new handling
+        # team must never replace an explicit choice on a wider role.
+        for offer in self:
+            if offer.requisition_id.pb_reach == 'one':
+                offer.pb_hire_country_id = offer.requisition_id.country_id
+            else:
+                offer.pb_hire_country_id = offer.pb_hire_country_id or False
+
+    def _pb_hire_country(self):
+        self.ensure_one()
+        role = self.requisition_id
+        return self.pb_hire_country_id or role.country_id or role.company_id.country_id
+
+    @api.depends_context('lang')
+    @api.depends('requisition_id.pb_reach', 'requisition_id.pb_reach_country_ids', 'requisition_id.company_id')
+    def _compute_hire_country_options(self):
+        for offer in self:
+            role = offer.requisition_id
+            if not role or role.pb_reach == 'one':
+                offer.pb_hire_country_options = []
+                continue
+            if role.pb_reach == 'several':
+                preferred = role.pb_reach_country_ids
+            else:
+                # Only the active countries for this company, to rank suggestions.
+                preferred = self.env['pb.hiring.country.rule'].sudo().search([
+                    ('company_id', '=', role.company_id.id), ('active', '=', True)]).country_id
+            first = set(preferred.ids)
+            rows = self.env['res.country'].search_read([], ['name'])
+            rows.sort(key=lambda c: (c['id'] not in first, role._pb_country_order(c['name'])))
+            offer.pb_hire_country_options = rows
+
+    def _pb_salary_country(self):
+        # Single-country roles can still have no country while being set up.
+        self.ensure_one()
+        role = self.requisition_id
+        return role.country_id if role.pb_reach == 'one' else self._pb_hire_country()
+
+    def _require_hire_country(self):
+        self.ensure_one()
+        if self.requisition_id.pb_reach != 'one' and not self.pb_hire_country_id:
+            raise UserError(_("Choose the country that employs them before sending the offer."))
+
+    @api.onchange('pb_hire_country_id')
+    def _onchange_hire_country(self):
+        if (self.requisition_id and self.requisition_id.pb_reach != 'one'
+                and not self.line_ids and self.state == 'draft'):
+            self.currency_id = self._pb_hire_country().currency_id or self.requisition_id.currency_id
+
+    @api.depends('pb_hire_country_id.currency_id', 'requisition_id.pb_reach',
+                 'requisition_id.country_id.currency_id', 'requisition_id.currency_id',
+                 'requisition_id.company_id.pb_hiring_currency_id')
     def _compute_salary_currencies(self):
         by_company = {}
         for offer in self:
@@ -223,7 +281,9 @@ class PbHiringOffer(models.Model):
                 offices = self.env['hr.work.location'].sudo().search(scope).address_id.country_id
                 by_company[company.id] = (markets | offices).mapped('currency_id').ids
             currencies = self.env['res.currency'].browse(by_company[company.id])
-            default = role.country_id.currency_id or role.currency_id or company.currency_id
+            default = offer._pb_salary_country().currency_id or role.currency_id or company.currency_id
+            if role.pb_reach in ('several', 'anywhere'):
+                currencies |= self.env['pb.hiring.money'].hiring_currency(company)
             offer.salary_currency_ids = currencies | default
 
     @api.constrains('requisition_id', 'currency_id')
@@ -238,7 +298,9 @@ class PbHiringOffer(models.Model):
             if not vals.get('currency_id'):
                 role_id = vals.get('requisition_id') or self.env.context.get('default_requisition_id')
                 role = self.env['pb.hiring.requisition'].browse(role_id)
-                currency = role.country_id.currency_id or role.currency_id or role.company_id.currency_id
+                probe = self.new({'requisition_id': role.id,
+                                  'pb_hire_country_id': vals.get('pb_hire_country_id')})
+                currency = probe._pb_salary_country().currency_id or role.currency_id or role.company_id.currency_id
                 if currency:
                     vals['currency_id'] = currency.id
             if not vals.get('token'):
@@ -327,6 +389,8 @@ class PbHiringOffer(models.Model):
         values = values or {}
         req = self.env['pb.hiring.requisition'].browse(
             as_id(requisition_id)).exists()
+        self.env['pb.hiring']._require_recruit(req)
+        req.check_access('read')
         if not req:
             raise UserError(_("That hiring request is no longer there."))
         applicant = req.sudo().selected_applicant_id
@@ -361,14 +425,14 @@ class PbHiringOffer(models.Model):
             'start_date': max(wanted, today),
             'location': values.get('location') or req.location or '',
             'reporting_manager_id': req.reporting_manager_id.id or False,
-            'letter_template_id': self._pick_template(req).id or False,
         })
+        offer.letter_template_id = offer._pick_template(req, offer._pb_hire_country())
         offer.sudo().message_post(body=_(
             "Offer opened for %s.", offer.candidate_name or ''))
         return offer
 
     @api.model
-    def _pick_template(self, requisition):
+    def _pick_template(self, requisition, country=None):
         """The letter this country uses, or the one everybody uses.
 
         A country template beats the generic one and a company template beats
@@ -377,7 +441,9 @@ class PbHiringOffer(models.Model):
         letter has not been chosen.
         """
         Template = self.env['pb.letter.template'].sudo().with_context(lang='en_US')
-        country = (requisition.country_id or requisition.company_id.country_id).with_context(lang='en_US')
+        if not country:
+            country = self.new({'requisition_id': requisition, 'pb_hire_country_id': False})._pb_hire_country()
+        country = country.with_context(lang='en_US')
         base = [('letter_type', '=', OFFER_LETTER_TYPE)]
         for domain in (
             base + [('company_id', '=', requisition.company_id.id),
@@ -541,6 +607,8 @@ class PbHiringOffer(models.Model):
     # =====================================================================
     def action_submit(self):
         for rec in self:
+            rec._sign_gate()
+            rec._require_hire_country()
             if rec.state != 'draft':
                 raise UserError(_("This offer has already been sent in."))
             if not rec.line_ids:

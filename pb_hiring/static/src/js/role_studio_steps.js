@@ -217,6 +217,10 @@ class StepBase extends Component {
     get r() { return this.s.r; }
     get data() { return this.s.data; }
     get opts() { return this.s.data.options; }
+    get pickedCountries() {
+        const picked = new Set(this.r.pb_reach_country_ids);
+        return this.opts.countries.filter(c => picked.has(c.id)).sort((a, b) => a.rank - b.rank);
+    }
     get roleRates() {
         const dept = this.opts.departments.find(d => d.id === this.r.department_id);
         const company = dept?.company_id || this.data.me.company_id;
@@ -276,6 +280,29 @@ export class StepRole extends StepBase {
     get planLine() { return this.data.plan_name ? fromPlan(this.data.plan_name) : ""; }
     get usualCountries() { return this.opts.countries.filter(c => c.usual); }
     get otherCountries() { return this.opts.countries.filter(c => !c.usual); }
+    get reachProps() {
+        return {options: [
+            {value: "one", title: _t("One country")},
+            {value: "several", title: _t("Several countries")},
+            {value: "anywhere", title: _t("Anywhere")},
+        ], value: this.r.pb_reach || "one", disabled: this.fro("country_id") || this.fro("pb_reach"),
+        onChange: value => this.set("pb_reach", value)};
+    }
+    get availableCountries() {
+        return this.opts.countries.filter(c => !this.r.pb_reach_country_ids.includes(c.id));
+    }
+    addCountry(ev) {
+        const id = Number(ev.target.value);
+        ev.target.value = "";
+        if (id) this.set("pb_reach_country_ids", [...this.r.pb_reach_country_ids, id]);
+    }
+    removeCountry(id, ev) {
+        // The next keyed chip survives the patch. Move focus before removing this one.
+        const next = ev.currentTarget.parentElement.nextElementSibling?.querySelector("button");
+        (next || document.getElementById(this.fid("pb_reach_country_ids")))?.focus();
+        this.set("pb_reach_country_ids", this.r.pb_reach_country_ids.filter(i => i !== id));
+    }
+    removeCountryLabel(co) { return removePerson(co.name); }
     get typeTiles() {
         const titles = roleTypeTitles();
         return this.opts.role_types.map(o => ({value: o.value, title: titles[o.value] || o.label, line: o.label}));
@@ -706,16 +733,32 @@ export class RoleSoFar extends StepBase {
         return parts.length ? parts.slice(0, 2).map(p => p[0].toUpperCase()).join("") : "··";
     }
     name(list, id) { return (list || []).find(x => x.id === id)?.name || ""; }
+    get whereFacts() {
+        const r = this.r, o = this.opts;
+        const handling = this.name(o.countries, r.country_id);
+        let places = handling;
+        if (r.pb_reach === "anywhere") places = _t("Anywhere in the world");
+        if (r.pb_reach === "several") {
+            const names = this.pickedCountries.map(c => c.name);
+            places = names.length > 4 ? _t("%(places)s and %(count)s more",
+                {places: names.slice(0, 3).join(", "), count: names.length - 3})
+                : names.length < 2 ? names.join("") : _t("%(places)s or %(last)s",
+                    {places: names.slice(0, -1).join(", "), last: names[names.length - 1]});
+        }
+        const where = [this.name(o.departments, r.department_id), places].filter(Boolean).join(" · ");
+        const rows = [[_t("Where"), where || this.words.notSet, !where]];
+        if (r.pb_reach !== "one") rows.push([_t("Team handling the role"), handling || this.words.notSet, !handling]);
+        return rows;
+    }
     get facts() {
         if (this.request) return this.requestFacts;
         const o = this.opts, r = this.r, none = this.words.notSet;
-        const where = [this.name(o.departments, r.department_id), this.name(o.countries, r.country_id)].filter(Boolean).join(" · ");
         const type = o.role_types.find(t => t.value === r.role_type);
         const path = signoffTiles().find(t => t.value === r.pb_signoff_path);
         const estimate = this.costAbout;
         const signoff = r.request_state && r.request_state !== "none" ? this.data.status?.request_label : path?.title;
         return [
-            [_t("Where"), where || none, !where],
+            ...this.whereFacts,
             [_t("Seats"), r.headcount ? seatsWord(Number(r.headcount)) : none, !r.headcount],
             [_t("Why"), type ? roleTypeTitles()[type.value] : none, !type],
             [_t("Sign-off"), signoff || none, !signoff],
@@ -739,13 +782,12 @@ export class RoleSoFar extends StepBase {
     /** OPENROLE P6b: what a team head's request says so far. */
     get requestFacts() {
         const o = this.opts, r = this.r, none = this.words.notSet, rw = this.rw;
-        const where = [this.name(o.departments, r.department_id), this.name(o.countries, r.country_id)].filter(Boolean).join(" · ");
         const type = o.role_types.find(t => t.value === r.role_type);
         const cur = this.data.currency && this.data.currency.id === r.currency_id ? this.data.currency
             : {symbol: this.name(o.currencies, r.currency_id), position: "after"};
         const talks = (r.interviews || []).filter(x => x.employee_id && String(x.focus || "").trim()).length;
         return [
-            [_t("Where"), where || none, !where],
+            ...this.whereFacts,
             [_t("Seats"), r.headcount ? seatsWord(Number(r.headcount)) : none, !r.headcount],
             [_t("Why"), type ? roleTypeTitles()[type.value] : none, !type],
             [rw.reportsTo, this.person("reporting_manager_id").name || none, !this.person("reporting_manager_id")],

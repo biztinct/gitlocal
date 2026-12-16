@@ -476,6 +476,7 @@
         padding: 6px; border-radius: 8px; cursor: pointer;
         &:hover { background: var(--pbim-line-2); color: var(--pbim-ink); }
     }
+    .pbhr-cd-kv .pbhr-lock { margin-inline-start: 4px; }
     .pbhr-lock {
         display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
         font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 6px;

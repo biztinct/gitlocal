@@ -551,7 +551,13 @@ class PbHiringA3(models.AbstractModel):
             vals['start_date'] = payload['start_date']
         if payload.get('template_id'):
             vals['letter_template_id'] = as_id(payload['template_id'])
+        if offer.requisition_id.pb_reach != 'one':
+            if 'pb_hire_country_id' in payload:
+                vals['pb_hire_country_id'] = as_id(payload['pb_hire_country_id']) or False
+            if payload.get('currency_id'):
+                vals['currency_id'] = as_id(payload['currency_id'])
         if vals:
+            # The role's recruiter or cover may update only these offer fields.
             offer.sudo().write(vals)
         return {'id': offer.id, 'offer': self._offer_row(offer, full=True)}
 

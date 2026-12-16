@@ -541,7 +541,12 @@ class PbHiringCountriesF2(models.AbstractModel):
             so = offer.sudo()
             signer = so.pb_company_signer_id
             req = so.requisition_id
-            country = (req.country_id or req.company_id.country_id) if req else False
+            country = so._pb_hire_country()
+            if full and req.pb_reach != 'one' and self._can_recruit(req):
+                row['hire_country_id'] = so.pb_hire_country_id.id
+                row['hire_countries'] = so.pb_hire_country_options
+                row['salary_currencies'] = (so.salary_currency_ids | so.currency_id).sorted('name').read(['name'])
+                row['currency_id'] = so.currency_id.id
             row['signer'] = {
                 'name': signer.name or '',
                 'set': bool(signer),

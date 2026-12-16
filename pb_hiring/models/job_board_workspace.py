@@ -37,8 +37,8 @@ class JobBoardWorkspace(models.AbstractModel):
             domain.append(('recruiter_id', 'in', covered))
         rows = roles.search(domain, order='id desc', limit=501)
         return dict(company=self.env.company.name, can_setup=self._can_write(), capped=len(rows) > 500,
-                    roles=[dict(id=r.id, title=r.title, location=r.location or '',
-                                country=r.country_id.name or '', confidential=r.is_confidential,
+                    roles=[dict(id=r.id, title=r.title, location=r._pb_where_words(with_location=True) if r.pb_reach != 'one' else r.location or '',
+                                country=r._pb_where_words(), confidential=r.is_confidential,
                                 published=bool(r.job_id.is_published)) for r in rows[:500]])
 
     def _workspace_connection(self, provider, company):
@@ -58,7 +58,7 @@ class JobBoardWorkspace(models.AbstractModel):
     def job_board_detail(self, role_id):
         req = self._workspace_role(role_id)
         panel = self.get_publish_panel(req.id)
-        panel.update(location=req.location or '', company=req.company_id.name,
+        panel.update(location=req._pb_where_words(with_location=True) if req.pb_reach != 'one' else req.location or '', company=req.company_id.name,
                      description=html2plaintext(req.job_id.website_description or req.jd_current_id.body or ''))
         for row in panel['rows']:
             rc = self.env['pb.hiring.role.channel'].sudo().browse(row['id'])

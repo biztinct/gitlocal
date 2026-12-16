@@ -174,7 +174,7 @@ class PbHiringP7(models.AbstractModel):
         total = sum(r['apps'] for r in out_rows)
         return {
             'id': req.id, 'title': req.title or '', 'state': req.state,
-            'country': (req.country_id or req.company_id.partner_id.country_id).name or '',
+            'country': req._pb_where_words() or req.company_id.partner_id.country_id.name or '',
             'on_page': on_page, 'confidential': bool(req.is_confidential),
             'has_job': bool(req.job_id), 'mail_on': mail_on,
             'can_setup': self._can_write(), 'can_invite': self._p7_can_invite(),

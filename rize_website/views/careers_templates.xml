@@ -314,7 +314,7 @@
           </span>
           <span itemprop="jobLocation" itemscope="itemscope" itemtype="https://schema.org/Place">
             <span itemprop="address" itemscope="itemscope" itemtype="https://schema.org/PostalAddress">
-              <meta t-if="j.address_id.city" itemprop="addressLocality" t-att-content="j.address_id.city"/>
+              <meta t-if="c.get('city')" itemprop="addressLocality" t-att-content="c['city']"/>
               <meta t-if="c.get('country')" itemprop="addressCountry" t-att-content="c['country'].code"/>
             </span>
           </span>

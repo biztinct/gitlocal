@@ -144,6 +144,8 @@ class HiringApplications(WebsiteHrRecruitment):
         return req, form
 
     def _pb_role_country(self, job, req):
+        if req and req.pb_reach != 'one':
+            return False
         return (req.country_id if req else False) or job.address_id.country_id or job.company_id.country_id
 
     # ------------------------------------------------------------ languages
@@ -273,10 +275,10 @@ class HiringApplications(WebsiteHrRecruitment):
         env = request.env
         lang = env.lang
         company = form.company_id if form else job.company_id
-        role_country = self._pb_role_country(job, req) if job.id else (req.country_id if req else False)
-        currency = ((req.country_id.currency_id if req and req.country_id else False)
-                    or (role_country.currency_id if role_country else False)
-                    or company.currency_id).name or ''
+        role_country = self._pb_role_country(job, req) if job.id else (
+            req.country_id if req and req.pb_reach == 'one' else False)
+        currency = (req._pb_application_currency() if req and (req.country_id or req.pb_reach != 'one')
+                    else (role_country and role_country.currency_id) or company.currency_id).name or ''
         tx = chrome(env)
         countries = env['res.country'].sudo().with_context(lang=lang).search([])
         countries = sorted(countries, key=lambda c: (c.name or '').lower())
@@ -338,8 +340,7 @@ class HiringApplications(WebsiteHrRecruitment):
                 raise UserError(request.env._('Your application is being processed. Please wait a moment before trying again.'))
         except UserError as err:
             return self._pb_hiring_render(job, req, form, values, top_error=str(err))
-        currency = ((req.country_id.currency_id if req and req.country_id else False)
-                    or job.company_id.currency_id).name or ''
+        currency = (req._pb_application_currency() if req else job.company_id.currency_id).name or ''
         page_form = form.with_context(lang=lang)
         clean, answers, uploads, errors = page_form._pb_check(httpreq.form, httpreq.files,
                                                               {'currency': currency})

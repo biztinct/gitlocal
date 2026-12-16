@@ -55,6 +55,10 @@ Done means: tested on a local copy and on a server clone, walked in a browser, l
 | P1 round 2 | Codex gpt-6.3-astra, high | 16 Dec, about 17:35 / 17:44 | Full suites on a clean copy: 929 tests, the same 14 failures as the old code | |
 | P1 check and walk 2 | Opus 5.5 high; Sonnet 5.5 medium, both new | 16 Dec, 18:20 / 19:32 | All nine points hold; small items left | fixed by the orchestrator: mixed saved note, rates typed ahead, symbol spacing |
 | Check of the orchestrator's fixes | Codex gpt-6.3-astra, high, read only | 16 Dec, about 20:17 | Two gaps in the typed-ahead rates | fixed; affected tests 0 failed |
+| P2 build | Codex gpt-6.3-astra, high | 16 Dec, 20:20 / 20:47 | Upgrade clean; suites of six modules: one real new failure (country change refused with an offer out) | yes, round 1, 11 points |
+| P2 check and walk | Opus 5.5 high; Sonnet 5.5 medium, both new | 16 Dec, 20:50 / 21:10 | No blocker; one-country roles differed in three ways; screens A to H work | in round 1 |
+| P2 round 1 | Codex gpt-6.3-astra, high | 16 Dec, 21:40 / 21:48 | 98 affected tests: only failures main already has, plus one wrong test, corrected by the orchestrator | re-check follows |
+| P3 finder | Haiku 5.5, low | 16 Dec, 20:50 | Orchestrator read the gaps | no |
 
 Left for P3: on a phone in dark mode the candidate drawer's "CV profile" and "CV review and reminders" headings are almost invisible (about 1.1:1); "0 VNDa month" lacks a space on the offer; the budget sentence shows twice on the role page.
 

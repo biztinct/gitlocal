@@ -9,6 +9,7 @@ import { FormController } from "@web/views/form/form_controller";
 import { FormRenderer } from "@web/views/form/form_renderer";
 import { kanbanView } from "@web/views/kanban/kanban_view";
 import { KanbanController } from "@web/views/kanban/kanban_controller";
+import { SelectionField, selectionField } from "@web/views/fields/selection/selection_field";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { GuidedStudio } from "@pb_guided_studio/js/guided_studio";
 import { gsIcon } from "@pb_guided_studio/js/icons";
@@ -216,6 +217,16 @@ class SourceHistory extends Component {
     }
 }
 registry.category("fields").add("pb_source_history", {component: SourceHistory, supportedTypes: ["json"]});
+
+// Keep the standard searchable selection and its many2one update. The
+// offer supplies the whole list in the same order as the hiring board.
+class HireCountry extends SelectionField {
+    setup() { this.type = "many2one"; }
+    get options() {
+        return (this.props.record.data.pb_hire_country_options || []).map(c => [c.id, c.name]);
+    }
+}
+registry.category("fields").add("pb_hire_country", {...selectionField, component: HireCountry});
 
 class PayrollInputs extends Component {
     static template = "pb_hiring.PayrollInputs";

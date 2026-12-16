@@ -272,7 +272,7 @@
                   <div class="pbhr-card-sub">
                     <span t-esc="row.name"/>
                     <span t-if="row.department"> · <t t-esc="row.department"/></span>
-                    <span t-if="row.location or row.country"> · <t t-esc="row.location or row.country"/></span>
+                    <span t-if="row.where or row.location or row.country"> · <t t-esc="row.where or row.location or row.country"/></span>
                   </div>
                 </div>
                 <div class="pbhr-card-people">
@@ -1200,6 +1200,23 @@
                       <span class="pbim-badge" t-esc="offer.state_label"/>
                     </div>
 
+                    <div t-if="offer.hire_countries" class="pbhr-line pbhr-hire-place">
+                      <label class="pbhr-line-main">
+                        <span>Country that employs them</span>
+                        <select class="pbhr-in" t-att-disabled="offer.state !== 'draft' or state.busy"
+                                t-on-change="(ev) => this.setOfferField('pb_hire_country_id', ev.target.value * 1)">
+                          <option value="" t-att-selected="!offer.hire_country_id">Choose…</option>
+                          <option t-foreach="offer.hire_countries" t-as="co" t-key="co.id" t-att-selected="co.id === offer.hire_country_id" t-att-value="co.id" t-esc="co.name"/>
+                        </select>
+                      </label>
+                      <label t-if="!offer.money_locked" class="pbhr-line-main">
+                        <span>Salary currency</span>
+                        <select class="pbhr-in" t-att-disabled="offer.state !== 'draft' or state.busy"
+                                t-on-change="(ev) => this.setOfferField('currency_id', ev.target.value * 1)">
+                          <option t-foreach="offer.salary_currencies" t-as="cur" t-key="cur.id" t-att-selected="cur.id === offer.currency_id" t-att-value="cur.id" t-esc="cur.name"/>
+                        </select>
+                      </label>
+                    </div>
                     <div class="pbhr-lines">
                       <div t-foreach="offer.lines" t-as="ol" t-key="ol.id" class="pbhr-line">
                         <div class="pbhr-line-main">

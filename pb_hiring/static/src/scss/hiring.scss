@@ -727,6 +727,14 @@ textarea.pbhr-in { resize: vertical; line-height: 1.55; }
         &:last-child { border-bottom: none; }
     }
     .pbhr-line-main { flex: 1 1 auto; min-width: 0; }
+    .pbhr-hire-place {
+        flex-wrap: wrap;
+        .pbhr-line-main { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; }
+        select { width: 100%; }
+    }
+    .pbhr-reach-note {
+        display: block; white-space: normal; color: var(--pbim-text); font-size: 12px;
+    }
     .pbhr-line-name {
         font-size: 13.5px; font-weight: 650; color: var(--pbim-ink);
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

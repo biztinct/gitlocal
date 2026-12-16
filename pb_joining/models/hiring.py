@@ -40,7 +40,7 @@ class JoiningOffer(models.Model):
             'origin': 'hiring', 'offer_id': offer.id, 'company_id': offer.company_id.id,
             'job_title': offer.job_title or req.title, 'job_id': req.job_id.id, 'department_id': req.department_id.id,
             'manager_id': (offer.reporting_manager_id or req.reporting_manager_id).id,
-            'payroll_country': (req.country_id or offer.company_id.country_id).code or 'XX',
+            'payroll_country': offer._pb_hire_country().code or 'XX',
             'first_day': offer.expected_join_date or offer.start_date, 'lang': app.pb_lang or offer.company_id.partner_id.lang,
         })
         j._send_link()

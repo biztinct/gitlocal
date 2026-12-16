@@ -52,3 +52,4 @@ from . import test_role_studio_p8
 from . import test_hiring_translations
 from . import test_selection_payload_languages
 from . import test_hiring_money
+from . import test_role_reach

@@ -38,8 +38,8 @@
                         <strong><t t-out="object.department_id.name or ''"/></strong></li>
                     <li>How many:
                         <strong><t t-out="object.headcount or 1"/></strong></li>
-                    <li t-if="object.location or object.country_id">Where:
-                        <strong><t t-out="object.location or object.country_id.name or ''"/></strong></li>
+                    <li t-if="object._pb_where_words(with_location=True)">Where:
+                        <strong><t t-out="object._pb_where_words(with_location=True)"/></strong></li>
                     <li t-if="object.pb_target_close_date">Wanted by:
                         <strong><t t-out="object.pb_target_close_date or ''"/></strong></li>
                     <li t-if="object.requested_by_id">For:

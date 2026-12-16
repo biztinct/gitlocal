@@ -72,8 +72,8 @@ class RizeCareers(HiringApplications):
         posted = job.published_date or (job.create_date and job.create_date.date())
         city = job.address_id.city if job.address_id and job.address_id.country_id == country else ''
         return {
-            'country': country,
-            'where': ', '.join(p for p in (city, country.name if country else '') if p) or request.env._('Remote'),
+            'country': country, 'city': req.location if req and req.pb_reach != 'one' else job.address_id.city,
+            'where': req._pb_where_words(with_location=True) if req and req.pb_reach != 'one' else ', '.join(p for p in (city, country.name if country else '') if p) or request.env._('Remote'),
             'summary': summary,
             'posted': posted,
             'posted_label': _posted_label(posted, today),

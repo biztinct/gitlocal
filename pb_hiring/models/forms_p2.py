@@ -1422,6 +1422,8 @@ class PbHiringForms(models.AbstractModel):
         } if app.pb_consent_on else None
         res['lang'] = lang_word(app.pb_lang) if app.pb_lang else ''
         res['country'] = app.pb_country_id.name or ''
+        if res.get('can_recruit'):
+            res['reach_note'] = self._reach_note(app, app.pb_requisition_id)
         dup = app.pb_possible_duplicate_id
         same = app.pb_same_person_id
         other = same or dup
@@ -1432,9 +1434,17 @@ class PbHiringForms(models.AbstractModel):
         } if other else None
         return res
 
+    def _reach_note(self, app, req):
+        if (req and req.pb_reach == 'several' and app.pb_country_id
+                and app.pb_country_id not in req.pb_reach_country_ids):
+            return _("Lives outside this role's countries")
+        return ''
+
     @api.model
     def _card(self, app, ivs, doc_count, req, now, today, can_recruit):
         card = super()._card(app, ivs, doc_count, req, now, today, can_recruit)
+        if can_recruit:
+            card['reach_note'] = self._reach_note(app, req)
         if app.pb_same_person_id:
             card['chips'] = ([{'label': _('Applied before'), 'tone': 'info'}] + card['chips'])[:2]
         elif app.pb_possible_duplicate_id:

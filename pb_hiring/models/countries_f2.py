@@ -27,6 +27,7 @@ import logging
 
 from odoo import _, api, fields, models
 from odoo.addons.base.models.res_partner import _tz_get
+from odoo.exceptions import UserError
 
 from .hiring_common import GROUP_ADMIN, GROUP_MANAGER, GROUP_USER, as_id
 
@@ -213,8 +214,9 @@ class HiringRequisitionCountryF2(models.Model):
             return preset
         return super()._pb_country_preset()
 
-    def _pb_country_signer(self):
-        rule = self._pb_country_rule()
+    def _pb_country_signer(self, country=None):
+        rule = (self.env['pb.hiring.country.rule'].with_context(active_test=True).rule_for(
+            self.company_id, country) if country else self._pb_country_rule())
         signer = rule.signer_id if rule else self.env['res.users']
         return signer if usable_user(signer, self.company_id) else self.env['res.users']
 
@@ -231,22 +233,65 @@ class HiringOfferSignerF2(models.Model):
         """A new offer starts with its country's signer. A country offer
         setup applied later writes its own signer over this one (it keeps
         precedence, `offer_cost.action_country_offer_setup`)."""
-        Req = self.env['pb.hiring.requisition'].sudo()
+        # Only look up the candidate's country and this company's active rules.
+        Rule = self.env['pb.hiring.country.rule'].sudo()
         for vals in vals_list:
-            if vals.get('pb_company_signer_id') or not vals.get('requisition_id'):
+            role = self.env['pb.hiring.requisition'].browse(
+                vals.get('requisition_id') or self.env.context.get('default_requisition_id'))
+            if not role:
                 continue
-            req = Req.browse(as_id(vals['requisition_id'])).exists()
-            if not req:
-                continue
-            try:
-                signer = req._pb_country_signer()
-            except Exception:           # noqa: BLE001 — a default never stops an offer
-                _logger.info('pb_hiring: no country signer for %s', req.id,
-                             exc_info=True)
-                signer = False
-            if signer:
-                vals['pb_company_signer_id'] = signer.id
+            if role.pb_reach == 'one':
+                vals['pb_hire_country_id'] = role.country_id.id
+            elif 'pb_hire_country_id' not in vals:
+                app = self.env['hr.applicant'].browse(
+                    vals.get('applicant_id') or self.env.context.get('default_applicant_id'))
+                country = app.pb_country_id
+                matched = country and Rule.search_count([
+                    ('company_id', '=', role.company_id.id), ('country_id', '=', country.id),
+                    ('active', '=', True)], limit=1)
+                vals['pb_hire_country_id'] = country.id if matched else False
+            if not vals.get('pb_company_signer_id'):
+                probe = self.new({'requisition_id': role.id,
+                                  'pb_hire_country_id': vals['pb_hire_country_id']})
+                vals['pb_company_signer_id'] = role._pb_country_signer(probe._pb_hire_country()).id
         return super().create(vals_list)
+
+    def _pb_country_defaults(self, country):
+        self.ensure_one()
+        role = self.requisition_id
+        # Letters and costs go stale even when countries share a currency.
+        changes = dict(pb_company_signer_id=role._pb_country_signer(country).id,
+                       letter_template_id=self._pick_template(role, country).id,
+                       pb_cost_profile_id=False, pb_cost_inputs='{}',
+                       attachment_id=False, rendered_html=False)
+        if not self.line_ids:
+            local = role.country_id if role.pb_reach == 'one' else country
+            changes['currency_id'] = (local.currency_id or role.currency_id or role.company_id.currency_id).id
+        return changes
+
+    def write(self, vals):
+        if 'pb_hire_country_id' not in vals:
+            return super().write(vals)
+        self.check_access('write')
+        for offer in self:
+            role = offer.requisition_id
+            country_id = as_id(vals['pb_hire_country_id']) or False
+            if country_id == offer.pb_hire_country_id.id:
+                super(HiringOfferSignerF2, offer).write(dict(vals, pb_hire_country_id=country_id))
+                continue
+            if role.pb_reach == 'one' or offer.state != 'draft':
+                raise UserError(_("You can only choose a country on a draft offer for several countries or anywhere."))
+            offer._check_signing_edit()
+            if country_id and not self.env['res.country'].browse(country_id).exists():
+                raise UserError(_("Choose countries from the list."))
+            probe = self.new({'requisition_id': role.id, 'pb_hire_country_id': country_id})
+            changes = dict(vals, pb_hire_country_id=country_id)
+            changes.update(offer._pb_country_defaults(probe._pb_hire_country()))
+            if offer.line_ids or vals.get('line_ids'):
+                # Never relabel an amount as part of a country edit.
+                changes.pop('currency_id', None)
+            super(HiringOfferSignerF2, offer).write(changes)
+        return True
 
 
 class HiringInterviewOfficeTz(models.Model):

@@ -89,7 +89,7 @@ class OfferCost(models.Model):
 
     def action_country_offer_setup(self):
         self._sign_gate()
-        country = self.requisition_id.country_id or self.company_id.country_id
+        country = self._pb_hire_country()
         profiles = self.env['pb.hiring.cost.profile'].search([('company_id', '=', self.company_id.id),
             ('country_id', '=', country.id), ('effective_from', '<=', self.start_date), '|',
             ('effective_to', '=', False), ('effective_to', '>=', self.start_date)])
@@ -106,7 +106,7 @@ class OfferCost(models.Model):
     def action_calculate_employer_cost(self):
         self._sign_gate()
         profile = self.pb_cost_profile_id.sudo()
-        country = self.requisition_id.country_id or self.company_id.country_id
+        country = self._pb_hire_country()
         if not profile or profile.company_id != self.company_id or profile.country_id != country:
             raise UserError(_('Choose an approved calculation for this company and country.'))
         if not profile.active or profile.effective_from > self.start_date or (profile.effective_to and profile.effective_to < self.start_date):
@@ -192,11 +192,16 @@ def _input_catalog(config, gross):
 class HiringOfferStudio(models.Model):
     _inherit = 'pb.hiring.offer'
 
-    pb_role_country_id = fields.Many2one(related='requisition_id.country_id',
+    pb_role_country_id = fields.Many2one('res.country', compute='_compute_role_country',
                                          string='Role country', compute_sudo=False)
     pb_local_currency_id = fields.Many2one(related='pb_role_country_id.currency_id',
                                            string='Local currency', compute_sudo=False)
     pb_input_catalog = fields.Json(compute='_compute_input_catalog')
+
+    @api.depends('pb_hire_country_id', 'requisition_id.pb_reach', 'requisition_id.country_id', 'company_id.country_id')
+    def _compute_role_country(self):
+        for offer in self:
+            offer.pb_role_country_id = offer._pb_salary_country()
 
     @api.depends('pb_cost_profile_id.config_id', 'pb_cost_profile_id.gross_input_id')
     def _compute_input_catalog(self):

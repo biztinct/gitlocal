@@ -135,9 +135,9 @@ class PbHiringRequisitionApproval(models.Model):
             {'label': _('How many'),
              'value': str(self.headcount or 1)},
         ]
-        if self.location or self.country_id:
+        if self._pb_where_words(with_location=True):
             chips.append({'label': _('Where'),
-                          'value': self.location or self.country_id.name})
+                          'value': self._pb_where_words(with_location=True)})
         if self.target_start_date:
             chips.append({'label': _('Wanted by'),
                           'value': str(self.target_start_date)})

@@ -262,6 +262,7 @@ class PbHiring(models.AbstractModel):
             'department': req.department_id.name or '',
             'country_id': req.country_id.id,
             'country': req.country_id.name or '',
+            'where': req._pb_where_words(with_location=True) if req.pb_reach != 'one' else '',
             'location': req.location or '',
             'headcount': req.headcount or 1,
             'state': req.state,
@@ -638,6 +639,9 @@ class PbHiring(models.AbstractModel):
         }
         if payload.get('country_id'):
             vals['country_id'] = as_id(payload['country_id'])
+        if 'pb_reach' in payload or 'pb_reach_country_ids' in payload:
+            vals.update(Requisition._pb_reach_values(
+                payload.get('pb_reach', 'one'), payload.get('pb_reach_country_ids', [])))
         if payload.get('target_start_date'):
             vals['target_start_date'] = payload['target_start_date']
         if not vals['title'] or not vals['department_id']:
