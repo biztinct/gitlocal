@@ -85,3 +85,5 @@ Lesson RL3: run long local jobs under `caffeinate -i`; the computer slept for 30
 - P5 round 2 checked by a screen walk: offer page unreadable in dark mode (ours, put back to the live look), "More" icon over its word, help label and tab labels too faint. Fixed by the orchestrator, reviewed by gpt-6.3-astra.
 - RL7: the server's PostgreSQL has JIT, the local Homebrew one does not. `_person_groups` took 10 s without table statistics (plan order) and 5 s with them (JIT compile of a 10 ms query). Edges first with OFFSET 0, `SET LOCAL jit = off`. Any recursive or large CTE must be timed on the server clone.
 - RL8: the local machine has no PDF tool. Make the offer letter on the clone.
+- P2–P5 LIVE ×5 17 Dec 2026 06:52 Sydney (pbrel-20261216-194250-71789, fa7e3216c). Open: rates and currency from Rize, offer emails off on Rize, nightly backup schedule line.
+- RL9: `%` in a cron line ends the command. The release script accepts a backup up to 30 h old, so a missed night passes silently: look at the backup time, not the rule.
