@@ -837,6 +837,10 @@ body.lrn-help-all label.lrn-fhl, body.lrn-help-all h4.lrn-fhl { width: fit-conte
     &.in { animation: lrn-fc-in .16s ease-out both; }
     &.in.above { animation-name: lrn-fc-in-up; }
     &.pinned { border-color: #CBC2EE; }
+    &.lrn-fc-inline {
+        position: static; width: 100%; max-width: 100%; box-sizing: border-box;
+        flex: none; box-shadow: none; z-index: auto;
+    }
 }
 @keyframes lrn-fc-in {
     from { opacity: 0; transform: translateY(4px); }

@@ -11,6 +11,7 @@ from PIL import Image
 
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.exceptions import AccessError, ValidationError
+from odoo.http import Response
 from odoo.tests import TransactionCase, tagged
 
 from ..controllers.application import HiringApplications
@@ -76,6 +77,13 @@ class TestCareersLook(TransactionCase):
         self.save('draft', 'DEMO next')
         self.assertEqual(self.visitor._careers_page(self.co, 'en_US')['heading'], 'DEMO first')
         self.assertFalse(self.visitor._careers_page(self.other, 'en_US'))
+        for reader in (self.visitor, self.employee, self.outside):
+            page = reader._careers_page(self.co, 'en_US', preview=True)
+            self.assertEqual(page['heading'], 'DEMO first')
+            self.assertFalse(page['preview'])
+        preview = self.staff._careers_page(self.co, 'en_US', preview=True)
+        self.assertEqual(preview['heading'], 'DEMO next')
+        self.assertTrue(preview['preview'])
 
     def test_history_restore_and_original(self):
         first = self.save('publish', 'DEMO first')
@@ -153,7 +161,7 @@ class TestCareersLook(TransactionCase):
         palettes = list(PALETTES)
         while len(palettes) < len(PALETTES) + 50:
             colours = ['#%06x' % rng.randrange(0x1000000) for _ in range(3)]
-            if all(contrast(c, colours[2]) >= 4.5 for c in colours[:2]):
+            if contrast(colours[0], colours[2]) >= 4.5:
                 palettes.append(colours)
         for main, button, bg in palettes:
             values = checked(dict(defaults(), main=main, button=button, background=bg), publish=True)
@@ -163,8 +171,14 @@ class TestCareersLook(TransactionCase):
                 with self.subTest(bg=bg, fg=fg, surface=surface):
                     self.assertIn('--pc-%s:%s' % (fg, tokens[fg]), style)
                     self.assertGreaterEqual(contrast(tokens[fg], tokens[surface]), 4.5)
-        with self.assertRaises(ValidationError):
-            checked(dict(defaults(), button='#f7f8fc'), publish=True)
+        self.assertIn(('#192d06', '#cc9900', '#f6efdf'), PALETTES)
+        for button in ('#cc9900', '#f6efdf'):
+            brand = dict(defaults(), button=button, background='#f6efdf')
+            tokens = colour_tokens(checked(brand, publish=True))
+            self.assertLess(contrast(button, tokens['bg']), 4.5)
+            self.assertEqual(tokens['on-button'], '#000000')
+            with self.assertRaises(ValidationError):
+                checked(dict(brand, main=button), publish=True)
 
     def test_public_templates_use_supported_field_tags(self):
         for path in (Path(__file__).resolve().parents[1] / 'views').glob('*.xml'):
@@ -178,9 +192,19 @@ class TestCareersLook(TransactionCase):
                      'letter_template_id', 'pbds_letter_lang', 'pb_cost_result', 'candidate_email'):
             self.assertIn(name + '_', cards['offer_' + name])
         self.assertTrue({'stats', 'flag', 'department', 'seats'} <= cards.keys())
+        views = etree.parse(str(Path(__file__).resolve().parents[1] / 'views/premium_views.xml'))
+        offer, = views.xpath('//record[@id="premium_offer"]')
+        for name in ('start_date', 'signed_on', 'sent_on', 'decided_on', 'closed_on', 'pb_cost_at', 'pb_sign_checked_at'):
+            widget = 'pb_offer_date' if name in ('start_date', 'signed_on') else 'pb_offer_datetime'
+            self.assertEqual(offer.xpath('.//xpath[@expr=$expr]/attribute[@name="widget"]/text()',
+                                        expr="//field[@name='%s']" % name), [widget])
         targets = {f['key']: f['target'] for f in MANIFESTS['hiringsetup']['fields']}
         self.assertIn('> button', targets['save'])
-        self.assertNotEqual(targets['save'], targets['add'])
+        self.assertTrue(targets['add'].endswith('.pbhr-rate-select > select'))
+        studio = etree.parse(str(Path(__file__).resolve().parents[1] / 'static/src/xml/role_studio.xml'))
+        self.assertTrue(studio.xpath('//h3[@data-help-inline and text()="The advert"]'))
+        for rows in ('rows', 'hidden', 'nowRows', 'readyRows', 'notReady'):
+            self.assertTrue(studio.xpath('//*[@t-foreach=$rows and @data-help-region]', rows=rows))
 
     def test_jobs_queries_and_old_filter_links(self):
         # Keep the search result identical across runs. Measure both real list
@@ -208,14 +232,14 @@ class TestCareersLook(TransactionCase):
         with MockRequest(self.env, website=site, path='/jobs', url_root=site.domain,
                          context={'lang': 'en_US'}) as request:
             request.httprequest.args = {}
-            request.render = lambda view, values: values
+            request.render = lambda view, values: Response(template=view, qcontext=values)
 
             def run(controller, n, **kw):
                 self.env.invalidate_all()
                 result = (n, [{'results': jobs[:n]}], None)
                 with patch.object(type(site), '_search_with_fuzzy', return_value=result):
                     count = self.env.cr.sql_log_count
-                    data = controller.jobs(**kw)
+                    data = controller.jobs.original_endpoint(controller, **kw).qcontext
                     return self.env.cr.sql_log_count - count, data
 
             for controller in controllers:
@@ -228,6 +252,7 @@ class TestCareersLook(TransactionCase):
                     many, data = run(controller, 64)
                     self.assertTrue(data['pc'])
                     if 'rows' in data:
+                        self.assertEqual(data['legacy'], {})
                         self.assertEqual(len(data['rows']), 20)
                         self.assertEqual(data['rows'][0]['date'], '16 Dec 2026')
                         self.assertEqual(data['pager']['page_count'], 4)
@@ -236,9 +261,42 @@ class TestCareersLook(TransactionCase):
                         self.assertEqual(data['rz_cards'][jobs[0].id]['date_label'], '16 Dec 2026')
                     self.assertLessEqual(many, stock + 10)
                     self.assertLessEqual(many, few)
+            invalid = dict(country_id='', office_id=None, department_id='not a number', contract_type_id='１')
+            self.assertEqual(run(controllers[0], 8, **invalid)[1]['legacy'], {})
             for key, value in [('country_id', vn.id), ('department_id', dept.id), ('office_id', office.id)]:
-                self.assertTrue(run(controllers[0], 8, **{key: str(value)})[1]['rows'])
+                data = run(controllers[0], 8, **{key: str(value)})[1]
+                self.assertEqual(data['legacy'], {key: value})
+                self.assertTrue(data['rows'])
                 self.assertFalse(run(controllers[0], 8, **{key: '99999999'})[1]['rows'])
+
+    def test_rize_filters_and_preview_links(self):
+        index = self.env.ref('rize_website.rz_jobs_index', raise_if_not_found=False)
+        if not index:
+            self.skipTest('This website uses the plain jobs list')
+        tree = etree.fromstring(index.arch_db.encode())
+        toggle, = tree.xpath('//input[@id="rz-cx-filters"]')
+        self.assertEqual(toggle.get('type'), 'checkbox')
+        self.assertNotIn('hidden', toggle.attrib)
+        self.assertNotEqual(toggle.get('tabindex'), '-1')
+        self.assertEqual(toggle.getnext().get('for'), toggle.get('id'))
+        detail = etree.fromstring(self.env.ref('rize_website.rz_job_detail').arch_db.encode())
+        for name in ('rz-back', 'rz-cx-mini', 'rz-cx-more__all'):
+            link, = detail.xpath('//a[@class=$name]', name=name)
+            url = link.get('t-attf-href')
+            self.assertIn("?careers_preview=1' if pc and pc['preview'] else ''", url)
+            self.assertNotIn('#find?', url)
+
+    def test_careers_source_label(self):
+        channels = self.env['pb.hiring.channel'].sudo()
+        channels._ensure_for(self.co)
+        channel = channels.search([('company_id', '=', self.co.id), ('key', '=', 'careers')], limit=1)
+        self.assertTrue(channel)
+        for lang, expected in [('en_US', 'Careers page'), ('vi_VN', 'Trang tuyển dụng'),
+                               ('id_ID', 'Halaman karier')]:
+            reader = self.lead.with_context(lang=lang)
+            self.assertEqual(reader._source_label('Careers page'), expected)
+            self.assertEqual(reader._source_label('DEMO source'), 'DEMO source')
+            self.assertEqual(channel.with_context(lang=lang)._payload()['source'], expected)
 
     def test_contrast_and_languages(self):
         self.assertEqual(len(PALETTES), 6)

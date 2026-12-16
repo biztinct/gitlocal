@@ -458,7 +458,7 @@
     <section class="pbgs-card pbgs-pad pbgs-col" t-att-id="fid('stages')" tabindex="-1">
       <h3 data-help="stages">This role's stages</h3>
       <ol class="pbor-stages">
-        <li t-foreach="rows" t-as="row" t-key="row.id" t-attf-class="pbor-stage {{row.always_on ? 'is-fixed' : ''}}">
+        <li t-foreach="rows" t-as="row" t-key="row.id" data-help-region="" t-attf-class="pbor-stage {{row.always_on ? 'is-fixed' : ''}}">
           <span class="pbor-stage-n" t-esc="row_index + 1"/>
           <span class="pbor-stage-t">
             <b t-esc="row.name"/>
@@ -472,7 +472,7 @@
       </ol>
       <div t-if="hidden.length and st.can_shape and !ro" class="pbor-addback">
         <div class="pbgs-lab">Add a stage back</div>
-        <button t-foreach="hidden" t-as="row" t-key="row.id" type="button" class="pbor-add" t-att-disabled="!canShape"
+        <button data-help-region="" t-foreach="hidden" t-as="row" t-key="row.id" type="button" class="pbor-add" t-att-disabled="!canShape"
                 t-att-aria-label="addLabel(row)" t-on-click="() => this.api.addStage(row)">
           <span class="pbor-add-ic" t-out="icon('plus',15)"/>
           <span class="pbor-stage-t"><b t-esc="row.name"/><small t-if="row.meaning" t-esc="row.meaning"/></span>
@@ -652,7 +652,7 @@
       <small t-if="err('template')" class="pbor-err" role="alert" t-esc="err('template')"/>
     </section>
     <section class="pbgs-card pbgs-pad pbgs-col pbor-ad">
-      <h3>The advert</h3>
+      <h3 data-help-inline="">The advert</h3>
       <p t-if="!draft" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noAdvert"/></p>
       <t t-else="">
         <div class="pbgs-grid">
@@ -673,7 +673,7 @@
           <p t-else="" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.notWritten"/></p>
         </div>
         <p t-if="isFinal" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.finalNote"/></p>
-        <div t-if="ad.can_edit" class="pbor-template-row">
+        <div t-if="ad.can_edit" class="pbor-template-row" data-help-inline="">
           <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="!canEdit" t-on-click="() => this.api.editAdvert()"><t t-out="icon('pencil',15)"/><t t-esc="words.editText"/></button>
         </div>
         <!-- OPENROLE P6 (§3.2): on an open role a new draft becomes the advert in use here -->
@@ -780,7 +780,7 @@
       <h3 t-esc="words.whereNow"/>
       <p t-if="!nowRows.length" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.notPostedAnywhere"/></p>
       <ul t-else="" class="pbor-went">
-        <li t-foreach="nowRows" t-as="pc" t-key="pc_index" t-attf-class="pbor-went-i {{pc.live ? 'is-done' : ''}}">
+        <li data-help-region="" t-foreach="nowRows" t-as="pc" t-key="pc_index" t-attf-class="pbor-went-i {{pc.live ? 'is-done' : ''}}">
           <span class="pbor-went-ic" t-out="icon(pc.live ? 'checkCircle' : 'circle',16)"/>
           <span class="pbor-stage-t"><b t-esc="pc.name"/><small t-esc="pc.line"/></span>
         </li>
@@ -795,7 +795,7 @@
       <h3 data-help="readyNow" t-esc="words.readyNow"/>
       <p t-if="!readyRows.length" class="pbor-quiet"><t t-out="icon('info',14)"/><span t-esc="words.noPlaceReady"/></p>
       <div class="pbor-places">
-        <div t-foreach="readyRows" t-as="row" t-key="row.channel_id" t-attf-class="pbgs-sw pbor-place {{row.on ? 'is-on' : ''}} {{row.locked ? 'is-locked' : ''}}">
+        <div data-help-region="" t-foreach="readyRows" t-as="row" t-key="row.channel_id" t-attf-class="pbgs-sw pbor-place {{row.on ? 'is-on' : ''}} {{row.locked ? 'is-locked' : ''}}">
           <span class="pbor-place-ic" t-out="icon(row.icon,16)"/>
           <span class="pbgs-sw-t">
             <b t-esc="row.name"/>
@@ -815,7 +815,7 @@
     <details t-if="notReady.length" class="pbgs-card pbor-more pbor-notready">
       <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> <t t-esc="foldTitle"/></summary>
       <ul class="pbgs-pad pbor-nr">
-        <li t-foreach="notReady" t-as="row" t-key="row.channel_id"><span class="pbor-place-ic" t-out="icon(row.icon,15)"/><span class="pbor-stage-t"><b t-esc="row.name"/><small t-esc="row.why_not"/></span></li>
+        <li data-help-region="" t-foreach="notReady" t-as="row" t-key="row.channel_id"><span class="pbor-place-ic" t-out="icon(row.icon,15)"/><span class="pbor-stage-t"><b t-esc="row.name"/><small t-esc="row.why_not"/></span></li>
       </ul>
       <p t-if="pl.can_setup" class="pbgs-pad pbor-nr-foot"><button type="button" class="pbgs-link" t-on-click="() => this.api.setUpPlaces()" t-esc="words.setUpPlaces"/></p>
     </details>

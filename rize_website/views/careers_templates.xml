@@ -50,7 +50,7 @@
               <span class="rz-cx-search__label">What</span>
               <span class="rz-cx-search__control">
                 <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'search'"/></t>
-                <input type="search" name="search" t-att-value="search or ''" placeholder="Role, team or skill" autocomplete="off"/>
+                <input type="search" name="search" t-att-value="search or ''" t-att-placeholder="rz_search_hint" autocomplete="off"/>
               </span>
             </label>
             <label t-if="rz_where_opts" class="rz-cx-search__field">
@@ -329,7 +329,7 @@
           <header class="rz-cx-rhero">
             <div class="rz-cx-hero__photo" aria-hidden="true"><img t-if="pc and pc['banner']" t-att-src="pc['banner']" alt=""/></div>
             <div class="rz-cx-rhero__inner">
-              <a href="/jobs#find" class="rz-back">
+              <a t-attf-href="/jobs#{'?careers_preview=1' if pc and pc['preview'] else ''}#find" class="rz-back">
                 <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'back'"/></t>
                 All open roles
               </a>
@@ -398,13 +398,13 @@
           <section t-if="rz_more" class="rz-cx-more" aria-labelledby="rz-more">
             <h2 id="rz-more">More open roles</h2>
             <div class="rz-cx-more__grid">
-              <a t-foreach="rz_more" t-as="pair" t-attf-href="/jobs/#{ slug(pair[0]) }" class="rz-cx-mini">
+              <a t-foreach="rz_more" t-as="pair" t-attf-href="/jobs/#{ slug(pair[0]) }#{'?careers_preview=1' if pc and pc['preview'] else ''}" class="rz-cx-mini">
                 <span t-if="not pc or 'team' in pc['facts']" class="rz-cx-job__team" t-esc="pair[0].department_id.name or 'Rize'"/>
                 <strong t-esc="pair[0].name"/>
                 <span t-if="not pc or 'place' in pc['facts']" class="rz-cx-mini__where"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t><t t-esc="pair[1]['where']"/></span>
               </a>
             </div>
-            <a href="/jobs#find" class="rz-cx-more__all">See every open role <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'arrow'"/></t></a>
+            <a t-attf-href="/jobs#{'?careers_preview=1' if pc and pc['preview'] else ''}#find" class="rz-cx-more__all">See every open role <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'arrow'"/></t></a>
           </section>
 
           <!-- Phones: the Apply button stays in reach while reading. -->

@@ -7218,6 +7218,7 @@ msgstr "karyawan baru"
 #. odoo-javascript
 #: code:addons/pb_hiring/models/careers_look.py:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/models/board_p1.py:0
 msgid "Careers page"
 msgstr "Halaman karier"
 

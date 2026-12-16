@@ -88,6 +88,27 @@
         <field name="pb_local_currency_id" invisible="1"/>
         <field name="salary_currency_ids" invisible="1"/>
       </xpath>
+      <xpath expr="//field[@name='start_date']" position="attributes">
+        <attribute name="widget">pb_offer_date</attribute>
+      </xpath>
+      <xpath expr="//field[@name='signed_on']" position="attributes">
+        <attribute name="widget">pb_offer_date</attribute>
+      </xpath>
+      <xpath expr="//field[@name='sent_on']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
+      <xpath expr="//field[@name='decided_on']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
+      <xpath expr="//field[@name='closed_on']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
+      <xpath expr="//field[@name='pb_cost_at']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
+      <xpath expr="//field[@name='pb_sign_checked_at']" position="attributes">
+        <attribute name="widget">pb_offer_datetime</attribute>
+      </xpath>
       <xpath expr="//page[@name='overview']//field[@name='currency_id']" position="attributes">
         <attribute name="string">Salary currency</attribute>
         <attribute name="domain">[('id', 'in', salary_currency_ids)]</attribute>

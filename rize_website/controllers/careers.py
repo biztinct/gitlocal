@@ -74,6 +74,7 @@ class RizeCareers(HiringApplications):
                     dict(label=label, value=str(i), count=1) for i, label in enumerate(labels)]))
         return str(env['ir.ui.view']._render_template('website_hr_recruitment.index', {
             'pc': pc, 'jobs': jobs, 'pager': {}, 'search': '', 'search_count': len(jobs),
+            'rz_search_hint': env._('Role, team or skill'),
             'rz_cards': cards, 'rz_facets': facets, 'rz_picked': dict.fromkeys(FACETS, ''),
             'rz_chips': [], 'rz_sort': '', 'rz_url': lambda *args, **kw: '', 'rz_total': len(jobs),
             'rz_where_opts': next((f['options'] for f in facets if f['key'] == 'where'), []),
@@ -265,6 +266,7 @@ class RizeCareers(HiringApplications):
             'count_per_office': {}, 'count_per_department': {}, 'count_per_employment_type': {},
             'count_per_industry': {}, 'count_per_country': {},
             # the Rize page
+            'rz_search_hint': env._('Role, team or skill'),
             'rz_cards': cards, 'rz_facets': facets, 'rz_picked': picked, 'rz_chips': chips,
             'rz_sort': sort, 'rz_url': url, 'rz_total': len(shown), 'rz_where_opts': where_opts,
             'rz_stats': {'roles': len(public), 'teams': len(teams), 'markets': len(markets)},

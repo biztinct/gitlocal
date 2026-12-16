@@ -136,7 +136,7 @@
 
   <!-- ============ Details → Advert: versions, share, comments, final ============ -->
   <t t-name="pb_hiring.P3Advert">
-    <div class="pbhr-sec" data-help="advert">The advert</div>
+    <div class="pbhr-sec" data-help="advert" data-help-inline="">The advert</div>
     <!-- OPENROLE P6: the advert is written in the role's set-up (template, words);
          the versions below keep Share, Make final and Edit. -->
     <p t-if="advert.can_edit" class="pbhr-setup-door"><t t-out="ic('layers',13)"/> <span>Write it, or start again from a template, in the role's set-up.</span> <button type="button" class="pbhr-linkish" t-on-click="() =&gt; this.openSetupStep('advert')">Advert</button></p>

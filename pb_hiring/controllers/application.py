@@ -163,10 +163,7 @@ class HiringApplications(WebsiteHrRecruitment):
         website = request.website
         preview = request.httprequest.args.get('careers_preview') == '1'
         page = request.env['pb.hiring']._careers_page(website.company_id, request.env.lang, preview)
-        if page:
-            page = self._prepare_look(page)
-            page['preview'] = preview
-        return page
+        return self._prepare_look(page) if page else False
 
     def _careers_response(self, response, page):
         if page and page['preview']:
@@ -190,8 +187,11 @@ class HiringApplications(WebsiteHrRecruitment):
             options={'displayDescription': True, 'allowFuzzy': False})
         jobs, by_job = details[0].get('results', request.env['hr.job'])._pb_public_roles(site)
         # Old links use numeric keys. Keep them through search and paging.
-        legacy = {k: int(str(kwargs[k])) for k in ('country_id', 'office_id', 'department_id', 'contract_type_id')
-                  if str(kwargs.get(k, '')).isascii() and str(kwargs[k]).isdigit() and len(str(kwargs[k])) <= 10}
+        legacy = {}
+        for key in ('country_id', 'office_id', 'department_id', 'contract_type_id'):
+            raw = str(kwargs.get(key, ''))
+            if raw.isascii() and raw.isdigit() and len(raw) <= 10:
+                legacy[key] = int(raw)
         for key, value in legacy.items():
             field = {'country_id': 'address_id.country_id', 'office_id': 'address_id'}.get(key, key)
             jobs = jobs.filtered_domain([(field, '=', value)])

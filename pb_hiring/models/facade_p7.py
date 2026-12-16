@@ -194,7 +194,7 @@ class PbHiringP7(models.AbstractModel):
             'id': rc.id, 'channel_id': ch.id, 'key': ch.key, 'kind': kind,
             'kind_label': selection_labels(self.env, 'pb.hiring.channel', 'kind').get(kind, ''),
             'name': seed_text(ch.name), 'icon': ICONS.get(kind, 'link'),
-            'hint': seed_text(ch.posting_url_hint), 'source': ch.utm_source_id.name or '',
+            'hint': seed_text(ch.posting_url_hint), 'source': self._source_label(ch.utm_source_id.name) or '',
             'link': link, 'apps': n, 'contact_email': ch.contact_email or '',
             'can_send': bool(ch.contact_email and ch.platform_id),
             'mail_on': mail_on,

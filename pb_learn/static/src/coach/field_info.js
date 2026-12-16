@@ -1030,6 +1030,7 @@ export function closeFieldCard(refocus) {
         return false;
     }
     cardEl.hidden = true;
+    leaveInlineCard();
     cardEl.classList.remove("in", "lrn-fc-docked");
     document.body.classList.remove("lrn-help-docked");
     pinned = false;
@@ -1106,6 +1107,13 @@ function unionRect(a, b) {
 }
 
 /** Place the floating card by the header of the open field. */
+function leaveInlineCard() {
+    if (cardEl.classList.contains("lrn-fc-inline")) {
+        cardEl.classList.remove("lrn-fc-inline");
+        document.body.appendChild(cardEl);
+    }
+}
+
 function place() {
     if (!fieldCardOpen() || cardEl.classList.contains("lrn-fc-docked")) {
         return;
@@ -1115,13 +1123,28 @@ function place() {
     if (!header) {
         return;
     }
+    // A tall editor may leave no free space in the viewport. Let its
+    // heading opt into normal document flow instead of covering the editor.
+    const inline = cardData?.focus_help && header.closest?.("[data-help-inline]");
+    if (inline) {
+        if (inline.nextElementSibling !== cardEl) {
+            inline.insertAdjacentElement("afterend", cardEl);
+        }
+        cardEl.classList.add("lrn-fc-inline");
+        cardEl.classList.remove("above");
+        cardEl.style.left = cardEl.style.top = cardEl.style.width = cardEl.style.maxHeight = "";
+        return;
+    }
+    leaveInlineCard();
     const control = controlFor(header);
     const line = control && lineEl && lineEl.isConnected && lineEl.dataset.key === cardKey ? lineEl : null;
     const view = { w: window.innerWidth, h: window.innerHeight };
     // Width first: the height depends on it.
-    const anchorRect = cardData?.focus_help ? rectOf(header) : labelRect(header);
+    const region = cardData?.focus_help && header.closest?.("[data-help-region]");
+    const anchorRect = cardData?.focus_help ? rectOf(region || header) : labelRect(header);
     const firstRow = header.tagName === "SUMMARY" && header.parentElement?.open && header.nextElementSibling;
-    const protectedRect = unionRect(control ? rectOf(control) : null, firstRow ? rectOf(firstRow) : null);
+    const protectedRect = unionRect(region ? anchorRect : null,
+        unionRect(control ? rectOf(control) : null, firstRow ? rectOf(firstRow) : null));
     const at0 = placeCard({ anchor: anchorRect, control: null, card: { h: 0 }, view, dock: dockWidth() });
     cardEl.style.width = `${at0.width}px`;
     cardEl.style.maxHeight = "";
@@ -1184,6 +1207,7 @@ function draw() {
     el.classList.toggle("pinned", pinned);
     document.body.classList.toggle("lrn-help-docked", mode === "dock");
     if (mode === "dock") {
+        leaveInlineCard();
         const navbar = document.querySelector(".o_main_navbar");
         const top = navbar ? Math.max(0, Math.round(navbar.getBoundingClientRect().bottom)) : 0;
         document.documentElement.style.setProperty("--lrn-dock-top", `${top}px`);

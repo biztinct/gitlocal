@@ -106,7 +106,10 @@
     }
     .pc-button, .btn.btn-primary, .btn.btn-primary :is(span, b, strong), .pc-job span.pc-button {
         background: var(--pc-button) !important; color: var(--pc-on-button) !important;
-        border-color: var(--pc-button); opacity: 1;
+        opacity: 1;
+    }
+    .pc-button, .btn.btn-primary, .pc-job span.pc-button {
+        border: 1px solid var(--pc-main) !important;
     }
     :focus-visible { outline: 2px solid var(--pc-main); outline-offset: 3px; }
 }

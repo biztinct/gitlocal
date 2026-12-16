@@ -2,6 +2,8 @@
 import { Component, onWillStart, useState, useSubEnv } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
+import { formatDate, formatDateTime } from "@web/core/l10n/dates";
+import { DateTimeField, dateField, dateTimeField } from "@web/views/fields/datetime/datetime_field";
 import { Notebook } from "@web/core/notebook/notebook";
 import { useService } from "@web/core/utils/hooks";
 import { formView } from "@web/views/form/form_view";
@@ -29,6 +31,21 @@ const screens = {
 };
 const parts = ["profile","cv","portfolio","assignment","attachments","answers","scorecards","expected_pay"];
 
+// Share one display format with the offer summary. The native picker still
+// handles typed dates in the user's language.
+function offerDate(value, withTime) {
+    return withTime ? formatDateTime(value, {format: "d MMM yyyy, HH:mm"})
+        : formatDate(value, {format: "d MMM yyyy"});
+}
+
+class OfferDateField extends DateTimeField {
+    getFormattedValue(index) {
+        return offerDate(this.values[index], this.field.type === "datetime" && this.props.showTime);
+    }
+}
+registry.category("fields").add("pb_offer_date", {...dateField, component: OfferDateField});
+registry.category("fields").add("pb_offer_datetime", {...dateTimeField, component: OfferDateField});
+
 function display(record, name) {
     const value = record.data[name];
     const field = record.fields[name];
@@ -39,6 +56,9 @@ function display(record, name) {
     if (field.type === "monetary") {
         const currency = record.data.currency_id?.display_name;
         return [currency, Number(value).toLocaleString()].filter(Boolean).join(" ");
+    }
+    if (record.resModel === "pb.hiring.offer" && value.isLuxonDateTime) {
+        return offerDate(value, field.type === "datetime");
     }
     if (value.toLocaleString && value.isLuxonDateTime) return value.toLocaleString();
     if (value.records) return String(value.count);

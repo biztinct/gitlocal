@@ -680,6 +680,8 @@ class PbHiringBoardP1(models.AbstractModel):
         return format_datetime(self.env, value, tz=self.env.context.get('tz'), dt_format=pattern)
 
     def _source_label(self, source):
+        if source == 'Careers page':
+            return _('Careers page')
         return _('Manual entry / import') if source == 'Manual entry / import' else source
 
     def _board_source(self, app):

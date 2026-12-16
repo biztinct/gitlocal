@@ -72,7 +72,7 @@ export class CareersEditor extends Component {
     }
     icon(name) { return ic(name, 16); }
     get values() { return this.state.data.values; }
-    get weak() { return ["main", "button"].some(key => contrast(this.values[key], this.values.background) < 4.5); }
+    get weak() { return contrast(this.values.main, this.values.background) < 4.5; }
     get frameStyle() {
         const scale = this.state.scale;
         return `width:${this.state.phone ? 390 : 1280}px;zoom:${scale};height:${100 / scale}%`;
@@ -118,7 +118,7 @@ export class CareersEditor extends Component {
         this.mark();
     }
     fix() {
-        for (const key of ["main", "button"]) this.values[key] = nearest(this.values[key], this.values.background);
+        this.values.main = nearest(this.values.main, this.values.background);
         this.mark();
     }
     toggle(key, option) {

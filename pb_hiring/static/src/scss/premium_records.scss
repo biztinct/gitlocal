@@ -115,6 +115,16 @@
             .breadcrumb-item, .breadcrumb-item::before, .o_last_breadcrumb_item,
             .text-muted, a, .btn-link { color: var(--pbgs-ink) !important; }
         }
+        &:has([data-model="pb.hiring.offer"]) .o_form_renderer {
+            .vu-hero, .oe_title {
+                --vuf-surface: var(--pbgs-card);
+                --vuf-ink: var(--pbgs-ink);
+                --vuf-muted: var(--pbgs-muted);
+                --vuf-line-soft: var(--pbgs-line);
+                background: var(--pbgs-card) !important;
+                &, h1, h2, .vu-hero-name, .o_field_widget { color: var(--pbgs-ink) !important; }
+            }
+        }
         .phr-field-card {
             color-scheme: dark;
             --body-color: var(--pbgs-ink);
@@ -150,7 +160,15 @@
         .o_statusbar_buttons {
             min-width: 0; max-width: 100%; flex-wrap: wrap !important;
             > button { width: auto !important; flex: 0 0 auto; white-space: nowrap; }
-            button:has(> .oi-ellipsis-v)::after { content: attr(title); margin-inline-start: 4px; }
+            button.btn:has(> .oi-ellipsis-v) {
+                display: inline-flex; align-items: center; gap: 4px;
+                width: max-content !important; min-width: max-content !important; max-width: none !important;
+                flex: 0 0 auto !important; padding-inline: 12px; white-space: nowrap;
+                &::after {
+                    content: attr(title); display: inline; width: auto; height: auto;
+                    margin: 0; border: 0; flex: none;
+                }
+            }
         }
         .o_form_statusbar { flex-wrap: wrap; }
         .o_button_more { width: auto; min-width: 44px; }

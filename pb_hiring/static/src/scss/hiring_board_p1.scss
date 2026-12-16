@@ -17,7 +17,7 @@
 //  Everything below is written in tokens, so both themes are one stylesheet.
 // =====================================================================
 
-@mixin pbhr-dark-tokens {
+@mixin pbhr-dark-palette {
     color-scheme: dark;
     --pbim-bg: #14131C;
     --pbim-surface: #1C1B26;
@@ -49,6 +49,11 @@
     --pbhr-toast-bg: #ECEAF4;
     --pbhr-toast-ink: #14131C;
     --pbhr-on-primary: #14131C;
+}
+
+@mixin pbhr-dark-tokens {
+    @include pbhr-dark-palette;
+    &.pbhr-setup .pbhr-head-id .pbim-h1 { color: var(--pbim-ink) !important; }
     background: var(--pbim-bg);
     color: var(--pbim-text);
 
@@ -78,10 +83,16 @@
     .pbim-panel, .pbim-modal { background: var(--pbim-surface); border-color: var(--pbim-line); color: var(--pbim-text); }
 }
 
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .pbhr { @include pbhr-dark-tokens; }
+@mixin pbhr-dark-screen {
+    .pbhr { @include pbhr-dark-tokens; }
+    .pbim.pbhub:has(.pbhr-setup) {
+        .pbhub-location, .pbhub-rail, .pbhub-more { @include pbhr-dark-palette; }
+    }
 }
-[data-theme="dark"] .pbhr { @include pbhr-dark-tokens; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { @include pbhr-dark-screen; }
+}
+[data-theme="dark"] { @include pbhr-dark-screen; }
 
 .pbhr {
     // Keep small labels legible on white cards and tinted columns.

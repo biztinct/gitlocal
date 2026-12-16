@@ -85,7 +85,7 @@ textarea.pbhr-in { resize: vertical; line-height: 1.55; }
         padding: 10px 16px; border: none; background: none;
         border-bottom: 2px solid transparent; margin-bottom: -1px;
         font: inherit; font-size: 13.5px; font-weight: 650;
-        color: var(--pbim-muted); cursor: pointer;
+        color: var(--pbim-text); cursor: pointer;
 
         &.on {
             color: var(--pbim-primary-strong);
@@ -94,7 +94,7 @@ textarea.pbhr-in { resize: vertical; line-height: 1.55; }
     }
     .pbhr-tab-n {
         min-width: 20px; padding: 1px 7px; border-radius: 999px;
-        background: var(--pbim-line-2); color: var(--pbim-muted);
+        background: var(--pbim-line-2); color: var(--pbim-text);
         font-size: 11px; font-weight: 700;
     }
     .pbhr-tab.on .pbhr-tab-n {

@@ -25,7 +25,7 @@ LANGS = ('en', 'vi', 'id')
 LIMIT = 5 * 1024 * 1024
 PALETTES = (
     ('#40338c', '#5a4bb0', '#f7f8fc'), ('#164e63', '#03687d', '#f0f9ff'),
-    ('#192d06', '#875f00', '#f6efdf'), ('#792c49', '#a31e51', '#fff5f7'),
+    ('#192d06', '#cc9900', '#f6efdf'), ('#792c49', '#a31e51', '#fff5f7'),
     ('#733412', '#a84811', '#fff7ed'), ('#bae6fd', '#67e8f9', '#152033'),
 )
 
@@ -136,7 +136,7 @@ def checked(values, previous=None, publish=False):
                 raise ValidationError(_("This picture could not be read. Use a PNG, JPG or WebP file up to 5 MB.")) from exc
     except (TypeError, ValueError, KeyError) as exc:
         raise ValidationError(_("Check the page choices. Use plain text, secure links starting with https:// and PNG, JPG or WebP images up to 5 MB.")) from exc
-    if publish and any(contrast(result[k], result['background']) < 4.5 for k in ('main', 'button')):
+    if publish and contrast(result['main'], result['background']) < 4.5:
         raise ValidationError(_("This text will be hard to read"))
     return result
 
@@ -144,7 +144,7 @@ def checked(values, previous=None, publish=False):
 # The darkest photograph overlay still has to work over a pure white pixel.
 # 76% black leaves at most #3d3d3d underneath the white and gold lettering.
 CONTRAST_PAIRS = (
-    ('ink', 'bg'), ('main', 'bg'), ('button', 'bg'), ('on-button', 'button'),
+    ('ink', 'bg'), ('main', 'bg'), ('on-button', 'button'),
     ('on-main', 'main'), ('on-dark', 'dark'), ('gold', 'dark'),
     ('on-dark', 'photo-limit'), ('gold', 'photo-limit'),
 )
@@ -222,9 +222,12 @@ class HiringCareers(models.AbstractModel):
             user = self.env.user
             if (not user._is_internal() or company.id not in user.company_ids.ids
                     or not any(user.has_group(group) for group in ALL_GROUPS)):
-                return False
+                preview = False
         row = self._careers_rows(company, draft=preview)[:1]
-        return present(row.content, lang) if row and not row.original else False
+        if not row or row.original:
+            return False
+        # Only a real draft disables sending and carries the flag to other pages.
+        return dict(present(row.content, lang), preview=preview)
 
     @api.model
     def careers_editor(self):

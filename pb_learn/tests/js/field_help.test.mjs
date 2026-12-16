@@ -510,6 +510,36 @@ async function t5() {
 }
 
 // A formatted number in a guided form has a wrapper between label and input.
+function guidedRegions() {
+    page();
+    const width = window.innerWidth;
+    const wrap = doc.createElement("section");
+    wrap.innerHTML = '<h3 class="lrn-fhl" data-help-inline="" data-lrn-fhl="body">The advert</h3><textarea></textarea>'
+        + '<div data-help-region=""><b class="lrn-fhl" data-lrn-fhl="stage">Interview</b><small>Meet the team</small></div>'
+        + '<div data-help-region=""><b class="lrn-fhl" data-lrn-fhl="channel">Careers page</b><button>Post</button></div>';
+    doc.body.appendChild(wrap);
+    const open = (key) => info.openFieldCard(wrap.querySelector(`[data-lrn-fhl="${key}"]`),
+        {key, column: key, focus_help: true, plain: "DEMO help"}, {via: "kbd"});
+    for (const w of [1440, 390]) {
+        window.innerWidth = w;
+        open("body");
+        const card = doc.querySelector(".lrn-fieldcard");
+        check(card.classList.contains("lrn-fc-inline") && card.nextElementSibling === wrap.querySelector("textarea"),
+            `editor help takes its own space at ${w}`);
+        info.closeFieldCard(false);
+        check(card.parentElement === doc.body && !card.classList.contains("lrn-fc-inline"), "close restores the floating card");
+    }
+    for (const key of ["stage", "channel"]) {
+        const label = wrap.querySelector(`[data-lrn-fhl="${key}"]`);
+        label.rect = {left: 20, top: 105, width: 100, height: 20};
+        label.parentElement.rect = {left: 10, top: 100, width: 370, height: 130};
+        open(key);
+        check(doc.querySelector(".lrn-fieldcard").style.top === "238px", `${key} help clears the entire row at 390`);
+        info.closeFieldCard(false);
+    }
+    window.innerWidth = width;
+}
+
 async function guidedField() {
     page();
     const wrap = doc.createElement("label");
@@ -1054,6 +1084,7 @@ await t3();
 t4();
 await t5();
 await guidedField();
+guidedRegions();
 t6();
 t7();
 await t7b();

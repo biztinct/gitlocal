@@ -245,7 +245,7 @@ class PbHiringChannel(models.Model):
             'icon': ICONS.get(self.kind, 'link'), 'active': bool(self.active),
             'contact_email': self.contact_email or '',
             'hint': seed_text(self.posting_url_hint),
-            'source': self.utm_source_id.name or '',
+            'source': self.env['pb.hiring']._source_label(self.utm_source_id.name) or '',
             'connector': self.connector,
             'connector_label': selection_labels(self.env, 'pb.hiring.channel', 'connector').get(self.connector, ''),
             'every_country': bool(self.every_country),

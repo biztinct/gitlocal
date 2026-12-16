@@ -341,7 +341,7 @@ class PbHiringAnalytics(models.AbstractModel):
         buckets = {}
         for app in applicants:
             key = app.source_id.id or 0
-            name = app.source_id.name or _('Not recorded')
+            name = self.env['pb.hiring']._source_label(app.source_id.name) or _('Not recorded')
             row = buckets.setdefault(key, {'id': key, 'name': name,
                                            'applicants': 0, 'hires': 0})
             row['applicants'] += 1

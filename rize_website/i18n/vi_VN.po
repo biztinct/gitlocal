@@ -217,7 +217,8 @@ msgid "Remote"
 msgstr "Làm việc từ xa"
 
 #. module: rize_website
-#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
+#. odoo-python
+#: code:addons/rize_website/controllers/careers.py:0
 msgid "Role, team or skill"
 msgstr "Vị trí, nhóm hoặc kỹ năng"
 
