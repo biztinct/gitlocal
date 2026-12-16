@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| My Payobook: Policies page and Leave calendar | NOT ready, not on 19.1 yet. Local tests and independent checks done; small fixes to the calendar, then the three UI checks and a server clone check remain. Do not include in today's extra release. | branches portal3 (pb_me_payai) and portal3-cal (pb_timeoff), local | pb_me_payai 19.0.1.2.0, pb_timeoff 19.0.1.25.0 (rebases on 19.0.1.24.5) on five where installed | 16 December 12:15 Sydney, Claude |
+| My Payobook: Policies page (/my/policies) and Leave calendar (/my/leave-calendar) | Ready for the next combined release. No data change or migration. Local: Policies 40 tests 0 failed; pb_timeoff 285 tests, 0 failed, the same 9 errors as main without it. Two independent checks, no access or privacy finding open. Server copy claude_clone: upgrade 0 errors. Playwright functional 66 checks pass; Playwright measurements 1440, 1280, 768, 390 in English and Vietnamese, lowest contrast 4.76, no overflow, focus visible; Chrome MCP design review on desktop against Public holidays and Business trips, no blockers (its window could not be narrowed: phone and tablet pixels reviewed in Playwright captures only). DEMO Cal Me. | afebfcdd4 | pb_me_payai 19.0.1.2.0, pb_timeoff 19.0.1.25.1 on all five (pb_me_portal: one test file only, no upgrade) | 16 December 14:06 Sydney, Claude. Next ordinary window 17 December 1:00 am. |
 
 ## Released
 
