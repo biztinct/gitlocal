@@ -26,6 +26,7 @@ from odoo.addons.pb_fund_payments.models.fund_approval import (
     fund_definition, old_fund_definition, one_signature_all)
 
 from .test_fund_payments import FundFixture
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 
 @tagged('post_install', '-at_install', 'pb_fund_payments', 'wdgap_w2f')
@@ -88,9 +89,10 @@ class TestW2fOneSignature(FundFixture):
     def test_F2_3_a_used_route_is_left_alone(self):
         company = self._old_company('W2F Used Co')
         wf = self._workflow(company)
-        self.env['biz.approval.request'].sudo().create({
-            'title': 'Pay W2F tax office', 'process_id': wf.process_id.id,
-            'company_id': company.id, 'res_model': 'pb.fund.payment', 'res_id': 1})
+        with engine_writes():   # a fixture, made directly
+            self.env['biz.approval.request'].sudo().create({
+                'title': 'Pay W2F tax office', 'process_id': wf.process_id.id,
+                'company_id': company.id, 'res_model': 'pb.fund.payment', 'res_id': 1})
         self.assertEqual(self.env['pb.fund.payment']._pb_one_signature(company),
                          'already used')
         self.assertEqual(len(wf.version_ids), 1)

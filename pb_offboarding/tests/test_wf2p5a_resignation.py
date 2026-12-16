@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 from odoo.addons.biz_approval_workflow.tests.single_notice_common import (
     SingleNoticeMixin,
 )
@@ -95,7 +96,8 @@ class TestWf2p5aResignation(SingleNoticeMixin, TransactionCase):
         res = self._filed()
         request = res.sudo().approval_request_id
         # the person it is about sent it in (as from their own page)
-        request.sudo().submitter_uid = self.staff_user
+        with engine_writes():   # a fixture, written directly
+            request.sudo().submitter_uid = self.staff_user
         self._send_back(res, 'P5a: themselves')
         self.assertFalse(self.sn_requester(res, 'returned'))
         self.assertEqual(len(self._mails(res)), 1)
@@ -105,7 +107,8 @@ class TestWf2p5aResignation(SingleNoticeMixin, TransactionCase):
             'pb_offboarding.resign_mail', '0')
         res = self._filed()
         request = res.sudo().approval_request_id
-        request.sudo().submitter_uid = self.staff_user
+        with engine_writes():   # a fixture, written directly
+            request.sudo().submitter_uid = self.staff_user
         self._send_back(res, 'P5a: off')
         self.assertFalse(self._mails(res))
         self.assertEqual(len(self.sn_requester(res, 'returned')), 1)

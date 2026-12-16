@@ -19,6 +19,8 @@ from unittest.mock import patch
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
+
 from .common import ApprovalCase, build, role_step
 
 
@@ -266,8 +268,9 @@ class TestP8Groups(ApprovalCase):
         # both are waiting on it themselves, so the owner hears it …
         self.assertEqual(told, flow.owner_user_id)
         # … and once one of them is no longer on it, the group is told
-        request.seat_ids.filtered(lambda s: s.user_id == self.bob).write(
-            {'status': 'closed'})
+        with engine_writes():   # a fixture: Bob is no longer on it
+            request.seat_ids.filtered(lambda s: s.user_id == self.bob).write(
+                {'status': 'closed'})
         told = self.engine._escalate_to(request, {'to_role': 'p8_group'})
         self.assertEqual(told, self.bob, 'never the unused backup')
 

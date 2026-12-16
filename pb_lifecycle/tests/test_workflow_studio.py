@@ -11,6 +11,7 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.exceptions import AccessError, UserError
 from odoo.addons.pb_lifecycle.models import workflow_definition as D
 from odoo.addons.pb_lifecycle.models.workflow_models import internal
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 
 @tagged('post_install', '-at_install')
@@ -619,9 +620,10 @@ class TestWorkflowStudio(TransactionCase):
         # Following an approval never adopts another company's request.
         fw, _d = self.approval_workflow('follow')
         mine = self.generic('T2 follow')
-        self.env['biz.approval.request'].sudo().create({
-            'title': 'Other company request', 'process_id': self.generic_process().id,
-            'company_id': other.id, 'res_model': self.GENERIC, 'res_id': mine.id, 'state': 'pending'})
+        with engine_writes():   # a fixture, made directly
+            self.env['biz.approval.request'].sudo().create({
+                'title': 'Other company request', 'process_id': self.generic_process().id,
+                'company_id': other.id, 'res_model': self.GENERIC, 'res_id': mine.id, 'state': 'pending'})
         frun = self.start(fw, mine)
         self.service._cron_workflows()
         step = frun.step_ids.filtered(lambda s: s.kind == 'matrix')
@@ -3535,7 +3537,8 @@ class TestWorkflowStudio(TransactionCase):
         self.assertFalse(viewer.has_group('hr.group_hr_manager'))
         # another company's request stays hidden
         other = self.env['res.company'].create({'name': 'WF2 P5c other company'})
-        theirs = request.sudo().copy({'company_id': other.id, 'title': 'P5c other company'})
+        with engine_writes():   # a fixture, made directly
+            theirs = request.sudo().copy({'company_id': other.id, 'title': 'P5c other company'})
         self.assertFalse(Request.search([('id', '=', theirs.id)]))
         self.assertTrue(refused(lambda: Inbox.get_request(theirs.id, 'org')))
         # D26: with this right a pay manager counts as "can see Everyone"

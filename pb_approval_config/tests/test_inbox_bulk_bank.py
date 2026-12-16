@@ -20,6 +20,7 @@ from odoo.addons.biz_approval_workflow.models.process import (
     BULK_CONFIRM_KEYS, BULK_CONFIRM_SEEDED_PARAM)
 
 from .common import MatrixCase
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 
 @tagged('post_install', '-at_install', 'inbox_bulk_bank')
@@ -59,7 +60,8 @@ class TestInboxBulkBank(MatrixCase):
         request = self.env['biz.approval.request'].sudo().browse(
             made['request_id'])
         if process is not None:
-            request.write({'process_id': process.id})
+            with engine_writes():   # a fixture, made directly
+                request.write({'process_id': process.id})
         return request
 
     def _bank_req(self, name='Bank account'):

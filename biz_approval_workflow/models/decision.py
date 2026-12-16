@@ -4,6 +4,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .guard import engine_writing, refuse
+
 ACTIONS = [
     ('approve', 'Approved'),
     ('return', 'Sent back'),
@@ -49,11 +51,16 @@ class BizApprovalDecision(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        # APPROVAL-LOCK: only the engine records a decision (guard.py); no
+        # access line gives create any more, so it writes as the system.
+        if not engine_writing():
+            refuse(self.env)
         for vals in vals_list:
             # who and when are the server's idea, never the caller's
             vals['user_id'] = self.env.uid
             vals.pop('stamp', None)
-        return super().create(vals_list)
+        return super(BizApprovalDecision, self.sudo()).create(
+            vals_list).with_env(self.env)
 
     def write(self, vals):
         raise UserError(_(

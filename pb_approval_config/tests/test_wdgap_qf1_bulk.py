@@ -10,6 +10,7 @@ from unittest.mock import patch
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 from odoo.addons.biz_approval_workflow.models.process import (
     BULK_DEFAULT_KEYS, BULK_SEEDED_PARAM)
@@ -76,7 +77,8 @@ class TestWdgapQf1Bulk(MatrixCase):
 
         # money leaves the company with it
         money = self._req(self.ask(name='Money one'))
-        money.write({'process_id': self.money_process.id})
+        with engine_writes():   # a fixture, written directly
+            money.write({'process_id': self.money_process.id})
         card = self._card(self.fin, money)
         self.assertTrue(card['mine'])
         self.assertFalse(card['can_bulk'])
@@ -200,7 +202,8 @@ class TestWdgapQf1Bulk(MatrixCase):
     def test_05_a_mixed_batch_approves_only_what_may_be_approved(self):
         good = self._req(self.ask(name='Good one'))
         money = self._req(self.ask(name='Money one'))
-        money.write({'process_id': self.money_process.id})
+        with engine_writes():   # a fixture, written directly
+            money.write({'process_id': self.money_process.id})
         done = self._req(self.ask(name='Done already'))
         step = done.step_ids.filtered(lambda s: s.status == 'active')
         self._inbox(self.fin).decide(done.id, step.key, 'approve')

@@ -22,6 +22,7 @@ from odoo.tests import tagged
 from odoo.addons.biz_approval_workflow.models import definition as D
 
 from .test_leavesetup_p1 import LeaveSetupCase
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 
 @tagged('post_install', '-at_install', 'leavesetup', 'leaveunify')
@@ -117,9 +118,10 @@ class TestLeaveUnify(LeaveSetupCase):
             'UPDATE biz_approval_workflow_version SET definition = %s '
             'WHERE id = %s', [__import__('json').dumps(broken), version.id])
         version.invalidate_recordset()
-        request.step_ids.sudo().write({'included': False, 'status': 'skipped'})
-        request.seat_ids.sudo().write({'status': 'closed'})
-        request.sudo().write({'state': 'approved'})
+        with engine_writes():   # a fixture, made directly
+            request.step_ids.sudo().write({'included': False, 'status': 'skipped'})
+            request.seat_ids.sudo().write({'status': 'closed'})
+            request.sudo().write({'state': 'approved'})
         engine = self.env['biz.approval.engine']
         self.assertTrue(engine._nobody_asked(request))
         self.assertFalse(engine.sudo()._run_apply(request))

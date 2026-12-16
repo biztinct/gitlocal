@@ -266,3 +266,39 @@ msgstr "Disetujui tanpa ada yang ditanya, jadi dikirim lagi."
 #: code:addons/biz_approval_workflow/models/engine.py:0
 msgid "\"%s\" was sent again: nobody had been asked"
 msgstr "\"%s\" dikirim lagi: belum ada yang ditanya"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/guard.py:0
+msgid "Approval requests, their steps and their history change only through the approval buttons: send in, approve, send back, turn down, withdraw, move to someone else or try again."
+msgstr "Permintaan persetujuan, langkah-langkahnya, dan riwayatnya hanya berubah lewat tombol persetujuan: kirim, setujui, kembalikan, tolak, tarik kembali, pindahkan ke orang lain, atau coba lagi."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Only somebody who looks after approvals can move this to the new route."
+msgstr "Hanya orang yang mengurus persetujuan yang dapat memindahkan ini ke alur baru."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/generic_request.py:0
+msgid "You can only send in a request you wrote, or one that is asked for in your name."
+msgstr "Anda hanya dapat mengirim permintaan yang Anda tulis, atau yang diajukan atas nama Anda."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/generic_request.py:0
+msgid "You can only change a request you wrote, or one that is asked for in your name."
+msgstr "Anda hanya dapat mengubah permintaan yang Anda tulis, atau yang diajukan atas nama Anda."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/delegation.py:0
+msgid "You can only hand over your own approvals. Arranging cover for somebody else is for whoever looks after approvals."
+msgstr "Anda hanya dapat menyerahkan persetujuan milik Anda sendiri. Mengatur pengganti untuk orang lain adalah tugas orang yang mengurus persetujuan."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/delegation.py:0
+msgid "Who arranged a hand-over cannot be changed."
+msgstr "Orang yang mengatur serah terima tidak dapat diubah."

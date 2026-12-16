@@ -1633,3 +1633,39 @@ msgstr "Đã được duyệt mà không ai được hỏi, nên đã được g
 #: code:addons/biz_approval_workflow/models/engine.py:0
 msgid "\"%s\" was sent again: nobody had been asked"
 msgstr "\"%s\" đã được gửi lại: chưa ai được hỏi"
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/guard.py:0
+msgid "Approval requests, their steps and their history change only through the approval buttons: send in, approve, send back, turn down, withdraw, move to someone else or try again."
+msgstr "Yêu cầu phê duyệt, các bước và lịch sử của nó chỉ thay đổi qua các nút phê duyệt: gửi, duyệt, trả lại, từ chối, rút lại, chuyển cho người khác hoặc thử lại."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/engine.py:0
+msgid "Only somebody who looks after approvals can move this to the new route."
+msgstr "Chỉ người quản lý phê duyệt mới có thể chuyển yêu cầu này sang quy trình mới."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/generic_request.py:0
+msgid "You can only send in a request you wrote, or one that is asked for in your name."
+msgstr "Bạn chỉ có thể gửi yêu cầu do bạn viết, hoặc yêu cầu được đứng tên bạn."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/generic_request.py:0
+msgid "You can only change a request you wrote, or one that is asked for in your name."
+msgstr "Bạn chỉ có thể sửa yêu cầu do bạn viết, hoặc yêu cầu được đứng tên bạn."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/delegation.py:0
+msgid "You can only hand over your own approvals. Arranging cover for somebody else is for whoever looks after approvals."
+msgstr "Bạn chỉ có thể bàn giao việc phê duyệt của chính mình. Sắp xếp người thay cho người khác là việc của người quản lý phê duyệt."
+
+#. module: biz_approval_workflow
+#. odoo-python
+#: code:addons/biz_approval_workflow/models/delegation.py:0
+msgid "Who arranged a hand-over cannot be changed."
+msgstr "Không thể thay đổi người đã sắp xếp việc bàn giao."

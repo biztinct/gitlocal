@@ -36,6 +36,7 @@ from odoo.modules import module as odoo_module
 from odoo.tools.misc import format_date
 
 from odoo.addons.biz_approval_workflow.models import definition as D
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 _logger = logging.getLogger(__name__)
 
@@ -364,7 +365,9 @@ class PbRecordsApply(models.Model):
         notes.append({'code': 'second_person', 'msg': _(
             "Bank details need a second person: %s proposed this change, so "
             "somebody else approves it.", self._proposer().name or '')})
-        request.sudo().write({'seat_notes': notes})
+        # APPROVAL-LOCK: a request changes only with the engine's guard open
+        with engine_writes():
+            request.sudo().write({'seat_notes': notes})
         return True
 
     def _nobody_else_sentence(self, company=None):

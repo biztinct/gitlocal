@@ -11,6 +11,8 @@ before". Runs against the reference adapter (Other request).
 
 from odoo.tests import tagged
 
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
+
 from .common import ApprovalCase, build, people_step
 from .single_notice_common import SingleNoticeMixin
 
@@ -177,10 +179,12 @@ class TestWf2p2bSingleNotice(SingleNoticeMixin, ApprovalCase):
         try:
             cls._approval_requester_notice = ('approved',)
             # the submitter is not the person it is about: keep the engine's
-            request.subject_uids = []
+            with engine_writes():   # a fixture
+                request.subject_uids = []
             self.assertFalse(engine._area_tells_requester(
                 request, req, 'approved'))
-            request.subject_uids = [request.submitter_uid.id]
+            with engine_writes():   # a fixture
+                request.subject_uids = [request.submitter_uid.id]
             self.assertTrue(engine._area_tells_requester(
                 request, req, 'approved'))
             # a result the area does not declare is never left out

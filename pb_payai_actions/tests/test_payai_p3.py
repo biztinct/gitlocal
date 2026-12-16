@@ -18,6 +18,7 @@ from odoo.addons.pb_payai_actions.payai import runner
 from odoo.addons.pb_payai_actions.payai.registry import ACTIONS
 from odoo.addons.pb_payai_actions.payai.runner import Ctx
 from odoo.addons.pb_payroll_ai_insights.tests.common import payai_group_ids
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 DOORS = [
     {'id': 'payhub_run', 'label': 'Run Payroll', 'sublabel': 'Pay Run', 'group': '',
@@ -731,7 +732,8 @@ class TestPayaiP3Red(_P3Case):
         self.assertFalse(self._decisions(request, self.approver))
         # The very last instant: the lock moves inside Do it. Nothing decided.
         def racing(self_, request_id, *args, **kwargs):
-            self_.env['biz.approval.request'].sudo().browse(request_id)._bump_lock()
+            with engine_writes():   # somebody else moves it, in a test
+                self_.env['biz.approval.request'].sudo().browse(request_id)._bump_lock()
             return real(self_, request_id, *args, **kwargs)
         with patch.object(Inbox, 'decide', racing):
             out2 = self._confirm(self.approver, out, word='APPROVE')
@@ -761,7 +763,8 @@ class TestPayaiP3Red(_P3Case):
                            if s.get('status') == 'open')
             return pay.get('state'), current.get('key'), seats
         before = Inbox.get_request(request.id)
-        request.sudo()._bump_lock()
+        with engine_writes():   # somebody else moves it, in a test
+            request.sudo()._bump_lock()
         request.invalidate_recordset()
         after = Inbox.get_request(request.id)
         self.assertEqual(after['lock_revision'], before['lock_revision'] + 1)

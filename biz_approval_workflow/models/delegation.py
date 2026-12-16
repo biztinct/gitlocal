@@ -8,7 +8,9 @@ self-hand-over, and no deletion: an ended hand-over is history.
 """
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+_ADMIN_GROUP = 'biz_approval_workflow.group_approval_admin'
 
 
 class BizApprovalDelegation(models.Model):
@@ -91,6 +93,47 @@ class BizApprovalDelegation(models.Model):
         raise UserError(_(
             "A hand-over is part of the record of who decided what. Stop it "
             "instead of deleting it."))
+
+    # ------------------------------------------------ APPROVAL-LOCK: whose
+    # The access line lets every internal user create and change hand-overs,
+    # and the record rule lets them see the ones they are part of, as the
+    # person covered OR as the person covering. Without the checks below the
+    # person covering could write themselves in as cover for anybody — the
+    # rule only asks that they appear on the row — and so decide somebody
+    # else's approvals. A person hands over their OWN approvals; arranging it
+    # for somebody else is for whoever looks after approvals.
+    def _handover_admin(self):
+        user = self.env.user
+        return (self.env.su or user._is_admin()
+                or user.has_group(_ADMIN_GROUP))
+
+    def _refuse_not_mine(self):
+        raise AccessError(_(
+            "You can only hand over your own approvals. Arranging cover for "
+            "somebody else is for whoever looks after approvals."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        admin = self._handover_admin()
+        for vals in vals_list:
+            # who arranged it is the server's idea, never the caller's
+            vals['set_by_uid'] = self.env.uid
+            if not admin and vals.get('principal_user_id') != self.env.uid:
+                self._refuse_not_mine()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'set_by_uid' in vals:
+            raise UserError(_(
+                "Who arranged a hand-over cannot be changed."))
+        if not self._handover_admin():
+            uid = self.env.uid
+            if any(rec.principal_user_id.id != uid for rec in self.sudo()):
+                self._refuse_not_mine()
+            if 'principal_user_id' in vals \
+                    and vals['principal_user_id'] != uid:
+                self._refuse_not_mine()
+        return super().write(vals)
 
     def action_revoke(self):
         self.write({'state': 'revoked'})

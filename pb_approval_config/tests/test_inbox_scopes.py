@@ -8,6 +8,7 @@ not hold a seat for, and nothing may show a manager somebody else's team.
 
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
+from odoo.addons.biz_approval_workflow.models.guard import engine_writes
 
 
 @tagged('post_install', '-at_install')
@@ -61,8 +62,9 @@ class TestInboxScopes(TransactionCase):
         row = self.env['biz.approval.request'].sudo().browse(request['id'])
         # the engine's own object is about its requester; the scope reads the
         # link, so this is the one thing the fixture has to state
-        row.write({'subject_user_ids': [(6, 0, [about_user.id])],
-                   'subject_uids': [about_user.id]})
+        with engine_writes():   # a fixture, written directly
+            row.write({'subject_user_ids': [(6, 0, [about_user.id])],
+                       'subject_uids': [about_user.id]})
         return row
 
     # ==================================================================

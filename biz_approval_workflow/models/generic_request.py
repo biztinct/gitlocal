@@ -9,7 +9,14 @@ proved by something that ships rather than by a test-only stub.
 """
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
+
+from .guard import engine_writing
+
+#: What only the approval itself may set (APPROVAL-LOCK).
+RESULT_FIELDS = ('state', 'decided_on')
+#: The discussion, which anybody who can see a request may still follow.
+DISCUSSION_FIELDS = {'message_follower_ids', 'message_ids', 'activity_ids'}
 
 STATES = [
     ('draft', 'Draft'),
@@ -126,6 +133,10 @@ class BizApprovalGenericRequest(models.Model):
 
     def _approval_validate(self):
         self.ensure_one()
+        if not self._generic_is_mine():
+            raise AccessError(_(
+                "You can only send in a request you wrote, or one that is "
+                "asked for in your name."))
         if self.state not in ('draft', 'returned'):
             raise UserError(_(
                 "This has already been sent in. Only a draft or something "
@@ -155,18 +166,39 @@ class BizApprovalGenericRequest(models.Model):
         return True
 
     # ------------------------------------------------------------ the guard
+    def _generic_privileged(self):
+        return self.env.su or self.env.user._is_admin()
+
+    def _generic_is_mine(self):
+        """Written by me, or asked for in my name. Somebody who looks after
+        the whole system may act on any of them."""
+        if self._generic_privileged():
+            return True
+        uid = self.env.uid
+        return all(rec.create_uid.id == uid or rec.requester_user_id.id == uid
+                   for rec in self.sudo())
+
     def write(self, vals):
         """The state belongs to the approval, not to whoever can edit — and
-        once something is sent in, what was approved must stop moving."""
-        if self.env.su or self.env.user._is_admin():
+        once something is sent in, what was approved must stop moving.
+
+        APPROVAL-LOCK: the result (`state`, `decided_on`) is written by the
+        approval engine only, for everybody, administrators included; and a
+        person edits their own drafts only, never somebody else's."""
+        if engine_writing():
             return super().write(vals)
-        if 'state' in vals:
+        if set(vals) & set(RESULT_FIELDS):
             raise UserError(_(
                 "Whether this is approved is decided by the people on its "
                 "approval route, not by editing it here."))
+        if not set(vals) <= DISCUSSION_FIELDS and not self._generic_is_mine():
+            raise AccessError(_(
+                "You can only change a request you wrote, or one that is "
+                "asked for in your name."))
+        if self._generic_privileged():
+            return super().write(vals)
         frozen = self.filtered(lambda r: r.state not in ('draft', 'returned'))
-        if frozen and set(vals) - {'message_follower_ids', 'message_ids',
-                                   'activity_ids'}:
+        if frozen and set(vals) - DISCUSSION_FIELDS:
             raise UserError(_(
                 "This has been sent in for approval, so it cannot be changed. "
                 "Ask for it to be sent back first."))
@@ -174,7 +206,9 @@ class BizApprovalGenericRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
-            if not (self.env.su or self.env.user._is_admin()):
-                vals.pop('state', None)
+        if not engine_writing():
+            for vals in vals_list:
+                # a new request starts as a draft, whoever creates it
+                for name in RESULT_FIELDS:
+                    vals.pop(name, None)
         return super().create(vals_list)
