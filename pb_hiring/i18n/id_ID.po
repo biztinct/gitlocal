@@ -5047,6 +5047,7 @@ msgstr "Coba angka per tahun"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Try again"
 msgstr "Coba lagi"
 
@@ -6496,6 +6497,8 @@ msgstr "Beri judul pada iklan lowongan."
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "Edit the advert"
 msgstr "Ubah iklan lowongan"
 
@@ -10840,6 +10843,8 @@ msgstr "Sudah sampai"
 
 #. module: pb_hiring
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_message_delivery__state__unknown
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
 msgid "Delivery unknown"
 msgstr "Status pengiriman belum diketahui"
 
@@ -11949,6 +11954,7 @@ msgstr "Berlaku"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Loading…"
 msgstr "Memuat…"
 
@@ -12822,6 +12828,7 @@ msgstr "Pemeriksaan referensi"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Refresh"
 msgstr "Muat ulang"
 
@@ -13012,6 +13019,8 @@ msgstr "Kirim untuk disetujui"
 
 #. module: pb_hiring
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_posting__state__sent
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
 msgid "Sent"
 msgstr "Terkirim"
 
@@ -17909,6 +17918,7 @@ msgstr "Lanjutkan ke peninjauan →"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/job_boards.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 msgid "Copied"
 msgstr "Disalin"
 
@@ -22765,6 +22775,7 @@ msgstr "dalam %s hari"
 #: model:biz.approval.process,name:pb_hiring.process_hiring_jd
 #: model:ir.model,name:pb_hiring.model_pb_hiring_jd
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_form
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 msgid "Job description"
 msgstr "Deskripsi Pekerjaan"
 
@@ -35678,6 +35689,7 @@ msgstr "Mereka mengonfirmasi tanggalnya, tetapi belum mengonfirmasi jabatan."
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/models/email_log.py:0
 msgid "This candidate is on a role you are not part of."
 msgstr "Kandidat ini melamar posisi yang tidak Anda tangani."
 
@@ -42041,3 +42053,196 @@ msgstr "Orang lain sedang memperbarui posisi ini. Coba lagi sebentar lagi."
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_offer__pb_hire_country_options
 msgid "Employing countries"
 msgstr "Negara tempat bekerja"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Ask your administrator"
+msgstr "Tanyakan kepada administrator Anda"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "(private link)"
+msgstr "(tautan pribadi)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Address blocked"
+msgstr "Alamat diblokir"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Wrong address"
+msgstr "Alamat salah"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Mailbox refused it"
+msgstr "Kotak surat menolak email"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "The mail server did not answer"
+msgstr "Server email tidak merespons"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Waiting to go"
+msgstr "Menunggu dikirim"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "This email is not available."
+msgstr "Email ini tidak tersedia."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "This email cannot be sent again."
+msgstr "Email ini tidak dapat dikirim ulang."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Email queued again."
+msgstr "Email masuk antrean pengiriman lagi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Waiting: email may be switched off. Ask your administrator."
+msgstr "Masih menunggu. Pengiriman email mungkin dinonaktifkan. Tanyakan kepada administrator Anda."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Stopped"
+msgstr "Dihentikan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Did not go"
+msgstr "Gagal dikirim"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Joining invitation"
+msgstr "Undangan bergabung"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Email queued in English: “%(s)s”. The “%(n)s” email has no %(l)s version yet."
+msgstr "Email dalam bahasa Inggris masuk antrean: “%(s)s”. Email “%(n)s” belum tersedia dalam bahasa %(l)s."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Email queued in %(l)s: “%(s)s”."
+msgstr "Email dalam bahasa %(l)s masuk antrean: “%(s)s”."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/comms_p8.py:0
+msgid "Email queued: “%s”."
+msgstr "Email masuk antrean: “%s”."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "It left our mail server. We cannot see whether it was opened."
+msgstr "Email sudah keluar dari server kami. Kami tidak dapat melihat apakah email sudah dibuka."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Send this email to %s again?"
+msgstr "Kirim ulang email ini ke %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Could not load emails. Please refresh."
+msgstr "Email tidak dapat dimuat. Silakan muat ulang."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Could not queue this email. Refresh to check its status."
+msgstr "Email ini tidak dapat masuk antrean. Muat ulang untuk memeriksa statusnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Version %(number)s, in use since %(date)s"
+msgstr "Versi %(number)s, digunakan sejak %(date)s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Version %s"
+msgstr "Versi %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "The text is selected. Use Copy on your device."
+msgstr "Teks sudah dipilih. Gunakan perintah Salin di perangkat Anda."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Draft, not in use yet"
+msgstr "Draf, belum digunakan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "Copy the text"
+msgstr "Salin teks"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "No job description yet."
+msgstr "Belum ada deskripsi pekerjaan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "What we are looking for"
+msgstr "Yang kami cari"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Emails"
+msgstr "Email"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "No emails to this person yet."
+msgstr "Belum ada email untuk orang ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Send again"
+msgstr "Kirim ulang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Show more"
+msgstr "Tampilkan lainnya"

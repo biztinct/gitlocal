@@ -42,6 +42,7 @@ from .comms_i18n_p8 import (
 from .form_seed_i18n import LAPTOP_EMAIL
 from .hiring_common import P_CANDIDATE_MAIL, as_id, flag, leg
 from .staff_i18n_f3 import STAFF_NAME
+from .reading import mail_text
 
 _logger = logging.getLogger(__name__)
 
@@ -334,16 +335,17 @@ class PbHiringComms(models.AbstractModel):
 
     @api.model
     def _pb_note_sent(self, app, template, subject, used, wanted):
+        subject = mail_text(subject, '', _('(private link)'))[0]
         lang_word = {'en_US': _('English'), 'vi_VN': _('Vietnamese'),
                      'id_ID': _('Bahasa Indonesia')}.get
         if used != wanted:
-            text = _('The email went out in English: “%(s)s”. The “%(n)s” email has no '
-                     '%(l)s version yet, so English went instead.', s=subject,
+            text = _('Email queued in English: “%(s)s”. The “%(n)s” email has no '
+                     '%(l)s version yet.', s=subject,
                      n=template.with_context(lang=self.env.lang)._pb_editor_name(), l=lang_word(wanted))
         elif used != 'en_US':
-            text = _('Email sent in %(l)s: “%(s)s”.', l=lang_word(used), s=subject)
+            text = _('Email queued in %(l)s: “%(s)s”.', l=lang_word(used), s=subject)
         else:
-            text = _('Email sent: “%s”.', subject)
+            text = _('Email queued: “%s”.', subject)
         app.message_post(body=Markup('<p>%s</p>') % text, message_type='comment',
                          subtype_xmlid='mail.mt_note',
                          author_id=app.company_id.partner_id.id or False)

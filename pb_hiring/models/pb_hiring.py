@@ -27,6 +27,7 @@ from datetime import date, timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .reading import job_description
 from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     BUDGET_STATUS, DEBRIEF_DECISIONS, DELAY_KINDS, FINAL_KINDS, GROUP_ADMIN,
@@ -459,8 +460,10 @@ class PbHiring(models.AbstractModel):
         req = self.env['pb.hiring.requisition'].browse(as_id(requisition_id))
         if not req.exists():
             raise UserError(_("That hiring request is no longer there."))
+        req.check_access('read')
         row = self._row(req)
         row.update({
+            'job_description': self._safe(lambda: job_description(req), default=False),
             'requirements': req.requirements or '',
             'remarks': req.remarks or '',
             'closing_note': req.closing_note or '',
@@ -488,15 +491,13 @@ class PbHiring(models.AbstractModel):
                 req.selected_applicant_id.sudo().partner_name or '',
             'panel_people': self._safe(lambda: self._panel_people(req),
                                        default=[]),
-            'jds': [{'id': j.id, 'version': j.version or 1,
-                     'title': j.title or '', 'state': j.state,
-                     'state_label': dict(j._fields['state']._description_selection(j.env)).get(
-                         j.state, ''),
-                     'summary': j.summary or '',
-                     'is_current': bool(j.is_current),
-                     'approved_on': str(j.approved_on) if j.approved_on
-                     else ''}
-                    for j in req.jd_ids],
+            'jds': self._safe(lambda: [{
+                'id': j.id, 'version': j.version or 1,
+                'title': j.title or '', 'state': j.state,
+                'state_label': dict(j._fields['state']._description_selection(j.env)).get(j.state, ''),
+                'summary': j.summary or '', 'is_current': bool(j.is_current),
+                'approved_on': str(j.approved_on or ''),
+            } for j in req.jd_ids], default=[]),
             # EVERY LIST IN THIS DRAWER IS ITS OWN PROBE. Found live on
             # 2026-09-15: the person who ASKED for a role holds no hiring
             # group by definition, had no read on the advert pack, and

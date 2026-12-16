@@ -417,6 +417,28 @@
     // ------------------------------------------------------- the details tab
     .pbhr-details { margin-top: 4px; }
     .pbhr-details-body { padding: 16px 20px; }
+    .pbhr-description {
+        color: var(--pbim-text); overflow-wrap: anywhere;
+        article { max-width: 70ch; font-size: 14px; line-height: 1.7; }
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--pbim-ink); font-weight: 700; line-height: 1.35;
+            font-size: 16px; margin: 1.25em 0 .5em;
+        }
+        article > h2 { font-size: 22px; margin-top: 18px; }
+        p, ul, ol, blockquote { margin: 0 0 12px; }
+        ul, ol { padding-inline-start: 1.5em; }
+        ul { list-style: disc; }
+        ol { list-style: decimal; }
+        li { margin-bottom: 4px; }
+        pre, .pbhr-description-requirements { white-space: pre-wrap; font: inherit; color: inherit; }
+    }
+    .pbhr-description-actions {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        color: var(--pbim-muted); font-size: 13px;
+        .pbim-badge.pbhr-draft { color: var(--pbim-ink); }
+        button:first-of-type { margin-inline-start: auto; }
+        button:focus-visible { outline: 2px solid var(--pbim-primary-strong); outline-offset: 2px; }
+    }
     .pbhr-details .pbhr-drawer-foot {
         display: flex; gap: 8px; align-items: center; padding: 12px 0;
         background: transparent; border: 0;
@@ -512,6 +534,36 @@
     }
     .pbhr-cd-firstlook { display: flex; gap: 6px; flex-wrap: wrap;
         .pbim-btn { padding: 6px 10px; font-size: 12.5px; }
+    }
+    .pbhr-emails {
+        font-size: 13px; overflow-wrap: anywhere;
+        p { margin: 8px 0; }
+        .pbhr-cd-firstlook { align-items: center; }
+        .pbhr-cd-firstlook strong { width: 100%; }
+        button:focus-visible { outline: 2px solid var(--pbim-primary-strong); outline-offset: 2px; }
+    }
+    .pbhr-email {
+        border-bottom: 1px solid var(--pbim-line); padding: 8px 0;
+        .pbhr-email-row {
+            display: grid; gap: 5px; width: 100%; text-align: start; padding: 8px;
+            color: var(--pbim-text); background: transparent; border: 0; border-radius: 8px;
+            font: inherit; overflow-wrap: anywhere;
+            &:enabled:hover, &[aria-expanded="true"] { background: var(--pbim-soft); }
+            strong { color: var(--pbim-ink); font-weight: 650; }
+        }
+        .pbhr-email-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+        .pbhr-email-status {
+            display: inline-flex; align-items: center; gap: 5px; font-weight: 650;
+            &::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pbim-muted); }
+            padding: 2px 7px; border-radius: 6px; color: var(--pbim-ink);
+            &.is-sent { background: var(--pbim-green-soft); }
+            &.is-outgoing { background: var(--pbim-amber-soft); }
+            &.is-exception { background: var(--pbim-rose-soft); }
+            &.is-sent::before { background: var(--pbim-green); }
+            &.is-outgoing::before { background: var(--pbim-amber); }
+            &.is-exception::before { background: var(--pbim-rose); }
+        }
+        .pbhr-email-body { white-space: pre-wrap; line-height: 1.6; padding: 12px 8px; }
     }
     .pbhr-tl {
         display: flex; flex-direction: column; gap: 6px; padding-left: 12px;

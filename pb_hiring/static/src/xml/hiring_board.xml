@@ -1015,7 +1015,31 @@
   <t t-name="pb_hiring.RoleDetails">
     <div class="pbhr-scrim pbhr-details">
       <div class="pbim-panel pbhr-details-body">
-        <nav t-if="state.roleTab !== 'offers'" class="pbhr-workspace-nav" aria-label="Role details"><button t-foreach="detailSections" t-as="section" t-key="section.key" t-att-class="{on:state.drawerSection === section.key}" t-on-click="() =&gt; {state.drawerSection = section.key;}"><t t-esc="section.label"/></button></nav><!-- ========================= the money ========================= -->
+        <nav t-if="state.roleTab !== 'offers'" class="pbhr-workspace-nav" aria-label="Role details"><button t-foreach="detailSections" t-as="section" t-key="section.key" t-att-class="{on:state.drawerSection === section.key}" t-on-click="() =&gt; {state.drawerSection = section.key;}"><t t-esc="section.label"/></button></nav>
+        <section t-if="state.drawerSection === 'description'" class="pbhr-description">
+          <t t-set="jd" t-value="state.drawer.job_description"/>
+          <t t-set="canEdit" t-value="advert.can_edit and ['setup', 'open'].includes(state.drawer.state)"/>
+          <div class="pbhr-description-actions">
+            <t t-if="jd">
+              <span t-esc="descriptionVersion(jd)"/>
+              <span t-if="!jd.current" class="pbim-badge pbhr-draft">Draft, not in use yet</span>
+              <button type="button" class="pbim-btn ghost" t-on-click="copyDescription"><t t-out="ic('copy',14)"/> Copy the text</button>
+            </t>
+            <span t-else="">No job description yet.</span>
+            <button t-if="canEdit" type="button" class="pbim-btn ghost" t-on-click="() => this.openSetupStep('advert')">
+              <t t-out="ic('pencil',14)"/> <t t-if="jd">Edit the advert</t><t t-else="">Write the advert</t>
+            </button>
+          </div>
+          <article t-if="jd" t-ref="jobDescription">
+            <h2 t-esc="jd.title"/>
+            <div t-out="descriptionBody"/>
+            <t t-if="jd.requirements">
+              <h3>What we are looking for</h3>
+              <p class="pbhr-description-requirements" t-esc="jd.requirements"/>
+            </t>
+          </article>
+        </section>
+            <!-- ========================= the money ========================= -->
             <!-- OPENROLE P6: the budget is shown once, with the request (finding 12) -->
             <div t-if="state.drawerSection === 'request'" class="pbhr-money" t-att-class="'pbhr-money--' + state.drawer.budget_status">
               <div class="pbhr-money-ic">
@@ -1023,7 +1047,7 @@
               </div>
               <div>
                 <b t-esc="state.drawer.budget_label"/>
-                <p t-esc="state.drawer.budget_note"/>
+                <p t-if="!req.figures" t-esc="state.drawer.budget_note"/>
               </div>
               <button t-if="state.canRecruit or state.canRaise" class="pbim-btn ghost" t-on-click="() =&gt; this.act('refresh_budget', { requisition_id: state.drawer.id })">
                 <t t-out="ic('refresh',14)"/> Read it again
@@ -1187,13 +1211,11 @@
                           <t t-out="ic('lock',16)"/> <small>The offer's figures are with the hiring team</small>
                         </div>
                         <div t-else="" class="pbhr-offer-n">
-                          <t t-esc="money(offer.monthly_total, offer.currency)"/>
-                          <small>a month</small>
+                          <t t-esc="money(offer.monthly_total, offer.currency)"/><t t-esc="' '"/><small>a month</small>
                           <span t-if="offer.monthly_total_about" class="pbhr-about" t-esc="offer.monthly_total_about"/>
                         </div>
                         <div class="pbhr-offer-sub">
-                          <t t-if="!offer.money_locked"><t t-esc="money(offer.annual_total, offer.currency)"/>
-                          a year · </t>starts <t t-esc="offer.start_date"/>
+                          <t t-if="!offer.money_locked"><t t-esc="money(offer.annual_total, offer.currency)"/><t t-esc="' '"/>a year · </t>starts <t t-esc="offer.start_date"/>
                           <span t-if="offer.annual_total_about" class="pbhr-about" t-esc="offer.annual_total_about"/>
                         </div>
                       </div>

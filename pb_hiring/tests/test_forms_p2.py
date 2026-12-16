@@ -306,7 +306,7 @@ class TestRecruitForms(InterviewCase):
                                                     ('email_to', '=', app.email_from)])
         self.assertIn('Thanks for applying', mail.body_html)
         notes = [t['text'] for t in self.facade.get_timeline(app.id)]
-        self.assertTrue(any('went out in English' in n for n in notes), notes)
+        self.assertTrue(any('Email queued in English' in n for n in notes), notes)
 
     def test_12c_a_line_manager_never_sees_expected_pay_or_files(self):
         form = self.req.pb_form_id

@@ -152,9 +152,75 @@ const TOAST_MS = 5000;
 /** The first-look stages: "Not this time" from here is a CV reject. */
 const CV_STAGES = ["screening", "shortlist", "panel_review"];
 
+// A keyed child owns one candidate's pages. Closing the drawer or stepping
+// to another card discards its pending reads, preview and confirmation.
+class CandidateEmails extends Component {
+    static template = "pb_hiring.CandidateEmails";
+    static props = { applicantId: Number, onQueued: Function };
+
+    setup() {
+        this.orm = useService("orm");
+        this.ic = ic;
+        this.sentHelp = _t("It left our mail server. We cannot see whether it was opened.");
+        this.state = useState({ open: false, busy: false, error: "", rows: [], more: false,
+            selected: null, confirm: null });
+    }
+
+    toggle() {
+        this.state.open = !this.state.open;
+        this.state.confirm = null;
+        if (this.state.open) { this.load(); }
+    }
+
+    select(row) {
+        this.state.selected = this.state.selected === row.id ? null : row.id;
+        this.state.confirm = null;
+    }
+
+    question(row) { return _t("Send this email to %s again?", row.to); }
+
+    async load(append = false) {
+        const s = this.state;
+        if (s.busy) { return; }
+        s.busy = true;
+        s.error = "";
+        if (!append) {
+            Object.assign(s, { rows: [], more: false, selected: null, confirm: null });
+        }
+        try {
+            const page = await this.orm.call("pb.hiring", "get_candidate_emails",
+                [this.props.applicantId, s.rows.length]);
+            const seen = new Set(s.rows.map((row) => row.id));
+            s.rows.push(...page.rows.filter((row) => !seen.has(row.id)));
+            s.more = page.more;
+        } catch {
+            s.error = _t("Could not load emails. Please refresh.");
+        } finally {
+            s.busy = false;
+        }
+    }
+
+    async retry(row) {
+        const s = this.state;
+        if (s.busy || s.confirm !== row.id || !row.retry) { return; }
+        s.busy = true;
+        s.confirm = null;
+        try {
+            await this.orm.call("pb.hiring", "retry_candidate_email", [this.props.applicantId, row.id]);
+        } catch {
+            s.error = _t("Could not queue this email. Refresh to check its status.");
+            return;
+        } finally {
+            s.busy = false;
+        }
+        this.props.onQueued(this.props.applicantId);
+        await this.load();
+    }
+}
+
 export class PbHiringBoard extends Component {
     static template = "pb_hiring.PbHiringBoard";
-    static components = { PbFilterLayout };
+    static components = { PbFilterLayout, CandidateEmails };
     static props = ["*"];
 
     get labels() {
@@ -168,6 +234,7 @@ export class PbHiringBoard extends Component {
     setup() {
         this.orm = useService("orm");
         this.notif = useService("notification");
+        this.descriptionRef = useRef("jobDescription");
         this.action = useService("action");
         // A client action with no control panel names itself, or the trail
         // above anything it opens reads "Unnamed".
@@ -189,7 +256,7 @@ export class PbHiringBoard extends Component {
         this.state = useState({
             loaded: false, formPick: null,
             journey: { stages: [], managers: [], users: [], currencies: [], company_sections: [] },
-            drawerSection: "candidates", stageMove: null, messageForm: null,
+            drawerSection: "description", stageMove: null, messageForm: null,
             // ---- RECRUIT P3, requests without friction ----
             openingRole: null, asking: null, askPeople: [], declining: null,
             budgetEdit: null, jdTemplatePick: "",
@@ -818,7 +885,7 @@ export class PbHiringBoard extends Component {
         if (changed) { this.state.drawer = null; this.state.roleLoading = true; }
         try {
             this.state.drawer = await this.orm.call("pb.hiring", "get_requisition", [id]);
-            this.state.drawerSection = section || (changed ? "request" : this.state.drawerSection);
+            this.state.drawerSection = section || "description";
             this._syncOfferSection(tab);
         } catch (e) {
             this.fail(e);
@@ -876,13 +943,12 @@ export class PbHiringBoard extends Component {
     }
 
     /** OPENROLE P6: the Offers tab shows the role's offer part (the section
-     *  key `offer` of the role's details, unchanged); Details shows Request or
-     *  Advert and publishing. */
+     *  key `offer` of the role's details, unchanged); Details opens on the job description. */
     _syncOfferSection(tab) {
         if (tab === "offers") {
             this.state.drawerSection = "offer";
-        } else if (tab === "details" && !["request", "jd"].includes(this.state.drawerSection)) {
-            this.state.drawerSection = "request";
+        } else if (tab === "details" && !["description", "request", "jd"].includes(this.state.drawerSection)) {
+            this.state.drawerSection = "description";
         }
     }
 
@@ -1699,9 +1765,48 @@ export class PbHiringBoard extends Component {
 
     stageByKey(key) { return (this.board.stages || []).find((s) => s.key === key); }
 
+    get descriptionBody() {
+        const body = this.state.drawer.job_description.body;
+        if (this._descriptionSource !== body) {
+            this._descriptionSource = body;
+            this._descriptionMarkup = markup(body); // server allow-list, no attributes
+        }
+        return this._descriptionMarkup;
+    }
+
+    descriptionVersion(jd) {
+        return jd.current && jd.since
+            ? _t("Version %(number)s, in use since %(date)s", { number: jd.version, date: jd.since })
+            : _t("Version %s", jd.version);
+    }
+
+    async copyDescription() {
+        const el = this.descriptionRef.el;
+        if (!el) { return; }
+        try {
+            await navigator.clipboard.writeText(el.innerText);
+            this.notif.add(_t("Copied"), { type: "success" });
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            this.notif.add(_t("The text is selected. Use Copy on your device."), { type: "info" });
+        }
+    }
+
+    async refreshEmailHistory(id) {
+        try {
+            const timeline = await this.orm.call("pb.hiring", "get_timeline", [id]);
+            if (this.state.cand?.id === id) { this.state.cand.timeline = timeline; }
+        } catch (e) { this.fail(e); }
+    }
+
     get detailSections() {
         return [
             // OPENROLE P6: the offer moved to the role's own "Offers" tab
+            { key: "description", label: _t("Job description") },
             { key: "request", label: _t("Request") },
             { key: "jd", label: _t("Advert and publishing") },
         ];

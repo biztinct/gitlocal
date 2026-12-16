@@ -89,3 +89,4 @@ from . import role_studio
 # RFIT F1 (RF-D1): the one lock. LAST, so its `hr.applicant.write` runs first.
 from . import interview_lock
 from . import role_reach
+from . import email_log

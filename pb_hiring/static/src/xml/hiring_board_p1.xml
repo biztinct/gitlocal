@@ -328,15 +328,17 @@
             <t t-if="cand.reason"><span>Reason</span><b t-esc="cand.reason"/></t>
           </div>
 
+          <CandidateEmails t-if="cand.can_recruit" t-key="cand.id" applicantId="cand.id" onQueued.bind="refreshEmailHistory"/>
+
           <!-- RECRUIT P4: who sees this person, or what is not shared with the reader -->
-          <div t-if="cand.can_recruit" class="d-flex flex-wrap gap-2 p-3">
-            <button class="btn btn-sm btn-outline-primary" t-on-click="() => this.candidateConnection('action_extract_cv')">Extract CV</button>
-            <button class="btn btn-sm btn-outline-primary" t-on-click="() => this.candidateConnection('action_booking_invitation')">Find panel availability</button>
-            <button class="btn btn-sm btn-outline-secondary" t-on-click="candidateConnectionDetails">CV review and reminders</button>
+          <div t-if="cand.can_recruit" class="pbhr-cd-firstlook">
+            <button class="pbim-btn ghost" t-on-click="() => this.candidateConnection('action_extract_cv')">Extract CV</button>
+            <button class="pbim-btn ghost" t-on-click="() => this.candidateConnection('action_booking_invitation')">Find panel availability</button>
+            <button class="pbim-btn ghost" t-on-click="candidateConnectionDetails">CV review and reminders</button>
           </div>
-          <section t-if="cand.can_recruit and cand.cv_profile" class="px-3 pb-3" aria-label="CV profile">
-            <h6>CV profile</h6><p class="text-muted" t-esc="cand.cv_profile.note or labels.extractCvHint"/>
-            <button t-if="cand.cv_profile.state === 'review'" class="btn btn-sm btn-primary mb-2" t-on-click="() => this.candidateConnection('action_review_cv')">Review extracted CV</button>
+          <section t-if="cand.can_recruit and cand.cv_profile" class="pbhr-cd-sec" aria-label="CV profile">
+            <div class="l">CV profile</div><p t-esc="cand.cv_profile.note or labels.extractCvHint"/>
+            <button t-if="cand.cv_profile.state === 'review'" class="pbim-btn primary mb-2" t-on-click="() => this.candidateConnection('action_review_cv')">Review extracted CV</button>
             <p t-if="cand.cv_profile.skills.length"><strong>Skills mentioned in CV: </strong><t t-esc="cand.cv_profile.skills.join(', ')"/></p>
             <t t-foreach="cand.cv_profile.employment" t-as="job" t-key="job_index"><p><strong t-esc="job.title or labels.roleNotSupplied"/> · <span t-esc="job.employer or labels.employerNotSupplied"/><br/><span t-esc="job.start or '?'"/> – <span t-esc="job.current ? labels.present : (job.end or '?')"/></p></t>
             <details t-if="cand.cv_profile.experience"><summary>Employment evidence</summary><p style="white-space: pre-wrap" t-esc="cand.cv_profile.experience"/></details>
@@ -578,4 +580,47 @@
     </div>
   </t>
 
+  <t t-name="pb_hiring.CandidateEmails">
+    <section class="pbhr-cd-sec pbhr-emails">
+      <div class="pbhr-cd-firstlook">
+        <button type="button" class="pbim-btn ghost" t-att-aria-expanded="state.open ? 'true' : 'false'" t-on-click="toggle">
+          <t t-out="ic('mail',14)"/> Emails <t t-out="ic(state.open ? 'chevronUp' : 'chevronDown',13)"/>
+        </button>
+        <button t-if="state.open" type="button" class="pbim-btn ghost" t-att-disabled="state.busy" t-on-click="() => this.load()">
+          <t t-out="ic('refresh',13)"/> Refresh
+        </button>
+      </div>
+      <t t-if="state.open">
+        <p t-if="state.error" role="alert" t-esc="state.error"/>
+        <p t-elif="!state.rows.length and !state.busy">No emails to this person yet.</p>
+        <div t-foreach="state.rows" t-as="row" t-key="row.id" class="pbhr-email">
+          <button type="button" class="pbhr-email-row" t-on-click="() => this.select(row)"
+                  t-att-aria-expanded="state.selected === row.id ? 'true' : 'false'" t-att-disabled="!row.body and !row.retry">
+            <strong t-esc="row.subject"/>
+            <span class="pbhr-email-meta">
+              <span t-att-class="'pbhr-email-status is-' + row.state" t-att-title="row.state === 'sent' ? sentHelp : false" t-esc="row.label"/>
+              <span t-esc="row.when"/>
+              <t t-if="row.body or row.retry" t-out="ic(state.selected === row.id ? 'chevronUp' : 'chevronDown',13)"/>
+            </span>
+            <span t-esc="row.to"/>
+            <span t-if="row.reason" class="pbhr-email-reason" t-esc="row.reason"/>
+          </button>
+          <t t-if="state.selected === row.id">
+            <p t-if="row.state === 'sent'" t-esc="sentHelp"/>
+            <div class="pbhr-email-body" t-esc="row.body"/>
+            <div t-if="row.retry" class="pbhr-cd-firstlook">
+              <t t-if="state.confirm === row.id">
+                <strong t-esc="question(row)"/>
+                <button type="button" class="pbim-btn primary" t-att-disabled="state.busy" t-on-click="() => this.retry(row)">Send again</button>
+                <button type="button" class="pbim-btn ghost" t-on-click="() => state.confirm = null">Cancel</button>
+              </t>
+              <button t-else="" type="button" class="pbim-btn ghost" t-att-disabled="state.busy" t-on-click="() => state.confirm = row.id">Try again</button>
+            </div>
+          </t>
+        </div>
+        <p t-if="state.busy" role="status">Loading…</p>
+        <button t-elif="state.more" type="button" class="pbim-btn ghost" t-on-click="() => this.load(true)">Show more</button>
+      </t>
+    </section>
+  </t>
 </templates>

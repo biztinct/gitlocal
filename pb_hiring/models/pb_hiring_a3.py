@@ -203,7 +203,10 @@ class PbHiringA3(models.AbstractModel):
         covered = self._safe(lambda: self._cover_scope(), default=[])
         req = self.env['pb.hiring.requisition'].sudo().browse(
             as_id(requisition_id))
-        if covered and req.recruiter_id.id not in covered:
+        # A recruiter can work in more than one company. Keep the same
+        # company boundary as the board before reading the role for a cover.
+        if covered and (req.recruiter_id.id not in covered or
+                        (req.company_id and req.company_id not in self.env.companies)):
             raise AccessError(_(
                 "You are standing in for somebody, and this is not one of "
                 "their roles."))
