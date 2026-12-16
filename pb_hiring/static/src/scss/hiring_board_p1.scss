@@ -147,7 +147,7 @@
         margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em;
         color: var(--pbim-ink); line-height: 1.2;
     }
-    .pbhr-role-where { color: var(--pbim-muted); font-weight: 600; }
+    .pbhr-role-where { color: var(--pbim-text); font-weight: 600; }
     .pbhr-role-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .pbhr-role-by { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--pbim-muted); margin-left: 4px; }
     .pbhr-role-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -418,6 +418,7 @@
     .pbhr-details { margin-top: 4px; }
     .pbhr-details-body { padding: 16px 20px; }
     .pbhr-description {
+        min-width: 0; max-width: 100%;
         color: var(--pbim-text); overflow-wrap: anywhere;
         article { max-width: 70ch; font-size: 14px; line-height: 1.7; }
         h1, h2, h3, h4, h5, h6 {
@@ -430,6 +431,12 @@
         ul { list-style: disc; }
         ol { list-style: decimal; }
         li { margin-bottom: 4px; }
+        a { color: var(--pbim-text); text-decoration: underline; }
+        .pbhr-description-table { max-width: 100%; overflow-x: auto; margin: 0 0 12px; }
+        a:focus-visible, .pbhr-description-table:focus-visible { outline: 2px solid var(--pbim-primary-strong); }
+        table { width: 100%; min-width: 28rem; border-collapse: collapse; }
+        th, td { border: 1px solid var(--pbim-line); padding: 8px 12px; text-align: start; vertical-align: top; }
+        th { background: var(--pbim-soft); color: var(--pbim-ink); }
         pre, .pbhr-description-requirements { white-space: pre-wrap; font: inherit; color: inherit; }
     }
     .pbhr-description-actions {
@@ -539,7 +546,7 @@
         font-size: 13px; overflow-wrap: anywhere;
         p { margin: 8px 0; }
         .pbhr-cd-firstlook { align-items: center; }
-        .pbhr-cd-firstlook strong { width: 100%; }
+        .pbhr-cd-firstlook strong, .pbhr-cd-firstlook label { width: 100%; min-width: 0; }
         button:focus-visible { outline: 2px solid var(--pbim-primary-strong); outline-offset: 2px; }
     }
     .pbhr-email {

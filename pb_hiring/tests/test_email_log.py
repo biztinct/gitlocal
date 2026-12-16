@@ -1,8 +1,9 @@
 """RIZECALL P3. Read the advert and check outgoing mail without exposing private links."""
 import json
+import logging
 from datetime import timedelta
 from textwrap import dedent
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import polib
 from lxml import etree
@@ -11,6 +12,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
+from ..models.reading import job_description, mail_text
 from .test_privacy_p4 import PrivacyCase
 from .test_requests_p3 import P3Case
 from .test_role_studio_static import ROOT, VENDOR, _js_strings, _py_strings, _xml_texts
@@ -40,7 +42,8 @@ class TestDescription(P3Case):
             jd = page['job_description']
             self.assertEqual((jd['version'], jd['title'], jd['current']), (draft.version, draft.title, False))
             self.assertIn('<li>', jd['body'])
-            self.assertNotRegex(jd['body'], 'href|src|style|demo.invalid|First draft')
+            self.assertNotRegex(jd['body'], 'src|style|track|First draft')
+            self.assertIn('href="https://demo.invalid"', jd['body'])
             self.assertFalse(jd['requirements'])
             self.assertTrue(all('body' not in row for row in page['jds']))
         draft.action_make_final()
@@ -73,6 +76,7 @@ class TestCandidateEmails(PrivacyCase):
         self.mail = self.env['mail.mail'].sudo()
         self.address = 'demo.person@example.org'
         self.app.email_from = self.address
+        self.app.date_last_stage_update = fields.Datetime.now() - timedelta(days=2)
         # The records stay in this transaction. Allow only this fixture to
         # demonstrate retry regardless of the clone's demo-domain policy.
         params = self.env['ir.config_parameter'].sudo()
@@ -88,8 +92,8 @@ class TestCandidateEmails(PrivacyCase):
     def _send_row(self, target=None, **values):
         return self.mail.create(self._values(target, **values))
 
-    def _page(self, offset=0):
-        return self.reader.get_candidate_emails(self.app.id, offset)
+    def _page(self, cursor=None):
+        return self.reader.get_candidate_emails(self.app.id, cursor)
 
     def _rows(self):
         return {row['id']: row for row in self._page()['rows']}
@@ -153,7 +157,13 @@ class TestCandidateEmails(PrivacyCase):
         self.assertNotIn('RAW SMTP', json.dumps(rows))
         fresh = self._send_row(state='outgoing')
         with patch.object(type(self.env['ir.mail_server']), 'search_count', return_value=0):
-            self.assertEqual(self._rows()[fresh.id]['reason'], expected[wait.id][1])
+            self.assertFalse(self._rows()[fresh.id]['reason'])
+        requeued = self._send_row()
+        self._age(requeued, hours=2)
+        self.assertTrue(self._retry(requeued))
+        self.assertFalse(self._rows()[requeued.id]['reason'])
+        wait.write({'subject': 'DEMO An edit does not restart the clock'})
+        self.assertEqual(self._rows()[wait.id]['reason'], expected[wait.id][1])
 
     def _age(self, mail, **delta):
         self.env.cr.execute('UPDATE mail_mail SET create_date = %s WHERE id = %s',
@@ -162,16 +172,16 @@ class TestCandidateEmails(PrivacyCase):
 
     def test_plain_text_and_no_secrets(self):
         mail = self._send_row(
-            subject='DEMO 973156 is your code https://demo.invalid/join/shortKey',
+            subject='DEMO Code: 973156 https://demo.invalid/join/shortKey',
             body_html='<p>DEMO <a href="/hiring/o/oldKey">Read it</a></p>'
                       '<p>Paste: https://demo.invalid/hiring/d/paperKey?x=y</p>'
                       '<script>trackMe()</script><img src="https://demo.invalid/pixel"/>'
-                      '<style>tracker</style><p>Code: SAFE-WORD</p><p>91<b>35</b>64</p>'
+                      '<style>tracker</style><p>Code: SAFE4</p><p>Code: 91<b>35</b>64</p>'
                       '<p>https%3A%2F%2Fdemo.invalid%2Fjoin%2FnewKey</p>'
                       '<p>Code: <code>DEMO-HIDDEN</code></p>')
         rows = self._rows()
         self.assertIn('Read it (private link)', rows[mail.id]['body'])
-        self.assertNotRegex(json.dumps(rows), '973156|913564|SAFE-WORD|HIDDEN|oldKey|paperKey|shortKey|'
+        self.assertNotRegex(json.dumps(rows), '973156|913564|SAFE4|HIDDEN|oldKey|paperKey|shortKey|'
                             'newKey|demo.invalid|https|track|pixel|script|href|<p>')
         self.assertFalse(rows[mail.id]['retry'])
 
@@ -187,6 +197,8 @@ class TestCandidateEmails(PrivacyCase):
                 view.get_candidate_emails(self.app.id)
             with self.assertRaises(AccessError):
                 view.retry_candidate_email(self.app.id, mail.id)
+            with self.assertRaises(AccessError):
+                view.correct_candidate_email(self.app.id, mail.id, 'demo.new@example.org')
         self.assertNotIn('emails', self.reader.get_candidate(self.app.id))
 
     def test_retry_reuses_the_mail_and_checks_again(self):
@@ -202,6 +214,9 @@ class TestCandidateEmails(PrivacyCase):
         old = self._send_row()
         self._age(old, days=31)
         offer = self.offer()
+        # Drafting moved the candidate. ORM create_date uses the transaction
+        # clock even if the test crossed a wall-clock second in the meantime.
+        self.app.date_last_stage_update = self.env.cr.now()
         failed = self._send_row(offer, body_html='<a href="/hiring/o/%s">DEMO Open</a>' % offer.token)
         booking = self.env['pb.hiring.booking'].sudo().create({
             'applicant_id': self.app.id, 'panel_ids': [(4, self.panel_one.id)], 'state': 'ready',
@@ -225,6 +240,103 @@ class TestCandidateEmails(PrivacyCase):
         with self.assertRaises(UserError):
             self._retry(fresh)
 
+    def test_no_retry_after_a_move_even_if_the_stage_is_restored(self):
+        stage = self.env['hr.recruitment.stage']._pb_stage
+        mails = [self._send_row(subject='DEMO ' + kind)
+                 for kind in ('Stage update', 'Shortlisted', 'Schedule your interview')]
+        self.assertTrue(all(self._rows()[m.id]['retry'] for m in mails))
+        for key in ('shortlist', 'screening'):
+            self.app.write({'stage_id': stage(key).id})
+            # Even a same-timestamp move must invalidate the older mail.
+            self.app.date_last_stage_update = mails[0].create_date
+            for mail in mails:
+                self.assertFalse(self._rows()[mail.id]['retry'])
+                with self.assertRaises(UserError):
+                    self._retry(mail)
+                self.assertEqual(mail.state, 'exception')
+
+    def test_no_retry_for_closed_outcomes(self):
+        stage = self.env['hr.recruitment.stage']._pb_stage
+        for key in ('cv_reject', 'interview_reject', 'drop_out', 'offer_drop_out', 'joined'):
+            self.app.write({'stage_id': stage(key).id})
+            self._assert_unavailable()
+        self.app.write({'stage_id': stage('screening').id, 'pb_screen': 'rejected'})
+        self._assert_unavailable()
+        self.app.write({'pb_screen': False, 'active': False})
+        self._assert_unavailable()
+        self.app.write({'active': True, 'employee_id': self.head.id})
+        self._assert_unavailable()
+        self.app.write({'employee_id': False})
+        self.req._chain_state_write('closed')
+        self._assert_unavailable()
+        self.req._chain_state_write('open')
+        failed = self._send_row()
+        self.app.write({'pb_anonymised_on': fields.Datetime.now()})
+        self.assertFalse(self._rows())
+        self.assertFalse(self.app.pb_mail_history)
+        with self.assertRaises(AccessError):
+            self._retry(failed)
+
+    def _assert_unavailable(self):
+        mail = self._send_row()
+        self.assertFalse(self._rows()[mail.id]['retry'])
+        with self.assertRaises(UserError):
+            self._retry(mail)
+
+    def test_correct_address_confirm_destination_and_keep_the_same_row(self):
+        new = 'demo.new@example.org'
+        staff_before = self._send_row(email_to=new)
+        wrong = self._send_row(failure_type='mail_email_invalid')
+        original = self.app.partner_id
+        row = self._rows()[wrong.id]
+        self.assertTrue(row['correct'])
+        self.assertFalse(row['retry'])
+        with self.assertRaises(UserError):
+            self._retry(wrong)
+        for bad in ('', self.address, 'demo', new + ',demo.other@example.org'):
+            with self.assertRaises(UserError):
+                self.reader.correct_candidate_email(self.app.id, wrong.id, bad)
+        result = self.reader.correct_candidate_email(self.app.id, wrong.id, new)
+        self.assertEqual(self.app.email_from, new)
+        self.assertEqual(original.email, self.address)
+        self.assertEqual(wrong.state, 'exception')
+        self.assertTrue(result['row']['retry'])
+        self.assertEqual(result['row']['new_to'], new)
+        staff_after = self._send_row(email_to=self.address)
+        rows = self._rows()
+        self.assertEqual(rows[wrong.id]['to'], self.address)
+        self.assertNotIn(staff_before.id, rows)
+        self.assertNotIn(staff_after.id, rows)
+        with self.assertRaises(UserError):
+            self._retry(wrong)
+        self.app.write({'email_from': 'demo.final@example.org', 'partner_id': False})
+        with self.assertRaises(UserError):
+            self.reader.retry_candidate_email(self.app.id, wrong.id, new)
+        self.assertTrue(self.reader.retry_candidate_email(self.app.id, wrong.id, self.app.email_from))
+        self.assertEqual(wrong.email_to, 'demo.final@example.org')
+        self.assertEqual(self._rows()[wrong.id]['state'], 'outgoing')
+        self.assertFalse(self.reader.retry_candidate_email(self.app.id, wrong.id, self.app.email_from))
+
+    def test_queued_note_in_the_readers_language(self):
+        self.app.write({'pb_cv_state': 'queued', 'pb_cv_note': 'CV changed; extraction is queued.'})
+        for lang in ('vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(lang)
+            view = self.reader.with_context(lang=lang)
+            note = view.get_candidate(self.app.id)['cv_profile']['note']
+            self.assertEqual(note, view.env._('CV changed; extraction is queued.'))
+            self.assertNotEqual(note, self.app.pb_cv_note)
+
+    def test_history_subject_preserves_numbers_and_hides_known_tokens(self):
+        offer = self.offer()
+        offer.write({'token': 'DEMO-private-key'})
+        subject = 'DEMO 25000000 2026-12-17 20%daily'
+        self.reader._pb_note_sent(self.app, MagicMock(key='stage'), subject + ' ' + offer.token,
+                                   'en_US', 'en_US')
+        notes = self.reader.get_timeline(self.app.id)
+        matching = [n['text'] for n in notes if subject in n['text']]
+        self.assertTrue(matching)
+        self.assertNotIn(offer.token, str(matching))
+
     def test_joining_date_without_mail_and_retained_invitation(self):
         if 'pb.joining' not in self.env:
             self.skipTest('Joining is optional')
@@ -236,6 +348,8 @@ class TestCandidateEmails(PrivacyCase):
             'link_sent_at': fields.Datetime.now(), 'link_mode': 'email'})
         rows = self._rows()
         self.assertEqual(rows[-joining.id]['subject'], 'Joining invitation')
+        unrelated = self._send_row(email_to=joining.email)
+        self.assertNotIn(unrelated.id, self._rows())
         self.assertFalse(rows[-joining.id]['retry'])
         retained = self._send_row(joining, email_to=joining.email, state='sent',
                                   body_html='<a href="/join/%s">DEMO Join</a>' % joining.token)
@@ -255,14 +369,102 @@ class TestCandidateEmails(PrivacyCase):
         self.assertLess(count, 45, 'Mail content and recipients must be read in batches')
         self.assertTrue(first['more'])
         self.assertEqual([r['id'] for r in first['rows']], mails.ids[::-1][:20])
-        last = self._page(180)
-        self.assertFalse(last['more'])
-        self.assertEqual([r['id'] for r in last['rows']], mails.ids[:20][::-1])
-        self.assertFalse(self._page(200)['rows'])
+        self._send_row(subject='DEMO Arrived between pages')
+        page = first
+        for start in range(20, 200, 20):
+            self.assertTrue(page['cursor'])
+            page = self._page(page['cursor'])
+            self.assertEqual([r['id'] for r in page['rows']], mails.ids[::-1][start:start + 20])
+        self.assertFalse(page['more'] or page['cursor'])
+        with self.assertRaises(UserError):
+            self._page({'at': 'bad', 'id': 2})
+
+    def test_five_thousand_staff_mails_filtered_in_one_page_query(self):
+        for _ in range(10):
+            self.mail.create([self._values(email_to=self.recruiter.email, state='sent') for _ in range(500)])
+        self.env.flush_all()
+        self.env.invalidate_all()
+        before = self.env.cr.sql_log_count
+        log = self.reader._candidate_mail(self.app.id)
+        ready = self.env.cr.sql_log_count
+        self.assertFalse(log.page(None)['rows'])
+        count = self.env.cr.sql_log_count
+        logging.getLogger(__name__).info('5000 staff emails: %d page queries, %d including access and scope',
+                                         count - ready, count - before)
+        self.assertEqual(count - ready, 1)
+        self.assertLess(count - before, 45)
 
 
 @tagged('post_install', '-at_install', 'rizecall_p3')
 class TestEmailLogWords(TransactionCase):
+
+    def test_tail_table_and_safe_links(self):
+        role = MagicMock()
+        role.sudo.return_value = role
+        role.jd_ids.__and__.return_value = False
+        draft = role.jd_ids.sorted.return_value.__getitem__.return_value
+        draft.body = (
+            '<p>A<!--comment-->B<script>bad()</script>C<style>bad</style>D</p>'
+            '<table width="1"><thead><tr onclick="bad()"><th>Role</th></tr></thead>'
+            '<tbody><tr><td style="color:red">DEMO Editor</td></tr></tbody></table>After'
+            '<a href="http://demo.invalid">Site</a><a href="https://demo.invalid/path">More</a>'
+            '<a href="mailto:demo@example.org">Write</a><a href="javascript:bad()">Unsafe</a>'
+            '<a href="data:text/plain,secret">Data</a><a href="//demo.invalid">Relative</a>')
+        body = job_description(role)['body']
+        tree = etree.HTML(body)
+        self.assertIn('ABCD', body)
+        self.assertIn('After', body)
+        self.assertNotRegex(body, 'bad|comment|javascript|data:|onclick|width=|style=')
+        self.assertTrue(tree.xpath('//div[@class="pbhr-description-table"]/table/thead/tr/th'))
+        self.assertEqual(tree.xpath('//table/tbody/tr/td/text()'), ['DEMO Editor'])
+        self.assertEqual(tree.xpath('//a/@href'), ['http://demo.invalid', 'https://demo.invalid/path',
+                                                 'mailto:demo@example.org'])
+        for link in tree.xpath('//a'):
+            self.assertEqual(link.get('target'), '_blank')
+            self.assertEqual(link.get('rel'), 'noopener noreferrer')
+        self.assertIn('ABCD', mail_text('', draft.body, '(private link)')[1])
+
+    def test_ordinary_text_is_unchanged_in_subject_and_body(self):
+        for value in ('25000000', '2026-12-17', '0912 345 678', '+84 28 3822 1234',
+                      '700000', 'The code is below.', 'Dress code: smart', 'Mã là mới',
+                      '--------------------------------', '20%daily', '12:30', '20%20daily'):
+            with self.subTest(value=value):
+                self.assertEqual(mail_text(value, '<p>%s</p>' % value, '(private link)')[:2],
+                                 (value, value))
+        body = ('<a href="https://demo.invalid/about">About</a> '
+                '<a href="mailto:demo@example.org">Email</a> <a href="tel:1234">Phone</a>')
+        self.assertEqual(mail_text('', body, '(private link)')[1], 'About Email Phone')
+
+    def test_secret_values_only(self):
+        marker = '(private link)'
+        for phrase in ('Code: 1234', 'Your code is 12345678', 'OTP: A1BC', 'Mã là 123456',
+                       'Mã xác nhận: 1AZ', 'Kode verifikasi Anda adalah 123456',
+                       'Kode: A12B', 'PIN: 4815'):
+            subject, body, _ = mail_text(phrase, '<p>%s</p>' % phrase, marker)
+            self.assertNotRegex(subject + body, r'[0-9]')
+        body = ('<p>DEMO</p><div>ABC12</div><p>123456</p><code>SECRET</code>'
+                '<p><a href="https://demo.invalid/path?access_token=hidden">Read</a></p>'
+                '<p>https%3A%2F%2Fdemo.invalid%2Fjoin%2FsecretKey</p><p>knownKey</p>')
+        visible = mail_text('DEMO', body, marker, ['knownKey'])[1]
+        self.assertIn('123456', visible)
+        self.assertIn('ABC12', visible)
+        self.assertIn('Read (private link)', visible)
+        self.assertNotRegex(visible, 'hidden|SECRET|secretKey|knownKey')
+        self.assertNotRegex(mail_text('', body, marker, code_email=True)[1], 'ABC12|123456')
+        for subject in ('123456 is your code', 'Mã của bạn là 123456', 'Kode Anda adalah 123456'):
+            self.assertNotIn('123456', str(mail_text(subject, '<p>123456</p>', marker)[:2]))
+
+    def test_role_refresh_keeps_the_requested_section(self):
+        board = (ROOT / 'static/src/js/hiring_board.js').read_text()
+        requests = (ROOT / 'static/src/js/hiring_requests_p3.js').read_text()
+        signoff = requests[requests.index('    async confirmSignoff'):requests.index('    startAsk(')]
+        self.assertIn('await this.refresh()', signoff)
+        self.assertNotIn('openRole(', signoff)
+        opening = board[board.index('    async openRole(id'):board.index('    async reloadRole()')]
+        self.assertIn('if (changed)', opening)
+        self.assertNotIn('drawerSection =', opening[opening.index('await this.orm.call'):])
+        self.assertNotIn('drawerSection =', board[board.index('    async reloadRole()'):board.index('    backHome()')])
+        self.assertIn('Send it to the new address %s?', board)
 
     def test_every_word_and_source(self):
         board = (ROOT / 'static/src/js/hiring_board.js').read_text()
@@ -284,6 +486,13 @@ class TestEmailLogWords(TransactionCase):
             sources[path] = _xml_texts(etree.tostring(section, encoding='unicode'))
         for lang in ('vi_VN', 'id_ID'):
             entries = {e.msgid: e for e in polib.pofile(str(ROOT / 'i18n' / (lang + '.po')))}
+            for word, field in [('Email history limits', 'hr_applicant__pb_mail_history'),
+                                ('Queued again on', 'mail_mail__pb_requeued_at')]:
+                entry = entries[word]
+                self.assertTrue(entry.msgstr)
+                self.assertIn('module: pb_hiring', entry.comment)
+                self.assertIn(('model:ir.model.fields,field_description:pb_hiring.field_' + field, ''),
+                              entry.occurrences)
             for source, words in sources.items():
                 self.assertTrue(words)
                 for word in words:

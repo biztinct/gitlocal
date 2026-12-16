@@ -3032,6 +3032,7 @@ msgstr "Ctrl + Enter untuk menyimpan. Esc membiarkannya tetap."
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_users_scheduling_link
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Save"
 msgstr "Simpan"
 
@@ -42246,3 +42247,49 @@ msgstr "Kirim ulang"
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Show more"
 msgstr "Tampilkan lainnya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Please refresh the email list."
+msgstr "Muat ulang daftar email."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Enter a different, valid email address."
+msgstr "Masukkan alamat email lain yang valid."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Send it to the new address %s?"
+msgstr "Kirim ke alamat baru %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Could not save the address. Check it and refresh the list."
+msgstr "Alamat tidak dapat disimpan. Periksa alamat lalu muat ulang daftar."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Correct the address"
+msgstr "Perbaiki alamat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "New email address"
+msgstr "Alamat email baru"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_mail_history
+msgid "Email history limits"
+msgstr "Batas riwayat email"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_requeued_at
+msgid "Queued again on"
+msgstr "Tanggal masuk antrean lagi"

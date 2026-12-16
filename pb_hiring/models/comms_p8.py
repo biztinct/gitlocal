@@ -335,7 +335,10 @@ class PbHiringComms(models.AbstractModel):
 
     @api.model
     def _pb_note_sent(self, app, template, subject, used, wanted):
-        subject = mail_text(subject, '', _('(private link)'))[0]
+        from .email_log import _documents, _mail_tokens
+        records, _domain = _documents(self.env, app)
+        subject = mail_text(subject, '', _('(private link)'), _mail_tokens(records),
+                            code_email=template.key == 'joining_code')[0]
         lang_word = {'en_US': _('English'), 'vi_VN': _('Vietnamese'),
                      'id_ID': _('Bahasa Indonesia')}.get
         if used != wanted:

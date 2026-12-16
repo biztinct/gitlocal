@@ -5924,6 +5924,7 @@ msgstr "Lưu thành mẫu chung mới"
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_users_scheduling_link
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Save"
 msgstr "Lưu"
 
@@ -42371,3 +42372,49 @@ msgstr "Gửi lại"
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "Show more"
 msgstr "Xem thêm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Please refresh the email list."
+msgstr "Vui lòng tải lại danh sách email."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/email_log.py:0
+msgid "Enter a different, valid email address."
+msgstr "Hãy nhập một địa chỉ email khác hợp lệ."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Send it to the new address %s?"
+msgstr "Gửi đến địa chỉ mới %s?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+msgid "Could not save the address. Check it and refresh the list."
+msgstr "Không lưu được địa chỉ. Hãy kiểm tra rồi tải lại danh sách."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Correct the address"
+msgstr "Sửa địa chỉ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "New email address"
+msgstr "Địa chỉ email mới"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_mail_history
+msgid "Email history limits"
+msgstr "Giới hạn lịch sử email"
+
+#. module: pb_hiring
+#: model:ir.model.fields,field_description:pb_hiring.field_mail_mail__pb_requeued_at
+msgid "Queued again on"
+msgstr "Ngày đưa vào hàng đợi lại"

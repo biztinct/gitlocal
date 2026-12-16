@@ -131,16 +131,16 @@
           <small t-if="err('pb_reach')" class="pbor-err" role="alert" t-esc="err('pb_reach')"/>
           <t t-if="r.pb_reach === 'several'">
             <label class="pbgs-f">
-              <span t-if="r.pb_reach_country_ids.length &lt; 2 and !err('pb_reach_country_ids')">Choose at least two countries.</span>
-              <span t-else="">Countries where they can work</span>
+              <span>Countries where they can work<em aria-hidden="true">*</em></span>
               <select t-att-id="fid('pb_reach_country_ids')" t-on-change="addCountry"
-                      t-att-disabled="fro('country_id') or fro('pb_reach_country_ids')" t-att-aria-required="r.pb_reach_country_ids.length &lt; 2 ? 'true' : 'false'">
+                      t-att-disabled="fro('country_id') or fro('pb_reach_country_ids')" aria-required="true">
                 <option value="" t-esc="words.choose"/>
                 <option t-foreach="availableCountries" t-as="co" t-key="co.id" t-att-value="co.id" t-esc="co.name"/>
               </select>
               <small t-if="err('pb_reach_country_ids')" class="pbor-err" role="alert" t-esc="err('pb_reach_country_ids')"/>
+              <small t-elif="r.pb_reach_country_ids.length &lt; 2" class="pbor-line">Choose at least two countries.</small>
             </label>
-            <div class="pbor-chips" aria-live="polite">
+            <div t-if="pickedCountries.length" class="pbor-chips" aria-live="polite">
               <span t-foreach="pickedCountries" t-as="co" t-key="co.id" class="pbor-chip">
                 <t t-esc="co.name"/>
                 <button type="button" t-if="!fro('country_id') and !fro('pb_reach_country_ids')" class="pbor-chip-x"

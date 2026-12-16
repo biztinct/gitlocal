@@ -5,11 +5,14 @@ Read `RIZECALL_LEDGER.md` first; its rules bind you. P1 to P3 are in this worktr
 ## Goal
 
 1. Open a candidate and see every application that person has made, with role, date, stage and result.
-2. When the same person is on the SAME role twice, merge the two into one, safely, and take it apart again if it was a mistake.
+2. Merge a person's applications (some people apply 12 to 20 times) into ONE chosen application, safely, and take it apart again if it was a mistake. This is what the client asked for: "fields combine and move into a chosen job".
 
 ## The central decision (ledger RD7, add it)
 
-There is no separate "person" record in this version: an application (`hr.applicant`) is the only record. Two applications for DIFFERENT roles are never merged: each has its own stage, offer and history. They are LINKED as one person. Only two applications on the SAME role can be merged.
+There is no separate "person" record in this version: an application (`hr.applicant`) is the only record. So:
+- All applications of one person are LINKED and shown together, always, without anybody merging anything.
+- Merging is a choice by the hiring team. One application is kept, on the role they choose; one or more others, on the same role OR on other roles, are put away.
+- What moves depends on the role. From the SAME role: everything, since it is the same hiring story. From ANOTHER role: only what belongs to the person (contact fields, files, private notes, answers shown as history, consent). Interviews, stage history and feedback of another role stay on the application that is put away, and can still be read from the kept one's "Applications" list. They are never mixed into a different role's story or numbers.
 
 ## Verified facts (pb_hiring/models unless said)
 
@@ -30,11 +33,12 @@ There is no separate "person" record in this version: an application (`hr.applic
 - Linking is for a group, not only a pair: if A = B and B = C, all three show together. Choose the simplest storage that does this and carry over today's `pb_same_person_id` links. "Not the same person" on a linked one takes it out of the group.
 
 ### 2. Merge on the same role
-- Button "Merge into one" appears when two applications of one person are on the same role. It opens an in-page panel (no pop-up over a drawer), with the two side by side: name, email, phone, applied on, stage, source or agency, files, interviews, notes.
-- The person picks which one to keep; suggested: the one further along, else the older. Where both have a different value (phone, location, LinkedIn, portfolio, expected pay, notice) they tap the one to keep; empty ones fill by themselves. One line says what will happen: "Everything from the other application moves here. The other one is put away."
-- On confirm, in one transaction with both rows and the role locked (use the waiting lock from `role_reach.py`): interviews, notes, files, shares (no double for one user), stage history, activities, bookings, referrals, agency rows, automation runs and board events move. Messages stay on the old record and the kept one gets a note. Consent: keep the later consent date with ITS text. Emails are not rewritten: the email log of the kept one also reads the records merged into it.
-- The other application is archived with "Merged into <name>", leaves every list, count, funnel and reminder, no automation fires for the move, and no email goes to the candidate. The role's numbers must not count the person twice, before or after.
-- Refuse with one plain sentence when: either has an offer past draft, both have an offer, both have a background check, either is hired or joined, either is erased, the two are on different roles or companies, or one is already merged. An application with a draft offer must be the one kept.
+- Button "Merge into one" in the "Applications" section, when the person has two or more the reader may open. It opens an in-page panel (no pop-up over a drawer). Step 1: the list, each with role, stage, applied on, source or agency; tap the one to keep and tick the ones to put away (those on the same role are ticked at the start, others are not). Up to 25 at once.
+- For another role the panel says in words: "Their application for <role> will be closed as merged." If that application is past first contact (an interview is booked or done), say so and ask for one extra tick.
+- Suggested to keep: the one furthest along, else the older. Where they have different values (phone, location, LinkedIn, portfolio, expected pay, notice) they tap the one to keep; empty ones fill by themselves. One line says what will happen: "Their details and files move here. The others are put away. You can undo this for 30 days."
+- On confirm, in one transaction with all the rows and roles locked in id order (use the waiting lock from `role_reach.py`), for the same role: interviews, notes, files, shares (no double for one user), stage history, activities, bookings, referrals, agency rows, automation runs and board events move. Messages stay on the old record and the kept one gets a note. Consent: keep the later consent date with ITS text. Emails are not rewritten: the email log of the kept one also reads the records merged into it.
+- For every role: the other application is archived with "Merged into <name>", leaves every list, count, funnel and reminder, no automation fires for the move, and no email goes to the candidate. On the same role the numbers count the person once. On another role they still count as one who applied, with the result "Merged", and no longer as in progress; they are not counted as rejected.
+- Refuse with one plain sentence when: one to be put away has any offer or a background check, is hired or joined; any of them is erased or already merged; the companies differ; or the reader may not change one of the roles. Name the application that stands in the way.
 - Agency and referral: both claims stay visible; credit and ownership follow today's rule (the earlier one). If they belong to two different agencies, show a warning line and keep the earlier owner.
 - "Take apart" on the kept one, for 30 days, by the talent lead: puts back what was moved, as long as it is still there, and restores the overwritten values; new things added since stay on the kept one. Keep a small record of each merge (who, when, what moved, old values) and use it for this. That record is erased when the person is erased, and erasing the kept one also erases those merged into it.
 - A candidate who uses an old private link of the merged one (booking, documents) lands on the right place or on the usual kind "no longer open" page; never an error.
@@ -46,8 +50,8 @@ Also: easy English, all three languages, light and dark, desktop and 390 px, key
 
 ## Tests: `pb_hiring/tests/test_same_person.py`, tag `rizecall_p4`
 1. The list: same email, confirmed group of three, "not the same", other company, confidential role, a hiring manager and an agency see nothing.
-2. Merge moves every kind of record above; a static test fails when a module has a field pointing to `hr.applicant` that the merge does not name as moved, kept or ignored.
-3. Each refusal.
+2. Same role: merge moves every kind of record above; a static test fails when a module has a field pointing to `hr.applicant` that the merge does not name as moved, kept or ignored.
+3. Each refusal. Another role: only the person's own things move, the interview stays and can still be read, the other role's numbers are right. Twelve applications into one in a single go.
 4. No mail, no automation, numbers count the person once.
 5. Take apart restores both; after 30 days refused; things added later stay.
 6. Two people merging at once: one wins, the other gets a plain sentence.

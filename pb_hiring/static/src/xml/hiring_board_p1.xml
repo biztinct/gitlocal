@@ -595,12 +595,12 @@
         <p t-elif="!state.rows.length and !state.busy">No emails to this person yet.</p>
         <div t-foreach="state.rows" t-as="row" t-key="row.id" class="pbhr-email">
           <button type="button" class="pbhr-email-row" t-on-click="() => this.select(row)"
-                  t-att-aria-expanded="state.selected === row.id ? 'true' : 'false'" t-att-disabled="!row.body and !row.retry">
+                  t-att-aria-expanded="state.selected === row.id ? 'true' : 'false'" t-att-disabled="!row.body and !row.retry and !row.correct">
             <strong t-esc="row.subject"/>
             <span class="pbhr-email-meta">
               <span t-att-class="'pbhr-email-status is-' + row.state" t-att-title="row.state === 'sent' ? sentHelp : false" t-esc="row.label"/>
               <span t-esc="row.when"/>
-              <t t-if="row.body or row.retry" t-out="ic(state.selected === row.id ? 'chevronUp' : 'chevronDown',13)"/>
+              <t t-if="row.body or row.retry or row.correct" t-out="ic(state.selected === row.id ? 'chevronUp' : 'chevronDown',13)"/>
             </span>
             <span t-esc="row.to"/>
             <span t-if="row.reason" class="pbhr-email-reason" t-esc="row.reason"/>
@@ -608,6 +608,19 @@
           <t t-if="state.selected === row.id">
             <p t-if="row.state === 'sent'" t-esc="sentHelp"/>
             <div class="pbhr-email-body" t-esc="row.body"/>
+            <div t-if="row.correct" class="pbhr-cd-firstlook">
+              <button t-if="!state.editing" type="button" class="pbim-btn ghost" t-att-disabled="state.busy"
+                      t-on-click="() => state.editing = true">Correct the address</button>
+              <t t-else="">
+                <label>New email address
+                  <input type="email" class="pbhr-in" autocomplete="off" maxlength="128"
+                         t-model="state.address" t-att-disabled="state.busy"/>
+                </label>
+                <button type="button" class="pbim-btn primary" t-att-disabled="state.busy or !state.address.trim()"
+                        t-on-click="() => this.correct(row)">Save</button>
+                <button type="button" class="pbim-btn ghost" t-att-disabled="state.busy" t-on-click="() => state.editing = false">Cancel</button>
+              </t>
+            </div>
             <div t-if="row.retry" class="pbhr-cd-firstlook">
               <t t-if="state.confirm === row.id">
                 <strong t-esc="question(row)"/>

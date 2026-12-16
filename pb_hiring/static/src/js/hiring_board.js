@@ -163,7 +163,7 @@ class CandidateEmails extends Component {
         this.ic = ic;
         this.sentHelp = _t("It left our mail server. We cannot see whether it was opened.");
         this.state = useState({ open: false, busy: false, error: "", rows: [], more: false,
-            selected: null, confirm: null });
+            selected: null, confirm: null, cursor: false, editing: false, address: "" });
     }
 
     toggle() {
@@ -175,9 +175,33 @@ class CandidateEmails extends Component {
     select(row) {
         this.state.selected = this.state.selected === row.id ? null : row.id;
         this.state.confirm = null;
+        this.state.editing = false;
+        this.state.address = "";
     }
 
-    question(row) { return _t("Send this email to %s again?", row.to); }
+    question(row) {
+        return row.new_to ? _t("Send it to the new address %s?", row.new_to)
+            : _t("Send this email to %s again?", row.to);
+    }
+
+    async correct(row) {
+        const s = this.state;
+        if (s.busy || !row.correct || !s.editing) { return; }
+        s.busy = true;
+        s.error = "";
+        try {
+            const result = await this.orm.call("pb.hiring", "correct_candidate_email",
+                [this.props.applicantId, row.id, s.address]);
+            Object.assign(row, result.row);
+            s.editing = false;
+            s.address = "";
+            this.props.onQueued(this.props.applicantId, result.address);
+        } catch {
+            s.error = _t("Could not save the address. Check it and refresh the list.");
+        } finally {
+            s.busy = false;
+        }
+    }
 
     async load(append = false) {
         const s = this.state;
@@ -185,14 +209,15 @@ class CandidateEmails extends Component {
         s.busy = true;
         s.error = "";
         if (!append) {
-            Object.assign(s, { rows: [], more: false, selected: null, confirm: null });
+            Object.assign(s, { rows: [], more: false, selected: null, confirm: null, cursor: false, editing: false, address: "" });
         }
         try {
             const page = await this.orm.call("pb.hiring", "get_candidate_emails",
-                [this.props.applicantId, s.rows.length]);
+                [this.props.applicantId, s.cursor]);
             const seen = new Set(s.rows.map((row) => row.id));
             s.rows.push(...page.rows.filter((row) => !seen.has(row.id)));
             s.more = page.more;
+            s.cursor = page.cursor;
         } catch {
             s.error = _t("Could not load emails. Please refresh.");
         } finally {
@@ -206,7 +231,8 @@ class CandidateEmails extends Component {
         s.busy = true;
         s.confirm = null;
         try {
-            await this.orm.call("pb.hiring", "retry_candidate_email", [this.props.applicantId, row.id]);
+            await this.orm.call("pb.hiring", "retry_candidate_email",
+                [this.props.applicantId, row.id, row.new_to || row.to]);
         } catch {
             s.error = _t("Could not queue this email. Refresh to check its status.");
             return;
@@ -871,22 +897,26 @@ export class PbHiringBoard extends Component {
     // A1–A3 dialog reads the open role from it.
     async openDrawer(id) { await this.openRole(id); }
 
-    async openRole(id, { tab = "board", section = "" } = {}) {
+    async openRole(id, { tab = "", section = "" } = {}) {
         // OPENROLE P6: the candidate's offer has its own tab, "Offers"; an old
         // link to Details › offer lands there.
         if (section === "offer") { tab = "offers"; }
         const changed = !this.state.drawer || this.state.drawer.id !== id;
+        if (!tab) { tab = section ? "details" : (changed ? "board" : this.state.roleTab); }
         Object.assign(this.state, {
             view: "role", roleTab: tab, cand: null, sel: [], focusId: null,
             boardFilter: "", colLimit: {}, colOpen: {}, moveMenu: null, outcome: null,
         });
+        if (changed) {
+            this._lastDetailSection = "description";
+            this.state.drawerSection = "description";
+        }
+        if (section && section !== "offer") { this.state.drawerSection = section; }
         this._publishView();
         this._syncOfferSection(tab);
         if (changed) { this.state.drawer = null; this.state.roleLoading = true; }
         try {
             this.state.drawer = await this.orm.call("pb.hiring", "get_requisition", [id]);
-            this.state.drawerSection = section || "description";
-            this._syncOfferSection(tab);
         } catch (e) {
             this.fail(e);
             this.backHome();
@@ -943,12 +973,13 @@ export class PbHiringBoard extends Component {
     }
 
     /** OPENROLE P6: the Offers tab shows the role's offer part (the section
-     *  key `offer` of the role's details, unchanged); Details opens on the job description. */
+     *  key `offer` of the role's details). Remember the section behind it. */
     _syncOfferSection(tab) {
         if (tab === "offers") {
+            if (this.state.drawerSection !== "offer") { this._lastDetailSection = this.state.drawerSection; }
             this.state.drawerSection = "offer";
-        } else if (tab === "details" && !["description", "request", "jd"].includes(this.state.drawerSection)) {
-            this.state.drawerSection = "description";
+        } else if (tab === "details" && this.state.drawerSection === "offer") {
+            this.state.drawerSection = this._lastDetailSection || "description";
         }
     }
 
@@ -1769,7 +1800,7 @@ export class PbHiringBoard extends Component {
         const body = this.state.drawer.job_description.body;
         if (this._descriptionSource !== body) {
             this._descriptionSource = body;
-            this._descriptionMarkup = markup(body); // server allow-list, no attributes
+            this._descriptionMarkup = markup(body); // server allow-list for tags and safe links
         }
         return this._descriptionMarkup;
     }
@@ -1796,7 +1827,8 @@ export class PbHiringBoard extends Component {
         }
     }
 
-    async refreshEmailHistory(id) {
+    async refreshEmailHistory(id, address) {
+        if (address && this.state.cand?.id === id) { this.state.cand.email = address; }
         try {
             const timeline = await this.orm.call("pb.hiring", "get_timeline", [id]);
             if (this.state.cand?.id === id) { this.state.cand.timeline = timeline; }

@@ -1,5 +1,5 @@
 """Candidate-only projections of retained outgoing mail, never a mailbox search."""
-from datetime import timedelta
+from datetime import datetime, timedelta
 import re
 
 from odoo import _, api, fields, models, tools
@@ -18,6 +18,97 @@ def _addresses(*values):
             for address in tools.mail.email_normalize_all(value)}
 
 
+def _documents(env, app):
+    """The same narrow scope for address changes, page reads and retries."""
+    company = app.company_id or app.pb_requisition_id.company_id
+    records = {app._name: app}
+    for model in ('pb.hiring.offer', 'pb.hiring.interview', 'pb.hiring.docreq',
+                  'pb.hiring.prejoin', 'pb.hiring.booking', 'pb.joining'):
+        if model not in env:
+            continue
+        # sudo: only the IDs belonging to this application and company.
+        rows = env[model].sudo().search([
+            ('applicant_id', '=', app.id), ('company_id', '=', company.id)])
+        if rows:
+            records[model] = rows
+    domain = Domain.OR(
+        Domain('model', '=', model) & Domain('res_id', 'in', rows.ids)
+        for model, rows in records.items()
+    ) & Domain('record_company_id', 'in', [False, company.id])
+    return records, domain
+
+
+def _mail_tokens(records):
+    # Staff feedback and joining requests can contain keys too. Their mail
+    # stays outside the document scope even when a key needs masking.
+    sources = list(records.values())
+    for model, field in (('pb.hiring.interview', 'feedback_ids'), ('pb.hiring.offer', 'join_ask_ids')):
+        if model in records:
+            sources.append(records[model].mapped(field))
+    return {token for rows in sources if 'token' in rows._fields
+            for token in rows.mapped('token') if token}
+
+
+class OutgoingMail(models.Model):
+    _inherit = 'mail.mail'
+
+    # The first queue time is create_date. Later edits (for instance a
+    # subject correction) must not restart the clock. Include admin retries.
+    pb_requeued_at = fields.Datetime(string='Queued again on', readonly=True, copy=False)
+
+    def write(self, vals):
+        if vals.get('state') == 'outgoing':
+            vals = dict(vals, pb_requeued_at=fields.Datetime.now())
+        return super().write(vals)
+
+
+class ApplicantMailHistory(models.Model):
+    _inherit = 'hr.applicant'
+
+    # email_from is not a tracked field. Bound each old address by the last
+    # existing mail ID, so changing an address cannot expose older staff mail.
+    pb_mail_history = fields.Json(string='Email history limits', readonly=True,
+                                  copy=False, groups='base.group_system')
+
+    def write(self, vals):
+        watched = {'email_from', 'partner_id', 'stage_id', 'pb_requisition_id', 'job_id',
+                   'company_id', 'pb_anonymised_on', 'pb_screen'}
+        if not watched.intersection(vals):
+            return super().write(vals)
+        # sudo: capture only the old values on the rows being changed.
+        before = {}
+        for app in self.sudo():
+            old = tools.email_normalize(app.email_from or '')
+            move = any(key in vals and vals[key] != app[key].id
+                       for key in ('stage_id', 'job_id', 'pb_requisition_id'))
+            move |= 'pb_screen' in vals and vals['pb_screen'] != app.pb_screen
+            if not move and not {'email_from', 'partner_id', 'company_id', 'pb_anonymised_on'}.intersection(vals):
+                continue
+            # Capture the high-water mark BEFORE a move can trigger new mail.
+            # IDs also distinguish several changes made in the same second.
+            _, domain = _documents(self.env, app)
+            # sudo: only the last mail id in this applicant's document scope.
+            last = self.env['mail.mail'].sudo().search(domain, order='id desc', limit=1)
+            before[app.id] = (old, move, last.id or 0, app.company_id.id)
+        result = super().write(vals)
+        # sudo: only this protected history, after the caller's write passed.
+        for app in self.sudo().browse(list(before)):
+            old, move, last, company_id = before[app.id]
+            history = dict(app.pb_mail_history or {})
+            if app.pb_anonymised_on or app.company_id.id != company_id:
+                history = {}
+            elif last:
+                if move:
+                    history['stage_end'] = last
+                if old != tools.email_normalize(app.email_from or ''):
+                    periods = history.get('addresses', [])
+                    if not periods or last > periods[-1][0]:
+                        history['addresses'] = [*periods, [last, old]]
+            if history != (app.pb_mail_history or {}):
+                app.write({'pb_mail_history': history or False})
+        return result
+
+
 class CandidateMail:
     """Created only after the applicant, company and recruiting gates pass."""
 
@@ -25,39 +116,64 @@ class CandidateMail:
         self.env = env
         self.app = app
         self.now = fields.Datetime.now()
-        self.company = app.company_id or app.pb_requisition_id.company_id
-        self.records = {app._name: app}
-        self.addresses = _addresses(app.email_from)
-        for model in ('pb.hiring.offer', 'pb.hiring.interview', 'pb.hiring.docreq',
-                      'pb.hiring.prejoin', 'pb.hiring.booking', 'pb.joining'):
-            if model not in env:
-                continue
-            # sudo: only this applicant's related rows in this company. In
-            # particular a joining email can differ from today's applicant email.
-            rows = env[model].sudo().search([
-                ('applicant_id', '=', app.id), ('company_id', '=', self.company.id)])
-            if rows:
-                self.records[model] = rows
-                field = 'email' if model == 'pb.joining' else 'candidate_email'
-                if field in rows._fields:
-                    self.addresses.update(_addresses(*rows.mapped(field)))
-        self.tokens = {token for rows in self.records.values() if 'token' in rows._fields
-                       for token in rows.mapped('token') if token}
-        self.domain = Domain.OR(
-            Domain('model', '=', model) & Domain('res_id', 'in', rows.ids)
-            for model, rows in self.records.items()
-        ) & Domain('record_company_id', 'in', [False, self.company.id]) & Domain(
-            'state', 'in', ['outgoing', 'sent', 'exception', 'cancel'])
-        # sudo: mail is technical data. Both reads and retries use this same
-        # document domain AND an exact recipient match, never a supplied address.
+        self.records, self.domain = _documents(env, app)
+        self.current = tools.email_normalize(app.email_from or '')
+        history = app.pb_mail_history or {}
+        self.periods = history.get('addresses', [])
+        self.redirected = history.get('redirected', {})
+        self.stage_end = history.get('stage_end', 0)
+        self.addresses = {addr for _, addr in self.periods if addr}
+        self.addresses.update(self.redirected.values())
+        if self.current:
+            self.addresses.add(self.current)
+        # A separate joining address is evidence for that document only. It
+        # cannot make a staff email on the application into candidate mail.
+        self.other = {}
+        for model, rows in self.records.items():
+            field = 'email' if model == 'pb.joining' else 'candidate_email'
+            if field in rows._fields:
+                for row in rows:
+                    address = tools.email_normalize(row[field] or '')
+                    if address and address != self.current:
+                        self.other[model, row.id] = address
+                        self.addresses.add(address)
+        self.tokens = _mail_tokens(self.records)
+        # Narrow in SQL before parsing formatted addresses. Only the exact
+        # match below, in the right address period, authorises a row.
+        recipient = Domain.OR(
+            Domain(field, 'ilike', address)
+            for address in self.addresses for field in ('email_to', 'email_cc', 'recipient_ids.email'))
+        self.domain &= recipient & Domain('state', 'in', ['outgoing', 'sent', 'exception', 'cancel'])
+        if app.pb_anonymised_on:
+            self.domain = Domain.FALSE
+        # sudo: the above document and recipient constraints govern every operation.
         self.mail = env['mail.mail'].sudo()
         self.blocked = self._blocked_addresses()
-        # sudo: only whether a shared outgoing server exists, never its settings.
-        servers = env['ir.mail_server'].sudo()
-        domain = [('active', '=', True), ('owner_user_id', '=', False)]
-        if 'company_id' in servers._fields:
-            domain.append(('company_id', 'in', [False, self.company.id]))
-        self.has_server = bool(servers.search_count(domain, limit=1))
+
+    def _address(self, mail, recipients):
+        then = next((address for last, address in self.periods if mail.id <= last), self.current)
+        then = self.redirected.get(str(mail.id), then)
+        if then and then in recipients:
+            return then
+        other = self.other.get((mail.model, mail.res_id))
+        return other if other in recipients else False
+
+    def _still_current(self, mail):
+        app = self.app
+        req = app.pb_requisition_id
+        if (not app.active or app.pb_anonymised_on or app.employee_id or app.refuse_reason_id
+                or app.application_status != 'ongoing' or app.pb_screen in ('rejected', 'future_fit', 'other_role')
+                or app.stage_id.hired_stage or app.stage_id.pb_family != 'open'
+                or not req or req.state != 'open' or not req.job_id.active
+                or app.job_id != req.job_id or mail.id <= self.stage_end
+                or (app.date_last_stage_update and app.date_last_stage_update > mail.create_date)
+                or (app.pb_screen_on and app.pb_screen_on > mail.create_date)):
+            return False
+        if any(o.state in ('joined', 'dropped', 'declined', 'refused')
+               or o.candidate_decision == 'declined' or o.join_status in ('confirmed', 'dropped')
+               for o in self.records.get('pb.hiring.offer', ())):
+            return False
+        return not any(j.state in ('added', 'cancelled') for j in self.records.get('pb.joining', ()))
 
     def _failure(self, mail):
         """Only return categories. SMTP diagnostics can contain credentials and URLs."""
@@ -104,13 +220,17 @@ class CandidateMail:
             joining = self.records[mail.model].browse(mail.res_id)
             if joining.state == 'cancelled' or joining._for_token(joining.token)[1] != 'ok':
                 return False
+        if mail.model == 'pb.hiring.prejoin':
+            task = self.records[mail.model].browse(mail.res_id)
+            if task.state != 'open':
+                return False
         if mail.model == 'pb.hiring.booking':
             booking = self.records[mail.model].browse(mail.res_id)
             if booking.state != 'ready' or booking.expires_at <= self.now:
                 return False
         if mail.model == 'pb.hiring.interview':
             interview = self.records[mail.model].browse(mail.res_id)
-            if not interview.start or interview.start <= self.now or interview.state in ('cancelled', 'rescheduled'):
+            if not interview.start or interview.start <= self.now or interview.state != 'scheduled':
                 return False
         for route, token in links:
             model = {'hiring/o': 'pb.hiring.offer', 'hiring/d': 'pb.hiring.docreq',
@@ -137,16 +257,18 @@ class CandidateMail:
         return True
 
     def _row(self, mail, recipients):
-        address = sorted(self.addresses & recipients)[0]
+        address = self._address(mail, recipients)
         subject, body, links = mail_text(mail.subject, mail.body_html, _('(private link)'), self.tokens)
         at = mail.create_date
-        reason, retry = '', False
+        reason, retry, correct, new_to = '', False, False, False
         if mail.state == 'sent':
             label = _('Sent')
             at = mail.write_date or at  # the queue worker writes 'sent' on handoff
         elif mail.state == 'outgoing':
             label = _('Waiting to go')
-            if not self.has_server or self.now - at > timedelta(hours=1):
+            # The deployment can have default SMTP settings without a server row.
+            at = max(at, mail.pb_requeued_at or at, mail.scheduled_date or at)
+            if self.now - at > timedelta(hours=1):
                 reason = _('Waiting: email may be switched off. Ask your administrator.')
         elif mail.state == 'cancel':
             label = _('Stopped')
@@ -156,14 +278,24 @@ class CandidateMail:
             label = _('Did not go')
             kind, reason = self._failure(mail)
             # Never resend to an additional recipient the confirmation did not name.
-            retry = (recipients == {address} and address not in self.blocked
-                     and kind != 'blocked' and self.now - at <= timedelta(days=30)
-                     and flag(self.env, P_OFFER_MAIL if mail.model == 'pb.hiring.offer'
-                              else P_CANDIDATE_MAIL)
-                     and self._valid_links(mail, links))
+            eligible = (recipients == {address} and address not in self.blocked
+                        and kind != 'blocked' and self.now - at <= timedelta(days=30)
+                        and self._still_current(mail)
+                        and flag(self.env, P_OFFER_MAIL if mail.model == 'pb.hiring.offer'
+                                 else P_CANDIDATE_MAIL)
+                        and self._valid_links(mail, links))
+            if eligible and kind == 'wrong':
+                if not self.current or self.current == address:
+                    correct = True
+                elif self.current not in self.blocked:
+                    new_to = self.current
+                    retry = True
+            elif eligible and address in (self.current, self.other.get((mail.model, mail.res_id))):
+                retry = True
         return {'id': mail.id, 'subject': subject or address, 'body': body, 'to': address,
                 'when': format_datetime(self.env, at, dt_format='d MMM y, HH:mm'),
-                'state': mail.state, 'label': label, 'reason': reason, 'retry': retry}
+                'state': mail.state, 'label': label, 'reason': reason, 'retry': retry,
+                'correct': correct, 'new_to': new_to}
 
     def _invitations(self):
         # Codes are deliberately deleted by pb_joining. A dated invitation
@@ -181,25 +313,39 @@ class CandidateMail:
             rows.append((at, -joining.id, joining))
         return rows
 
-    def page(self, offset):
-        # Apply the offset AFTER matching recipients. Fetch addresses in
-        # batches, then prefetch bodies only for the twenty visible messages.
-        matches = self._invitations()
-        cursor = 0
-        needed = len(matches) + offset + PAGE + 1
+    def page(self, cursor):
+        if self.app.pb_anonymised_on:
+            return {'rows': [], 'more': False, 'cursor': False}
+        boundary = None
+        if cursor:
+            try:
+                boundary = (datetime.fromisoformat(cursor['at']), int(cursor['id']))
+                if boundary[0].tzinfo:
+                    raise ValueError
+            except (TypeError, KeyError, ValueError, OverflowError):
+                raise UserError(_('Please refresh the email list.')) from None
+        matches = [item for item in self._invitations() if not boundary or item[:2] < boundary]
+        # Collect one extra exact recipient after the last displayed (date, id).
+        # A false positive in SQL must never consume a slot or stall the cursor.
+        needed = len(matches) + PAGE + 1
         while len(matches) < needed:
+            domain = self.domain
+            if boundary:
+                at, key = boundary
+                domain &= (Domain('create_date', '<', at) |
+                           (Domain('create_date', '=', at) & Domain('id', '<', key)))
             batch = self.mail.search_fetch(
-                self.domain, ['email_to', 'email_cc', 'recipient_ids', 'create_date'],
-                order='create_date desc, id desc', limit=100, offset=cursor)
+                domain, ['email_to', 'email_cc', 'recipient_ids', 'create_date'],
+                order='create_date desc, id desc', limit=PAGE + 1)
             for mail in batch:
                 recipients = self._recipients(mail)
-                if self.addresses & recipients:
+                if self._address(mail, recipients):
                     matches.append((mail.create_date, mail.id, recipients))
-            cursor += len(batch)
-            if len(batch) < 100:
+            if len(batch) <= PAGE:
                 break
+            boundary = (batch[-1].create_date, batch[-1].id)
         matches.sort(reverse=True)
-        window = matches[offset:offset + PAGE]
+        window = matches[:PAGE]
         mails = iter(self.mail.browse([key for _, key, _ in window if key > 0]))
         rows = []
         for at, key, value in window:
@@ -210,24 +356,58 @@ class CandidateMail:
                              'label': _('Delivery unknown'), 'reason': '', 'retry': False})
             else:
                 rows.append(self._row(next(mails), value))
-        return {'rows': rows, 'more': len(matches) > offset + PAGE}
+        more = len(matches) > PAGE
+        return {'rows': rows, 'more': more, 'cursor': {
+            'at': window[-1][0].isoformat(), 'id': window[-1][1]} if more else False}
 
-    def retry(self, mail_id):
+    def _locked_mail(self, mail_id):
         mail = self.mail.search(self.domain & Domain('id', '=', mail_id), limit=1)
-        if not mail or not (self.addresses & self._recipients(mail)):
+        if not mail or not self._address(mail, self._recipients(mail)):
             raise AccessError(_('This email is not available.'))
-        # Lock and recheck before touching the original queue entry. A second
-        # click must neither create another mail nor add a second history note.
         if not mail.try_lock_for_update():
             return False
         mail.invalidate_recordset()
-        if mail.state == 'outgoing':
+        return mail
+
+    def correct(self, mail_id, address):
+        mail = self._locked_mail(mail_id)
+        if not mail or not self._row(mail, self._recipients(mail))['correct']:
+            raise UserError(_('Please refresh the email list.'))
+        address = address.strip() if isinstance(address, str) else ''
+        normalized = tools.email_normalize(address)
+        if (not normalized or normalized != address.lower() or len(address) > 128
+                or not re.fullmatch(r'[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+', address)
+                or normalized == self.current):
+            raise UserError(_('Enter a different, valid email address.'))
+        # sudo: correct only the authorised application. Detach the old contact
+        # before the email inverse runs, so it cannot rewrite a shared contact.
+        self.app.write({'partner_id': False, 'email_from': normalized})
+        updated = CandidateMail(self.env, self.app)
+        if updated.current != normalized:
+            raise UserError(_('Please refresh the email list.'))
+        return {'address': normalized, 'row': updated._row(mail, updated._recipients(mail))}
+
+    def retry(self, mail_id, confirmed_to):
+        mail = self._locked_mail(mail_id)
+        if not mail or mail.state == 'outgoing':
             return False
-        recipients = self._recipients(mail)
-        if not (self.addresses & recipients) or not self._row(mail, recipients)['retry']:
+        row = self._row(mail, self._recipients(mail))
+        # Older callers omit the destination on an unchanged-address retry.
+        expected = row['new_to'] or row['to']
+        if (not row['retry'] or (row['new_to'] and not confirmed_to)
+                or (confirmed_to and confirmed_to != expected)):
             raise UserError(_('This email cannot be sent again.'))
-        mail.write({'state': 'outgoing', 'failure_type': False, 'failure_reason': False,
-                    'scheduled_date': False})
+        values = {'state': 'outgoing', 'failure_type': False, 'failure_reason': False,
+                  'scheduled_date': False}
+        if row['new_to']:
+            # Never use a caller-supplied address as the destination.
+            values.update(email_to=row['new_to'], email_cc=False, recipient_ids=[(5, 0, 0)])
+        mail.write(values)
+        if row['new_to']:
+            # The row keeps its original id even after a confirmed redirect.
+            history = dict(self.app.pb_mail_history or {})
+            history['redirected'] = {**history.get('redirected', {}), str(mail.id): row['new_to']}
+            self.app.write({'pb_mail_history': history})
         # sudo applicant from _applicant: one internal history note only.
         self.app.message_post(body=_('Email queued again.'), message_type='comment',
                               subtype_xmlid='mail.mt_note', author_id=self.env.user.partner_id.id)
@@ -237,21 +417,31 @@ class CandidateMail:
 class HiringEmailLog(models.AbstractModel):
     _inherit = 'pb.hiring'
 
-    def _candidate_mail(self, applicant_id):
+    def _candidate_mail(self, applicant_id, lock=False):
         app = self._applicant(applicant_id)
         req = app.pb_requisition_id
         self._require_recruit(req)
         company = app.company_id or req.company_id
         if company not in self.env.companies or (req and req.company_id != company):
             raise AccessError(_('This candidate is on a role you are not part of.'))
+        if lock:
+            # A move or address edit racing a retry must not change the meaning
+            # of the confirmation. The normal ORM transaction handles conflicts.
+            if not app.try_lock_for_update() or (req and not req.try_lock_for_update()):
+                raise UserError(_('Please refresh the email list.'))
         return CandidateMail(self.env, app)
 
     @api.model
-    def get_candidate_emails(self, applicant_id, offset=0):
+    def get_candidate_emails(self, applicant_id, cursor=None):
         log = self._candidate_mail(applicant_id)
-        return log.page(max(0, as_id(offset)))
+        return log.page(cursor)
 
     @api.model
-    def retry_candidate_email(self, applicant_id, mail_id):
-        log = self._candidate_mail(applicant_id)
-        return log.retry(as_id(mail_id))
+    def correct_candidate_email(self, applicant_id, mail_id, address):
+        log = self._candidate_mail(applicant_id, lock=True)
+        return log.correct(as_id(mail_id), address)
+
+    @api.model
+    def retry_candidate_email(self, applicant_id, mail_id, confirmed_to=False):
+        log = self._candidate_mail(applicant_id, lock=True)
+        return log.retry(as_id(mail_id), confirmed_to)

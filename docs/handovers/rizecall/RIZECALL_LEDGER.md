@@ -34,6 +34,8 @@ Done means: tested on a local copy and on a server clone, walked in a browser, l
 | RD4 | Stored money is never converted. Converted amounts are worked out when read and always say "about" with the rate's date | Fable |
 | RD5 | Every role keeps `country_id` as the country that handles it, also when the role is worldwide (about 100 readers depend on it) | Fable |
 | RD6 | Offers stay in the local currency of the country; the hiring currency is shown beside them | Fable |
+| RD7 | An application is the only person record. All of a person's applications show together; merging puts others away into one chosen application, also across roles; interviews of another role never move (client's own words: fields combine and move into a chosen job) | Fable |
+| RD8 | Careers page: the client asked to change colours and layout themselves, so it is a set-up screen with draft, live and go back, shared by every client; no new design is imposed | Fable |
 
 ## Lessons
 
@@ -59,6 +61,11 @@ Done means: tested on a local copy and on a server clone, walked in a browser, l
 | P2 check and walk | Opus 5.5 high; Sonnet 5.5 medium, both new | 16 Dec, 20:50 / 21:10 | No blocker; one-country roles differed in three ways; screens A to H work | in round 1 |
 | P2 round 1 | Codex gpt-6.3-astra, high | 16 Dec, 21:40 / 21:48 | 98 affected tests: only failures main already has, plus one wrong test, corrected by the orchestrator | re-check follows |
 | P3 finder | Haiku 5.5, low | 16 Dec, 20:50 | Orchestrator read the gaps | no |
+| P2 re-check and walk 2 | Opus 5.5 high; Sonnet 5.5 medium, both new | 16 Dec, 22:15 / 22:40 | All 11 fixes hold; one gap for people who joined | fixed by the orchestrator with a test; two display points went to P3 round 1 |
+| P3 build | Codex gpt-6.3-astra, high | 16 Dec, 22:15 / 22:29 | 17 affected tests, 0 failed | yes, round 1, 10 points |
+| P3 check | Opus 5.5 high, new | 16 Dec, 22:31 / 22:40 | Access holds; six problems (resend to a rejected person, lost text, over-hiding) | in round 1 |
+| P3 round 1 | Codex gpt-6.3-astra, high | 16 Dec, 22:42 / 23:00 | full suites, re-check and walk follow | |
+| P4 and P5 finders | Haiku 5.5, low (two) | 16 Dec, 22:35 and 22:50 | Orchestrator re-read the call notes: merge across roles, and careers look is self-service | no |
 
 Left for P3: on a phone in dark mode the candidate drawer's "CV profile" and "CV review and reminders" headings are almost invisible (about 1.1:1); "0 VNDa month" lacks a space on the offer; the budget sentence shows twice on the role page.
 
