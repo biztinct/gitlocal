@@ -10,6 +10,7 @@
     <section t-if="state.data.state === 'active' &amp;&amp; state.data.recalculation" class="pbwr-card pbwr-progress" aria-label="Attendance updates">
         <t t-set="progress" t-value="state.data.recalculation"/>
         <div class="pbwr-progress-head"><div><h2>Attendance updates</h2><p>Rules start on <t t-esc="state.data.date_from"/>. Past roster days are checked in the background.</p></div><button class="pbgs-btn" t-att-disabled="state.progressBusy" t-on-click="() => this.refreshProgress()"><t t-esc="state.progressBusy ? 'Checking…' : 'Refresh'"/></button></div>
+        <p t-if="progress.period">These totals cover all dates for this rule. See the selected dates under Check and recalculate open attendance.</p>
         <div class="pbwr-progress-counts" role="status" aria-live="polite">
             <div><strong t-esc="progress.queued"/><span>Waiting</span></div>
             <div><strong t-esc="progress.done"/><span>Updated</span></div>
@@ -28,7 +29,7 @@
             <p>Fix the issue in the roster, attendance or approval screen. Then choose Check again. Protected days will stay unchanged.</p>
             <ul class="pbwr-progress-issues"><li t-foreach="progress.rows" t-as="issue" t-key="issue.id"><strong><t t-esc="issue.employee"/> · <t t-esc="issue.date"/></strong><p t-esc="issue.reason"/></li></ul>
             <p t-if="progress.review > progress.rows.length">Showing the first <t t-esc="progress.rows.length"/> days needing review.</p>
-            <button class="pbgs-btn" t-att-disabled="disabled || state.progressBusy" t-on-click="() => this.refreshProgress(true)">Check again after fixes</button>
+            <button class="pbgs-btn" t-att-disabled="disabled || state.progressBusy" t-on-click="() => this.refreshProgress(true)">Check again after fixes (all dates)</button>
         </details>
     </section>
     <div class="pbwr-layout"><main>
@@ -148,7 +149,8 @@
                     <strong><t t-esc="state.data.company"/> · <t t-esc="plan.first"/> – <t t-esc="plan.last"/></strong>
                     <p t-if="!plan.total">No finished, published shifts for these dates.</p>
                     <t t-else="">
-                        <p><b t-esc="plan.total.toLocaleString()"/> published shifts across all employees. Open hours and draft overtime may change. Closed days and submitted or approved overtime stay protected.</p>
+                        <p>Published shifts to check for all employees · <b t-esc="plan.total.toLocaleString()"/></p>
+                        <p>Open hours and draft overtime may change. Closed days and submitted or approved overtime stay protected.</p>
                         <p>This uses the active rules. Payroll will not run.</p>
                     </t>
                 </div>
@@ -163,7 +165,7 @@
                 <t t-set="run" t-value="state.data.recalculation.period"/>
                 <strong><t t-if="run.waiting">Updating</t><t t-else="">Finished</t> · <t t-esc="run.first"/> – <t t-esc="run.last"/></strong>
                 <progress aria-label="Selected dates" t-att-value="run.total - run.waiting" t-att-max="run.total"/>
-                <span><t t-esc="run.updated"/> updated · <t t-esc="run.review"/> need review · <t t-esc="run.waiting"/> waiting</span>
+                <span>Updated <t t-esc="run.updated"/> · Needs review <t t-esc="run.review"/> · Waiting <t t-esc="run.waiting"/></span>
             </div>
         </div>
         <div t-if="state.review.error" class="pbwr-alert" role="alert" t-esc="state.review.error"/>
