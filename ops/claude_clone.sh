@@ -8,6 +8,7 @@
 #    ops/claude_clone.sh up [modules-to-upgrade]   copy p0clone -> claude_clone, stage
 #                                                  THIS commit's custom modules, neutralise,
 #                                                  upgrade the modules, start the copy
+#                                                  (+name installs a module it does not have)
 #    ops/claude_clone.sh status                    is the copy running, and its last log lines
 #    ops/claude_clone.sh tunnel                    prints the ssh tunnel to browse it
 #    ops/claude_clone.sh stop                      stop the copy (the service only)
@@ -72,7 +73,12 @@ case "$cmd" in
   up)
     MODULES="${1:-}"
     [ -n "$MODULES" ] || die "name the modules to upgrade, comma-separated (e.g. pb_settings,pb_guided_studio)"
-    [[ "$MODULES" =~ ^[a-z0-9_,]+$ ]] || die "module names only"
+    # a leading + installs a module the copy does not have yet, as in tools/release.sh
+    [[ "$MODULES" =~ ^\+?[a-z0-9_]+(,\+?[a-z0-9_]+)*$ ]] || die "module names only (a leading + installs a new one)"
+    INSTALL="$(echo "$MODULES" | tr ',' '\n' | sed -n 's/^+//p' | paste -sd, -)"
+    UPGRADE="$(echo "$MODULES" | tr ',' '\n' | { grep -v '^+' || true; } | paste -sd, -)"
+    MODULES="${MODULES//+/}"
+    MODE="${UPGRADE:+-u $UPGRADE}${INSTALL:+ -i $INSTALL}"
     git rev-parse --is-inside-work-tree > /dev/null || die "run it from the repository"
     COMMIT="$(git rev-parse HEAD)"
     [ -z "$(git status --porcelain -- $(echo "$MODULES" | tr ',' ' '))" ] || die "the modules to upgrade have uncommitted changes: commit first (the copy runs HEAD)"
@@ -92,7 +98,7 @@ case "$cmd" in
     remote "sudo -n mkdir -p $ROOT/incoming && sudo -n chown \$(id -un) $ROOT/incoming"
     rsync -az --delete --exclude=__pycache__ --exclude='*.pyc' "$STAGE"/ "$HOST:$ROOT/incoming/"
     { remote_script; cat <<EOF
-note START "claude_clone up | from \$SOURCE_DB | commit $COMMIT | upgrade $MODULES"
+note START "claude_clone up | from \$SOURCE_DB | commit $COMMIT | ${MODE# }"
 # every START needs its DONE: tools/release.sh refuses to run while a START is open (NOTES_BUSY, SF52)
 trap 'note DONE "claude_clone up | stopped on an error, see \$ROOT/*.log"' ERR
 stop_unit
@@ -123,7 +129,7 @@ sudo -u odoo python3 "\$ODOO" neutralize -c "\$CONF" -d "\$DB" --addons-path="\$
 sudo -u postgres psql -q -d "\$DB" -c "update ir_cron set active=false; update ir_mail_server set active=false; delete from ir_attachment where url like '/web/assets/%';"
 # upgrade under the same caps as the service
 sudo systemd-run --unit="\$UNIT-upgrade" --collect --wait -p MemoryMax=1500M -p CPUQuota=100% -p User=odoo \
-  /usr/bin/python3 "\$ODOO" \$common_args -u "$MODULES" --stop-after-init --http-port=\$((PORT-3)) --gevent-port=\$((PORT-4)) \
+  /usr/bin/python3 "\$ODOO" \$common_args $MODE --stop-after-init --http-port=\$((PORT-3)) --gevent-port=\$((PORT-4)) \
   --logfile="\$ROOT/upgrade.log"
 sudo grep -E " (ERROR|CRITICAL) " "\$ROOT/upgrade.log" | head -20 || true
 # an upgrade may load scheduled jobs again: off once more before the copy starts
@@ -169,5 +175,5 @@ EOF
     } | remote bash -s
     ;;
   *)
-    sed -n '2,32p' "$0"; exit 2 ;;
+    sed -n '2,33p' "$0"; exit 2 ;;
 esac
