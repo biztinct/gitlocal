@@ -295,6 +295,7 @@
         .pbgs-sw-t small, .pblsu-quiet, .pbgs-f > span { color: #515d75; }
         input::placeholder { color: #606b82; opacity: 1; }
         input, select { min-width: 0; max-width: 100%; width: 100%; }
+        .pbgs-f select { appearance: auto; cursor: pointer; }
         :focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
     }
     .pblsu-type-fields {
@@ -351,7 +352,7 @@
 }
 
 // The Workforce side panels can leave much less room than the viewport suggests.
-.pbsf-embed--studio > .pbim.pbgs.pblsu:has(.pblsu-rules) {
+.pbim.pbgs.pbsf .pbsf-embed--studio > .pbim.pbgs.pblsu:has(.pblsu-rules) {
     container-type: inline-size;
     @container (max-width: 680px) {
         > .pbgs-work:has(.pblsu-rules) {
