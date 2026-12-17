@@ -108,7 +108,10 @@ class DayReview(models.Model):
              'In timesheets; attendance and overtime approval required',
              'This shift capture window has not finished yet.'])], order='date desc,employee_id,id')
         days = []
+        excused = rows._pb_excused_dates()
         for row in rows:
+            if row.id in excused and (row.id, row.employee_id.id, row.date) not in latest:
+                continue
             emp = row.employee_id
             last = latest.get((row.id, emp.id, row.date))
             rule = next((r.id for r in rules if r.date_from <= row.date), None)
@@ -130,7 +133,11 @@ class DayReview(models.Model):
                 kind = 'locked'
             days.append(dict(id=row.id, name=emp.name, code=emp.barcode or emp.pb_clock_code or '',
                              dep=emp.department_id.name or '—', date=str(row.date), k=kind, status=state))
-        return dict(admin=admin, company=company.name, user=self.env.user.name, days=days,
+        people = self.env['hr.employee'].sudo().search([
+            ('company_id', '=', company.id), ('user_id', '!=', self.env.uid)] +
+            ([('id', 'in', team)] if team else []))
+        departments = sorted({e.department_id.name or '—' for e in people} | {r['dep'] for r in days})
+        return dict(admin=admin, departments=departments, company=company.name, user=self.env.user.name, days=days,
                     tz=self.env.user.tz or 'UTC', today=str(fields.Date.context_today(self)))
 
     def _punches(self, row, zone):

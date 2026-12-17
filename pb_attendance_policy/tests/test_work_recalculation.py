@@ -181,3 +181,71 @@ class TestWorkRecalculation(TestPolicy):
         with self.assertRaisesRegex(UserError, 'break start time'):
             rules.preview(dict(values, overtime_breaks=[{'start': '25:30', 'minutes': 60}]),
                           {'start':450, 'normal_end':990, 'end':990, 'first':450, 'last':1680})
+
+    def _schedule_both(self, offsets):
+        self.template.end_hour = 16.5
+        self.roster.end_datetime = self.start + timedelta(hours=9)
+        night = self.env['hr.shift.template'].create(dict(name='Evening', code='T-NIGHT',
+            start_hour=19.5, end_hour=4.5, shift_type='night', is_overnight=True,
+            company_id=self.env.company.id, break_duration=1))
+        self.policy.write({'shift_ids': [(0, 0, dict(template_id=night.id,
+            normal_end_offset=9., break_start_offset=4., break_hours=1.))]})
+        event = self.env['pb.clock.connector.event']
+        taps = event.search([('connector_id', '=', self.connector.id)], order='punch_local')
+        for i, offset in enumerate(offsets):
+            stamp = self.start_local + timedelta(hours=offset)
+            if i < 2:
+                taps[i].punch_local = stamp
+            else:
+                event.create(dict(connector_id=self.connector.id, row_hash=f'match-{i}',
+                    user_code=self.employee.barcode, state='ready', punch_local=stamp, raw_json='{}'))
+        self.policy.action_activate()
+        self.roster.action_publish()
+        rules = self.rules()
+        rules.values = dict(defaults(), shift_choice='auto', match_templates=[self.template.id, night.id],
+                            capture_after_hours=12, exit_repeat_minutes=10, review_shift_change=True)
+        rules.action_activate()
+        return rules, night
+
+    def test_two_exits_keep_the_last_and_respect_ten_minute_window(self):
+        rules, _night = self._schedule_both([0, 13-10/60, 13, 24])
+        self.assertEqual(self.roster._work_match(rules)['end_datetime'], self.start + timedelta(hours=13))
+        events = self.env['pb.clock.connector.event'].search([('connector_id', '=', self.connector.id)], order='punch_local')
+        self.assertEqual(len(events), 4)
+        events[1].punch_local -= timedelta(seconds=1)
+        self.assertIn('error', self.roster._work_match(rules))
+
+    def test_overnight_uses_earlier_exit_and_keeps_planned_shift_for_review(self):
+        rules, night = self._schedule_both([12, 21, 24, 33])
+        nxt = self.roster.copy(dict(date=self.day+timedelta(days=1), start_datetime=self.start+timedelta(days=1),
+                                    end_datetime=self.start+timedelta(hours=33), state='draft'))
+        nxt.action_publish()
+        result = self.roster._work_match(rules)
+        self.assertEqual(result['shift_template_id'], night.id)
+        self.assertEqual(result['end_datetime'], self.start+timedelta(hours=21))
+        self.assertFalse(self.roster._process_calculation())
+        self.assertIn('Different shift', self.roster.pb_calculation_status)
+        self.assertEqual(self.roster.shift_template_id, self.template)
+        self.assertFalse(self.roster.pb_attendance_id)
+
+    def test_approved_leave_only_excuses_an_empty_day(self):
+        category = self.env['hr.leave.type'].create(dict(name='Leave test', requires_allocation=False))
+        leave = self.env['hr.leave'].create(dict(name='Leave test', employee_id=self.employee.id,
+            holiday_status_id=category.id, request_date_from=self.day, request_date_to=self.day))
+        leave.write({'state': 'validate'})
+        self.assertEqual(self.roster._pb_excused_dates({}), {self.roster.id: 'leave'})
+        self.assertFalse(self.roster._pb_excused_dates())
+
+    def test_default_week_applies_to_new_hires_and_respects_joining_date(self):
+        company = self.env.company
+        pattern = self.env['pb.shift.pattern'].create(dict(name='Weekly rota', company_id=company.id,
+            cycle_days=7, start_date=self.day, slot_ids=[(0, 0, dict(day_index=0, template_id=self.template.id))]))
+        model = self.env['pb.work.rules']
+        preview = model.set_week_default(company.id, 0, pattern.id)
+        self.assertFalse(model.week_options()['current'])
+        model.set_week_default(company.id, 0, pattern.id, confirm=preview['signature'])
+        joined = self.day + timedelta(days=40)
+        hire = self.env['hr.employee'].create(dict(name='Future hire', company_id=company.id, date_of_joining=joined))
+        member = self.env['pb.shift.pattern.member'].search([('employee_id', '=', hire.id)])
+        self.assertEqual(member.pattern_id, pattern)
+        self.assertEqual(member.date_from, joined)

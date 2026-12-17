@@ -18,7 +18,7 @@ export class WorkRules extends Component {
         this.orm = useService('orm');
         this.notification = useService('notification');
         this.action = useService('action');
-        this.state = useState({loading: true, busy: false, error: '', data: null, dirty: false, progressBusy: false, progressError: '',
+        this.state = useState({week:null, weekError:"", loading: true, busy: false, error: '', data: null, dirty: false, progressBusy: false, progressError: '',
             sample: {first: '07:30', last: '18:54', next: false, week_used: 40, template_id: ''}, examples: [], previewBusy: false,
             people: [], arrangements: [], search: '', offset: 0, total: 0, selected: null, employeeError: '',
             review: {first: '', last: '', offset: 0, search: '', rows: [], total: 0, error: '', busy: false}});
@@ -35,7 +35,7 @@ export class WorkRules extends Component {
     shiftChoices = options([['roster', _t('Use the published roster')], ['auto', _t('Match the shift from punches')]]);
     allowanceChoices = options([['unchanged', _t('Keep the allowance')], ['day', _t('Remove one day for each affected day')], ['month', _t('Remove the monthly allowance once')]]);
     absenceChoices = options([['unpaid', _t('Unpaid until corrected')], ['review', _t('Ask HR before payroll')]]);
-    kinds = options([['group', _t('Overtime group')], ['short_day', _t('Shorter paid day')], ['early_work', _t('Early work')], ['probation', _t('Probation worked days')], ['ot_change', _t('Overtime change for one day')]]);
+    kinds = options([['group', _t('Overtime group')], ['afternoon', _t('Approved afternoon')], ['short_day', _t('Shorter paid day')], ['early_work', _t('Early work')], ['probation', _t('Probation worked days')], ['ot_change', _t('Overtime change for one day')]]);
     async load() {
         this.state.loading = true;
         try {
@@ -52,6 +52,40 @@ export class WorkRules extends Component {
     }
     message(e) { return e?.data?.message || _t('Could not finish. Check your connection and try again.'); }
     get disabled() { return this.state.busy || !this.state.data?.can_edit; }
+    async loadWeek(event) {
+        if (!event.target.open || this.state.week) return;
+        try {
+            const data = await this.orm.call('pb.work.rules', 'week_options', []);
+            this.state.week = {...data, choice:String(data.current), include:false, first:data.today, last:data.today};
+        } catch(e) { this.state.weekError = this.message(e); }
+    }
+    get weekOptions() {
+        return [{value:'0', label:_t('Choose a week for each person')},
+            ...this.state.week.choices.map(w => ({value:String(w.id), label:w.name}))];
+    }
+    weekChange(key, value) {
+        const w = this.state.week;
+        w[key] = value;
+        if (w.choice === '0') w.include = false;
+        w.saved = ''; w.preview = null;
+        this.state.weekError = '';
+    }
+    async saveWeek() {
+        const w = this.state.week;
+        this.state.busy = true;
+        this.state.weekError = '';
+        try {
+            const reply = await this.orm.call('pb.work.rules', 'set_week_default', [
+                this.state.data.company_id, w.current, Number(w.choice), w.include ? w.first : false,
+                w.include ? w.last : false, w.preview?.signature || false]);
+            if (w.preview) {
+                w.current = Number(w.choice);
+                w.preview = null; w.include = false;
+                w.saved = _t('Working week saved. People added: %s. Draft shifts: %s.', reply.people, reply.drafts);
+            } else { w.preview = reply; }
+        } catch(e) { this.state.weekError = this.message(e); w.preview = null; }
+        finally { this.state.busy = false; }
+    }
     get groupOptions() { return (this.state.data?.values.groups || []).map(g => ({value: g.key, label: g.name})); }
     get personOptions() { return [{value: '', label: _t('Choose an employee')}, ...this.state.people.map(p => ({value: String(p.id), label: `${p.name} · ${p.code || p.department}`}))]; }
     get templateOptions() { return this.state.data.templates.map(t => ({value: String(t.id), label: t.name})); }

@@ -65,9 +65,31 @@
         </div>
     </article>
     </div>
+    <details class="pbwr-card" t-on-toggle="loadWeek"><summary>Default working week</summary>
+        <p>Give new employees a working week when you add them. You can change their week later in Workforce setup.</p>
+        <p t-if="state.weekError" role="alert" class="pbwr-alert" t-esc="state.weekError"/>
+        <t t-if="state.week">
+            <GsField label.translate="Working week for new employees" type="'select'" value="state.week.choice" options="weekOptions" disabled="disabled" onCommit="v => this.weekChange('choice', v)"/>
+            <GsSwitchRow t-if="state.week.choice !== '0'" label.translate="Include employees who have no working week" line.translate="Make drafts for the dates below. Existing shifts stay as they are. Review the drafts on the roster board before publishing." value="state.week.include" disabled="disabled" onChange="v => this.weekChange('include', v)"/>
+            <div t-if="state.week.include" class="pbwr-fields">
+                <GsField label.translate="Start on" type="'date'" value="state.week.first" disabled="disabled" onCommit="v => this.weekChange('first', v)"/>
+                <GsField label.translate="Make drafts through" type="'date'" value="state.week.last" disabled="disabled" onCommit="v => this.weekChange('last', v)"/>
+            </div>
+            <div t-if="state.week.preview" role="status">
+                <p t-if="state.week.include"><b t-esc="state.week.preview.people"/> people will get this week. <b t-esc="state.week.preview.drafts"/> draft shifts. <t t-esc="state.week.preview.skipped"/> days skipped after calendar and roster checks.</p>
+                <p t-if="state.week.preview.missing"><t t-esc="state.week.preview.missing"/> people have no joining date. Their week starts on the date you chose.</p>
+                <p>This saves the working week separately. It does not publish shifts.</p>
+            </div>
+            <div class="pbwr-actions"><button class="pbgs-btn pbgs-btn--pri" t-att-disabled="disabled" t-on-click="saveWeek"><t t-esc="state.week.preview ? 'Save working week' : 'Preview working week'"/></button></div>
+            <p role="status" t-if="state.week.saved" t-esc="state.week.saved"/>
+        </t>
+        <p t-elif="!state.weekError">Loading working weeks…</p>
+    </details>
     <details class="pbwr-card"><summary>Which shift should be used?</summary>
         <GsField label.translate="Choose the shift" type="'select'" value="state.data.values.shift_choice" options="shiftChoices" disabled="disabled" onCommit="v => this.change(state.data.values, 'shift_choice', v)"/>
         <t t-if="state.data.values.shift_choice === 'auto'"><p>For published working dates, match the punches to one of these shifts. Unclear matches go to Review roster.</p>
+            <GsSwitchRow label.translate="Check changes of shift" line.translate="If the punches fit a different shift, show both shifts for review before counting hours." value="state.data.values.review_shift_change" disabled="disabled" onChange="v => this.change(state.data.values, 'review_shift_change', v)"/>
+            <GsField label.translate="Repeated clock-outs (minutes)" line.translate="Use the last exit if the same person taps twice at the end of a shift. Enter 0 to keep the usual clock setting, or up to 10 minutes." type="'number'" value="state.data.values.exit_repeat_minutes" min="0" max="10" disabled="disabled" onCommit="v => this.change(state.data.values, 'exit_repeat_minutes', v)"/>
             <div class="pbwr-fields"><GsField label.translate="Clock-in can be this many minutes from the start" type="'number'" value="state.data.values.match_minutes" min="1" max="360" disabled="disabled" onCommit="v => this.change(state.data.values, 'match_minutes', v)"/><GsField label.translate="Ask HR when two matches are this close" line.translate="Difference in minutes between the two start-time matches." type="'number'" value="state.data.values.tie_minutes" min="1" max="120" disabled="disabled" onCommit="v => this.change(state.data.values, 'tie_minutes', v)"/></div>
             <label class="pbwr-check" t-foreach="state.data.templates" t-as="t" t-key="t.id"><input type="checkbox" t-att-checked="state.data.values.match_templates.includes(t.id)" t-att-disabled="disabled" t-on-change="ev => this.toggleTemplate(t.id, ev.target.checked)"/><span t-esc="t.name"/></label>
         </t>
@@ -97,8 +119,9 @@
         <div t-if="state.selected" class="pbwr-person"><h3>Employee arrangement</h3>
             <GsField label.translate="Employee" type="'select'" value="state.selected.employee_id" options="personOptions" disabled="disabled || !!state.selected.id" onCommit="v => { state.selected.employee_id = v; }"/>
             <GsField label.translate="What changes?" type="'select'" value="state.selected.kind" options="kinds" disabled="disabled || !!state.selected.id" onCommit="v => { state.selected.kind = v; }"/>
-            <div class="pbwr-fields"><GsField label.translate="From" type="'date'" value="state.selected.date_from" disabled="disabled" onCommit="v => { state.selected.date_from = v; }"/><GsField t-if="state.selected.kind !== 'ot_change'" label.translate="Last day (leave blank if ongoing)" type="'date'" value="state.selected.date_to" disabled="disabled" onCommit="v => { state.selected.date_to = v; }"/></div>
+            <div class="pbwr-fields"><GsField label.translate="From" type="'date'" value="state.selected.date_from" disabled="disabled" onCommit="v => { state.selected.date_from = v; }"/><GsField t-if="state.selected.kind !== 'ot_change'" label.translate="Last day" type="'date'" value="state.selected.date_to" disabled="disabled" onCommit="v => { state.selected.date_to = v; }"/></div>
             <GsField t-if="state.selected.kind === 'group'" label.translate="Overtime group" type="'select'" value="state.selected.group_key" options="groupOptions" disabled="disabled" onCommit="v => { state.selected.group_key = v; }"/>
+            <p t-if="state.selected.kind === 'afternoon'">Use this after the morning off is approved. Work starts when the lunch break ends. For one afternoon, choose the same start and end date. Recalculate the day after saving.</p>
             <t t-if="state.selected.kind === 'short_day'"><div class="pbwr-fields"><GsField label.translate="Actual hours needed" type="'number'" value="state.selected.required_work_hours" min="0.01" max="24" disabled="disabled" onCommit="v => { state.selected.required_work_hours = v; }"/><GsField label.translate="Pay these normal hours" type="'number'" value="state.selected.paid_normal_hours" min="0.01" max="24" disabled="disabled" onCommit="v => { state.selected.paid_normal_hours = v; }"/></div><p>Only actual work counts towards the target. Paid late minutes do not count.</p></t>
             <GsField t-if="state.selected.kind === 'early_work'" label.translate="Maximum early hours" line.translate="Actual early work only, up to this amount. Approval is still needed." type="'number'" value="state.selected.early_limit_hours" min="0" max="6" disabled="disabled" onCommit="v => { state.selected.early_limit_hours = v; }"/>
             <t t-if="state.selected.kind === 'probation'"><div class="pbwr-fields"><GsField label.translate="Worked days to complete" type="'number'" value="state.selected.probation_days" min="1" max="180" disabled="disabled" onCommit="v => { state.selected.probation_days = v; }"/><GsField label.translate="Actual hours in a full day" type="'number'" value="state.selected.full_day_hours" min="0.01" max="24" disabled="disabled" onCommit="v => { state.selected.full_day_hours = v; }"/></div><p>Half a working day counts as 0.5. Overtime does not shorten probation.</p></t>

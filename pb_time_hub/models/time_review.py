@@ -206,8 +206,13 @@ class TimeReview(models.AbstractModel):
             shifts.fetch(['employee_id', 'date', 'planned_hours', 'shift_template_id']
                          + [key for key in ('pb_calculation_status', 'pb_day_kind', 'pb_policy_id') if key in shifts._fields])
             holidays = self._export_holidays(employees, first, last)
+            excused = shifts._pb_excused_dates() if hasattr(shifts, '_pb_excused_dates') else {}
             for s in shifts:
                 c = cell(s.employee_id.id, s.date.isoformat())
+                if s.id in excused and not c['punches']:
+                    if excused[s.id] == 'leave':
+                        c['scheduled'] += s.planned_hours
+                    continue
                 c['scheduled'] += s.planned_hours
                 if s.date in holidays.get(s.employee_id.id, {}) and 'pb_day_kind' in s._fields and 'pb.work.rules' in self.env:
                     c['holiday'] = holidays[s.employee_id.id][s.date]
@@ -219,10 +224,11 @@ class TimeReview(models.AbstractModel):
                         shift_rule = s.pb_policy_id.shift_ids.filtered(lambda x: x.template_id == s.shift_template_id)
                         if len(shift_rule) == 1:
                             c['day_hours'] = shift_rule.normal_hours
-                if not c['punches'] and s.date < fields.Date.context_today(self):
+                status = getattr(s, 'pb_calculation_status', False)
+                if status and status != 'In timesheets; attendance and overtime approval required':
+                    c['issues'].append(status)
+                elif not c['punches'] and s.date < fields.Date.context_today(self):
                     c['issues'].append(_('Scheduled day without attendance — check leave, closure or punches'))
-                if 'pb_calculation_status' in s._fields and s.pb_calculation_status and s.pb_calculation_status != 'In timesheets; attendance and overtime approval required':
-                    c['issues'].append(s.pb_calculation_status)
             # Include known employees whose clocks sent punches but who never
             # made it into attendance. A matched punch alone is not paid time.
             if 'pb.clock.punch' in self.env and 'pb.work.rules' in self.env:

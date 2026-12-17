@@ -247,6 +247,15 @@ class Roster(models.Model):
             if start.date() != r.date or r.end_datetime <= r.start_datetime or r.end_datetime-r.start_datetime > timedelta(hours=24):
                 raise ValidationError(_('Use the local shift start date and a positive shift duration of at most 24 hours.'))
 
+    @api.constrains('employee_id', 'date', 'state')
+    def _check_employment_start(self):
+        for shift in self:
+            if shift.state not in ('draft', 'published'):
+                continue
+            joined = shift.employee_id.sudo().date_of_joining
+            if joined and shift.date and shift.date < joined:
+                raise ValidationError(_('This shift is before the employee joined. Check the shift date or the joining date.'))
+
     @api.onchange('employee_id')
     def _onchange_policy_employee(self):
         self.pb_policy_id = self.employee_id.pb_attendance_policy_id
@@ -366,7 +375,18 @@ class Roster(models.Model):
                 a = midnight + timedelta(hours=policy.night_start)
                 b = midnight + timedelta(hours=policy.night_end, days=1 if policy.night_end < policy.night_start else 0)
                 night_intervals.append((zone.localize(a, is_dst=None), zone.localize(b, is_dst=None)))
-        result = calculate(points, start, start+timedelta(hours=rule.normal_end_offset), end, breaks, bands, category, self.pb_day_kind, night_intervals)
+        boundary = start+timedelta(hours=rule.normal_end_offset)
+        afternoon = self._approved_afternoon()
+        if afternoon:
+            resume = self._afternoon_start(start, boundary, breaks)
+            if not resume or self.pb_day_kind != 'weekday':
+                return {'error': 'Check the approved afternoon and the day shift break.'}
+            if points and min(points) < resume-timedelta(hours=before):
+                return {'error': 'Check the morning punch against the approved afternoon.'}
+            start = resume
+        result = calculate(points, start, boundary, end, breaks, bands, category, self.pb_day_kind, night_intervals)
+        if afternoon:
+            result['afternoon_start'] = start.isoformat()
         result.update(policy_id=policy.id, shift_rule_id=rule.id, roster_id=self.id, employee_id=self.employee_id.id,
                       work_date=str(self.date), source_event_ids=events.ids, pairing='first_last', category=category,
                       policy_state=policy.state, source_punch_ids=ledger.ids, corrected=bool(self.pb_corrected_in))

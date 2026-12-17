@@ -135,7 +135,7 @@ class ShiftPatternEngine(models.AbstractModel):
 
     # ------------------------------------------------------------ the plan
     @api.model
-    def _pb_wanted(self, pattern, first, last, today):
+    def _pb_wanted(self, pattern, first, last, today, only=None):
         """{(employee_id, iso): (employee, template, day)} the pattern asks for.
 
         Plus the count of cycle days that are off, and of days skipped
@@ -145,12 +145,12 @@ class ShiftPatternEngine(models.AbstractModel):
         wanted = OrderedDict()
         off = past = 0
         members = pattern.member_ids.filtered(
-            lambda m: m.employee_id.active
+            lambda m: m.employee_id.active and (only is None or m.employee_id.id in only)
             and (not m.date_from or m.date_from <= last)
             and (not m.date_to or m.date_to >= first))
         for member in members.sorted(lambda m: (m.employee_id.name or '', m.id)):
             emp = member.employee_id
-            cur = max(first, member.date_from or first)
+            cur = max(first, member.date_from or first, getattr(emp, 'date_of_joining', False) or first)
             stop = min(last, member.date_to or last)
             while cur <= stop:
                 template = slots.get(pattern._pb_cycle_index(cur, member.team_id.offset_days))
@@ -165,6 +165,10 @@ class ShiftPatternEngine(models.AbstractModel):
 
     @api.model
     def plan(self, patterns, first, last):
+        return self._plan_unassigned(patterns, first, last)
+
+    @api.model
+    def _plan_unassigned(self, patterns, first, last, people=None):
         """Everything `apply` would do, as data. Writes nothing.
 
         Several patterns are planned in ONE pass so a person on two patterns
@@ -172,7 +176,8 @@ class ShiftPatternEngine(models.AbstractModel):
         """
         Grid = self.env['hr.shift.planning.grid']
         Shift = self.env['hr.shift.planning']
-        today = fields.Date.context_today(self)
+        only = set(people) if people is not None else None
+        today = first if only is not None else fields.Date.context_today(self)
 
         per_pattern = OrderedDict()
         all_emp_ids = set()
@@ -180,7 +185,7 @@ class ShiftPatternEngine(models.AbstractModel):
             # sudo for the READ of people and slots only (an attendance
             # manager need not hold HR rights on employees); every shift is
             # searched, judged and created as the caller
-            wanted, off, past = self._pb_wanted(pattern.sudo(), first, last, today)
+            wanted, off, past = self._pb_wanted(pattern.sudo(), first, last, today, only)
             per_pattern[pattern.id] = {'pattern': pattern, 'wanted': wanted,
                                        'off': off, 'past': past}
             all_emp_ids.update(k[0] for k in wanted)
@@ -197,6 +202,8 @@ class ShiftPatternEngine(models.AbstractModel):
         kept_edited = []
         claimed = set()                    # (pattern, emp, iso) already there
         for s in own:
+            if only is not None:
+                continue
             slot = per_pattern.get(s.pb_pattern_id.id)
             key = (s.employee_id.id, s.date.isoformat())
             want = slot['wanted'].get(key) if slot else None
@@ -232,12 +239,17 @@ class ShiftPatternEngine(models.AbstractModel):
         ceilings_by_month = {}
         holidays = self._pb_holiday_map(employees, first, last)
 
+        existing = set()
+        if only is not None:
+            existing = {(s.employee_id.id, s.date) for s in Shift.sudo().search([
+                ('employee_id', 'in', list(only)), ('date', '>=', first), ('date', '<=', last),
+                ('state', 'in', _LIVE_STATES)])}
         creates, skipped = [], []
         counts = {}
         for pid, slot in per_pattern.items():
             pattern = slot['pattern']
             for (emp_id, iso), (emp, template, day) in slot['wanted'].items():
-                if (pid, emp_id, iso) in claimed:
+                if (emp_id, day) in existing or (pid, emp_id, iso) in claimed:
                     continue
                 if not pattern.work_on_holidays and (emp_id, iso) in holidays:
                     skipped.append(self._pb_row(

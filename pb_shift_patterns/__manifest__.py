@@ -29,7 +29,7 @@ data, no scheduled job, no email. Doors: a "Patterns" lens on Mission Control
 "Patterns" button and a pattern mark on the Schedule (template inheritance, no
 edit to pb_schedule).
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',
