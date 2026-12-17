@@ -21,6 +21,7 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import { GsSwitchRow } from "@pb_guided_studio/js/parts";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 import { MODEL, refusal } from "./leave_set_up_board";
 
@@ -34,13 +35,15 @@ function tomorrow(today) {
 
 export class LsRules extends Component {
     static template = "pb_leave_setup.LsRules";
-    static props = ["data", "studio", "run", "onCount?"];
+    static components = { GsSwitchRow };
+    static props = ["data", "studio", "run", "onCount?", "onKind"];
     icon = gsIcon;
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.state = useState({
+            country: "", kind: 0, query: "", lastSaved: "",
             asking: null, attention: null, failed: false, loaded: false,
             edit: 0, online: true, start: "", agreed: "", err: "", busy: "",
         });
@@ -55,6 +58,7 @@ export class LsRules extends Component {
                 this.orm.silent.call(MODEL, "get_attention", []),
             ]);
             this.state.asking = asking;
+            this.choose(this.state.kind);
             this.state.attention = attention;
             this.state.failed = false;
             this.props.onCount?.(attention.count);
@@ -69,7 +73,7 @@ export class LsRules extends Component {
     askWords(row) { return row.online ? _t("Online") : _t("Email and signed form"); }
     askLine(row) {
         return row.online
-            ? _t("People ask in Payobook. Their approvers say yes on screen. Nothing else is needed.")
+            ? _t("People ask in Payobook. Their approvers say yes on screen.")
             : _t("The manager's email and a signed leave form are needed before leave is recorded.");
     }
     periodWords(row) {
@@ -92,7 +96,98 @@ export class LsRules extends Component {
             agreedHint: _t("For example: the HR head, by email on 13 December."),
         };
     }
-    get rows() { return this.state.asking?.policies || []; }
+    // The selected country is just a filter. Every edit targets the original
+    // leave type id, even when two countries use the same display name.
+    get requestData() { return this.state.asking?.requests || { countries: [], kinds: [] }; }
+    get countries() { return this.requestData.countries; }
+    get country() {
+        return [this.state.country, this.requestData.default].find(
+            code => this.countries.some(c => c.code === code)) || this.countries[0]?.code || "";
+    }
+    get countryName() { return this.countries.find(c => c.code === this.country)?.name || _t("Every country"); }
+    get applicable() {
+        return this.requestData.kinds.filter(k => !k.country || k.country === this.country);
+    }
+    get searchable() {
+        const rows = this.applicable;
+        return rows.length > 6 || rows.reduce((n, k) => n + k.name.length, 0) > 100;
+    }
+    get matches() {
+        const term = this.searchable ? this.state.query.trim().toLocaleLowerCase() : "";
+        return this.applicable.filter(k => k.name.toLocaleLowerCase().includes(term));
+    }
+    get selected() {
+        const matches = this.matches;
+        return matches.find(k => k.id === this.state.kind) || matches[0];
+    }
+    get rows() { return (this.state.asking?.policies || []).filter(p => !p.code || p.code === this.country); }
+    get kindCount() {
+        return this.applicable.length === 1 ? _t("1 kind of leave") : _t("%s kinds of leave", this.applicable.length);
+    }
+    get options() {
+        const k = this.selected;
+        const options = [
+            {key: "document", label: _t("Ask for a document"),
+                line: _t("Show a reminder. Employees can still send the request without a file.")},
+            {key: "hr_only", label: _t("Only HR can enter this"),
+                line: _t("Hide this kind of leave from employees on their own leave page.")},
+        ];
+        if (!k.hr_only) {
+            options.push({key: "backdate_ok", label: _t("Allow requests for past dates"),
+                line: _t("Employees can ask for leave after it happened.")});
+            if (k.backdate_ok) {
+                options.push({key: "backdate_alert", label: _t("Tell HR about requests for past dates")});
+            }
+        }
+        return options;
+    }
+    kindLabel(kind) {
+        const scope = kind.country || _t("Every country");
+        const label = kind.shared ? _t("%s · All companies", scope) : scope;
+        return this.applicable.some(k => k.id !== kind.id && k.name === kind.name)
+            ? _t("%s · %s", kind.name, label) : kind.name;
+    }
+    selectCountry(ev) {
+        this.state.country = ev.target.value;
+        this.state.query = "";
+        this.choose(0);
+    }
+    choose(id) {
+        this.state.kind = id;
+        this.state.lastSaved = "";
+        this.props.onKind(this.selected?.id || 0);
+    }
+    searchKind(ev) {
+        this.state.query = ev.target.value;
+        this.choose(0);
+    }
+    async saveOption(option, value) {
+        const kind = this.selected;
+        if (!kind || this.state.busy || !this.d.can_write) return;
+        const country = this.country;
+        this.state.busy = "kind";
+        this.state.lastSaved = "";
+        try {
+            if ((kind.shared || !kind.country) && !await this.props.studio.confirm({
+                title: kind.name,
+                line: kind.shared && !kind.country ? _t("This change applies to every country and company using this kind of leave.")
+                    : kind.shared ? _t("This change applies to every company using this kind of leave.")
+                    : _t("This change applies to every country using this kind of leave."),
+                ok: _t("Save change"), safe: "cancel",
+            })) return;
+            const ok = await this.props.run(async () => {
+                this.state.asking = await this.orm.call(MODEL, "set_request_option",
+                    [this.d.company.id, kind.id, country, option, value, kind[option]]);
+            }, {reload: false});
+            if (ok) {
+                this.state.lastSaved = option;
+            } else {
+                await this.load();
+            }
+        } finally {
+            this.state.busy = "";
+        }
+    }
     get canChange() { return Boolean(this.state.asking?.can_change); }
     get fixes() { return this.state.attention?.rows || []; }
     get canFix() { return Boolean(this.state.attention?.can_fix); }
@@ -104,7 +199,7 @@ export class LsRules extends Component {
     approvedWords(row) { return row.approved_by.length ? _t("Approved by %s", row.approved_by.join(", ")) : ""; }
 
     get cutoffs() {
-        const dates = this.rows.filter(r => r.online).map(r => r.from);
+        const dates = (this.state.asking?.policies || []).filter(r => r.online).map(r => r.from);
         if (this.state.asking.earlier) dates.push(this.state.asking.earlier);
         return [...new Set(dates)].sort();
     }

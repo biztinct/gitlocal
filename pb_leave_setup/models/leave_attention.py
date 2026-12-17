@@ -369,12 +369,62 @@ class PbLeaveSetUpAttention(models.AbstractModel):
         return rows
 
     @api.model
+    def _request_kinds(self, company, policies):
+        """Use the set-up list's scope and the employee form's country precedence."""
+        kinds = self._Kind().with_context(active_test=True).search(
+            self._ls_kind_domain(company), order='name, id')
+        timeoff = self.env['pb.timeoff'].sudo()
+        rows = [{
+            'id': kind.id,
+            'name': kind.name,
+            'country': timeoff._type_country(kind),
+            'shared': not kind.company_id,
+            'hr_only': bool(kind.pb_ls_hr_only),
+            'document': bool(kind.support_document),
+            'backdate_ok': bool(kind.pb_backdate_ok),
+            'backdate_alert': bool(kind.pb_backdate_alert),
+        } for kind in kinds]
+        codes = {r['country'] for r in rows} | {p['code'] for p in policies}
+        codes.add(company.country_id.code)
+        employees = self.env['hr.employee'].sudo()
+        if 'payroll_country' in employees._fields:
+            codes.update((code or '').upper() for (code,) in employees._read_group(
+                [('company_id', '=', company.id), ('payroll_country', '!=', False)],
+                ['payroll_country']))
+        countries = self.env['res.country'].sudo().search(
+            [('code', 'in', list(filter(None, codes)))], order='name')
+        return {'kinds': rows, 'default': company.country_id.code or '',
+                'countries': [{'code': c.code, 'name': c.name} for c in countries]}
+
+    @api.model
+    def set_request_option(self, company_id, kind_id, country, option, value, previous):
+        """Only one flag on the original kind. Never write an approval path or policy."""
+        self._require_write()
+        company = self._ls_company()
+        if company.id != company_id or not kind_id or type(value) is not bool or type(previous) is not bool:
+            raise UserError(_('Refresh Leave set-up and try again.'))
+        names = {'document': 'support_document', 'hr_only': 'pb_ls_hr_only',
+                 'backdate_ok': 'pb_backdate_ok', 'backdate_alert': 'pb_backdate_alert'}
+        if option not in names:
+            raise UserError(_('Choose a request setting from the list.'))
+        kind = self._ls_kind(kind_id, company)
+        if (not kind.active or not self._is_home(kind)
+                or self.env['pb.timeoff'].sudo()._type_country(kind) not in ('', country)
+                or bool(kind[names[option]]) != previous
+                or (option == 'backdate_alert' and not kind.pb_backdate_ok)):
+            raise UserError(_('This kind of leave has changed. Refresh the list and try again.'))
+        self.save_kind(kind.id, {option: value})
+        return self.get_asking()
+
+    @api.model
     def get_asking(self):
         """Step "How people ask": one row per leave policy version in force
         today or later."""
         self._require_read()
         company = self._ls_company()
-        return {'policies': self._la_policies(company),
+        policies = self._la_policies(company)
+        return {'policies': policies,
+                'requests': self._request_kinds(company, policies),
                 'earlier': self.env['hr.leave']._pb_online_cutoff(company),
                 'can_change': self._la_can_change_policy(),
                 'today': fields.Date.to_string(

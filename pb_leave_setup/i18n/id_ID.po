@@ -6964,3 +6964,177 @@ msgstr "Terima persetujuan online untuk cuti mulai sebelum"
 #: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "For policies online on this date, approval in the app replaces the email and signed form for earlier leave. This includes pending requests. Other documents and leave limits still apply."
 msgstr "Untuk kebijakan online pada tanggal ini, persetujuan di aplikasi menggantikan email dan formulir bertanda tangan untuk cuti sebelumnya, termasuk yang masih menunggu. Dokumen lain dan batas cuti tetap berlaku."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "%s · %s"
+msgstr "%s · %s"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "%s · All companies"
+msgstr "%s · Semua perusahaan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "All companies"
+msgstr "Semua perusahaan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "All countries · Accept online approval for leave starting before"
+msgstr ""
+"Semua negara · Terima persetujuan daring untuk cuti yang dimulai sebelum"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Allow requests for past dates"
+msgstr "Izinkan pengajuan untuk tanggal yang sudah lewat"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Ask for a document"
+msgstr "Minta dokumen"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Choose a request setting from the list."
+msgstr "Pilih pengaturan pengajuan dari daftar."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Country of work"
+msgstr "Negara tempat bekerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Employees can ask for leave after it happened."
+msgstr "Karyawan dapat mengajukan cuti setelah mengambilnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Find a kind of leave"
+msgstr "Cari jenis cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Hide this kind of leave from employees on their own leave page."
+msgstr "Sembunyikan jenis cuti ini dari halaman cuti karyawan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "How people ask for leave ·"
+msgstr "Cara mengajukan cuti ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid ""
+"No kinds of leave are switched on here. Open Kinds of leave to add one or "
+"switch one on."
+msgstr ""
+"Belum ada jenis cuti yang aktif. Buka Jenis cuti untuk menambahkan atau "
+"mengaktifkannya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "No matches. Try a different name."
+msgstr "Tidak ada hasil. Coba nama lain."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid ""
+"No published policy for this country. People can ask for leave in Payobook."
+msgstr ""
+"Belum ada kebijakan yang diterbitkan untuk negara ini. Karyawan dapat "
+"mengajukan cuti di Payobook."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "Refresh Leave set-up and try again."
+msgstr "Muat ulang pengaturan cuti dan coba lagi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Request rules by country"
+msgstr "Aturan pengajuan per negara"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Save change"
+msgstr "Simpan perubahan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Search by name"
+msgstr "Cari berdasarkan nama"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Show a reminder. Employees can still send the request without a file."
+msgstr ""
+"Tampilkan pengingat. Karyawan tetap dapat mengirim pengajuan tanpa lampiran."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "Switched on for"
+msgstr "Aktif untuk"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "Tell HR about requests for past dates"
+msgstr "Beri tahu HR tentang pengajuan untuk tanggal yang sudah lewat"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "This change applies to every company using this kind of leave."
+msgstr ""
+"Perubahan ini berlaku untuk semua perusahaan yang menggunakan jenis cuti "
+"ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid ""
+"This change applies to every country and company using this kind of leave."
+msgstr ""
+"Perubahan ini berlaku untuk semua negara dan perusahaan yang menggunakan "
+"jenis cuti ini."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/leave_set_up_rules.js:0
+msgid "This change applies to every country using this kind of leave."
+msgstr ""
+"Perubahan ini berlaku untuk semua negara yang menggunakan jenis cuti ini."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/leave_attention.py:0
+msgid "This kind of leave has changed. Refresh the list and try again."
+msgstr "Jenis cuti ini telah berubah. Muat ulang daftar dan coba lagi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
+msgid "or every country"
+msgstr "atau semua negara"

@@ -27,7 +27,7 @@
 
         <!-- ================================ 3. rules and requests (LEAVEUNIFY) -->
         <t t-elif="studio.current.key === 'rules'">
-          <LsRules data="d" studio="studio" run="(fn, o) => this.run(fn, o)" onCount="(n) => this.attentionChanged(n)"/>
+          <LsRules onKind="(id) => this.state.requestKind = id" data="d" studio="studio" run="(fn, o) => this.run(fn, o)" onCount="(n) => this.attentionChanged(n)"/>
         </t>
 
         <!-- ================================ 4. allowance and pay (P3) -->
@@ -89,7 +89,7 @@
         </section>
       </t>
       <t t-set-slot="example">
-        <LsExample t-if="d" data="d" studio="studio" kindId="exampleKind"/>
+        <LsExample t-if="d and (studio.current.key !== 'rules' or exampleKind)" t-key="studio.current.key === 'rules' ? exampleKind : 0" linked="studio.current.key === 'rules'" data="d" studio="studio" kindId="exampleKind"/>
         <!-- P3 §A4: the mock-up's "Where this shows", on the Who approves step -->
         <section t-if="d and studio.current.key === 'approve'" class="pblsu-where" data-coach="ls-where">
           <div class="pbgs-lab">Where this shows</div>
@@ -154,10 +154,48 @@
           <p t-if="fixes.length and !canFix" class="pbgs-pad pblsu-quiet">Only a Time off administrator can fix these.</p>
         </section>
 
+        <!-- The unfiltered queue above stays visible for every country. -->
+        <div class="pblsu-type-head"><h3>Request rules by country</h3>
+          <button type="button" class="pbgs-link" t-att-disabled="!!state.busy or !!state.edit" t-on-click="() => props.studio.go('kinds')">Kinds of leave <t t-out="icon('arrowRight', 14)"/></button>
+        </div>
+        <section class="pbgs-card pbgs-pad pblsu-types" data-coach="ls-request-types">
+          <div class="pblsu-type-fields">
+            <label t-if="countries.length" class="pbgs-f"><span>Country of work</span>
+              <select t-on-change="selectCountry" t-att-disabled="!!state.busy or !!state.edit">
+                <option t-foreach="countries" t-as="co" t-key="co.code" t-att-value="co.code" t-att-selected="co.code === country" t-esc="co.name"/>
+              </select>
+            </label>
+            <label t-if="searchable" class="pbgs-f"><span>Find a kind of leave</span>
+              <input type="search" placeholder="Search by name" t-att-disabled="!!state.busy" t-att-value="state.query" t-on-input="searchKind"/>
+            </label>
+          </div>
+          <div class="pblsu-type-meta"><b t-esc="kindCount"/><span>Switched on for <t t-esc="countryName"/> or every country</span></div>
+          <p t-if="!applicable.length" class="pblsu-quiet">No kinds of leave are switched on here. Open Kinds of leave to add one or switch one on.</p>
+          <p t-elif="!matches.length" class="pblsu-quiet" role="status">No matches. Try a different name.</p>
+          <t t-else="">
+            <div class="pblsu-choices" role="group" aria-label="Kinds of leave" t-att-class="{'is-list': searchable}" t-key="country + state.query">
+              <button type="button" t-foreach="matches" t-as="kind" t-key="kind.id"
+                t-att-aria-pressed="kind.id === selected.id ? 'true' : 'false'" t-on-click="() => this.choose(kind.id)" t-att-disabled="!!state.busy">
+                <span t-esc="kindLabel(kind)"/><t t-if="kind.id === selected.id" t-out="icon('checkCircle', 15)"/>
+              </button>
+            </div>
+            <div class="pblsu-type-detail">
+              <div class="pblsu-type-meta" aria-live="polite"><b t-esc="selected.name"/>
+                <span t-if="!selected.country" class="pbgs-chip">Every country</span>
+                <span t-if="selected.shared" class="pbgs-chip">All companies</span>
+                <span t-if="selected.hr_only" class="pbgs-chip">HR only</span>
+              </div>
+              <GsSwitchRow t-foreach="options" t-as="opt" t-key="opt.key" label="opt.label" line="opt.line"
+                value="selected[opt.key]" disabled="!d.can_write or !!state.busy" saved="state.lastSaved === opt.key"
+                onChange="(v) => this.saveOption(opt.key, v)"/>
+            </div>
+          </t>
+        </section>
+
         <!-- how people ask, per leave policy, changed in place -->
-        <h3 class="pblsu-sub">How people ask for leave</h3>
+        <h3 class="pblsu-sub">How people ask for leave · <t t-esc="countryName"/></h3>
         <section class="pbgs-card" data-coach="ls-asking">
-          <p t-if="!rows.length" class="pbgs-pad pblsu-quiet">No leave policy yet. People ask in Payobook, and the approvers on step 2 say yes.</p>
+          <p t-if="!rows.length" class="pbgs-pad pblsu-quiet">No published policy for this country. People can ask for leave in Payobook.</p>
           <div t-foreach="rows" t-as="po" t-key="po.id" class="pblsu-ask" t-att-class="{ 'is-open': state.edit === po.id }">
             <div class="pblsu-ask-h">
               <span class="pblsu-ask-c" t-esc="po.code" t-translation="off"/>
@@ -188,7 +226,7 @@
           </div>
         </section>
         <section t-if="cutoffs.length" class="pbgs-card pbgs-pad pbgs-stack" data-coach="ls-earlier">
-          <label class="pbgs-f"><span>Accept online approval for leave starting before</span>
+          <label class="pbgs-f"><span>All countries · Accept online approval for leave starting before</span>
             <select t-att-disabled="!canChange or !!state.busy" t-on-change="changeCutoff">
               <option value="" t-att-selected="!state.asking.earlier">Off</option>
               <option t-foreach="cutoffs" t-as="day" t-key="day" t-att-value="day" t-att-selected="state.asking.earlier === day" t-esc="day"/>
@@ -205,7 +243,8 @@
     <div class="pblsu-ex" data-coach="ls-example"><GsExample title="title" busy="state.busy" failed="state.failed" onRetry="() => this.schedule()">
       <t t-set-slot="inputs">
         <label class="pblsu-ex-wide"><span>Kind of leave</span>
-          <select class="pblsu-ex-in" t-on-change="setKind"><option t-foreach="kinds" t-as="ki" t-key="ki.id" t-att-value="ki.id" t-att-selected="ki.id === kindId" t-esc="ki.name"/></select>
+          <b t-if="props.linked" t-esc="kinds[0]?.name"/>
+          <select t-else="" class="pblsu-ex-in" t-on-change="setKind"><option t-foreach="kinds" t-as="ki" t-key="ki.id" t-att-value="ki.id" t-att-selected="ki.id === kindId" t-esc="ki.name"/></select>
         </label>
         <div class="pblsu-ex-wide"><LsPersonSearch method="'search_employees'" value="state.person" onPick="(row) => this.setPerson(row)" label="askingLabel" dark="true"/></div>
         <label><span>Days</span><input class="pblsu-ex-in" type="number" min="0.5" max="366" step="0.5" t-att-value="state.days" t-on-change="setDays"/></label>
