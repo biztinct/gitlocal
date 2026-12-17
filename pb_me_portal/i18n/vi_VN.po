@@ -1923,3 +1923,13 @@ msgstr "Cập nhật thông tin công ty và quản lý quyền truy cập."
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
 msgid "Open settings"
 msgstr "Mở cài đặt"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+msgid "Your working day"
+msgstr "Ngày làm việc của bạn"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "s"
+msgstr "giây"

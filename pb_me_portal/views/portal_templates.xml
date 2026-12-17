@@ -87,7 +87,7 @@
       </a>
     </header>
     <div class="pbme-admin-tools">
-      <section class="pbme-b pbme-b-pay">
+      <section class="pbme-b">
         <h2 class="pbme-lab"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'briefcase'"/></t>Workspace</h2>
         <p>Open your apps and see what needs your attention.</p>
         <a class="pbme-btn pbme-btn--pri" href="/web">Open workspace<t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'arrow-right'"/></t></a>

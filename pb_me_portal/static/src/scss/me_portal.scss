@@ -697,8 +697,12 @@
     .pbme-who:hover { border-color: var(--pbim-primary-light); }
     .pbme-who > .pbme-ic { flex: none; color: var(--pbim-primary); }
     .pbme-admin-tools {
-        display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-        .pbme-b { grid-column: auto; align-items: flex-start; padding: 24px; }
+        display: flex; flex-wrap: wrap; gap: 16px;
+        .pbme-b { flex: 1 1 320px; align-items: flex-start; padding: 24px; }
+        .pbme-b:first-child {
+            background: var(--pbim-soft); border-color: var(--pbim-primary-light);
+            .pbme-lab { color: var(--pbim-primary); }
+        }
         p { font-size: 16px; line-height: 1.5; margin: 14px 0 20px; }
         .pbme-btn { margin-top: auto; }
     }

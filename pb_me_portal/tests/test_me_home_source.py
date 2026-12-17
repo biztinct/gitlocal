@@ -182,7 +182,14 @@ class TestMeHomeSource(TransactionCase):
         terms = {t for t in terms if re.search(r'[A-Za-z]', t)}
         for meta in pb_me_home.TILES.values():
             for key in ('title', 'text'):
-                if meta.get(key):
-                    terms.add(meta[key]._source)
+                word = meta.get(key)
+                if not word:
+                    continue
+                # Extensions register their own tiles. Verify their translation
+                # in the owning add-on when it isn't in the portal catalogue.
+                if word._module != 'pb_me_portal' and word._source not in have:
+                    self.assertNotEqual(word._translate('vi_VN'), word._source, word._module)
+                else:
+                    terms.add(word._source)
         missing = sorted(terms - have)
         self.assertEqual(missing, [], "new words with no Vietnamese line")
