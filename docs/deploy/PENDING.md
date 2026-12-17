@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Recalculate published attendance for selected dates | NOT READY. Isolated checks and Chrome review pending. | in progress | pb_attendance_policy 19.0.1.5.1 where installed on payobook, payobook_template, p0clone, rize, sudima | 18 Dec 2026, 07:15 Sydney |
 
 ## Released
 
