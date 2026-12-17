@@ -73,6 +73,13 @@ Every customer-specific setting or operational correction must be repeatable by 
 - A guided setup must help the user, not force extra navigation. For overtime policy editing, the owner requested a single-page design instead of the eight-step prototype.
 - Shared product screens must work for every tenant. Never hard-code a customer's name, unresolved client questions, rollout notes or project discussion into labels, help, banners or side panels. Show company-specific values only from that tenant's configured data. Keep implementation notes and client follow-up questions outside the product UI; use generic examples when they help explain a setting.
 
+### Background Chrome for Payobook
+
+- For authorised Payobook work, prefer the dedicated `chrome_payobook` MCP profile when available. Keep the owner's personal Chrome windows, tabs and clipboard free for other work. Use `chrome_testing` for isolated clone tests. Keep the two profiles separate.
+- List existing pages first. Reuse a suitable task page, or open a background page with `background: true`. Target its `pageId` explicitly and keep `bringToFront: false`. Check the tenant, user role and date range in the UI. Recheck the saved status before retrying an operation that might already have finished.
+- The work profile normally runs headless. If sign-in expires, finish the current work browser session first. Use the same Chrome MCP profile in visible mode for the owner to sign in, then close that session and resume headless. Never open one profile in two browser processes at once. Keep credentials out of chat and keep cookies in their original profile. Ask before switching to personal Chrome if the dedicated browser is unavailable.
+- Close task-only tabs when finished. Preserve the dedicated work profile for reuse and leave other sessions alone. The browser and computer must be running for interactive checks. A server job may continue while the browser is disconnected.
+
 ### Chrome visual checks
 
 For every UI change, Codex and Claude must complete all three checks on the isolated test environment before marking the change ready for release. Use the same revision and demo scenario throughout. Reuse an available dedicated Chrome test session. Keep personal windows and other tasks intact.
