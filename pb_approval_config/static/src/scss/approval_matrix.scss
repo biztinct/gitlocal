@@ -922,7 +922,9 @@
     .pbam-waitnote { margin-right: auto; }
     // PORTAL3 P4: the ticks a request needs before Approve
     .pbam-ticks {
-        margin: 0; padding: 14px 16px; border: 1px solid var(--pbim-primary-light, #cbc2ee);
+        // above the buttons, never scrolled away; a long list scrolls inside
+        margin: 0 20px 14px; padding: 12px 16px; border: 1px solid var(--pbim-primary-light, #cbc2ee);
+        flex: none; max-height: 34vh; overflow-y: auto; min-width: 0;
         border-radius: 12px; background: var(--pbim-soft, #edeaf8);
         display: flex; flex-direction: column; gap: 8px;
         legend { float: left; width: 100%; margin: 0 0 2px; padding: 0; }

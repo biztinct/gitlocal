@@ -35,6 +35,8 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
     .pbrr-head { margin-bottom: 12px; }
     .pbrr-head > div:first-child { display: none; }
     .pbrr-badge { margin-left: auto; }
+    // the page's own title bar stays on top while scrolling: stop below it
+    .pbrr-layout > aside { top: 62px; }
 }
 
 .pbim.pbgs.pbrr {
@@ -148,8 +150,8 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
         .pbrr-pick-line, .pbrr-result small { color: $pbrr-muted; }
         .pbrr-chip { background: #fff; }
         p { color: var(--pbgs-ex-muted); }
-        // the person and the two dates take a full row: a date never gets cut
-        .pbrr-two, .pbrr-pick { grid-column: 1 / -1; }
+        // one answer per row (the two dates share one): nothing gets cut
+        .pbgs-example-inputs > * { grid-column: 1 / -1; }
         input[type=date] { padding: 8px 7px; font-size: 13px; }
     }
     .pbrr-verdict {
