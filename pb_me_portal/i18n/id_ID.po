@@ -43,3 +43,58 @@ msgstr "Penilaian akhir tahun Anda, dari kedua pihak"
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Letters HR has sent you"
 msgstr "Surat yang dikirim HR kepada Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "Account and services"
+msgstr "Akun dan layanan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Administrator"
+msgstr "Administrator"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Morning,"
+msgstr "Selamat pagi,"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Afternoon,"
+msgstr "Selamat siang,"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Evening,"
+msgstr "Selamat malam,"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Workspace"
+msgstr "Ruang kerja"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Open your apps and see what needs your attention."
+msgstr "Buka aplikasi dan lihat apa yang perlu Anda tangani."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Open workspace"
+msgstr "Buka ruang kerja"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Company settings"
+msgstr "Pengaturan perusahaan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Update company details and manage who has access."
+msgstr "Perbarui informasi perusahaan dan kelola akses pengguna."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Open settings"
+msgstr "Buka pengaturan"

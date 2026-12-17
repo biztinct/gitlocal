@@ -67,7 +67,7 @@ function today() {
 export class LsExample extends Component {
     static template = "pb_leave_setup.LsExample";
     static components = { GsExample, LsPersonSearch };
-    static props = ["data", "studio", "kindId?"];
+    static props = ["data", "studio", "kindId?", "linked?"];
     icon = gsIcon;
     setup() {
         this.orm = useService("orm");
@@ -80,7 +80,9 @@ export class LsExample extends Component {
     get title() { return _t("Who is asked"); }
     get askingLabel() { return _t("Who is asking"); }
     get asksLabel() { return _t("%s asks", this.state.out?.who || ""); }
-    get kinds() { return this.props.data.kinds.filter((k) => k.active); }
+    get kinds() {
+        return this.props.data.kinds.filter(k => k.active && (!this.props.linked || k.id === this.props.kindId));
+    }
     get kindId() {
         const asked = this.state.kindId || this.props.kindId;
         return this.kinds.some((k) => k.id === asked) ? asked : (this.kinds[0] || {}).id || 0;
@@ -136,7 +138,7 @@ export class PbLeaveSetUp extends Component {
         this.steps = setUpSteps();
         const asked = this.props.state?.step || this.props.action?.context?.pb_ls_step;
         this.state = useState({ data: null, loading: true, failed: false, focus: null, kindsFocus: "",
-            kindsKey: 1, fixing: "" });
+            kindsKey: 1, requestKind: 0, fixing: "" });
         this.studio = useGuidedStudio({
             steps: this.steps, status: (key) => this.status(key), backXmlid: "pb_settings.action_pb_settings_hub",
             initialStep: STEP_KEYS.includes(asked) ? asked : undefined, arrowsMove: true,
@@ -304,7 +306,9 @@ export class PbLeaveSetUp extends Component {
         const done = this.d.finished ? this.steps.length : Math.min(this.studio.count, this.steps.length - 1);
         return (done / this.steps.length * 100) + " 100";
     }
-    get exampleKind() { return this.state.focus?.kind || 0; }
+    get exampleKind() {
+        return this.studio.current.key === "rules" ? this.state.requestKind : this.state.focus?.kind || 0;
+    }
 }
 
 registry.category("actions").add("pb_leave_set_up", PbLeaveSetUp);

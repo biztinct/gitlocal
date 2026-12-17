@@ -108,11 +108,16 @@ class PbMePortal(CustomerPortal):
         # itself — every other portal page calls this method too. A failure
         # is logged and leaves the stock page, never a 500.
         values['pbme_home'] = None
+        values['pbme_admin'] = None
         try:
             if request.httprequest.path in _PBME_HOME_PATHS:
                 emp = self._ess_employee()
                 if emp:
                     values['pbme_home'] = request.env['pb.me.home'].get_home_data(emp)
+                elif request.env.user._is_internal() and request.env.user.has_group('base.group_system'):
+                    # Keep the employee payload empty. Other modules use it to
+                    # decide whether to show personal data and employee tools.
+                    values['pbme_admin'] = request.env['pb.me.home']._pbme_admin_home()
         except Exception:               # noqa: BLE001
             _logger.warning('pb_me_portal: the employee home could not be '
                             'built for user %s', request.env.uid, exc_info=True)

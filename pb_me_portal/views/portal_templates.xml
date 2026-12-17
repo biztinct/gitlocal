@@ -17,30 +17,22 @@
   <!-- ============================================================= -->
   <!--  The employee home (/my) — MEHOME                              -->
   <!-- ============================================================= -->
-  <!-- Everything of ours on /my is gated on `pbme_home` (the controller sets
-       it only for a person with an employee record, and only on the home
-       route). Anyone else — customer, supplier, agency — gets the stock page
-       exactly as the platform draws it: the "My account" heading, the
-       contact column, the stock tiles.
-
-       For an employee: no "My account" heading and no contact column
-       (`my_details` is what draws both, M10), no breadcrumb bar, the new top
-       line before the tiles, and the bento + sections after them. The tiles
-       themselves are the fifteen modules' own (M-R2); `portal_docs_entry_pbme`
-       gives each one its badge and section, and the Interaction moves it. -->
+  <!-- Employee and administrator homes have separate data. Customers,
+       suppliers and other unlinked users keep the standard portal. -->
   <template id="portal_my_home_ess" name="ESS home cards"
             inherit_id="portal.portal_my_home" customize_show="True" priority="20">
     <xpath expr="//t[@t-set='my_details']" position="attributes">
-      <attribute name="t-value">not pbme_home</attribute>
+      <attribute name="t-value">not (pbme_home or pbme_admin)</attribute>
     </xpath>
     <xpath expr="//t[@t-set='my_details']" position="after">
-      <t t-set="no_breadcrumbs" t-value="no_breadcrumbs or bool(pbme_home)"/>
+      <t t-set="no_breadcrumbs" t-value="no_breadcrumbs or bool(pbme_home or pbme_admin)"/>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_my_home')]" position="attributes">
-      <attribute name="t-att-class">' '.join(c for c in ('o_portal_my_home', pbme_home and 'pbme-home', pbme_employee_only and 'pbme-employee') if c)</attribute>
+      <attribute name="t-att-class">' '.join(c for c in ('o_portal_my_home', (pbme_home or pbme_admin) and 'pbme-home', pbme_admin and 'pbme-admin', pbme_employee_only and 'pbme-employee') if c)</attribute>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
       <t t-if="pbme_home" t-call="pb_me_portal.pbme_top"/>
+      <t t-elif="pbme_admin" t-call="pb_me_portal.pbme_admin_home"/>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
       <t t-call="portal.portal_docs_entry">
@@ -72,14 +64,46 @@
     </xpath>
     <xpath expr="//div[hasclass('o_portal_docs')]" position="after">
       <t t-if="pbme_home" t-call="pb_me_portal.pbme_bento"/>
+      <section t-elif="pbme_admin" class="pbme-sec" aria-labelledby="pbme-account-h">
+        <h2 class="pbme-sec-h" id="pbme-account-h">Account and services</h2>
+        <div class="pbme-sec-body" data-pbme-section="more"/>
+      </section>
     </xpath>
+  </template>
+
+  <template id="pbme_admin_home" name="Administrator home">
+    <header class="pbme-top">
+      <div class="pbme-top-main">
+        <div class="pbme-eyebrow">Administrator<span class="pbme-eyebrow-date" t-out="pbme_admin['date']" t-options='{"widget": "date", "format": "EEEE d MMMM"}'/></div>
+        <h1 class="pbme-greet"><t t-if="pbme_admin['daypart'] == 'morning'">Morning,</t><t t-elif="pbme_admin['daypart'] == 'afternoon'">Afternoon,</t><t t-else="">Evening,</t> <em t-out="pbme_admin['short_name']"/></h1>
+      </div>
+      <a class="pbme-who" href="/my/account">
+        <img class="pbme-who-av" t-attf-src="/web/image/res.users/#{env.uid}/avatar_128" alt=""/>
+        <div class="pbme-who-txt">
+          <div class="pbme-who-n" t-out="env.user.name"/>
+          <div class="pbme-who-r" t-out="env.company.name"/>
+        </div>
+        <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
+      </a>
+    </header>
+    <div class="pbme-admin-tools">
+      <section class="pbme-b">
+        <h2 class="pbme-lab"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'briefcase'"/></t>Workspace</h2>
+        <p>Open your apps and see what needs your attention.</p>
+        <a class="pbme-btn pbme-btn--pri" href="/web">Open workspace<t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'arrow-right'"/></t></a>
+      </section>
+      <section t-if="pbme_admin['settings']" class="pbme-b">
+        <h2 class="pbme-lab"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'users'"/></t>Company settings</h2>
+        <p>Update company details and manage who has access.</p>
+        <a class="pbme-btn pbme-btn--out" t-att-href="pbme_admin['settings']">Open settings<t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'arrow-right'"/></t></a>
+      </section>
+    </div>
   </template>
 
   <!-- Every tile on the employee home wears a coloured Lucide badge and says
        which section it belongs to. The registry (`pb.me.home.tile_meta`) is
        keyed by URL, so the fifteen tile-owning modules are never edited
-       (M-R2); a wrong word on a tile is fixed there. Off the employee home
-       (`pbme_home` unset) nothing changes: the stock picture and layout.
+       (M-R2); a wrong word on a tile is fixed there. Outside the two premium homes nothing changes: the stock picture and layout.
 
        A hidden tile (its door is a card: Payslips, the pay explainer, Leave)
        is still RENDERED — the stock counters script holds a reference to
@@ -87,17 +111,18 @@
   <template id="portal_docs_entry_pbme" name="Employee home tile"
             inherit_id="portal.portal_docs_entry" priority="20">
     <xpath expr="//t[@t-set='force_show']" position="before">
-      <t t-set="pbme_tile" t-value="pbme_home and env['pb.me.home'].tile_meta(url)"/>
+      <t t-set="pbme_tile" t-value="(pbme_home or pbme_admin) and env['pb.me.home'].tile_meta(url)"/>
       <t t-if="pbme_tile and pbme_tile.get('title')" t-set="title" t-value="pbme_tile['title']"/>
       <t t-if="pbme_tile and pbme_tile.get('text')" t-set="text" t-value="pbme_tile['text']"/>
       <t t-if="pbme_tile and pbme_tile.get('always')" t-set="config_card" t-value="True"/>
-      <t t-set="pbme_docs" t-value="pbme_tile and pbme_tile.get('path') == '/my/documents' and pbme_home.get('docs')"/>
+      <t t-set="pbme_docs" t-value="pbme_home and pbme_tile and pbme_tile.get('path') == '/my/documents' and pbme_home.get('docs')"/>
       <t t-if="pbme_docs and pbme_docs.get('expired') == 1" t-set="text">1 expired, upload the renewal</t>
       <t t-elif="pbme_docs and pbme_docs.get('expired')" t-set="text"><t t-out="pbme_docs['expired']"/> expired, upload the renewals</t>
       <t t-elif="pbme_docs and pbme_docs.get('expiring') == 1" t-set="text">1 expiring soon</t>
       <t t-elif="pbme_docs and pbme_docs.get('expiring')" t-set="text"><t t-out="pbme_docs['expiring']"/> expiring soon</t>
     </xpath>
     <xpath expr="//div[contains(@t-att-class, 'o_portal_index_card')]" position="attributes">
+      <attribute name="t-if">not pbme_admin or pbme_tile['path'] in pbme_admin['account_paths']</attribute>
       <attribute name="t-att-data-pbme-group">pbme_tile and pbme_tile['group']</attribute>
       <attribute name="t-att-data-pbme-seq">pbme_tile and pbme_tile['seq']</attribute>
       <attribute name="t-att-data-pbme-hidden">pbme_tile and pbme_tile.get('hidden') and '1'</attribute>

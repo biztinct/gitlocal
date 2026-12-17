@@ -396,6 +396,21 @@ class PbMeHome(models.AbstractModel):
         return words[-1] if given_name_last else words[0]
 
     @api.model
+    def _pbme_admin_home(self):
+        """Only the signed-in administrator's identity and account shortcuts."""
+        user = self.env.user
+        now = self._pbme_local_now(None, fields.Datetime.now())
+        settings = self.env.ref('pb_settings.action_pb_settings_hub', raise_if_not_found=False)
+        return {
+            'short_name': self._pbme_short_name(user.name, self._pbme_name_last_first(user)),
+            'daypart': self._pbme_daypart(now),
+            'date': now.date(),
+            'settings': '/odoo/action-%s' % settings.id if settings else None,
+            'account_paths': ('/my/security', '/my/addresses', '/my/invoices',
+                              '/my/projects', '/my/tasks', '/my/timesheets'),
+        }
+
+    @api.model
     def _pbme_person(self, emp, local_now):
         return {
             'name': emp.name or '',

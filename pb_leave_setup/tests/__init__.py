@@ -14,3 +14,4 @@ from . import test_leavesetup_p2
 from . import test_leavesetup_p3
 from . import test_leavepick
 from . import test_leaveunify
+from . import test_request_kinds

@@ -687,6 +687,31 @@
     .pbme-ring { animation: pbme-ring-fill 600ms cubic-bezier(.3, .7, .3, 1) 400ms both; }
 }
 
+// Administrator home. Account links use the same badges and counters as
+// the employee home, with room for the full description on a phone.
+.pbme-home.pbme-admin {
+    --pbim-muted: #516079;
+    .pbme-top { align-items: center; padding-block: 20px 28px; }
+    .pbme-greet { overflow-wrap: anywhere; }
+    .pbme-who { color: var(--pbim-ink); text-decoration: none; }
+    .pbme-who:hover { border-color: var(--pbim-primary-light); }
+    .pbme-who > .pbme-ic { flex: none; color: var(--pbim-primary); }
+    .pbme-admin-tools {
+        display: flex; flex-wrap: wrap; gap: 16px;
+        .pbme-b { flex: 1 1 320px; align-items: flex-start; padding: 24px; }
+        .pbme-b:first-child {
+            background: var(--pbim-soft); border-color: var(--pbim-primary-light);
+            .pbme-lab { color: var(--pbim-primary); }
+        }
+        p { font-size: 16px; line-height: 1.5; margin: 14px 0 20px; }
+        .pbme-btn { margin-top: auto; }
+    }
+    .pbme-btn { min-height: 44px; }
+    .pbme-sec { margin-top: 12px; }
+    .o_portal_index_card > a .opacity-75 { white-space: normal; }
+    a:focus-visible { outline: 3px solid var(--pbim-primary); outline-offset: 3px; }
+}
+
 // The ring's share is a registered property so it can be animated from 0
 // to the server's value; a browser without @property shows the final ring.
 @property --pbme-pct {

@@ -24,7 +24,7 @@ _MODEL = os.path.join(_HERE, 'models', 'pb_me_home.py')
 _PO = os.path.join(_HERE, 'i18n', 'vi_VN.po')
 
 #: The templates this program added (their xml ids in this module).
-NEW_TEMPLATES = ('portal_my_home_ess', 'portal_docs_entry_pbme', 'pbme_top',
+NEW_TEMPLATES = ('portal_my_home_ess', 'portal_docs_entry_pbme', 'pbme_top', 'pbme_admin_home',
                  'pbme_need_sentence', 'pbme_bento', 'pbme_need_row',
                  # M2: the three hero cards
                  'pbme_card_pay', 'pbme_card_leave', 'pbme_card_week',
@@ -182,7 +182,14 @@ class TestMeHomeSource(TransactionCase):
         terms = {t for t in terms if re.search(r'[A-Za-z]', t)}
         for meta in pb_me_home.TILES.values():
             for key in ('title', 'text'):
-                if meta.get(key):
-                    terms.add(meta[key]._source)
+                word = meta.get(key)
+                if not word:
+                    continue
+                # Extensions register their own tiles. Verify their translation
+                # in the owning add-on when it isn't in the portal catalogue.
+                if word._module != 'pb_me_portal' and word._source not in have:
+                    self.assertNotEqual(word._translate('vi_VN'), word._source, word._module)
+                else:
+                    terms.add(word._source)
         missing = sorted(terms - have)
         self.assertEqual(missing, [], "new words with no Vietnamese line")

@@ -35,7 +35,7 @@ Nothing is created or switched on by installing it.
     # 19.0.1.8.0 — LEAVEUNIFY: step 3 "Rules and requests" (how people ask
     # per leave policy, changed in place from a date; requests that were
     # approved but never recorded, fixed with one button).
-    'version': '19.0.1.8.2',
+    'version': '19.0.1.8.3',
     'category': 'Human Resources/Time Off',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',
