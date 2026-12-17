@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Recalculate published attendance for selected dates | READY for timing decision. Server clone 28s, 18 checks passed. Chrome Demo Attendance Manager at 1440, 768 and 390 px. Empty preview, cancel, confirm, progress, persisted result and adjacent date checked. Minimum contrast 5.38, primary 6.84, hover 8.75 and visible keyboard focus. November sample shift updated, December unchanged. File hashes match. | 42cc7b563, 37e033113 | pb_attendance_policy 19.0.1.5.1 on payobook, payobook_template, p0clone, rize, sudima | 18 Dec 2026, 07:23 Sydney. Requested decision for 170–370s interruption, fresh backups. |
+| Recalculate published attendance for selected dates | READY for timing decision. Server clone 28s, 18 checks passed. Chrome Demo Attendance Manager at 1440, 768 and 390 px. Empty preview, cancel, confirm, progress, persisted result and adjacent date checked. Minimum contrast 5.38, primary 6.84, hover 8.75 and visible keyboard focus. November sample shift updated, December unchanged. File hashes match. | 42cc7b563, 37e033113 | pb_attendance_policy 19.0.1.5.1 on payobook, payobook_template, p0clone, rize, sudima | 18 Dec 2026, 07:23 Sydney. Owner approved at 07:48 Sydney on 18 December 2026 for immediate release of pb_attendance_policy on all five databases, 170–370s estimated interruption, fresh backups. Codex starting release. |
 
 ## Released
 
