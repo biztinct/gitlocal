@@ -1,7 +1,7 @@
 /** @odoo-module **/
 /* =============================================================================
    LEARNREV P2 — the (i) beside a column, and the card it opens.
-   PLAINWORDS P1 — field help AT THE LABEL: point at a label and the card
+   PLAINWORDS P1 — field help AT THE LABEL: point at (i) or a dotted label and the card
    answers "what is this?" with an example; a one-line example under a box
    while it is typed in; a pin that keeps the help open (docked at the side
    on a wide screen) and follows the person field by field; "Show all help".
@@ -11,18 +11,18 @@
    element (`[data-coach="…"]`), then the first header inside it whose words
    are the card's column (or, for a heading written just above its anchor,
    the heading right before it), append one small button and mark the header
-   `.lrn-fhl` (dotted underline, `cursor: help`). Idempotent, and re-run after
+   `.lrn-fhl` (only bare labels get a dotted underline). Idempotent, and re-run after
    the screen redraws — OWL replaces a table's header when its rows reload.
 
    THE CARD is one element on `document.body`. It opens on:
-     hover    the pointer rests on a marked header for HOVER.open ms (HOVER.
+     hover    the pointer rests on the (i) or bare label for HOVER.open ms (HOVER.
               switch when a card is already open); it stays while the pointer
-              is over the header, the card, or travelling between them
+              is over the trigger, the card, or travelling between them
               (HOVER.grace), and closes when it leaves both — unless pinned.
-              One delegated mouseover / mouseout pair on `document`, capture;
+              Delegated mouse listeners on `document`, capture;
               nothing on a touch-only screen. Hover never moves focus.
-     click    on the (i), Enter / Space on it, a tap: as before (toggle). A
-              click on the header's OWN words still reaches the header — a
+     click    on the (i) or bare text keeps the card open until dismissed. A
+              click on a sortable header still reaches the header — a
               sortable column keeps sorting (ledger W2); only the (i)'s press
               is swallowed.
    Escape closes it FIRST and swallows the key from every sibling listener
@@ -38,7 +38,7 @@
    for a number) and `target` (a selector for the element that IS the field
    when no words match: inside the anchor, or page-wide with `:root `), and
    `info: False` (mark the element itself — a chip, a tab, a button — with no
-   (i) inside; hover, keyboard focus and, on a touch screen, a tap on a chip
+   (i) inside; hover, keyboard focus and a click or tap on a chip
    that is not a button open its card). Every place a field shows is marked
    (one per card or row, at most MAX_PER_FIELD). A one-time hint by the first
    dotted label says the labels have help ("Got it", or the first card
@@ -58,7 +58,7 @@ export const DOCK_MIN = 1280;
 /** The docked help panel's width. */
 export const DOCK_W = 360;
 /** Hover intent, in ms: rest to open, rest to switch, travel grace. */
-export const HOVER = { open: 320, switch: 80, grace: 320 };
+export const HOVER = { open: 320, switch: 80, grace: 160 };
 const DEBOUNCE_MS = 120;
 const now = () => (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now());
 const TOAST_MS = 2600;
@@ -591,6 +591,9 @@ export class HoverIntent {
         }
         const key = h.getAttribute("data-lrn-fhl");
         const st = this.d.state();
+        if (st.open && !st.pinned && st.via !== "hover") {
+            return; // An explicit choice wins over an incidental hover.
+        }
         // The open card's own place: stay. Another place of the same field
         // (one per card on Pay runs): the card moves there, like a switch.
         if (st.open && st.key === key && (!st.el || st.el === h)) {
@@ -608,7 +611,7 @@ export class HoverIntent {
             this.openT = null;
             this.pending = "";
             this.pendingEl = null;
-            if (!this.d.blocked()) {
+            if (h.isConnected !== false && !this.d.blocked()) {
                 this.cancelClose();
                 this.d.open(key, h);
             }
@@ -727,10 +730,6 @@ function layOne(doc, header, card, onOpen) {
     markHeader(header, card.key);
     if (card.focus_help) {
         focusLabels.add(header);
-        const control = controlFor(header);
-        if (control) {
-            focusHeaders.set(control, header);
-        }
     }
     if (bareTarget(header, card)) {
         // Hover works on the element itself; a keyboard reaches it by Tab
@@ -780,7 +779,6 @@ function layOne(doc, header, card, onOpen) {
     btn.setAttribute("data-learn-field", card.key);
     const label = `${T("explainField")}${SP}${fieldTitle(card, header)}`;
     btn.setAttribute("aria-label", label);
-    btn.setAttribute("title", label);
     btn.innerHTML = ic("info");
     const press = (ev) => {
         ev.preventDefault();
@@ -963,6 +961,7 @@ export class InfoLayer {
         if (layer === this) {
             dismissHint(false);
             layer = null;
+            pointerPlace = null;
             hover.cancel();
             removeLine();
             closeFieldCard(false);
@@ -1233,6 +1232,9 @@ export function openFieldCard(btn, card, opts = {}) {
     closeGlossary();
     const el = ensureCard();
     const via = opts.via || "click";
+    if (via !== "hover") {
+        hover.cancel();
+    }
     const at = closestOf(btn, HL_SEL);
     if (fieldCardOpen() && cardKey === card.key && at && cardHeader && at !== cardHeader) {
         // PLAINWORDS P1b — the same field in another place (another card on
@@ -1245,7 +1247,7 @@ export function openFieldCard(btn, card, opts = {}) {
     }
     if (fieldCardOpen() && cardKey === card.key) {
         if (via === "click" || via === "line") {
-            if (cardVia === "hover" || cardVia === "focus" || (cardVia === "kbd" && cardData?.focus_help)) {
+            if (cardVia === "hover" || cardVia === "focus" || cardVia === "kbd") {
                 // A click on a card the pointer opened keeps it open.
                 cardVia = via;
                 return;
@@ -1614,11 +1616,39 @@ function canHover() {
 
 // Opt-in fields also respond on the input itself. Discard stale associations
 // after a screen change, without adding listeners to product components.
-const focusHeaders = new WeakMap();
 const focusLabels = new WeakSet();
-function hoverTarget(target) {
-    const label = focusHeaders.get(target) || focusHeaders.get(target?.closest?.('[role="group"], .pbgs-choices'));
-    return label?.isConnected && label.hasAttribute("data-lrn-fhl") ? label : target;
+const BARE_SEL = ".lrn-fhl-bare[data-lrn-fhl]";
+const EDIT_SEL = "input, select, textarea, [contenteditable=true]";
+
+// A block heading can cover an entire row. Measure just the rendered text
+// fragments, including wrapped lines, without rewriting the product DOM.
+function bareLabelAt(ev) {
+    const label = closestOf(ev.target, BARE_SEL);
+    if (!label || closestOf(ev.target, EDIT_SEL)) {
+        return null;
+    }
+    const doc = label.ownerDocument;
+    if (!doc?.createRange || ev.clientX == null) {
+        return label;
+    }
+    const text = doc.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+    const range = doc.createRange();
+    for (let node = text.nextNode(); node; node = text.nextNode()) {
+        if (!node.data.trim() || !node.parentElement.contains(ev.target) && !ev.target.contains(node)) {
+            continue;
+        }
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) {
+            if (ev.clientX >= r.left && ev.clientX < r.right && ev.clientY >= r.top && ev.clientY < r.bottom) {
+                return label;
+            }
+        }
+    }
+    return null;
+}
+
+function passiveLabel(label) {
+    return label && !label.matches(HOST_SEL) && !hostOf(label);
 }
 
 const hover = new HoverIntent({
@@ -1659,22 +1689,9 @@ export function handleClick(ev) {
         }
         return;
     }
-    // On touch, let the field keep its native behaviour (including select
-    // pickers). A focus event may already have opened the same card.
-    if (layer && !canHover() && !layer.blocked()) {
-        const label = hoverTarget(t);
-        if (label !== t && focusLabels.has(label)) {
-            layer.openKey(label.getAttribute("data-lrn-fhl"), "focus", label);
-            return;
-        }
-    }
-    // PLAINWORDS P1b — a touch screen has no hover: a tap on a marked place
-    // with no (i) that does nothing of its own (a chip, a strip, a heading —
-    // not a button, a link or a box) opens its card. A tap on a button keeps
-    // doing the button's job; that field is in PayAI's field list.
-    const bare = !canHover() && layer && t.closest && t.closest(".lrn-fhl-bare[data-lrn-fhl]");
-    if (bare && !bare.matches(`${HOST_SEL}, input, select, textarea, label`) && !hostOf(bare)
-            && !(t !== bare && t.closest(`${HOST_SEL}, input, select, textarea`) && bare.contains(t.closest(`${HOST_SEL}, input, select, textarea`)))) {
+    // Never take a button, link or editor's click away from the product.
+    const bare = layer && bareLabelAt(ev);
+    if (passiveLabel(bare) && !closestOf(t, HOST_SEL) && !layer.blocked()) {
         ev.preventDefault();
         layer.openKey(bare.getAttribute("data-lrn-fhl"), "click", bare);
         return;
@@ -1730,6 +1747,16 @@ export function handleClick(ev) {
 /** The document keydown (capture): Escape closes the card first; the arrow
  *  keys move a card's tabs. */
 export function handleKey(ev) {
+    pointerFocus = false;
+    const bare = closestOf(ev.target, BARE_SEL);
+    if ((ev.key === "Enter" || ev.key === " ") && bare === ev.target && passiveLabel(bare)
+            && !bare.matches(EDIT_SEL) && layer && !layer.blocked()) {
+        ev.preventDefault();
+        if (!ev.repeat) {
+            layer.openKey(bare.getAttribute("data-lrn-fhl"), "click", bare);
+        }
+        return;
+    }
     if (ev.key === "Escape" && closeFieldCard(true)) {
         // Every surface's Escape listener is on `document` at capture
         // too; only stopImmediatePropagation keeps one Escape to one rung.
@@ -1743,26 +1770,28 @@ export function handleKey(ev) {
     }
 }
 
-/* When the pointer last really moved. A label can slide under a pointer that
-   is resting still (the line under a box pushes the form down); the browser
-   then reports a mouseover nobody made. Hover counts only right after a real
-   move (walk W4: focusing the scheme box opened the From card by itself). */
-let lastMove = -Infinity;
-export const MOVE_FRESH_MS = 250;
-
-/* A mouseover with no recent move waits here: the browser sends mouseover
-   BEFORE the mousemove of the same motion, so a real arrival is confirmed by
-   the move that follows on that element; a label that slid under a still
-   pointer never gets one. */
-let heldOver = null;
+// Only a real move can start a preview. A reflow can send mouseover
+// without a move. Moving from text to blank space may send no mouseout.
+let pointerPlace = null;
+let pointerFocus = false;
+function moveTo(place) {
+    if (place === pointerPlace) {
+        return;
+    }
+    if (pointerPlace) {
+        hover.out(pointerPlace, place);
+    }
+    pointerPlace = place;
+    if (place) {
+        hover.over(place);
+    }
+}
 
 export function handleMove(ev) {
-    lastMove = Date.now();
-    const held = heldOver;
-    heldOver = null;
-    if (held && ev && ev.target && (held === ev.target || (held.contains && held.contains(ev.target)))) {
-        hover.over(hoverTarget(held));
+    if (!layer) {
+        return;
     }
+    moveTo(closestOf(ev.target, ".lrn-fieldcard, .lrn-i[data-learn-field]") || bareLabelAt(ev));
 }
 
 export function handleOver(ev) {
@@ -1774,23 +1803,21 @@ export function handleOver(ev) {
     if (lineEl && lineEl.contains && lineEl.contains(ev.target)) {
         lineHover = true;
     }
-    if (Date.now() - lastMove > MOVE_FRESH_MS) {
-        heldOver = ev.target;
-        return;
+    const card = closestOf(ev.target, ".lrn-fieldcard");
+    if (card) {
+        moveTo(card);
     }
-    hover.over(hoverTarget(ev.target));
 }
 
 export function handleOut(ev) {
-    if (heldOver && heldOver === ev.target) {
-        heldOver = null;
-    }
     if (lineEl && lineEl.contains && lineEl.contains(ev.target)
             && !(ev.relatedTarget && lineEl.contains(ev.relatedTarget))) {
         lineHover = false;
         maybeDropLine();
     }
-    hover.out(hoverTarget(ev.target), hoverTarget(ev.relatedTarget));
+    if (!pointerPlace?.contains(ev.relatedTarget)) {
+        moveTo(closestOf(ev.relatedTarget, ".lrn-fieldcard"));
+    }
 }
 
 /** Focus on a box whose label has help: the line under it; a pinned card
@@ -1815,7 +1842,7 @@ export function handleFocusIn(ev) {
     const info = t.closest?.(".lrn-i[data-learn-field]");
     const header = info ? info.closest(HL_SEL) : headerForControl(t, layer.doc);
     const keyHere = header?.getAttribute("data-lrn-fhl");
-    if (keyHere && layer.card(keyHere)?.focus_help && refocusing !== t && keyboardFocus(t) && !layer.blocked()) {
+    if (keyHere && (info || layer.card(keyHere)?.focus_help) && refocusing !== t && keyboardFocus(t) && !layer.blocked()) {
         layer.openKey(keyHere, "kbd", header);
     }
     if (!header) {
@@ -1858,6 +1885,10 @@ export function handleFocusOut(ev) {
 /* Focus that came from the keyboard (a press of the mouse on a chip is the
    chip's own business). */
 function keyboardFocus(el) {
+    // Text inputs can match :focus-visible even after a mouse click or tap.
+    if (pointerFocus) {
+        return false;
+    }
     try {
         return el.matches(":focus-visible");
     } catch {
@@ -1876,6 +1907,7 @@ function install() {
         return;
     }
     installed = true;
+    document.addEventListener("pointerdown", () => { pointerFocus = true; }, true);
     document.addEventListener("click", handleClick, true);
     document.addEventListener("keydown", handleKey, true);
     document.addEventListener("mousemove", handleMove, { capture: true, passive: true });
@@ -1934,7 +1966,8 @@ export function _resetForTest() {
     lineControl = null;
     lineHover = false;
     layer = null;
-    heldOver = null;
+    pointerPlace = null;
+    pointerFocus = false;
     hintEl = null;
     hintAt = null;
     hover.cancel();
