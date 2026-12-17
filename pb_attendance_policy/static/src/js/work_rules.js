@@ -21,7 +21,7 @@ export class WorkRules extends Component {
         this.state = useState({week:null, weekError:"", loading: true, busy: false, error: '', data: null, dirty: false, progressBusy: false, progressError: '',
             sample: {first: '07:30', last: '18:54', next: false, week_used: 40, template_id: ''}, examples: [], previewBusy: false,
             people: [], arrangements: [], search: '', offset: 0, total: 0, selected: null, employeeError: '',
-            review: {first: '', last: '', offset: 0, search: '', rows: [], total: 0, error: '', busy: false}});
+            review: {plan: null, first: '', last: '', offset: 0, search: '', rows: [], total: 0, error: '', busy: false}});
         this.alive = true;
         this.sequence = 0;
         this.warn = event => { if (this.state.dirty) { event.preventDefault(); event.returnValue = ''; } };
@@ -224,6 +224,44 @@ export class WorkRules extends Component {
         finally { this.state.busy = false; }
     }
     hours(value) { return Number(value || 0).toLocaleString(undefined, {maximumFractionDigits: 2}); }
+    get rangeBlocked() {
+        const s = this.state;
+        return this.disabled || s.dirty || s.review.busy || s.progressBusy ||
+            !!s.data.recalculation?.queued || !!s.review.search.trim();
+    }
+    rangeChanged(key, value) {
+        const r = this.state.review;
+        r[key] = value;
+        r.plan = null;
+        r.error = '';
+        r.rows = [];
+        r.total = 0;
+    }
+    async runRange(confirm = false) {
+        const r = this.state.review;
+        if (this.rangeBlocked || (confirm && !r.plan)) return;
+        const {first, last, plan} = r;
+        const id = this.state.data.id;
+        r.busy = true;
+        r.error = '';
+        try {
+            const result = await this.orm.call('pb.work.rules', 'recalculate_dates',
+                [[id], first, last, confirm ? plan.signature : false]);
+            if (!this.alive || this.state.data.id !== id) return;
+            if (confirm) {
+                r.plan = null;
+                r.rows = [];
+                r.total = 0;
+                this.state.data.recalculation = result;
+                this.scheduleProgress();
+            } else if (first === r.first && last === r.last && !r.search.trim()) {
+                r.plan = result;
+            }
+        } catch (e) {
+            r.plan = null;
+            r.error = this.message(e);
+        } finally { r.busy = false; }
+    }
     async review(reset = true) {
         const r = this.state.review; if (reset) r.offset = 0;
         r.busy = true; r.error = '';

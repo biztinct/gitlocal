@@ -85,3 +85,14 @@
         progress { accent-color: var(--pbgs-p); }
     }
 }
+
+.pbim.pbgs.pbwr .pbwr-range {
+    margin: 16px 0; padding: 16px; border-radius: 12px;
+    border: 1px solid var(--pbwr-line); background: var(--pbgs-soft, #f6f7fd);
+    color: var(--pbwr-ink); overflow-wrap: anywhere;
+    h3 { margin: 0; }
+    .pbwr-actions { justify-content: flex-start; flex-wrap: wrap; }
+    .pbgs-btn { max-width: 100%; min-height: 40px; }
+    .pbwr-run { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--pbwr-line); }
+    progress { display: block; width: 100%; height: 9px; accent-color: var(--pbgs-p); margin: 10px 0; }
+}

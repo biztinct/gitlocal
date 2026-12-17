@@ -20,11 +20,18 @@ class WorkRecalculation(models.Model):
                               ('review', 'Needs review'), ('skipped', 'Newer rules apply')],
                              required=True, default='queued', index=True)
     note = fields.Text()
+    range_key = fields.Char(index=True)
+    range_first = fields.Date()
+    range_last = fields.Date()
+    range_day = fields.Date()
     _unique = models.Constraint('UNIQUE(rule_id, roster_id)', 'This attendance is already queued.')
 
     def _run_one(self):
         self.ensure_one()
         row = self.roster_id
+        if self.range_day and (row.date != self.range_day or row.company_id != self.company_id
+                               or self.rule_id.company_id != self.company_id):
+            raise UserError(_('The shift moved after the preview. Check the roster.'))
         current = self.env['pb.work.rules']._for_day(row.company_id, row.date)
         if current != self.rule_id:
             self.write({'state': 'skipped', 'note': _('A newer rule version applies to this day.')})

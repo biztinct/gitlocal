@@ -249,3 +249,55 @@ class TestWorkRecalculation(TestPolicy):
         member = self.env['pb.shift.pattern.member'].search([('employee_id', '=', hire.id)])
         self.assertEqual(member.pattern_id, pattern)
         self.assertEqual(member.date_from, joined)
+
+    def test_selected_dates_only_and_duplicate_confirmation(self):
+        self.policy.action_activate()
+        following = self.roster.copy({'date': self.day + timedelta(days=1),
+            'start_datetime': self.start + timedelta(days=1),
+            'end_datetime': self.start + timedelta(days=1, hours=13)})
+        (self.roster | following).action_publish()
+        rule = self.rules()
+        rule.action_activate()
+        self.queue(rule).write({'state': 'review', 'note': 'Keep outside dates'})
+        other = self.queue(rule).filtered(lambda q: q.roster_id == following)
+        preview = rule.recalculate_dates(self.day, self.day)
+        self.assertEqual(preview['total'], 1)
+        self.assertFalse(self.queue(rule).filtered(lambda q: q.state == 'queued'))
+        run = rule.recalculate_dates(self.day, self.day, preview['signature'])
+        self.assertEqual(run['period']['waiting'], 1)
+        self.assertEqual(other.state, 'review')
+        self.assertEqual(other.note, 'Keep outside dates')
+        with self.assertRaises(UserError):
+            rule.retry_attendance()
+        item = self.queue(rule) - other
+        item._run_one()
+        self.assertEqual(rule.attendance_progress()['period']['updated'], 1)
+        with self.assertRaises(UserError):
+            rule.recalculate_dates(self.day, self.day, preview['signature'])
+        self.assertFalse(following.pb_attendance_id)
+
+    def test_date_preview_guards_and_new_shift(self):
+        self.policy.action_activate()
+        rule = self.rules()
+        rule.action_activate()
+        self.queue(rule).unlink()
+        self.assertEqual(rule.recalculate_dates(self.day, self.day)['total'], 0)
+        self.roster.action_publish()
+        for a, b in [(self.day, self.day-timedelta(days=1)), ('', ''), ('bad', 'bad'),
+                     (self.day, self.day+timedelta(days=64)), (self.day-timedelta(days=1), self.day)]:
+            with self.assertRaises(UserError):
+                rule.recalculate_dates(a, b)
+        company = self.env['res.company'].create({'name': 'Example elsewhere'})
+        with self.assertRaises(AccessError):
+            rule.with_company(company).recalculate_dates(self.day, self.day)
+        with self.assertRaises(AccessError):
+            rule.with_user(self.env.ref('base.public_user')).recalculate_dates(self.day, self.day)
+        preview = rule.recalculate_dates(self.day, self.day)
+        with self.assertRaises(UserError):
+            rule.recalculate_dates(self.day, self.day + timedelta(days=1), preview['signature'])
+        rule.recalculate_dates(self.day, self.day, preview['signature'])
+        self.assertEqual(len(self.queue(rule)), 1)
+        self.queue(rule).range_day = self.day - timedelta(days=1)
+        with self.assertRaisesRegex(UserError, 'moved'):
+            self.queue(rule)._run_one()
+        self.assertFalse(self.roster.pb_attendance_id)

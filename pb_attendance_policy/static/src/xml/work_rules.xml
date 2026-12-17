@@ -134,10 +134,40 @@
         <div class="pbwr-actions"><span><t t-esc="state.total"/> employees</span><button class="pbgs-btn" t-att-disabled="!state.offset" t-on-click="() => this.page(-50)">Previous</button><button class="pbgs-btn" t-att-disabled="state.offset+50 >= state.total" t-on-click="() => this.page(50)">Next</button></div>
     </details>
     <details class="pbwr-card"><summary>Check and recalculate open attendance</summary>
-        <div class="pbwr-fields"><GsField label.translate="From" type="'date'" value="state.review.first" onCommit="v => { state.review.first = v; }"/><GsField label.translate="To" type="'date'" value="state.review.last" onCommit="v => { state.review.last = v; }"/></div>
-        <GsField label.translate="Employee name or code" value="state.review.search" onCommit="v => { state.review.search = v; }"/><button class="pbgs-btn" t-att-disabled="state.review.busy" t-on-click="() => this.review()">Show attendance</button>
+        <div class="pbwr-fields"><GsField label.translate="From" type="'date'" value="state.review.first" onCommit="v => this.rangeChanged('first', v)"/><GsField label.translate="To" type="'date'" value="state.review.last" onCommit="v => this.rangeChanged('last', v)"/></div>
+        <GsField label.translate="Employee name or code" value="state.review.search" onCommit="v => this.rangeChanged('search', v)"/><button class="pbgs-btn" t-att-disabled="state.review.busy" t-on-click="() => this.review()">Show attendance</button>
+        <div class="pbwr-range" t-if="state.data.state === 'active' and state.data.can_edit">
+            <h3>Recalculate by date</h3>
+            <p>Use the roster start date, including for night shifts. Only finished, published shifts are checked. Choose up to 63 days before today.</p>
+            <p t-if="state.review.search.trim()">Clear the employee search to check all employees.</p>
+            <p t-elif="state.dirty">Save or discard your rule changes first.</p>
+            <p t-elif="state.data.recalculation.queued">Wait for the current update to finish.</p>
+            <t t-elif="state.review.plan">
+                <t t-set="plan" t-value="state.review.plan"/>
+                <div role="status">
+                    <strong><t t-esc="state.data.company"/> · <t t-esc="plan.first"/> – <t t-esc="plan.last"/></strong>
+                    <p t-if="!plan.total">No finished, published shifts for these dates.</p>
+                    <t t-else="">
+                        <p><b t-esc="plan.total.toLocaleString()"/> published shifts across all employees. Open hours and draft overtime may change. Closed days and submitted or approved overtime stay protected.</p>
+                        <p>This uses the active rules. Payroll will not run.</p>
+                    </t>
+                </div>
+                <div class="pbwr-actions">
+                    <button t-if="plan.total" class="pbgs-btn pbgs-btn--pri" t-att-disabled="rangeBlocked" t-on-click="() => this.runRange(true)">Recalculate these dates</button>
+                    <button class="pbgs-btn pbgs-btn--out" t-att-disabled="state.review.busy" t-on-click="() => this.state.review.plan = null">Cancel</button>
+                </div>
+            </t>
+            <button t-else="" class="pbgs-btn pbgs-btn--out" t-att-disabled="rangeBlocked" t-on-click="() => this.runRange()">Preview all employees</button>
+            <p role="status" t-if="state.review.busy">Checking attendance…</p>
+            <div class="pbwr-run" t-if="state.data.recalculation.period" role="status">
+                <t t-set="run" t-value="state.data.recalculation.period"/>
+                <strong><t t-if="run.waiting">Updating</t><t t-else="">Finished</t> · <t t-esc="run.first"/> – <t t-esc="run.last"/></strong>
+                <progress aria-label="Selected dates" t-att-value="run.total - run.waiting" t-att-max="run.total"/>
+                <span><t t-esc="run.updated"/> updated · <t t-esc="run.review"/> need review · <t t-esc="run.waiting"/> waiting</span>
+            </div>
+        </div>
         <div t-if="state.review.error" class="pbwr-alert" role="alert" t-esc="state.review.error"/>
-        <p><t t-esc="state.review.total"/> published shifts. Closed days and submitted overtime must be reopened before changes.</p>
+        <p t-if="state.review.rows.length"><t t-esc="state.review.total"/> published shifts. Closed days and submitted overtime must be reopened before changes.</p>
         <article class="pbwr-person" t-foreach="state.review.rows" t-as="r" t-key="r.id"><h3><t t-esc="r.employee"/> · <t t-esc="r.date"/></h3><p t-esc="r.status"/><p>Normal: <t t-esc="hours(r.normal)"/> h · Overtime to request: <t t-esc="hours(r.overtime)"/> h</p>
             <GsField label.translate="Shift" type="'select'" value="''+r.template_id" options="templateOptions" disabled="disabled || state.review.busy" onCommit="v => { r.template_id = v; }"/>
             <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="disabled || state.review.busy" t-on-click="() => this.recalculate(r,true)">Use this shift and calculate</button><button class="pbgs-btn" t-att-disabled="disabled || state.review.busy" t-on-click="() => this.recalculate(r)">Recalculate</button></div>

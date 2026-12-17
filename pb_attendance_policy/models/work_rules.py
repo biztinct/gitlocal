@@ -152,6 +152,77 @@ class WorkRules(models.Model):
               fields.Datetime.now(), self.date_from, self.id))
         self.env.ref('pb_attendance_policy.cron_work_recalculation').sudo()._trigger()
 
+    def _last_range(self):
+        return self.env['pb.work.recalculation'].sudo().search([
+            ('rule_id', '=', self.id), ('range_key', '!=', False)],
+            order='range_key desc', limit=1)
+
+    def _range_progress(self):
+        latest = self._last_range()
+        if not latest:
+            return False
+        counts = dict(self.env['pb.work.recalculation'].sudo()._read_group(
+            [('rule_id', '=', self.id), ('range_key', '=', latest.range_key)],
+            ['state'], ['__count']))
+        return dict(first=str(latest.range_first), last=str(latest.range_last),
+                    total=sum(counts.values()), waiting=counts.get('queued', 0),
+                    updated=counts.get('done', 0),
+                    review=counts.get('review', 0) + counts.get('skipped', 0))
+
+    def recalculate_dates(self, first, last, signature=False):
+        """Preview a single effective version. Recheck the same shifts on confirmation."""
+        self.ensure_one()
+        self._scope(True)
+        try:
+            first, last = fields.Date.to_date(first), fields.Date.to_date(last)
+        except (TypeError, ValueError):
+            first = last = False
+        if not first or not last or not 0 <= (last - first).days <= 62:
+            raise UserError(_('Choose a start and end date, up to 63 days apart including both dates.'))
+        if last >= fields.Date.context_today(self):
+            raise UserError(_('Choose dates before today.'))
+        if signature:
+            self.env.cr.execute('SELECT id FROM pb_work_rules WHERE id=%s FOR UPDATE', (self.id,))
+        if (self.state != 'active' or self._for_day(self.company_id, first) != self
+                or self._for_day(self.company_id, last) != self):
+            raise UserError(_('Choose dates covered by this active version of the rules.'))
+        Queue = self.env['pb.work.recalculation'].sudo()
+        if Queue.search_count([('company_id', '=', self.company_id.id), ('state', '=', 'queued')], limit=1):
+            raise UserError(_('Attendance is already updating. Wait for it to finish.'))
+        shifts = self.env['hr.shift.planning'].sudo().search([
+            ('company_id', '=', self.company_id.id), ('date', '>=', first), ('date', '<=', last),
+            ('state', '=', 'published'), ('end_datetime', '<', fields.Datetime.now())],
+            order='date, start_datetime, id')
+        shifts.fetch(['date', 'employee_id', 'shift_template_id'])
+        facts = [(r.id, r.date, r.employee_id.id, r.shift_template_id.id) for r in shifts]
+        key = hashlib.sha256(repr((self.company_id.id, self.id, first, last, facts,
+                                   self._last_range().range_key)).encode()).hexdigest()
+        if not signature:
+            return dict(first=str(first), last=str(last), total=len(shifts), signature=key)
+        if not shifts or signature != key:
+            raise UserError(_('The list changed. Preview these dates again.'))
+        # Snapshot roster IDs, reusing the standard worker and all its protection checks.
+        # An existing rule/roster pair has one queue item even on a second run.
+        self.env.cr.execute("""
+            INSERT INTO pb_work_recalculation
+                (rule_id, roster_id, company_id, state, range_key, range_first, range_last,
+                 range_day, create_uid, write_uid, create_date, write_date)
+            SELECT %s, r.id, r.company_id, 'queued', %s, %s, %s, r.date, %s, %s, NOW(), NOW()
+            FROM hr_shift_planning r WHERE r.id = ANY(%s) AND r.company_id = %s
+              AND r.date BETWEEN %s AND %s AND r.state = 'published'
+            ORDER BY r.date, r.start_datetime, r.id
+            ON CONFLICT (rule_id, roster_id) DO UPDATE SET
+                state='queued', note=NULL, range_key=excluded.range_key,
+                range_first=excluded.range_first, range_last=excluded.range_last,
+                range_day=excluded.range_day, write_uid=excluded.write_uid, write_date=NOW()
+        """, (self.id, datetime.utcnow().isoformat(timespec='microseconds'), first, last,
+              self.env.uid, self.env.uid, shifts.ids, self.company_id.id, first, last))
+        if self.env.cr.rowcount != len(shifts):
+            raise UserError(_('The list changed. Preview these dates again.'))
+        Queue.invalidate_model()
+        self.env.ref('pb_attendance_policy.cron_work_recalculation').sudo()._trigger()
+        return self.attendance_progress()
+
     def attendance_progress(self):
         self.ensure_one()
         self._scope()
@@ -160,7 +231,7 @@ class WorkRules(models.Model):
         counts = {state: Queue.search_count(domain + [('state', '=', state)])
                   for state in ('queued', 'done', 'review', 'skipped')}
         issues = Queue.search(domain + [('state', '=', 'review')], order='id', limit=20)
-        return dict(counts, started=bool(self.attendance_update_started), total=sum(counts.values()), rows=[{
+        return dict(counts, period=self._range_progress(), started=bool(self.attendance_update_started), total=sum(counts.values()), rows=[{
             'id': r.id, 'employee': r.roster_id.employee_id.name,
             'date': str(r.roster_id.date), 'reason': r.note,
         } for r in issues])
@@ -182,7 +253,10 @@ class WorkRules(models.Model):
                 ('roster_id.pb_work_shift_confirmed', '=', False),
                 ('roster_id.pb_work_auto_matched', '=', True), '|',
                 ('roster_id.pb_day_kind', '=', 'holiday'), ('roster_id.shift_template_id', 'in', nights.ids)])
-        rows.write({'state': 'queued', 'note': False})
+        period = self._range_progress()
+        if period and period['waiting']:
+            raise UserError(_('Attendance is already updating. Wait for it to finish.'))
+        rows.write({'state': 'queued', 'note': False, 'range_day': False, 'range_key': False})
         self.env.ref('pb_attendance_policy.cron_work_recalculation').sudo()._trigger()
         return self.attendance_progress()
 
