@@ -2175,8 +2175,8 @@ msgstr "Punya akun masuk"
 #. module: pb_remote_work
 #. odoo-javascript
 #: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
-msgid "How does remote work work here?"
-msgstr "Bagaimana kerja jarak jauh berjalan di sini?"
+msgid "Set up remote work"
+msgstr "Atur kerja jarak jauh"
 
 #. module: pb_remote_work
 #. odoo-javascript

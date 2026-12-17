@@ -27,6 +27,16 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
 }
 
 // ============================================================== rules screen
+// Inside Settings the page above already shows the title, and it is the page
+// that scrolls: no second title, and no scroll box of our own (that box kept
+// the example panel from staying in view).
+.pbsf-embed--builder > .pbim.pbgs.pbrr {
+    height: auto; overflow: visible; padding: 0 0 112px; background: transparent;
+    .pbrr-head { margin-bottom: 12px; }
+    .pbrr-head > div:first-child { display: none; }
+    .pbrr-badge { margin-left: auto; }
+}
+
 .pbim.pbgs.pbrr {
     .pbrr-eyebrow { color: var(--pbgs-p); font-size: 11px; letter-spacing: .08em; font-weight: 700; text-transform: uppercase; }
     .pbrr-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; }
@@ -138,6 +148,9 @@ $pbrr-muted: #586980;   // 5.4:1 on white, 5.0:1 on the canvas
         .pbrr-pick-line, .pbrr-result small { color: $pbrr-muted; }
         .pbrr-chip { background: #fff; }
         p { color: var(--pbgs-ex-muted); }
+        // the person and the two dates take a full row: a date never gets cut
+        .pbrr-two, .pbrr-pick { grid-column: 1 / -1; }
+        input[type=date] { padding: 8px 7px; font-size: 13px; }
     }
     .pbrr-verdict {
         display: flex; align-items: center; gap: 8px; font-size: 20px; margin: 10px 0 2px; color: #fff;

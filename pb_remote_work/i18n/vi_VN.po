@@ -2151,8 +2151,8 @@ msgstr "Có tài khoản đăng nhập"
 #. module: pb_remote_work
 #. odoo-javascript
 #: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
-msgid "How does remote work work here?"
-msgstr "Làm việc từ xa ở đây diễn ra thế nào?"
+msgid "Set up remote work"
+msgstr "Thiết lập làm việc từ xa"
 
 #. module: pb_remote_work
 #. odoo-javascript

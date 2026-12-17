@@ -40,7 +40,7 @@
     <header class="pbrr-head">
       <div>
         <div class="pbrr-eyebrow">HR settings</div>
-        <h1>How does remote work work here?</h1>
+        <h1>Set up remote work</h1>
         <p>Set the limits and who approves. Try an example before you start using the rules.</p>
       </div>
       <span t-if="v and !state.adding" t-att-class="'pbrr-badge pbrr-state ' + (state.dirty ? 'is-dirty' : v.in_use ? 'is-on' : 'is-off')"><t t-out="icon(state.dirty ? 'pencil' : v.in_use ? 'checkCircle' : 'pause', 14)"/><t t-esc="statusWords"/></span>
