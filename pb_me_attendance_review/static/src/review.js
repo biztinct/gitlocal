@@ -69,6 +69,7 @@ const t = (a, b) => (vi ? b : a),
   ],
   issues = () => ({
     shift: t("Check the shift", "Kiểm tra ca làm"),
+    absent: t("No punches", "Chưa chấm công"),
     missing: t("Check punches", "Kiểm tra giờ"),
     night: t("Check the night shift", "Kiểm tra ca đêm"),
     ot: t("Check overtime", "Kiểm tra tăng ca"),
@@ -153,6 +154,7 @@ const avatar = (name, i) =>
     (tail ? ico(tail, 15) : "") +
     "</button>";
 function resetList(clear = true) {
+  resetSheet();
   if (clear) {
     filter = "";
     q = "";
@@ -189,6 +191,7 @@ function render() {
  <div class="workspace"><aside><div class="box inbox"><div class="tools row"><label class="search">${ico("search")}<input type="search" id="query" aria-label="${t("Find an employee", "Tìm nhân viên")}" placeholder="${t("Find a name or employee ID", "Tìm tên hoặc mã nhân viên")}" value="${esc(q)}" oninput="search(this.value)"></label>${btn("", "filterOpen=!filterOpen;drawList()", "btn " + (filter || filterOpen ? "active" : ""), "filter", "", t("Filter by issue", "Lọc theo vấn đề"))}</div><div id="filters"></div><div id="listtop"></div><div id="list" class="list"></div><div id="bulk"></div></div>
 <div class="aside row">${btn(t("Refresh list", "Tải lại"), "loadDays()", "muted", "history")}</div></aside>
  <section id="detail" class="box detail"></section></div>`;
+  if (sheetTab()) return;
   drawList();
   drawDetail();
 }
@@ -980,7 +983,11 @@ async function loadDays(next) {
     "</div>";
   try {
     session = await api("list");
-    departments = [...new Set(session.days.map((r) => r.dep))].sort().map(esc);
+    departments = [
+      ...new Set(session.departments || session.days.map((r) => r.dep)),
+    ]
+      .sort()
+      .map(esc);
     team = departments.indexOf(old);
     records = session.days.map((r) => ({
       ...r,
@@ -1152,7 +1159,20 @@ async function drawDetail() {
     facts = f;
     edit = makeEdit(r, f);
     edit.reason = f.proposal ? f.log[0].reason : "";
-    if (!facts.proposal) {
+    if (
+      !facts.proposal &&
+      suggestionFor?.key === r.id &&
+      ((f.punches.includes(suggestionFor.first) &&
+        f.punches.includes(suggestionFor.last)) ||
+        (suggestionFor.examples &&
+          (f.punches.includes(suggestionFor.first) ||
+            f.punches.includes(suggestionFor.last)))) &&
+      f.shifts.some((s) => s.id === suggestionFor.shift)
+    ) {
+      const { shift, first, last } = suggestionFor;
+      Object.assign(edit, { shift, first, last });
+      suggestionFor = null;
+    } else if (!facts.proposal) {
       if (f.saved.length === 2) [edit.first, edit.last] = f.saved;
       else fillTimes();
     }
@@ -1537,4 +1557,364 @@ async function reviewBatch() {
         : btn(t("Change selection", "Chọn lại"), "closeD()", "btn")),
   );
 }
+let sheetDays = [],
+  selectedDays = new Set(),
+  sheetMode = "all",
+  sheetQuery = "",
+  sheetLimit = 50,
+  sheetSeq = 0;
+function sheetTab() {
+  const b = document.createElement("button");
+  b.className = "tab" + (tab === 3 ? " on" : "");
+  b.setAttribute("aria-pressed", String(tab === 3));
+  b.innerHTML = ico("multi", 18) + t("Timesheets", "Bảng công");
+  b.onclick = () => go(3);
+  $(".tabs").prepend(b);
+  if (tab !== 3) return false;
+  ++daySequence;
+  ++previewSequence;
+  $(".workspace").remove();
+  $(".mobile").remove();
+  $(".meter").innerHTML = "";
+  $(".tabs").insertAdjacentHTML(
+    "afterend",
+    '<section class="box days-board" id="board" aria-label="' +
+      t("Team attendance", "Chấm công nhóm") +
+      '"></section>',
+  );
+  loadSheet();
+  return true;
+}
+const statusNames = () => ({
+  all: t("All days", "Tất cả"),
+  ready: t("Ready", "Sẵn sàng"),
+  check: t("Check first", "Cần xem"),
+  wait: t("Waiting", "Đang chờ"),
+  yes: t("Confirmed", "Đã xác nhận"),
+});
+const readyDays = () => shownDays().filter((r) => r.state === "ready");
+let repeatKey = "";
+const issueGroup = (r) => r.person + "-" + r.k;
+const shownDays = () =>
+  sheetDays.filter(
+    (r) =>
+      (!repeatKey || issueGroup(r) === repeatKey) &&
+      (sheetMode === "all" || r.state === sheetMode) &&
+      norm([r.name, r.code, r.dep].join(" ")).includes(norm(sheetQuery.trim())),
+  );
+const sheetSum = (rows, k) => dur(rows.reduce((s, r) => s + (r[k] || 0), 0));
+function resetSheet() {
+  repeatKey = "";
+  selectedDays.clear();
+  sheetQuery = "";
+  sheetMode = "all";
+  sheetLimit = 50;
+}
+async function loadSheet() {
+  const seq = ++sheetSeq,
+    el = $("#board");
+  selectedDays.clear();
+  el.innerHTML =
+    '<div class="empty" role="status">' +
+    t("Getting timesheets…", "Đang tải bảng công…") +
+    "</div>";
+  try {
+    const res = await api("timesheets", { from, to });
+    if (seq !== sheetSeq || !el.isConnected) return;
+    sheetDays = res.rows.filter(
+      (r) => team === -1 || esc(r.dep) === teams()[team],
+    );
+    const done = sheetDays.filter((r) => r.state === "yes").length;
+    $(".meter").innerHTML =
+      ico("done", 18) +
+      "<span><b>" +
+      done +
+      " / " +
+      sheetDays.length +
+      "</b> " +
+      t("days confirmed", "ngày đã xác nhận") +
+      "</span>";
+    el.innerHTML = `<div class="daytools"><div class="dayfilters"></div><label class="search">${ico("search")}<input type="search" id="dayquery" placeholder="${t("Search by name, ID or team", "Tìm tên, mã hoặc nhóm")}" aria-label="${t("Search timesheets", "Tìm bảng công")}" value="${esc(sheetQuery)}" oninput="sheetQuery=this.value;selectedDays.clear();sheetLimit=50;drawSheet()"></label></div><div id="dayrows"></div><div id="dayactions"></div>`;
+    drawSheet();
+  } catch (e) {
+    if (el.isConnected)
+      el.innerHTML =
+        '<div class="empty">' +
+        msg(e.message) +
+        btn(t("Try again", "Thử lại"), "loadSheet()", "btn") +
+        "</div>";
+  }
+}
+function recurring() {
+  const groups = new Map();
+  for (const row of sheetDays.filter((r) => r.state === "check")) {
+    const key = issueGroup(row);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  const repeated = [...groups.values()]
+    .filter((g) => g.length > 1)
+    .sort((a, b) => b.length - a.length);
+  dialog(
+    t("Repeated issues", "Vấn đề lặp lại"),
+    '<div class="day-notes"><p>' +
+      t(
+        "Choose a group to check each day together.",
+        "Chọn một nhóm để xem từng ngày.",
+      ) +
+      '</p><div class="daylist">' +
+      (repeated
+        .map(
+          (g) =>
+            '<button class="dayline full plain" onclick="groupDays(' +
+            g[0].id +
+            ')"><span>' +
+            esc(g[0].name) +
+            "<small>" +
+            esc(g[0].code) +
+            " · " +
+            (issues()[g[0].k] || t("Check times", "Xem giờ")) +
+            "</small></span><b>" +
+            g.length +
+            " " +
+            t("days", "ngày") +
+            "</b></button>",
+        )
+        .join("") || t("No issues repeat.", "Không có vấn đề lặp lại.")) +
+      "</div></div>",
+  );
+}
+function groupDays(key) {
+  closeD();
+  sheetQuery = "";
+  $("#dayquery").value = "";
+  filterDays("check");
+  repeatKey = issueGroup(sheetDays.find((r) => r.id === key));
+  drawSheet();
+}
+function filterDays(mode) {
+  repeatKey = "";
+  sheetMode = mode;
+  selectedDays.clear();
+  sheetLimit = 50;
+  drawSheet();
+}
+function drawSheet() {
+  const names = statusNames(),
+    days = shownDays(),
+    group = sheetDays.filter((r) =>
+      norm([r.name, r.code, r.dep].join(" ")).includes(norm(sheetQuery.trim())),
+    );
+  $(".dayfilters").innerHTML = Object.keys(names)
+    .map(
+      (k) =>
+        `<button aria-pressed="${sheetMode === k}" onclick="filterDays('${k}')">${names[k]} <b>${group.filter((r) => k === "all" || r.state === k).length}</b></button>`,
+    )
+    .join("");
+  $(".dayfilters").innerHTML += repeatKey
+    ? btn(t("Clear group", "Bỏ nhóm"), "filterDays('check')", "dlink")
+    : btn(t("Repeated issues", "Vấn đề lặp lại"), "recurring()", "dlink");
+  const cap = [
+    t("Normal", "Giờ thường"),
+    t("Break", "Nghỉ"),
+    t("OT hours", "Tăng ca"),
+    t("OT approved", "Đã duyệt TC"),
+  ];
+  const label = t("Select all ready days", "Chọn tất cả ngày sẵn sàng");
+  const check = `<input type="checkbox" aria-label="${label}" class="allready" onchange="pickAllDays(this.checked)">`;
+  const header = [
+    "",
+    t("Employee", "Nhân viên"),
+    t("Date", "Ngày"),
+    t("In → Out", "Vào → Ra"),
+    ...cap,
+    t("Status", "Trạng thái"),
+    "",
+  ];
+  const body = days
+    .slice(0, sheetLimit)
+    .map((r) => {
+      const can = r.state === "ready",
+        action = "seeDay(" + r.id + ")";
+      const badge =
+        r.state === "check" ? issues()[r.k] || names.check : names[r.state];
+      const fmt = (x) => (x == null ? "—" : dur(x));
+      const timeText =
+        (r.first || "—") + " → " + (r.last || "—") + (r.next ? " +1" : "");
+      return `<tr data-day="${r.id}" class="${r.state === "check" ? "attention" : ""}">
+ <td><input type="checkbox" class="dchoice" aria-label="${esc(r.name)} · ${date(r.date)}" ${can ? "" : "disabled"} onchange="pickDay(${r.id},this.checked)"></td>
+ <td class="who"><button type="button" class="daycell" onclick="${action}">${avatar(r.name)}<span><strong>${esc(r.name)}</strong><small>${esc([r.code, r.dep].filter(Boolean).join(" · "))}</small></span></button></td>
+ <td class="when"><b>${date(r.date)}</b><small>${r.night ? t("Night", "Ca đêm") : t("Day", "Ca ngày")}</small></td>
+ <td class="timing"><button class="datime" onclick="${action}"><b>${esc(timeText)}</b><span class="dbar" aria-hidden="true">${r.normal != null ? `<i style="flex:${r.normal / 2}"></i><i class="rest" style="flex:${r.breaks || 0}"></i><i style="flex:${r.normal / 2}"></i><i class="extra" style="flex:${r.ot || 0}"></i>` : ""}</span></button></td>
+ ${["normal", "breaks", "ot", "approved"].map((k, i) => `<td class="${["nt", "br", "ot", "ok"][i]}"><span class="mobcap">${cap[i]}</span><b>${fmt(r[k])}</b></td>`).join("")}
+ <td class="daystatus"><span class="dtag ${r.state}">${ico({ yes: "done", check: "help", wait: "clock", ready: "check" }[r.state], 14)}${badge}</span></td>
+ <td class="go">${btn(r.state === "check" ? t("Review", "Kiểm tra") : t("Details", "Chi tiết"), action, "dlink", "", "right")}</td></tr>`;
+    })
+    .join("");
+  $("#dayrows").innerHTML =
+    (days.length
+      ? `<table class="dtable"><thead><tr>${header.map((h, i) => '<th scope="col">' + (i === 0 ? check : h) + "</th>").join("")}</tr></thead><tbody>${body}</tbody></table>`
+      : '<div class="empty">' +
+        ico("search", 28) +
+        "<h2>" +
+        t("No matching days", "Không có ngày phù hợp") +
+        "</h2><p>" +
+        t("Try another date, team or name.", "Hãy đổi ngày, nhóm hoặc tên.") +
+        "</p></div>") +
+    `<div class="dayfoot">${Math.min(days.length, sheetLimit)} / ${days.length} · ${t("One row per person per day. +1 means next day. Overtime is approved separately.", "Mỗi dòng là một ngày công. +1 là ngày hôm sau. Tăng ca duyệt riêng.")}${days.length > sheetLimit ? btn(t("Show more", "Xem thêm"), "sheetLimit+=50;drawSheet()", "dlink") : ""}</div>`;
+  $("#dayactions").innerHTML = days.length
+    ? `<div class="daybatch"><label class="dline">${check} ${t("Select all ready", "Chọn tất cả ngày sẵn sàng")} (${readyDays().length})</label><div class="daytot" aria-live="polite"></div><button class="btn primary" id="dayconfirm" onclick="askDays()">${ico("check")} ${t("Confirm attendance", "Xác nhận công")}</button></div>`
+    : "";
+  updateSelection();
+}
+function pickAllDays(enabled) {
+  selectedDays = new Set(enabled ? readyDays().map((r) => r.id) : []);
+  updateSelection();
+}
+function pickDay(k, on) {
+  if (on) selectedDays.add(k);
+  else selectedDays.delete(k);
+  updateSelection();
+}
+function updateSelection() {
+  if (!$("#dayconfirm")) return;
+  const ready = readyDays(),
+    chosen = ready.filter((r) => selectedDays.has(r.id));
+  for (const x of document.querySelectorAll(".allready")) {
+    x.checked = !!ready.length && chosen.length === ready.length;
+    x.indeterminate = !!chosen.length && !x.checked;
+    x.disabled = !ready.length;
+  }
+  for (const el of document.querySelectorAll("[data-day]")) {
+    const on = selectedDays.has(+el.dataset.day);
+    el.classList.toggle("picked", on);
+    el.querySelector("input").checked = on;
+  }
+  $("#dayconfirm").disabled = !chosen.length;
+  $(".daytot").innerHTML =
+    `<b>${chosen.length} ${t("selected", "đã chọn")}</b><span>${t("Normal", "Giờ thường")} <b>${sheetSum(chosen, "normal")}</b></span><span>${t("OT hours", "Tăng ca")} <b>${sheetSum(chosen, "ot")}</b></span>`;
+}
+function askDays(single) {
+  const sel = readyDays().filter((r) =>
+    single ? single === r.id : selectedDays.has(r.id),
+  );
+  if (!sel.length) return;
+  dialog(
+    t("Confirm attendance?", "Xác nhận chấm công?"),
+    `<div class="day-notes"><b>${sel.length} ${t("selected", "đã chọn")} · ${period()}</b><div class="daylist">${sel.map((r) => `<div class="dayline"><span>${esc(r.name)}<small>${date(r.date)} · ${esc(r.first)} → ${esc(r.last)}${r.next ? " +1" : ""}</small></span><b>${dur(r.normal)}<small>${t("Normal", "Giờ thường")}</small></b></div>`).join("")}</div><div class="boxnote">${t("This is a team check. Final approval, overtime and payroll are separate.", "Bạn chỉ xác nhận ngày công. Tăng ca, điều chỉnh và bảng lương vẫn được duyệt riêng.")}</div><button id="senddays" class="btn primary full">${ico("check")} ${t("Confirm", "Xác nhận")} (${sel.length})</button></div>`,
+  );
+  $("#senddays").onclick = async () => {
+    if (busy) return;
+    busy = true;
+    const submit = $("#senddays");
+    submit.disabled = true;
+    try {
+      const result = await api("confirm_days", {
+        items: sel.map((r) => ({ id: r.id, version: r.version })),
+      });
+      if (submit.isConnected) closeD();
+      notify(result.count + " " + t("confirmed", "đã xác nhận"));
+      if (tab === 3) await loadSheet();
+    } catch (e) {
+      if (submit.isConnected) {
+        $("#warn").textContent = e.message;
+        submit.disabled = false;
+      }
+    } finally {
+      busy = false;
+    }
+  };
+}
+function seeDay(key) {
+  const r = sheetDays.find((x) => x.id === key);
+  if (!r) return;
+  const item = (l, v) =>
+    `<div class="dayline"><span>${l}</span><b>${v}</b></div>`;
+  const x = r.state === "check",
+    suggestion = x && r.suggest;
+  const note =
+    {
+      absent: t(
+        "No punches. Check leave, a closure or the workshop record before entering a time.",
+        "Không có giờ chấm. Kiểm tra đơn nghỉ hoặc sổ xưởng trước khi nhập giờ.",
+      ),
+      locked: t(
+        "This day is protected. Check the approval status.",
+        "Ngày đã khóa. Kiểm tra trạng thái duyệt.",
+      ),
+      unclear: t(
+        "Check the times against the workshop record.",
+        "Đối chiếu giờ với sổ của xưởng.",
+      ),
+      missing: t(
+        "There is only one punch. Check the correction form before entering a time.",
+        "Chỉ có một lần chấm. Xem phiếu điều chỉnh trước khi nhập giờ.",
+      ),
+      double: t(
+        "Two taps are close together. If both were at the end of one shift, use the last exit.",
+        "Hai lần chấm gần nhau. Nếu cùng kết thúc một ca, dùng giờ ra cuối.",
+      ),
+      night: t(
+        "The evening punch and the next morning fit a night shift. Check both dates before using this pair.",
+        "Giờ tối và sáng hôm sau phù hợp với ca đêm. Kiểm tra cả hai ngày.",
+      ),
+      shift: t(
+        "Check the shift and the first and last punches.",
+        "Kiểm tra ca làm và lần chấm đầu, cuối.",
+      ),
+      overlap: t(
+        "Check the previous shift first. Use the morning time once only.",
+        "Xem ca trước. Chỉ dùng giờ sáng một lần.",
+      ),
+      draft: t(
+        "The roster needs to be published first.",
+        "Cần công bố lịch làm việc trước.",
+      ),
+    }[r.k] ||
+    t(
+      "Check the clock records with your team.",
+      "Kiểm tra giờ chấm công với nhóm.",
+    );
+  const detail = byId.get(key);
+  const link =
+    detail && r.state !== "yes" && r.state !== "ready"
+      ? btn(
+          suggestion
+            ? t("Check suggestion", "Xem đề xuất")
+            : t("Open review", "Mở chi tiết"),
+          "openIssue(" + key + "," + !!suggestion + ")",
+          "btn primary full",
+          "",
+          "arrow",
+        )
+      : "";
+  dialog(
+    esc(r.name),
+    `<div class="day-notes"><p>${esc(r.code)} · ${esc(r.dep)} · ${date(r.date, true)}</p>
+ ${item(t("Shift", "Ca làm"), esc(r.shift))}${item(t("Clock records", "Giờ chấm công"), r.taps.map(esc).join(" · ") || "—")}
+ ${r.normal != null ? item(t("Normal hours", "Giờ thường"), dur(r.normal)) + item(t("Unpaid break", "Nghỉ không lương"), dur(r.breaks)) + item(t("Calculated overtime", "Giờ tăng ca đã tính"), dur(r.ot)) + item(t("Approved overtime", "Tăng ca đã duyệt"), dur(r.approved)) : ""}
+ ${x ? `<div class="boxnote"><b>${ico("help")}${suggestion ? t("Suggested match", "Ca đề xuất") : t("Check first", "Cần kiểm tra")}</b>${note}${suggestion ? `<p><strong>${esc(suggestion.first.slice(11, 16))} → ${esc(suggestion.last.slice(11, 16))}${suggestion.last.slice(0, 10) > r.date ? " +1" : ""}</strong></p>${suggestion.label ? "<p>" + t("Suggested shift", "Ca đề xuất") + " · " + esc(suggestion.label) + "</p>" : ""}${suggestion.examples ? "<p>" + t("An estimate only. The same time appears on", "Chỉ là ước tính. Giờ này xuất hiện trong") + " " + suggestion.examples + " / " + suggestion.total + " " + t("recent shifts. Check the signed form first.", "ca gần đây. Hãy kiểm tra phiếu đã ký.") + "</p>" : ""}<small>${t("Check this pair and add a reason. It will go to an attendance manager.", "Kiểm tra giờ và thêm lý do. Đề xuất sẽ được gửi cho quản lý chấm công.")}</small>` : ""}</div>` : ""}
+ ${r.state === "wait" ? "<p>" + t("Waiting for an update or a manager to check this day.", "Đang chờ cập nhật hoặc quản lý kiểm tra.") + "</p>" : ""}
+ ${r.state === "yes" ? "<p>" + t("Confirmed by", "Đã xác nhận bởi") + " " + esc(r.by) + "</p>" : ""}
+ ${r.state === "ready" ? btn(t("Confirm this day", "Xác nhận ngày này"), "askDays(" + key + ")", "btn primary full", "check") : link}</div>`,
+  );
+}
+let suggestionFor = null;
+function openIssue(key, suggest) {
+  suggestionFor = suggest
+    ? { key, ...sheetDays.find((x) => x.id === key).suggest }
+    : null;
+  closeD();
+  const r = byId.get(key);
+  if (!r) return;
+  tab = r.status;
+  filter = q = "";
+  batch = false;
+  mobile = true;
+  id = key;
+  resetEdit();
+  render();
+  window.scrollTo(0, 0);
+}
+
 loadDays();

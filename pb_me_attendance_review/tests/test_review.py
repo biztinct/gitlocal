@@ -134,3 +134,44 @@ class TestPortalReview(TransactionCase):
     def test_batch(self):
         self.review._handle(dict(op='batch', items=[self.proposal(self.review)], reason='Checked both times'))
         self.assertEqual(self.roster.pb_normal_hours, 8)
+
+    def sheet(self):
+        return self.team._handle({'op': 'timesheets', 'from': str(self.day), 'to': str(self.day)})['rows'][0]
+
+    def test_team_check_is_only_preliminary(self):
+        issue = self.sheet()
+        self.assertEqual(issue['state'], 'check')
+        with self.assertRaises(UserError):
+            self.team._handle(dict(op='confirm_days', items=[issue]))
+        self.review._handle(dict(self.proposal(self.review), op='save'))
+        row = self.sheet()
+        self.assertEqual((row['state'], row['normal'], row['ot']), ('ready', 480, 240))
+        with self.assertRaises(AccessError):
+            self.team._handle(dict(op='confirm_days', items=[row, row]))
+        with self.assertRaises(UserError):
+            self.team._handle(dict(op='confirm_days', items=[issue]))
+        self.team._handle(dict(op='confirm_days', items=[row]))
+        self.assertEqual(self.sheet()['state'], 'yes')
+        self.assertEqual(self.sheet()['approved'], 0)
+        self.assertEqual(self.sheet()['by'], self.manager.name)
+        with self.assertRaises(UserError):
+            self.team._handle(dict(op='confirm_days', items=[row]))
+        self.employee.parent_id = False
+        with self.assertRaises(AccessError):
+            self.team._handle(dict(op='confirm_days', items=[row]))
+
+    def test_approved_afternoon_keeps_hours(self):
+        self.env['pb.work.arrangement'].create(dict(employee_id=self.employee.id, kind='afternoon',
+            date_from=self.day, date_to=self.day, reason='Morning off approved'))
+        vals = dict(self.proposal(self.review), op='save', first=str(self.start_local+timedelta(hours=5)),
+                    last=str(self.start_local+timedelta(hours=9)))
+        result = self.review._handle(dict(vals, op='preview'))
+        self.assertTrue(result['correction'])
+        self.assertEqual((result['normal'], result['deduction'], result['overtime']), (240, 0, 0))
+        self.assertFalse(self.roster.pb_attendance_id)
+
+    def test_joining_date(self):
+        self.employee.date_of_joining = self.day+timedelta(days=1)
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            self.roster.copy({'date': self.day-timedelta(days=1), 'state': 'draft',
+                              'start_datetime': self.start-timedelta(days=1), 'end_datetime': self.start-timedelta(hours=11)})

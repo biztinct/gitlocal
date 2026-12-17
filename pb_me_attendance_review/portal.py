@@ -21,10 +21,10 @@ class AttendanceReview(http.Controller):
     def data(self, payload='', **kw):
         try:
             with request.env.cr.savepoint():
-                if len(payload) > 24000:
+                if len(payload) > 2600000:
                     raise ValueError()
                 values = json.loads(payload)
-                if not isinstance(values, dict):
+                if not isinstance(values, dict) or (len(payload) > 24000 and values.get('op') != 'confirm_days'):
                     raise ValueError()
                 result = request.env['pb.team.day.review']._handle(values)
         except AccessError:

@@ -67,6 +67,13 @@ class TestShiftPatterns(TransactionCase):
         # A range of three weeks that crosses the end of a month, well in
         # the future so "never fill the past" never bites by accident.
         month = (date.today() + relativedelta(months=2)).replace(day=1)
+        # Avoid using real company holidays as ordinary days in this fixture.
+        for _attempt in range(36):
+            monday = month - timedelta(days=8)
+            monday -= timedelta(days=monday.weekday())
+            if not cls.Eng._pb_holiday_map(cls.people, monday, monday+timedelta(days=20)):
+                break
+            month += relativedelta(months=1)
         anchor = month - timedelta(days=8)
         cls.first = anchor - timedelta(days=anchor.weekday())
         cls.last = cls.first + timedelta(days=20)

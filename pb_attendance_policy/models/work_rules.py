@@ -15,7 +15,7 @@ def defaults():
     return {'groups': [{'key': 'standard', 'name': 'Standard', 'basis': 'shift', 'threshold': 8,
                        'method': 'exact', 'minimum': 0, 'minimum_mode': 'all', 'grace': 0,
                        'block': 30, 'required_normal': 0, 'allow_late': True, 'bands': []}],
-            'shift_choice': 'roster', 'match_minutes': 120, 'tie_minutes': 15, 'match_templates': [],
+            'shift_choice': 'roster', 'exit_repeat_minutes': 0, 'review_shift_change': False, 'match_minutes': 120, 'tie_minutes': 15, 'match_templates': [],
             'holiday_base_when_worked': False, 'absence': 'unpaid',
             'allowance_late': 'unchanged', 'allowance_absence': 'unchanged',
             'allowance_days': 26, 'capture_after_hours': 0, 'overtime_breaks': []}
@@ -83,6 +83,11 @@ class WorkRules(models.Model):
                     val = v.get(k)
                     if isinstance(val, bool) or not isinstance(val, (float, int)) or not lo <= val <= hi:
                         raise ValueError('Enter a valid number for %s.' % k.replace('_', ' '))
+                if type(v.get('review_shift_change', False)) is not bool:
+                    raise ValueError('Choose whether changes of shift need review.')
+                repeat = v.get('exit_repeat_minutes', 0)
+                if type(repeat) not in (int, float) or not 0 <= repeat <= 10 or int(repeat) != repeat:
+                    raise ValueError('Enter a whole number from 0 to 10 for repeated clock-outs.')
                 tids = v.get('match_templates') or []
                 if not isinstance(tids, list) or any(type(i) is not int for i in tids):
                     raise ValueError('Choose shifts from the list.')
@@ -270,7 +275,7 @@ class WorkArrangement(models.Model):
     _check_company_auto = True
     employee_id = fields.Many2one('hr.employee', required=True, check_company=True, index=True, tracking=True)
     company_id = fields.Many2one('res.company', required=True, default=lambda s: s.env.company)
-    kind = fields.Selection([('group', 'Overtime group'), ('short_day', 'Shorter paid day'),
+    kind = fields.Selection([('group', 'Overtime group'), ('afternoon', 'Approved afternoon'), ('short_day', 'Shorter paid day'),
                              ('early_work', 'Early work'), ('probation', 'Probation'),
                              ('ot_change', 'Overtime change for one day')], required=True, tracking=True)
     date_from = fields.Date(required=True, tracking=True)
@@ -296,13 +301,15 @@ class WorkArrangement(models.Model):
                 raise ValidationError(_('Check the working hours and probation days.'))
             if r.kind == 'group' and not re.fullmatch('[a-z][a-z0-9_]{0,39}', r.group_key or ''):
                 raise ValidationError(_('Choose an overtime staff group.'))
-            if r.kind == 'ot_change':
-                if r.date_from != r.date_to or not 0 <= r.overtime_hours <= 24:
+            if r.kind == 'afternoon' and not r.date_to:
+                raise ValidationError(_('Choose the last approved afternoon. For one day, use the same date twice.'))
+            if r.kind in ('afternoon', 'ot_change'):
+                if r.kind == 'ot_change' and (r.date_from != r.date_to or not 0 <= r.overtime_hours <= 24):
                     raise ValidationError(_('An overtime change covers one day, with zero to 24 hours.'))
-                shifts = self.env['hr.shift.planning'].sudo().search([('employee_id', '=', r.employee_id.id), ('date', '=', r.date_from)])
+                shifts = self.env['hr.shift.planning'].sudo().search([('employee_id', '=', r.employee_id.id), ('date', '>=', r.date_from), ('date', '<=', r.date_to)])
                 for shift in shifts:
                     shift._assert_unfrozen()
-                requests = self.env['hr.overtime.request'].sudo().search([('employee_id', '=', r.employee_id.id), ('date', '=', r.date_from), ('state', 'in', ['submitted', 'approved'])])
+                requests = self.env['hr.overtime.request'].sudo().search([('employee_id', '=', r.employee_id.id), ('date', '>=', r.date_from), ('date', '<=', r.date_to), ('state', 'in', ['submitted', 'approved'])])
                 if requests:
                     raise ValidationError(_('Return the overtime for this day to draft before changing its hours.'))
             others = self.search_count([('id', '!=', r.id), ('employee_id', '=', r.employee_id.id), ('kind', '=', r.kind),
@@ -415,6 +422,15 @@ class WorkRoster(models.Model):
             raise AccessError(_('Automatic shift matches are set by attendance calculation.'))
         return super().write(vals)
 
+    def _approved_afternoon(self):
+        return bool(self.env['pb.work.arrangement']._on_day(self.employee_id, self.date).filtered(
+            lambda a: a.kind == 'afternoon'))
+
+    @staticmethod
+    def _afternoon_start(start, boundary, breaks):
+        pauses = [b for a, b in breaks if start < a < b < boundary]
+        return pauses[0] if len(pauses) == 1 and start.hour < 12 and boundary.date() == start.date() else None
+
     def _work_match(self, rules):
         """A conservative match for an existing published work date.
 
@@ -466,6 +482,17 @@ class WorkRoster(models.Model):
             if anchor is None or point - anchor >= tap:
                 anchor = point
             cluster[point] = anchor
+        tomorrow = self.date + timedelta(days=1)
+        following = self.search([('employee_id', '=', self.employee_id.id),
+            ('date', '=', tomorrow), ('state', 'in', ['published', 'completed'])])
+        arrivals = [pytz.utc.localize(r.pb_attendance_id.check_in).astimezone(zone)
+                    for r in following if r.pb_attendance_id.check_in]
+        # A saved arrival belongs to the next work date even when both
+        # capture windows extend across midnight.
+        if arrivals:
+            points = {p for p in points if p < min(arrivals)}
+        afternoon = self._approved_afternoon()
+        repeat = timedelta(minutes=rules.values.get('exit_repeat_minutes', 0))
         candidates = []
         for rule in policy.shift_ids.filtered(lambda r: r.template_id.id in rules.values.get('match_templates', [])):
             template = rule.template_id
@@ -476,13 +503,35 @@ class WorkRoster(models.Model):
             # today's clock-out when today's final punch is missing.
             limit = min(end+timedelta(hours=rules.values.get('capture_after_hours') or policy.capture_after),
                         start+timedelta(hours=24-policy.capture_before))
-            inside = sorted(p for p in points if start-timedelta(hours=policy.capture_before) <= p < limit)
+            expected = start
+            if afternoon:
+                expected = self._afternoon_start(start, start+timedelta(hours=rule.normal_end_offset),
+                                                 self._policy_breaks(rule, start))
+                if not expected:
+                    continue
+            inside = sorted(p for p in points if expected-timedelta(hours=policy.capture_before) <= p < limit)
+            # When an overnight shift ends close to tomorrow's start,
+            # keep the earlier exit only if it independently fits the night
+            # finish and tomorrow has a separate arrival and departure.
+            if end.date() == tomorrow and following and not arrivals and len(inside) >= 2:
+                for nxt in following:
+                    opening = pytz.utc.localize(nxt.start_datetime).astimezone(zone)
+                    if opening <= end:
+                        continue
+                    near = [p for p in inside if abs(p-opening) <= timedelta(minutes=rules.values['match_minutes'])]
+                    if near and any(p >= opening+timedelta(hours=3) and p.date() == tomorrow for p in points):
+                        earlier = [p for p in inside if p < near[0]]
+                        if len(earlier) >= 2 and abs(earlier[-1]-end) <= timedelta(minutes=60):
+                            inside = earlier
+                        else:
+                            inside = []
+                        break
             if (len(inside) < 2 or cluster[inside[0]] == cluster[inside[-1]]
-                    or abs((inside[0]-start).total_seconds())/60 > rules.values['match_minutes']):
+                    or abs((inside[0]-expected).total_seconds())/60 > rules.values['match_minutes']):
                 continue
             if inside[-1]-start > timedelta(hours=24):
                 continue
-            score = abs((inside[0]-start).total_seconds())/60
+            score = abs((inside[0]-expected).total_seconds())/60
             finish = abs((inside[-1]-end).total_seconds())/60
             candidates.append((score, finish, template.id, start, max(end, inside[-1]), inside[0], inside[-1]))
         if not candidates:
@@ -495,6 +544,10 @@ class WorkRoster(models.Model):
         first_matches = [c for c in candidates if c[5] == first]
         boundaries = {cluster[first]} | {cluster[m[6]] for m in first_matches}
         last = max(m[6] for m in first_matches)
+        # Group only final taps on a plausible shift, never two isolated
+        # punches or a chain of taps. Retain every raw record and last exit.
+        if repeat and last-first >= timedelta(hours=1):
+            boundaries.update(cluster[p] for p in points if last-repeat <= cluster[p] <= p <= last)
         if any(cluster[c[5]] not in boundaries and c[6] > last for c in candidates):
             return {'error': _('More than one shift could fit. Choose the shift in Review roster.')}
         candidates = first_matches
@@ -521,6 +574,12 @@ class WorkRoster(models.Model):
                     return True
                 if match.get('error'):
                     self.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_calculation_status': match['error']})
+                    return False
+                if rules.values.get('review_shift_change') and match['shift_template_id'] != self.shift_template_id.id:
+                    suggested = self.env['hr.shift.template'].browse(match['shift_template_id'])
+                    self.with_context(_attendance_calc=_CALC_TOKEN).write({
+                        'pb_calculation_status': _('Different shift. Planned %s. Check the suggested shift %s.',
+                                                   self.shift_template_id.name, suggested.name)})
                     return False
                 values = dict(match, pb_work_auto_matched=True)
                 if any((self[k].id if self._fields[k].type == 'many2one' else self[k]) != v for k, v in values.items()):
@@ -617,7 +676,10 @@ class WorkRoster(models.Model):
                 return dict(result, error='Calculate earlier shifts in this week before weekly overtime.')
             week_used = sum(r.pb_worked_hours for r in previous)
         result['template_id'] = self.shift_template_id.id
-        result = apply_rules(result, group, start, start+timedelta(hours=rule.normal_end_offset), breaks, arrangement, week_used)
+        effective = datetime.fromisoformat(result['afternoon_start']) if result.get('afternoon_start') else start
+        if effective != start and (short or early):
+            return dict(result, error='Check the shorter day or early work setting for this afternoon.')
+        result = apply_rules(result, group, effective, start+timedelta(hours=rule.normal_end_offset), breaks, arrangement, week_used)
         change = rows.filtered(lambda r: r.kind == 'ot_change')[:1]
         if change:
             result['calculated_overtime_hours'] = result['overtime_hours']
