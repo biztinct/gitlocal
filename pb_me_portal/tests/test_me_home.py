@@ -365,6 +365,33 @@ class TestMeHomePage(HttpCase):
         self.assertEqual(res.status_code, 200)
         return res.text
 
+    def test_admin_home_without_employee(self):
+        admin = self._user('test_pbme_unlinked_admin', 'Kai Example', employee=False)
+        admin.write({'group_ids': [(4, self.env.ref('base.group_system').id)]})
+        self.authenticate(admin.login, self.PASSWORD)
+        for path in ('/my', '/my/home'):
+            response = self.url_open(path)
+            self.assertEqual(response.status_code, 200)
+            page = lxml_html.fromstring(response.content)
+            self.assertTrue(page.cssselect('.pbme-home.pbme-admin'))
+            self.assertIn('Kai', page.cssselect('.pbme-greet')[0].text_content())
+            links = page.xpath('//div[contains(@class, "pbme-admin")]//a/@href')
+            for url in ('/web', '/my/account', '/my/security', '/my/addresses'):
+                self.assertIn(url, links)
+            for url in ('/my/wall', '/my/profile', '/my/documents', '/my/payslips'):
+                self.assertNotIn(url, links)
+            self.assertFalse(page.cssselect('#accountOffCanvas, [data-pbme-slot]'))
+        self.assertFalse(self.env['hr.employee'].with_context(active_test=False).search_count(
+            [('user_id', '=', admin.id)]))
+
+    def test_admin_with_employee_keeps_employee_home(self):
+        admin = self._user('test_pbme_linked_admin', 'Jo Example')
+        admin.write({'group_ids': [(4, self.env.ref('base.group_system').id)]})
+        self.authenticate(admin.login, self.PASSWORD)
+        page = self.url_open('/my/home').text
+        self.assertIn('data-pbme-slot="needs"', page)
+        self.assertNotIn('pbme-admin-tools', page)
+
     def test_04_page_without_employee_is_stock(self):
         self._user('test_pbme_stock', 'Stock Person', employee=False)
         page = self._get_home('test_pbme_stock')

@@ -24,7 +24,7 @@ _MODEL = os.path.join(_HERE, 'models', 'pb_me_home.py')
 _PO = os.path.join(_HERE, 'i18n', 'vi_VN.po')
 
 #: The templates this program added (their xml ids in this module).
-NEW_TEMPLATES = ('portal_my_home_ess', 'portal_docs_entry_pbme', 'pbme_top',
+NEW_TEMPLATES = ('portal_my_home_ess', 'portal_docs_entry_pbme', 'pbme_top', 'pbme_admin_home',
                  'pbme_need_sentence', 'pbme_bento', 'pbme_need_row',
                  # M2: the three hero cards
                  'pbme_card_pay', 'pbme_card_leave', 'pbme_card_week',

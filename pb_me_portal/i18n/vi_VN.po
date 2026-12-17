@@ -993,6 +993,7 @@ msgstr "Một tài liệu <b>đã hết hạn.</b>"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
 msgid "Afternoon,"
 msgstr "Chào buổi chiều,"
 
@@ -1025,6 +1026,7 @@ msgstr "Dữ liệu trang chủ nhân viên"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
 msgid "Evening,"
 msgstr "Chào buổi tối,"
 
@@ -1074,6 +1076,7 @@ msgstr "Khác"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
 msgid "Morning,"
 msgstr "Chào buổi sáng,"
 
@@ -1880,3 +1883,43 @@ msgstr "Đánh giá cuối năm của bạn, cả hai phía"
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Letters HR has sent you"
 msgstr "Thư Nhân sự đã gửi cho bạn"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "Account and services"
+msgstr "Tài khoản và dịch vụ"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Administrator"
+msgstr "Quản trị viên"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Workspace"
+msgstr "Không gian làm việc"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Open your apps and see what needs your attention."
+msgstr "Mở ứng dụng và xem những việc cần xử lý."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Open workspace"
+msgstr "Mở không gian làm việc"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Company settings"
+msgstr "Cài đặt công ty"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Update company details and manage who has access."
+msgstr "Cập nhật thông tin công ty và quản lý quyền truy cập."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+msgid "Open settings"
+msgstr "Mở cài đặt"
