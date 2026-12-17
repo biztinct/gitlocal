@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Attendance review: Timesheets error after using the calendar, and the date button not opening on Timesheets (ATTREVIEW-FIX) | READY. Opus checker passed. Both faults reproduced on the live sudima page, then the patched functions verified in the same page (view only): Timesheets drew 50 rows with no error, calendar opened on first call. | this commit | pb_me_attendance_review (normal, upgrade) · payobook, payobook_template, p0clone, rize, sudima | Owner approved fix and release in conversation, 18 December 2026 about 10:50 Sydney |
 
 ## Released
 

@@ -100,7 +100,8 @@ const date = (d, full = false) =>
     }),
   period = () =>
     modeOf(from, to) === "month" ? fullMonth(from) : interval(from, to);
-const allowed = () => teams(),
+const tabName = () => tabs()[tab] ?? t("Timesheets", "Bảng công"),
+  allowed = () => teams(),
   who = () =>
     team === -1
       ? hr()
@@ -777,7 +778,7 @@ function calDays(k, i) {
       num = calCount(x, x),
       sel = x >= cal.a && x <= (cal.b || cal.a),
       cap = x === cal.a || x === cal.b;
-    let text = date(x, true) + (num ? " · " + num + " " + tabs()[tab] : "");
+    let text = date(x, true) + (num ? " · " + num + " " + tabName() : "");
     let cl = [
       (n + offset) % 7 === 0 ? "sun" : "",
       num ? "mark" : "",
@@ -827,7 +828,7 @@ function calJump() {
       pretty(k, "long", false, false) +
         "<small>" +
         (count
-          ? count + " " + tabs()[tab].toLowerCase()
+          ? count + " " + tabName().toLowerCase()
           : t("No records", "Không có dữ liệu")) +
         "</small>",
       "useMonth('" + k + "')",
@@ -893,11 +894,11 @@ function drawCal(focusDay) {
     )
     .join("");
   let ranges = `<div class="rangebar">${["a", "b"].map((key, i) => btn(ico("calendar", 18) + "<span><small>" + (i ? t("To", "Đến ngày") : t("From", "Từ ngày")) + "</small>" + (cal[key] ? pretty(cal[key]) : t("Select end date", "Chọn ngày kết thúc")) + "</span>", "editEnd('" + key + "')", part === key ? "on" : "")).join(ico("arrow", 17))}</div>`;
-  let legend = `<div class="between calmeta"><span class="v" role="status">${copy[mode]}</span><span class="row"><i class="legendmark"></i>${tabs()[tab]}</span></div>`;
+  let legend = `<div class="between calmeta"><span class="v" role="status">${copy[mode]}</span><span class="row"><i class="legendmark"></i>${tabName()}</span></div>`;
   let quick = `<div class="calquick">${[t("Yesterday", "Hôm qua"), t("Last week", "Tuần trước"), t("This month", "Tháng này")].map((x, i) => btn(x, "shortcut(" + i + ")", "")).join("")}${cal.scoped.length ? btn(t("Latest entry", "Mới nhất"), "shortcut(3)", "") : ""}</div>`;
-  let foot = `<div class="calfoot"><div class="calsummary" aria-live="polite"><b>${b ? (mode === "month" ? fullMonth(a) : interval(a, b)) : t("Choose the end date", "Chọn ngày kết thúc")}</b><small>${b ? n + t(n === 1 ? " day" : " days", " ngày") + " &nbsp;·&nbsp; " + total + " " + tabs()[tab].toLowerCase() : pretty(a) + " → …"}</small></div>${btn(t("Cancel", "Hủy"), "closeD()", "plain")}<button class="btn primary" onclick="applyCal()" ${b ? "" : "disabled"}>${ico("check", 17)}${t("Show days", "Xem ngày")}</button></div>`;
+  let foot = `<div class="calfoot"><div class="calsummary" aria-live="polite"><b>${b ? (mode === "month" ? fullMonth(a) : interval(a, b)) : t("Choose the end date", "Chọn ngày kết thúc")}</b><small>${b ? n + t(n === 1 ? " day" : " days", " ngày") + " &nbsp;·&nbsp; " + total + " " + tabName().toLowerCase() : pretty(a) + " → …"}</small></div>${btn(t("Cancel", "Hủy"), "closeD()", "plain")}<button class="btn primary" onclick="applyCal()" ${b ? "" : "disabled"}>${ico("check", 17)}${t("Show days", "Xem ngày")}</button></div>`;
   $("#modal").innerHTML =
-    `<div class="calhead between"><div class="row"><div class="badge">${ico("calendar", 22)}</div><div><h2 id="dialogtitle">${t("Choose dates", "Chọn ngày")}</h2><div class="muted">${who()} · ${tabs()[tab]}</div></div></div>${btn("", "closeD()", "icon", "close", "", t("Close", "Đóng"))}</div><div class="calbody"><div class="calmodes">${modes}</div>${jump ? calJump() : ranges + '<div class="calgrid">' + calDays(pivot, 1) + calDays(jumpM(pivot, 1), 2) + "</div>" + legend + quick}</div>${jump ? '<div style="height:18px"></div>' : foot}`;
+    `<div class="calhead between"><div class="row"><div class="badge">${ico("calendar", 22)}</div><div><h2 id="dialogtitle">${t("Choose dates", "Chọn ngày")}</h2><div class="muted">${who()} · ${tabName()}</div></div></div>${btn("", "closeD()", "icon", "close", "", t("Close", "Đóng"))}</div><div class="calbody"><div class="calmodes">${modes}</div>${jump ? calJump() : ranges + '<div class="calgrid">' + calDays(pivot, 1) + calDays(jumpM(pivot, 1), 2) + "</div>" + legend + quick}</div>${jump ? '<div style="height:18px"></div>' : foot}`;
   if (focusDay)
     $('[data-day="' + focusDay + '"]')?.focus({ preventScroll: true });
 }
@@ -1785,10 +1786,11 @@ function updateSelection() {
     x.indeterminate = !!chosen.length && !x.checked;
     x.disabled = !ready.length;
   }
-  for (const el of document.querySelectorAll("[data-day]")) {
-    const on = selectedDays.has(+el.dataset.day);
+  for (const el of document.querySelectorAll("#dayrows [data-day]")) {
+    const on = selectedDays.has(+el.dataset.day),
+      box = el.querySelector("input");
     el.classList.toggle("picked", on);
-    el.querySelector("input").checked = on;
+    if (box) box.checked = on;
   }
   $("#dayconfirm").disabled = !chosen.length;
   $(".daytot").innerHTML =
