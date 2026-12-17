@@ -305,15 +305,15 @@ async function t3() {
     clock.advance(400);
     check(log.length === 2, "moving from the label into the card keeps it open");
     hi.out(inner, doc.body);
-    clock.advance(200);
+    clock.advance(100);
     hi.over(inner);
     clock.advance(400);
-    check(log.length === 2, "leaving and coming back inside the 320 ms grace keeps it open");
+    check(log.length === 2, "leaving and coming back inside the 160 ms grace keeps it open");
     hi.out(card, doc.body);
-    clock.advance(319);
-    check(log.length === 2, "left both: not closed at 319 ms");
+    clock.advance(159);
+    check(log.length === 2, "left both: not closed at 159 ms");
     clock.advance(1);
-    check(log[2] === "close", "… closed at 320 ms", log.join("|"));
+    check(log[2] === "close", "… closed at 160 ms", log.join("|"));
     st.open = true; st.key = "a"; st.via = "hover"; st.pinned = true;
     hi.out(hA, doc.body);
     clock.advance(1000);
@@ -322,6 +322,9 @@ async function t3() {
     clock.advance(80);
     check(log[3] === "open b", "pinned: the card follows the pointer to another label (80 ms)");
     st.pinned = false; st.open = true; st.via = "click";
+    hi.over(hA);
+    clock.advance(400);
+    check(log.length === 4, "hovering elsewhere cannot replace a clicked explanation");
     hi.out(hB, doc.body);
     clock.advance(1000);
     check(log.length === 4, "a card opened by a click is not closed by the pointer leaving");
@@ -353,9 +356,17 @@ async function t3() {
     startLayer();
     const net = doc.querySelector('[data-lrn-fhl="net"]');
     check(net && net.classList.contains("lrn-fhl") && net.querySelector(".lrn-i"), "the header is marked and keeps its (i)");
-    doc.activeElement = doc.body;
+    const iBtn = net.querySelector(".lrn-i");
     doc.fire("mousemove", net);
-    doc.fire("mouseover", net);
+    await sleep(360);
+    check(!info.fieldCardOpen(), "the header text and row do nothing when an icon exists");
+    doc.fire("mousemove", iBtn);
+    doc.fire("mouseout", iBtn, { relatedTarget: net });
+    await sleep(360);
+    check(!info.fieldCardOpen(), "leaving the icon for its own label cancels a pending preview");
+    doc.activeElement = doc.body;
+    doc.fire("mousemove", iBtn);
+    doc.fire("mouseover", iBtn);
     await sleep(360);
     check(info.fieldCardOpen() && info.cardState().key === "net" && info.cardState().via === "hover"
           && opened[0][1] === "hover", "resting on Net pay opens its card", JSON.stringify(opened));
@@ -364,26 +375,26 @@ async function t3() {
     const cardEl = doc.querySelector(".lrn-fieldcard");
     check(cardEl.innerHTML.includes("The money staff really receive.") && cardEl.innerHTML.includes(E("fhExample")),
           "… with its meaning and its example");
-    doc.fire("mouseout", net, { relatedTarget: cardEl });
+    doc.fire("mouseout", iBtn, { relatedTarget: cardEl });
     await sleep(360);
     check(info.fieldCardOpen(), "into the card: still open");
     doc.fire("mouseout", cardEl, { relatedTarget: doc.body });
     await sleep(360);
     check(!info.fieldCardOpen() && !net.classList.contains("lrn-fhl-on"), "left both: closed, the highlight gone");
     BLOCKED = true;
-    doc.fire("mousemove", net);
-    doc.fire("mouseover", net);
+    doc.fire("mousemove", iBtn);
+    doc.fire("mouseover", iBtn);
     await sleep(360);
     check(!info.fieldCardOpen(), "a lesson in front: hover does not open");
     BLOCKED = false;
     await sleep(300);
-    doc.fire("mouseover", net);
+    doc.fire("mouseover", iBtn);
     await sleep(360);
     check(!info.fieldCardOpen(), "a label sliding under a still pointer (no mousemove) opens nothing (walk W4)");
-    doc.fire("mouseout", net, { relatedTarget: doc.body });
+    doc.fire("mouseout", iBtn, { relatedTarget: doc.body });
     await sleep(300);
-    doc.fire("mouseover", net);
-    doc.fire("mousemove", net);
+    doc.fire("mouseover", iBtn);
+    doc.fire("mousemove", iBtn);
     await sleep(360);
     check(info.fieldCardOpen() && info.cardState().key === "net",
           "a one-step arrival (mouseover, then the move that made it) still opens");
@@ -391,19 +402,19 @@ async function t3() {
     BLOCKED = true;
     BLOCKED = false;
     HOVERLESS = true;
-    doc.fire("mousemove", net);
-    doc.fire("mouseover", net);
+    doc.fire("mousemove", iBtn);
+    doc.fire("mouseover", iBtn);
     await sleep(360);
     check(!info.fieldCardOpen(), "touch-only: no hover logic");
+    doc.fire("mouseout", iBtn, { relatedTarget: net });
     HOVERLESS = false;
     // Click on the (i) of a hover-opened card keeps it open (and toggles after).
-    doc.fire("mousemove", net);
-    doc.fire("mouseover", net);
+    doc.fire("mousemove", iBtn);
+    doc.fire("mouseover", iBtn);
     await sleep(360);
-    const iBtn = net.querySelector(".lrn-i");
     doc.fire("click", iBtn);
     check(info.fieldCardOpen() && info.cardState().via === "click", "a click on the (i) of a card the pointer opened keeps it open");
-    doc.fire("mouseout", net, { relatedTarget: doc.body });
+    doc.fire("mouseout", iBtn, { relatedTarget: doc.body });
     await sleep(360);
     check(info.fieldCardOpen(), "… and the pointer leaving no longer closes it");
     doc.fire("click", iBtn);
@@ -565,13 +576,13 @@ async function guidedField() {
     info.closeFieldCard(false);
     HOVERLESS = true;
     const event = doc.fire("click", input);
-    check(!event.defaultPrevented && info.cardState().key === "cost", "a tap opens help without eating the edit");
+    check(!event.defaultPrevented && !info.fieldCardOpen(), "a tap on the input only edits it");
     HOVERLESS = false;
     info.closeFieldCard(false);
     doc.fire("mouseover", input);
     doc.fire("mousemove", input);
     await sleep(400);
-    check(info.cardState().key === "cost" && info.cardState().via === "hover", "resting on the input opens its help");
+    check(!info.fieldCardOpen(), "resting on a field does not open help");
     layer.stop();
     FIELDS.splice(-2);
 }
@@ -902,15 +913,15 @@ async function t11() {
     }, { blocked: () => false, user: 7 });
     lay.start();
     const nets = doc.querySelectorAll('[data-lrn-fhl="net"]');
-    doc.fire("mousemove", nets[2]);
-    doc.fire("mouseover", nets[2]);
+    doc.fire("mousemove", nets[2].querySelector(".lrn-i"));
+    doc.fire("mouseover", nets[2].querySelector(".lrn-i"));
     await sleep(360);
     check(info.fieldCardOpen() && info.cardState().key === "net" && info.cardState().el === nets[2]
           && nets[2].classList.contains("lrn-fhl-on") && !nets[0].classList.contains("lrn-fhl-on"),
           "hover on the THIRD card's Net: its card opens there (not at the first card)");
-    doc.fire("mouseout", nets[2], { relatedTarget: nets[1] });
-    doc.fire("mousemove", nets[1]);
-    doc.fire("mouseover", nets[1]);
+    doc.fire("mouseout", nets[2].querySelector(".lrn-i"), { relatedTarget: nets[1] });
+    doc.fire("mousemove", nets[1].querySelector(".lrn-i"));
+    doc.fire("mouseover", nets[1].querySelector(".lrn-i"));
     await sleep(120);
     check(info.fieldCardOpen() && info.cardState().el === nets[1] && nets[1].classList.contains("lrn-fhl-on")
           && !nets[2].classList.contains("lrn-fhl-on"), "moving to the next card's Net: the card follows (80 ms)");
@@ -957,8 +968,10 @@ async function t11() {
     check(!info.fieldCardOpen() && esc.immediateStopped && doc.activeElement === chip, "Escape closes it and focus stays on the chip");
     let pressed = 0;
     chip.addEventListener("click", () => { pressed += 1; });
-    const ck = doc.fire("click", chip);
-    check(pressed === 1 && !ck.defaultPrevented && !info.fieldCardOpen(), "a press on the chip itself is the chip's own (W2)");
+    doc.fire("click", chip);
+    check(pressed === 1 && info.cardState().via === "click", "desktop click on a bare label keeps its help open");
+    doc.fire("click", chip);
+    check(!info.fieldCardOpen(), "another click closes bare help");
     // Hover on a chip.
     doc.fire("mousemove", chip);
     doc.fire("mouseover", chip);

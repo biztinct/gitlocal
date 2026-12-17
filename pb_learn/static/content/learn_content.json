@@ -466,8 +466,8 @@
       "vi": "Ẩn trợ giúp các trường"
     },
     "fhHint": {
-      "en": "Labels with a dotted line have help. Point at one.",
-      "vi": "Nhãn nào có gạch chấm bên dưới là có trợ giúp. Hãy trỏ vào một nhãn."
+      "en": "Point to ⓘ or a dotted label for help. Click to keep it open.",
+      "vi": "Trỏ vào ⓘ hoặc nhãn có gạch chấm để xem trợ giúp. Bấm để giữ phần trợ giúp mở."
     },
     "fhKeepOpen": {
       "en": "Keep open",
