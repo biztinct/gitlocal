@@ -23,3 +23,7 @@ Mock-up: `docs/design/timesheets-redesign-poc.html` (standalone, made-up data).
 ## Open
 
 Owner to review the mock-up and answer the five questions on its last tab. No build started.
+
+## 18 Dec 2026, 11:00–11:15 — owner's first review
+
+Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at once" cards; empty clock boxes stay blank (no suggested time, no typing hints, no "Did not work that day?"); a click on a time box opens a time picker (hour, minute, AM/PM) so the format cannot be mistyped; added to the mock-up: Excel preview that follows the grid buttons with clock-in/out columns, Import tab with "Undo this import", and the 8.5 / 8 h 30 min switch. Fixed a slip from the earlier pass (single-row save threw before the redraw). Checked in Chrome by script: picker, save, undo, leave, day off, ask, bulk, Excel preview, import undo, no console errors. Chrome window stayed 500 px wide, so the full-width look of these changes was not re-inspected.

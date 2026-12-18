@@ -189,8 +189,8 @@ kbd{font:600 11px var(--body);border:1px solid var(--line);border-bottom-width:2
 /* fix form */
 .fix{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 .fix label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted)}
-.fix input.tin{width:98px;padding:6px 9px;border:1px solid #CFCBE6;border-radius:8px;background:var(--card);font-weight:600;font-size:13px}
-.fix input.tin.known{background:var(--off-soft);border-color:var(--line);color:var(--muted)}
+.fix input.tin{width:98px;cursor:pointer;padding:6px 9px;border:1px solid #CFCBE6;border-radius:8px;background:var(--card);font-weight:600;font-size:13px}
+.fix input.tin.known{cursor:default;background:var(--off-soft);border-color:var(--line);color:var(--muted)}
 .fix input.tin.err{border-color:var(--bad);background:var(--bad-soft)}
 .fix select{padding:6px 8px;border:1px solid #CFCBE6;border-radius:8px;background:var(--card);font-size:13px;max-width:170px}
 .fix .calc{font-size:12.5px;color:var(--muted);padding-bottom:7px;min-width:108px}
@@ -202,6 +202,45 @@ kbd{font:600 11px var(--body);border:1px solid var(--line);border-bottom-width:2
 .leavebox select{padding:6px 8px;border:1px solid #9AD5D0;border-radius:8px;background:#fff;font-size:13px}
 .leavebox .goes{font-size:12.5px;color:var(--teal);padding-bottom:7px;flex:1;min-width:160px}
 
+/* time picker */
+.tp{position:fixed;z-index:80;width:292px;background:var(--card);border:1px solid #CFCBE6;border-radius:14px;box-shadow:var(--shadow);padding:12px;display:none}
+.tp.on{display:block;animation:fade .15s ease}
+.tp .tpv{font-size:22px;font-weight:800;text-align:center;padding:2px 0 8px;letter-spacing:.01em}
+.tp .tpv.blank{color:var(--faint)}
+.tp h6{margin:8px 0 5px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tpg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.tpg button,.tpf button{padding:6px 0;text-align:center;border-radius:8px;border:1px solid var(--line);font-weight:600;font-size:13px;background:var(--card)}
+.tpg button:hover,.tpf button:hover{background:var(--p-soft);border-color:#CFCBE6}
+.tpg button.on{background:var(--p);border-color:var(--p);color:#fff}
+.tpf{display:flex;gap:4px;margin-top:4px} .tpf button{flex:1;font-size:12px;color:var(--muted)}
+.tp .seg{display:flex;margin-top:10px} .tp .seg button{flex:1;text-align:center;padding:7px 0}
+.tp .seg button.on{background:var(--p);color:#fff}
+.tpa{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+/* pop-up window */
+.modal{position:fixed;inset:0;z-index:75;background:rgba(27,23,51,.42);display:none;place-items:center;padding:24px}
+.modal.on{display:grid;animation:fade .2s ease}
+.mbox{background:var(--card);border-radius:16px;box-shadow:var(--shadow);width:min(1080px,96vw);max-height:88vh;display:flex;flex-direction:column}
+.mhead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.mhead h3{font-size:18px;font-weight:800} .mhead small{display:block;color:var(--muted);font-size:12.5px}
+.mbody{padding:16px 20px;overflow:auto}
+.mfoot{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;align-items:center}
+table.xl{border-collapse:collapse;font-size:12.5px;width:100%;white-space:nowrap}
+.xl th{background:#E8F3EC;color:#14532D;text-align:left;padding:6px 10px;border:1px solid #CFE3D6;font-weight:700}
+.xl td{padding:5px 10px;border:1px solid var(--line)} .xl td.r{text-align:right}
+.xl th.new{background:var(--p-soft);color:var(--p-deep);border-color:#D9D3F3}
+/* hours switch */
+.hmsw{display:inline-flex;background:var(--off-soft);border-radius:8px;padding:2px;margin-left:12px}
+.hmsw button{padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.hmsw button.on{background:var(--card);color:var(--p-dark);box-shadow:var(--shadow-s)}
+/* import */
+.imp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.drop{border:2px dashed #CFCBE6;border-radius:14px;padding:34px 20px;text-align:center;color:var(--muted);background:var(--card)}
+.drop .ic{width:30px;height:30px;color:var(--p);margin-bottom:6px} .drop b{display:block;color:var(--ink);font-size:15px}
+.last{padding:16px} .last h4{font-size:15px;font-weight:700}
+.last .f{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:13.5px} .last .f .n{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#E8F3EC;color:#14532D}
+.last dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 12px;font-size:13px} .last dt{color:var(--muted)} .last dd{margin:0;font-weight:600}
+.last .ask{padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:#5C2C06;font-size:13px;margin-bottom:10px}
+.hist{margin-top:14px;font-size:13px} .hist div{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line2);color:var(--muted)} .hist b{color:var(--ink);font-weight:600}
 /* hours grid */
 .measbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .measbar>span{font-size:12.5px;color:var(--muted);font-weight:600;margin-right:2px}
@@ -381,7 +420,8 @@ h3.sec{font-size:18px;font-weight:800;margin:6px 0 12px}
     <button data-act="tab" data-tab="grid">Hours grid</button>
     <button data-act="tab" data-tab="exc">Exceptions</button>
     <button data-act="tab" data-tab="person">One person</button>
-    <button data-act="tab" data-tab="ideas">More ideas and questions</button>
+    <button data-act="tab" data-tab="imp">Import</button>
+    <button data-act="tab" data-tab="ideas">More ideas</button>
   </nav>
 </div></header>
 
@@ -411,7 +451,7 @@ h3.sec{font-size:18px;font-weight:800;margin:6px 0 12px}
 
 <section class="view" id="v-exc">
   <div class="intro"><span class="eyebrow">Screen 3</span><h2>Exceptions you fix on the row</h2>
-  <p>No more opening a second screen for each person. Type the clock-in and clock-out on the row, or press <b>Use shift times</b>, then <b>Save times</b>. If the person was away, press <b>Convert to leave</b>. The cards at the top spot patterns so you can fix many at once. Tick several rows to act on them together. Every action can be undone.</p></div>
+  <p>No more opening a second screen for each person. Fill in the clock-in and clock-out on the row, or press <b>Use shift times</b>, then <b>Save times</b>. Click a time box to pick the time. If the person was away, press <b>Convert to leave</b>. Tick several rows to act on them together. Every action can be undone.</p></div>
   <div class="frame"><div data-chrome="exc"></div><div class="fbody"><div data-path></div><div id="ex"></div></div></div>
 </section>
 
@@ -421,18 +461,24 @@ h3.sec{font-size:18px;font-weight:800;margin:6px 0 12px}
   <div class="frame"><div data-chrome="grid"></div><div class="fbody"><div id="pv"></div></div></div>
 </section>
 
+<section class="view" id="v-imp">
+  <div class="intro"><span class="eyebrow">Screen 5</span><h2>Import, with a way to take back the last file</h2>
+  <p>Import already checks a file before it saves anything. The new part is on the right: if the wrong file went in, one button takes it back. Only the clock records that file added are removed.</p></div>
+  <div class="frame"><div data-chrome="imp"></div><div class="fbody"><div id="im"></div></div></div>
+</section>
+
 <section class="view" id="v-ideas">
-  <div class="intro"><span class="eyebrow">Beyond this mock-up</span><h2>More ideas, and questions for you</h2>
+  <div class="intro"><span class="eyebrow">Beyond this mock-up</span><h2>More ideas</h2>
   <p>These are further improvements I recommend. Some are already shown in the mock-up, the rest are ideas to approve or drop.</p></div>
   <div class="ideas" id="ideas"></div>
-  <h3 class="sec">Questions for you</h3>
-  <div class="card qs" id="qs"></div>
 </section>
 </main>
 
 <div class="scrim" id="scrim" data-act="close"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Detail sheet"><div class="dhead" id="dhead"></div><div class="dbody" id="dbody"></div></aside>
 <div class="hc" id="hc"></div>
+<div class="tp" id="tp" role="dialog" aria-label="Choose a time"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Excel preview"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -441,7 +487,9 @@ const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const fmtT=m=>{if(m==null)return'—';m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mi=m%60,ap=h<12?'AM':'PM';h=h%12||12;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+' '+ap};
 const first=e=>e.name.split(' ')[0];
-const num=n=>(Math.round((n||0)*100)/100).toString();
+let HM=false;
+const num=n=>{n=Math.round((n||0)*100)/100;if(!HM)return n.toString();const neg=n<0?'-':'';n=Math.abs(n);let h=Math.floor(n),m=Math.round((n-h)*60);if(m===60){h++;m=0}return neg+(m?(h?h+'h '+m+'m':m+'m'):h+'h')};
+const hrs=n=>HM?num(n):num(n)+' h';
 function parseTime(s){s=(s||'').trim().toLowerCase().replace(/\./g,'');if(!s)return null;const m=s.match(/^(\d{1,2})(?::?(\d{2}))?\s*(a|am|p|pm)?$/);if(!m)return null;let h=+m[1],mi=+(m[2]||0),ap=m[3];if(mi>59||h>23)return null;if(ap){if(h<1||h>12)return null;h=h%12+(ap[0]==='p'?12:0)}return h*60+mi}
 
 /* ---------- made-up data ---------- */
@@ -504,14 +552,14 @@ function sumParts(list){const s=[0,0,0,0,0];list.forEach(r=>parts(r).forEach((v,
 const tm=(v,missing)=>v==null?(missing?`<span class="tm none">Missing</span>`:`<span class="tm" style="color:var(--faint)">—</span>`):`<span class="tm">${fmtT(v)}</span>`;
 function fixForm(e,d){const r=e.days[d],sh=SH[e.sh];const known=k=>r[k]!=null;
   return`<div class="fixwrap" data-e="${e.i}" data-d="${d}"><div class="fix">
-    <label>Clock in<input class="tin ${known('in')?'known':''}" data-k="in" value="${known('in')?fmtT(r.in):''}" placeholder="${fmtT(sh.s)}" ${known('in')?'readonly title="From the time clock"':''} aria-label="Clock in for ${e.name}, ${dlabel(d)}"></label>
-    <label>Clock out<input class="tin ${known('out')?'known':''}" data-k="out" value="${known('out')?fmtT(r.out):''}" placeholder="${fmtT(sh.e)}" ${known('out')?'readonly title="From the time clock"':''} aria-label="Clock out for ${e.name}, ${dlabel(d)}"></label>
+    <label>Clock in<input class="tin ${known('in')?'known':''}" data-k="in" value="${known('in')?fmtT(r.in):''}" readonly ${known('in')?'title="From the time clock"':'data-act="tp"'} aria-label="Clock in for ${e.name}, ${dlabel(d)}"></label>
+    <label>Clock out<input class="tin ${known('out')?'known':''}" data-k="out" value="${known('out')?fmtT(r.out):''}" readonly ${known('out')?'title="From the time clock"':'data-act="tp"'} aria-label="Clock out for ${e.name}, ${dlabel(d)}"></label>
     <button class="btn ghost sm" data-act="fx-shift" title="Fill the missing time from the shift">${ic('clock')}Use shift times</button>
     <label>Reason<select class="why"><option>Forgot to clock</option><option>Time clock was not working</option><option>Worked away from site</option><option>Other</option></select></label>
-    <span class="calc">Type a time, like 730a</span>
+    <span class="calc"></span>
     <button class="btn solid sm" data-act="fx-save">${ic('check')}Save times</button>
   </div>
-  <div class="fixalt"><span style="color:var(--muted)">Did not work that day?</span>
+  <div class="fixalt">
     <button class="link" data-act="fx-leave">${ic('umbrella')}Convert to leave</button>
     <button class="link quiet" data-act="fx-off">Mark as day off</button>
     <button class="link quiet" data-act="fx-absent">Mark as absent</button>
@@ -522,9 +570,9 @@ function fixForm(e,d){const r=e.days[d],sh=SH[e.sh];const known=k=>r[k]!=null;
     <span class="goes">Goes to ${first(e)}'s manager to approve, like any leave request. The balance goes down only after approval.</span>
     <button class="btn ghost sm" data-act="fx-leave-ok">${ic('check')}Convert to leave</button><button class="link quiet" data-act="fx-leave-cancel">Cancel</button>
   </div></div>`}
-function chrome(which){const ex=allExc().length;const sub=[['timeline','Timeline','pulse'],['grid','Hours grid','grid'],['exc','Exceptions','alert'],['','Import','upload'],['','Time clocks','timer']];
+function chrome(which){const ex=allExc().length;const sub=[['timeline','Timeline','pulse'],['grid','Hours grid','grid'],['exc','Exceptions','alert'],['imp','Import','upload'],['','Time clocks','timer']];
   return`<div class="ftop"><span class="t on">Attendance &amp; hours</span><button class="t" data-act="demo">Overtime approvals</button><button class="t" data-act="demo">Close &amp; send to payroll</button>
-    <span class="tz">${ic('clock')}Times follow each person's work schedule: <b style="color:var(--ink)">Ho Chi Minh City time (GMT+7)</b></span></div>
+    <span class="tz">${ic('clock')}Times follow each person's work schedule: <b style="color:var(--ink)">Ho Chi Minh City time (GMT+7)</b><span class="hmsw" title="How hours are written"><button class="${HM?'':'on'}" data-act="hm" data-v="0" aria-pressed="${!HM}">8.5</button><button class="${HM?'on':''}" data-act="hm" data-v="1" aria-pressed="${HM}">8 h 30 min</button></span></span></div>
   <div class="subtabs">${sub.map(([k,l,i])=>`<button ${k?`data-act="tab" data-tab="${k}"`:'data-act="demo"'} class="${k===which?'on':''}">${ic(i)}${l}${k==='exc'&&ex?`<span class="cnt">${ex}</span>`:''}</button>`).join('')}</div>`}
 function path(){const ex=allExc().length;let ot=0;EMPS.forEach(e=>e.days.forEach(r=>{if(r.otState==='waiting')ot++}));let days=0;EMPS.forEach(e=>e.days.forEach(r=>{if(r.kind!=='rest')days++}));const pct=Math.round((1-(ex+ot)/days)*100);
   return`<div class="path"><div class="per"><b>Pay period 9 – 22 Nov 2026</b><small>Getting ready for payroll</small></div>
@@ -570,7 +618,7 @@ function dayMore(e,d){const r=e.days[d];let h='<div class="more">';
     <div><h4>Time clock records</h4>${r.in!=null?`<div class="punch"><b>${fmtT(r.in)}</b><span class="io">In</span><small>${r.edited&&r.edIn?'Typed in by you, today':r.dev}</small></div>`:`<div class="punch"><b class="tm none">Missing</b><span class="io">In</span></div>`}
       ${r.out!=null?`<div class="punch"><b>${fmtT(r.out)}</b><span class="io">Out</span><small>${r.edited&&r.edOut?'Typed in by you, today':r.dev}</small></div>`:`<div class="punch"><b class="tm none">Missing</b><span class="io">Out</span></div>`}
       <div class="punch"><small>Shift: ${shLabel(e)}</small></div></div>
-    <div><h4>Overtime request</h4>${r.ot?`<div class="punch"><b>${num(r.ot)} h</b><small>${d%7>4?'weekend':'weekday'} · ${fmtT(SH[e.sh].e)} – ${fmtT(r.out)}</small></div><div style="margin-top:6px">${r.otState==='approved'?`<span class="pill ok">${ic('check')}Approved</span>`:`<span class="pill warn">Waiting for approval</span> <button class="btn ghost sm" data-act="ot-ok" data-e="${e.i}" data-d="${d}" style="margin-left:6px">${ic('check')}Approve</button>`}</div>`:`<small style="color:var(--muted)">No overtime on this day.</small>`}
+    <div><h4>Overtime request</h4>${r.ot?`<div class="punch"><b>${hrs(r.ot)}</b><small>${d%7>4?'weekend':'weekday'} · ${fmtT(SH[e.sh].e)} – ${fmtT(r.out)}</small></div><div style="margin-top:6px">${r.otState==='approved'?`<span class="pill ok">${ic('check')}Approved</span>`:`<span class="pill warn">Waiting for approval</span> <button class="btn ghost sm" data-act="ot-ok" data-e="${e.i}" data-d="${d}" style="margin-left:6px">${ic('check')}Approve</button>`}</div>`:`<small style="color:var(--muted)">No overtime on this day.</small>`}
       <div style="margin-top:10px"><button class="link" data-act="openperson" data-e="${e.i}">${ic('user')}See ${first(e)}'s whole period</button></div></div>`}
   else h+=`<div class="full"><small style="color:var(--muted)">${r.kind==='leave'?r.leave+(r.pending?' · waiting for the manager to approve.':' · approved.'):'Not working this day.'}</small> <button class="link" data-act="openperson" data-e="${e.i}" style="margin-left:10px">${ic('user')}See ${first(e)}'s whole period</button></div>`;
   return h+'</div>'}
@@ -586,7 +634,7 @@ function renderDrawer0(){if(D.mode==='person'){$('#dhead').innerHTML=`${D.back?`
   let h=`<div class="kpis">${k('all','Everyone')}${k('rev','Need a look','w')}${k('miss','Missing times','b')}${k('late','Late','w')}${k('ot','Worked overtime')}${k('lv','On leave','t')}</div>
   <div class="tool"><label class="search">${ic('search')}<input id="dq" placeholder="Find a person, code or department" value="${D.q}" aria-label="Find a person"></label>
    <span style="font-size:12.5px;color:var(--muted)">${list.length} shown</span><span class="sp"></span>
-   <span style="font-size:12.5px;color:var(--muted)">Normal <b style="color:var(--ink)">${num(s.nrm)} h</b> · Recorded OT <b class="c-ot">${num(s.ot)} h</b> · Estimated excess <b class="c-excess">${num(s.exs)} h</b></span></div>
+   <span style="font-size:12.5px;color:var(--muted)">Normal <b style="color:var(--ink)">${hrs(s.nrm)}</b> · Recorded OT <b class="c-ot">${hrs(s.ot)}</b> · Estimated excess <b class="c-excess">${hrs(s.exs)}</b></span></div>
   <div class="rows"><div class="rhead"><span>Person</span><span>Clock in</span><span>Clock out</span>${axis()}<span style="text-align:right">Normal</span><span style="text-align:right">Overtime</span><span>Status</span><span></span></div>`;
   h+=list.length?list.map(e=>dayRow(e,d,D.exp.has(e.i))).join(''):`<div class="empty">${ic('check')}<b>Nobody in this group</b>No one matches on ${dlabel(d)}. Pick another tile above.</div>`;
   h+=`</div>${legend()}<div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> day before / after</span><span><kbd>Esc</kbd> close</span><span><kbd>/</kbd> find a person</span></div>`;
@@ -608,7 +656,7 @@ function cellHTML(e,d){const r=e.days[d];let inner;
 function totals(e){const t={};MEAS.forEach(m=>t[m.k]=0);e.days.forEach(r=>{if(r.kind==='work')MEAS.forEach(m=>t[m.k]+=r[m.k]||0)});return t}
 function renderGrid(){let h=`<div class="tool"><div class="seg"><button data-act="demo">Week</button><button class="on">Fortnight</button><button data-act="demo">Month</button></div>
    <div class="range"><button data-act="demo" aria-label="Earlier">${ic('chev-l')}</button>9 Nov 2026 – 22 Nov 2026<button data-act="demo" aria-label="Later">${ic('chev-r')}</button></div><span class="sp"></span>
-   <button class="btn ghost" data-act="demo">Edit weekly entries</button><button class="btn solid" data-act="demo">${ic('download')}Download Excel</button></div>
+   <button class="btn ghost" data-act="demo">Edit weekly entries</button><button class="btn solid" data-act="xls">${ic('download')}Download Excel</button></div>
   <div class="measbar"><span>Show in each day</span>
    <button class="mchip all ${G.overall?'on':''}" data-act="meas" data-k="overall" aria-pressed="${G.overall}">${ic('layers')}Overall</button><span class="vsep"></span>
    ${MEAS.map(m=>`<button class="mchip ${G.sel.has(m.k)?'on':''}" data-act="meas" data-k="${m.k}" aria-pressed="${G.sel.has(m.k)}"><i class="d-${m.k}"></i>${m.l}</button>`).join('')}
@@ -620,12 +668,12 @@ function renderGrid(){let h=`<div class="tool"><div class="seg"><button data-act
     else tot=MEAS.filter(m=>G.sel.has(m.k)).map(m=>`<div class="tl"><span>${m.l}</span><b class="c-${m.k}">${num(t[m.k])}</b></div>`).join('');
     h+=`<tr><td class="emp"><button data-act="openperson" data-e="${e.i}"><span class="who"><i class="av" style="background:${e.col}">${e.ini}</i><span><b>${e.name}</b><small>${e.code} · ${e.dept}</small></span></span></button></td>${e.days.map((_,d)=>cellHTML(e,d)).join('')}<td class="tot">${tot}</td></tr>`});
   h+=`</tbody><tfoot><tr><td class="emp">Everyone, each day</td>${day.map(x=>`<td>${num(x.n)}<span class="c-ot" style="display:block;font-size:11.5px">+${num(x.o)}</span></td>`).join('')}<td class="tot"><div class="big">${num(day.reduce((a,x)=>a+x.n,0))}<em>+${num(day.reduce((a,x)=>a+x.o,0))} overtime</em></div></td></tr></tfoot></table></div>
-  ${legend()}<div class="legend" style="margin-top:6px"><span><b style="color:var(--ink)">8</b> <b class="c-ot">+3</b> = 8 normal hours and 3 overtime hours</span><span><span class="tag bad">${ic('alert')}Fix</span> missing clock time, click to fix</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:6px;height:6px;border-radius:50%;background:var(--amber);margin:0"></i>needs a look</span><span>Purple corner = times typed in by hand</span></div>`;
+  ${legend()}<div class="legend" style="margin-top:6px"><span><b style="color:var(--ink)">${num(8)}</b> <b class="c-ot">+${num(3)}</b> = 8 normal hours and 3 overtime hours</span><span><span class="tag bad">${ic('alert')}Fix</span> missing clock time, click to fix</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:6px;height:6px;border-radius:50%;background:var(--amber);margin:0"></i>needs a look</span><span>Purple corner = times typed in by hand</span></div>`;
   $('#gr').innerHTML=h}
 function hover(btn){const e=EMPS[+btn.dataset.e],d=+btn.dataset.d,r=e.days[d],hc=$('#hc');
   let h=`<h5>${e.name} · ${dlabel(d)}</h5><small>${shLabel(e)}</small>`;
   if(r.kind==='work'||isExc(r)){h+=`<div class="io">${r.in!=null?fmtT(r.in):'No clock-in'} <span style="opacity:.6">→</span> ${r.out!=null?fmtT(r.out):'No clock-out'}</div>`;
-    if(r.kind==='work')h+=`<dl>${MEAS.map(m=>`<dt>${m.l}</dt><dd>${num(r[m.k])} h</dd>`).join('')}</dl><div class="hint">${r.late?'Late '+r.late+' min. ':''}${r.otState==='waiting'?'Overtime is waiting for approval. ':''}${r.edited?'Times typed in by hand. ':''}Click for the whole period.</div>`;
+    if(r.kind==='work')h+=`<dl>${MEAS.map(m=>`<dt>${m.l}</dt><dd>${hrs(r[m.k])}</dd>`).join('')}</dl><div class="hint">${r.late?'Late '+r.late+' min. ':''}${r.otState==='waiting'?'Overtime is waiting for approval. ':''}${r.edited?'Times typed in by hand. ':''}Click for the whole period.</div>`;
     else h+=`<div class="hint">Click to fix this day.</div>`}
   else h+=`<div class="io">${r.kind==='leave'?r.leave:r.kind==='absent'?'Absent':'Day off'}</div>`;
   hc.innerHTML=h;const b=btn.getBoundingClientRect();let x=b.left+b.width/2-125,y=b.bottom+8;x=Math.max(8,Math.min(innerWidth-258,x));if(y+hc.offsetHeight>innerHeight-8)y=b.top-hc.offsetHeight-8;hc.style.left=x+'px';hc.style.top=y+'px';hc.classList.add('on')}
@@ -643,7 +691,6 @@ function renderExc0(){const ex=allExc(),left=ex.length,done=EXC0-left;[...X.sel]
   let h=`<div class="card prog"><div class="big" style="color:${left?'var(--warn)':'var(--ok)'}">${left}</div><div class="mid"><b>${left?'missing times to fix before payroll':'Nothing left to fix'}</b><small>${done} fixed in this visit · 9 – 22 Nov 2026</small><div class="meter"><i style="width:${done/EXC0*100}%"></i></div></div>
     <div class="seg" title="How the list is grouped"><button class="${X.g==='day'?'on':''}" data-act="xgroup" data-g="day">By day</button><button class="${X.g==='person'?'on':''}" data-act="xgroup" data-g="person">By person</button></div></div>`;
   if(!left){h+=`<div class="card empty">${ic('check')}<b>All clear</b>Every day in this period has its clock times, a leave request or a day off.<div style="margin-top:12px"><button class="btn solid" data-act="demo">Go to overtime approvals ${ic('arrow')}</button></div></div>`;$('#ex').innerHTML=h;return}
-  const gs=groups();if(gs.length)h+=`<div class="smart">${gs.map(g=>`<div class="card smc"><div class="h">${ic('sparkles')}Fix ${g.n} at once</div><p>${g.t}</p><div class="a">${g.a.map(([k,l],i)=>`<button class="btn ghost sm" data-act="grp" data-g="${g.id}" data-do="${k}">${l}</button>`).join('')}<button class="link quiet" data-act="grpsel" data-g="${g.id}">Tick them in the list</button></div></div>`).join('')}</div>`;
   const c=k=>ex.filter(x=>k==='all'||x.r.kind===k).length;
   h+=`<div class="xtool">${[['all','All'],['missing','No clock-in or clock-out'],['noin','No clock-in'],['noout','No clock-out']].map(([k,l])=>`<button class="fchip ${X.f===k?'on':''}" data-act="xfilter" data-f="${k}">${l}<span>${c(k)}</span></button>`).join('')}
     <span class="sp"></span><button class="link quiet" data-act="xall">${X.sel.size?'Clear ticks':'Tick all shown'}</button></div>
@@ -671,8 +718,36 @@ function personHTML(e,picker){const t=totals(e),sp=sumParts(e.days);const fx=e.d
   return h+'</div>'}
 function renderPerson(){const keep=grab($('#pv'));$('#pv').innerHTML=personHTML(EMPS[P.e],true);put($('#pv'),keep)}
 
-function grab(root){const o={};$$('.fixwrap',root).forEach(w=>{const k=w.dataset.e+'-'+w.dataset.d,vi=$('[data-k=in]',w),vo=$('[data-k=out]',w),lb=$('.leavebox',w);o[k]={i:vi.readOnly?null:vi.value,o:vo.readOnly?null:vo.value,why:$('.why',w).selectedIndex,lb:!lb.hidden,lk:$('.lk',w).selectedIndex,lp:$('.lp',w).selectedIndex}});return o}
-function put(root,o){$$('.fixwrap',root).forEach(w=>{const s=o[w.dataset.e+'-'+w.dataset.d];if(!s)return;const vi=$('[data-k=in]',w),vo=$('[data-k=out]',w);if(s.i!=null&&!vi.readOnly)vi.value=s.i;if(s.o!=null&&!vo.readOnly)vo.value=s.o;$('.why',w).selectedIndex=s.why;$('.leavebox',w).hidden=!s.lb;$('.lk',w).selectedIndex=s.lk;$('.lp',w).selectedIndex=s.lp;if(s.i||s.o)preview(w)})}
+function grab(root){const o={};$$('.fixwrap',root).forEach(w=>{const k=w.dataset.e+'-'+w.dataset.d,vi=$('[data-k=in]',w),vo=$('[data-k=out]',w),lb=$('.leavebox',w);o[k]={i:vi.classList.contains('known')?null:vi.value,o:vo.classList.contains('known')?null:vo.value,why:$('.why',w).selectedIndex,lb:!lb.hidden,lk:$('.lk',w).selectedIndex,lp:$('.lp',w).selectedIndex}});return o}
+function put(root,o){$$('.fixwrap',root).forEach(w=>{const s=o[w.dataset.e+'-'+w.dataset.d];if(!s)return;const vi=$('[data-k=in]',w),vo=$('[data-k=out]',w);if(s.i!=null&&!vi.classList.contains('known'))vi.value=s.i;if(s.o!=null&&!vo.classList.contains('known'))vo.value=s.o;$('.why',w).selectedIndex=s.why;$('.leavebox',w).hidden=!s.lb;$('.lk',w).selectedIndex=s.lk;$('.lp',w).selectedIndex=s.lp;if(s.i||s.o)preview(w)})}
+/* ---------- time picker ---------- */
+const TP={inp:null,h:null,m:0,ap:null};
+function tpOpen(inp){const v=parseTime(inp.value);TP.inp=inp;if(v==null){TP.h=null;TP.m=0;TP.ap=null}else{TP.h=Math.floor(v/60)%12||12;TP.m=v%60;TP.ap=v<720?'AM':'PM'}tpDraw();const t=$('#tp'),b=inp.getBoundingClientRect();t.classList.add('on');let x=Math.max(8,Math.min(innerWidth-300,b.left)),y=b.bottom+6;if(y+t.offsetHeight>innerHeight-8)y=Math.max(8,b.top-t.offsetHeight-6);t.style.left=x+'px';t.style.top=y+'px'}
+function tpClose(){$('#tp').classList.remove('on');TP.inp=null}
+function tpVal(){return TP.h!=null&&TP.ap?(TP.h%12+(TP.ap==='PM'?12:0))*60+TP.m:null}
+function tpDraw(){const v=tpVal(),p2=n=>String(n).padStart(2,'0');
+  $('#tp').innerHTML=`<div class="tpv ${v==null?'blank':''}">${TP.h!=null?p2(TP.h):'--'}:${TP.h!=null?p2(TP.m):'--'} ${TP.ap||'--'}</div>
+  <h6>Hour</h6><div class="tpg">${[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>`<button class="${TP.h===h?'on':''}" data-act="tp-h" data-v="${h}">${p2(h)}</button>`).join('')}</div>
+  <h6>Minute</h6><div class="tpg">${[0,5,10,15,20,25,30,35,40,45,50,55].map(m=>`<button class="${TP.m===m&&TP.h!=null?'on':''}" data-act="tp-m" data-v="${m}">${p2(m)}</button>`).join('')}</div>
+  <div class="tpf"><button data-act="tp-m1" data-v="-1">1 minute earlier</button><button data-act="tp-m1" data-v="1">1 minute later</button></div>
+  <div class="seg"><button class="${TP.ap==='AM'?'on':''}" data-act="tp-ap" data-v="AM">AM</button><button class="${TP.ap==='PM'?'on':''}" data-act="tp-ap" data-v="PM">PM</button></div>
+  <div class="tpa"><button class="link quiet" data-act="tp-clear">Clear</button><button class="btn solid sm" data-act="tp-done">${ic('check')}Done</button></div>`;
+  if(TP.inp){TP.inp.value=v==null?'':fmtT(v);TP.inp.classList.remove('err');preview(TP.inp.closest('.fixwrap'))}}
+/* ---------- Excel preview ---------- */
+function xlsOpen(){const ms=G.overall||!G.sel.size?MEAS:MEAS.filter(m=>G.sel.has(m.k));const rows=[];EMPS.slice(0,4).forEach(e=>e.days.slice(0,2).forEach((r,d)=>rows.push({e,d,r})));
+  $('#modal').innerHTML=`<div class="mbox"><div class="mhead"><span class="n" style="display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#E8F3EC;color:#14532D">${ic('file')}</span><div><h3>Download Excel</h3><small>The file follows what is on your screen: ${G.overall||!G.sel.size?'Overall (all six kinds of hours)':ms.map(m=>m.l).join(', ')} · hours written as ${HM?'8h 30m':'8.5'} · ${EMPS.length} people · 9 – 22 Nov 2026</small></div><button class="x" data-act="mclose" aria-label="Close" style="margin-left:auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;color:var(--muted)">${ic('x')}</button></div>
+  <div class="mbody"><p style="font-size:13px;color:var(--muted);margin-bottom:10px">Sheet "Daily detail", first rows. The purple columns are new.</p><table class="xl"><thead><tr><th>Person</th><th>Code</th><th>Department</th><th>Date</th><th>Shift</th><th class="new">Clock in</th><th class="new">Clock out</th>${ms.map(m=>`<th>${m.l}</th>`).join('')}<th>Status</th></tr></thead><tbody>
+  ${rows.map(({e,d,r})=>`<tr><td>${e.name}</td><td>${e.code}</td><td>${e.dept}</td><td>${dlabel(d)} 2026</td><td>${SH[e.sh].n}</td><td>${r.in!=null?fmtT(r.in):''}</td><td>${r.out!=null?fmtT(r.out):''}</td>${ms.map(m=>`<td class="r">${r.kind==='work'?num(r[m.k]):''}</td>`).join('')}<td>${r.kind==='work'?(r.edited?'Edited by hand':r.late?'Late '+r.late+' min':'All good'):r.kind==='leave'?r.leave:r.kind==='rest'?'Day off':r.kind==='absent'?'Absent':EXL[r.kind]}</td></tr>`).join('')}</tbody></table></div>
+  <div class="mfoot"><span style="margin-right:auto;font-size:12.5px;color:var(--muted)">Change the buttons above the grid and the columns here change with them.</span><button class="btn ghost" data-act="mclose">Close</button><button class="btn solid" data-act="demo">${ic('download')}Download</button></div></div>`;$('#modal').classList.add('on')}
+/* ---------- import ---------- */
+const IM={st:'done'};
+function renderImp(){const f=`<div class="f"><span class="n">${ic('file')}</span><div><b>attendance-week-46.xlsx</b><br><span style="color:var(--muted);font-size:12.5px">Tue 17 Nov 2026, 09:12 AM · brought in by you</span></div><span class="sp"></span>${IM.st==='undone'?`<span class="pill def">Taken back</span>`:`<span class="pill ok">${ic('check')}Saved</span>`}</div>`;
+  $('#im').innerHTML=`<div class="imp"><div><div class="drop">${ic('upload')}<b>Drop a clock file here</b>Excel or CSV. It is checked first. Nothing is saved until you say so.<div style="margin-top:12px"><button class="btn ghost" data-act="demo">Choose a file</button></div></div></div>
+  <div class="card last"><h4>Last import</h4>${f}<dl><dt>Added</dt><dd>312 clock records for 52 people</dd><dt>Days</dt><dd>Mon 9 Nov to Sat 14 Nov</dd><dt>Skipped</dt><dd>4 rows that clashed with records already there</dd></dl>
+  ${IM.st==='ask'?`<div class="ask"><b>Take back this import?</b> The 312 clock records it added are removed. Records that someone changed by hand afterwards stay.</div><button class="btn solid sm" data-act="imp" data-v="undone">${ic('undo')}Yes, take it back</button> <button class="link quiet" data-act="imp" data-v="done" style="margin-left:10px">Keep it</button>`
+   :IM.st==='undone'?`<button class="btn ghost sm" data-act="imp" data-v="done">Put it back</button>`
+   :`<button class="btn ghost sm" data-act="imp" data-v="ask">${ic('undo')}Undo this import</button>`}
+  <div class="hist"><div><b>attendance-week-45.xlsx</b><span>Tue 10 Nov 2026, 08:57 AM · 298 records</span></div><div><b>attendance-week-44.xlsx</b><span>Tue 3 Nov 2026, 09:05 AM · 305 records</span></div><div><span>Only the latest import can be taken back, and only until its days are sent to payroll.</span></div></div></div></div>`}
 /* ---------- fixing, undo, toast ---------- */
 let UNDO=null,toastT;
 function toast(msg,undo,plain){const t=$('#toast');t.classList.toggle('plain',!!plain);t.innerHTML=`${ic(plain?'bulb':'check')}<span>${msg}</span>${undo?`<button data-act="undo">Undo</button>`:''}`;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),6000)}
@@ -683,14 +758,14 @@ function apply(items,kind,opt={}){if(!items.length)return;snap(items);items.forE
   else if(kind==='off')r.kind='rest';
   else if(kind==='absent')r.kind='absent';
   else if(kind==='ask')r.asked=true});
-  const n=items.length,who=n===1?items[0].first(e)+', '+dlabel(items[0].d):n+' days';
+  const n=items.length,who=n===1?first(items[0].e)+', '+dlabel(items[0].d):n+' days';
   toast({times:`Times saved for ${who}. The hours are worked out again.`,leave:`Leave request made for ${who}. It is waiting for approval.`,off:`Marked as day off: ${who}.`,absent:`Marked as absent: ${who}.`,ask:`Message sent in My Payobook asking for the times: ${who}.`}[kind],true);
   const keys=items.map(x=>key(x.e,x.d));const rows=kind==='ask'?[]:$$('#ex .xr').filter(x=>keys.includes(x.dataset.key));
   if(rows.length&&$('#v-exc').classList.contains('on')){rows.forEach(x=>x.classList.add('gone'));setTimeout(refresh,420)}else refresh()}
 function formItem(el){const w=el.closest('.fixwrap');return{w,e:EMPS[+w.dataset.e],d:+w.dataset.d}}
 function preview(w){const e=EMPS[+w.dataset.e],sh=SH[e.sh],c=$('.calc',w),vi=$('[data-k=in]',w),vo=$('[data-k=out]',w);const i=parseTime(vi.value),o=parseTime(vo.value);
   [vi,vo].forEach(x=>x.classList.remove('err'));c.classList.remove('err');
-  if(i==null||o==null){c.innerHTML=(vi.value&&i==null)||(vo.value&&o==null)?'Type a time, like 730a or 4:30 PM':'Type a time, like 730a';if(vi.value&&i==null)vi.classList.add('err');if(vo.value&&o==null)vo.classList.add('err');return null}
+  if(i==null||o==null){c.innerHTML='';return null}
   if(o<=i){c.classList.add('err');c.textContent='Clock out must be after clock in';return null}
   const r={in:i,out:o};calc(r,e);c.innerHTML=`<b>= ${num(r.normal)} normal${r.ot?' + '+num(r.ot)+' OT':''}</b>${r.late?'<br>late '+r.late+' min':''}`;return{in:i,out:o}}
 
@@ -699,9 +774,9 @@ const CHG=[
  ['list','A day view you can scan','One line per person: clock in, clock out, a bar of their day against the shift, hours and status. Filter with one click.','Today: a long stack of large cards, one below the other.','timeline','You asked'],
  ['clock','Clock times in plain view','Clock in and clock out are shown for every person on every screen, as 07:30 AM. The time zone is named once at the top.','Today: only raw records like 2026-11-09 06:32:11+07:00, inside a card.','timeline','You asked'],
  ['layers','Buttons, and an Overall view','Each kind of hours is a button. Switch on one, several, or Overall. Overall shows "8 +3" and a thin split bar in each small cell.','Today: a drop-down, one kind of hours at a time.','grid','You asked'],
- ['pencil','Fix missing times on the row','Type the times, or press Use shift times, and save. The hours update at once. No second screen.','Today: File correction opens another screen for every person.','exc','You asked'],
+ ['pencil','Fix missing times on the row','Pick the times in a small time picker, or press Use shift times, and save. The hours update at once. No second screen.','Today: File correction opens another screen for every person.','exc','You asked'],
  ['umbrella','Convert to leave','If the person was away, turn the empty day into a leave request in two clicks. You see the leave balance first.','Today: not possible from this screen.','exc','You asked'],
- ['sparkles','Fix many at once','The screen spots patterns: a clock that was down, a rest day on the roster by mistake, people who forgot to clock out. One button fixes the group.','Today: 129 rows, one at a time.','exc','New idea'],
+ ['check','Fix several rows together','Tick the rows, then press one button: use shift times, convert to leave, mark as day off, or ask the people.','Today: every row is handled one at a time.','exc','New idea'],
  ['user','One person, whole period','Click any name: totals, every day, every clock time, and anything to fix, on one sheet.','Today: you piece it together from three tabs.','person','New idea'],
  ['flag','A clear path to payroll','A strip at the top shows the three jobs before payroll and how far along you are: fix missing times, approve overtime, close and send.','Today: a yellow warning bar.','timeline','New idea'],
 ];
@@ -711,10 +786,10 @@ const IDEAS=[
  ['pencil','Hand-typed times are marked','Any time typed in by a person carries a small "Edited" mark. Rest the mouse on it to see who typed it and when. Clock records and typed times never get mixed up.','In the mock-up'],
  ['keyboard','Keyboard for speed','Arrow keys move between days. "/" jumps to search. Tab moves from clock in to clock out to Save. Useful when fixing a long list.','Partly in the mock-up'],
  ['timer','Link quiet clocks to missing times','The Time clocks tab already shows clocks that have gone quiet. Add: how many missing times each quiet clock likely caused, with one button to fix them.','Idea'],
- ['upload','Undo the last import','Import already checks the file before saving. Add one button to take back the last import if it was the wrong file.','Idea'],
- ['download','Excel that matches the screen','Download Excel follows the buttons you switched on and adds clock-in and clock-out columns in the same 07:30 AM format.','Idea'],
+ ['upload','Undo the last import','Import already checks the file before saving. Add one button to take back the last import if it was the wrong file.','In the mock-up'],
+ ['download','Excel that matches the screen','Download Excel follows the buttons you switched on and adds clock-in and clock-out columns in the same 07:30 AM format.','In the mock-up'],
  ['bookmark','Remember my view','The screen remembers your filters and buttons. Save a view such as "Paint line, overtime only" and open it in one click.','Idea'],
- ['clock','Hours your way','A switch between 8.5 and 8 h 30 min for people who do not think in decimals.','Idea'],
+ ['clock','Hours your way','A switch between 8.5 and 8 h 30 min for people who do not think in decimals.','In the mock-up'],
  ['alert','Late and left early, on the same rows','The product already finds late arrivals and early leaving. Give them the same fix-on-the-row treatment: accept, excuse with a reason, or convert the missed part to half-day leave.','Idea'],
  ['calendar','Leave and public holidays in the grid','Today the Hours grid does not show that a person was on leave. The mock-up shows a Leave tag in the cell. Public holidays would get the same.','In the mock-up'],
  ['help','Plain words for the hour kinds','A small "?" on each kind of hours explains it with an example, in the same hover style used elsewhere in the product.','Idea'],
@@ -728,15 +803,22 @@ const QS=[
 ];
 function renderStatic(){
   $('#chg').innerHTML=CHG.map(([i,t,p,was,tab,tag])=>`<div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="n">${ic(i)}</span><h3>${t}</h3></div><p>${p}</p><p class="was">${was}</p><div class="foot"><span class="pill ${tag==='You asked'?'p':'ok'}">${tag}</span><button class="btn ghost sm" data-act="tab" data-tab="${tab}">See it ${ic('arrow')}</button></div></div>`).join('');
-  $('#ideas').innerHTML=IDEAS.map(([i,t,p,tag])=>`<div class="card idea"><span class="n">${ic(i)}</span><div><h4>${t}</h4><p>${p}</p><span class="pill ${tag.startsWith('Idea')?'def':'ok'}">${tag}</span></div></div>`).join('');
-  $('#qs').innerHTML=QS.map(([t,p],i)=>`<div class="q"><b>${i+1}</b><div><h4>${t}</h4><p>${p}</p></div></div>`).join('')}
+  $('#ideas').innerHTML=IDEAS.map(([i,t,p,tag])=>`<div class="card idea"><span class="n">${ic(i)}</span><div><h4>${t}</h4><p>${p}</p><span class="pill ${tag.startsWith('Idea')?'def':'ok'}">${tag}</span></div></div>`).join('');}
 
 /* ---------- wiring ---------- */
 let TAB='what';
-function refresh(){$$('[data-chrome]').forEach(x=>x.innerHTML=chrome(x.dataset.chrome));$$('[data-path]').forEach(x=>x.innerHTML=path());
-  if(TAB==='timeline')renderTimeline();if(TAB==='grid')renderGrid();if(TAB==='exc')renderExc();if(TAB==='person')renderPerson();renderDrawer()}
+function refresh(){tpClose();$$('[data-chrome]').forEach(x=>x.innerHTML=chrome(x.dataset.chrome));$$('[data-path]').forEach(x=>x.innerHTML=path());
+  if(TAB==='timeline')renderTimeline();if(TAB==='grid')renderGrid();if(TAB==='exc')renderExc();if(TAB==='person')renderPerson();if(TAB==='imp')renderImp();renderDrawer()}
 function setTab(t){TAB=t;$$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));closeDrawer();refresh();scrollTo({top:0})}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');
+  if(TP.inp&&!ev.target.closest('#tp')&&ev.target!==TP.inp)tpClose();
+  if(!b)return;const a=b.dataset.act;
+  if(a==='tp'){tpOpen(b);return}
+  if(a.startsWith('tp-')){const v=b.dataset.v;if(a==='tp-h'){TP.h=+v}else if(a==='tp-m'){TP.m=+v;if(TP.h==null)TP.h=12}else if(a==='tp-m1'){if(TP.h!=null)TP.m=(TP.m+ +v+60)%60}else if(a==='tp-ap')TP.ap=v;else if(a==='tp-clear'){TP.h=null;TP.m=0;TP.ap=null}else if(a==='tp-done'){const i=TP.inp;tpClose();i.focus();return}tpDraw();return}
+  if(a==='hm'){HM=b.dataset.v==='1';refresh();if($('#modal').classList.contains('on'))xlsOpen();return}
+  if(a==='xls'){xlsOpen();return}
+  if(a==='mclose'){$('#modal').classList.remove('on');return}
+  if(a==='imp'){IM.st=b.dataset.v;renderImp();if(IM.st==='undone')toast('Import taken back. 312 clock records removed.',false);return}
   if(a==='tab')setTab(b.dataset.tab);
   else if(a==='demo')toast('This part is not in the mock-up. It stays as it is today.',false,true);
   else if(a==='back'){if(D.back){Object.assign(D,D.back,{mode:'day',back:null});renderDrawer()}else closeDrawer()}
@@ -758,8 +840,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   else if(a==='bulk'){const items=allExc().filter(x=>X.sel.has(key(x.e,x.d)));X.sel.clear();apply(items,b.dataset.do==='shift'?'times':b.dataset.do)}
   else if(a==='undo'){if(UNDO){UNDO.forEach(u=>u.e.days[u.d]=JSON.parse(u.j));UNDO=null;$('#toast').classList.remove('on');refresh()}}
   else if(a.startsWith('fx-')){const{w,e,d}=formItem(b),sh=SH[e.sh];
-    if(a==='fx-shift'){const vi=$('[data-k=in]',w),vo=$('[data-k=out]',w);if(!vi.readOnly)vi.value=fmtT(sh.s);if(!vo.readOnly)vo.value=fmtT(sh.e);preview(w)}
-    else if(a==='fx-save'){const v=preview(w);if(v)apply([{e,d}],'times',v);else{const c=$('.calc',w);if(!c.classList.contains('err')){c.classList.add('err');c.textContent='Fill in the missing time first'}$$('.tin',w).forEach(x=>{if(!x.value)x.classList.add('err')});const f=$$('.tin',w).find(x=>!x.value||x.classList.contains('err'));if(f)f.focus()}}
+    if(a==='fx-shift'){const vi=$('[data-k=in]',w),vo=$('[data-k=out]',w);if(!vi.classList.contains('known'))vi.value=fmtT(sh.s);if(!vo.classList.contains('known'))vo.value=fmtT(sh.e);preview(w)}
+    else if(a==='fx-save'){const v=preview(w);if(v)apply([{e,d}],'times',v);else{const c=$('.calc',w);if(!c.classList.contains('err')){c.classList.add('err');c.textContent='Fill in the empty time'}$$('.tin',w).forEach(x=>{if(!x.value)x.classList.add('err')});const f=$$('.tin',w).find(x=>!x.value||x.classList.contains('err'));if(f)f.focus()}}
     else if(a==='fx-leave'){const lb=$('.leavebox',w);lb.hidden=!lb.hidden;if(!lb.hidden)$('.lk',lb).focus()}
     else if(a==='fx-leave-cancel')$('.leavebox',w).hidden=true;
     else if(a==='fx-leave-ok')apply([{e,d}],'leave',{leave:$('.lk',w).value});
@@ -767,11 +849,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
 });
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.xsel){t.checked?X.sel.add(t.dataset.xsel):X.sel.delete(t.dataset.xsel);renderExc()}else if(t.id==='ppick'){P.e=+t.value;renderPerson()}});
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='dq'){D.q=t.value;renderDrawer()}else if(t.classList.contains('tin'))preview(t.closest('.fixwrap'))});
-document.addEventListener('focusout',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('tin')&&!t.readOnly){const m=parseTime(t.value);if(m!=null)t.value=fmtT(m)}});
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('tin')&&!t.classList.contains('known')){const m=parseTime(t.value);if(m!=null)t.value=fmtT(m)}});
 document.addEventListener('keydown',ev=>{const typing=/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName);
-  if(ev.key==='Enter'&&ev.target.classList.contains('tin')){ev.preventDefault();$('[data-act=fx-save]',ev.target.closest('.fixwrap')).click();return}
+  if(TP.inp){if(ev.key==='Escape'){const i=TP.inp;tpClose();i.focus();return}if(ev.key==='Enter'&&!ev.target.closest('#tp')){ev.preventDefault();tpClose();return}}
+  if((ev.key==='Enter'||ev.key===' '||ev.key==='ArrowDown')&&ev.target.dataset&&ev.target.dataset.act==='tp'){ev.preventDefault();tpOpen(ev.target);return}
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('.main[role=button]')){ev.preventDefault();ev.target.click();return}
-  if(ev.key==='Escape'){if(typing)ev.target.blur();else closeDrawer();return}
+  if(ev.key==='Escape'){if($('#modal').classList.contains('on'))$('#modal').classList.remove('on');else if(typing)ev.target.blur();else closeDrawer();return}
   if(!D.open||D.mode!=='day'||typing)return;
   if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){D.d=Math.max(0,Math.min(ND-1,D.d+(ev.key==='ArrowLeft'?-1:1)));D.exp=new Set();renderDrawer()}
   else if(ev.key==='/'){ev.preventDefault();$('#dq').focus()}});
