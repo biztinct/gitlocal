@@ -30,7 +30,7 @@
     <div class="hud-group"><p t-if="!documents.length" class="hud-list-empty" t-esc="_t('Files shared in Chat appear here.')"/>
       <div t-foreach="documents" t-as="doc" t-key="doc.id" class="hud-doc-file">
         <b t-att-class="'hud-type '+doc.kind" t-esc="docType(doc.name)"/>
-        <button class="hud-doc-name" t-on-click="()=>this.openDocument(doc)"><strong t-esc="doc.name"/><small t-esc="fileStamp(doc)"/></button>
+        <button class="hud-doc-name" t-on-click="()=>this.openOriginal(doc)"><strong t-esc="doc.name"/><small t-esc="fileStamp(doc)"/></button>
         <input type="checkbox" role="switch" t-att-aria-label="_t('Read %s',doc.name)" t-att-checked="['waiting','reading','read','part','failed','unreadable'].includes(doc.state)"
           t-att-disabled="s.busy || s.offline || !docPermission(doc) || (['old','private','forgotten'].includes(doc.state) and !canReadFile(doc))"
           t-on-change="ev=>{ev.target.checked=!ev.target.checked;this.toggleFile(doc,true)}"/>
@@ -41,6 +41,21 @@
     <t t-set="doc" t-value="currentDocument"/>
     <t t-if="!doc"><h2 t-esc="_t('File unavailable')"/></t>
     <t t-elif="s.offline"><h2 t-esc="doc.name"/><p t-esc="_t('Connect to see what Huddle found.')"/></t>
+    <t t-elif="s.sheet==='docOriginal'">
+      <h2 class="hud-file-heading" t-esc="doc.name"/>
+      <small t-esc="who(doc.sender_id)+' · '+dayLabel(doc.uploaded.slice(0,10))+' · '+Math.ceil(doc.size/1024)+' KB'"/>
+      <t t-if="doc.attachment_id">
+        <t t-set="url" t-value="'/huddle/file/'+doc.attachment_id"/>
+        <a t-if="doc.mime.startsWith('image/')" t-att-href="url" target="_blank" rel="noopener"><img class="hud-preview" t-att-src="url" t-att-alt="doc.name"/></a>
+        <iframe t-elif="doc.mime==='application/pdf'" class="hud-preview hud-paper" t-att-src="url+'?preview=1'" t-att-title="doc.name"/>
+        <p t-else="" t-esc="_t('Open this file with an app on your device.')"/>
+        <a t-if="doc.mime==='application/pdf' or doc.mime.startsWith('image/')" class="hud-line" t-att-href="url+'?preview=1'" target="_blank" rel="noopener" t-esc="_t('Open original')"/>
+        <a class="hud-line" t-att-href="url+'?download=1'" t-att-download="doc.name" t-esc="_t('Download original')"/>
+      </t>
+      <p t-else="" t-esc="_t('File unavailable')"/>
+      <button class="hud-line" t-on-click="()=>this.openDocument(doc)" t-esc="_t('See what I found')"/>
+      <button class="hud-line" t-on-click="()=>this.sourceMessage({id:doc.message_id})" t-esc="_t('Go to conversation')"/>
+    </t>
     <t t-elif="s.sheet==='docPassage'">
       <button class="hud-doc-link" t-on-click="()=>{this.backFromPassage()}" t-esc="_t('Back')"/>
       <h2 t-esc="doc.name"/>
@@ -63,7 +78,8 @@
     </t>
     <t t-else="">
       <div class="hud-doc-title"><b t-att-class="'hud-type '+doc.kind" t-esc="docType(doc.name)"/><div><h2 t-esc="_t('What I found')"/><small t-esc="doc.name+' · '+(['read','part'].includes(doc.state)?_t('read %s',fileTotal(doc)):fileStamp(doc))"/></div></div>
-      <p t-if="!s.docReview and !s.error" role="status" t-esc="_t('Opening the file…')"/>
+      <button class="hud-doc-link" t-on-click="()=>this.openOriginal(doc)" t-esc="_t('Open original')"/>
+      <p t-if="!s.docReview and !s.error"  role="status" t-esc="_t('Opening the file…')"/>
       <t t-if="s.docReview">
         <div t-if="s.docReview.summary" class="hud-short"><strong t-esc="_t('In short')"/><p t-esc="s.docReview.summary"/></div>
         <button t-foreach="foundRows.filter(r=>r.kind==='clash' and r.state==='new')" t-as="row" t-key="row.id" class="hud-clash-box" t-on-click="()=>this.showDocClash(row)">

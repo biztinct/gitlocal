@@ -69,7 +69,9 @@ class DirectionAPI(models.AbstractModel):
         values['helper_ids'] = self._helpers(actor, lead, changes.get('helper_ids', old.helper_ids.ids))
         if any(field in values and values[field] != old[field] for field in ('target','current','measure','money')):
             values.update(number_at=now, number_by=actor.id)
+        people = old.owner_id | old.helper_ids
         row = self._save_item('goal',actor,goal_id,source_message_id,values)
+        self._alert((row.owner_id | row.helper_ids) - people, 'goal', row.name, row, actor)
         self._system(actor, _('%s updated the goal “%s”',actor.user_id.name,row.name) if goal_id
                      else _('%s added a goal: %s',actor.user_id.name,row.name), sys_kind='goal')
         return self._serialize(row)

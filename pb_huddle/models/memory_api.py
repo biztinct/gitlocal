@@ -158,10 +158,12 @@ class MemoryAPI(models.AbstractModel):
                 return dict(self._serialize(match), matched_existing=True)
         if not old or old.owner_id != owner:
             values['assigned_at'] = fields.Datetime.now()
+        previous_people = old.owner_id | old.helper_ids
         row = self._save_item('task', actor, task_id, source_message_id, values)
-        if 'assigned_at' in values:
+        added = (row.owner_id | row.helper_ids) - previous_people
+        if added:
             body = _('New task for you: %s · %s', row.name, row.day.strftime('%a %-d %b')) if row.day else _('New task for you: %s', row.name)
-            self._alert(owner, 'task', body, row, actor)
+            self._alert(added, 'task', body, row, actor)
         if task_id and prior_day != row.day and row.day:
             line = _('%s moved “%s” to %s', actor.user_id.name, row.name, row.day.strftime('%a %d %b'))
         else:
@@ -354,6 +356,10 @@ class MemoryAPI(models.AbstractModel):
         current = model.create(values)
         for row in current:
             self._change(row)
+            if kind == 'strategy':
+                prior = previous.filtered(lambda p: p.key == row.key)
+                self._alert((row.owner_id | row.helper_ids) - (prior.owner_id | prior.helper_ids),
+                            'strategy', row.title, row, actor)
         self._system(actor, _('%s updated the vision',actor.user_id.name) if kind=='vision'
                      else _('%s updated the strategy',actor.user_id.name), sys_kind='brief')
         return [self._serialize(row) for row in current]

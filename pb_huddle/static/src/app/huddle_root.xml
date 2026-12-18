@@ -45,7 +45,8 @@
               <button t-if="props.shell==='page'" type="button" class="hud-profile-trigger" t-on-click="openProfile" t-att-aria-label="_t('My profile')" t-att-title="_t('My profile')" ><img t-if="avatarUrl(s.me)" t-att-src="avatarUrl(s.me)" alt=""/><t t-else="" t-esc="s.me.name?.slice(0,1) || _t('Me')"/></button>
             </header>
             <div class="hud-strip" t-att-class="{online:s.fresh and !s.offline}" role="status"  t-if="s.offline || s.fresh" t-esc="s.offline?_t('No connection — showing what was saved'):_t('Back online')"/>
-            <div t-if="s.error and !s.sheet" role="alert" class="hud-strip"><span t-esc="s.error"/><button t-on-click="()=>s.error=''" t-esc="_t('Close')"/></div>
+            <button class="hud-strip" t-if="s.liveNotice and s.liveNotice.room===s.room.id" t-on-click="()=>{this.openAlert(s.liveNotice);s.liveNotice=null}" t-esc="s.liveNotice.title"/>
+            <div t-if="s.error and !s.sheet"  role="alert" class="hud-strip"><span t-esc="s.error"/><button t-on-click="()=>s.error=''" t-esc="_t('Close')"/></div>
             <t t-if="s.place==='chat'">
               <section class="hud-thread" t-ref="thread" t-on-scroll="onScroll" t-on-touchstart="threadPull" t-on-touchend="threadRelease">
                 <button t-if="s.catchUp" class="hud-catch" t-on-click="()=>this.open('catch')"><strong t-esc="catchTitle"/><span t-esc="catchParts"/></button>
@@ -141,7 +142,7 @@
       <select t-att-aria-label="_t('Room')" t-att-value="s.room.id" t-on-change="ev=>this.switchRoom(+ev.target.value)">
       <option t-foreach="s.boot.rooms" t-as="room" t-key="room.id" t-att-value="room.id" t-att-selected="room.id===s.room.id" t-esc="room.name"/></select></label><h3 t-esc="_t('Members')"/>
       <div t-foreach="people" t-as="m" t-key="m.id" class="hud-person">
-        <span class="hud-avatar" t-att-style="'background:'+colour(m)" ><img t-if="!s.offline and m.photo" t-att-src="avatarUrl(m)" alt=""/><t t-else="" t-esc="m.name[0]"/></span><span t-esc="m.name"/>
+        <span class="hud-avatar" t-att-style="'background:'+colour(m)" ><img t-if="!s.offline and m.photo" t-att-src="avatarUrl(m)" alt=""/><t t-else="" t-esc="m.name[0]"/></span><span><t t-esc="m.name"/><small t-if="admin" class="hud-channel" t-esc="m.channel"/></span>
         <small t-if="m.role==='admin'" t-esc="_t('Admin')"/>
         <button t-if="admin" t-att-aria-label="_t('Manage %s',m.name)" t-on-click="()=>{this.open('member');s.selected=m}">⋯</button>
       </div>
@@ -153,6 +154,8 @@
       <p class="hud-help" t-if="s.alertNotice or phoneHint" role="status" t-esc="s.alertNotice or phoneHint"/>
       <label><span t-esc="_t('Alert me about')"/><select t-att-value="s.me.alert_mode" t-on-change="ev=>this.pref('alert_mode',ev.target.value)">
         <option value="all" t-esc="_t('Everything')"/><option value="mine" t-esc="_t('Only what involves me')"/><option value="none" t-esc="_t('Nothing')"/></select></label>
+      <label><span t-esc="_t('Email me')"/><select t-att-value="s.me.alert_email" t-on-change="ev=>this.pref('alert_email',ev.target.value)">
+        <option value="auto" t-esc="_t('When phone alerts are off')"/><option value="always" t-esc="_t('Always')"/><option value="never" t-esc="_t('Never')"/></select></label>
       <label><span t-esc="_t('Show voice notes in')"/><select t-att-value="s.me.voice_lang" t-on-change="ev=>this.pref('voice_lang',ev.target.value)">
         <option value="en" t-esc="_t('English')"/><option value="spoken" t-esc="_t('The language spoken')"/></select></label>
       <button t-if="!installed" t-on-click="install" class="hud-line" t-esc="_t('Add Huddle to your home screen')"/>
@@ -183,7 +186,8 @@
       <button class="hud-primary" t-on-click="()=>this.roomAction('add')" t-esc="_t('Add')"/></t>
       <t t-else=""><h2 t-esc="_t('Invite sent to %s',s.invite.email)"/><button class="hud-primary" t-on-click="()=>this.roomAction('copyLink')" t-esc="_t('Copy invite link')"/>
         <button class="hud-line" t-on-click="()=>this.roomAction('resend')" t-esc="_t('Send again')"/></t></t>
-    <t t-elif="s.sheet==='member'"><h2 t-esc="s.selected.name"/><button class="hud-line" t-on-click="()=>this.roomAction('role',s.selected)" t-esc="s.selected.role==='admin'?_t('Make member'):_t('Make admin')"/>
+    <t t-elif="s.sheet==='member'"><h2 t-esc="s.selected.name"/>
+      <button t-if="admin and !s.selected.me" class="hud-line" t-att-disabled="s.form.nudged" t-on-click="nudge" t-esc="s.form.nudged?_t('Reminder queued'):_t('Nudge to turn on alerts')"/><button class="hud-line" t-on-click="()=>this.roomAction('role',s.selected)" t-esc="s.selected.role==='admin'?_t('Make member'):_t('Make admin')"/>
       <button t-if="s.selected.pending_invite" class="hud-line" t-on-click="pendingInvite" t-esc="_t('Copy invite link')"/>
       <button class="hud-danger hud-line" t-on-click="()=>s.sheet='removeMember'" t-esc="_t('Remove from room')"/></t>
     <t t-elif="s.sheet==='removeMember'"><h2 t-esc="_t('Remove %s from this room?',s.selected.name)"/><button class="hud-primary" t-on-click="()=>this.roomAction('remove',s.selected)" t-esc="_t('Remove')"/></t>

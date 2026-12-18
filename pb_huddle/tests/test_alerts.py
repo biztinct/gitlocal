@@ -116,9 +116,12 @@ class TestHuddleAlerts(TransactionCase):
         with self.assertRaises(AccessError):
             self.reader_api._op_push_check(self.room,self.member.id)
 
-    def test_100_morning_in_room_timezone(self):
-        now=fields.Datetime.to_datetime('2026-12-03 22:00:00')
+    def test_100_261_264_morning_in_person_timezone(self):
+        now=fields.Datetime.to_datetime('2026-12-03 21:00:00')
         self.member.room_id.tz='Australia/Sydney'
+        self.reader_api._op_boot('Australia/Sydney')
+        self.reader_api._op_boot('bad clock')
+        self.assertEqual(self.member.tz,'Australia/Sydney')
         today=self.api._local_time(self.member.room_id,now).date()
         self.api._op_task_save(self.room,'DEMO due',self.member.id,str(today))
         self.api._op_task_save(self.room,'DEMO late',self.member.id,str(today-timedelta(days=1)))
@@ -130,7 +133,7 @@ class TestHuddleAlerts(TransactionCase):
         with patch.object(fields.Datetime,'now',return_value=now):
             self.api._cron_hourly()
             self.api._cron_hourly()
-        self.assertCountEqual(self.alerts().mapped('kind'),['date','due','late'])
+        self.assertCountEqual(self.alerts().mapped('kind'),['date','morning'])
 
     def test_99_withdrawn_message_and_retention(self):
         self.member.alert_mode = 'all'
@@ -177,3 +180,73 @@ class TestHuddleAlerts(TransactionCase):
             self.reader_api._op_push_subscribe(**dict(data,endpoint='https://example.invalid/test'))
         self.reader_api._op_push_unsubscribe(data['endpoint'])
         self.assertFalse(self.api._rows('push.device').search_count([('endpoint','=',data['endpoint'])]))
+
+    def test_262_263_265_266_morning_boundaries(self):
+        now=fields.Datetime.to_datetime('2026-12-07 08:00:00')
+        self.member.tz='UTC'
+        self.actor.tz='Asia/Tokyo'
+        self.api._op_task_save(self.room,'DEMO earlier',self.member.id,'2026-12-01')
+        self.api._op_goal_save(self.room,'DEMO launch','2026-12-09',owner_id=self.member.id)
+        self.alerts().unlink()
+        with patch.object(fields.Datetime,'now',return_value=now):
+            self.api._cron_hourly()
+            self.assertFalse(self.actor.last_morning_date)
+            self.assertIn('1 late',self.alerts().body)
+            self.assertIn('1 goals',self.alerts().body)
+        self.alerts().unlink()
+        self.api._morning(self.member,now.date()+timedelta(days=1))
+        self.assertFalse(self.alerts())
+
+    def test_267_269_helper_reminder(self):
+        now=fields.Datetime.to_datetime('2026-12-07 08:00:00')
+        self.member.tz=self.actor.tz='UTC'
+        task=self.api._op_task_save(self.room,'DEMO early',self.actor.id,'2026-12-07',time='08:30')
+        self.api._op_task_save(self.room,'DEMO early',self.actor.id,'2026-12-07',task_id=task['id'],helper_ids=self.member.ids)
+        self.assertEqual(self.alerts().kind,'task')
+        self.assertFalse(self.api._rows('alert').search_count([('member_id','=',self.actor.id)]))
+        with patch.object(fields.Datetime,'now',return_value=now):
+            self.api._cron_sweep()
+            self.api._cron_sweep()
+        self.assertCountEqual(self.alerts().mapped('kind'),['task','soon'])
+        self.assertEqual(self.api._rows('alert').search_count([('member_id','=',self.actor.id),('kind','=','soon')]),1)
+
+    def test_270_273_279_280_mail_fallback(self):
+        self.reader.email=self.reader.login
+        mail=self.env['mail.mail'].sudo()
+        domain=[('email_to','=',self.reader.login)]
+        self.post('DEMO Reader private text')
+        self.api._cron_send_alerts()
+        row=mail.search(domain)
+        self.assertEqual(row.state,'outgoing')
+        for word in ('private text','DEMO','Odoo'):
+            self.assertNotIn(word,str(row.body_html)+row.subject)
+        self.post('DEMO Reader second')
+        self.api._cron_send_alerts()
+        self.assertEqual(mail.search_count(domain),1)
+        self.member.last_mail=False
+        self.api._cron_send_alerts()
+        self.assertEqual(mail.search_count(domain),2)
+        self.reader_api._op_push_subscribe(**self.device())
+        for mode,expected in [('auto',2),('never',2),('always',3)]:
+            self.member.write(dict(alert_email=mode,last_mail=False))
+            self.post('DEMO Reader device')
+            self.api._cron_send_alerts()
+            self.assertEqual(mail.search_count(domain),expected)
+
+    def test_274_277_channel_and_presence(self):
+        self.reader.email=self.reader.login
+        self.assertEqual(self.api._ser_member(self.member)['channel'],'Email only')
+        self.assertNotIn('channel',self.reader_api._ser_member(self.actor))
+        with self.assertRaises(AccessError):
+            self.reader_api._op_nudge(self.room,self.actor.id)
+        self.api._op_nudge(self.room,self.member.id)
+        with self.assertRaises(UserError):
+            self.api._op_nudge(self.room,self.member.id)
+        self.member.present_until=fields.Datetime.now()+timedelta(minutes=1)
+        with patch.object(type(self.env['bus.bus']),'_sendone') as send:
+            self.post('DEMO Reader here')
+            self.assertTrue(any(a.args[1]=='pb_huddle/notice' for a in send.call_args_list))
+            send.reset_mock()
+            self.member.alert_mode='none'
+            self.post('DEMO Reader quiet')
+            self.assertFalse(any(a.args[1]=='pb_huddle/notice' for a in send.call_args_list))

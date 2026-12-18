@@ -77,9 +77,11 @@ class HuddleAPI(models.AbstractModel):
         return (self.env.user.has_group('base.group_system')
                 or self.env.user.has_group('pb_hr_payroll_base.group_payroll_super_admin'))
 
-    def _op_boot(self):
+    def _op_boot(self, tz=None):
         user = self.env.user
         memberships = self._rows('member').search([('user_id', '=', user.id), ('room_id.active', '=', True)])
+        if isinstance(tz, str) and tz in pytz.all_timezones_set:
+            memberships.filtered(lambda m: m.tz != tz).write({'tz':tz})
         rooms = memberships.room_id
         joinable = self._rows('room').search([('id', 'not in', rooms.ids)]) if user.has_group('base.group_system') else self._rows('room')
         return {'uid': user.id, 'rooms': [{'id': r.id, 'name': r.name} for r in rooms],
@@ -157,7 +159,10 @@ class HuddleAPI(models.AbstractModel):
                   'pending_invite': bool(row.invite_sent_at and row.user_id.partner_id.signup_type == 'signup'
                                          and not row.user_id.login_date)}
         if me:
-            result.update(alert_mode=row.alert_mode, voice_lang=row.voice_lang)
+            result.update(alert_mode=row.alert_mode, alert_email=row.alert_email, voice_lang=row.voice_lang)
+        if row.room_id.member_ids.filtered(lambda m: m.user_id.id == self.env.uid and m.role == 'admin'):
+            phone = self._rows('push.device').search_count([('user_id','=',row.user_id.id)])
+            result['channel'] = self._channel(row, phone)
         return result
 
     def _ser_message(self, row):
@@ -226,11 +231,13 @@ class HuddleAPI(models.AbstractModel):
         self._change(actor)
         return {'last_seen': last_seen[0] or False}
 
-    def _op_prefs_save(self, room_id, alert_mode, voice_lang):
+    def _op_prefs_save(self, room_id, alert_mode, voice_lang, alert_email=None):
         actor = self._member(room_id, lock=True)
         if alert_mode not in ('all', 'mine', 'none') or voice_lang not in ('en', 'spoken'):
             raise UserError(_('Choose one of the available options.'))
-        actor.write({'alert_mode': alert_mode, 'voice_lang': voice_lang})
+        if alert_email is not None and alert_email not in ('auto','always','never'):
+            raise UserError(_('Choose an email option.'))
+        actor.write({'alert_mode': alert_mode, 'voice_lang': voice_lang, 'alert_email': alert_email or actor.alert_email})
         self._change(actor)
         return self._ser_member(actor)
 
@@ -399,7 +406,7 @@ class HuddleAPI(models.AbstractModel):
         (row.attachment_ids | row.audio_attachment_id).unlink()
         row.write({'removed': True, 'body': False, 'text_spoken': False, 'text_en': False,
                    'body_en': False, 'waveform': False, 'voice_empty_until': False, 'ai_excluded': True, 'ai_state': 'skip'})
-        self._rows('alert').search([('url','=',f'/huddle#{room_id}/message/{row.id}')]).write({'state':'skipped','body':row._alert_body()[:140]})
+        self._rows('alert').search([('url','=',f'/huddle#{room_id}/message/{row.id}')]).write({'state':'skipped','mail_pending':False,'body':row._alert_body()[:140]})
         self._change(row)
         return self._ser_message(row)
 

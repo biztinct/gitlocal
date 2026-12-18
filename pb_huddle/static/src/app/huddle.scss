@@ -1127,3 +1127,13 @@ body.hud-page {
 
 .hud-room-qr { display: block; width: 100%; max-width: 240px; height: auto; margin: 12px auto; }
 .hud-qr-download { display: block; text-align: center; text-decoration: none; }
+
+.hud {
+    .hud-preview { width: 100%; max-height: 53dvh; object-fit: contain; border: 1px solid var(--hud-line); border-radius: 14px; }
+    .hud-paper { height: 50dvh; }
+    .hud-file-heading { overflow-wrap: anywhere; }
+    .hud-channel { display: block; color: var(--hud-muted); }
+    a.hud-line { display: flex; align-items: center; min-height: 44px; width: 100%; color: var(--hud-primary);
+        border-bottom: 1px solid var(--hud-line); text-decoration: none; font-weight: 600; }
+    a.hud-line:hover { color: var(--hud-hover); background: var(--hud-soft); }
+}

@@ -101,6 +101,13 @@ export class HuddleRoot extends DirectionView {
         }
         this.uid = this.props.pageUserId || session.uid;
         this.prefix = "pb.huddle." + this.uid + ".";
+        this.onNotice = data => {
+            if (this.authorized && data.room === this.s.room?.id && data.member === this.s.me?.id) {
+                this.s.liveNotice = data;
+                clearTimeout(this.liveNoticeTimer);
+                this.liveNoticeTimer = setTimeout(()=>this.s.liveNotice=null,8000);
+            }
+        };
         this.onAlert = () => this.refreshAccess();
         this.onNet = async () => { await this.refreshAccess(); if (this.s.sheet?.startsWith("doc")) await this.refreshDocument(); };
         this.onOffline = () => {
@@ -173,6 +180,7 @@ export class HuddleRoot extends DirectionView {
             this.root.el.addEventListener("pointerdown", this.onActivity);
             this.root.el.addEventListener("keydown", this.onActivity);
             this.bus = this.env.services.bus_service;
+            this.bus?.subscribe("pb_huddle/notice", this.onNotice);
             this.bus?.subscribe("pb_huddle/poke", this.onPoke);
             this.bus?.subscribe("pb_huddle/file_progress", this.onFileProgress);
             this.bus?.start?.().catch(() => {});
@@ -191,6 +199,8 @@ export class HuddleRoot extends DirectionView {
             this.resize?.disconnect();
             clearInterval(this.poll);
             clearTimeout(this.longPress);
+            clearTimeout(this.liveNoticeTimer);
+            this.bus?.unsubscribe("pb_huddle/notice", this.onNotice);
             this.bus?.unsubscribe("pb_huddle/poke", this.onPoke);
             this.bus?.unsubscribe("pb_huddle/file_progress", this.onFileProgress);
             window.removeEventListener("hashchange", this.onAlert);
@@ -349,7 +359,7 @@ export class HuddleRoot extends DirectionView {
                 this.s.offline = true;
                 return;
             }
-            const boot = await call("boot");
+            const boot = await call("boot",{tz:Intl.DateTimeFormat().resolvedOptions().timeZone});
             if (this.dead) return;
             if (this.uid && this.uid !== boot.uid) {
                 for (const key of Object.keys(localStorage))

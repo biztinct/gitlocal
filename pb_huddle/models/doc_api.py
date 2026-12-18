@@ -136,7 +136,7 @@ class DocAPI(models.AbstractModel):
                            'places_total', 'places_read', 'attempts', 'read_at'], load=None)[0]
         finds = doc.find_ids
         new = finds.filtered(lambda f: f.state == 'new')
-        result.update(counts={kind: len(new.filtered(lambda f: f.kind == kind))
+        result.update(size=doc.attachment_id.file_size, mime=doc.attachment_id.mimetype, uploaded=fields.Datetime.to_string(doc.create_date), counts={kind: len(new.filtered(lambda f: f.kind == kind))
                               for kind in ('date', 'owe', 'task', 'decision', 'goal', 'strategy', 'clash')},
                       kept=len(finds.filtered(lambda f: f.state == 'kept' and f.kind != 'clash')),
                       locked_message=bool(doc.message_id.ai_excluded or doc.message_id.off_record),

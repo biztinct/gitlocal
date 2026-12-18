@@ -1,4 +1,4 @@
-const CACHE = "pb-huddle-19.0.10.0.0";
+const CACHE = "pb-huddle-19.0.11.0.0";
 const SHELL = "/huddle";
 const staticPath = (path) =>
     path.startsWith("/pb_huddle/static/") ||
@@ -84,7 +84,7 @@ async function roomRequest(method, args) {
     if (!response.ok || response.redirected) return false;
     return (await response.json()).result;
 }
-const alertLink = /^\/huddle#(\d+)\/(?:message|task|event|decision|minutes)\/\d+$/;
+const alertLink = /^\/huddle#(\d+)\/(?:message|task|event|decision|minutes|goal|brief|room)\/\d+$/;
 self.addEventListener("push", event => event.waitUntil((async () => {
     const data = event.data?.json();
     const match = typeof data?.url === "string" && data.url.match(alertLink);

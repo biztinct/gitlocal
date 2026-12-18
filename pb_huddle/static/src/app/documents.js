@@ -89,6 +89,10 @@ export class DocumentsView extends ProfileView {
             this.s.docReview = result || null;
         }
     }
+    openOriginal(doc) {
+        this.open("docOriginal");
+        this.s.docId = doc.id;
+    }
     async openDocument(doc, clash=false) {
         this.open("docReview");
         Object.assign(this.s,{docId:doc.id, docReview:null, docPassage:null, docMore:false, docPeople:null, docClashId:null});

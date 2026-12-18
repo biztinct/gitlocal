@@ -70,6 +70,10 @@ class TestHuddleRoutes(HttpCase):
         self.assertEqual(self.url_open('/huddle/file/%s'%file.id).status_code,404)
         self.authenticate(self.portal.login,self.password)
         self.assertEqual(self.url_open('/huddle/file/%s'%file.id).content,b'DEMO file')
+        download=self.url_open('/huddle/file/%s?download=1'%file.id)
+        self.assertEqual(download.content,b'DEMO file')
+        self.assertIn('no-store',download.headers['Cache-Control'])
+        self.assertIn('attachment',download.headers['Content-Disposition'])
         file2=self.env['ir.attachment'].sudo().create({'name':'DEMO unattached','raw':b'DEMO'})
         self.assertEqual(self.url_open('/huddle/file/%s'%file2.id).status_code,404)
 

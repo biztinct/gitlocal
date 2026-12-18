@@ -14,11 +14,7 @@ export class AlertsView extends HistoryView {
         this.s.alertEnabled = false;
         this.s.alertCard = false;
         try {
-            const key = this.prefix + "alert.visits";
-            const visits = Number(localStorage.getItem(key) || 0) + 1;
-            localStorage.setItem(key, String(visits));
-            this.s.alertCard = visits >= 2 && !localStorage.getItem(this.prefix + "alert.asked") && this.props.shell === "page";
-            if (this.s.alertCard) localStorage.setItem(this.prefix + "alert.asked", "1");
+            this.s.alertCard = Date.now() >= Number(localStorage.getItem(this.prefix + "alert.after") || 0);
             const worker = await navigator.serviceWorker?.getRegistration("/huddle");
             if (worker?.scope.endsWith("/huddle")) {
                 const sub = await worker.pushManager?.getSubscription();
@@ -26,6 +22,13 @@ export class AlertsView extends HistoryView {
                 if (this.s.alertEnabled) this.s.alertCard = false;
             }
         } catch { /* Storage can be unavailable in private browsing. */ }
+    }
+    laterAlerts() {
+        this.s.alertCard = false;
+        try { localStorage.setItem(this.prefix + "alert.after",String(Date.now()+7*86400000)); } catch {}
+    }
+    async nudge() {
+        if (await this.act("nudge", {member_id:this.s.selected.id})) this.s.form.nudged = true;
     }
     async togglePhone() {
         if (this.s.alertBusy || !this.authorized) return;
@@ -90,7 +93,7 @@ export class AlertsView extends HistoryView {
             }
         } catch { /* A direct link works without local storage. */ }
         const route = current.searchParams.get("open") || current.hash.slice(1) || saved?.route;
-        const match = route?.match(/^(\d+)\/(message|task|event|decision|minutes)\/(\d+)$/);
+        const match = route?.match(/^(\d+)\/(message|task|event|decision|minutes|goal|brief|room)\/(\d+)$/);
         return match ? {route,room:Number(match[1]),kind:match[2],id:Number(match[3]),member:saved?.route===route?saved.member:null} : null;
     }
     async openAlert(target) {
@@ -106,6 +109,11 @@ export class AlertsView extends HistoryView {
         if (target.room !== this.s.room?.id || (target.member && target.member !== this.s.me.id)) {
             this.s.error = _t("This room is private");
             return;
+        }
+        if (target.kind === "room") return this.go("today");
+        if (target.kind === "brief") {
+            this.s.briefTab = "plan";
+            return this.go(this.desktop ? "plan" : "brief");
         }
         if (target.kind === "message") return this.sourceMessage({id:target.id});
         if (target.kind === "minutes") return this.openMinutes(target.id);

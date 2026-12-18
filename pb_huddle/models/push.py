@@ -2,6 +2,10 @@ import base64
 import binascii
 import json
 import logging
+from html import escape
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from datetime import datetime, timezone
+from odoo.tools import email_normalize
 import re
 from datetime import timedelta
 from urllib.parse import urlsplit
@@ -36,13 +40,17 @@ class Alert(models.Model):
     _order = 'id'
 
     member_id = fields.Many2one('pb.huddle.member', required=True, ondelete='cascade', index=True)
-    kind = fields.Selection([(k, k.title()) for k in ('message','mention','task','vote','decision','date','due','late','minutes')], required=True)
+    kind = fields.Selection([(k, k.title()) for k in ('message','mention','task','vote','decision','date','due','late','minutes','goal','strategy','soon','morning','nudge')], required=True)
     title = fields.Char(required=True)
     body = fields.Char(required=True)
     url = fields.Char(required=True)
     tag = fields.Char(required=True)
     send_after = fields.Datetime(required=True, index=True)
     state = fields.Selection([('queued','Queued'),('sent','Sent'),('skipped','Skipped')], default='queued', required=True, index=True)
+    queued_at = fields.Datetime(default=fields.Datetime.now, index=True)
+    soon_key = fields.Char(index=True)
+    _once = models.Constraint('UNIQUE(soon_key)', 'This reminder was already queued.')
+    mail_pending = fields.Boolean(index=True)
     attempts = fields.Integer()
     delivered_device_ids = fields.Many2many('pb.huddle.push.device')
 
@@ -60,7 +68,7 @@ class DeliverySession(requests.Session):
 
 class AlertsAPI(models.AbstractModel):
     _inherit = 'pb.huddle.api'
-    _PUBLIC = (*AskAPI._PUBLIC, 'push_key', 'push_subscribe', 'push_unsubscribe', 'push_check')
+    _PUBLIC = (*AskAPI._PUBLIC, 'push_key', 'push_subscribe', 'push_unsubscribe', 'push_check', 'nudge')
 
     def _push_member(self, room_id=None):
         if room_id:
@@ -81,7 +89,7 @@ class AlertsAPI(models.AbstractModel):
         if not alert_id:
             return True
         row = self._rows('alert').search([('id','=',alert_id),('member_id','=',member.id)],limit=1)
-        return bool(row and row.state != 'skipped' and row.create_date >= member.joined_at
+        return bool(row and row.state != 'skipped' and (row.queued_at or row.create_date) >= member.joined_at
                     and self._receives(member,row.kind,fields.Datetime.now()))
 
     def _op_push_subscribe(self, endpoint, p256dh, auth, agent='', room_id=None, previous=None):
@@ -127,23 +135,34 @@ class AlertsAPI(models.AbstractModel):
         now = fields.Datetime.now()
         titles = {'message':_('New message'), 'mention':_('You were mentioned'), 'task':_('New task'),
                   'vote':_('New vote'), 'decision':_('Decision recorded'), 'date':_('Upcoming date'),
+                  'goal':_('You were added to a goal'), 'strategy':_('You were added to a strategy point'),
+                  'soon':_('Starting soon'), 'morning':_('Your day'), 'nudge':_('Turn on Huddle alerts'),
                   'due':_('Task due today'), 'late':_('Overdue task'), 'minutes':_('Meeting notes')}
         values = []
         for member in members:
-            if not self._receives(member, kind, now) or member == actor:
+            if member == actor or not self._eligible(member, kind):
+                continue
+            if kind in ('task','goal','strategy','mention') and member.present_until and member.present_until > now:
+                self.env['bus.bus']._sendone(member.user_id.partner_id, 'pb_huddle/notice',
+                    dict(room=member.room_id.id, member=member.id, title=titles[kind],
+                         kind=target._name.removeprefix('pb.huddle.'), id=target.id))
+                continue
+            if kind != 'nudge' and not self._receives(member, kind, now):
                 continue
             url = '/huddle#%d/%s/%d' % (member.room_id.id,target._name.removeprefix('pb.huddle.'),target.id)
-            values.append({'member_id':member.id,'kind':kind,'title':titles[kind],'body':body[:140],
+            values.append({'member_id':member.id,'soon_key':self.env.context.get('huddle_soon'),'mail_pending':kind in ('task','goal','strategy','mention','morning','nudge'),'kind':kind,'title':titles[kind],'body':body[:140],
                            'url':url,'tag':'huddle-%s-%s-%s' % (member.id,kind,target.id),
                            'send_after':now+timedelta(seconds=60 if kind=='message' else 0)})
         if values:
             self._rows('alert').create(values)
             self.env.ref('pb_huddle.cron_send_alerts')._trigger(at=values[0]['send_after'])
 
-    def _receives(self, member, kind, now):
+    def _eligible(self, member, kind):
         return (member.active and member.room_id.active and member.user_id.active and member.alert_mode != 'none'
-                and (kind != 'message' or member.alert_mode == 'all')
-                and (not member.present_until or member.present_until <= now))
+                and (kind != 'message' or member.alert_mode == 'all'))
+
+    def _receives(self, member, kind, now):
+        return self._eligible(member, kind) and (not member.present_until or member.present_until <= now)
 
     def _message_alerts(self, row):
         others = row.room_id.member_ids - row.author_id
@@ -163,12 +182,15 @@ class AlertsAPI(models.AbstractModel):
     def _deliver(self, batch, now):
         first, last = batch[0], batch[-1]
         member = first.member_id
-        if not self._receives(member,first.kind,now):
+        if first.kind == 'nudge':
             batch.write({'state':'skipped'})
+            return
+        if not self._receives(member,first.kind,now):
+            batch.write({'state':'skipped','mail_pending':False})
             return
         payload = {'title':first.title if len(batch)==1 else _('New messages'),'body':last.body[:140] if len(batch)==1 else _('%s new messages',len(batch)),
                    'tag':first.tag,'url':last.url,'member':member.id,'alert':last.id}
-        devices = self._rows('push.device').search([('user_id','=',member.user_id.id),('create_date','<=',last.create_date)])
+        devices = self._rows('push.device').search([('user_id','=',member.user_id.id),('create_date','<=',(last.queued_at or last.create_date)+timedelta(seconds=1))])
         retry = False
         for device in devices - first.delivered_device_ids:
             try:
@@ -198,22 +220,115 @@ class AlertsAPI(models.AbstractModel):
                                         ('create_date','<=',first.create_date+timedelta(seconds=60))])
             self._deliver(batch,now)
 
+        self._mail_alerts(now)
+
+    def _channel(self, member, phone):
+        if member.alert_mode != 'none':
+            if phone:
+                return _('Phone alerts on')
+            if member.alert_email != 'never' and email_normalize(member.user_id.email):
+                return _('Email only')
+        return _('Nothing yet')
+
+    def _op_nudge(self, room_id, member_id):
+        actor = self._member(room_id, lock=True, admin=True)
+        member = self._person(member_id, actor)
+        now = fields.Datetime.now()
+        if member == actor or member.alert_mode == 'none' or member.alert_email == 'never' or not email_normalize(member.user_id.email):
+            raise UserError(_('Email alerts are unavailable for this person.'))
+        if member.last_nudge and member.last_nudge > now - timedelta(days=1):
+            raise UserError(_('You already sent a reminder. Try again tomorrow.'))
+        self._alert(member, 'nudge', _('Turn on Huddle alerts'), actor.room_id, actor)
+        member.last_nudge = now
+        return True
+
+    def _mail_alerts(self, now):
+        pending = self._rows('alert').search([('mail_pending','=',True),('state','!=','queued')],limit=1000)
+        for member in pending.member_id:
+            batch = pending.filtered(lambda a: a.member_id == member)
+            address = email_normalize(member.user_id.email)
+            send = batch.filtered(lambda a: address and member.alert_email != 'never'
+                and self._eligible(member,a.kind) and (a.queued_at or a.create_date) >= member.joined_at
+                and (member.alert_email == 'always' or a.kind == 'nudge' or not a.delivered_device_ids))
+            (batch - send).write({'mail_pending':False})
+            if member.last_mail and member.last_mail > now - timedelta(minutes=10):
+                send = send.filtered(lambda a: a.kind == 'morning')
+            if not send:
+                continue
+            labels = {'task':_('Tasks'), 'goal':_('Goals'), 'strategy':_('Strategy points'),
+                      'mention':_('Mentions'), 'morning':_('Morning notes'), 'nudge':_('Reminders')}
+            lines = [_('%s: %s',labels[k],send.mapped('kind').count(k)) for k in sorted(set(send.mapped('kind')))]
+            if 'nudge' in send.mapped('kind'):
+                lines.append(_('Open Room and turn on Alerts on this phone.'))
+            # No room, person, message or task text in mail, even for unverified addresses.
+            body = ''.join('<p>%s</p>' % escape(str(line)) for line in lines)
+            link = 'https://payobook.com/huddle#%s/room/%s' % (member.room_id.id, member.room_id.id)
+            self.env['mail.mail'].sudo().create(dict(
+                subject=_('Huddle: %s new for you',len(send)), email_to=address, auto_delete=True,
+                body_html=body + '<p><a href="%s">%s</a></p>' % (link, escape(str(_('Open Huddle'))))))
+            send.write({'mail_pending':False})
+            member.last_mail = now
+
+    def _clock(self, member):
+        try:
+            return ZoneInfo(member.tz or member.room_id.tz)
+        except (ZoneInfoNotFoundError, ValueError):
+            return ZoneInfo(member.room_id.tz)
+
+    def _morning(self, member, today):
+        room = member.room_id
+        tomorrow = today + timedelta(days=1)
+        tasks = self._rows('task').search([('room_id','=',room.id),('state','=','open'),
+            ('day','<=',today), *self._mine_domain(member)], order='day desc,id')
+        due = tasks.filtered(lambda t: t.day == today)
+        late = (tasks - due).filtered(lambda t: today.weekday()==0 or (today-t.day).days <= 3)
+        dates = self._rows('event').search([('room_id','=',room.id),('day','in',[today,tomorrow]),
+                                            ('attendee_ids','in',member.ids)])
+        for event in dates.filtered(lambda e:e.day==tomorrow):
+            self._alert(member,'date',_('Tomorrow: %s',event.name),event)
+        dates = dates.filtered(lambda e:e.day==today)
+        goals = self._rows('goal')
+        if today.weekday()==0:
+            goals = goals.search([('room_id','=',room.id),('owner_id','=',member.id)]).filtered(
+                lambda g: (g.target_day and today <= g.target_day <= today+timedelta(days=7)) or
+                (g.measure and (g.number_at or g.create_date).date() <= today-timedelta(days=7)))
+        first = due[:1] or late[:1] or dates[:1] or goals[:1]
+        if first:
+            line = _('Today: %s due · %s late · %s dates',len(due),len(late),len(dates))
+            if goals:
+                line += _(' · %s goals',len(goals))
+            self._alert(member,'morning',line+' · '+first.name,room)
+
+    def _cron_sweep(self):
+        super()._cron_sweep()
+        now = fields.Datetime.now()
+        for kind in ('task','event'):
+            domain = [('time','!=',False),('day','>=',now.date()-timedelta(days=1)),
+                      ('day','<=',now.date()+timedelta(days=2))]
+            if kind == 'task':
+                domain.append(('state','=','open'))
+            for item in self._rows(kind).search(domain):
+                if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',item.time):
+                    continue
+                people = item.owner_id | item.helper_ids if kind == 'task' else item.attendee_ids
+                for member in people:
+                    local = datetime.combine(item.day,datetime.strptime(item.time,'%H:%M').time(),self._clock(member))
+                    remaining = local.astimezone(timezone.utc).replace(tzinfo=None)-now
+                    if not timedelta() < remaining <= timedelta(minutes=30):
+                        continue
+                    # A single flag would silence later time zones and new helpers.
+                    key = '%s/%s/%s/%s/%s' % (kind,item.id,item.day,item.time,member.id)
+                    if not self._rows('alert').search_count([('soon_key','=',key)]):
+                        self.with_context(huddle_soon=key)._alert(member,'soon',item.time+' · '+item.name,item)
+
     def _cron_hourly(self):
         super()._cron_hourly()
         now = fields.Datetime.now()
-        for room in self._rows('room').search([]):
-            local = self._local_time(room,now)
-            today = local.date()
-            if local.hour < 9 or room.last_morning_date == today or not room.member_ids:
-                continue
-            self._lock_room(room)
-            room.last_morning_date = today
-            for event in self._rows('event').search([('room_id','=',room.id),('day','=',today+timedelta(days=1)),('reminded','=',False)]):
-                body = _('Tomorrow %s: %s',event.time,event.name) if event.time else _('Tomorrow: %s',event.name)
-                self._alert(event.attendee_ids,'date',body,event)
-                event.reminded = True
-            for task in self._rows('task').search([('room_id','=',room.id),('state','=','open'),('day','in',[today,today-timedelta(days=1)])]):
-                due = task.day == today
-                self._alert(task.owner_id,'due' if due else 'late',_('Due today: %s',task.name) if due else _('Late: %s',task.name),task)
+        for member in self._rows('member').search([('room_id.active','=',True),('alert_mode','!=','none')]):
+            local = now.replace(tzinfo=timezone.utc).astimezone(self._clock(member))
+            if local.hour == 8 and member.last_morning_date != local.date():
+                self._lock_room(member.room_id)
+                self._morning(member,local.date())
+                member.last_morning_date = local.date()
         self._rows('alert').search([('create_date','<',now-timedelta(days=7))],limit=2000).unlink()
         self._rows('ai.log').search([('at','<',now-timedelta(days=180))],limit=2000).unlink()

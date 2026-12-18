@@ -16,6 +16,11 @@ class Member(models.Model):
     catch_up_since = fields.Datetime()
     last_seen_at = fields.Datetime()
     present_until = fields.Datetime()
+    tz = fields.Char()
+    last_morning_date = fields.Date()
+    last_nudge = fields.Datetime(groups='base.group_no_one')
+    last_mail = fields.Datetime(groups='base.group_no_one')
+    alert_email = fields.Selection([('auto','When phone alerts are off'), ('always','Always'), ('never','Never')], default='auto', required=True, groups='base.group_no_one')
     alert_mode = fields.Selection([
         ('all', 'Everything'), ('mine', 'Only what involves me'), ('none', 'Nothing'),
     ], default='mine', required=True)

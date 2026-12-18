@@ -197,7 +197,11 @@ class HuddleController(http.Controller):
             stream = request.env['ir.binary']._get_image_stream_from(attachment, 'raw', width=width)
         else:
             stream = attachment._to_http_stream()
-        response = stream.get_response(as_attachment=not inline)
+        if attachment.mimetype == 'application/pdf' and kw.get('preview') == '1':
+            inline = True
+        response = stream.get_response(as_attachment=not inline or kw.get('download') == '1')
+        if inline and attachment.mimetype == 'application/pdf':
+            response.headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'self'"
         response.headers['Cache-Control'] = 'private, no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         return response
