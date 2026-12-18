@@ -65,3 +65,12 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
 - pb_me_attendance_review is under the owner's ATTREVIEW-V2 hold: its small stage 1 part waits with that row.
 - Next: server clone check (with the LIVE pb_me_attendance_review version beside the new modules),
   then ask the owner, then `tools/release.sh risky pb_wf_kit pb_attendance_flow pb_time_hub pb_ess_workforce upgrade`.
+
+## 19 Dec 2026, 7:50 am — stage 1 LIVE on all five
+
+- Owner approved release and lifted the ATTREVIEW-V2 hold; one combined risky release
+  (pbrel-20261218-204049-49600), RESULT OK, about 557s down.
+- Route migration: payobook / template / p0clone changed; **rize and sudima have edited routes and
+  were left alone** (rize: default with independence off; sudima: manager review → HR for every fix).
+  Open owner question: give rize the new step ("Their manager, or HR", own day always waits)?
+- Next: stage 2 (convert to leave, day off, absent).
