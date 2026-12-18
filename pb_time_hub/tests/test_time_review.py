@@ -167,6 +167,14 @@ class TestTimeReview(TransactionCase):
         self.assertEqual(col[:6], [None] * 6)
         self.assertIn('06:00 PM', col[-1])
 
+    def test_morning_evidence_is_not_a_previous_day_clock_in(self):
+        day = date(2026, 11, 1)
+        cell = {'punches': [], 'issues': ['Check time']}
+        col = clock_columns(day, cell, [(7.5, 16.5, False, 'published')], 'UTC',
+                            [], [datetime(2026, 11, 2, 7, 20), datetime(2026, 11, 2, 15, 55)])
+        self.assertEqual(col[9], '07:20 AM (+1)')
+        self.assertEqual(col[:3], [None, None, None])
+
     def test_empty_export_and_time_formats(self):
         export = self.review.export_period('2026-11-01', '2026-11-30', self.filters, search='DEMO-no-such-person')
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(export['content']))) as z:

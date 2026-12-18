@@ -51,10 +51,11 @@ def clock_columns(day, cell, templates, zone, today, tomorrow):
     roster = ', '.join(dict.fromkeys(t[3].capitalize() for t in templates)) or 'No roster'
     if len(windows) > 1:
         roster += ' (multiple)'
-    # Restrict neighbouring clock evidence to the overnight window.
+    # Match the Timesheets evidence window even if a night shift was rostered as a day.
     cutoff = max((b for _, b in sessions if b), default=None)
-    if cutoff is None and windows and windows[-1][1].date() > day:
-        cutoff = max(windows[-1][1], midnight + timedelta(days=1, hours=9, minutes=30))
+    if cutoff is None and windows:
+        early_day = today and min(today).hour < 12 and windows[-1][1].date() == day
+        cutoff = midnight + timedelta(days=1, minutes=300 if early_day else 570)
     taps = sorted(set(today) | {v for v in tomorrow if cutoff and v <= cutoff})
     if sessions:
         status = 'Prior record' if cell.get('prior_attendance') else 'Saved'
@@ -63,7 +64,8 @@ def clock_columns(day, cell, templates, zone, today, tomorrow):
     else:
         status = 'Unpaired' if taps else 'No punches'
         # A single observed tap near exactly one boundary is provisional, never paid time.
-        if len(taps) == 1 and opening and roster == 'Published' and cell['issues']:
+        if (len(taps) == 1 and opening and roster == 'Published' and cell['issues']
+                and (taps[0].date() == day or closing.date() > day)):
             near_in = abs(taps[0] - opening) <= timedelta(hours=1)
             near_out = abs(taps[0] - closing) <= timedelta(hours=1)
             if near_in != near_out:
@@ -216,7 +218,6 @@ def attendance_workbook(data, holidays, holiday_rows):
            for dept, members in sorted(groups.items())),
           'Headcounts count each employee once within their department.', LABELS)
 
-
     days = [date.fromisoformat(d['date']) for d in data['calendar']]
     holiday_dates = {d for mapping in holidays.values() for d in mapping}
     formats = {}
@@ -315,7 +316,7 @@ def attendance_workbook(data, holidays, holiday_rows):
         ['Local times', 'Time zone is the attendance policy zone or the employee schedule zone. Minutes are shown without seconds. (+1) means the following day.'],
         ['Punch-in and punch-out', 'Saved attendance takes priority. Prior record means a recalculation is needed for recorded hours. Check the message on that date.'],
         ['For review', 'A single reading within one hour of just one published shift boundary is shown on that side. Confirm its direction. This does not create attendance.'],
-        ['Clock records', 'Individual clock readings can include the following morning for night shifts. An unpaired reading can belong to a neighbouring shift. Check both dates.'],
+        ['Clock records', 'Individual readings can include the following morning to help identify night shifts. A reading marked (+1) can belong to a neighbouring shift. Check both dates.'],
         ['Roster', 'Roster start and end are configured shift times. Draft shifts have not been published. Multiple shifts or attendance pairs are listed separately in the last detail columns.'],
         ['Durations', 'Totals show hours and minutes, including durations over 24 hours. Each total uses the source hours, so adding rounded minutes can give a different result.'],
         ['Overtime worked', 'Includes draft, submitted and approved overtime. Night hours are shown separately.'],
