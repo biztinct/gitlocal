@@ -56,3 +56,12 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
 - Owner: **"HR" = everyone with HR or payroll rights** (as built); a client can name a person on their
   Approvals set-up.
 - Fix round 2 (last) launched: STAGE1_FIX2_BRIEF.md.
+
+## 19 Dec 2026, 1:20 am — stage 1 on main
+
+- Fix round 2 done; third independent check: ship (STAGE1_CHECK3.md). Rebased onto origin/19.1
+  (conflicts: two manifest versions → pb_time_hub 19.0.1.7.1, pb_me_attendance_review 19.0.1.3.1).
+- Re-test after rebase (Sonnet): 358 tests green in five suites; pb_ess_workforce 9 old failures, same on main.
+- pb_me_attendance_review is under the owner's ATTREVIEW-V2 hold: its small stage 1 part waits with that row.
+- Next: server clone check (with the LIVE pb_me_attendance_review version beside the new modules),
+  then ask the owner, then `tools/release.sh risky pb_wf_kit pb_attendance_flow pb_time_hub pb_ess_workforce upgrade`.
