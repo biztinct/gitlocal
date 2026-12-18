@@ -231,6 +231,7 @@ class TestPortalReview(TransactionCase):
         res = self.team._handle({'op': 'timesheets', 'from': str(self.day), 'to': str(self.day)})
         row = res['rows'][0]
         self.assertEqual((row['late'], row['ded'], row['pol'], row['cat']), (0, 0, self.policy.id, 'worker'))
+        self.assertFalse(row['live'])  # a past, counted day is never "At work"
         book = res['rules'][str(self.policy.id)]
         self.assertEqual(book['name'], 'Policy test')
         self.assertEqual(book['bands']['worker'], [

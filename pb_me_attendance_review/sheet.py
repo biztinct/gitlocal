@@ -135,6 +135,9 @@ class TeamTimesheets(models.Model):
                            (not rules[day] or proof.get('work_rules_id') == rules[day].id))
             if r.id in excused or (not att and r.pb_calculation_status == 'Paid holiday without punches' and not flag):
                 continue
+            # live: waiting only because today's shift is not counted yet (not
+            # an approval or a recalculation). The screen says "At work" for it.
+            live = False
             if r.state == 'completed' or key in frozen or day in closed or policy.state != 'active':
                 state, kind = 'check', 'locked'
             elif key in pending or flag.get('status') == 1 or r.id in queued:
@@ -145,6 +148,7 @@ class TeamTimesheets(models.Model):
                 state = 'check'
             elif not current:
                 state = 'wait' if not flag else 'check'
+                live = state == 'wait' and day == datetime.now(tz).date()
             else:
                 state = 'ready'
             # Hash the evidence again on submission. A new swipe, shift,
@@ -200,7 +204,8 @@ class TeamTimesheets(models.Model):
                 pol=policy.id, cat=proof.get('category') or r.pb_category or emp.pb_attendance_category or '',
                 by=prior.create_uid.name if state == 'yes' else '',
                 # A team manager may only reopen their own confirmations.
-                mine=bool(state == 'yes' and prior.create_uid == self.env.user)))
+                mine=bool(state == 'yes' and prior.create_uid == self.env.user),
+                live=live and state == 'wait'))
         return output
 
     def _rule_book(self, policy_ids):
