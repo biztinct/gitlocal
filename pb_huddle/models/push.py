@@ -40,7 +40,7 @@ class Alert(models.Model):
     _order = 'id'
 
     member_id = fields.Many2one('pb.huddle.member', required=True, ondelete='cascade', index=True)
-    kind = fields.Selection([(k, k.title()) for k in ('message','mention','task','vote','decision','date','due','late','minutes','goal','strategy','soon','morning','nudge')], required=True)
+    kind = fields.Selection([(k, k.title()) for k in ('message','mention','task','vote','decision','date','due','late','minutes','goal','strategy','soon','morning','nudge','reply','reminder')], required=True)
     title = fields.Char(required=True)
     body = fields.Char(required=True)
     url = fields.Char(required=True)
@@ -133,7 +133,7 @@ class AlertsAPI(models.AbstractModel):
 
     def _alert(self, members, kind, body, target, actor=None):
         now = fields.Datetime.now()
-        titles = {'message':_('New message'), 'mention':_('You were mentioned'), 'task':_('New task'),
+        titles = {'reply':_('New reply'), 'message':_('New message'), 'mention':_('You were mentioned'), 'task':_('New task'),
                   'vote':_('New vote'), 'decision':_('Decision recorded'), 'date':_('Upcoming date'),
                   'goal':_('You were added to a goal'), 'strategy':_('You were added to a strategy point'),
                   'soon':_('Starting soon'), 'morning':_('Your day'), 'nudge':_('Turn on Huddle alerts'),
@@ -142,15 +142,15 @@ class AlertsAPI(models.AbstractModel):
         for member in members:
             if member == actor or not self._eligible(member, kind):
                 continue
-            if kind in ('task','goal','strategy','mention') and member.present_until and member.present_until > now:
+            present = kind in ('task','goal','strategy','mention','reply') and member.present_until and member.present_until > now
+            if present:
                 self.env['bus.bus']._sendone(member.user_id.partner_id, 'pb_huddle/notice',
                     dict(room=member.room_id.id, member=member.id, title=titles[kind],
                          kind=target._name.removeprefix('pb.huddle.'), id=target.id))
-                continue
-            if kind != 'nudge' and not self._receives(member, kind, now):
+            if not present and kind != 'nudge' and not self._receives(member, kind, now):
                 continue
             url = '/huddle#%d/%s/%d' % (member.room_id.id,target._name.removeprefix('pb.huddle.'),target.id)
-            values.append({'member_id':member.id,'soon_key':self.env.context.get('huddle_soon'),'mail_pending':kind in ('task','goal','strategy','mention','morning','nudge'),'kind':kind,'title':titles[kind],'body':body[:140],
+            values.append({'member_id':member.id,'state':'skipped' if present else 'queued','soon_key':self.env.context.get('huddle_soon'),'mail_pending':not present and kind in ('task','goal','strategy','mention','morning','nudge'),'kind':kind,'title':titles[kind],'body':body[:140],
                            'url':url,'tag':'huddle-%s-%s-%s' % (member.id,kind,target.id),
                            'send_after':now+timedelta(seconds=60 if kind=='message' else 0)})
         if values:
@@ -164,13 +164,16 @@ class AlertsAPI(models.AbstractModel):
     def _receives(self, member, kind, now):
         return self._eligible(member, kind) and (not member.present_until or member.present_until <= now)
 
-    def _message_alerts(self, row):
+    def _message_alerts(self, row, explicit=False):
+        if any(t['kind']=='me' for t in row.mentions or []) and row.author_id.alert_mode != 'none':
+            self._op_remind_me(row.room_id.id,row.id,60)
         others = row.room_id.member_ids - row.author_id
         for member in others:
             name = member.user_id.name.strip()
             words = [name, name.split()[0]] if name else []
-            mentioned = any(re.search(r'(?<!\w)' + re.escape(word) + r'(?!\w)', row.body or '', re.I) for word in words)
-            self._alert(member, 'mention' if mentioned else 'message', row._alert_body(mentioned), row, row.author_id)
+            # Legacy clients omit mentions. New clients always send the selected IDs.
+            mentioned = any(member.id in tag['people'] for tag in (row.mentions or [])) if explicit else any(re.search(r'(?<!\w)' + re.escape(word) + r'(?!\w)', row.body or '', re.I) for word in words)
+            self._alert(member, 'mention' if mentioned else 'reply' if row.reply_to_id.author_id == member else 'message', row._alert_body(mentioned), row, row.author_id)
 
     def _send_push(self, device, payload):
         params = self.env['ir.config_parameter'].sudo()
@@ -330,5 +333,5 @@ class AlertsAPI(models.AbstractModel):
                 self._lock_room(member.room_id)
                 self._morning(member,local.date())
                 member.last_morning_date = local.date()
-        self._rows('alert').search([('create_date','<',now-timedelta(days=7))],limit=2000).unlink()
+        self._rows('alert').search([('create_date','<',now-timedelta(days=30))],limit=2000).unlink()
         self._rows('ai.log').search([('at','<',now-timedelta(days=180))],limit=2000).unlink()

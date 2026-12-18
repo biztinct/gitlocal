@@ -1,4 +1,4 @@
-import { DirectionView } from "@pb_huddle/app/direction";
+import { ConversationView } from "@pb_huddle/app/conversation";
 import { VoicePlayer } from "@pb_huddle/app/voice";
 import { memoryKinds } from "@pb_huddle/app/memory";
 import { onMounted, onWillUnmount, useRef, useState, useEffect } from "@odoo/owl";
@@ -23,7 +23,7 @@ const save = (key, value) => {
     }
 };
 
-export class HuddleRoot extends DirectionView {
+export class HuddleRoot extends ConversationView {
     static template = "pb_huddle.Root";
     static components = { VoicePlayer };
     static props = { shell: { type: String, optional: true }, pageUserId: { type: Number, optional: true }, "*": true };
@@ -454,6 +454,7 @@ export class HuddleRoot extends DirectionView {
         }
         Object.assign(this.s, {
             phase: "ready",
+            alerts:data.alerts||[], stars:data.stars||[], pinned:data.pinned||[],
             records: data.records || {},
             pulse: data.pulse || {},
             briefKinds: data.brief_kinds || [],
@@ -504,6 +505,7 @@ export class HuddleRoot extends DirectionView {
                 return;
             }
             const { changed, gone } = updates;
+            Object.assign(this.s,{alerts:updates.alerts||[],stars:updates.stars||[],pinned:updates.pinned||[]});
             this.s.room.sample_room = updates.sample_room;
             if (updates.task_groups) this.s.taskGroups = updates.task_groups;
             this.s.pulse = updates.pulse || {};
@@ -605,6 +607,8 @@ export class HuddleRoot extends DirectionView {
     }
     onDraft(ev) {
         this.s.draft = ev.target.value;
+        this.s.confirmAll=false;
+        this.suggestTag(ev.target);
         save(this.key("draft"), this.s.draft);
     }
     composerKey(e) {
@@ -627,7 +631,18 @@ export class HuddleRoot extends DirectionView {
                 this.s.error = _t("Needs a connection");
                 return;
             }
+            const mentions=this.s.tags.filter(t=>body.includes(t.text));
+            if (/@everyone\b/i.test(body) && !mentions.some(t=>t.kind==='all')) {
+                if (!body.includes('@everyone')) { this.s.error=_t("Choose @everyone from the list."); return; }
+                mentions.push({kind:"all",id:0,text:"@everyone"});
+            }
+            if (mentions.some(t=>t.kind==="all") && !this.s.confirmAll) {
+                this.s.tagQuery=null;
+                this.open("everyone");
+                return;
+            }
             this.s.pending.push({
+                mentions,
                 client_uid: crypto.randomUUID(),
                 body,
                 reply_to_id: this.s.reply?.id || null,
@@ -638,6 +653,9 @@ export class HuddleRoot extends DirectionView {
             });
             save(this.key("outbox"), this.s.pending);
         }
+        this.s.tags=[];
+        this.s.tagQuery=null;
+        this.s.confirmAll=false;
         this.s.draft = "";
         save(this.key("draft"), "");
         this.s.files = [];

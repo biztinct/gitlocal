@@ -344,7 +344,7 @@ class HuddleAPI(models.AbstractModel):
             self._system(actor, _('%s changed the room role for %s', actor.user_id.name, member.user_id.name), sys_kind='member')
         return self._ser_member(member)
 
-    def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, **extra):
+    def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, mentions=None, **extra):
         try:
             client_uid = str(UUID(client_uid))
         except (ValueError, AttributeError, TypeError):
@@ -365,6 +365,7 @@ class HuddleAPI(models.AbstractModel):
             raise AccessError(_('Choose the files again.'))
         excluded = bool(off_record or no_read or not actor.room_id.ai_on)
         row = messages.create(dict(
+            mentions=self._mention_targets(actor, body, mentions) if mentions is not None else False,
             room_id=actor.room_id.id, author_id=actor.id, client_uid=client_uid, body=body.strip(),
             off_record=bool(off_record), ai_excluded=excluded, ai_state='skip' if excluded or extra.get('kind') == 'voice' else 'waiting',
             reply_to_id=self._in_room('message', reply_to_id, actor).id if reply_to_id else False,
@@ -372,13 +373,13 @@ class HuddleAPI(models.AbstractModel):
         pending.attachment_id.write({'res_model': row._name, 'res_id': row.id})
         pending.unlink()
         self._register_docs(row, files_private)
-        self._message_alerts(row)
+        self._message_alerts(row, explicit=mentions is not None)
         self._change(row)
         return row
 
-    def _op_post(self, room_id, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False):
+    def _op_post(self, room_id, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, mentions=None):
         actor = self._member(room_id, lock=True)
-        return self._ser_message(self._post(actor, client_uid, body, reply_to_id, off_record, attachment_ids, no_read=no_read, files_private=files_private))
+        return self._ser_message(self._post(actor, client_uid, body, reply_to_id, off_record, attachment_ids, no_read=no_read, files_private=files_private, mentions=mentions))
 
     def _own_message(self, actor, message_id):
         row = self._in_room('message', message_id, actor)
@@ -393,7 +394,7 @@ class HuddleAPI(models.AbstractModel):
         if row.kind != 'text' or now - row.create_date > timedelta(minutes=EDIT_MINUTES):
             raise UserError(_('The time to edit this message has passed.'))
         excluded = row.ai_excluded or not actor.room_id.ai_on
-        row.write({'body': self._text(body, MAX_MESSAGE), 'edited_at': now, 'body_en': False, 'lang_code': False,
+        row.write({'mentions':[t for t in (row.mentions or []) if t['text'] in body], 'body': self._text(body, MAX_MESSAGE), 'edited_at': now, 'body_en': False, 'lang_code': False,
                    'ai_excluded': excluded, 'ai_state': 'skip' if excluded else 'waiting', 'ai_attempts': 0})
         for alert in self._rows('alert').search([('url','=',f'/huddle#{room_id}/message/{row.id}'),('state','=','queued')]):
             alert.body = row._alert_body(alert.kind == 'mention')[:140]
@@ -404,9 +405,9 @@ class HuddleAPI(models.AbstractModel):
         actor = self._member(room_id, lock=True)
         row = self._own_message(actor, message_id)
         (row.attachment_ids | row.audio_attachment_id).unlink()
-        row.write({'removed': True, 'body': False, 'text_spoken': False, 'text_en': False,
+        row.write({'mentions':False,'pinned':False,'reactions':False,'removed': True, 'body': False, 'text_spoken': False, 'text_en': False,
                    'body_en': False, 'waveform': False, 'voice_empty_until': False, 'ai_excluded': True, 'ai_state': 'skip'})
-        self._rows('alert').search([('url','=',f'/huddle#{room_id}/message/{row.id}')]).write({'state':'skipped','mail_pending':False,'body':row._alert_body()[:140]})
+        self._rows('alert').search([('url','=',f'/huddle#{room_id}/message/{row.id}')]).write({'hidden':True,'state':'skipped','mail_pending':False,'body':row._alert_body()[:140]})
         self._change(row)
         return self._ser_message(row)
 

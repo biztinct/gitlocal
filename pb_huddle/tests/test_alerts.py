@@ -250,3 +250,32 @@ class TestHuddleAlerts(TransactionCase):
             self.member.alert_mode='none'
             self.post('DEMO Reader quiet')
             self.assertFalse(any(a.args[1]=='pb_huddle/notice' for a in send.call_args_list))
+
+    def test_explicit_tags_and_reply(self):
+        row=self.api._op_post(self.room,str(uuid4()),'DEMO Reader by name',mentions=[])
+        self.assertFalse(self.alerts())
+        tag={'kind':'member','id':self.member.id}
+        msg=self.api._op_post(self.room,str(uuid4()),'@DEMO Reader can you help?',mentions=[tag])
+        self.assertEqual(self.alerts().kind,'mention')
+        self.assertEqual(len(self.reader_api._op_inbox(self.room)),1)
+        self.assertFalse(self.api._op_inbox(self.room))
+        self.reader_api._op_inbox(self.room,self.alerts().id)
+        self.assertTrue(self.alerts().opened)
+        self.reader_api._op_post(self.room,str(uuid4()),'Yes',reply_to_id=msg['id'],mentions=[])
+        self.assertEqual(self.api._op_inbox(self.room)[0]['kind'],'reply')
+        self.api._op_remove(self.room,msg['id'])
+        self.assertFalse(self.reader_api._op_inbox(self.room))
+        with self.assertRaises(UserError):
+            self.api._op_post(self.room,str(uuid4()),'plain',mentions=[tag])
+        self.api._op_post(self.room,str(uuid4()),'@everyone hello',mentions=[{'kind':'all'}])
+        self.assertEqual(len(self.reader_api._op_inbox(self.room)),1)
+
+    def test_private_stars_and_pins(self):
+        msg=self.post('DEMO update')
+        for action in ('agree','pin','star'):
+            self.reader_api._op_message_mark(self.room,msg['id'],action)
+        self.assertFalse(self.api._op_find_messages(self.room,mode='star'))
+        self.assertEqual(self.reader_api._op_find_messages(self.room,mode='star')[0]['id'],msg['id'])
+        self.assertEqual(self.api._op_find_messages(self.room,mode='pin')[0]['reactions']['agree'],self.member.ids)
+        self.reader_api._op_remind_me(self.room,msg['id'],60)
+        self.assertNotIn('reminder',[i['kind'] for i in self.reader_api._op_inbox(self.room)])
