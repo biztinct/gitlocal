@@ -32,7 +32,9 @@ class AttendanceReview(http.Controller):
         except AccessError:
             result = {'error': 'You cannot review this day. Refresh your list.'}
         except UserError as exc:
-            result = {'error': str(exc)}
+            # `code`: a stable key for sentences the page can say in the
+            # reader's language (the English text is the fallback).
+            result = {'error': str(exc), 'code': getattr(exc, 'pb_code', '') or ''}
         except (TypeError, KeyError, ValueError, OverflowError):
             result = {'error': 'Check the dates, shift and times, then try again.'}
         return request.make_json_response(result, headers=PRIVATE)

@@ -236,6 +236,50 @@ class TestWorkRecalculation(TestPolicy):
         self.assertEqual(self.roster._pb_excused_dates({}), {self.roster.id: 'leave'})
         self.assertFalse(self.roster._pb_excused_dates())
 
+    def _approved_leave(self, unit, **vals):
+        kind = self.env['hr.leave.type'].create(dict(name='Leave unit ' + unit, requires_allocation=False,
+                                                     request_unit=unit))
+        leave = self.env['hr.leave'].create(dict(name='Leave unit test', employee_id=self.employee.id,
+            holiday_status_id=kind.id, request_date_from=self.day, request_date_to=self.day, **vals))
+        leave.write({'state': 'validate'})
+        return leave
+
+    def test_full_day_request_on_half_day_kind_excuses(self):
+        # ATTREVIEW-V2 P2: the REQUEST decides, not the kind's unit
+        leave = self._approved_leave('half_day', request_date_from_period='am', request_date_to_period='pm')
+        self.assertTrue(leave.request_unit_half)
+        self.assertEqual(self.roster._pb_excused_dates({}), {self.roster.id: 'leave'})
+
+    def test_half_day_request_does_not_excuse(self):
+        self._approved_leave('half_day', request_date_from_period='am', request_date_to_period='am')
+        self.assertEqual(self.roster._pb_excused_dates({}), {})
+
+    def test_half_day_request_over_several_days_excuses_only_whole_days(self):
+        # Mon afternoon to Wed morning: Mon and Wed are half days, Tue is whole.
+        rows = self.roster
+        for n in (1, 2):
+            rows |= self.roster.copy({'date': self.day + timedelta(days=n),
+                                      'start_datetime': self.roster.start_datetime + timedelta(days=n),
+                                      'end_datetime': self.roster.end_datetime + timedelta(days=n)})
+        kind = self.env['hr.leave.type'].create(dict(name='Leave unit span', requires_allocation=False,
+                                                     request_unit='half_day'))
+        leave = self.env['hr.leave'].create(dict(name='Leave span test', employee_id=self.employee.id,
+            holiday_status_id=kind.id, request_date_from=self.day, request_date_to=self.day + timedelta(days=2),
+            request_date_from_period='pm', request_date_to_period='am'))
+        leave.write({'state': 'validate'})
+        self.assertEqual(rows._pb_excused_dates({}), {rows[1].id: 'leave'})
+
+    def test_hour_request_excuses_only_when_it_covers_the_shift(self):
+        leave = self._approved_leave('hour', request_hour_from=9.0, request_hour_to=11.0)
+        self.assertTrue(leave.request_unit_hours)
+        self.assertEqual(self.roster._pb_excused_dates({}), {})
+        # Times that cover the whole planned shift (stored directly: the
+        # leave's own compute clamps them to the working calendar).
+        self.env.cr.execute('UPDATE hr_leave SET date_from=%s, date_to=%s WHERE id=%s', (
+            self.roster.start_datetime - timedelta(hours=1), self.roster.end_datetime + timedelta(hours=1), leave.id))
+        leave.invalidate_recordset(['date_from', 'date_to'])
+        self.assertEqual(self.roster._pb_excused_dates({}), {self.roster.id: 'leave'})
+
     def test_default_week_applies_to_new_hires_and_respects_joining_date(self):
         company = self.env.company
         pattern = self.env['pb.shift.pattern'].create(dict(name='Weekly rota', company_id=company.id,

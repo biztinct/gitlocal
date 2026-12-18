@@ -156,6 +156,10 @@ class TeamTimesheets(models.Model):
             facts = [company.id, emp.id, day, r.id, r.pb_day_kind, template.id, r.start_datetime,
                      r.end_datetime, policy.id, rules[day].id, first, last, att.id, att.write_date,
                      proof, r.pb_normal_hours, r.pb_overtime_hours, requests[r.id], taps]
+            if flag.get('lv'):
+                # Only when a leave request exists, so older confirmations keep
+                # their signature.
+                facts.append(flag['lv'])
             signature = hashlib.sha256(json.dumps(facts, default=str, sort_keys=True).encode()).hexdigest()
             prior = checked.get((r.id, signature))
             if state == 'ready' and prior:
@@ -205,7 +209,7 @@ class TeamTimesheets(models.Model):
                 by=prior.create_uid.name if state == 'yes' else '',
                 # A team manager may only reopen their own confirmations.
                 mine=bool(state == 'yes' and prior.create_uid == self.env.user),
-                live=live and state == 'wait'))
+                live=live and state == 'wait', leave=flag.get('lv', '')))
         return output
 
     def _rule_book(self, policy_ids):

@@ -51,7 +51,13 @@ class DayEvidence(models.Model):
         return points
 
     def _pb_excused_dates(self, points=None):
-        """No missing-time warning on a covered day. Never hide conflicting punches."""
+        """No missing-time warning on a covered day. Never hide conflicting punches.
+
+        Approved leave covers a day when the REQUEST covers the whole day,
+        whatever unit its kind is counted in (ATTREVIEW-V2 P2): a whole-day
+        kind always; a half-day kind when that day is not cut to a morning or
+        an afternoon; an hour kind only when its times cover the whole
+        planned shift. A half day or a few hours never excuse the day."""
         rows = self.filtered(lambda r: r.pb_policy_id and not r.pb_attendance_id
                              and not r.pb_corrected_in and not r.pb_corrected_out)
         if not rows:
@@ -61,20 +67,23 @@ class DayEvidence(models.Model):
             lo, hi = min(rows.mapped('date')), max(rows.mapped('date'))
             leaves = self.env['hr.leave'].sudo().search([
                 ('employee_id', 'in', rows.employee_id.ids), ('state', '=', 'validate'),
-                ('request_unit_half', '=', False), ('request_unit_hours', '=', False),
                 ('request_date_from', '<=', hi), ('request_date_to', '>=', lo)])
+            by_day = defaultdict(list)
             for leave in leaves:
                 day = max(lo, leave.request_date_from)
                 while day <= min(hi, leave.request_date_to):
-                    candidates[leave.employee_id.id, day] = 'leave'
+                    by_day[leave.employee_id.id, day].append(leave)
                     day += timedelta(days=1)
+            for row in rows:
+                if any(self._pb_leave_covers(leave, row) for leave in by_day.get((row.employee_id.id, row.date), ())):
+                    candidates[row.id] = 'leave'
         for row in rows:
             joined = row.employee_id.date_of_joining
             if joined and row.date < joined:
-                candidates[row.employee_id.id, row.date] = 'before'
+                candidates[row.id] = 'before'
         if not candidates:
             return {}
-        subset = rows.filtered(lambda r: (r.employee_id.id, r.date) in candidates)
+        subset = rows.filtered(lambda r: r.id in candidates)
         if points is None:
             points = subset._pb_day_punches()
         excused = {}
@@ -86,5 +95,19 @@ class DayEvidence(models.Model):
             if stop.date() > day and any(p <= stop + timedelta(hours=r.pb_policy_id.capture_after)
                                          for p in points.get((employee, zone, stop.date()), ())):
                 continue
-            excused[r.id] = candidates[employee, day]
+            excused[r.id] = candidates[r.id]
         return excused
+
+    @staticmethod
+    def _pb_leave_covers(leave, row):
+        """Does this approved request cover the whole of the row's day?"""
+        day = row.date
+        if leave.request_unit_hours:
+            return bool(leave.date_from and leave.date_to and row.start_datetime and row.end_datetime
+                        and leave.date_from <= row.start_datetime and leave.date_to >= row.end_datetime)
+        if leave.request_unit_half:
+            if day == leave.request_date_from and leave.request_date_from_period == 'pm':
+                return False
+            if day == leave.request_date_to and leave.request_date_to_period == 'am':
+                return False
+        return True
