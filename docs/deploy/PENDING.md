@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Huddle P11 original files and personal alerts | In development. Hold until private tests, Chrome checks and release approval. | huddle-p11plus | pb_huddle on payobook only | 19 Dec 2026 |
 
 ## Released
 
