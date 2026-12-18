@@ -49,8 +49,12 @@ class TestPortalReview(TransactionCase):
             name='Review supervisor', login='team-supervisor-review-qa', company_id=company.id,
             company_ids=[Command.set([company.id])],
             group_ids=[Command.set([cls.env.ref('base.group_portal').id])]))
-        cls.employee.parent_id = cls.env['hr.employee'].create(dict(
+        supervisor = cls.env['hr.employee'].create(dict(
             name='Review supervisor', user_id=cls.manager.id, company_id=company.id))
+        # When leave approvals are installed, a new manager also becomes the
+        # leave approver, which needs an internal user. Keep the portal login.
+        cls.employee.write(dict(parent_id=supervisor.id, **(
+            {'leave_manager_id': False} if 'leave_manager_id' in cls.employee._fields else {})))
         cls.team = cls.review.with_user(cls.manager).with_company(company)
 
     def detail(self, service):
@@ -175,3 +179,100 @@ class TestPortalReview(TransactionCase):
         with self.assertRaises(UserError), self.env.cr.savepoint():
             self.roster.copy({'date': self.day-timedelta(days=1), 'state': 'draft',
                               'start_datetime': self.start-timedelta(days=1), 'end_datetime': self.start-timedelta(hours=11)})
+
+    def ready_and_confirmed(self, service):
+        self.review._handle(dict(self.proposal(self.review), op='save'))
+        row = self.sheet()
+        self.assertEqual(row['state'], 'ready')
+        service._handle(dict(op='confirm_days', items=[row]))
+        self.assertEqual(self.sheet()['state'], 'yes')
+        return row
+
+    def test_unconfirm_days(self):
+        row = self.ready_and_confirmed(self.team)
+        undo = dict(op='unconfirm_days', items=[{'id': row['id']}])
+        # Reopen is offered per row: mine only for the person who confirmed.
+        self.assertTrue(self.sheet()['mine'])
+        admin_row = self.review._handle({'op': 'timesheets', 'from': str(self.day), 'to': str(self.day)})['rows'][0]
+        self.assertEqual((admin_row['state'], admin_row['mine']), ('yes', False))
+        # A team manager can undo their own check; the day is Ready again.
+        self.assertEqual(self.team._handle(undo), {'count': 1})
+        self.assertEqual(self.sheet()['state'], 'ready')
+        with self.assertRaises(UserError):
+            self.team._handle(undo)
+        # An attendance manager may undo a team manager's check.
+        self.team._handle(dict(op='confirm_days', items=[row]))
+        self.review._handle(undo)
+        self.assertEqual(self.sheet()['state'], 'ready')
+        # A team manager may not undo someone else's check.
+        self.review._handle(dict(op='confirm_days', items=[row]))
+        self.assertFalse(self.sheet()['mine'])
+        with self.assertRaises(UserError):
+            self.team._handle(undo)
+        self.assertEqual(self.sheet()['state'], 'yes')
+        # Duplicates and days outside the team are refused.
+        with self.assertRaises(AccessError):
+            self.review._handle(dict(op='unconfirm_days', items=[{'id': row['id']}, {'id': row['id']}]))
+        self.employee.parent_id = False
+        with self.assertRaises(AccessError):
+            self.team._handle(undo)
+
+    def test_unconfirm_refused_on_closed_day(self):
+        row = self.ready_and_confirmed(self.review)
+        # Close the day as payroll would (the roster refuses a direct state write once hours exist).
+        self.env.cr.execute("UPDATE hr_shift_planning SET state = 'completed' WHERE id = %s", [self.roster.id])
+        self.roster.invalidate_recordset(['state'])
+        with self.assertRaises(UserError):
+            self.review._handle(dict(op='unconfirm_days', items=[{'id': row['id']}]))
+        self.assertTrue(self.env['pb.team.day.confirmation'].search([('roster_id', '=', self.roster.id)]))
+
+    def test_rows_carry_late_and_rules(self):
+        self.review._handle(dict(self.proposal(self.review), op='save'))
+        res = self.team._handle({'op': 'timesheets', 'from': str(self.day), 'to': str(self.day)})
+        row = res['rows'][0]
+        self.assertEqual((row['late'], row['ded'], row['pol'], row['cat']), (0, 0, self.policy.id, 'worker'))
+        book = res['rules'][str(self.policy.id)]
+        self.assertEqual(book['name'], 'Policy test')
+        self.assertEqual(book['bands']['worker'], [
+            dict(min=0, max=10, hours=0, pay_late=False), dict(min=10, max=None, hours=4, pay_late=False)])
+        self.assertEqual([b['hours'] for b in book['bands']['manager']], [0, 1])
+        shift = book['shifts'][0]
+        self.assertEqual((shift['name'], shift['break_start'], shift['break_hours'], shift['normal_end']),
+                         ('Policy test long day', 4, 1, 9))
+        self.assertEqual(set(shift), {'name', 'start', 'end', 'break_start', 'break_hours', 'second_break_start',
+                                      'second_break_hours', 'normal_hours', 'normal_end'})
+
+    def test_row_shows_late_deduction(self):
+        # The clock-in itself is 15 min late (not a typed correction).
+        self.env['pb.clock.connector.event'].sudo().search([('row_hash', '=', 'policy-test-0')]).write(
+            {'punch_local': self.start_local+timedelta(minutes=15)})
+        self.review._handle(dict(self.proposal(self.review), op='save'))
+        row = self.sheet()
+        # 15 min late is in the 10+ min step: 4 h taken off the time worked.
+        self.assertEqual((row['state'], row['late'], row['ded']), ('ready', 15, 240))
+        self.assertFalse(row['mine'])
+
+    def test_preview_lights_the_late_step(self):
+        values = dict(self.proposal(self.review), first=str(self.start_local+timedelta(minutes=15)))
+        preview = self.review._handle(dict(values, op='preview'))
+        self.assertEqual((preview['late'], preview['step'], preview['pol'], preview['cat']),
+                         (15, 1, self.policy.id, 'worker'))
+        self.assertEqual(preview['deduction'], 240)
+        self.assertEqual(len(preview['steps']), 2)
+        on_time = self.review._handle(dict(self.proposal(self.review), op='preview'))
+        self.assertEqual((on_time['late'], on_time['step'], on_time['deduction']), (0, 0, 0))
+
+    def test_bounded_flags_match_full_history(self):
+        other = self.roster.copy({'date': self.day-timedelta(days=2), 'state': 'draft',
+                                  'start_datetime': self.start-timedelta(days=2),
+                                  'end_datetime': self.start-timedelta(days=2, hours=-13)})
+        self.review.sudo().create(dict(roster_id=other.id, company_id=self.env.company.id,
+            employee_id=self.employee.id, day=other.date, action='ask', reason='Outside the range'))
+        full = self.review._flags([])
+        self.assertEqual({d['id'] for d in full}, {self.roster.id, other.id})
+        rows = self.env['hr.shift.planning'].search(self.review._domain([]) + [('date', '=', self.day)])
+        bounded = self.review._flags([], rows)
+        self.assertEqual(bounded, [d for d in full if d['id'] in rows.ids])
+        self.assertEqual([d['id'] for d in bounded], [self.roster.id])
+        self.assertEqual(self.team._handle({'op': 'timesheets', 'from': str(self.day), 'to': str(self.day)})['rows'][0]['id'],
+                         self.roster.id)

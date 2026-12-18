@@ -3,6 +3,7 @@ from collections import defaultdict, Counter
 from datetime import timedelta, datetime, time
 import hashlib
 import json
+import logging
 
 import pytz
 
@@ -11,13 +12,17 @@ from odoo.exceptions import AccessError, UserError
 
 from .review import local
 
+_logger = logging.getLogger(__name__)
+
 
 class Confirmation(models.Model):
     _name = 'pb.team.day.confirmation'
     _description = 'Preliminary team attendance check'
     _order = 'id desc'
 
-    # Private append-only history. create_uid is the authenticated reviewer.
+    # Private record of the current confirmation per day. create_uid is the
+    # authenticated reviewer. Not a history: Undo / Reopen (unconfirm_days)
+    # deletes the row, and only a server log line records that it happened.
     roster_id = fields.Many2one('hr.shift.planning', required=True, index=True, ondelete='cascade')
     company_id = fields.Many2one('res.company', required=True, index=True)
     employee_id = fields.Many2one('hr.employee', required=True, index=True)
@@ -80,15 +85,17 @@ class TeamTimesheets(models.Model):
                 approved[ot.pb_policy_roster_id.id] += ot.approved_hours
         checked = {(c.roster_id.id, c.signature): c for c in self.env['pb.team.day.confirmation'].sudo().search([
             ('company_id', '=', company.id), ('roster_id', 'in', rows.ids)])}
-        issues = {r['id']: r for r in self._list(False, team)['days']}
+        # Evidence once for the whole range; flags bounded to these rows only
+        # (never the whole review history).
+        points = rows._pb_day_punches()
+        excused = rows._pb_excused_dates(points)
+        issues = {r['id']: r for r in self._flags(team, rows, excused)}
         versions = self.env['pb.work.rules'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'active')], order='date_from desc,id desc')
         rules = {day: versions.filtered(lambda x: x.date_from <= day)[:1] for day in days}
         queued = {q.roster_id.id for q in self.env['pb.work.recalculation'].sudo().search([
             ('company_id', '=', company.id), ('roster_id', 'in', rows.ids), ('state', '=', 'queued')])
             if rules[q.roster_id.date] == q.rule_id}
-        points = rows._pb_day_punches()
-        excused = rows._pb_excused_dates(points)
         prior_times = defaultdict(list)
         earlier = self.env['hr.shift.planning'].sudo().search([
             ('employee_id', 'in', list({r.employee_id.id for r in rows if r.id in issues})),
@@ -188,13 +195,36 @@ class TeamTimesheets(models.Model):
                 next=bool(last and last.date() > day), normal=minutes(r.pb_normal_hours) if current else None,
                 ot=minutes(r.pb_overtime_hours) if current else None, approved=minutes(approved[r.id]),
                 breaks=minutes(proof.get('break_hours')) if current else None,
-                by=prior.create_uid.name if state == 'yes' else ''))
+                late=int(proof.get('late_minutes') or 0) if current else None,
+                ded=minutes(proof.get('penalty_hours')) if current else None,
+                pol=policy.id, cat=proof.get('category') or r.pb_category or emp.pb_attendance_category or '',
+                by=prior.create_uid.name if state == 'yes' else '',
+                # A team manager may only reopen their own confirmations.
+                mine=bool(state == 'yes' and prior.create_uid == self.env.user)))
         return output
 
+    def _rule_book(self, policy_ids):
+        """Plain rules for the policies on screen: lateness steps per group
+        (only confirmed ones; the calculator refuses unconfirmed steps) and
+        each shift's unpaid breaks and normal window."""
+        book = {}
+        for policy in self.env['pb.attendance.policy'].sudo().browse(sorted(policy_ids)).exists():
+            bands = {'worker': [], 'manager': []}
+            for band in policy.band_ids.filtered('confirmed').sorted(lambda b: (b.category, b.minimum)):
+                bands.setdefault(band.category, []).append(self._band(band))
+            shifts = [dict(name=rule.template_id.name or '', start=rule.template_id.start_hour,
+                           end=rule.template_id.end_hour, break_start=rule.break_start_offset,
+                           break_hours=rule.break_hours, second_break_start=rule.second_break_start_offset,
+                           second_break_hours=rule.second_break_hours, normal_hours=rule.normal_hours,
+                           normal_end=rule.normal_end_offset)
+                      for rule in policy.shift_ids.sorted(lambda r: (r.template_id.start_hour, r.id))]
+            book[str(policy.id)] = dict(name=policy.name, bands=bands, shifts=shifts)
+        return book
+
     def _handle(self, data):
-        if data['op'] not in ('timesheets', 'confirm_days'):
+        if data['op'] not in ('timesheets', 'confirm_days', 'unconfirm_days'):
             return super()._handle(data)
-        _, team = self._scope()
+        admin, team = self._scope()
         Shift = self.env['hr.shift.planning'].sudo()
         domain = self._domain(team)
         if data['op'] == 'timesheets':
@@ -203,21 +233,44 @@ class TeamTimesheets(models.Model):
                 raise UserError('Choose a period of up to 62 days.')
             rows = Shift.search(domain + [('date', '>=', start), ('date', '<=', end)],
                                 order='employee_id,date,id')
-            return {'rows': self._team_sheet(team, rows)}
+            output = self._team_sheet(team, rows)
+            return {'rows': output, 'rules': self._rule_book({r['pol'] for r in output if r['pol']})}
         items = data['items']
+        undo = data['op'] == 'unconfirm_days'
         if not isinstance(items, list) or not 1 <= len(items) <= 25000 or any(
-                not isinstance(i, dict) or type(i.get('id')) is not int or not isinstance(i.get('version'), str)
+                not isinstance(i, dict) or type(i.get('id')) is not int
+                or (not undo and not isinstance(i.get('version'), str))
                 for i in items):
             raise AccessError('Select ready days and try again.')
-        versions = {i['id']: i['version'] for i in items}
+        versions = {i['id']: i.get('version') for i in items}
         rows = Shift.search(domain + [('id', 'in', list(versions))], order='id')
         if len(rows) != len(items) or (max(rows.mapped('date'))-min(rows.mapped('date'))).days >= 62:
             raise AccessError('Refresh your team and select the days again.')
         self.env.cr.execute('SELECT id FROM hr_shift_planning WHERE id IN %s ORDER BY id FOR UPDATE', [tuple(rows.ids)])
         days = self._team_sheet(team, rows)
+        if undo:
+            return self._unconfirm(admin, rows, days)
         if len(days) != len(items) or any(d['state'] != 'ready' or d['version'] != versions[d['id']] for d in days):
             raise UserError('A day changed or needs review. Refresh the list and check again.')
         self.env['pb.team.day.confirmation'].sudo().create([
             dict(roster_id=r.id, company_id=self.env.company.id, employee_id=r.employee_id.id,
                  signature=versions[r.id]) for r in rows])
+        return {'count': len(rows)}
+
+    def _unconfirm(self, admin, rows, days):
+        """Undo a team check: the day goes back to Ready. Only the current
+        confirmation (same evidence) is removed. An attendance manager may undo
+        any day in scope; a team manager only a day they confirmed."""
+        if any(d['k'] == 'locked' for d in days):
+            raise UserError('This day is closed or locked, so it cannot be reopened here.')
+        if len(days) != len(rows) or any(d['state'] != 'yes' for d in days):
+            raise UserError('A day changed or is not confirmed any more. Refresh the list and check again.')
+        current = {d['id']: d['version'] for d in days}
+        checks = self.env['pb.team.day.confirmation'].sudo().search([
+            ('company_id', '=', self.env.company.id), ('roster_id', 'in', rows.ids)]).filtered(
+            lambda c: c.signature == current[c.roster_id.id])
+        if not admin and any(c.create_uid != self.env.user for c in checks):
+            raise UserError('Only the person who confirmed a day, or an attendance manager, can reopen it.')
+        _logger.info('Team attendance check undone by user %s for roster rows %s', self.env.uid, checks.roster_id.ids)
+        checks.unlink()
         return {'count': len(rows)}

@@ -24,7 +24,9 @@ class AttendanceReview(http.Controller):
                 if len(payload) > 2600000:
                     raise ValueError()
                 values = json.loads(payload)
-                if not isinstance(values, dict) or (len(payload) > 24000 and values.get('op') != 'confirm_days'):
+                # Confirm and its Undo carry one small item per selected day.
+                if not isinstance(values, dict) or (len(payload) > 24000 and values.get('op') not in (
+                        'confirm_days', 'unconfirm_days')):
                     raise ValueError()
                 result = request.env['pb.team.day.review']._handle(values)
         except AccessError:

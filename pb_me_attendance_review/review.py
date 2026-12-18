@@ -89,26 +89,46 @@ class DayReview(models.Model):
             ('rule_id', '=', self._rules(row).id)], limit=1)
 
     def _list(self, admin, team):
+        company = self.env.company
+        days = self._flags(team)
+        people = self.env['hr.employee'].sudo().search([
+            ('company_id', '=', company.id), ('user_id', '!=', self.env.uid)] +
+            ([('id', 'in', team)] if team else []))
+        departments = sorted({e.department_id.name or '—' for e in people} | {r['dep'] for r in days})
+        return dict(admin=admin, departments=departments, company=company.name, user=self.env.user.name, days=days,
+                    tz=self.env.user.tz or 'UTC', today=str(fields.Date.context_today(self)))
+
+    def _flags(self, team, within=None, excused=None):
+        """Flagged days. `within` (roster rows) bounds every lookup to those
+        rows only; each row's result depends on its own history, queue job
+        and evidence, so a bounded call returns exactly the unbounded result
+        restricted to `within`. `excused` may be passed when the caller has
+        already computed it for a superset of `within`."""
         # Both the nightly sweep and rule activation can flag a day. A later
         # successful sweep supersedes old matching warnings. Keep real locks.
         company = self.env.company
+        if within is not None and not within:
+            return []
+        bound = [('roster_id', 'in', within.ids)] if within is not None else []
         rules = self.env['pb.work.rules'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'active')])
         history = self.sudo().search([('company_id', '=', company.id)] +
-            ([('employee_id', 'in', team)] if team else []))
+            ([('employee_id', 'in', team)] if team else []) + bound)
         latest = {(h.roster_id.id, h.employee_id.id, h.day): h for h in reversed(history)}
         queue = self.env['pb.work.recalculation'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'review')] +
-            ([('roster_id.employee_id', 'in', team)] if team else []))
+            ([('roster_id.employee_id', 'in', team)] if team else []) + bound)
         notes = {(j.roster_id.id, j.rule_id.id): j.note for j in queue}
         ids = history.roster_id.ids + queue.roster_id.ids
-        rows = self.env['hr.shift.planning'].sudo().search(self._domain(team) + [
+        rows = self.env['hr.shift.planning'].sudo().search(self._domain(team) + (
+            [('id', 'in', within.ids)] if within is not None else []) + [
             '|', ('id', 'in', ids), '&', ('pb_calculation_status', '!=', False),
             ('pb_calculation_status', 'not in', ['Paid holiday without punches',
              'In timesheets; attendance and overtime approval required',
              'This shift capture window has not finished yet.'])], order='date desc,employee_id,id')
         days = []
-        excused = rows._pb_excused_dates()
+        if excused is None:
+            excused = rows._pb_excused_dates()
         for row in rows:
             if row.id in excused and (row.id, row.employee_id.id, row.date) not in latest:
                 continue
@@ -133,12 +153,7 @@ class DayReview(models.Model):
                 kind = 'locked'
             days.append(dict(id=row.id, name=emp.name, code=emp.barcode or emp.pb_clock_code or '',
                              dep=emp.department_id.name or '—', date=str(row.date), k=kind, status=state))
-        people = self.env['hr.employee'].sudo().search([
-            ('company_id', '=', company.id), ('user_id', '!=', self.env.uid)] +
-            ([('id', 'in', team)] if team else []))
-        departments = sorted({e.department_id.name or '—' for e in people} | {r['dep'] for r in days})
-        return dict(admin=admin, departments=departments, company=company.name, user=self.env.user.name, days=days,
-                    tz=self.env.user.tz or 'UTC', today=str(fields.Date.context_today(self)))
+        return days
 
     def _punches(self, row, zone):
         emp = row.employee_id
@@ -226,6 +241,11 @@ class DayReview(models.Model):
             return ''
         return self.env['pb.clock.pairing'].sudo()._guards(row.employee_id, {row.date}).get(row.date, '')
 
+    @staticmethod
+    def _band(band):
+        return dict(min=band.minimum, max=None if band.open_ended else band.maximum,
+                    hours=band.hours, pay_late=band.pay_late_minutes)
+
     def _event(self, row, action, reason, proposal=None, correction=None):
         if not isinstance(reason, str) or not 0 < len(reason.strip()) <= 500:
             raise UserError(_('Add a short reason before continuing.'))
@@ -309,11 +329,21 @@ class DayReview(models.Model):
                     arrangements.create(dict(values, employee_id=row.employee_id.id, company_id=row.company_id.id,
                         kind='ot_change', date_from=row.date, date_to=row.date))
         if preview:
+            # The lateness steps of this person's policy and group, and the one
+            # the calculator used (same match as pb_attendance_policy.engine).
+            late = result.get('late_minutes') or 0
+            category = result.get('category')
+            steps = row.pb_policy_id.band_ids.filtered(
+                lambda b: b.confirmed and b.category == category).sorted('minimum')
+            step = next((i for i, b in enumerate(steps) if b.minimum <= late
+                         and (b.open_ended or late < b.maximum)), None)
             return dict(normal=round(result['normal_hours']*60), breaks=round(result['break_hours']*60),
                         overtime=round(result['overtime_hours']*60) if extra is None else extra,
                         worked=round(result['worked_hours']*60), deduction=round(result['penalty_hours']*60),
                         night=round(result['night_hours']*60), warning=result.get('overtime_review') if extra is None else '',
-                        pieces=[[s['start'], s['end'], s['kind']] for s in result['segments']])
+                        pieces=[[s['start'], s['end'], s['kind']] for s in result['segments']],
+                        late=int(late), pol=row.pb_policy_id.id, cat=category or '', step=step,
+                        steps=[self._band(b) for b in steps])
         if not work._process_calculation():
             raise UserError(work.pb_calculation_status or _('Check the punches before continuing.'))
         if json.loads(work.pb_calculation_json).get('overtime_review'):
