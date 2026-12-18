@@ -27,3 +27,10 @@ Owner to review the mock-up and answer the five questions on its last tab. No bu
 ## 18 Dec 2026, 11:00–11:15 — owner's first review
 
 Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at once" cards; empty clock boxes stay blank (no suggested time, no typing hints, no "Did not work that day?"); a click on a time box opens a time picker (hour, minute, AM/PM) so the format cannot be mistyped; added to the mock-up: Excel preview that follows the grid buttons with clock-in/out columns, Import tab with "Undo this import", and the 8.5 / 8 h 30 min switch. Fixed a slip from the earlier pass (single-row save threw before the redraw). Checked in Chrome by script: picker, save, undo, leave, day off, ask, bulk, Excel preview, import undo, no console errors. Chrome window stayed 500 px wide, so the full-width look of these changes was not re-inspected.
+
+## Owner decisions, 18 Dec 2026 about 11:12 (answered on question cards)
+
+1. Fixes to missing clock times: a fix by HR or payroll applies at once and is marked Edited; a fix typed by a manager still waits for HR to approve.
+2. Convert to leave: becomes an ordinary leave request on the person's normal approval path; balance goes down only after approval.
+3. "Use shift times" stays, on the row and on the bar for ticked rows. Empty boxes never show a suggested time.
+4. Easier names: Overtime worked (was Recorded OT), Overtime approved (Approved OT), Over the limit (estimate) (Estimated excess), Bonus hours approved (Approved bonus), Night hours (Night premium). Normal hours unchanged. Applied in the mock-up.

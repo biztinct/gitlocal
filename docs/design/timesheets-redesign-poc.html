@@ -523,7 +523,7 @@ const isExc=r=>['missing','noin','noout'].includes(r.kind);
 const needs=r=>isExc(r)||r.otState==='waiting'||!!r.late||r.pending;
 const allExc=()=>{const o=[];EMPS.forEach(e=>e.days.forEach((r,d)=>{if(isExc(r))o.push({e,d,r})}));return o.sort((a,b)=>a.d-b.d||a.e.i-b.e.i)};
 const EXC0=allExc().length;
-const MEAS=[{k:'normal',l:'Normal hours'},{k:'ot',l:'Recorded OT'},{k:'excess',l:'Estimated excess'},{k:'bonus',l:'Approved bonus'},{k:'approvedOt',l:'Approved OT'},{k:'night',l:'Night premium'}];
+const MEAS=[{k:'normal',l:'Normal hours'},{k:'ot',l:'Overtime worked'},{k:'excess',l:'Over the limit (estimate)'},{k:'bonus',l:'Bonus hours approved'},{k:'approvedOt',l:'Overtime approved'},{k:'night',l:'Night hours'}];
 const EXL={missing:'No clock-in or clock-out',noin:'No clock-in',noout:'No clock-out'};
 
 /* ---------- shared pieces ---------- */
@@ -592,11 +592,11 @@ function renderTimeline(){const from=T.wk*7;let h=`<div class="tool"><div class=
       <div class="dh"><b>${9+d}</b><span>${DOW[d%7]}</span><span class="open">${ic('arrow')}</span></div>
       ${rest?`<div class="att">Day off for the team</div>`:`<div class="att"><b>${s.cin} of ${s.rost}</b> clocked in</div>
       <div class="stack">${stack(...s.parts)}</div>
-      <dl><dt>Normal hours</dt><dd>${num(s.nrm)}</dd><dt>Recorded OT</dt><dd class="c-ot">${num(s.ot)}</dd><dt>Estimated excess</dt><dd class="${s.exs?'c-excess':''}">${num(s.exs)}</dd></dl>`}
+      <dl><dt>Normal hours</dt><dd>${num(s.nrm)}</dd><dt>Overtime worked</dt><dd class="c-ot">${num(s.ot)}</dd><dt>Over the limit (estimate)</dt><dd class="${s.exs?'c-excess':''}">${num(s.exs)}</dd></dl>`}
       <div class="chips">${s.miss?`<span class="pill bad">${ic('alert')}${s.miss} to fix</span>`:''}${s.late?`<span class="pill warn">${s.late} late</span>`:''}${s.lv?`<span class="pill lv">${s.lv} on leave</span>`:''}${!s.miss&&!s.late&&!rest?`<span class="pill ok">${ic('check')}Clean day</span>`:''}</div>
     </button>`}
   h+=`</div>${legend()}`;$('#tl').innerHTML=h}
-const legend=()=>`<div class="legend"><span><i class="s-n"></i>Normal hours</span><span><i class="s-o"></i>Overtime, approved</span><span><i class="s-ow"></i>Overtime, waiting for approval (lighter)</span><span><i class="s-x"></i>Estimated excess</span><span><i class="s-b"></i>Approved bonus</span><span><i class="ul"></i>Night premium hours</span></div>`;
+const legend=()=>`<div class="legend"><span><i class="s-n"></i>Normal hours</span><span><i class="s-o"></i>Overtime, approved</span><span><i class="s-ow"></i>Overtime, waiting for approval (lighter)</span><span><i class="s-x"></i>Over the limit (estimate)</span><span><i class="s-b"></i>Bonus hours approved</span><span><i class="ul"></i>Night hours</span></div>`;
 
 /* ---------- drawer: day sheet + person sheet ---------- */
 const D={open:false,mode:'day',d:0,e:0,f:'all',q:'',exp:new Set()};
@@ -634,7 +634,7 @@ function renderDrawer0(){if(D.mode==='person'){$('#dhead').innerHTML=`${D.back?`
   let h=`<div class="kpis">${k('all','Everyone')}${k('rev','Need a look','w')}${k('miss','Missing times','b')}${k('late','Late','w')}${k('ot','Worked overtime')}${k('lv','On leave','t')}</div>
   <div class="tool"><label class="search">${ic('search')}<input id="dq" placeholder="Find a person, code or department" value="${D.q}" aria-label="Find a person"></label>
    <span style="font-size:12.5px;color:var(--muted)">${list.length} shown</span><span class="sp"></span>
-   <span style="font-size:12.5px;color:var(--muted)">Normal <b style="color:var(--ink)">${hrs(s.nrm)}</b> · Recorded OT <b class="c-ot">${hrs(s.ot)}</b> · Estimated excess <b class="c-excess">${hrs(s.exs)}</b></span></div>
+   <span style="font-size:12.5px;color:var(--muted)">Normal <b style="color:var(--ink)">${hrs(s.nrm)}</b> · Overtime worked <b class="c-ot">${hrs(s.ot)}</b> · Over the limit (estimate) <b class="c-excess">${hrs(s.exs)}</b></span></div>
   <div class="rows"><div class="rhead"><span>Person</span><span>Clock in</span><span>Clock out</span>${axis()}<span style="text-align:right">Normal</span><span style="text-align:right">Overtime</span><span>Status</span><span></span></div>`;
   h+=list.length?list.map(e=>dayRow(e,d,D.exp.has(e.i))).join(''):`<div class="empty">${ic('check')}<b>Nobody in this group</b>No one matches on ${dlabel(d)}. Pick another tile above.</div>`;
   h+=`</div>${legend()}<div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> day before / after</span><span><kbd>Esc</kbd> close</span><span><kbd>/</kbd> find a person</span></div>`;
@@ -798,7 +798,7 @@ const QS=[
  ['Who may fix times without a second approval?','Today every fix needs a second person: the one who types it cannot approve it. In the mock-up a saved fix updates the hours at once and is marked "Edited". <em>Choice:</em> keep the second person for every fix (safest, slower), or let HR and payroll fixes apply at once and keep the second person only for managers\' fixes.'],
  ['When you convert a day to leave, who approves it?','In the mock-up it becomes a normal leave request and follows your usual leave approval path. <em>Other choice:</em> HR can approve it on the spot.'],
  ['Should "Use shift times" be allowed for many people at once?','It is fast, but it writes the planned times, not the real ones. <em>Choice:</em> allow it with the "Edited" mark, or allow it only for one person at a time.'],
- ['Do you want simpler names for the kinds of hours?','For example "Overtime worked" for Recorded OT, "Over the limit (estimate)" for Estimated excess, "Night hours" for Night premium. The mock-up keeps today\'s names so you can compare.'],
+ ['Do you want simpler names for the kinds of hours?','For example "Overtime worked" for Overtime worked, "Over the limit (estimate)" for Over the limit (estimate), "Night hours" for Night hours. The mock-up keeps today\'s names so you can compare.'],
  ['Which order should I build in?','My suggestion: 1. clock times and the day view, 2. Exceptions fixed on the row with Convert to leave, 3. Hours grid buttons and Overall, 4. the one-person sheet, 5. fix many at once.'],
 ];
 function renderStatic(){
