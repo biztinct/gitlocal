@@ -120,13 +120,13 @@ class AskAPI(models.AbstractModel):
                     'speaker':row.author_id.user_id.name,'day':str(self._local_time(room,row.create_date).date())})
         return material,chips
 
-    def _op_ask(self, room_id, question, decision_id=None):
+    def _op_ask(self, room_id, question, decision_id=None, doc_id=None, compare=False):
         actor=self._member(room_id)
         room=actor.room_id
         question=self._text(question,700)
-        if question == _('What is still open for me?'):
+        if not doc_id and question == _('What is still open for me?'):
             return self._record_answer(actor,'mine')
-        if question == _('What is coming up in the next two weeks?'):
+        if not doc_id and question == _('What is coming up in the next two weeks?'):
             return self._record_answer(actor,'dates')
         if not room.ai_on:
             return {'answer':_('Ask needs AI reading. An admin can switch it on in Room.'),'chips':[]}
@@ -135,7 +135,19 @@ class AskAPI(models.AbstractModel):
             eligible = self.env['pb.huddle.ai']._records(room,'decision',[('id','=',decision_id),('state','=','agreed')],1)
             if not eligible:
                 return missing
-        material,chips=self._ask_material(room,question)
+        if doc_id:
+            doc=self._in_room('doc',doc_id,actor)
+            docs=doc | doc.previous_id if compare else doc
+            if (compare and not doc.previous_id) or any(not self._file_text(d) for d in docs):
+                return missing
+            material,chips=self._file_material(room,question,docs)
+        else:
+            material,chips=self._ask_material(room,question)
+            if not decision_id:
+                docs=self._rows('doc').search([('room_id','=',room.id),('state','in',('read','part'))],limit=30)
+                files,sources=self._file_material(room,question,docs)
+                material.update(files)
+                chips.update(sources)
         if not material:
             return missing
         raw=self.env['pb.huddle.ai']._call_chat(room,'ask',[{'role':'system','content':ASK_PROMPT},

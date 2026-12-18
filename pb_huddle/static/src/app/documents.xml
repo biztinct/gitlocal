@@ -27,10 +27,18 @@
   <t t-name="pb_huddle.DocFiles">
     <h3 t-if="s.place==='brief'" t-esc="_t('Files')"/><h1 t-else="" t-esc="_t('Files')"/>
     <p class="hud-subtitle" t-esc="_t('Huddle has read %s of %s files in this room.',documents.filter(d=>['read','part'].includes(d.state)).length,documents.length)"/>
-    <div class="hud-group"><p t-if="!documents.length" class="hud-list-empty" t-esc="_t('Files shared in Chat appear here.')"/>
-      <div t-foreach="documents" t-as="doc" t-key="doc.id" class="hud-doc-file">
+    <form class="hud-library-search" t-on-submit.prevent="fileSearch">
+      <input type="search" maxlength="100" t-model="s.fileQuery" t-att-placeholder="_t('File, person, date or words inside')"/>
+      <button class="hud-outline" t-esc="_t('Search')"/>
+    </form>
+    <div class="hud-chips"><button t-foreach="fileTypes" t-as="f" t-key="f[0]" t-att-class="{on:s.fileKind===f[0]}" t-on-click="()=>s.fileKind=f[0]" t-esc="f[1]"/></div>
+    <p t-if="documents.length and !libraryFiles.length" class="hud-list-empty" t-esc="_t('No matching files. Try another word or choose All.')"/>
+    <div class="hud-group"><p t-if="!documents.length"  class="hud-list-empty" t-esc="_t('Files shared in Chat appear here.')"/>
+      <div t-foreach="libraryFiles" t-as="doc" t-key="doc.id" class="hud-doc-file">
         <b t-att-class="'hud-type '+doc.kind" t-esc="docType(doc.name)"/>
-        <button class="hud-doc-name" t-on-click="()=>this.openOriginal(doc)"><strong t-esc="doc.name"/><small t-esc="fileStamp(doc)"/></button>
+        <button class="hud-doc-name" t-on-click="()=>this.openOriginal(doc)"><strong t-esc="(doc.pinned?_t('Pinned · '):'')+doc.name"/>
+          <small t-esc="[doc.collection,who(doc.sender_id),dayLabel(doc.uploaded.slice(0,10))].filter(x=>x).join(' · ')"/>
+          <small t-esc="fileStamp(doc)"/></button>
         <input type="checkbox" role="switch" t-att-aria-label="_t('Read %s',doc.name)" t-att-checked="['waiting','reading','read','part','failed','unreadable'].includes(doc.state)"
           t-att-disabled="s.busy || s.offline || !docPermission(doc) || (['old','private','forgotten'].includes(doc.state) and !canReadFile(doc))"
           t-on-change="ev=>{ev.target.checked=!ev.target.checked;this.toggleFile(doc,true)}"/>
@@ -39,8 +47,28 @@
   </t>
   <t t-name="pb_huddle.DocSheet">
     <t t-set="doc" t-value="currentDocument"/>
+    <div class="hud-mini-actions" t-if="doc and !s.offline and ['docOriginal','docInfo','docReview'].includes(s.sheet)">
+      <button t-foreach="fileTabs" t-as="tab" t-key="tab[0]" t-att-class="{on:s.fileTab===tab[0]}" t-on-click="()=>this.fileTab(tab[0],doc)" t-esc="tab[1]"/>
+    </div>
     <t t-if="!doc"><h2 t-esc="_t('File unavailable')"/></t>
     <t t-elif="s.offline"><h2 t-esc="doc.name"/><p t-esc="_t('Connect to see what Huddle found.')"/></t>
+    <t t-elif="s.sheet==='docInfo'">
+      <h2 class="hud-file-heading" t-esc="doc.name"/>
+      <t t-if="s.fileTab==='summary'">
+        <p t-esc="s.docReview?.summary || (s.docReview?_t('No summary available. See Actions for reading options.'):_t('Opening the file…'))"/>
+        <small t-esc="fileStamp(doc)"/>
+      </t>
+      <t t-elif="s.fileTab==='source'"><strong t-esc="s.form.source.label"/><p class="hud-proof-paper" t-esc="s.form.source.text"/></t>
+      <form t-elif="s.room.ai_on and ['read','part'].includes(doc.state)" t-on-submit.prevent="()=>this.askFile(doc)">
+        <label><span t-esc="_t('Ask about this file')"/><input maxlength="700" t-model="s.form.ask" t-att-placeholder="_t('What are the main actions?')"/></label>
+        <button class="hud-primary" t-att-disabled="s.form.busy or !s.form.ask.trim()" t-esc="s.form.busy?_t('Thinking…'):_t('Ask')"/>
+        <button t-if="doc.previous_id" type="button" class="hud-line" t-att-disabled="s.form.busy" t-on-click="()=>this.askFile(doc,true)" t-esc="_t('Compare with the previous version')"/>
+        <t t-if="s.form.answer"><p t-esc="s.form.answer.answer"/>
+          <button type="button" t-foreach="s.form.answer.chips" t-as="chip" t-key="chip_index" class="hud-doc-link" t-on-click="()=>this.fileSource(chip)" t-esc="chip.label"/>
+        </t>
+      </form>
+      <p t-else="" t-esc="_t('Ask is available after Huddle reads this file. You can still open the original.')"/>
+    </t>
     <t t-elif="s.sheet==='docOriginal'">
       <h2 class="hud-file-heading" t-esc="doc.name"/>
       <small t-esc="who(doc.sender_id)+' · '+dayLabel(doc.uploaded.slice(0,10))+' · '+Math.ceil(doc.size/1024)+' KB'"/>
@@ -53,7 +81,17 @@
         <a class="hud-line" t-att-href="url+'?download=1'" t-att-download="doc.name" t-esc="_t('Download original')"/>
       </t>
       <p t-else="" t-esc="_t('File unavailable')"/>
-      <button class="hud-line" t-on-click="()=>this.openDocument(doc)" t-esc="_t('See what I found')"/>
+      <button t-if="doc.previous_id and documents.some(d=>d.id===doc.previous_id)" class="hud-line" t-on-click="()=>this.openOriginal(documents.find(d=>d.id===doc.previous_id))" t-esc="_t('Open previous version')"/>
+      <details t-if="admin or doc.sender_id===s.me.id" class="hud-file-settings"><summary t-esc="_t('Organise this file')"/>
+        <form t-on-submit.prevent="()=>this.organiseFile(doc)">
+          <label><input type="checkbox" t-model="s.form.pin"/><span t-esc="_t('Pin to the top')"/></label>
+          <label><span t-esc="_t('Collection')"/><input maxlength="60" t-model="s.form.collection" t-att-placeholder="_t('For example, Finance')"/></label>
+          <label><span t-esc="_t('Previous version')"/><select t-model="s.form.previous"><option value="" t-esc="_t('None')"/><option t-foreach="documents.filter(d=>d.id &lt; doc.id)" t-as="d" t-key="d.id" t-att-value="d.id" t-esc="d.name+' · '+dayLabel(d.uploaded.slice(0,10))"/></select></label>
+          <label><span t-esc="_t('Goal')"/><select t-model="s.form.goal"><option value="" t-esc="_t('None')"/><option t-foreach="rows('goal')" t-as="g" t-key="g.id" t-att-value="g.id" t-esc="g.name"/></select></label>
+          <label><span t-esc="_t('Strategy point')"/><select t-model="s.form.pillar"><option value="" t-esc="_t('None')"/><option t-foreach="rows('brief').filter(b=>b.kind==='strategy' and b.current)" t-as="b" t-key="b.key" t-att-value="b.key" t-esc="b.title"/></select></label>
+          <button class="hud-primary" t-esc="_t('Save')"/>
+        </form>
+      </details>
       <button class="hud-line" t-on-click="()=>this.sourceMessage({id:doc.message_id})" t-esc="_t('Go to conversation')"/>
     </t>
     <t t-elif="s.sheet==='docPassage'">
@@ -103,7 +141,8 @@
           <div t-if="foundRows.some(r=>r.state==='new' and r.kind!=='clash')" class="hud-doc-footer"><small t-esc="_t('Unticked rows are let go.')"/><button class="hud-primary" t-att-disabled="s.busy || !tickedFinds.length || tickedFinds.some(r=>r.kind==='date' and !r.day)" t-on-click="keepFindings" t-esc="_t('Keep %s',tickedFinds.length)"/></div>
         </t>
         <p t-if="!foundRows.length" t-esc="docTitle(doc)"/>
-        <button t-if="canReadFile(doc) and ['read','part'].includes(doc.state)" class="hud-doc-link" t-att-disabled="s.busy" t-on-click="()=>this.lookAgain(doc)" t-esc="s.lookingAgain===doc.id?_t('Looking again…'):_t('Look again for goals and tasks')"/>
+        <input t-if="canReadFile(doc) and ['read','part'].includes(doc.state)" t-model="s.form.focus" maxlength="200" t-att-placeholder="_t('What should I look for?')"/>
+        <button t-if="canReadFile(doc) and ['read','part'].includes(doc.state)"  class="hud-doc-link" t-att-disabled="s.busy" t-on-click="()=>this.lookAgain(doc)" t-esc="s.lookingAgain===doc.id?_t('Looking again…'):_t('Look again for goals and tasks')"/>
         <button t-if="canReadFile(doc) and ['old','failed','forgotten','private'].includes(doc.state)" class="hud-outline" t-on-click="()=>this.toggleFile(doc)" t-att-disabled="s.busy" t-esc="_t('Read it now')"/>
       </t>
     </t>

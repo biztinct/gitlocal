@@ -447,3 +447,27 @@ class TestFiles(TransactionCase):
             item=other._rows(kind).browse(record['id'])
             self.assertEqual(item.owner_id,peer)
             self.assertFalse(item.helper_ids)
+
+    def test_library_sources_search_and_privacy(self):
+        doc = self.read()
+        other = self.read()
+        self.api._op_file_details(self.room,other.id,collection='Research',pinned=True,previous_id=doc.id)
+        self.assertIn(other.id,self.api._op_file_search(self.room,'research'))
+        self.assertIn(doc.id,self.api._op_file_search(self.room,'bank'))
+        self.assertEqual(self.api._op_file_source(self.room,doc.id,0)['text'],self.quote)
+        with self.assertRaises(AccessError):
+            self.api.with_user(self.users[2])._op_file_source(self.room,doc.id,0)
+        with self.assertRaises(AccessError):
+            self.api.with_user(self.users[1])._op_file_details(self.room,doc.id,pinned=True)
+        with patch.object(type(self.ai),'_call_chat',return_value=json.dumps(dict(answer='DEMO',used=['f%d_0_0'%doc.id,'bogus']))) as door:
+            result=self.api._op_ask(self.room,'What about the bank?',doc_id=other.id,compare=True)
+            self.assertEqual([c['id'] for c in result['chips']],[doc.id])
+            self.assertEqual(door.call_count,1)
+            self.api._op_doc_forget(self.room,doc.id)
+            self.assertNotIn(doc.id,self.api._op_file_search(self.room,'bank'))
+            for candidate in [doc,self.post(off_record=True).doc_ids,self.post(no_read=True).doc_ids,self.post(files_private=True).doc_ids]:
+                self.api._op_ask(self.room,'DEMO question',doc_id=candidate.id)
+            self.api._op_ask(self.room,'DEMO compare',doc_id=other.id,compare=True)
+            other.room_id.ai_on=False
+            self.api._op_ask(self.room,'DEMO question',doc_id=other.id)
+            self.assertEqual(door.call_count,1)

@@ -8,3 +8,4 @@ from . import doc, doc_api
 from . import direction
 from . import join
 from . import conversation
+from . import library

@@ -1156,3 +1156,12 @@ body.hud-page {
     .hud-inbox-item { display:grid; gap:4px; padding:10px 0; text-align:left; width:100%; overflow-wrap:anywhere; min-width:0; }
     .hud-picker button:focus-visible,.hud-mini-actions button:focus-visible,.hud-inbox-item:focus-visible { outline:3px solid var(--hud-primary); outline-offset:-3px; }
 }
+
+.hud {
+    .hud-library-search { display: flex; gap: 8px; margin-bottom: 10px; }
+    .hud-library-search input { border-radius: 14px; min-width: 0; width:100%; background:white; border:1px solid var(--hud-line); padding:10px 12px; color:var(--hud-ink); }
+    .hud-library-search input::placeholder { color:var(--hud-muted); }
+    .hud-file-settings { padding:12px 0; border-bottom:1px solid var(--hud-line); }
+    .hud-file-settings summary { color:var(--hud-primary); cursor:pointer; font-weight:600; }
+    .hud-file-settings input[type="checkbox"] { width:20px; height:20px; accent-color:var(--hud-primary); }
+}

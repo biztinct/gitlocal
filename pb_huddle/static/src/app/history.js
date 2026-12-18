@@ -38,6 +38,7 @@ export class HistoryView extends VoiceView {
         }
     }
     async openChip(chip) {
+        if (chip.kind==="doc") return this.fileSource(chip);
         if (chip.kind==="message") return this.sourceMessage(chip);
         if (chip.kind==="minutes") return this.openMinutes(chip.id);
         if (chip.kind==="brief") return this.go("vision");

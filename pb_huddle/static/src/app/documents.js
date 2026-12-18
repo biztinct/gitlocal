@@ -2,6 +2,58 @@ import { _t } from "@web/core/l10n/translation";
 import { ProfileView } from "@pb_huddle/app/profile";
 
 export class DocumentsView extends ProfileView {
+    initMemory() {
+        super.initMemory();
+        Object.assign(this.s,{fileQuery:"",fileKind:"all",fileMatches:null,libraryQuery:"",fileTab:"original"});
+        this.fileTypes=[["all",_t("All")],["pinned",_t("Pinned")],["pdf",_t("PDF")],["photo",_t("Images")],
+                        ["word",_t("Documents")],["sheet",_t("Sheets")],["slides",_t("Slides")]];
+        this.fileTabs=[["original",_t("Original")],["summary",_t("Summary")],["actions",_t("Actions")],["ask",_t("Ask")]];
+    }
+    get libraryFiles() {
+        const query=this.s.fileQuery.trim().toLowerCase();
+        return this.documents.filter(d=>(this.s.fileKind==="all" || (this.s.fileKind==="pinned" ? d.pinned : d.kind===this.s.fileKind)) &&
+            (!query || (this.s.libraryQuery===query && this.s.fileMatches?.includes(d.id)) ||
+                [d.name,d.collection,this.person(d.sender_id)?.name,d.uploaded].join(" ").toLowerCase().includes(query)))
+            .sort((a,b)=>Number(b.pinned)-Number(a.pinned));
+    }
+    async fileSearch() {
+        const query=this.s.fileQuery.trim().toLowerCase();
+        const matches=query ? await this.act("file_search",{query}) : null;
+        if (query===this.s.fileQuery.trim().toLowerCase()) Object.assign(this.s,{libraryQuery:query,fileMatches:matches});
+    }
+    fileTab(tab,doc) {
+        if (tab==="original") return this.openOriginal(doc);
+        if (tab==="actions") return this.openDocument(doc);
+        this.open("docInfo");
+        this.s.docId=doc.id;
+        this.s.fileTab=tab;
+        this.s.form={ask:"",busy:false};
+        if (tab==="summary") this.refreshDocument();
+    }
+    async askFile(doc,compare=false) {
+        const form=this.s.form;
+        const question=compare?_t("Compare these two versions. What changed? Cite both versions."):form.ask.trim();
+        if (!question || form.busy) return;
+        form.busy=true;
+        form.answer=await this.act("ask",{question,doc_id:doc.id,compare});
+        form.busy=false;
+    }
+    async fileSource(chip) {
+        const source=await this.act("file_source",{doc_id:chip.id,number:chip.number});
+        if (!source || this.s.offline) return;
+        this.open("docInfo");
+        this.s.docId=chip.id;
+        this.s.fileTab="source";
+        this.s.form.source=source;
+    }
+    async organiseFile(doc) {
+        const f=this.s.form;
+        if (await this.act("file_details",{doc_id:doc.id,pinned:f.pin,collection:f.collection.trim(),
+            previous_id:Number(f.previous)||false,goal_id:Number(f.goal)||false,pillar_key:f.pillar})) {
+            await this.sync();
+            this.close();
+        }
+    }
     get documents() {
         return [...this.rows("doc")].sort((a,b) => b.id-a.id);
     }
@@ -91,9 +143,12 @@ export class DocumentsView extends ProfileView {
     }
     openOriginal(doc) {
         this.open("docOriginal");
+        this.s.fileTab="original";
+        this.s.form={pin:doc.pinned,collection:doc.collection||"",previous:doc.previous_id||"",goal:doc.goal_id||"",pillar:doc.pillar_key||""};
         this.s.docId = doc.id;
     }
     async openDocument(doc, clash=false) {
+        this.s.fileTab="actions";
         this.open("docReview");
         Object.assign(this.s,{docId:doc.id, docReview:null, docPassage:null, docMore:false, docPeople:null, docClashId:null});
         await this.refreshDocument();
@@ -126,7 +181,7 @@ export class DocumentsView extends ProfileView {
         this.s.lookingAgain = doc.id;
         this.s.busy = true;
         try {
-            const review = await this.act("doc_look_again",{doc_id:doc.id});
+            const review = await this.act("doc_look_again",{doc_id:doc.id,focus:this.s.form.focus||""});
             if (review && !this.s.offline && this.s.docId === doc.id) this.s.docReview = review;
             if (review?.read_failed) this.s.error = _t("Couldn’t read this again. Your previous results are still here.");
             await this.sync();
