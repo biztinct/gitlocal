@@ -227,6 +227,8 @@ class DayReview(models.Model):
             return Said('leave_waiting', _('A leave request for this day is already waiting for a decision.'))
         if facts['pending']:
             return Said('day_waiting', _('This day is already waiting for a decision.'))
+        if any(d['status'] == 2 for d in self._flags([], row)):
+            return Said('reviewed', _('This day is already reviewed. Reopen it first.'))
         if facts['guard'] or row.state != 'published':
             return Said('locked', _('This day is closed or locked, so it cannot be marked as leave here.'))
         key = (row.employee_id.id, row.date)
@@ -285,7 +287,8 @@ class DayReview(models.Model):
         when = (decision.stamp if decision else leave.write_date) if leave else event.write_date
         return dict(action=action, reason=(decision.reason or '') if decision else '',
                     user=decision.user_id.name if decision else '',
-                    at=local(when, zone).strftime('%d %b %Y · %H:%M') if when else '', times='')
+                    at=local(when, zone).strftime('%d %b %Y · %H:%M') if when else '',
+                    when=local(when, zone).strftime('%Y-%m-%d %H:%M') if when else '', times='')
 
     def _leave_kinds(self, emp):
         """The kinds this person may use (their own page's list), less the
@@ -396,8 +399,12 @@ class DayReview(models.Model):
                 out['self_step'] = True
                 request.invalidate_recordset()
                 leave.invalidate_recordset()
-        if leave.state == 'validate' or request.state == 'approved':
+        if leave.state == 'validate':
             return dict(out, approved=True, auto=not out['self_step'])
+        if request.state in ('approved', 'applied'):
+            # Every step said yes but the leave itself was not approved (the
+            # last step could not be applied): never report it as approved.
+            raise refuse(self._cannot())
         if request.state != 'pending':
             raise refuse(self._nobody())
         open_steps = request.step_ids.filtered(lambda s: s.status in ('pending', 'active'))
@@ -430,7 +437,7 @@ class DayReview(models.Model):
         if overlap:
             raise refuse(overlap)
         W = self.env['pb.ess.workforce']
-        text = _('Marked as leave by %s from Attendance review.', self.env.user.name)
+        text = self._leave_text(self.env.user.name)
         if note:
             text = text + ' ' + note
         vals, kind = W._leave_vals(emp, kind_id, row.date, row.date, note=text)
@@ -573,10 +580,25 @@ class DayReview(models.Model):
                 done = self._leave_outcome(h, mark, zone) if mark and mark != 'wait' else None
             if done:
                 lines.append(done)
-            lines.append(dict(action=h.action, reason=h.reason, user=h.create_uid.name,
+            lines.append(dict(action=h.action, reason=self._leave_note(h) if h.action == 'leave' else h.reason,
+                              user=h.create_uid.name,
                               at=local(h.create_date, zone).strftime('%d %b %Y · %H:%M'),
+                              # `when` lets the page write the date in the screen's language
+                              when=local(h.create_date, zone).strftime('%Y-%m-%d %H:%M'),
                               times=' → '.join(h.proposal[k] for k in ('first', 'last')) if h.proposal else ''))
         return lines
+
+    @staticmethod
+    def _leave_text(name):
+        return _('Marked as leave by %s from Attendance review.', name)
+
+    def _leave_note(self, event):
+        """Only the manager's own note: the page writes "Marked as leave by
+        <name>" itself, in the screen's language (the leave request keeps
+        the whole English sentence for the approver)."""
+        reason = event.reason or ''
+        lead = self._leave_text(event.create_uid.name)
+        return reason[len(lead):].strip() if reason.startswith(lead) else reason
 
     def _guard(self, row, correction=False):
         if row.state not in ('published', 'draft') or row.pb_policy_id.state != 'active':

@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from unittest.mock import patch
 import pytz
 from odoo import Command, fields
 from odoo.tests.common import TransactionCase, tagged
@@ -429,12 +430,61 @@ class TestPortalReview(TransactionCase):
         # Independence on and no backup: nobody could approve the manager
         # step, so nothing is sent and the screen says why.
         self.leave_world(independent=True)
+        Requests = self.env['biz.approval.request'].sudo()
+        before = Requests.search_count([('res_model', '=', 'hr.leave')])
         with self.assertRaisesRegex(UserError, 'add another approver'):
             self.team._handle(dict(op='leave_preview', id=self.roster.id, type=self.kind.id))
         with self.assertRaisesRegex(UserError, 'add another approver'):
             self.send_leave(self.team)
         self.assertFalse(self.the_leave())
         self.assertFalse(self.review._history(self.roster))
+        # no approval request is left behind either
+        self.assertEqual(Requests.search_count([('res_model', '=', 'hr.leave')]), before)
+
+    def test_leave_never_reported_approved_when_not_applied(self):
+        # The only step says yes but the leave itself cannot be approved:
+        # refused in plain words, nothing saved.
+        self.leave_world(independent=False)
+        only = self.env['hr.leave.type'].create(dict(name='Manager only apply', requires_allocation=False,
+            request_unit='day', leave_validation_type='manager', company_id=self.env.company.id))
+        Requests = self.env['biz.approval.request'].sudo()
+        before = Requests.search_count([('res_model', '=', 'hr.leave')])
+        def broken(leave, request):
+            raise UserError('Apply failed')
+        with patch.object(type(self.env['hr.leave']), '_approval_apply', broken):
+            with self.assertRaisesRegex(UserError, 'could not be made') as caught:
+                self.send_leave(self.team, only)
+        self.assertEqual(caught.exception.pb_code, 'cannot')
+        self.assertFalse(self.the_leave())
+        self.assertFalse(self.review._history(self.roster))
+        self.assertEqual(Requests.search_count([('res_model', '=', 'hr.leave')]), before)
+
+    def test_leave_not_offered_on_a_reviewed_day(self):
+        self.leave_world()
+        # A reviewed day (status 2): saved, and the calculation cleared it.
+        self.review.sudo().create(dict(roster_id=self.roster.id, company_id=self.env.company.id,
+            employee_id=self.employee.id, day=self.day, action='save', reason='Checked'))
+        self.env.cr.execute("UPDATE hr_shift_planning SET pb_calculation_status = %s WHERE id = %s",
+                            ['In timesheets; attendance and overtime approval required', self.roster.id])
+        self.item.write({'state': 'done'})
+        self.roster.invalidate_recordset()
+        self.assertEqual(self.flags()[0]['status'], 2)
+        self.assertFalse(self.leave_detail(self.review)['can_leave'])
+        options = self.review._handle(dict(op='leave_options', id=self.roster.id))
+        self.assertEqual(options['problem_code'], 'reviewed')
+        with self.assertRaisesRegex(UserError, 'already reviewed'):
+            self.send_leave(self.review)
+        self.assertFalse(self.the_leave())
+
+    def test_leave_history_line_is_built_on_the_screen(self):
+        # The page writes "Marked as leave by <name>" in its own language: the
+        # history carries only the note, and a date it can format.
+        self.leave_world()
+        self.send_leave(self.review, note='Phoned in sick')
+        line = self.leave_detail(self.review)['log'][0]
+        self.assertEqual((line['action'], line['reason']), ('leave', 'Phoned in sick'))
+        self.assertRegex(line['when'], r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$')
+        self.assertIn('Marked as leave by', self.the_leave().name)
 
     def test_leave_team_manager_never_uses_an_exception(self):
         # Independence on, an approval exception arranged for the team

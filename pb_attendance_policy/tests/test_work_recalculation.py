@@ -254,6 +254,10 @@ class TestWorkRecalculation(TestPolicy):
         self._approved_leave('half_day', request_date_from_period='am', request_date_to_period='am')
         self.assertEqual(self.roster._pb_excused_dates({}), {})
 
+    def test_afternoon_half_day_request_does_not_excuse(self):
+        self._approved_leave('half_day', request_date_from_period='pm', request_date_to_period='pm')
+        self.assertEqual(self.roster._pb_excused_dates({}), {})
+
     def test_half_day_request_over_several_days_excuses_only_whole_days(self):
         # Mon afternoon to Wed morning: Mon and Wed are half days, Tue is whole.
         rows = self.roster

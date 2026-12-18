@@ -1414,6 +1414,22 @@ async function drawDetail() {
         "</div>";
   }
 }
+// "18 Dec 2026 · 12:13" in the screen's language (the server sends `when`).
+function logStamp(e) {
+  if (!e.when) return e.at || "";
+  const d = new Date(e.when.slice(0, 10) + "T12:00:00").toLocaleDateString(vi ? "vi-VN" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return d + " · " + e.when.slice(11, 16);
+}
+// The line a "Marked as leave" step shows: written here from the data, so it
+// follows the screen's language; the manager's own note follows it.
+function leaveLine(e) {
+  const by = plainName(e.user || "");
+  return t(`Marked as leave by ${by}.`, `${by} đã đánh dấu nghỉ phép.`) + (e.reason ? " " + e.reason : "");
+}
 function historyPanel() {
   const names = {
     ask: t("Asked for help", "Đã hỏi"),
@@ -1433,7 +1449,7 @@ function historyPanel() {
   const back = String(facts.log[0]?.action || "").startsWith("leave_") && facts.leave?.state === "back";
   return !facts.log.length
     ? ""
-    : `<details class="log" ${cur()?.status === 1 || back ? "open" : ""}><summary>${ico("history")} ${t("Review history", "Lịch sử xử lý")} (${facts.log.length}) ${ico("down")}</summary>${facts.log.map((e) => `<entry><b>${e.user ? esc(e.user) + " · " : ""}${names[e.action] || ""}</b> <small class="muted">${esc(e.at)}</small>${e.reason ? "<p>" + esc(e.reason) + "</p>" : ""}${e.times ? esc(niceTimes(e.times, cur()?.date)) : ""}</entry>`).join("")}</details>`;
+    : `<details class="log" ${cur()?.status === 1 || back ? "open" : ""}><summary>${ico("history")} ${t("Review history", "Lịch sử xử lý")} (${facts.log.length}) ${ico("down")}</summary>${facts.log.map((e) => `<entry><b>${e.user ? esc(e.user) + " · " : ""}${names[e.action] || ""}</b> <small class="muted">${esc(logStamp(e))}</small>${e.reason ? "<p>" + esc(e.reason) + "</p>" : ""}${e.times ? esc(niceTimes(e.times, cur()?.date)) : ""}</entry>`).join("")}</details>`;
 }
 // The close button stays reachable while a day loads in the drawer.
 const drawerTop = () =>
@@ -1650,7 +1666,14 @@ function displayDay() {
               : drawerOpen
                 ? back
                 : "");
-  const main = what === "leave" ? leaveButton() : what === "work" ? mainWork : "";
+  // In the drawer the leave step always has a plain way out, also when the
+  // request cannot be sent and there is no next day to skip to.
+  const main =
+    what === "leave"
+      ? (drawerOpen && !skip ? btn(t("Close", "Đóng"), "closeDrawer()", "btn") : "") + leaveButton()
+      : what === "work"
+        ? mainWork
+        : "";
   const clocks = `<details><summary><span class="row">${ico("clock", 16)} ${t("Clock records", "Dữ liệu chấm công")} (${facts.punches.length})</span>${ico("down", 16)}</summary>
  <p>${zoneLabel(facts.tz) ? esc(zoneLabel(facts.tz)) + " · " : ""}${t("This day and the next day", "Ngày này và ngày hôm sau")}</p>
  <p>${history || t("No clock records", "Không có lần chấm công nào")}</p></details>`;
@@ -1662,7 +1685,7 @@ function displayDay() {
  <label>${t("Minutes", "Số phút")} <input class="field" id="otinput" type="number" inputmode="numeric" step="1" min="0" max="1440" value="${edit.extra ?? ""}" oninput="edit.extra=this.value===''?null:Number(this.value);previewDay()"></label></details>`
     : "";
   const pending = facts.pending
-    ? '<div class="hint dtext">' + esc(facts.log[0].reason) + "</div>"
+    ? '<div class="hint dtext">' + esc(facts.log[0].action === "leave" ? leaveLine(facts.log[0]) : facts.log[0].reason) + "</div>"
     : "";
   const chooseStep = choose
     ? `<section class="step"><h3><i class="sn">1</i>${t("What happened on this day?", "Ngày này đã xảy ra điều gì?")}</h3><div class="whats" role="group" aria-label="${t("What happened on this day?", "Ngày này đã xảy ra điều gì?")}">${whatCard("work", "clock", t("Worked", "Đi làm"), t("Add the clock times", "Thêm giờ chấm công"))}${whatCard("leave", "leave", t("On leave", "Nghỉ phép"), t("Send a leave request", "Gửi đơn nghỉ"))}</div></section>`
@@ -2731,11 +2754,11 @@ async function afterDrawerSave(message, next, plain = false) {
   const row = rowName(id);
   toast(plain ? message : (row ? dayText(row) + " · " : "") + message);
   if (row) row.state = "wait";
-  // The list tabs count their own period. After working on a day from the
-  // board, count (and open) the month of that day, so it is found there.
+  // The list tabs count their own period. A period the user chose there
+  // (or the "Show them all" range) is never replaced; only when the lists
+  // have no period yet do they start on the month of the day just saved.
   const day = row?.date || cur()?.date;
-  if (tab === 3 && day && !(listPeriod && listPeriod[0] <= day && day <= listPeriod[1]))
-    listPeriod = [firstM(day), lastM(day)];
+  if (tab === 3 && day && !listPeriod) listPeriod = [firstM(day), lastM(day)];
   sheetDirty = true;
   try {
     await refreshRecords();
@@ -2804,6 +2827,7 @@ function said(code, text) {
   const m = {
     leave_waiting: ["A leave request for this day is already waiting for a decision.", "Đơn nghỉ cho ngày này đang chờ quyết định."],
     day_waiting: ["This day is already waiting for a decision.", "Ngày này đang chờ quyết định."],
+    reviewed: ["This day is already reviewed. Reopen it first.", "Ngày này đã được xem. Hãy mở lại trước."],
     locked: ["This day is closed or locked, so it cannot be marked as leave here.", "Ngày này đã đóng hoặc đã khóa, nên không thể đánh dấu nghỉ ở đây."],
     correction_waiting: ["A time correction is waiting for this day.", "Đang có một yêu cầu sửa giờ chờ duyệt cho ngày này."],
     before_joining: [`This day is before ${who} joined, so it cannot be marked as leave.`, `Ngày này là trước khi ${who} vào làm, nên không thể đánh dấu nghỉ.`],

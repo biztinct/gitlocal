@@ -189,3 +189,22 @@ pb_attendance_policy: 71 tests 34.45s 16169 queries
 pb_me_attendance_review: 32 tests 34.59s 16350 queries
 0 failed, 0 error(s) of 93 tests when loading database 'attreview_test'
 ```
+
+## 9. Round 4 (last review fixes)
+
+1. Board saves no longer replace the list tabs' period. `afterDrawerSave` only sets it when no list period exists yet (`review.js` ~2761).
+2. "Approved" now needs the leave itself to be approved. If the approval finished but the leave was not applied, the send is refused with the "could not be made" message, and the savepoint rolls everything back (`review.py` 402-405).
+3. `_leave_block` refuses a reviewed (status 2) day with code `reviewed` (`review.py` 231). Added tests for the afternoon-to-afternoon half day, and for no approval request left behind after a blocked send.
+4. The screen builds the "Marked as leave by <name>." line from data with t(en, vi). The stored request text is unchanged. The history time follows the screen language (`review.js` 1418-1440, 1688; `review.py` 592-600).
+5. When the leave cannot be sent and there is no next day, the drawer shows a Close button (`review.js` 1673).
+
+Tests on a fresh attreview_test, dropped afterwards:
+```
+pb_attendance_policy: 72 tests 17.64s 16314 queries
+pb_me_attendance_review: 35 tests 19.94s 18139 queries
+0 failed, 0 error(s) of 97 tests when loading database 'attreview_test'
+```
+Chrome (attendance manager, 1440 px):
+- List period set to November 2026, then a board time correction sent for 17 Dec. The list stayed on November 2026, also after a reload.
+- In Vietnamese, the pending leave on 17 Dec reads "… đã đánh dấu nghỉ phép. Phoned in sick." The history time reads "18 thg 12, 2026 · 12:02".
+- A blocked leave on 1 of 1 days shows "Đóng" with a disabled send button. Close works. There were no console errors.
