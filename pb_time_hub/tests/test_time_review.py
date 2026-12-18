@@ -8,6 +8,8 @@ from datetime import date, datetime
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
+from ..models.attendance_export import clock_columns
+
 
 @tagged('post_install', '-at_install')
 class TestTimeReview(TransactionCase):
@@ -48,7 +50,10 @@ class TestTimeReview(TransactionCase):
         self.assertEqual(len(data['rows']), 100)
         export = self.review.export_period('2026-11-01', '2026-11-30', self.filters)
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(export['content']))) as z:
-            summary = z.read('xl/worksheets/sheet1.xml').decode()
+            names = [n.get('name') for n in ET.fromstring(z.read('xl/workbook.xml')).findall('.//{*}sheet')]
+            self.assertEqual(names, ['Overview', 'Exceptions', 'Daily detail', 'Employee summary',
+                                     'Departments', 'Daily Regular', 'Daily Overtime', 'Holiday detail', 'Definitions'])
+            summary = z.read('xl/worksheets/sheet4.xml').decode()
             self.assertEqual(summary.count('<row '), 106)
             self.assertNotIn('<f>', summary)
             self.assertIn('Definitions', z.read('xl/workbook.xml').decode())
@@ -95,17 +100,17 @@ class TestTimeReview(TransactionCase):
                 v = c.find('m:v', ns)
                 if v is None: return None
                 return strings[int(v.text)] if c.attrib.get('t') == 's' else float(v.text)
-            for n in range(1, 7):
+            for n in range(1, 10):
                 self.assertEqual(value(cells(n)['A2']), 'Period: 01 Nov 2026 to 03 Nov 2026')
-            regular, ot = cells(4), cells(5)
+            regular, ot = cells(6), cells(7)
             self.assertEqual(value(ot['F5']), '02 Nov')
             self.assertEqual(value(ot['F6']), 'Mon')
             self.assertEqual(value(ot['F7']), 'Regular')
             self.assertEqual(value(ot['G7']), 'Bonus')
-            self.assertEqual(value(ot['F8']), 6)  # pending within cap 4 + approved 2
-            self.assertEqual(value(ot['G8']), 2)  # pending excess 1 + approved bonus 1
-            self.assertEqual(value(ot['J8']), 6)
-            self.assertEqual(value(ot['K8']), 2)
+            self.assertAlmostEqual(value(ot['F8']) * 24, 6)  # pending within cap 4 + approved 2
+            self.assertAlmostEqual(value(ot['G8']) * 24, 2)  # pending excess 1 + approved bonus 1
+            self.assertAlmostEqual(value(ot['J8']) * 24, 6)
+            self.assertAlmostEqual(value(ot['K8']) * 24, 2)
             self.assertIsNone(value(ot['D8']))  # Sunday has no record
             self.assertNotEqual(regular['D8'].attrib['s'], regular['E8'].attrib['s'])
             self.assertNotEqual(regular['E8'].attrib['s'], regular['F8'].attrib['s'])
@@ -132,3 +137,43 @@ class TestTimeReview(TransactionCase):
         result = self.review._employment_rows(rows, date(2026, 11, 1), date(2026, 11, 3))
         self.assertEqual([(r['period'], r['totals']['overtime']) for r in result],
                          [('Probation', 2), ('Outside probation', 3)])
+
+    def test_local_time_evidence(self):
+        day = date(2026, 11, 1)
+        cell = {'punches': [{'in': '2026-11-01 12:32:59+00:00', 'out': '2026-11-01 21:30:33+00:00'}],
+                'issues': ['Check time'], 'prior_attendance': True}
+        values = clock_columns(day, cell, [(19.5, 4.5, True, 'published')], 'Asia/Ho_Chi_Minh',
+                               [datetime(2026, 11, 1, 19, 32)], [datetime(2026, 11, 2, 4, 30)])
+        self.assertEqual([t.strftime('%I:%M %p') for t in (values[0], values[1], values[3], values[4])],
+                         ['07:32 PM', '04:30 AM', '07:30 PM', '04:30 AM'])
+        self.assertEqual(values[2], date(2026, 11, 2))
+        self.assertEqual(values[5], values[2])
+        self.assertEqual(values[7], 'Prior record')
+        self.assertIn('04:30 AM (+1)', values[9])
+
+    def test_unpaired_and_split_shifts(self):
+        day = date(2026, 11, 1)
+        blank = {'punches': [], 'issues': ['Check this day']}
+        tap = datetime(2026, 11, 1, 7, 32)
+        col = clock_columns(day, blank, [], 'UTC', [tap], [])
+        self.assertEqual(col[:6], [None] * 6)
+        self.assertEqual(col[9], '07:32 AM')
+        shift = (7.5, 16.5, False, 'published')
+        col = clock_columns(day, blank, [shift], 'UTC', [tap], [])
+        self.assertEqual(col[0], tap.time())
+        self.assertIsNone(col[1])
+        self.assertEqual(col[7], 'For review')
+        col = clock_columns(day, blank, [shift, (18, 22, False, 'published')], 'UTC', [tap], [])
+        self.assertEqual(col[:6], [None] * 6)
+        self.assertIn('06:00 PM', col[-1])
+
+    def test_empty_export_and_time_formats(self):
+        export = self.review.export_period('2026-11-01', '2026-11-30', self.filters, search='DEMO-no-such-person')
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(export['content']))) as z:
+            strings = z.read('xl/sharedStrings.xml').decode()
+            self.assertIn('No entries', strings)
+            for heading in ['Punch-in', 'Punch-out', 'Roster start', 'Roster end', 'Time zone']:
+                self.assertIn(heading, strings)
+            self.assertNotIn('Before', strings)
+            self.assertNotIn('After', strings)
+            self.assertNotIn('Review days', z.read('xl/workbook.xml').decode())

@@ -1,17 +1,12 @@
 """Read-only period review. No attendance, approval or payroll writes."""
-import base64
-import io
 import json
 from collections import defaultdict
 from datetime import timedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
-import xlsxwriter
 
-MEASURES = ('normal', 'overtime', 'excess', 'bonus', 'approved', 'night')
-LABELS = ('Normal hours', 'Recorded OT', 'Estimated excess (not approved)',
-          'Approved bonus hours', 'Approved OT within ceiling', 'Night premium hours (overlapping)')
+from .attendance_export import MEASURES, attendance_workbook, clock_columns, local_clock
 
 
 class TimeReview(models.AbstractModel):
@@ -191,6 +186,7 @@ class TimeReview(models.AbstractModel):
                 c = cell(a.employee_id.id, day.isoformat())
                 if outdated and a.pb_policy_roster_id.id in outdated:
                     c['pending_update'] = True
+                    c['prior_attendance'] = True
                     c['issues'].append(_('Previous hours need review after a rule change. They are not included in these totals.'))
                 else:
                     c['normal'] += Week._att_hours(a) if a.check_out else 0
@@ -384,170 +380,66 @@ class TimeReview(models.AbstractModel):
                 out.append([r['code'], r['name'], r['department'], day, c['holiday'],
                             base, worked, rate, c.get('day_hours'), equivalent,
                             'Check attendance and rate' if equivalent is None else
-                            'Paid day off' if c.get('holiday_off') else 'For review'])
+                            'Paid day off' if c.get('holiday_off') else 'For review',
+                            c.get('clock'), r.get('period')])
         return out
+
+    def _export_evidence(self, data, employees, first, last):
+        """Attach clock evidence to the already filtered days only. Never create paid time."""
+        if not employees:
+            return
+        week = self.env['hr.attendance.weekentry']
+        zones = {e.id: week._emp_tz(e) for e in employees}
+        shifts = self.env['hr.shift.planning'].sudo().search([
+            ('employee_id', 'in', employees.ids), ('company_id', 'in', self.env.companies.ids),
+            ('date', '>=', first), ('date', '<=', last),
+            ('state', 'in', ['published', 'completed', 'draft'])], order='date, id')
+        roster = defaultdict(list)
+        for shift in shifts:
+            roster[shift.employee_id.id, shift.date].append(shift)
+        # Use the same connector evidence (including unpaired readings) as team review.
+        points = shifts._pb_day_punches() if shifts and hasattr(shifts, '_pb_day_punches') else {}
+        ledger = defaultdict(set)
+        if 'pb.clock.punch' in self.env:
+            punches = self.env['pb.clock.punch'].sudo().search_fetch([
+                ('employee_id', 'in', employees.ids), ('company_id', 'in', self.env.companies.ids),
+                ('state', 'in', ['matched', 'paired', 'middle', 'held', 'ignored_duplicate_tap']),
+                ('punch_utc', '>=', fields.Datetime.to_datetime(first - timedelta(days=1))),
+                ('punch_utc', '<', fields.Datetime.to_datetime(last + timedelta(days=3)))],
+                ['employee_id', 'punch_utc'])
+            for punch in punches:
+                emp = punch.employee_id.id
+                stamp = local_clock(punch.punch_utc, zones[emp])
+                ledger[emp, stamp.date()].add(stamp)
+
+        for row in data['rows']:
+            emp = row['id']
+            for key, cell in row['days'].items():
+                day = fields.Date.to_date(key)
+                candidates = roster[emp, day]
+                active = [s for s in candidates if s.state != 'draft'] or candidates
+                templates = []
+                for shift in active:
+                    template = shift.shift_template_id
+                    if template:
+                        templates.append((template.start_hour, template.end_hour, template.is_overnight, shift.state))
+                zone = zones[emp]
+                if active and 'pb_policy_id' in shifts._fields and active[0].pb_policy_id:
+                    zone = active[0].pb_policy_id.tz or zone
+                def readings(d):
+                    times = set(points.get((emp, zone, d), ()))
+                    if zone == zones[emp]:
+                        times.update(ledger.get((emp, d), ()))
+                    return times
+                cell['clock'] = clock_columns(day, cell, templates, zone, readings(day),
+                                              readings(day + timedelta(days=1)))
 
     @api.model
     def export_period(self, start, end, filters=None, search='', sort=None, focus='all'):
         data = self._data(start, end, filters, search, sort, focus)
-        stream = io.BytesIO()
-        book = xlsxwriter.Workbook(stream, {'in_memory': True, 'strings_to_formulas': False, 'strings_to_urls': False})
-        head = book.add_format({'bold': True, 'bg_color': '#EDEAF8', 'font_color': '#241F52', 'text_wrap': True})
-        number = book.add_format({'num_format': '0.00'})
-        title = book.add_format({'bold': True, 'font_size': 18, 'font_color': '#241F52'})
-        subtitle = book.add_format({'bold': True, 'font_color': '#5A4BB0'})
-        note = book.add_format({'font_color': '#627596', 'text_wrap': True, 'valign': 'top'})
-        period = '%s to %s' % tuple(fields.Date.to_date(d).strftime('%d %b %Y') for d in (start, end))
-        def banner(ws, name, last_col, explanation):
-            ws.hide_gridlines(2)
-            ws.merge_range(0, 0, 0, max(1, last_col), name, title)
-            ws.merge_range(1, 0, 1, max(1, last_col), 'Period: ' + period, subtitle)
-            ws.merge_range(2, 0, 2, max(1, last_col), explanation, note)
-            ws.set_row(0, 28)
-            ws.set_row(2, 32)
-            ws.set_landscape()
-            ws.fit_to_pages(1, 0)
-            ws.set_footer('&CPayobook | ' + period + ' | Page &P of &N')
-        def sheet(name, headers, records):
-            ws = book.add_worksheet(name)
-            banner(ws, name, len(headers) - 1, 'All matching employees. Hours are decimal hours; pending overtime splits are estimates, not approval or payment.')
-            ws.freeze_panes(5, min(3, len(headers)))
-            ws.repeat_rows(0, 4)
-            ws.set_column(0, 0, 18)
-            ws.set_column(1, 2, 28)
-            ws.set_column(3, len(headers) - 1, 22)
-            ws.set_row(4, 32)
-            if name == 'Definitions':
-                ws.set_column(0, 0, 30)
-                ws.set_column(1, 1, 110)
-            if name == 'Daily detail':
-                ws.set_column(len(headers) - 2, len(headers) - 1, 50)
-            for col, value in enumerate(headers):
-                ws.write(4, col, value, head)
-            for index, record in enumerate(records, 5):
-                if name == 'Definitions':
-                    ws.set_row(index, 36)
-                for col, value in enumerate(record):
-                    ws.write(index, col, value, number if isinstance(value, float) else note if name == 'Definitions' else None)
-            ws.autofilter(4, 0, 4 + len(records), len(headers) - 1)
-        data['rows'] = self._employment_rows(data['rows'], fields.Date.to_date(start), fields.Date.to_date(end))
-        periods = any(r.get('period') for r in data['rows'])
-        keys = ['code', 'name', 'department'] + (['period'] if periods else [])
-        ids = ['Employee code', 'Employee', 'Department'] + (['Employment period'] if periods else [])
-        def identity(row):
-            return [row.get(k, '') for k in keys]
-        sheet('Employee summary', ids + list(LABELS) + ['Days needing review'], [
-            identity(r) + [float(r['totals'][k]) for k in MEASURES] + [r['review']]
-            for r in data['rows']])
-        daily, issues = [], []
-        for r in data['rows']:
-            for day, c in sorted(r['days'].items()):
-                prefix = identity(r) + [day]
-                daily.append(prefix + [float(c[k]) for k in MEASURES] +
-                             ['; '.join(c['issues']), '; '.join(f"{p['in']} / {p['out']}" for p in c['punches'])])
-                issues.extend(prefix + [issue] for issue in c['issues'])
-        sheet('Daily detail', ids + ['Work date'] + list(LABELS) + ['Review', 'Attendance timestamps (local)'], daily)
-        sheet('Exceptions', ids + ['Work date', 'Review item'], issues)
+        first, last = self._range(start, end)
         employees = self.env['hr.employee'].sudo().browse([r['id'] for r in data['rows']])
-        holidays = self._export_holidays(employees, fields.Date.to_date(start), fields.Date.to_date(end))
-        days = [fields.Date.to_date(d['date']) for d in data['calendar']]
-        holiday_dates = {d for mapping in holidays.values() for d in mapping}
-        formats = {}
-        for shade, color in [('plain', '#FFFFFF'), ('sunday', '#EEF0F5'), ('holiday', '#FFF0C2')]:
-            formats[shade] = book.add_format({'num_format': '0.00', 'bg_color': color, 'border': 1, 'border_color': '#E1E5EF'})
-            formats[shade + '_head'] = book.add_format({'bold': True, 'align': 'center', 'bg_color': color if shade != 'plain' else '#EDEAF8',
-                'font_color': '#241F52', 'border': 1, 'border_color': '#E1E5EF'})
-        total_fmt = book.add_format({'bold': True, 'num_format': '0.00', 'bg_color': '#EDEAF8'})
-        for name, split in [('Daily Regular', False), ('Daily Overtime', True)]:
-            ws = book.add_worksheet(name)
-            width = 2 if split else 1
-            left = len(ids)
-            end_col = left + len(days) * width
-            banner(ws, name, end_col + width - 1,
-                   ('Regular = OT within limits; Bonus = OT above limits. Pending requests use estimated splits; approved requests use their approved split.' if split else
-                    'Normal working hours from posted attendance, after configured break and lateness rules.'))
-            ws.merge_range(3, 0, 3, end_col + width - 1,
-                'Grey = Sunday; amber = configured holiday (takes priority). Holiday headers apply to at least one included employee; cells follow each employee. Blank = no record.', note)
-            ws.set_row(3, 30)
-            ws.set_column(0, 0, 17)
-            ws.set_column(1, 1, 28)
-            ws.set_column(2, 2, 25)
-            ws.set_column(left, end_col + width - 1, 10)
-            ws.freeze_panes(7, left)
-            if periods:
-                ws.set_column(3, 3, 23)
-            ws.repeat_rows(0, 6)
-            ws.repeat_columns(0, left-1)
-            for col, value in enumerate(ids):
-                ws.write(6, col, value, head)
-            for index, day in enumerate(days):
-                col = left + index * width
-                shade = 'holiday' if day in holiday_dates else 'sunday' if day.weekday() == 6 else 'plain'
-                fmt = formats[shade + '_head']
-                for line, label in [(4, day.strftime('%d %b')), (5, day.strftime('%a'))]:
-                    if split:
-                        ws.merge_range(line, col, line, col + 1, label, fmt)
-                    else:
-                        ws.write(line, col, label, fmt)
-                for k, label in enumerate(['Regular', 'Bonus'] if split else ['Normal']):
-                    ws.write(6, col + k, label, fmt)
-            if split:
-                ws.merge_range(4, end_col, 5, end_col + 1, 'Period total', head)
-            else:
-                ws.merge_range(4, end_col, 5, end_col, 'Period total', head)
-            for k, label in enumerate(['Regular', 'Bonus'] if split else ['Normal']):
-                ws.write(6, end_col + k, label, head)
-            column_totals = [0.0] * (len(days) * width + width)
-            for rownum, row in enumerate(data['rows'], 7):
-                for col, value in enumerate(identity(row)):
-                    ws.write(rownum, col, value)
-                totals = [0.0] * width
-                for index, day in enumerate(days):
-                    cell = row['days'].get(day.isoformat())
-                    shade = 'holiday' if day in holidays.get(row['id'], {}) else 'sunday' if day.weekday() == 6 else 'plain'
-                    values = None
-                    if cell and not cell.get('pending_update'):
-                        if split:
-                            requests = [q for q in cell['requests'] if q['type'] != 'night']
-                            values = [round(sum(q['approved'] if q['state'] == 'approved' else max(0, q['hours'] - q['excess']) for q in requests), 2),
-                                      round(sum(q['bonus'] if q['state'] == 'approved' else q['excess'] for q in requests), 2)]
-                        else:
-                            values = [cell['normal']]
-                    for k in range(width):
-                        col = left + index * width + k
-                        if values is None:
-                            ws.write_blank(rownum, col, None, formats[shade])
-                        else:
-                            ws.write_number(rownum, col, values[k], formats[shade])
-                            totals[k] += values[k]
-                            column_totals[index * width + k] += values[k]
-                for k, value in enumerate(totals):
-                    ws.write_number(rownum, end_col + k, round(value, 2), total_fmt)
-                    column_totals[len(days) * width + k] += value
-            footer_row = 7 + len(data['rows'])
-            ws.merge_range(footer_row, 0, footer_row, left-1, 'All matching employees', head)
-            for col, value in enumerate(column_totals, left):
-                ws.write_number(footer_row, col, round(value, 2), total_fmt)
-            ws.autofilter(6, 0, max(6, footer_row - 1), end_col + width - 1)
-        holiday_rows = self._holiday_detail(data['rows'])
-        if holiday_rows:
-            sheet('Holiday detail', ['Employee code', 'Employee', 'Department', 'Work date', 'Holiday',
-                'Base days', 'Recorded holiday OT hours', 'Rate multiplier', 'Normal hours per day',
-                'Equivalent days (estimate)', 'Status'], holiday_rows)
-        sheet('Definitions', ['Field', 'Meaning'], [
-            ['Period', f'{start} to {end}'], ['Coverage', f"All {data['count']} matching employees; no screen page limit"],
-            ['Normal hours', 'Hours from the attendance calculation, including breaks and lateness. Previous calculations awaiting a rule update are excluded and listed for review. Blank daily cells may need review; they do not mean zero hours worked.'],
-            ['Recorded OT', 'Non-refused OT requests; draft, submitted and approved. Not automatically payable.'],
-            ['Estimated excess', 'Pending requests allocated in date/ID order against configured ceilings; approved usage has priority. Read-only estimate, not a payment.'],
-            ['Approved bonus', 'Stored bonus split on approved non-night OT only. Payment depends on payroll configuration.'],
-            ['Daily Overtime — Regular / Bonus', 'Regular is within the ceiling; Bonus is above it. Draft/submitted requests use estimates; approved requests use their stored split. Night premium is excluded. Neither column automatically posts pay.'],
-            ['Holiday detail', 'Equivalent days = base days + recorded holiday OT hours × rate ÷ normal hours per day. For checking only. Blank means the day still needs review.'],
-            ['Employment period', 'Where probation dates are recorded, hours are separated by those dates. This does not confirm a contract or approve pay.'],
-            ['Holiday shading', 'Configured employee/company holidays; header shading indicates a holiday for at least one included employee. Amber takes priority over Sunday grey. No unconfigured closure is inferred.'],
-            ['Night premium', 'Overlapping premium hours. Do not add these to worked hours.'],
-            ['Review', 'Missing attendance is not proof of absence. Check leave, closures and pending downloads.'],
-            ['Manual hours', 'Unrecorded workshop/cash hours are not inferred or included.'],
-            ['Payroll', 'This workbook is a review export, not a payroll posting or approval.'],
-        ])
-        book.close()
-        return {'filename': f'Attendance-{start}-to-{end}.xlsx', 'content': base64.b64encode(stream.getvalue()).decode()}
+        self._export_evidence(data, employees, first, last)
+        holidays = self._export_holidays(employees, first, last)
+        data['rows'] = self._employment_rows(data['rows'], first, last)
+        return attendance_workbook(data, holidays, self._holiday_detail(data['rows']))
