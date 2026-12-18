@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Attendance Excel download with local punches and rosters | In progress. Awaiting implementation, clone, browser and release preview. | TIME-XLSX | pb_time_hub where installed on all five | 18 Dec 11:44 Sydney |
 
 ## Released
 
