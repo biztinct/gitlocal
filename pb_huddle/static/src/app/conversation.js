@@ -9,6 +9,31 @@ export class ConversationView extends DirectionView {
         this.alertFilters = [["all",_t("All")],["mention",_t("Mentions")],["reply",_t("Replies")],["task",_t("Tasks")],["decision",_t("Decisions")]];
         this.searchModes = [["all",_t("All")],["star",_t("Starred")],["pin",_t("Pinned")],["files",_t("Files")],["voice",_t("Voice notes")]];
     }
+    get progressLabels() { return {working:_t("Working on it"),waiting:_t("Waiting"),blocked:_t("Blocked")}; }
+    get needsHelp() {
+        return this.rows("task").filter(t=>t.state==="open" && t.progress_state && t.progress_state!=="working" &&
+            [t.owner_id,t.wait_for,...t.helper_ids].includes(this.s.me.id));
+    }
+    async followQuestion(q,action) {
+        if (await this.act("follow_up",{message_id:q.id,action})) {
+            if (action==="remind") this.s.reminded=q.id;
+            await this.sync();
+        }
+    }
+    progressForm(task) {
+        this.open("progress");
+        this.s.form={id:task.id,status:task.progress_state||"working",person:task.wait_for||"",dependency:task.depends_on||"",note:task.obstacle||""};
+    }
+    async saveProgress() {
+        const f=this.s.form;
+        if (await this.act("task_progress",{task_id:f.id,status:f.status,person:Number(f.person)||false,dependency:Number(f.dependency)||false,note:f.note.trim()})) {
+            await this.sync();
+            this.showItem("task",f.id);
+        }
+    }
+    async acceptTask(id) {
+        if (await this.act("accept_task",{task_id:id})) await this.sync();
+    }
     get mentionChoices() {
         if (this.s.tagQuery === null) return [];
         const q = this.s.tagQuery.toLowerCase();

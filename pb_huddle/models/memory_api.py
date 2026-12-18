@@ -9,7 +9,7 @@ from .api import HuddleAPI
 from .similar import similar
 
 ITEM_FIELDS = {
-    'task': ('name', 'owner_id', 'helper_ids', 'day', 'time', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
+    'task': ('progress_state','wait_for','depends_on','obstacle','accepted','name', 'owner_id', 'helper_ids', 'day', 'time', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
     'event': ('name', 'day', 'time', 'attendee_ids', 'note', 'changed_at', 'active'),
     'decision': ('text', 'state', 'kept_at', 'agree_ids', 'replaced_by_id', 'replaces_id', 'replaced_at', 'change_author_name'),
     'goal': ('name', 'target_day', 'sequence', 'active', 'owner_id', 'helper_ids', 'measure', 'target', 'current',
@@ -159,6 +159,8 @@ class MemoryAPI(models.AbstractModel):
         if not old or old.owner_id != owner:
             values['assigned_at'] = fields.Datetime.now()
         previous_people = old.owner_id | old.helper_ids
+        if old and (old.name != values['name'] or old.day != values['day'] or old.owner_id != owner):
+            values['accepted'] = False
         row = self._save_item('task', actor, task_id, source_message_id, values)
         added = (row.owner_id | row.helper_ids) - previous_people
         if added:

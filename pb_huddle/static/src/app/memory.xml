@@ -9,7 +9,7 @@
   <t t-name="pb_huddle.TaskRow">
     <div class="hud-record-row"><button class="hud-tick" t-att-aria-label="task.state==='done'?_t('Reopen task'):_t('Finish task')" t-att-aria-pressed="task.state==='done'?'true':'false'" t-on-click="()=>this.toggleTask(task)">
       <t t-if="task.state==='done'" t-call="pb_huddle.Icon"><t t-set="icon" t-value="'check'"/></t></button>
-      <button class="hud-row-label" t-on-click="()=>this.showItem('task',task.id)"><strong t-esc="task.name"/><small t-att-class="{late:late(task)}"><t t-esc="teamNames(task)"/><t t-if="task.day or task.time"> · <t t-esc="taskWhen(task)"/></t></small></button></div>
+      <button class="hud-row-label" t-on-click="()=>this.showItem('task',task.id)"><strong t-esc="task.name"/><small t-if="task.state==='open' and task.progress_state" t-esc="progressLabels[task.progress_state]"/><small t-att-class="{late:late(task)}"><t t-esc="teamNames(task)"/><t t-if="task.day or task.time"> · <t t-esc="taskWhen(task)"/></t></small></button></div>
   </t>
   <t t-name="pb_huddle.DateRow"><button class="hud-record-row hud-date-row" t-att-class="{past:event.day&lt;todayKey}" t-on-click="()=>this.showItem('event',event.id)">
     <b class="hud-day-tile"><small t-esc="dayLabel(event.day,{month:'short'})"/><t t-esc="+event.day.slice(-2)"/></b><span class="hud-row-label"><strong t-esc="event.name"/><small><t t-esc="dayLabel(event.day)"/><t t-if="event.time"> · <t t-esc="event.time"/></t> · <t t-esc="event.added_by===s.me.id?_t('You lead'):_t('%s leads',who(event.added_by))"/></small></span></button></t>
@@ -41,7 +41,17 @@
   </t>
   <t t-name="pb_huddle.Place">
     <t t-if="s.place==='today'"><h1 t-esc="greeting"/><p class="hud-subtitle" t-esc="dayLabel(todayKey,{weekday:'long',day:'numeric',month:'long'})"/>
-      <t t-call="pb_huddle.Hero"/><t t-call="pb_huddle.GutCheck"/><t t-if="waitingCards.length or pendingDocuments.length"><h3 t-esc="_t('Waiting for a yes')"/><t t-foreach="waitingCards" t-as="card" t-key="card.id" t-call="pb_huddle.CaptureCard"/><button class="hud-line" t-foreach="pendingDocuments" t-as="doc" t-key="doc.id" t-on-click="()=>this.openDocument(doc)" t-esc="_t('%s · %s things to keep',doc.name,findCount(doc))"/></t><h3 t-esc="_t('Yours')"/><div class="hud-group"><t t-foreach="mine" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/><p t-if="!mine.length" class="hud-list-empty" t-esc="_t('Nothing open. Enjoy it.')"/></div>
+      <t t-call="pb_huddle.Hero"/><t t-call="pb_huddle.GutCheck"/>
+      <t t-if="s.followUps?.length"><h3 t-esc="_t('Waiting for a reply')"/>
+        <div class="hud-group"><div t-foreach="s.followUps" t-as="question" t-key="question.id" class="hud-follow">
+          <button class="hud-inbox-item" t-on-click="()=>this.sourceMessage(question)"><strong t-esc="question.author===s.me.id?question.waiting.map(i=>who(i)).join(', '):_t('%s asked you',who(question.author))"/><span t-esc="question.text"/></button>
+          <div t-if="question.author===s.me.id" class="hud-mini-actions">
+            <button t-att-disabled="s.reminded===question.id" t-on-click="()=>this.followQuestion(question,'remind')" t-esc="s.reminded===question.id?_t('Reminded'):_t('Remind')"/>
+            <button t-on-click="()=>this.followQuestion(question,'resolve')" t-esc="_t('Resolved')"/>
+          </div>
+        </div></div>
+      </t>
+      <t t-if="needsHelp.length"><h3 t-esc="_t('Waiting or blocked')"/><div class="hud-group"><t t-foreach="needsHelp" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/></div></t><t t-if="waitingCards.length or pendingDocuments.length"><h3 t-esc="_t('Waiting for a yes')"/><t t-foreach="waitingCards" t-as="card" t-key="card.id" t-call="pb_huddle.CaptureCard"/><button class="hud-line" t-foreach="pendingDocuments" t-as="doc" t-key="doc.id" t-on-click="()=>this.openDocument(doc)" t-esc="_t('%s · %s things to keep',doc.name,findCount(doc))"/></t><h3 t-esc="_t('Yours')"/><div class="hud-group"><t t-foreach="mine" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/><p t-if="!mine.length" class="hud-list-empty" t-esc="_t('Nothing open. Enjoy it.')"/></div>
       <div class="hud-section-head"><h3 t-esc="_t('Next dates')"/><button t-on-click="()=>this.go('calendar')" t-esc="_t('All')"/></div>
       <div class="hud-group"><t t-foreach="upcoming.slice(0,2)" t-as="event" t-key="event.id" t-call="pb_huddle.DateRow"/><p class="hud-list-empty" t-if="!upcoming.length" t-esc="_t('No dates this month.')"/></div>
       <t t-call="pb_huddle.Bars"/><button class="hud-line" t-on-click="()=>this.showTasks()" t-esc="_t('All tasks')"/>
@@ -122,8 +132,30 @@
         <label t-if="s.itemKind==='goal'"><span t-esc="_t('Target day')"/><input type="date" t-model="s.form.target_day"/></label>
         <button type="submit" class="hud-primary" t-att-disabled="s.busy" t-esc="_t('Save')"/>
       </form></t>
+    <t t-elif="s.sheet==='progress'">
+      <h2 t-esc="_t('Task status')"/>
+      <form t-on-submit.prevent="saveProgress">
+        <div class="hud-chips"><button type="button" t-foreach="Object.keys(progressLabels)" t-as="k" t-key="k" t-att-class="{on:s.form.status===k}" t-esc="progressLabels[k]" t-on-click="()=>s.form.status=k"/></div>
+        <t t-if="s.form.status!=='working'">
+          <label><span t-esc="_t('What needs to happen?')"/><input maxlength="180" t-model="s.form.note"/></label>
+          <label><span t-esc="_t('Ask for help')"/><select t-model="s.form.person"><option value="" t-esc="_t('Nobody')"/><option t-foreach="people.filter(p=>!p.me)" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select></label>
+          <label><span t-esc="_t('Waiting for a task')"/><select t-model="s.form.dependency"><option value="" t-esc="_t('None')"/><option t-foreach="rows('task').filter(t=>t.state==='open' and t.id!==s.form.id)" t-as="t" t-key="t.id" t-att-value="t.id" t-esc="t.name"/></select></label>
+        </t>
+        <button class="hud-primary" t-esc="_t('Save')"/>
+      </form>
+    </t>
     <t t-elif="s.sheet==='record'"><t t-if="item"><h2 t-esc="item.name||item.text"/>
-      <t t-if="s.itemKind==='task'"><button class="hud-line hud-row-label" t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('Who')"/><strong t-esc="teamNames(item)"/></button>
+      <t t-if="s.itemKind==='task'">
+        <t t-if="item.state==='open'">
+          <t t-set="onTeam" t-value="item.owner_id===s.me.id or item.helper_ids.includes(s.me.id)"/>
+          <button class="hud-line" t-att-disabled="!admin and !onTeam" t-on-click="()=>this.progressForm(item)" t-esc="progressLabels[item.progress_state]||_t('Set task status')"/>
+          <p t-if="item.obstacle" t-esc="item.obstacle"/>
+          <small t-if="item.wait_for" t-esc="_t('Help requested from %s',who(item.wait_for))"/>
+          <button t-foreach="rows('task').filter(t=>t.id===item.depends_on)" t-as="dep" t-key="dep.id" class="hud-line" t-on-click="()=>this.showItem('task',dep.id)" t-esc="(dep.state==='open'?_t('Waiting for %s',dep.name):_t('Finished · %s',dep.name))"/>
+          <button class="hud-line" t-if="onTeam and !item.accepted?.includes(s.me.id)" t-on-click="()=>this.acceptTask(item.id)" t-esc="_t('Got it')"/>
+          <small t-if="item.accepted?.length" t-esc="_t('Confirmed by %s',item.accepted.map(i=>who(i)).join(', '))"/>
+        </t>
+        <button class="hud-line hud-row-label"  t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('Who')"/><strong t-esc="teamNames(item)"/></button>
         <button class="hud-line hud-row-label" t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('By when')"/><strong t-esc="taskWhen(item)||_t('No date')"/></button>
         <button class="hud-line hud-row-label" t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('Goal')"/><strong t-esc="rows('goal').find(g=>g.id===item.goal_id)?.name||_t('No goal')"/></button><button class="hud-primary" t-on-click="()=>this.toggleTask(item)" t-esc="item.state==='done'?_t('Reopen task'):_t('Finish task')"/></t>
       <t t-if="s.itemKind==='event'"><p t-esc="dayLabel(item.day)+' '+(item.time||'')"/><p t-esc="people.filter(p=>item.attendee_ids.includes(p.id)).map(p=>p.name).join(', ')"/><p t-if="item.note" t-esc="item.note"/></t>

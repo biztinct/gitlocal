@@ -1165,3 +1165,5 @@ body.hud-page {
     .hud-file-settings summary { color:var(--hud-primary); cursor:pointer; font-weight:600; }
     .hud-file-settings input[type="checkbox"] { width:20px; height:20px; accent-color:var(--hud-primary); }
 }
+
+.hud .hud-follow { padding: 6px 14px 10px; border-bottom: 1px solid var(--hud-line); }

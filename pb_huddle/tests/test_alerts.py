@@ -279,3 +279,21 @@ class TestHuddleAlerts(TransactionCase):
         self.assertEqual(self.api._op_find_messages(self.room,mode='pin')[0]['reactions']['agree'],self.member.ids)
         self.reader_api._op_remind_me(self.room,msg['id'],60)
         self.assertNotIn('reminder',[i['kind'] for i in self.reader_api._op_inbox(self.room)])
+
+    def test_question_waits_for_the_person_asked(self):
+        msg=self.api._op_post(self.room,str(uuid4()),'@DEMO Reader ready?',mentions=[dict(kind='member',id=self.member.id)])
+        self.assertEqual(self.api._questions(self.actor)[0]['waiting'],self.member.ids)
+        self.assertTrue(self.api._op_follow_up(self.room,msg['id'],'remind'))
+        with self.assertRaises(UserError):
+            self.api._op_follow_up(self.room,msg['id'],'remind')
+        self.reader_api._op_post(self.room,str(uuid4()),'Yes',reply_to_id=msg['id'])
+        self.assertFalse(self.api._questions(self.actor))
+
+    def test_progress_dependencies_and_confirmation(self):
+        a,b=[self.api._op_task_save(self.room,name,self.member.id,anyway=True)['id'] for name in ('DEMO order','DEMO launch')]
+        self.assertEqual(self.reader_api._op_accept_task(self.room,a)['accepted'],self.member.ids)
+        row=self.reader_api._op_task_progress(self.room,a,'blocked',dependency=b,person=self.actor.id)
+        self.assertEqual(row['depends_on'],b)
+        with self.assertRaises(UserError):
+            self.api._op_task_progress(self.room,b,'waiting',dependency=a)
+        self.assertFalse(self.reader_api._op_task_progress(self.room,a,'working')['wait_for'])

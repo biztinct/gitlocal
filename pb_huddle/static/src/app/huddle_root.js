@@ -454,7 +454,7 @@ export class HuddleRoot extends ConversationView {
         }
         Object.assign(this.s, {
             phase: "ready",
-            alerts:data.alerts||[], stars:data.stars||[], pinned:data.pinned||[],
+            followUps:data.questions||[], alerts:data.alerts||[], stars:data.stars||[], pinned:data.pinned||[],
             records: data.records || {},
             pulse: data.pulse || {},
             briefKinds: data.brief_kinds || [],
@@ -505,7 +505,7 @@ export class HuddleRoot extends ConversationView {
                 return;
             }
             const { changed, gone } = updates;
-            Object.assign(this.s,{alerts:updates.alerts||[],stars:updates.stars||[],pinned:updates.pinned||[]});
+            Object.assign(this.s,{followUps:updates.questions||[],alerts:updates.alerts||[],stars:updates.stars||[],pinned:updates.pinned||[]});
             this.s.room.sample_room = updates.sample_room;
             if (updates.task_groups) this.s.taskGroups = updates.task_groups;
             this.s.pulse = updates.pulse || {};

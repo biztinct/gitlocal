@@ -28,7 +28,7 @@
     <h3 t-if="s.place==='brief'" t-esc="_t('Files')"/><h1 t-else="" t-esc="_t('Files')"/>
     <p class="hud-subtitle" t-esc="_t('Huddle has read %s of %s files in this room.',documents.filter(d=>['read','part'].includes(d.state)).length,documents.length)"/>
     <form class="hud-library-search" t-on-submit.prevent="fileSearch">
-      <input type="search" maxlength="100" t-model="s.fileQuery" t-att-placeholder="_t('File, person, date or words inside')"/>
+      <input type="search" maxlength="100" t-model="s.fileQuery" t-att-placeholder="_t('Search files and contents')"/>
       <button class="hud-outline" t-esc="_t('Search')"/>
     </form>
     <div class="hud-chips"><button t-foreach="fileTypes" t-as="f" t-key="f[0]" t-att-class="{on:s.fileKind===f[0]}" t-on-click="()=>s.fileKind=f[0]" t-esc="f[1]"/></div>
