@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Attendance Excel download with local punches and rosters | Clone upgrade 39s, all 35 Time Hub tests passed. Chrome export and release decision outstanding. | d97a477bc | pb_time_hub where installed on all five | 18 Dec 11:55 Sydney |
+| Attendance Excel download with local punches and rosters | 36 checks passed on isolated clone. Verifying next-day clock evidence in Chrome. Release decision outstanding. | d97a477bc, 828285cd5 | pb_time_hub where installed on all five | 18 Dec 11:59 Sydney |
 
 ## Released
 
