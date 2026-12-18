@@ -297,3 +297,57 @@ msgstr "Δ"
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "Δ week"
 msgstr "Δ tuần"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/js/wf_time_picker.js:0
+msgid "Hour"
+msgstr "Giờ"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/js/wf_time_picker.js:0
+msgid "Minute"
+msgstr "Phút"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/js/wf_time_picker.js:0
+msgid "1 minute earlier"
+msgstr "Sớm hơn 1 phút"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/js/wf_time_picker.js:0
+msgid "1 minute later"
+msgstr "Muộn hơn 1 phút"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/js/wf_time_picker.js:0
+msgid "Clear"
+msgstr "Xoá"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/js/wf_time_picker.js:0
+msgid "Done"
+msgstr "Xong"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/xml/wf_time_picker.xml:0
+msgid "AM or PM"
+msgstr "Sáng hay chiều (AM hoặc PM)"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/xml/wf_time_picker.xml:0
+msgid "AM"
+msgstr "AM"
+
+#. module: pb_wf_kit
+#. odoo-javascript
+#: code:addons/pb_wf_kit/static/src/xml/wf_time_picker.xml:0
+msgid "PM"
+msgstr "PM"

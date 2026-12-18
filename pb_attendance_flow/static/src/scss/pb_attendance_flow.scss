@@ -254,6 +254,20 @@
     .pbaf textarea { min-height: 64px; resize: vertical; }
     .pbaf-note { display: flex; align-items: center; gap: 8px; padding: 14px 16px; color: var(--muted); font-size: 13px; }
 
+    // TIMESHEETS S1 fix round 2: the read-only summary a reviewer reads
+    .pbaf-review { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 10px;
+        .rv-kind { font-size: 12.5px; font-weight: 700; color: var(--p); }
+        .rv-row, .rv-reason { display: grid; grid-template-columns: 96px 1fr; gap: 12px;
+            align-items: baseline; font-size: 14px; }
+        .rv-l { font-size: 12px; font-weight: 600; color: var(--muted); }
+        .rv-t { color: var(--pbim-text, #1B1733); overflow-wrap: anywhere;
+            b { font-weight: 700; font-variant-numeric: tabular-nums; } }
+        .rv-was { color: var(--muted); font-variant-numeric: tabular-nums; }
+        .rv-arrow { color: var(--muted); }
+        .rv-zone { font-size: 12px; color: var(--muted); }
+        .rv-reason { padding-top: 6px; border-top: 1px solid var(--line); }
+    }
+
     // ------------------------------------------------------------ stepper
     .pbaf-stepper { padding: 6px 18px 12px; }
     .step { display: flex; align-items: center; gap: 12px; padding: 6px 0; position: relative;
@@ -426,4 +440,147 @@
     .pp-trunc { display: flex; gap: 8px; align-items: center; padding: 12px 22px;
         color: var(--amber); font-size: 12.5px; border-bottom: 1px solid var(--line); }
     .pbaf-pp .pbaf-actbar { padding: 14px 22px; }
+
+    // ============================================ TIMESHEETS S1 — fix on the row
+    // Words: --ink #1B1733, --muted2 #5F5B78 (6.3:1 on white), never fainter
+    // for text. One solid button per row (Save times); the rest outline/quiet.
+    --ink: var(--pbim-ink, #1B1733);
+    --muted2: #5F5B78;
+    --bad: #B3261E; --bad-s: #FBE9E7;
+    --warn: #8F4409; --warn-s: #FDF0DD;
+    --ok: #1F7A4D;
+
+    // kind chips: the count on the picked chip was white on a 25% white wash
+    // (3.9:1); a solid white pill reads at full contrast
+    .pbaf-tabs .tab.active .c { background: #fff; color: var(--p); }
+
+    .pbaf-empty .i.ok { color: var(--ok); opacity: 1; }
+    .pbaf-empty .i.bad { color: var(--bad); opacity: 1; }
+    .pbaf-empty .s { color: var(--muted2); }
+
+    .pbaf-zone { display: flex; align-items: center; gap: 7px; padding: 12px 16px 0;
+        color: var(--muted2); font-size: 12.5px; .i { color: var(--p); display: inline-flex; } }
+    .pbaf-notice { display: flex; align-items: center; gap: 8px; margin: 10px 14px 0;
+        padding: 8px 12px; border-radius: var(--r-sm); background: var(--warn-s); color: var(--warn);
+        font-size: 12.5px; font-weight: 600; }
+
+    .pbaf-xtool { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 14px 0 0;
+        .pbaf-tabs { padding-bottom: 8px; }
+        .sp { flex: 1; } }
+    .pbaf-tabs .tab { color: var(--muted2); }
+    // ONE focus ring for every control on this tab, the shared kit style
+    // (a 2 px primary outline, 2 px off the edge). `box-shadow: none` takes
+    // off the web client's own button glow, which drew a white inner ring
+    // and a faint outer one on Save times (fix round, B5).
+    .pbaf-tabs .tab:focus-visible, .pbaf-seg button:focus-visible, .pbaf-link:focus-visible,
+    .xr .nm:focus-visible, .xr select:focus-visible, .xr input:focus-visible, .pbaf-btn:focus-visible,
+    .pbaf-recent-t:focus-visible {
+        outline: 2px solid var(--p); outline-offset: 2px; box-shadow: none; }
+
+    // "Saved in the last 10 minutes · N": one quiet line, a short list
+    .pbaf-recent { margin: 10px 14px 0; font-size: 12.5px;
+        .pbaf-recent-t { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none;
+            padding: 4px 2px; cursor: pointer; font: inherit; font-weight: 600; color: var(--muted2);
+            .i { display: inline-flex; color: var(--p); }
+            .chev { transition: transform .15s; &.open { transform: rotate(180deg); } }
+            &:hover { color: var(--ink); } }
+        .pbaf-recent-list { list-style: none; margin: 6px 0 0; padding: 4px 12px;
+            border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff;
+            li { display: flex; align-items: center; gap: 12px; padding: 7px 0;
+                 & + li { border-top: 1px solid var(--line); } }
+            .nm { font-weight: 700; color: var(--ink); }
+            .d, .tm { color: var(--muted2); }
+            .sp { flex: 1; } } }
+    .pbaf-link { border: 0; background: none; padding: 4px 2px; cursor: pointer; font: inherit;
+        font-size: 13px; font-weight: 600; color: var(--p);
+        &:hover { text-decoration: underline; }
+        &.quiet { color: var(--muted2); font-weight: 500; } }
+    .pbaf-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #EFEEF5;
+        button { border: 0; background: none; cursor: pointer; font: inherit; padding: 5px 12px;
+            border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted2);
+            &.on { background: #fff; color: var(--pbim-primary-dark, #43378A); box-shadow: 0 2px 10px rgba(40,30,90,.08); } } }
+
+    .pbaf-xg { display: flex; align-items: center; gap: 10px; padding: 10px 4px 2px;
+        font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted2);
+        .n { background: #EFEEF5; color: var(--muted2); border-radius: 999px; padding: 0 8px;
+             font-size: 11px; letter-spacing: 0; } }
+
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 700; white-space: nowrap; width: fit-content;
+        &.bad { background: var(--bad-s); color: var(--bad); }
+        &.warn { background: var(--warn-s); color: var(--warn); } }
+
+    .xr { display: grid; grid-template-columns: 22px minmax(0, 210px) minmax(0, 200px) minmax(0, 1fr);
+        gap: 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--line);
+        border-radius: var(--r-sm); background: #fff;
+        transition: border-color .15s, box-shadow .15s;
+        &:hover { border-color: #CFCBE6; box-shadow: 0 2px 10px rgba(40,30,90,.08); }
+        &.sel { border-color: var(--p); background: #FBFAFF; }
+        &.is-leaving { animation: pbaf-gone .38s ease forwards; pointer-events: none; }
+        .xr-tick { padding-top: 8px;
+            input { width: 16px; height: 16px; accent-color: var(--p); cursor: pointer; } }
+        .xr-who { display: flex; gap: 9px; align-items: center; min-width: 0;
+            .av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
+            .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+            .nm { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: inherit;
+                  font-weight: 700; font-size: 13.5px; color: var(--ink);
+                  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                  &:hover { color: var(--p); text-decoration: underline; } }
+            small { font-size: 12px; color: var(--muted2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+        .xr-day { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; min-width: 0;
+            b { font-size: 13.5px; color: var(--ink); }
+            small { font-size: 12px; color: var(--muted2); }
+            .pill { margin-top: 4px; } }
+        .xr-form { min-width: 0; }
+        .fix { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+        .fl { display: flex; flex-direction: column; gap: 3px; margin: 0;
+            .fl-t { font-size: 11.5px; font-weight: 600; color: var(--muted2); } }
+        select.why { height: 34px; padding: 0 8px; border: 1px solid #A9A3CF; border-radius: 8px;
+            font-size: 13px; max-width: 190px; background: #fff; color: var(--ink); }
+        .pbaf-btn.tiny { height: 34px; padding: 0 11px; font-size: 12.5px; }
+        .pbaf-btn.ghost { border-color: #A9A3CF; color: var(--pbim-primary-dark, #43378A); }
+        .fix-foot { display: flex; align-items: center; gap: 10px; min-height: 22px; margin-top: 6px;
+            font-size: 12.5px;
+            .err { display: inline-flex; align-items: center; gap: 6px; color: var(--bad); font-weight: 600; }
+            .hint { color: var(--muted2); }
+            .sp { flex: 1; } }
+        .xr-wait { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 6px;
+            .why { color: var(--muted2); font-size: 12.5px; } }
+    }
+    // a laptop (1280 px): narrower person/day columns and fields, so the
+    // whole form, Save times included, stays on one line
+    @media (max-width: 1399.98px) {
+        .xr { grid-template-columns: 22px minmax(0, 160px) minmax(0, 196px) minmax(0, 1fr); gap: 10px;
+            .fix { gap: 6px; }
+            .wf-tbox { width: 102px; }
+            select.why { max-width: 148px; }
+            .pbaf-btn.tiny { padding: 0 9px; } }
+    }
+    @keyframes pbaf-gone {
+        to { opacity: 0; transform: translateX(24px); max-height: 0; padding-block: 0; margin: 0; border-width: 0; }
+    }
+    .pbaf-exc-list .xr { max-height: 400px; }
+
+    .pbaf-bulk { position: sticky; bottom: 14px; z-index: 5; margin: 4px 10px 12px;
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        padding: 10px 14px; border-radius: 14px; background: #241F52; color: #fff;
+        box-shadow: 0 18px 44px rgba(40,30,90,.2); animation: pbaf-rise .2s ease-out;
+        b { margin-right: auto; font-size: 13.5px; }
+        .pbaf-btn.onbar { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.55);
+            &:hover { background: rgba(255,255,255,.12); } }
+        .pbaf-link.onbar { color: #E9E6F7; }
+        .pbaf-btn:focus-visible, .pbaf-link:focus-visible { outline-color: #fff; } }
+
+    .pbaf-skelboard { display: flex; flex-direction: column; gap: 10px;
+        .sk-line, .sk-row span { background: rgba(148,163,184,.16); border-radius: 8px;
+            animation: pbaf-pulse 1.2s ease-in-out infinite; }
+        .sk-line { height: 14px; } .w40 { width: 40%; }
+        .sk-row { display: grid; grid-template-columns: 32px 200px 160px 1fr; gap: 12px; align-items: center;
+            padding: 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff;
+            span { height: 14px; } .sk-av { height: 32px; border-radius: 50%; } .sk-c { height: 34px; } } }
+
+    @media (prefers-reduced-motion: reduce) {
+        .xr, .xr.is-leaving, .pbaf-bulk, .pbaf-skelboard span, .pbaf-skelboard .sk-line,
+        .pbaf-recent .chev { animation: none; transition: none; }
+    }
 }

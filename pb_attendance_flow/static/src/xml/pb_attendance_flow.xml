@@ -5,8 +5,12 @@
     <div class="pbaf pbim" t-att-class="{ 'pbaf--embedded': props.embedded }">
 
       <!-- ============================ loading ============================ -->
-      <div t-if="!state.loaded" class="pbaf-loading">
-        <div class="pbaf-spin"/><span>Loading Attendance Control…</span>
+      <!-- TIMESHEETS S1: a skeleton of the list, not a spinner -->
+      <div t-if="!state.loaded" class="pbaf-wrap pbaf-skelboard" aria-busy="true" aria-label="Loading the exceptions">
+        <div class="sk-line w40"/>
+        <div class="sk-row" t-foreach="[1,2,3,4]" t-as="n" t-key="n">
+          <span class="sk-av"/><span class="sk-a"/><span class="sk-b"/><span class="sk-c"/>
+        </div>
       </div>
 
       <!-- ============================ BOARD ============================= -->
@@ -20,7 +24,7 @@
             <div class="eyebrow"><span class="i" t-out="ic('clock',15)"/> Attendance Control</div>
             <h1>Exceptions &amp; corrections</h1>
             <div class="sub">
-              <span t-esc="state.data.window.from"/> → <span t-esc="state.data.window.to"/>
+              <span t-esc="dayLabel(state.data.window.from)"/> – <span t-esc="dayLabel(state.data.window.to)"/>
               <t t-if="state.data.truncated">
                 <span class="dot">•</span>
                 <span class="warn"><t t-esc="state.data.truncated"/> more employees not shown</span>
@@ -47,6 +51,27 @@
               <div class="ttl"><span t-out="ic('inbox',18)"/> Exceptions queue</div>
             </div>
 
+            <!-- fix round: Undo for the full ten minutes, fed by the server -->
+            <div class="pbaf-recent" t-if="state.recent.length">
+              <button type="button" class="pbaf-recent-t" t-on-click="toggleRecent"
+                      t-att-aria-expanded="state.recentOpen ? 'true' : 'false'" aria-controls="pbaf-recent-list">
+                <span class="i" t-out="ic('undo',13)"/>
+                <span t-esc="recentLine"/>
+                <span class="i chev" t-att-class="{ open: state.recentOpen }" t-out="ic('chevronDown',13)"/>
+              </button>
+              <ul t-if="state.recentOpen" id="pbaf-recent-list" class="pbaf-recent-list">
+                <li t-foreach="state.recent" t-as="r" t-key="r.correction_id">
+                  <span class="nm" t-esc="r.name"/>
+                  <span class="d" t-esc="dayLabel(r.date)"/>
+                  <span class="tm" t-esc="r.times"/>
+                  <span t-if="r.outcome === 'waiting'" class="pill warn">Waiting</span>
+                  <span class="sp"/>
+                  <button type="button" class="pbaf-link" t-on-click="() => this.undoRecent(r)"
+                          t-att-aria-label="undoLabel(r)">Undo</button>
+                </li>
+              </ul>
+            </div>
+
             <!-- The shared context's pinned person, as a clearable chip
                  (P1b §2.4). A filtered queue that does not SAY it is filtered
                  reads as "this person has no exceptions" — which is the
@@ -61,52 +86,186 @@
               </button>
             </div>
 
-            <div class="pbaf-tabs">
-              <button t-attf-class="tab {{ state.activeKind === 'all' ? 'active' : '' }}"
-                      t-on-click="() => this.setKind('all')">
-                All <span class="c" t-esc="state.data.exceptions.length"/>
-              </button>
-              <button t-foreach="kindTabs" t-as="t" t-key="t.kind"
-                      t-attf-class="tab {{ state.activeKind === t.kind ? 'active' : '' }}"
-                      t-on-click="() => this.setKind(t.kind)">
-                <span class="i" t-out="ic(t.icon,14)"/>
-                <t t-esc="t.label"/> <span class="c" t-esc="t.count"/>
-              </button>
+            <!-- TIMESHEETS S1: the zone is named once, at the top -->
+            <div class="pbaf-zone" t-if="zoneLine">
+              <span class="i" t-out="ic('clock',14)"/><span t-esc="zoneLine"/>
+            </div>
+            <div class="pbaf-notice" t-if="truncatedLine" role="status">
+              <span t-out="ic('alertCircle',15)"/><span t-esc="truncatedLine"/>
             </div>
 
-            <!-- empty state -->
-            <div t-if="!visibleExceptions.length" class="pbaf-empty">
-              <span class="i" t-out="ic('checkCircle',30)"/>
+            <div class="pbaf-xtool">
+              <div class="pbaf-tabs" role="group" aria-label="Kind of exception">
+                <button type="button" t-attf-class="tab {{ state.activeKind === 'all' ? 'active' : '' }}"
+                        t-att-aria-pressed="state.activeKind === 'all' ? 'true' : 'false'"
+                        t-on-click="() => this.setKind('all')">
+                  All <span class="c" t-esc="allExceptions.length"/>
+                </button>
+                <button type="button" t-foreach="kindTabs" t-as="t" t-key="t.kind"
+                        t-attf-class="tab {{ state.activeKind === t.kind ? 'active' : '' }}"
+                        t-att-aria-pressed="state.activeKind === t.kind ? 'true' : 'false'"
+                        t-on-click="() => this.setKind(t.kind)">
+                  <span class="i" t-out="ic(t.icon,14)"/>
+                  <t t-esc="t.label"/> <span class="c" t-esc="t.count"/>
+                </button>
+              </div>
+              <span class="sp"/>
+              <t t-if="tickable.length">
+                <button type="button" class="pbaf-link" t-if="tickCount" t-on-click="clearTicks">Clear ticks</button>
+                <button type="button" class="pbaf-link" t-else="" t-on-click="tickAllShown">Tick all shown</button>
+              </t>
+              <div class="pbaf-seg" role="group" aria-label="Group the list">
+                <button type="button" t-attf-class="{{ state.group === 'day' ? 'on' : '' }}"
+                        t-att-aria-pressed="state.group === 'day' ? 'true' : 'false'"
+                        t-on-click="() => this.setGroup('day')">By day</button>
+                <button type="button" t-attf-class="{{ state.group === 'person' ? 'on' : '' }}"
+                        t-att-aria-pressed="state.group === 'person' ? 'true' : 'false'"
+                        t-on-click="() => this.setGroup('person')">By person</button>
+              </div>
+            </div>
+
+            <!-- empty: nothing at all, or nothing of this kind -->
+            <div t-if="!allExceptions.length" class="pbaf-empty">
+              <span class="i ok" t-out="ic('checkCircle',30)"/>
               <div class="t">All clear</div>
-              <div class="s">No attendance exceptions in this window. Nice.</div>
+              <div class="s">Every day here has its clock times. Next, check the hours before you send them to payroll.</div>
+              <button type="button" class="pbaf-btn ghost" t-if="canOpenGrid" t-on-click="openGrid">
+                <span t-out="ic('table',15)"/><span>See the hours grid</span>
+              </button>
+            </div>
+            <div t-elif="!visibleExceptions.length" class="pbaf-empty small">
+              <span class="i ok" t-out="ic('checkCircle',26)"/>
+              <div class="t">Nothing of this kind</div>
+              <button type="button" class="pbaf-btn tiny ghost" t-on-click="() => this.setKind('all')">Show all</button>
             </div>
 
             <div t-else="" class="pbaf-exc-list">
-              <div t-foreach="visibleExceptions" t-as="x" t-key="x_index"
-                   t-attf-class="exc-row {{ KIND_META[x.kind].tone }}">
-                <span class="kind-ico" t-out="ic(kindIcon(x.kind),18)"/>
-                <img class="av" t-att-src="x.avatar_url" alt=""/>
-                <div class="who">
-                  <div class="nm" t-esc="x.name"/>
-                  <div class="dt">
-                    <t t-esc="x.date"/>
-                    <t t-if="x.shift_code"> · <span class="chip" t-esc="x.shift_code"/></t>
+              <t t-foreach="groups" t-as="g" t-key="g.key">
+                <div class="pbaf-xg">
+                  <span t-esc="g.label"/><span class="n" t-esc="g.rows.length"/>
+                </div>
+                <t t-foreach="g.rows" t-as="x" t-key="rowKey(x)">
+
+                  <!-- a missing clock time: fixed right here -->
+                  <div t-if="isFixable(x)"
+                       t-attf-class="xr {{ isTicked(x) ? 'sel' : '' }} {{ f(x).leaving ? 'is-leaving' : '' }} {{ x.waiting ? 'is-waiting' : '' }}">
+                    <span class="xr-tick">
+                      <input type="checkbox" t-if="!x.waiting" t-att-checked="isTicked(x)"
+                             t-att-aria-label="tickLabel(x)" t-on-change="() => this.toggleTick(x)"/>
+                    </span>
+                    <div class="xr-who">
+                      <img class="av" t-att-src="x.avatar_url" alt=""/>
+                      <span class="t">
+                        <button type="button" class="nm" t-on-click="() => this.openEmployee(x.employee_id)" t-esc="x.name"/>
+                        <small t-if="x.code or x.dept"><t t-esc="x.code"/><t t-if="x.code and x.dept"> · </t><t t-esc="x.dept"/></small>
+                      </span>
+                    </div>
+                    <div class="xr-day">
+                      <b t-esc="dayLabel(x.date)"/>
+                      <small t-esc="shiftLine(x)"/>
+                      <small t-if="manyZones" class="tz" t-esc="x.tz_label"/>
+                      <span class="pill bad" t-esc="KIND_META[x.kind].label"/>
+                    </div>
+
+                    <!-- waiting: the form is replaced by who it waits for -->
+                    <div t-if="x.waiting" class="xr-wait">
+                      <span t-if="x.waiting.failed" class="pill bad">Approved, not saved</span>
+                      <span t-elif="x.waiting.stuck" class="pill bad">Stuck</span>
+                      <span t-elif="x.waiting.for_me" class="pill warn">Waiting for your approval</span>
+                      <span t-else="" class="pill warn">Waiting for approval · <t t-esc="x.waiting.who"/></span>
+                      <span t-if="x.waiting.failed" class="why" t-esc="x.waiting.failed"/>
+                      <span t-elif="x.waiting.stuck" class="why" t-esc="x.waiting.stuck"/>
+                      <button type="button" t-if="x.waiting.for_me and !x.waiting.mine and !x.waiting.failed" class="pbaf-btn tiny ghost"
+                              t-on-click="() => this.openCorrection(x.waiting.correction_id)">
+                        <span t-out="ic('eye',13)"/><span>Review</span>
+                      </button>
+                      <button type="button" t-if="x.waiting.mine" class="pbaf-link quiet"
+                              t-on-click="() => this.withdraw(x)">Withdraw</button>
+                    </div>
+
+                    <div t-else="" class="xr-form">
+                      <div class="fix">
+                        <label class="fl">
+                          <span class="fl-t">Clock in</span>
+                          <WfTimeBox value="inValue(x)" label="boxLabel(x, 'in')"
+                                     locked="knownIn(x)" lockedTitle="w.fromClock"
+                                     invalid="!!rowError(x) and !knownIn(x) and (inValue(x) === null or !!liveError(x))"
+                                     disabled="f(x).busy"
+                                     onChange="(v) => this.setTime(x, 'in', v)"/>
+                        </label>
+                        <label class="fl">
+                          <span class="fl-t">Clock out</span>
+                          <WfTimeBox value="outValue(x)" label="boxLabel(x, 'out')"
+                                     invalid="!!rowError(x) and (outValue(x) === null or !!liveError(x))"
+                                     disabled="f(x).busy"
+                                     onChange="(v) => this.setTime(x, 'out', v)"/>
+                        </label>
+                        <button type="button" class="pbaf-btn tiny ghost" t-att-disabled="f(x).busy or !canUseShift(x)"
+                                t-att-title="canUseShift(x) ? '' : w.noShift"
+                                t-on-click="() => this.useShift(x)">
+                          <span t-out="ic('clock',13)"/><span>Use shift times</span>
+                        </button>
+                        <label class="fl">
+                          <span class="fl-t">Reason</span>
+                          <select class="why" t-att-disabled="f(x).busy" t-on-change="(ev) => this.setReason(x, ev)">
+                            <option t-foreach="reasons" t-as="r" t-key="r.key" t-att-value="r.key"
+                                    t-att-selected="f(x).reason === r.key" t-esc="r.label"/>
+                          </select>
+                        </label>
+                        <button type="button" class="pbaf-btn tiny primary save" t-att-disabled="f(x).busy"
+                                t-on-click="() => this.saveRow(x)">
+                          <span t-out="ic(f(x).busy ? 'rotate' : 'check',13)"/><span>Save times</span>
+                        </button>
+                      </div>
+                      <div class="fix-foot">
+                        <span t-if="rowError(x)" class="err" role="alert">
+                          <span t-out="ic('alertCircle',13)"/><t t-esc="rowError(x)"/>
+                        </span>
+                        <span t-elif="startsNextDay(x)" class="hint">Clock in and out are after midnight.</span>
+                        <span t-elif="endsNextDay(x)" class="hint">Clock out is the next day.</span>
+                        <span t-elif="!x.can_fix_now" class="hint">Needs approval.</span>
+                        <span class="sp"/>
+                        <button type="button" class="pbaf-link quiet" t-on-click="() => this.fileCorrection(x)">More options</button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div class="detail" t-esc="x.detail"/>
-                <span t-if="x.minutes" t-attf-class="mins {{ minutesTone(x.minutes) }}">
-                  <t t-esc="x.minutes"/>m
-                </span>
-                <div class="acts">
-                  <button class="pbaf-btn tiny primary" t-on-click="() => this.fileCorrection(x)">
-                    <span t-out="ic('edit',13)"/><span>File correction</span>
-                  </button>
-                  <button class="pbaf-btn tiny ghost" t-on-click="() => this.openEmployee(x.employee_id)"
-                          title="Open employee record">
-                    <span t-out="ic('user',13)"/>
-                  </button>
-                </div>
-              </div>
+
+                  <!-- late arrival / early departure: today's row, unchanged -->
+                  <div t-else="" t-attf-class="exc-row {{ KIND_META[x.kind].tone }}">
+                    <span class="kind-ico" t-out="ic(kindIcon(x.kind),18)"/>
+                    <img class="av" t-att-src="x.avatar_url" alt=""/>
+                    <div class="who">
+                      <div class="nm" t-esc="x.name"/>
+                      <div class="dt">
+                        <t t-esc="dayLabel(x.date)"/>
+                        <t t-if="x.shift_code"> · <span class="chip" t-esc="x.shift_code"/></t>
+                      </div>
+                    </div>
+                    <div class="detail" t-esc="x.detail"/>
+                    <span t-if="x.minutes" t-attf-class="mins {{ minutesTone(x.minutes) }}">
+                      <t t-esc="x.minutes"/>m
+                    </span>
+                    <div class="acts">
+                      <button class="pbaf-btn tiny primary" t-on-click="() => this.fileCorrection(x)">
+                        <span t-out="ic('edit',13)"/><span>File correction</span>
+                      </button>
+                      <button class="pbaf-btn tiny ghost" t-on-click="() => this.openEmployee(x.employee_id)"
+                              title="Open employee record" aria-label="Open employee record">
+                        <span t-out="ic('user',13)"/>
+                      </button>
+                    </div>
+                  </div>
+                </t>
+              </t>
+            </div>
+
+            <!-- ticked rows: one bar, one save -->
+            <div class="pbaf-bulk" t-if="tickCount" role="region" aria-label="Ticked rows">
+              <b t-esc="tickedLabel"/>
+              <button type="button" class="pbaf-btn tiny onbar" t-att-disabled="state.saving" t-on-click="bulkShift">
+                <span t-out="ic(state.saving ? 'rotate' : 'clock',13)"/><span>Use shift times</span>
+              </button>
+              <button type="button" class="pbaf-link onbar" t-on-click="clearTicks">Clear ticks</button>
             </div>
           </section>
 
@@ -170,12 +329,12 @@
                 <div class="body">
                   <div class="row1">
                     <span class="nm" t-esc="c.employee"/>
-                    <span t-attf-class="badge {{ stateTone(c.state) }}" t-esc="stateLabel(c.state)"/>
+                    <span t-attf-class="badge {{ stateTone(cardState(c)) }}" t-esc="stateLabel(cardState(c))"/>
                   </div>
                   <div class="row2">
                     <span class="ty" t-esc="typeLabel(c.type)"/>
                     <span class="dot">•</span>
-                    <span t-esc="c.date"/>
+                    <span t-esc="dayLabel(c.date)"/>
                   </div>
                   <div t-if="c.apply_error" class="err" t-esc="c.apply_error"/>
                 </div>
@@ -202,11 +361,9 @@
         <div class="pbaf-sub-head">
           <button class="pbaf-back" t-on-click="backToBoard" t-out="ic('back',18)"/>
           <div class="h">
-            <h1><t t-esc="state.composer.name"/></h1>
+            <h1><t t-esc="state.composer.employee"/></h1>
             <div class="sub">
-              <span t-esc="state.composer.employee"/>
-              <span class="dot">•</span>
-              <span t-esc="state.composer.date"/>
+              <span t-esc="state.composer.date_label || state.composer.date"/>
               <span t-attf-class="badge {{ stateTone(state.composer.state) }}"
                     t-esc="stateLabel(state.composer.state)"/>
             </div>
@@ -216,6 +373,10 @@
         <div t-if="state.composer.apply_error" class="pbaf-refusal">
           <span t-out="ic('xCircle',18)"/>
           <div><b>Refused on apply:</b> <t t-esc="state.composer.apply_error"/></div>
+        </div>
+        <div t-elif="state.composer.failed" class="pbaf-refusal">
+          <span t-out="ic('xCircle',18)"/>
+          <div t-esc="state.composer.failed"/>
         </div>
 
         <div class="pbaf-split">
@@ -236,7 +397,7 @@
                   <span t-else="" t-out="ic('edit',14)"/>
                   <t t-esc="p.source"/>
                 </span>
-                <span class="tm"><t t-esc="p.check_in"/> → <t t-esc="p.check_out || '—'"/></span>
+                <span class="tm"><t t-esc="p.in_label || p.check_in"/> → <t t-esc="p.out_label || '—'"/></span>
               </div>
             </div>
           </div>
@@ -245,6 +406,25 @@
           <div class="pane change">
             <div class="pane-h">Proposed change</div>
 
+            <!-- review (sent, applied or refused): a read-only summary in the
+                 person's own zone, never the stored time -->
+            <t t-set="rv" t-value="state.composer.state !== 'draft' and state.composer.review"/>
+            <div t-if="rv" class="pbaf-review">
+              <div class="rv-kind" t-esc="typeLabel(state.composer.type)"/>
+              <div t-foreach="rv.rows" t-as="r" t-key="r_index" class="rv-row">
+                <span class="rv-l" t-esc="r.label"/>
+                <span class="rv-t">
+                  <t t-if="r.was and r.was !== r.now"><span class="rv-was" t-esc="r.was"/><span class="rv-arrow" aria-label="changes to"> → </span></t>
+                  <b t-esc="r.now"/>
+                </span>
+              </div>
+              <div class="rv-zone" t-esc="rv.zone"/>
+              <div t-if="state.composer.reason" class="rv-reason">
+                <span class="rv-l">Reason</span>
+                <span class="rv-t" t-esc="state.composer.reason"/>
+              </div>
+            </div>
+            <t t-else="">
             <div class="pbaf-typerow">
               <button t-foreach="['create','adjust','delete']" t-as="ty" t-key="ty"
                       t-attf-class="tychip {{ state.composer.type === ty ? 'active' : '' }}"
@@ -276,6 +456,7 @@
                         placeholder="Why is this correction needed?"
                         t-esc="state.composer.reason"/>
             </label>
+            </t>
 
             <!-- approval stepper (rendered from the chain trail JSON) -->
             <t t-set="stp" t-value="parsedStepper(state.composer.stepper)"/>
@@ -586,10 +767,12 @@
       </div>
 
       <!-- ============================ error ============================ -->
-      <div t-else="" class="pbaf-empty">
-        <span class="i" t-out="ic('alertCircle',28)"/>
-        <div class="t">Couldn’t load Attendance Control</div>
-        <button class="pbaf-btn ghost" t-on-click="load">Retry</button>
+      <div t-else="" class="pbaf-empty" role="alert">
+        <span class="i bad" t-out="ic('alertCircle',28)"/>
+        <div class="t">The exceptions could not be loaded</div>
+        <div class="s" t-if="state.loadError" t-esc="state.loadError"/>
+        <div class="s">Check your connection, then try again.</div>
+        <button class="pbaf-btn ghost" t-on-click="retryLoad">Try again</button>
       </div>
     </div>
   </t>

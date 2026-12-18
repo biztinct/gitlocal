@@ -50,6 +50,20 @@ class TestAttendanceFlow(TransactionCase):
             'name': 'Day', 'code': 'DAY', 'start_hour': 8.0, 'end_hour': 16.0,
             'is_overnight': False, 'shift_type': 'morning', 'company_id': cls.company.id})
 
+        # THE MODULE'S OWN LADDER. The lifecycle tests below (4, 5, 7, 13) are
+        # about the approval this module ships with when a company has NO
+        # published route: an attendance officer, or the person's own line
+        # manager, approves. A database whose company already has a route
+        # (every demo copy does) ran the route instead and failed them for a
+        # reason that had nothing to do with the ladder. So the class says
+        # which world it tests: no route bound. The route itself is tested in
+        # test_fix_route.py (TIMESHEETS S1 fix round).
+        process = cls.env['biz.approval.process']._by_key('correction') \
+            if 'biz.approval.process' in cls.env else None
+        if process:
+            cls.env['biz.approval.binding'].sudo().search([
+                ('process_id', '=', process.id)]).write({'active': False})
+
     # ------------------------------------------------------------- helpers
     def _shift(self, emp, d, actual_in=None, actual_out=None, state='published'):
         s = self.env['hr.shift.planning'].create({

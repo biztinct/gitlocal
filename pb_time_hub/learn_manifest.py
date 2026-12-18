@@ -167,61 +167,71 @@ MANIFESTS = {
                     'vi': 'Số cạnh mục Ngoại lệ là số vấn đề được phát hiện trong tuần ở những người đang xem. Ví dụ, thiếu giờ ra nghĩa là đã có giờ vào nhưng ngày làm việc vẫn chưa kết thúc trên hệ thống. Bạn mở mục này để xem các trường hợp đang được tính.',
                 },
                 'if_changed': {
-                    'en': 'Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.',
-                    'vi': 'Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý.',
+                    'en': 'Pick the right clock-in and clock-out on the row and press Save times. If you work in HR or payroll, a fix to someone else\'s day applies at once and the row leaves the list. A team manager\'s fix for their team goes to HR, unless it moves the time by less than 15 minutes. A fix to your own day always waits for approval, however small: it goes to your manager, or to HR when you have no manager. The row then says who must approve it, for example Waiting for approval · HR, and the recorded hours stay as they were until then. Your own fixes from the last 10 minutes are listed at the top of the tab, each with Undo.',
+                    'vi': 'Chọn đúng giờ vào và giờ ra ngay trên dòng rồi bấm Lưu giờ. Nếu bạn làm nhân sự hoặc tiền lương, bản sửa cho ngày của người khác có hiệu lực ngay và dòng đó rời khỏi danh sách. Bản sửa của quản lý nhóm cho người trong nhóm sẽ được gửi cho nhân sự duyệt, trừ khi nó chỉ dời giờ chưa tới 15 phút. Bản sửa cho ngày của chính bạn luôn phải chờ duyệt, dù nhỏ đến đâu: nó được gửi cho quản lý của bạn, hoặc cho nhân sự nếu bạn không có quản lý. Khi đó dòng ghi rõ ai cần duyệt, ví dụ Đang chờ duyệt · Nhân sự, và giờ đã ghi nhận giữ nguyên cho đến lúc ấy. Các bản sửa của bạn trong 10 phút qua được liệt kê ở đầu tab, mỗi bản có nút Hoàn tác.',
                 },
                 'anchor': 'wf-time',
-                # PLAINWORDS P2a — plain help (tone B).
+                # PLAINWORDS P2a — plain help (tone B). TIMESHEETS S1 — fix on the row.
                 'plain': {
                     'en': "An exception is a day that does not look right. The system finds them "
                           "by putting each person's shift next to their punches. A shift is the "
-                          "planned working time for a day, for example 08:00 to 17:00. A punch "
-                          "is a tap on the time clock when someone arrives or leaves.\n\nThe "
-                          "number on the tab counts the exceptions in the chosen week. There are "
-                          "four kinds. Missing punch: there was a shift but no punch at all. "
-                          "Missing check-out: someone punched in, and the day is still open many "
-                          "hours later. Late arrival and Early departure: the punch is later or "
-                          "earlier than the shift by more than the minutes your company "
-                          "allows.\n\nA whole day of approved leave, or a day on an approved "
-                          "business trip, is never counted. Nor are days before the person's "
-                          "first contract started. A half day of leave does not hide the other "
-                          "half: a missing punch on that day is still counted.",
+                          "planned working time for a day, for example 08:00 AM to 05:00 PM. A "
+                          "punch is a tap on the time clock when someone arrives or leaves.\n\n"
+                          "The number on the tab counts the exceptions in the chosen week. There "
+                          "are four kinds. No clock-in or clock-out: there was a shift but no "
+                          "punch at all. No clock-out: someone punched in, and the day is still "
+                          "open many hours later. Late arrival and Early departure: the punch is "
+                          "later or earlier than the shift by more than the minutes your company "
+                          "allows.\n\nThe first two kinds are fixed on the row itself. Pick the "
+                          "times with the clock, or press Use shift times, choose a reason and "
+                          "press Save times. Tick several rows to fix them together. More options "
+                          "opens the full correction form.\n\nA whole day of approved leave, or "
+                          "a day on an approved business trip, is never counted. Nor are days "
+                          "before the person's first contract started. A half day of leave does "
+                          "not hide the other half: a missing punch on that day is still counted.",
                     'vi': "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng "
                           "bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm "
-                          "là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 đến 17:00. Lượt chấm "
-                          "là một lần quẹt máy chấm công khi ai đó đến hoặc về.\n\nCon số trên tab "
-                          "đếm các ngoại lệ trong tuần đã chọn. Có bốn loại. Thiếu lượt chấm: có "
-                          "ca làm nhưng không có lượt chấm nào. Thiếu giờ ra: ai đó đã chấm vào, "
-                          "và nhiều giờ sau ngày đó vẫn còn mở. Đến muộn và về sớm: lượt chấm "
-                          "muộn hơn hoặc sớm hơn ca làm quá số phút công ty bạn cho phép.\n\nMột "
-                          "ngày nghỉ phép trọn ngày đã duyệt, hoặc một ngày đi công tác đã duyệt, "
-                          "không bao giờ bị đếm. Những ngày trước khi hợp đồng đầu tiên của người "
-                          "đó bắt đầu cũng không bị đếm. Nghỉ nửa ngày thì không che được nửa ngày "
-                          "còn lại: nếu ngày đó thiếu lượt chấm, nó vẫn bị đếm.",
+                          "là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 AM đến 05:00 PM. "
+                          "Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về.\n\n"
+                          "Con số trên tab đếm các ngoại lệ trong tuần đã chọn. Có bốn loại. "
+                          "Không có giờ vào và giờ ra: có ca làm nhưng không có lượt chấm nào. "
+                          "Không có giờ ra: ai đó đã chấm vào, và nhiều giờ sau ngày đó vẫn còn "
+                          "mở. Đến muộn và về sớm: lượt chấm muộn hơn hoặc sớm hơn ca làm quá số "
+                          "phút công ty bạn cho phép.\n\nHai loại đầu được sửa ngay trên dòng. "
+                          "Chọn giờ bằng đồng hồ, hoặc bấm Dùng giờ của ca, chọn lý do rồi bấm "
+                          "Lưu giờ. Đánh dấu nhiều dòng để sửa cùng lúc. Thêm lựa chọn mở biểu "
+                          "mẫu chỉnh sửa đầy đủ.\n\nMột ngày nghỉ phép trọn ngày đã duyệt, hoặc "
+                          "một ngày đi công tác đã duyệt, không bao giờ bị đếm. Những ngày trước "
+                          "khi hợp đồng đầu tiên của người đó bắt đầu cũng không bị đếm. Nghỉ nửa "
+                          "ngày thì không che được nửa ngày còn lại: nếu ngày đó thiếu lượt chấm, "
+                          "nó vẫn bị đếm.",
                 },
                 'example': {
                     'en': "In the week of 7 December 2026, Giang's shift on Tuesday starts at "
-                          "08:00 and Giang punches in at 08:40. Dũng has a shift on Thursday and "
-                          "no punch at all. The tab shows 2. Dũng says he forgot his card, so "
-                          "you press File correction on his row and ask for 08:00 to 17:00. When "
-                          "the correction is approved, the number goes down to 1.",
+                          "08:00 AM and Giang punches in at 08:40 AM. Dũng has a shift on "
+                          "Thursday and no punch at all. The tab shows 2. Dũng says he forgot his "
+                          "card. On his row you press Use shift times, which fills 08:00 AM and "
+                          "05:00 PM, pick Forgot to clock and press Save times. If you work in HR, "
+                          "the row leaves and the number goes down to 1 straight away. If you are "
+                          "his manager, the row says Waiting for approval · HR until someone in HR approves it.",
                     'vi': "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu "
-                          "lúc 08:00 và Giang chấm vào lúc 08:40. Dũng có ca làm thứ Năm nhưng "
-                          "không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang "
-                          "thẻ, nên bạn bấm nút \"Chỉnh sửa tập tin\" (gửi đề nghị chỉnh sửa) trên "
-                          "dòng của Dũng và xin 08:00 đến 17:00. Khi đề nghị được duyệt, con số "
-                          "giảm xuống 1.",
+                          "lúc 08:00 AM và Giang chấm vào lúc 08:40 AM. Dũng có ca làm thứ Năm "
+                          "nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên "
+                          "mang thẻ. Trên dòng của Dũng, bạn bấm Dùng giờ của ca để điền 08:00 AM "
+                          "và 05:00 PM, chọn Quên chấm công rồi bấm Lưu giờ. Nếu bạn làm nhân sự, "
+                          "dòng đó rời đi và con số giảm xuống 1 ngay. Nếu bạn là quản lý của "
+                          "Dũng, dòng ghi Đang chờ duyệt · Nhân sự cho đến khi nhân sự duyệt.",
                 },
                 'note_kind': 'know',
                 'note': {
-                    'en': "The number goes down only when the hours themselves change, which is "
-                          "when a correction is approved. Sending a correction does not lower it "
-                          "straight away. A real late arrival stays on the list, because it is a "
-                          "true record of that day.",
-                    'vi': "Con số chỉ giảm khi chính giờ làm thay đổi, tức là khi một đề nghị "
-                          "chỉnh sửa được duyệt. Chỉ gửi đề nghị thì con số chưa giảm ngay. Một "
-                          "lần đến muộn thật vẫn nằm trong danh sách, vì đó là ghi nhận đúng của "
-                          "ngày hôm ấy.",
+                    'en': "The number goes down only when the hours themselves change. A fix "
+                          "that is waiting for approval does not lower it yet. Undo works for 10 "
+                          "minutes, and only for the person who saved the fix. A real late "
+                          "arrival stays on the list, because it is a true record of that day.",
+                    'vi': "Con số chỉ giảm khi chính giờ làm thay đổi. Một lần sửa đang chờ duyệt "
+                          "thì chưa làm con số giảm. Hoàn tác dùng được trong 10 phút, và chỉ "
+                          "cho người đã lưu lần sửa đó. Một lần đến muộn thật vẫn nằm trong danh "
+                          "sách, vì đó là ghi nhận đúng của ngày hôm ấy.",
                 },
             },
             {

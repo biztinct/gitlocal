@@ -612,6 +612,7 @@ msgstr "Duyệt cấp hai"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
 msgid "Send for approval"
 msgstr "Gửi duyệt"
 
@@ -889,8 +890,14 @@ msgstr "Số ngày phép còn lại và biểu mẫu xin nghỉ"
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
-msgid "Your fix request was sent to your manager."
-msgstr "Yêu cầu điều chỉnh của bạn đã được gửi cho quản lý."
+msgid "Your fix request was sent for approval."
+msgstr "Yêu cầu điều chỉnh của bạn đã được gửi để chờ duyệt."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/controllers/portal.py:0
+msgid "Your fix was saved."
+msgstr "Điều chỉnh của bạn đã được lưu."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_work_no_employee
@@ -1847,3 +1854,19 @@ msgstr "không lương"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Taken away by HR"
 msgstr "Nhân sự đã bớt"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid ""
+"This goes to HR for approval as an attendance correction. It is filed for "
+"you and nobody else — you cannot file one for a colleague."
+msgstr ""
+"Yêu cầu này được gửi tới bộ phận nhân sự để duyệt dưới dạng phiếu điều chỉnh "
+"chấm công. Nó chỉ được lập cho chính bạn — bạn không thể lập thay cho đồng "
+"nghiệp."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/controllers/portal.py:0
+msgid "Saved. HR will add the times and review it."
+msgstr "Đã lưu. Nhân sự sẽ bổ sung giờ và xem xét yêu cầu."

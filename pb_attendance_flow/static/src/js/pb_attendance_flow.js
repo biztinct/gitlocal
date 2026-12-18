@@ -22,6 +22,7 @@ import { addDays } from "@pb_wf_kit/js/wf_context_service";
 import { useFilterKit } from "@pb_filter_kit/js/filter_kit";
 import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
 import { ic as kic } from "@pb_import_kit/js/import_icons";
+import { WfTimeBox, clockLabel, wireTime } from "@pb_wf_kit/js/wf_time_picker";
 
 const MODEL = "pb.attendance.flow";
 // FILTER wave 7: the corrections pipeline sits on the shared filter panel and
@@ -31,16 +32,19 @@ const CORR_PAGE = 30;
 // what the shared context (week, department, pinned person) hands the panel
 const CTX_KEYS = ["day", "department", "employee"];
 
+// how long the toast with Undo stays (it waits while hovered or focused)
+const TOAST_MS = 8000;
+
 const KIND_META = {
-    missing_punch:    { icon: "alertCircle", label: _t("Missing punch"),   tone: "rose" },
-    missing_checkout: { icon: "logOut",      label: _t("Missing check-out"), tone: "amber" },
+    missing_punch:    { icon: "alertCircle", label: _t("No clock-in or clock-out"), tone: "rose" },
+    missing_checkout: { icon: "logOut",      label: _t("No clock-out"), tone: "rose" },
     late:             { icon: "timer",       label: _t("Late arrival"),     tone: "amber" },
     early_leave:      { icon: "doorOpen",     label: _t("Early departure"),  tone: "amber" },
 };
 
 export class PbAttendanceFlow extends Component {
     static template = "pb_attendance_flow.PbAttendanceFlow";
-    static components = { PbFilterLayout };
+    static components = { PbFilterLayout, WfTimeBox };
     static props = {
         action: { type: Object, optional: true },
         // mounted as a hub lens rather than as a standalone client action
@@ -62,6 +66,7 @@ export class PbAttendanceFlow extends Component {
         "*": true,
     };
     static defaultProps = { embedded: false, initialView: "board" };
+    static _toastSeq = 0;
 
     setup() {
         this.orm = useService("orm");
@@ -70,6 +75,11 @@ export class PbAttendanceFlow extends Component {
         this.ic = ic;
         this.kic = kic;
         this.KIND_META = KIND_META;
+        this.clockLabel = clockLabel;
+        // TIMESHEETS S1: what each fixable row's form holds, keyed by the
+        // row's own key and kept OUTSIDE the feed, so a reload (or a save on
+        // another row) never loses a time somebody picked
+        this.fx = useState({});
 
         // Embedded: department + week come from the shared context (W4). The
         // standalone action keeps its own 14-day look-back — passing no window
@@ -121,9 +131,30 @@ export class PbAttendanceFlow extends Component {
             corrTotal: 0,
             corrLoaded: false,
             corrMore: false,
+            // TIMESHEETS S1
+            loadError: "",
+            group: "day",               // day | person
+            ticks: {},                  // row_key -> true
+            saving: false,              // a ticked-rows save in flight
+            // fix round: the caller's own fixes still inside the undo window
+            recent: [],                 // [{correction_id, name, date, times, outcome, until}]
+            recentOpen: false,
+        });
+        // drop a recent fix from the list the moment its ten minutes end
+        this._recentTimer = setInterval(() => this._pruneRecent(), 15000);
+        onWillUnmount(() => {
+            clearInterval(this._recentTimer);
+            for (const stop of this._toastStops || []) { stop(); }
         });
         onWillStart(async () => {
             if (this.state.view === "import") { await this.loadModes(); }
+            if (!(this.props.seed && this.props.seed.correction_id)) {
+                // TIMESHEETS S1: not awaited, so the first paint is the
+                // skeleton and the rows arrive when the read returns (a pure
+                // read; a restarted mount only reads twice)
+                this.load();
+                return;
+            }
             await this.load();
             // The host remounts this lens (a keyed nonce) when it hands over a
             // seed. Consuming it here is safe ONLY because it is a pure READ:
@@ -274,11 +305,28 @@ export class PbAttendanceFlow extends Component {
     async load() {
         try {
             this.state.data = await this.orm.call(MODEL, "get_control_data", this._windowArgs());
-            this.state.loaded = true;
+            this.state.loadError = "";
+            this._setRecent(this.state.data.recent_fixes);
+            this._syncFx();
         } catch (e) {
-            this.notif.add(this._err(e), { type: "danger" });
+            this.state.loadError = this._loadErr(e);
+        } finally {
             this.state.loaded = true;
         }
+    }
+    /** What a failed load says on screen: a server's own plain sentence,
+     *  never a technical address (a lost connection says nothing extra; the
+     *  screen already says to check the connection). */
+    _loadErr(e) {
+        const data = e && e.data;
+        if (data && data.message && /^odoo\.exceptions\./.test(data.name || "")) {
+            return data.message;
+        }
+        return "";
+    }
+    retryLoad() {
+        this.state.loaded = false;
+        this.load();
     }
 
     // ---------------------------------------------------------- exceptions queue
@@ -286,7 +334,7 @@ export class PbAttendanceFlow extends Component {
     get glance() {
         const k = (this.state.data && this.state.data.kpis) || {};
         return [
-            { key: "exc", n: k.open_exceptions || 0, label: _t("open exceptions"), tone: k.open_exceptions ? "amber" : "", run: null },
+            { key: "exc", n: this.allExceptions.length, label: _t("open exceptions"), tone: this.allExceptions.length ? "amber" : "", run: null },
             { key: "corr", n: k.pending_corrections || 0, label: _t("pending corrections"), tone: k.pending_corrections ? "amber" : "",
               run: this.kit.loaded && !this.kit.failed ? () => this.kit.toggleFilters({ status: ["submitted"] }) : null },
             { key: "late", n: (k.late_pct || 0) + "%", label: _t("late this week"), tone: "", run: null },
@@ -298,14 +346,19 @@ export class PbAttendanceFlow extends Component {
         return this.kit.loaded && this.kit.isExactly({ status: ["submitted"] }) ? "corr" : "";
     }
 
+    /** Counted from the rows on screen, so a save updates them at once. */
     get kindTabs() {
-        const groups = (this.state.data && this.state.data.exception_groups) || [];
-        return groups.map((g) => ({
-            kind: g.kind, count: g.rows.length, ...KIND_META[g.kind],
-        }));
+        const n = {};
+        for (const x of this.allExceptions) { n[x.kind] = (n[x.kind] || 0) + 1; }
+        return ["missing_punch", "missing_checkout", "late", "early_leave"]
+            .filter((k) => n[k])
+            .map((k) => ({ kind: k, count: n[k], ...KIND_META[k] }));
+    }
+    get allExceptions() {
+        return (this.state.data && this.state.data.exceptions) || [];
     }
     get visibleExceptions() {
-        const all = (this.state.data && this.state.data.exceptions) || [];
+        const all = this.allExceptions;
         if (this.state.activeKind === "all") { return all; }
         return all.filter((x) => x.kind === this.state.activeKind);
     }
@@ -327,6 +380,9 @@ export class PbAttendanceFlow extends Component {
                 exception_kind: x.kind,
                 reason: this._seedReason(x),
             };
+            // "More options" on a missing clock-out: the open punch is the one
+            // to adjust, so the composer opens with it already picked
+            if (x.open_punch_id) { payload.attendance_id = x.open_punch_id; }
             const corr = await this.orm.call(MODEL, "create_correction", [payload]);
             this._openComposer(corr);
         } catch (e) {
@@ -337,8 +393,451 @@ export class PbAttendanceFlow extends Component {
     }
     _seedReason(x) {
         return _t("%(label)s on %(date)s — %(detail)s",
-            { label: this.kindLabel(x.kind), date: x.date, detail: x.detail || "" });
+            { label: this.kindLabel(x.kind), date: this.dayLabel(x.date), detail: x.detail || "" });
     }
+
+    // ================================================ TIMESHEETS S1: fix on the row
+    /** Mon 9 Nov (the owner's date format), in the reader's language. */
+    dayLabel(iso) {
+        if (!iso) { return ""; }
+        const d = luxon.DateTime.fromISO(String(iso));
+        return d.isValid ? d.toFormat("ccc d LLL") : String(iso);
+    }
+    dayLong(iso) {
+        const d = luxon.DateTime.fromISO(String(iso));
+        return d.isValid ? d.toFormat("cccc d LLLL") : String(iso);
+    }
+    rowKey(x) { return x.row_key || `${x.employee_id}-${x.date}-${x.kind}`; }
+    isFixable(x) { return !!x.fixable; }
+
+    /** One form per fixable row; existing picks survive any reload. */
+    _syncFx() {
+        const keep = new Set();
+        for (const x of this.allExceptions) {
+            if (!x.fixable) { continue; }
+            const k = this.rowKey(x);
+            keep.add(k);
+            if (!this.fx[k]) {
+                this.fx[k] = { in: null, out: null, reason: "forgot", error: "", busy: false, leaving: false };
+            }
+        }
+        for (const k of Object.keys(this.fx)) {
+            if (!keep.has(k)) { delete this.fx[k]; }
+        }
+        for (const k of Object.keys(this.state.ticks)) {
+            if (!keep.has(k)) { delete this.state.ticks[k]; }
+        }
+    }
+    f(x) { return this.fx[this.rowKey(x)] || { in: null, out: null, reason: "forgot", error: "" }; }
+    knownIn(x) { return x.kind === "missing_checkout" && x.known_in_min !== null && x.known_in_min !== undefined; }
+    inValue(x) { return this.knownIn(x) ? x.known_in_min : this.f(x).in; }
+    outValue(x) { return this.f(x).out; }
+
+    get reasons() {
+        return [
+            { key: "forgot", label: _t("Forgot to clock") },
+            { key: "clock_fault", label: _t("Time clock was not working") },
+            { key: "off_site", label: _t("Worked away from site") },
+            { key: "other", label: _t("Other") },
+        ];
+    }
+    get w() {
+        // words used inside template expressions (a template literal is
+        // never translated, F29)
+        return {
+            clockIn: _t("Clock in"), clockOut: _t("Clock out"),
+            fromClock: _t("From the time clock"),
+            noShift: _t("No shift planned"),
+        };
+    }
+    boxLabel(x, which) {
+        return _t("%(what)s for %(name)s, %(day)s", {
+            what: which === "in" ? this.w.clockIn : this.w.clockOut,
+            name: x.name, day: this.dayLabel(x.date),
+        });
+    }
+    tickLabel(x) { return _t("Tick %(name)s, %(day)s", { name: x.name, day: this.dayLabel(x.date) }); }
+    shiftLine(x) {
+        if (x.shift_start_min === null || x.shift_start_min === undefined) { return this.w.noShift; }
+        const times = `${x.shift_start} – ${x.shift_end}`;
+        return x.shift_name ? `${x.shift_name} · ${times}` : times;
+    }
+
+    /** The live result: only the errors that are certain. The server runs
+     *  the same checks again. */
+    liveError(x) {
+        const i = this.inValue(x);
+        const o = this.outValue(x);
+        if (i === null || i === undefined || o === null || o === undefined) { return ""; }
+        if (o === i) { return _t("Clock out must be after clock in."); }
+        if (o < i && (!x.shift_overnight || this.startsNextDay(x))) {
+            return _t("Clock out must be after clock in.");
+        }
+        const span = o > i ? o - i : o + 1440 - i;
+        if (x.max_span_min && span > x.max_span_min) {
+            const hours = Math.round((span / 60) * 10) / 10;
+            return _t("That makes %(n)s hours in one clock record. A record can be at most %(max)s hours, so check the times.",
+                { n: hours, max: x.max_span_min / 60 });
+        }
+        return "";
+    }
+    rowError(x) { return this.liveError(x) || this.f(x).error || ""; }
+    /** A night shift: a clock-in picked in its after-midnight part belongs
+     *  to the next date (the server decides the same way). */
+    startsNextDay(x) {
+        const i = this.inValue(x);
+        if (!x.shift_overnight || this.knownIn(x) || i === null || i === undefined) { return false; }
+        if (x.shift_end_min === null || x.shift_end_min === undefined) { return false; }
+        return i < x.shift_end_min && (x.shift_start_min === null || x.shift_start_min === undefined || i < x.shift_start_min);
+    }
+    endsNextDay(x) {
+        const i = this.inValue(x);
+        const o = this.outValue(x);
+        return x.shift_overnight && !this.startsNextDay(x)
+            && i !== null && i !== undefined && o !== null && o !== undefined && o < i;
+    }
+
+    setTime(x, which, value) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form) { return; }
+        form[which] = value;
+        form.error = "";
+    }
+    setReason(x, ev) {
+        const form = this.fx[this.rowKey(x)];
+        if (form) { form.reason = ev.target.value; }
+    }
+    canUseShift(x) { return x.shift_start_min !== null && x.shift_start_min !== undefined; }
+    /** Fills only the EMPTY box(es) from that day's shift. */
+    useShift(x) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form) { return false; }
+        if (!this.canUseShift(x)) {
+            form.error = _t("There is no shift on this day to copy. Pick the times.");
+            return false;
+        }
+        if (!this.knownIn(x) && (form.in === null || form.in === undefined)) { form.in = x.shift_start_min; }
+        if (form.out === null || form.out === undefined) { form.out = x.shift_end_min; }
+        form.error = "";
+        return true;
+    }
+    _missing(x) {
+        const noIn = this.inValue(x) === null || this.inValue(x) === undefined;
+        const noOut = this.outValue(x) === null || this.outValue(x) === undefined;
+        if (noIn && noOut) { return _t("Pick the clock-in and clock-out times."); }
+        if (noIn) { return _t("Pick the clock-in time."); }
+        if (noOut) { return _t("Pick the clock-out time."); }
+        return "";
+    }
+    _item(x) {
+        const form = this.f(x);
+        return {
+            row_key: this.rowKey(x),
+            employee_id: x.employee_id,
+            date: x.date,
+            kind: x.kind,
+            check_in: this.knownIn(x) ? "" : wireTime(form.in),
+            check_out: wireTime(form.out),
+            reason_code: form.reason || "forgot",
+        };
+    }
+
+    async saveRow(x) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form || form.busy) { return; }
+        const problem = this._missing(x) || this.liveError(x);
+        if (problem) { form.error = problem; return; }
+        await this._save([x]);
+    }
+
+    /** ONE fix_times call for any number of rows; one bad row never fails
+     *  the others, and failed rows keep what was picked. */
+    async _save(rows, skipped = 0) {
+        if (!rows.length) { return; }
+        for (const x of rows) { const fm = this.fx[this.rowKey(x)]; if (fm) { fm.busy = true; } }
+        let results = [];
+        try {
+            results = await this.orm.call(MODEL, "fix_times", [rows.map((x) => this._item(x))]);
+        } catch (e) {
+            const msg = this._err(e);
+            for (const x of rows) { const fm = this.fx[this.rowKey(x)]; if (fm) { fm.error = msg; } }
+            this.notif.add(msg, { type: "danger" });
+            return;
+        } finally {
+            for (const x of rows) { const fm = this.fx[this.rowKey(x)]; if (fm) { fm.busy = false; } }
+        }
+        const byKey = new Map(rows.map((x) => [this.rowKey(x), x]));
+        const gone = [];
+        const undoIds = [];
+        let applied = 0, waiting = 0, failed = 0;
+        for (const r of results) {
+            const x = byKey.get(r.row_key);
+            if (!x) { continue; }
+            const form = this.fx[r.row_key];
+            if (r.ok && r.outcome === "applied") {
+                applied += 1;
+                undoIds.push(r.correction_id);
+                gone.push(r.row_key);
+                delete this.state.ticks[r.row_key];
+            } else if (r.ok && r.outcome === "waiting") {
+                waiting += 1;
+                undoIds.push(r.correction_id);
+                x.waiting = r.waiting;
+                delete this.state.ticks[r.row_key];
+            } else {
+                failed += 1;
+                if (form) { form.error = r.message; }
+                if (r.stale) { gone.push(r.row_key); delete this.state.ticks[r.row_key]; }
+            }
+        }
+        this._leave(gone);
+        if (applied || waiting) {
+            this.kit.refresh();
+            this._changed();
+            this.loadRecent();
+        }
+        // rows the bar could not fill (no shift, or the times do not fit)
+        // never reached the server, but they still need a look
+        this._toast(rows, results, { applied, waiting, failed: failed + skipped, undoIds });
+    }
+
+    /** The short exit motion, then the row leaves the list (and every count
+     *  with it) without a reload. */
+    _leave(keys) {
+        if (!keys.length) { return; }
+        for (const k of keys) { if (this.fx[k]) { this.fx[k].leaving = true; } }
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(() => {
+            const drop = new Set(keys);
+            if (this.state.data) {
+                this.state.data.exceptions = this.allExceptions.filter((x) => !drop.has(this.rowKey(x)));
+            }
+            for (const k of keys) { delete this.fx[k]; }
+        }, reduce ? 0 : 380);
+    }
+
+    _toast(rows, results, { applied, waiting, failed, undoIds }) {
+        if (!applied && !waiting) {
+            if (rows.length > 1 && failed) {
+                this.notif.add(_t("Nothing was saved. Each row says why."), { type: "warning" });
+            }
+            return;
+        }
+        let msg;
+        if (rows.length === 1 && !failed) {
+            const x = rows[0];
+            const who = x.first_name || x.name;
+            const stuck = !applied && results[0] && results[0].waiting && results[0].waiting.stuck;
+            msg = applied
+                ? _t("Times saved for %(who)s, %(day)s.", { who, day: this.dayLabel(x.date) })
+                : stuck
+                    ? _t("Sent, but nobody can approve it yet: %(who)s, %(day)s. The row says why.", { who, day: this.dayLabel(x.date) })
+                    : _t("Sent for approval: %(who)s, %(day)s.", { who, day: this.dayLabel(x.date) });
+        } else {
+            const parts = [];
+            if (applied) { parts.push(_t("%s saved", applied)); }
+            if (waiting) { parts.push(_t("%s sent for approval", waiting)); }
+            if (failed) { parts.push(failed === 1 ? _t("1 needs a look") : _t("%s need a look", failed)); }
+            msg = parts.join(", ");
+        }
+        const anyStuck = results.some((r) => r.waiting && r.waiting.stuck);
+        this._undoToast(msg, failed || anyStuck ? "warning" : "success", undoIds);
+    }
+
+    /** The toast with Undo stays 8 seconds and waits while the pointer is on
+     *  it or the keyboard is inside it. Undo stays reachable for the full ten
+     *  minutes from the "Saved in the last 10 minutes" line. */
+    _undoToast(msg, type, undoIds) {
+        const tag = `pbaf-undo-toast-${++PbAttendanceFlow._toastSeq}`;
+        let left = TOAST_MS;
+        let started = Date.now();
+        let timer = null;
+        let el = null;
+        const listeners = [];
+        const stop = () => {
+            clearTimeout(timer);
+            for (const [ev, fn] of listeners) { el && el.removeEventListener(ev, fn); }
+            listeners.length = 0;
+            this._toastStops = (this._toastStops || []).filter((s) => s !== stop);
+        };
+        const close = this.notif.add(msg, {
+            type, sticky: true, className: tag,
+            onClose: stop,
+            buttons: [{
+                name: _t("Undo"),
+                onClick: () => { close(); this.undo(undoIds); },
+            }],
+        });
+        let paused = false;
+        const run = () => { paused = false; started = Date.now(); clearTimeout(timer); timer = setTimeout(close, left); };
+        const pause = () => {
+            if (paused) { return; }
+            paused = true;
+            clearTimeout(timer);
+            left = Math.max(1000, left - (Date.now() - started));
+        };
+        this._toastStops = [...(this._toastStops || []), stop];
+        run();
+        // the toast is drawn a moment later; hook hover and focus once it is there
+        let tries = 0;
+        const hook = () => {
+            el = document.querySelector(`.${tag}`);
+            if (!el) {
+                if (++tries < 40) { setTimeout(hook, 50); }
+                return;
+            }
+            if (el.matches(":hover") || el.contains(document.activeElement)) { pause(); }
+            const busy = () => el.matches(":hover") || el.contains(document.activeElement);
+            const on = (ev, fn) => { el.addEventListener(ev, fn); listeners.push([ev, fn]); };
+            on("mouseenter", pause);
+            on("focusin", pause);
+            on("mouseleave", () => { if (!busy()) { run(); } });
+            on("focusout", () => setTimeout(() => { if (!busy()) { run(); } }, 0));
+        };
+        setTimeout(hook, 0);
+    }
+
+    // ------------------------------------- the last ten minutes (Undo stays)
+    _setRecent(list) {
+        const now = Date.now();
+        this.state.recent = (list || []).map((r) => ({ ...r, until: now + (r.seconds_left || 0) * 1000 }));
+        if (!this.state.recent.length) { this.state.recentOpen = false; }
+    }
+    _pruneRecent() {
+        const now = Date.now();
+        const keep = this.state.recent.filter((r) => r.until > now);
+        if (keep.length !== this.state.recent.length) {
+            this.state.recent = keep;
+            if (!keep.length) { this.state.recentOpen = false; }
+        }
+    }
+    async loadRecent() {
+        try {
+            this._setRecent(await this.orm.call(MODEL, "recent_fixes", []));
+        } catch {
+            // the line is a convenience; the toast and the rows still work
+        }
+    }
+    get recentLine() {
+        return _t("Saved in the last 10 minutes · %s", this.state.recent.length);
+    }
+    toggleRecent() { this.state.recentOpen = !this.state.recentOpen; }
+    undoLabel(r) { return _t("Undo the fix for %(name)s, %(day)s", { name: r.name, day: this.dayLabel(r.date) }); }
+    undoRecent(r) { this.undo([r.correction_id]); }
+
+    async undo(ids) {
+        if (!ids || !ids.length) { return; }
+        let res = [];
+        try {
+            res = await this.orm.call(MODEL, "undo_fix", [ids]);
+        } catch (e) {
+            this.notif.add(this._err(e), { type: "danger" });
+            return;
+        }
+        const bad = res.filter((r) => !r.ok);
+        if (bad.length) {
+            this.notif.add(bad[0].message, { type: "warning" });
+        } else {
+            this.notif.add(_t("Undone. The day is back as it was."), { type: "info" });
+        }
+        // load() also refreshes the "Saved in the last 10 minutes" line
+        await this.load();
+        this.kit.refresh();
+        this._changed();
+    }
+
+    async withdraw(x) {
+        if (!x.waiting) { return; }
+        try {
+            await this.orm.call(MODEL, "withdraw_fix", [x.waiting.correction_id]);
+            x.waiting = false;
+            this.notif.add(_t("Withdrawn. You can fix the day again."), { type: "info" });
+            this.kit.refresh();
+            this._changed();
+            this.loadRecent();
+        } catch (e) {
+            this.notif.add(this._err(e), { type: "danger" });
+        }
+    }
+
+    // ---------------------------------------------- ticks (several rows at once)
+    isTicked(x) { return !!this.state.ticks[this.rowKey(x)]; }
+    toggleTick(x) {
+        const k = this.rowKey(x);
+        if (this.state.ticks[k]) { delete this.state.ticks[k]; } else { this.state.ticks[k] = true; }
+    }
+    get tickable() { return this.visibleExceptions.filter((x) => x.fixable && !x.waiting); }
+    get tickCount() { return Object.keys(this.state.ticks).length; }
+    tickAllShown() { for (const x of this.tickable) { this.state.ticks[this.rowKey(x)] = true; } }
+    clearTicks() { this.state.ticks = {}; }
+    get tickedRows() { return this.allExceptions.filter((x) => this.isTicked(x) && x.fixable && !x.waiting); }
+    get tickedLabel() { return this.tickCount === 1 ? _t("1 ticked") : _t("%s ticked", this.tickCount); }
+    /** Fill the empty boxes of every ticked row from its shift and save them
+     *  all in ONE call. Rows that cannot be filled stay ticked with a reason. */
+    async bulkShift() {
+        if (this.state.saving) { return; }
+        const ready = [];
+        let skipped = 0;
+        for (const x of this.tickedRows) {
+            if (!this.useShift(x)) { skipped += 1; continue; }
+            const problem = this._missing(x) || this.liveError(x);
+            if (problem) { this.fx[this.rowKey(x)].error = problem; skipped += 1; continue; }
+            ready.push(x);
+        }
+        if (!ready.length) {
+            this.notif.add(_t("Nothing was saved. Each row says why."), { type: "warning" });
+            return;
+        }
+        this.state.saving = true;
+        try {
+            await this._save(ready, skipped);
+        } finally {
+            this.state.saving = false;
+        }
+    }
+
+    // ---------------------------------------------- grouping and the header
+    setGroup(g) { this.state.group = g; }
+    get groups() {
+        const list = [...this.visibleExceptions];
+        const byPerson = this.state.group === "person";
+        if (byPerson) {
+            list.sort((a, b) => (a.name || "").localeCompare(b.name || "") || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+        }
+        const out = [];
+        const index = new Map();
+        for (const x of list) {
+            const k = byPerson ? `p${x.employee_id}` : `d${x.date}`;
+            let g = index.get(k);
+            if (!g) {
+                g = {
+                    key: k,
+                    label: byPerson ? (x.dept ? `${x.name} · ${x.dept}` : x.name) : this.dayLong(x.date),
+                    rows: [],
+                };
+                index.set(k, g);
+                out.push(g);
+            }
+            g.rows.push(x);
+        }
+        return out;
+    }
+    get zones() { return (this.state.data && this.state.data.zones) || []; }
+    get manyZones() { return this.zones.length > 1; }
+    get zoneLine() {
+        if (!this.zones.length) { return ""; }
+        if (this.zones.length === 1) {
+            return _t("Times follow each person's work schedule: %s", this.zones[0]);
+        }
+        return _t("Times follow each person's work schedule. People here are in %s time zones, so each row shows its zone.", this.zones.length);
+    }
+    get truncatedLine() {
+        const d = this.state.data || {};
+        if (!d.truncated) { return ""; }
+        return _t("Only the first %(n)s people are shown. Pick a department to see the rest.", { n: d.cohort_cap || 400 });
+    }
+    get canOpenGrid() { return !!this.props.onOpenLens; }
+    openGrid() { if (this.props.onOpenLens) { this.props.onOpenLens("grid", {}); } }
 
     // ---------------------------------------------------------- composer
     async openCorrection(id) {
@@ -422,6 +921,9 @@ export class PbAttendanceFlow extends Component {
             const after = this.state.composer;
             if (action === "approve" && after.state === "refused") {
                 this.notif.add(after.apply_error || _t("Correction refused."), { type: "warning" });
+            } else if (action === "approve" && after.failed) {
+                // approved, but the times could not be saved (fix round 2)
+                this.notif.add(after.failed, { type: "warning" });
             } else {
                 this.notif.add(_t("Done."), { type: "success" });
             }
@@ -460,7 +962,9 @@ export class PbAttendanceFlow extends Component {
                  delete: _t("Remove a punch") }[t] || t; }
     stateLabel(s) {
         return { draft: _t("Draft"), submitted: _t("Submitted"),
-                 approved: _t("Applied"), refused: _t("Refused") }[s] || s; }
+                 approved: _t("Applied"), refused: _t("Refused"),
+                 undone: _t("Undone") }[s] || s; }
+    cardState(c) { return c.undone ? "undone" : c.state; }
     stateTone(s) {
         return { approved: "ok", submitted: "info", refused: "bad", draft: "" }[s] || ""; }
 

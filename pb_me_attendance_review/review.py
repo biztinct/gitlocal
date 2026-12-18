@@ -564,8 +564,16 @@ class DayReview(models.Model):
             submitted=submitted, own=latest.create_uid.id == self.env.uid,
             mine=bool(submitted and assigned and latest.create_uid.id != self.env.uid),
             request=request.id if assigned else False,
-            waiting_for=', '.join(correction._chain_active_step().seat_ids.filtered(
-                lambda seat: seat.status == 'open').acting_user_id.mapped('name')) if submitted else '')
+            waiting_for=self._waiting_for(correction) if submitted else '')
+
+    def _waiting_for(self, correction):
+        """Who a sent fix waits for: "HR" when the default route sent a
+        manager's own fix there (TIMESHEETS S1 fix round), else the names."""
+        label = getattr(correction, '_fix_waiting_label', None)
+        if label:
+            return label()
+        return ', '.join(correction._chain_active_step().seat_ids.filtered(
+            lambda seat: seat.status == 'open').acting_user_id.mapped('name'))
 
     def _log_lines(self, history, latest, outcome, zone):
         """Review history, newest first. Every decided leave request gets its
@@ -870,12 +878,10 @@ class AttendanceCorrection(models.Model):
         link = self.env['pb.team.day.review'].sudo().search([
             ('correction_id', '=', self.id)], limit=1)
         if link:
-            zone = pytz.timezone(link.roster_id.pb_policy_id.tz)
-            chips = detail['chips'][:2]
-            for label, value in [(_('Clock-in'), self.new_check_in), (_('Clock-out'), self.new_check_out)]:
-                if value:
-                    stamp = pytz.utc.localize(value).astimezone(zone).strftime('%d %b %Y · %H:%M:%S UTC%z')
-                    chips.append(dict(label=label, value=stamp))
+            # TIMESHEETS S1 fix round 2: the base chips already read the day
+            # and times in the person's own zone (07:30 AM, with the zone);
+            # this used to replace them with a stamp in seconds and UTC offset
+            chips = list(detail['chips'])
             if link.proposal['extra'] is not None:
                 chips.append(dict(label=_('Requested overtime (minutes)'), value=str(link.proposal['extra'])))
             detail['chips'] = chips

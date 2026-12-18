@@ -44,9 +44,49 @@ three import calls ('days' = the attendance-days import above, unchanged) and
 "Time-clock punches". The Import lens shows the choice as two cards when there
 is more than one. Corrections now judge "is this punch on the correction's
 day" by the person's local day, like the exception feed.
+
+1.5.0 (TIMESHEETS stage 1): a missing clock time is fixed ON THE ROW of the
+Exceptions tab: pick the time(s) in the kit's time picker (or Use shift
+times), pick a reason, Save times; several ticked rows save in one call. HR or
+payroll saving a fix on someone else's day applies it at once (punch stamped
+as a correction); anyone else allowed to file sends it on the existing
+approval path. Nobody fixes their own day. The person who saved a fix may undo
+it for ten minutes. A line manager's queue now also shows their direct
+reports, the people the correction rules already let them file for.
+
+1.6.0 (TIMESHEETS stage 1, fix round): an added clock-out now counts the time
+it adds (clock-in to the new clock-out), so a missing clock-out waits for
+approval like any other fix: an employee's own day goes to their manager. The
+default approval route's step is now "Their manager, or HR": when the manager
+is the person who sent the fix in (a line manager fixing a direct report), or
+there is no manager who can decide, it goes to everyone with HR or payroll
+rights except the sender and the person whose day it is, and any one of them
+approves. A company whose route is still exactly the old default gets the new
+one on upgrade; a route the company changed is left alone. The Exceptions tab
+keeps the caller's own fixes from the last ten minutes on one line with Undo.
+Undo of a clock-out fix is refused once the clock-in changed. A night-shift
+clock-in after midnight belongs to the next date; the same time in and out,
+a record longer than the company's open-punch limit, and a time that does not
+exist (or happens twice) on a daylight-saving day are refused in plain words.
+
+1.7.0 (TIMESHEETS stage 1, fix round 2): a fix to your OWN day always waits
+for approval, however small (the person who files or sends it is the person
+whose day it is), through every door: the row, the correction form, the
+employee portal. It goes to your manager, or to HR when you have no manager
+who can decide. The "under 15 minutes is applied at once" rule stays only for
+fixes made for somebody else. The default route's step asks "their own day, or
+15 minutes or more"; the old default and the 1.6.0 default get it on upgrade,
+in the route's own language, and an edited route is left alone. Fixes already
+stuck because nobody could be named move to the new route when nobody has
+decided them yet; a fix whose only approver is its own sender is left for the
+sender to withdraw and send again. Nobody, a system administrator included, approves their own fix or a fix
+to their own day. A reviewer reads the day as "Mon 14 Dec" and the times as
+"07:30 AM" in the person's own zone, never the stored time or the record
+number. A fix that was approved but could not be saved (for example a young
+worker's daily limit) says why on the row, and what to do next.
 """,
     'post_init_hook': 'post_init_hook',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.7.0',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

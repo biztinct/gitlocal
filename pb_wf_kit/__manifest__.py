@@ -35,13 +35,18 @@ their own pickers (W4).
     debounced `hr.employee.name_search` as the context bar — one person-search
     behaviour in Workforce, not two — and its empty state names the fact that
     this database has no `unaccent` (W40).
+  * `<WfTimeBox/>` + `<WfTimePicker/>` — TIMESHEETS: the one way a Workforce
+    screen asks for a clock time. Blank when empty, picked (hour, minute,
+    AM/PM, Clear, Done) and never typed, shown as 07:30 AM. Each grid is one
+    Tab stop (arrow keys move inside it) and picking an hour moves focus to
+    the minutes (1.6.1).
   * `WF_ROW_CAP`   — the one row budget every Workforce read-model shares
     (§2.6); the capping facades mirror it and pb_today's static test asserts
     they all still agree.
 
 pbim-tokenized throughout, Lucide icons via pb_import_kit's shared ic() registry.
 """,
-    'version': '19.0.1.5.2',
+    'version': '19.0.1.6.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -62,7 +67,9 @@ pbim-tokenized throughout, Lucide icons via pb_import_kit's shared ic() registry
             'pb_wf_kit/static/src/js/wf_person_week.js',
             'pb_wf_kit/static/src/js/wf_ribbon.js',
             'pb_wf_kit/static/src/js/wf_command_palette.js',
+            'pb_wf_kit/static/src/js/wf_time_picker.js',
             'pb_wf_kit/static/src/xml/wf_kit.xml',
+            'pb_wf_kit/static/src/xml/wf_time_picker.xml',
         ],
         # Loaded only by /web/tests — never part of the backend bundle.
         'web.assets_unit_tests': [

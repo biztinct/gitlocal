@@ -347,6 +347,12 @@ class PbEssWorkforce(models.AbstractModel):
                             <= fields.Date.context_today(self))
         data['prev_week'] = (first - timedelta(days=7)).isoformat()
         data['next_week'] = (first + timedelta(days=7)).isoformat()
+        # TIMESHEETS S1 fix round 2: who a fix to my own day goes to, so the
+        # form says it truly. My manager, when I have one with a login who is
+        # not me; otherwise HR (the default approval route's own rule).
+        mgr = emp.sudo().parent_id.user_id
+        data['fix_to_manager'] = bool(mgr and mgr.active
+                                      and mgr != self.env.user)
         return data
 
     @api.model

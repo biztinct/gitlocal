@@ -34,3 +34,25 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
 2. Convert to leave: becomes an ordinary leave request on the person's normal approval path; balance goes down only after approval.
 3. "Use shift times" stays, on the row and on the bar for ticked rows. Empty boxes never show a suggested time.
 4. Easier names: Overtime worked (was Recorded OT), Overtime approved (Approved OT), Over the limit (estimate) (Estimated excess), Bonus hours approved (Approved bonus), Night hours (Night premium). Normal hours unchanged. Applied in the mock-up.
+
+## 18 Dec 2026, about 1:55 pm — owner decisions after the stage 1 build
+
+- **A manager's fix goes to HR.** When the person who files a fix is the only approver the route names
+  (a line manager fixing a direct report: "their manager" = the filer), the fix must wait for HR instead
+  of ending "Stuck".
+- **An added clock-out waits for approval like any other fix.** Today `_correction_minutes` counts 0 for
+  an `adjust` that adds `new_check_out` to a punch with no check-out, so the default route (minutes >= 15)
+  applies it at once for anybody, the employee's own day included (reachable by the un-menued
+  Attendance Control action URL and by a manager on My team > Attendance). Owner: close both. Employee's
+  goes to their manager, manager's goes to HR; HR and payroll still save at once from the row.
+- Both go into stage 1 as a fix round after the independent check (STAGE1_CHECK.md).
+
+## 18 Dec 2026, late afternoon — second check + owner decisions
+
+- Fix round 1 done (321 tests green). Second independent check (STAGE1_CHECK2.md): everything asked
+  holds; fix first for the review form showing UTC, plus smaller items.
+- Owner: **a fix to your own day always waits for approval**, however small; small fixes for someone
+  else still apply at once.
+- Owner: **"HR" = everyone with HR or payroll rights** (as built); a client can name a person on their
+  Approvals set-up.
+- Fix round 2 (last) launched: STAGE1_FIX2_BRIEF.md.

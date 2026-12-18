@@ -221,7 +221,7 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
         emp_by_id = {e.id: e for e in employees}
         rows = []
 
-        def add(emp, d, kind, detail, minutes=0, shift=None):
+        def add(emp, d, kind, detail, minutes=0, shift=None, punch=None):
             rows.append({
                 'employee_id': emp.id,
                 'name': emp.name,
@@ -233,6 +233,9 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
                                and shift.shift_template_id else ''),
                 'detail': detail,
                 'minutes': int(round(minutes)),
+                # TIMESHEETS S1: the still-open punch a missing check-out is
+                # about, so the row can be fixed without a second lookup
+                'attendance_id': punch.id if punch else False,
             })
 
         # --- shift-derived exceptions (missing punch / late / early leave) ---
@@ -283,7 +286,8 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
             hours_open = (now - a.check_in).total_seconds() / 3600.0
             if hours_open >= open_hours(emp.company_id):
                 add(emp, d, KIND_MISSING_CHECKOUT,
-                    _("Punch open %(h)d h with no check-out.", h=round(hours_open)))
+                    _("Punch open %(h)d h with no check-out.", h=round(hours_open)),
+                    punch=a)
 
         rows.sort(key=lambda r: (r['date'], r['name']), reverse=True)
         return rows

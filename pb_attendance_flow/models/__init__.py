@@ -8,3 +8,4 @@ from . import attendance_exception
 from . import attendance_correction
 from . import attendance_cockpit
 from . import attendance_correction_approval
+from . import attendance_fix

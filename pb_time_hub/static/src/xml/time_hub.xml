@@ -50,7 +50,8 @@
           <PbAttendanceFlow t-key="'lens-exc-' + state.excNonce"
                             embedded="true" initialView="'board'"
                             seed="state.seed"
-                            onPerson="_h.onPerson" onChanged="_h.onChanged"/>
+                            onPerson="_h.onPerson" onChanged="_h.onChanged"
+                            onOpenLens="_h.onOpenLens"/>
         </div>
 
         <!-- Import — the same component, opened on its import stepper -->

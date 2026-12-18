@@ -311,7 +311,9 @@
               <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'wrench'"/><t t-set="isz" t-value="16"/></t>
               Something wrong? Request a fix
             </h3>
-            <p class="pbme-muted">This goes to your manager as an attendance correction. It is filed for you and nobody else — you cannot file one for a colleague.</p>
+            <!-- TIMESHEETS S1 fix round 2: say who it really goes to -->
+            <p t-if="wk.get('fix_to_manager')" class="pbme-muted">This goes to your manager as an attendance correction. It is filed for you and nobody else — you cannot file one for a colleague.</p>
+            <p t-else="" class="pbme-muted">This goes to HR for approval as an attendance correction. It is filed for you and nobody else — you cannot file one for a colleague.</p>
             <form action="/my/work/timesheet/fix" method="post">
               <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
               <input type="hidden" name="week" t-att-value="wk['week_start']"/>
@@ -328,7 +330,8 @@
                 <label class="pbme-form-wide"><span>What happened?</span>
                   <textarea name="reason" rows="2" required="required" placeholder="e.g. the badge reader did not register my arrival"/></label>
               </div>
-              <button type="submit" class="pbme-btn pbme-btn--primary">Send to my manager</button>
+              <button t-if="wk.get('fix_to_manager')" type="submit" class="pbme-btn pbme-btn--primary">Send to my manager</button>
+              <button t-else="" type="submit" class="pbme-btn pbme-btn--primary">Send for approval</button>
             </form>
           </div>
           <!-- ETP E3 (D8): the other kind of time, one line, only when that page is on for this person. -->

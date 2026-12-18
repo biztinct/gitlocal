@@ -61,7 +61,11 @@ class PbEssWorkforcePortal(CustomerPortal):
             'acked': _("Shift confirmed. Thanks — your manager can see it."),
             'week_acked': _("Week confirmed. Thanks — your manager can see it."),
             'nothing': _("Nothing left to confirm on that week."),
-            'fix_sent': _("Your fix request was sent to your manager."),
+            # TIMESHEETS S1 fix round: it may go to HR (no manager, or the
+            # manager cannot decide); a fix to your own day always waits, but
+            # a company may still set "No approval needed"
+            'fix_sent': _("Your fix request was sent for approval."),
+            'fix_applied': _("Your fix was saved."),
             'fix_draft': _("Saved. Your manager will add the times and review it."),
             'overtime_sent': _("Overtime request sent for approval."),
             'leave_sent': _("Leave request sent for approval."),
@@ -126,10 +130,15 @@ class PbEssWorkforcePortal(CustomerPortal):
             data = self._ess().get_my_week(week or False)
         except UserError:
             return self._no_employee_page('work_timesheet')
+        flash = self._flash(kw)
+        if (kw.get('done') or '').strip() == 'fix_draft' \
+                and not data.get('fix_to_manager'):
+            # TIMESHEETS S1 fix round 2: with no manager to ask it is HR
+            flash = _("Saved. HR will add the times and review it.")
         return request.render('pb_ess_workforce.portal_my_work_timesheet', {
             'page_name': 'work_timesheet',
             'wk': data,
-            'flash': self._flash(kw),
+            'flash': flash,
         })
 
     @http.route(['/my/work/timesheet/fix'], type='http', auth='user',
@@ -141,7 +150,8 @@ class PbEssWorkforcePortal(CustomerPortal):
                 post.get('check_in'), post.get('check_out'))
         except _ERRORS as e:
             return self._error_page('work_timesheet', e, '/my/work/timesheet')
-        done = 'fix_sent' if res.get('state') == 'submitted' else 'fix_draft'
+        done = {'submitted': 'fix_sent', 'approved': 'fix_applied'}.get(
+            res.get('state'), 'fix_draft')
         week = (post.get('week') or '').strip()
         return request.redirect('/my/work/timesheet?done=%s%s' % (
             done, ('&week=%s' % week) if week else ''))

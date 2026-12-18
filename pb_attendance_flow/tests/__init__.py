@@ -4,3 +4,7 @@ from . import test_person_filter
 from . import test_close_tolerance
 # WDGAP QF3: a half day off is not a day off
 from . import test_wdgap_qf3_half_day
+# TIMESHEETS stage 1: fix a missing clock time on the row
+from . import test_fix_on_row
+# TIMESHEETS stage 1, fix round: the default route (manager, or HR)
+from . import test_fix_route

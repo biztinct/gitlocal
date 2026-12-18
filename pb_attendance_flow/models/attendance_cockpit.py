@@ -48,7 +48,7 @@ class PbAttendanceFlow(models.AbstractModel):
         return False
 
     # ------------------------------------------------------------- cohort
-    def _cohort(self, df, dt, department_id=False, employee_id=False):
+    def _cohort(self, df, dt, department_id=False, employee_id=False, cap=True):
         """Employees the feed covers: for an officer, everyone in-company with a
         published shift in the window or an open punch; for anyone else, just
         themselves. Bounded to _MAX_COHORT.
@@ -67,12 +67,25 @@ class PbAttendanceFlow(models.AbstractModel):
         pinned id outside the window simply yields an empty queue.
         """
         if not self._is_officer():
+            # TIMESHEETS S1: a line manager also sees their DIRECT REPORTS —
+            # the very people the correction record rule already lets them
+            # file for (own + direct reports) and `get_day_punches` already
+            # lets them read. Company-scoped like the officer branch.
             emp = self.env.user.employee_id
-            if employee_id and emp.id != int(employee_id):
-                # A pinned colleague must not become a way past the own-only
-                # rail; the pin is ignored, not honoured.
+            co_ids = self.env.companies.ids or [self.env.company.id]
+            reports = self.env['hr.employee'].sudo().search([
+                ('parent_id.user_id', '=', self.env.uid),
+                ('company_id', 'in', co_ids),
+            ]) if emp else self.env['hr.employee']
+            scope = emp | reports
+            if employee_id:
+                pinned = scope.filtered(lambda e: e.id == int(employee_id))
+                # A pinned colleague outside that scope must not become a way
+                # past the rail; the pin is ignored, not honoured.
+                if pinned and pinned != emp:
+                    return pinned, 0
                 return emp, 0
-            return emp, 0
+            return scope, 0
         co_ids = self.env.companies.ids or [self.env.company.id]
         Emp = self.env['hr.employee'].sudo()
         shifts = self.env['hr.shift.planning'].sudo().search([
@@ -94,7 +107,9 @@ class PbAttendanceFlow(models.AbstractModel):
         if employee_id:
             emps = emps.filtered(lambda e: e.id == int(employee_id))
         truncated = 0
-        if len(emps) > _MAX_COHORT:
+        # `cap=False` (TIMESHEETS S1 fix round): `fix_times` asks once for a
+        # whole save, and the screen cap must not refuse a row it showed
+        if cap and len(emps) > _MAX_COHORT:
             truncated = len(emps) - _MAX_COHORT
             emps = emps[:_MAX_COHORT]
         return emps, truncated
@@ -152,6 +167,9 @@ class PbAttendanceFlow(models.AbstractModel):
 
         exceptions = self.env['pb.attendance.exception.engine']._get_exceptions(
             emps, df, dt) if emps else []
+        # TIMESHEETS S1: what the row form needs (batched), and the zone(s)
+        # the tab header names
+        zones = self._fix_enrich(exceptions).get('zones') or []
 
         # group the queue by kind (queue tabs)
         groups = {}
@@ -177,7 +195,12 @@ class PbAttendanceFlow(models.AbstractModel):
                 if groups.get(k)],
             'corrections': corrections,
             'truncated': truncated,
+            'cohort_cap': _MAX_COHORT,
             'person': self._person_chip(employee_id, emps),
+            'zones': zones,
+            # TIMESHEETS S1 fix round: the caller's own fixes still inside the
+            # undo window (the "Saved in the last 10 minutes" line)
+            'recent_fixes': self._recent_fixes(),
         }
 
     def _person_chip(self, employee_id, emps):
@@ -216,21 +239,48 @@ class PbAttendanceFlow(models.AbstractModel):
         return [self._card(c) for c in recs]
 
     def _card(self, c):
+        # TIMESHEETS S1: `c` came through the correction record rules (own, or
+        # a direct report for a line manager), so its person's NAME is the
+        # reader's to see — but a plain user cannot read hr.employee itself,
+        # which made the panel fail for a manager once a report's fix existed.
+        # Only the name is read with sudo, and only for this one record.
+        can_approve, can_refuse, can_submit = self._card_flags(c)
+        # a line manager or employee cannot read hr.employee pictures; the
+        # public profile serves the same picture to them (fix round, B1)
+        avatar = ('/web/image/hr.employee/%s/avatar_128' if self._is_officer()
+                  else '/web/image/hr.employee.public/%s/avatar_128')
         return {
             'id': c.id,
             'name': c.name,
-            'employee': c.employee_id.name,
+            'employee': c.employee_id.sudo().name,
             'employee_id': c.employee_id.id,
-            'avatar_url': '/web/image/hr.employee/%s/avatar_128' % c.employee_id.id,
+            'avatar_url': avatar % c.employee_id.id,
             'date': c.date.isoformat() if c.date else '',
             'type': c.correction_type,
             'state': c.state,
+            'undone': bool(c.fix_undone),
+            'applied_direct': bool(c.applied_direct),
             'reason': c.reason or '',
-            'can_approve': c.can_approve,
-            'can_refuse': c.can_refuse,
-            'can_submit': c.can_submit,
+            'can_approve': can_approve,
+            'can_refuse': can_refuse,
+            'can_submit': can_submit,
             'apply_error': c.apply_error or '',
         }
+
+    def _card_flags(self, c):
+        """The three action flags of ONE card, read on that record alone.
+
+        TIMESHEETS S1: the flags look at the open approval request, and the
+        request's own rules may hide it from this reader (an HR officer who is
+        not on a fix that waits for a team manager). Read in a batch, one such
+        card failed the whole corrections panel. A card the reader cannot see
+        the request of gets no buttons — they could not act on it anyway.
+        The engine and `_approval_can*` are untouched."""
+        one = c.with_prefetch((c.id,))
+        try:
+            return one.can_approve, one.can_refuse, one.can_submit
+        except AccessError:
+            return False, False, False
 
     # ------------------------------------------------------------- the filter panel
     # FILTER wave 7 (2026-10-31). The corrections column used to be the 80
@@ -463,15 +513,40 @@ class PbAttendanceFlow(models.AbstractModel):
     def get_correction(self, correction_id):
         self._require()
         c = self._corr(correction_id)
+        # TIMESHEETS S1 fix round 2: what a reviewer reads is the day and the
+        # times in the person's own zone (`_fix_review_times`), never the
+        # stored UTC value or the record number. The editable boxes of a
+        # draft keep their stored value (they are sent back as typed).
+        c.check_access('read')
+        review = c._fix_review_times()
+        failed = self._waiting_who(c)[c.id]['failed'] \
+            if c.state == 'submitted' else ''
+        card = self._card(c)
+        if failed:
+            # approved already: nothing is left to approve or refuse here; the
+            # sender withdraws it and saves times that fit (fix round 2)
+            card.update(can_approve=False, can_refuse=False)
         return {
-            **self._card(c),
+            **card,
             'new_check_in': self._fmt(c.new_check_in),
             'new_check_out': self._fmt(c.new_check_out),
             'attendance_id': c.attendance_id.id or False,
             'exception_kind': c.exception_kind or '',
             'day_punches': self.get_day_punches(c.employee_id.id, c.date.isoformat()) if c.date else [],
-            'stepper': c.approval_widget_json or '{}',
+            'stepper': self._card_stepper(c),
+            'date_label': review['day'],
+            'review': review,
+            # approved, but the times could not be saved: why, and what next
+            'failed': failed,
         }
+
+    def _card_stepper(self, c):
+        """The approval stepper, or none when the request's rules hide it from
+        this reader (see `_card_flags`): the correction itself still opens."""
+        try:
+            return c.approval_widget_json or '{}'
+        except AccessError:
+            return '{}'
 
     @api.model
     def get_day_punches(self, employee_id, day_iso):
@@ -499,10 +574,9 @@ class PbAttendanceFlow(models.AbstractModel):
         if emp.company_id and emp.company_id.id not in self.env.companies.ids:
             raise AccessError(_("This employee belongs to another company."))
         d = date.fromisoformat(day_iso)
-        try:
-            tzinfo = pytz.timezone(emp.tz or 'UTC')
-        except Exception:
-            tzinfo = pytz.UTC
+        # the one zone helper (employee, else company calendar, else UTC),
+        # the same one the labels below and the correction's day check use
+        tzinfo = self.env['hr.attendance']._pb_local_tz(emp)
         start = tzinfo.localize(datetime.combine(d, time.min)) \
             .astimezone(pytz.UTC).replace(tzinfo=None)
         end = tzinfo.localize(datetime.combine(d, time.max)) \
@@ -512,10 +586,27 @@ class PbAttendanceFlow(models.AbstractModel):
             ('check_in', '>=', start),
             ('check_in', '<=', end),
         ], order='check_in')
+        # the labels are what the screen shows (07:30 AM, the person's own
+        # zone); `check_in` / `check_out` stay the stored value the draft
+        # composer copies into its boxes
+        from .attendance_fix import clock_label
+        Flow = self.env['pb.attendance.flow']
+        local_tz = tzinfo
+
+        def label(value):
+            if not value:
+                return ''
+            local = Flow._local(local_tz, value)
+            text = clock_label(local.hour * 60 + local.minute)
+            return text if local.date() == d else '%s, %s' % (
+                text, Flow._day_label(local.date()))
+
         return [{
             'id': a.id,
             'check_in': self._fmt(a.check_in),
             'check_out': self._fmt(a.check_out),
+            'in_label': label(a.check_in),
+            'out_label': label(a.check_out),
             'source': a.pb_entry_source or 'device',
             'is_device': not a.pb_entry_source,
         } for a in atts]

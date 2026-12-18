@@ -2100,3 +2100,820 @@ msgstr "lặp lại trong tệp"
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "rows not readable"
 msgstr "dòng không đọc được"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "These details are kept by the system and cannot be changed."
+msgstr "Các thông tin này do hệ thống lưu giữ và không thể thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "A fix that applies at once must be saved by a signed-in person."
+msgstr "Bản sửa áp dụng ngay phải do một người đã đăng nhập lưu."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only HR or payroll can save a fix that applies at once."
+msgstr "Chỉ bộ phận nhân sự hoặc tính lương mới lưu được bản sửa áp dụng ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "You cannot fix your own day. Ask someone else in HR to do it."
+msgstr "Bạn không thể tự sửa ngày công của mình. Hãy nhờ một người khác trong bộ phận nhân sự."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only a new fix can be applied at once."
+msgstr "Chỉ bản sửa mới tạo mới được áp dụng ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Saved by HR or payroll and applied at once."
+msgstr "Do nhân sự hoặc tính lương lưu và áp dụng ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Times saved by %(who)s and applied at once."
+msgstr "%(who)s đã lưu giờ và áp dụng ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only the person who saved this fix can undo it."
+msgstr "Chỉ người đã lưu bản sửa này mới hoàn tác được."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix was not saved from the row. Open it under Corrections."
+msgstr "Bản sửa này không được lưu từ dòng. Hãy mở nó trong mục Điều chỉnh."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix was already undone."
+msgstr "Bản sửa này đã được hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "More than %(n)s minutes have passed, so this fix can no longer be undone. Use More options on the day to change it."
+msgstr "Đã quá %(n)s phút nên không thể hoàn tác bản sửa này nữa. Hãy dùng Thêm lựa chọn trên ngày đó để thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This day is already sent to payroll, so the fix can no longer be undone. Reopen it in Close & send to payroll first."
+msgstr "Ngày này đã được gửi sang bảng lương nên không thể hoàn tác bản sửa. Hãy mở lại ngày đó trong Chốt kỳ và gửi sang bảng lương trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix is already closed."
+msgstr "Bản sửa này đã đóng."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "The clock record this fix wrote is gone, so there is nothing to undo."
+msgstr "Bản ghi chấm công do bản sửa này tạo không còn nữa nên không có gì để hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "These times were changed after the fix, so it can no longer be undone here. Use More options on the day to change it."
+msgstr "Giờ này đã bị thay đổi sau khi sửa nên không thể hoàn tác ở đây. Hãy dùng Thêm lựa chọn trên ngày đó để thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Undone by %s."
+msgstr "%s đã hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Fix undone by %(who)s. The clock record is back as it was."
+msgstr "%(who)s đã hoàn tác bản sửa. Bản ghi chấm công đã trở lại như trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix is no longer waiting for approval."
+msgstr "Bản sửa này không còn chờ duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Withdrawn by %s."
+msgstr "%s đã rút lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Universal time (%s)"
+msgstr "Giờ quốc tế (%s)"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(city)s time (%(gmt)s)"
+msgstr "Giờ %(city)s (%(gmt)s)"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Nobody is set to approve it. Ask your administrator to check the approval route."
+msgstr "Chưa có ai được giao duyệt. Hãy nhờ quản trị viên kiểm tra quy trình duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only the person who sent this in is set to approve it, so nobody can approve it yet."
+msgstr "Chỉ người gửi yêu cầu được giao duyệt, nên hiện chưa ai duyệt được."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "HR"
+msgstr "Nhân sự"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Nothing was sent to save."
+msgstr "Không có gì được gửi để lưu."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Save at most %s rows at a time. Narrow the list first."
+msgstr "Mỗi lần chỉ lưu tối đa %s dòng. Hãy thu hẹp danh sách trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This row could not be saved. Try again, or use More options."
+msgstr "Không lưu được dòng này. Hãy thử lại hoặc dùng Thêm lựa chọn."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This row could not be saved."
+msgstr "Không lưu được dòng này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This row is not complete. Refresh the list and try again."
+msgstr "Dòng này chưa đủ thông tin. Hãy tải lại danh sách và thử lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only missing clock times can be saved here. Use More options for this day."
+msgstr "Ở đây chỉ lưu được giờ chấm công bị thiếu. Hãy dùng Thêm lựa chọn cho ngày này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "You cannot fix times for this person."
+msgstr "Bạn không thể sửa giờ cho người này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Someone already fixed this day. The list will refresh."
+msgstr "Đã có người sửa ngày này. Danh sách sẽ được làm mới."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "A fix for this day is already waiting for approval."
+msgstr "Đã có một bản sửa cho ngày này đang chờ duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This day is already sent to payroll. Reopen it in Close & send to payroll first."
+msgstr "Ngày này đã được gửi sang bảng lương. Hãy mở lại ngày đó trong Chốt kỳ và gửi sang bảng lương trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Pick a reason."
+msgstr "Hãy chọn lý do."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This person still has a clock-in with no clock-out on %(day)s. Fix that day first."
+msgstr "Người này vẫn còn giờ vào chưa có giờ ra vào %(day)s. Hãy sửa ngày đó trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "These times overlap another clock record for this person. Check the times and try again."
+msgstr "Giờ này trùng với một bản ghi chấm công khác của người này. Hãy kiểm tra giờ và thử lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix could not be applied."
+msgstr "Không áp dụng được bản sửa này."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Pick the clock-in and clock-out times."
+msgstr "Hãy chọn giờ vào và giờ ra."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Pick the clock-in time."
+msgstr "Hãy chọn giờ vào."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Pick the clock-out time."
+msgstr "Hãy chọn giờ ra."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Clock out must be after clock in."
+msgstr "Giờ ra phải sau giờ vào."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__reason_code__forgot
+msgid "Forgot to clock"
+msgstr "Quên chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__reason_code__clock_fault
+msgid "Time clock was not working"
+msgstr "Máy chấm công bị hỏng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__reason_code__off_site
+msgid "Worked away from site"
+msgstr "Làm việc ngoài địa điểm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__reason_code__other
+msgid "Other"
+msgstr "Khác"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__reason_code
+msgid "Reason picked"
+msgstr "Lý do đã chọn"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__applied_direct
+msgid "Applied at once"
+msgstr "Áp dụng ngay"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__applied_by_id
+msgid "Applied by"
+msgstr "Người áp dụng"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__applied_at
+msgid "Applied on"
+msgstr "Áp dụng lúc"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_from_row
+msgid "Saved from the exception row"
+msgstr "Lưu từ dòng ngoại lệ"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_attendance_id
+msgid "Punch written"
+msgstr "Bản ghi chấm công đã ghi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_prev_check_out
+msgid "Clock-out before the fix"
+msgstr "Giờ ra trước khi sửa"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_prev_source
+msgid "Source before the fix"
+msgstr "Nguồn trước khi sửa"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_undone
+msgid "Undone"
+msgstr "Đã hoàn tác"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__reason_code
+msgid "The reason picked on the exception row. The written reason is filled from it so every other screen keeps working."
+msgstr "Lý do được chọn trên dòng ngoại lệ. Lý do dạng chữ được điền từ đây để các màn hình khác vẫn hoạt động."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__applied_direct
+msgid "Saved by HR or payroll and applied without an approval step."
+msgstr "Do nhân sự hoặc tính lương lưu và áp dụng không qua bước duyệt."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__fix_undone
+msgid "The person who saved this fix took it back."
+msgstr "Người đã lưu bản sửa này đã rút lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "No clock-in or clock-out"
+msgstr "Không có giờ vào và giờ ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "No clock-out"
+msgstr "Không có giờ ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "From the time clock"
+msgstr "Lấy từ máy chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "No shift planned"
+msgstr "Không có ca làm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%(what)s for %(name)s, %(day)s"
+msgstr "%(what)s của %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Tick %(name)s, %(day)s"
+msgstr "Đánh dấu %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "There is no shift on this day to copy. Pick the times."
+msgstr "Ngày này không có ca làm để chép. Hãy chọn giờ."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Nothing was saved. Each row says why."
+msgstr "Chưa lưu được gì. Mỗi dòng có ghi lý do."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Times saved for %(who)s, %(day)s."
+msgstr "Đã lưu giờ cho %(who)s, %(day)s."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Sent for approval: %(who)s, %(day)s."
+msgstr "Đã gửi duyệt: %(who)s, %(day)s."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Sent, but nobody can approve it yet: %(who)s, %(day)s. The row says why."
+msgstr "Đã gửi, nhưng chưa ai duyệt được: %(who)s, %(day)s. Dòng đó ghi rõ lý do."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s saved"
+msgstr "Đã lưu %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s sent for approval"
+msgstr "%s đã gửi duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 needs a look"
+msgstr "1 dòng cần xem lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s need a look"
+msgstr "%s dòng cần xem lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Undone. The day is back as it was."
+msgstr "Đã hoàn tác. Ngày công đã trở lại như trước."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Withdrawn. You can fix the day again."
+msgstr "Đã rút lại. Bạn có thể sửa lại ngày này."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 ticked"
+msgstr "Đã đánh dấu 1"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s ticked"
+msgstr "Đã đánh dấu %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Times follow each person's work schedule: %s"
+msgstr "Giờ theo lịch làm việc của từng người: %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Times follow each person's work schedule. People here are in %s time zones, so each row shows its zone."
+msgstr "Giờ theo lịch làm việc của từng người. Những người ở đây thuộc %s múi giờ, nên mỗi dòng ghi rõ múi giờ của mình."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Only the first %(n)s people are shown. Pick a department to see the rest."
+msgstr "Chỉ hiện %(n)s người đầu tiên. Hãy chọn một phòng ban để xem những người còn lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock in"
+msgstr "Giờ vào"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock out"
+msgstr "Giờ ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Use shift times"
+msgstr "Dùng giờ của ca"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Loading the exceptions"
+msgstr "Đang tải các ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Kind of exception"
+msgstr "Loại ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clear ticks"
+msgstr "Bỏ đánh dấu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Tick all shown"
+msgstr "Đánh dấu tất cả đang hiện"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Group the list"
+msgstr "Nhóm danh sách"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "By day"
+msgstr "Theo ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "By person"
+msgstr "Theo người"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Every day here has its clock times. Next, check the hours before you send them to payroll."
+msgstr "Mọi ngày ở đây đã có giờ chấm công. Tiếp theo, hãy kiểm tra số giờ trước khi gửi sang bảng lương."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "See the hours grid"
+msgstr "Xem bảng giờ công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Nothing of this kind"
+msgstr "Không có loại này"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Show all"
+msgstr "Hiện tất cả"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Stuck"
+msgstr "Đang bị kẹt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Waiting for approval ·"
+msgstr "Đang chờ duyệt ·"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Withdraw"
+msgstr "Rút lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Save times"
+msgstr "Lưu giờ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock out is the next day."
+msgstr "Giờ ra là ngày hôm sau."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Needs approval."
+msgstr "Cần duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "More options"
+msgstr "Thêm lựa chọn"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Ticked rows"
+msgstr "Các dòng đã đánh dấu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "The exceptions could not be loaded"
+msgstr "Không tải được các ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Check your connection, then try again."
+msgstr "Hãy kiểm tra kết nối rồi thử lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Waiting for your approval"
+msgstr "Đang chờ bạn duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Review"
+msgstr "Xem và duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Their manager, or HR"
+msgstr "Quản lý trực tiếp hoặc Nhân sự"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Their manager, or HR when the manager sent it in"
+msgstr "Quản lý trực tiếp, hoặc Nhân sự khi chính quản lý gửi đề nghị"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Nobody else in HR or payroll can approve this fix. Ask your administrator to give one more person HR or payroll rights."
+msgstr "Không còn ai khác ở bộ phận nhân sự hoặc tiền lương có thể duyệt bản sửa này. Hãy nhờ quản trị viên cấp quyền nhân sự hoặc tiền lương cho thêm một người."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(city)s time"
+msgstr "Giờ %(city)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(time)s does not exist on %(day)s, because the clocks moved forward that night. Pick another time."
+msgstr "Không có giờ %(time)s vào %(day)s, vì đêm đó đồng hồ được chỉnh sớm lên. Hãy chọn giờ khác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(time)s happens twice on %(day)s, because the clocks moved back that night. Use More options to save this one."
+msgstr "Giờ %(time)s xuất hiện hai lần vào %(day)s, vì đêm đó đồng hồ được chỉnh lùi lại. Hãy dùng Thêm lựa chọn để lưu trường hợp này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix was approved, so it can no longer be undone here. Use More options on the day to change it."
+msgstr "Bản sửa này đã được duyệt nên không thể hoàn tác ở đây nữa. Hãy dùng Thêm lựa chọn trên ngày đó để thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix could not be found."
+msgstr "Không tìm thấy bản sửa này."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "That makes %(n)s hours in one clock record. A record can be at most %(max)s hours, so check the times."
+msgstr "Như vậy là %(n)s giờ trong một lượt chấm công. Mỗi lượt tối đa %(max)s giờ, hãy kiểm tra lại giờ."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Saved in the last 10 minutes · %s"
+msgstr "Đã lưu trong 10 phút qua · %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Undo the fix for %(name)s, %(day)s"
+msgstr "Hoàn tác bản sửa cho %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Waiting"
+msgstr "Đang chờ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock in and out are after midnight."
+msgstr "Giờ vào và giờ ra đều sau nửa đêm."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "A fix to their own day"
+msgstr "Bản sửa cho ngày của chính họ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Their own day, or 15 minutes or more"
+msgstr "Ngày của chính họ, hoặc từ 15 phút trở lên"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "This fix was approved, but it could not be saved: %s"
+msgstr "Bản sửa này đã được duyệt nhưng không lưu được: %s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Removed"
+msgstr "Đã xóa"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Time zone"
+msgstr "Múi giờ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Minutes being changed"
+msgstr "Số phút thay đổi"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Attendance fix · %(who)s · %(day)s"
+msgstr "Sửa chấm công · %(who)s · %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(why)s Withdraw it, then save times that fit."
+msgstr "%(why)s Hãy rút lại bản sửa, rồi lưu giờ phù hợp."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(why)s %(who)s can withdraw it and save times that fit."
+msgstr "%(why)s %(who)s có thể rút lại bản sửa và lưu giờ phù hợp."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "The sender"
+msgstr "Người gửi"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Approved, not saved"
+msgstr "Đã duyệt, chưa lưu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "changes to"
+msgstr "đổi thành"

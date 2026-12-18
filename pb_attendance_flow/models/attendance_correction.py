@@ -14,7 +14,7 @@ young-worker breach on apply is caught and lands the request in ``refused`` with
 the law message as its reason — never a traceback (test 7).
 """
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .hr_attendance import PB_ATT_CORRECTION_CTX, _CORR_TOKEN
@@ -34,7 +34,7 @@ _OFFICER_LAST_RESORT = ('hr.group_hr_user',)
 # G-H2, the C18.31 TOCTOU class).
 _REVIEW_FIELDS = frozenset({'employee_id', 'date', 'correction_type',
                             'attendance_id', 'new_check_in', 'new_check_out',
-                            'reason'})
+                            'reason', 'reason_code'})
 
 
 class HrAttendanceCorrection(models.Model):
@@ -140,14 +140,24 @@ class HrAttendanceCorrection(models.Model):
         """Officer-tier auth, PLUS the employee's own line manager (no group).
 
         Safety rail 2: the user who filed the request may never approve their
-        own — admin excepted.
+        own, and nobody approves a fix to their own day. TIMESHEETS S1 fix
+        round 2 (owner rule "nobody, whatever their groups"): this holds for a
+        system administrator too; it used to except them, which let an
+        administrator approve and apply their own day on a company with no
+        published route. Only the system itself (the superuser account, which
+        is nobody's day and files nothing by hand) is above it.
         """
         self.ensure_one()
-        if self.env.su or self.env.user._is_admin():
-            return True
         user = self.env.user
         rec = self.sudo()  # auth-only dereference (who is the user?), rail 4
         pair = (from_state, to_state)
+        if pair == ('submitted', 'approved') and user.id != SUPERUSER_ID and (
+                rec.create_uid == user or (
+                    rec.employee_id.user_id
+                    and rec.employee_id.user_id == user)):
+            return False
+        if self.env.su or self.env.user._is_admin():
+            return True
         if pair == ('draft', 'submitted'):
             if rec.employee_id.user_id and rec.employee_id.user_id == user:
                 return True
