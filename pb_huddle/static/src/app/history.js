@@ -107,6 +107,33 @@ export class HistoryView extends VoiceView {
         const started=new Date(this.meeting.started_at.replace(" ","T")+"Z").getTime();
         return this.voiceTime((this.s.meetingNow-started)/1000);
     }
+    async agenda(action="list",key="") {
+        if (this.s.sheet!=="agenda") {
+            this.open("agenda");
+            this.s.form={topic:"",topics:[]};
+        }
+        const f=this.s.form;
+        if (f.saving) return;
+        f.saving=true;
+        const rows=await this.act("agenda",{action,key,text:f.topic.trim()});
+        f.saving=false;
+        if (rows) {
+            f.topics=rows;
+            if (action==="add") f.topic="";
+        }
+    }
+    get suggestedAgenda() {
+        return [
+            ...this.rows("task").filter(t=>t.state==="open" && (t.progress_state==="blocked" || t.progress_state==="waiting" || this.late(t))).map(t=>({kind:"task",id:t.id,text:t.name})),
+            ...this.rows("goal").filter(g=>["quiet","slipping"].includes(g.health)).map(g=>({kind:"goal",id:g.id,text:g.name})),
+            ...(this.s.followUps||[]).map(m=>({kind:"message",id:m.id,text:m.text})),
+            ...this.rows("vote").filter(v=>v.state==="open").map(v=>({kind:"message",id:v.message_id,text:v.question})),
+        ];
+    }
+    get meetingCommitments() {
+        const ids=(this.s.minutes?.sections?.new||[]).map(entry=>entry.id);
+        return this.rows("task").filter(t=>ids.includes(t.id) && t.state==="open");
+    }
     async meetingAction(end=false) {
         if (this.s.busy) return;
         this.s.busy=true;

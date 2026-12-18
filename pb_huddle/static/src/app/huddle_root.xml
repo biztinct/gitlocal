@@ -156,6 +156,7 @@
   </t>
   <t t-name="pb_huddle.Sheet">
     <t t-if="['inbox','findChat','everyone','remind'].includes(s.sheet)" t-call="pb_huddle.ConversationSheet"/>
+    <t t-elif="s.sheet==='agenda'" t-call="pb_huddle.Agenda"/>
     <t t-elif="s.sheet==='room'"><h2 t-esc="s.room.name"/><p class="hud-help" t-esc="roomClock"/><label t-if="s.boot.rooms?.length>1"><span t-esc="_t('Room')"/>
       <select t-att-aria-label="_t('Room')" t-att-value="s.room.id" t-on-change="ev=>this.switchRoom(+ev.target.value)">
       <option t-foreach="s.boot.rooms" t-as="room" t-key="room.id" t-att-value="room.id" t-att-selected="room.id===s.room.id" t-esc="room.name"/></select></label><h3 t-esc="_t('Members')"/>
@@ -166,7 +167,8 @@
       </div>
       <button t-if="admin" class="hud-primary" t-on-click="()=>this.open('invite')" t-esc="_t('Add someone')"/>
       <button t-if="admin" class="hud-line" t-on-click="()=>this.roomQr()" t-esc="_t('Room QR code')"/>
-      <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)" t-att-disabled="s.busy" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/>
+      <button class="hud-line" t-on-click="()=>this.agenda()" t-esc="_t('Meeting agenda')"/>
+      <button class="hud-line" t-on-click="()=>this.meetingAction(!!meeting)"  t-att-disabled="s.busy" t-esc="meeting?_t('End meeting'):_t('Start a meeting')"/>
       <h3 t-esc="_t('You')"/><button class="hud-line" t-on-click="openProfile" t-esc="_t('My profile')"/>
       <button class="hud-line hud-phone-switch" role="switch" t-att-aria-checked="s.alertEnabled?'true':'false'" t-att-disabled="s.alertBusy" t-on-click="togglePhone"><span t-esc="_t('Alerts on this phone')"/><span class="hud-switch-state" aria-hidden="true"><span t-esc="s.alertEnabled?_t('On'):_t('Off')"/><i/></span></button>
       <p class="hud-help" t-if="s.alertNotice or phoneHint" role="status" t-esc="s.alertNotice or phoneHint"/>

@@ -21,7 +21,7 @@ class TaskProgress(models.Model):
 
 class FollowUp(models.AbstractModel):
     _inherit = 'pb.huddle.api'
-    _PUBLIC = (*Library._PUBLIC,'follow_up','task_progress','accept_task')
+    _PUBLIC = (*Library._PUBLIC,'follow_up','task_progress','accept_task','agenda')
 
     def _op_task_progress(self,room_id,task_id,status,person=False,dependency=False,note=''):
         actor=self._member(room_id,lock=True)

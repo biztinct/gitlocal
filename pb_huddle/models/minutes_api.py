@@ -1,4 +1,5 @@
 import json
+from uuid import uuid4
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -44,6 +45,31 @@ class MinutesAPI(models.AbstractModel):
             values['meeting_id'] = meeting.id
         return super()._post(actor, client_uid, *args, **values)
 
+    def _op_agenda(self,room_id,action='list',text='',key=''):
+        actor=self._member(room_id,lock=action!='list')
+        room=actor.room_id
+        topics=list(room.agenda or [])
+        if action=='add':
+            if len(topics)>=50:
+                raise UserError(_('Finish a topic before adding another.'))
+            topics.append(dict(key=uuid4().hex,text=self._text(text,180),by=actor.id,done=False))
+        elif action in ('toggle','remove'):
+            topic=next((t for t in topics if t['key']==key),None)
+            if not topic:
+                raise UserError(_('Open the agenda again.'))
+            if action=='remove':
+                if topic['by']!=actor.id and actor.role!='admin':
+                    raise UserError(_('Ask the person who added this topic to remove it.'))
+                topics.remove(topic)
+            else:
+                topics=[dict(t,done=not t['done']) if t['key']==key else t for t in topics]
+        elif action!='list':
+            raise UserError(_('Choose a topic.'))
+        if action!='list':
+            room.agenda=topics
+            self._change(room)
+        return topics
+
     def _op_meeting_start(self, room_id):
         actor = self._member(room_id, lock=True)
         existing = self._open_meeting(actor.room_id)
@@ -78,6 +104,8 @@ class MinutesAPI(models.AbstractModel):
         title = _('Meeting · %s–%s',local_from.strftime('%a %-d %b, %H:%M'),local_to.strftime('%H:%M'))
         note = self._rows('minutes').create({'room_id':room.id, 'kind':'meeting', 'meeting_id':meeting.id,
             'title':title, 'day_from':local_from.date(), 'day_to':local_to.date()})
+        note.agenda = room.agenda or []
+        room.agenda = [t for t in room.agenda or [] if not t['done']]
         self._snapshot(note, final=True)
         meeting.minutes_id = note.id
         self._change(meeting)
@@ -189,7 +217,7 @@ class MinutesAPI(models.AbstractModel):
         if note.state == 'live':
             self._snapshot(note)
         self._summarize(note)
-        return dict(self._ser_minutes(note),participants=note.participant_ids.ids,
+        return dict(self._ser_minutes(note),agenda=note.agenda or [],participants=note.participant_ids.ids,
                     summary=note.summary if actor.room_id.ai_on else '',sections=note.sections or {})
 
     def _op_minutes_write(self, room_id, day_from, day_to):

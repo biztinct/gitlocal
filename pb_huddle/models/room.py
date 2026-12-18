@@ -12,6 +12,7 @@ class Room(models.Model):
     active = fields.Boolean(default=True)
     member_ids = fields.One2many('pb.huddle.member', 'room_id')
     active_user_ids = fields.Many2many('res.users', compute='_compute_active_users', store=True)
+    agenda = fields.Json(default=list)
     last_morning_date = fields.Date()
     last_weekly_date = fields.Date()
 

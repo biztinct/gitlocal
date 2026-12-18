@@ -27,6 +27,7 @@ class Minutes(models.Model):
     meeting_id = fields.Many2one('pb.huddle.meeting', ondelete='cascade')
     title = fields.Char(required=True)
     summary = fields.Text()
+    agenda = fields.Json(default=list)
     sections = fields.Json(default=dict)
     participant_ids = fields.Many2many('pb.huddle.member')
     state = fields.Selection([('live','Being written'), ('final','Final')], required=True, default='live')

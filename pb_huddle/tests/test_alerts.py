@@ -297,3 +297,14 @@ class TestHuddleAlerts(TransactionCase):
         with self.assertRaises(UserError):
             self.api._op_task_progress(self.room,b,'waiting',dependency=a)
         self.assertFalse(self.reader_api._op_task_progress(self.room,a,'working')['wait_for'])
+
+    def test_agenda_carries_only_open_topics(self):
+        topic=self.api._op_agenda(self.room,'add','DEMO launch')[0]
+        self.reader_api._op_agenda(self.room,'add','DEMO next')
+        with self.assertRaises(UserError):
+            self.reader_api._op_agenda(self.room,'remove',key=topic['key'])
+        self.api._op_meeting_start(self.room)
+        self.api._op_agenda(self.room,'toggle',key=topic['key'])
+        note=self.api._op_meeting_end(self.room)
+        self.assertEqual(len(self.api._op_minutes_get(self.room,note['id'])['agenda']),2)
+        self.assertEqual([t['text'] for t in self.api._op_agenda(self.room)],['DEMO next'])
