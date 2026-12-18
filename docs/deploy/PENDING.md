@@ -6,8 +6,10 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Huddle P11 original files and personal alerts | 95 test entries clean. Hold for final browser checks and restart approval. | 3a57fc670 | pb_huddle on payobook only | 19 Dec 2026 |
-| Huddle P12 conversation tools and notifications | In private testing. Hold for checks and approval. | huddle-p11plus | pb_huddle on payobook only | 19 Dec 2026 |
+| Huddle P11 original files and personal alerts | 95 test entries clean. Chrome checked. Hold for restart approval. | 3a57fc670 | pb_huddle on payobook only | 19 Dec 2026 |
+| Huddle P12 conversation tools and notifications | 97 test entries clean. Chrome checked. Hold for restart approval. | f44b04adb | pb_huddle on payobook only | 19 Dec 2026 |
+| Huddle P13 file library | 98 test entries clean. Chrome checked. Hold for restart approval. | 806e3594f | pb_huddle on payobook only | 19 Dec 2026 |
+| Huddle P14–P16 follow-up, meetings and planning | In private testing. Hold for checks and approval. | huddle-p11plus | pb_huddle on payobook only | 19 Dec 2026 |
 
 ## Released
 
