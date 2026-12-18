@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Attendance review board rebuild, phase 1 (ATTREVIEW-V2): opens on today, filter row, counters, one-click confirm with undo, review drawer, late rules shown, calendar view | HOLD pb_me_attendance_review until the owner gives the go-ahead in conversation. Built and checked: 15 module tests pass locally; Opus checker pass; two independent Chrome walks on a 150-person local demo at 1440 and 390 px as attendance manager and team manager; Claude clone upgrade 28s clean on server base (clone had no attendance data, so volume was tested locally only). | ATTREVIEW-V2 commits on 19.1 (this push) | pb_me_attendance_review 19.0.1.2.0 (normal, upgrade) · payobook, payobook_template, p0clone, rize, sudima | 18 December 2026, 13:00 Sydney, waiting for owner |
 
 ## Released
 
