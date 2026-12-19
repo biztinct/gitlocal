@@ -4,8 +4,8 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 ## Pending
 
-| Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 | Leave policies navigation and January openings | In progress. Private year change simulation, Chrome and release review pending. | draft | pb_leave_setup, pb_timeoff where installed on all five | 19 Dec 2026 13:11 Sydney |
+| Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Huddle long press, reaction button and growing message box | Ready. Private checks passed, including both browser cases run separately in Chrome. Waiting for shared restart approval after 7 am. | e1c725614 | pb_huddle on payobook only | 19 Dec 2026 |
 
