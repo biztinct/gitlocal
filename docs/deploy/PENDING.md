@@ -6,8 +6,8 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Document upload dates, office locations and overtime approval options | In progress. Clone checks pending. | draft | pb_employee_vault, pb_me_portal, pb_new_hire, pb_remote_work, pb_hr_workforce where installed | 19 Dec 2026 15:46 Sydney |
-| Travel budgets by work country and destination | In progress. Hotel limits, exchange rates and portal checks on isolated copy pending. | draft | pb_business_trip, pb_settings, pb_me_trip, pb_me_expense where installed | 19 Dec 2026 15:41 Sydney |
+| Office locations and overtime approval options | Combined clone tests running. Optional document dates use an existing setting and need no code. | draft | pb_remote_work, pb_hr_workforce where installed | 19 Dec 2026 16:00 Sydney |
+| Travel budgets by work country and destination | Combined clone tests running. Portal examples checked. Admin save and reload pending. | draft | pb_business_trip, pb_settings, pb_me_trip, pb_me_expense where installed | 19 Dec 2026 16:00 Sydney |
 | Employee menu for project hours and invoices | Ready. 26 combined tests passed. Chrome employee, task assignee and collaborator, project time open and absent, invoice absent, My Timesheet available at 1473/1366/768/390. Awaiting shared restart confirmation with Help desk. | 6477fc8a1 | pb_me_portal 19.0.3.9.1 all five, pb_me_project_time test sync only. Combined with +pb_helpdesk CLONE_SECONDS=86 | 19 Dec 2026 13:44 Sydney. Combined estimate 460–950s. |
 | Help desk, portal and back-office reporting, consolidated support inbox | Ready. Two isolated databases, three automated tests and Chrome at 1440/390 passed. Leave and Huddle are already releasing separately. Awaiting confirmation of the second shared restart after 7 am. | 238cb5b28 | +pb_helpdesk 19.0.1.0.0 on all five, CLONE_SECONDS=23 | 19 Dec 2026 13:32 Sydney. Owner requested Help desk release at 13:12. Separate 145–320s outage requested at 13:32. |
 
