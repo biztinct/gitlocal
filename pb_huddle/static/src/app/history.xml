@@ -51,7 +51,7 @@
         <h3 t-esc="_t('Commitments')"/>
         <div t-foreach="meetingCommitments" t-as="task" t-key="task.id" class="hud-follow">
           <button class="hud-inbox-item" t-on-click="()=>this.showItem('task',task.id)"><strong t-esc="task.name"/><small t-esc="teamNames(task)+' · '+(taskWhen(task)||_t('No date'))"/></button>
-          <button class="hud-doc-link" t-if="task.owner_id===s.me.id or task.helper_ids.includes(s.me.id)" t-att-disabled="task.accepted?.includes(s.me.id)" t-on-click="()=>this.acceptTask(task.id)" t-esc="task.accepted?.includes(s.me.id)?_t('Confirmed'):_t('Got it')"/>
+          <button class="hud-doc-link" t-if="task.owner_id===s.me.id or task.helper_ids.includes(s.me.id)" t-att-disabled="(task.accepted || []).includes(s.me.id)" t-on-click="()=>this.acceptTask(task.id)" t-esc="(task.accepted || []).includes(s.me.id)?_t('Confirmed'):_t('Got it')"/>
         </div>
       </t>
       <p t-if="s.minutes.summary"  class="hud-minutes-summary" t-esc="s.minutes.summary"/>

@@ -168,7 +168,7 @@ export class DirectionView extends DocumentsView {
         return goals.find(g=>g.id===this.s.lastCheck) || goals[0];
     }
     checkQuestion(goal) {
-        const aim=goal.name.charAt(0).toLowerCase()+goal.name.slice(1);
+        const aim=/^[A-Z]{2}/.test(goal.name) ? goal.name : goal.name.charAt(0).toLowerCase()+goal.name.slice(1);
         return goal.target_day ? _t("Will we %s by %s?",aim,this.dayLabel(goal.target_day,{day:"numeric",month:"short"})) : _t("Will we %s?",aim);
     }
     spread(goal) {

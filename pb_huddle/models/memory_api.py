@@ -33,6 +33,8 @@ class MemoryAPI(models.AbstractModel):
         if kind not in ITEM_FIELDS:
             return super()._serialize(row)
         result = row.read(['added_by', 'source_message_id', 'create_date', *ITEM_FIELDS[kind]], load=None)[0]
+        if kind=='task':
+            result['accepted'] = row.accepted or []
         source = row.source_message_id
         result['source'] = {'id': source.id, 'body': (source.body or '').split('\n', 1)[0],
                             'removed': source.removed, 'author': source.author_id.id,

@@ -152,7 +152,7 @@
           <p t-if="item.obstacle" t-esc="item.obstacle"/>
           <small t-if="item.wait_for" t-esc="_t('Help requested from %s',who(item.wait_for))"/>
           <button t-foreach="rows('task').filter(t=>t.id===item.depends_on)" t-as="dep" t-key="dep.id" class="hud-line" t-on-click="()=>this.showItem('task',dep.id)" t-esc="(dep.state==='open'?_t('Waiting for %s',dep.name):_t('Finished · %s',dep.name))"/>
-          <button class="hud-line" t-if="onTeam and !item.accepted?.includes(s.me.id)" t-on-click="()=>this.acceptTask(item.id)" t-esc="_t('Got it')"/>
+          <button class="hud-line" t-if="onTeam and !(item.accepted || []).includes(s.me.id)" t-on-click="()=>this.acceptTask(item.id)" t-esc="_t('Got it')"/>
           <small t-if="item.accepted?.length" t-esc="_t('Confirmed by %s',item.accepted.map(i=>who(i)).join(', '))"/>
         </t>
         <button class="hud-line hud-row-label"  t-on-click="()=>this.editItem('task',item)"><small t-esc="_t('Who')"/><strong t-esc="teamNames(item)"/></button>
