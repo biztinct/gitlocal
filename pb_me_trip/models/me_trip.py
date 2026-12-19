@@ -266,7 +266,8 @@ class PbMeTrip(models.AbstractModel):
             currencies[cur.id] = {'name': cur.name, 'symbol': cur.symbol or cur.name or '',
                                   'position': cur.position or 'after',
                                   'dp': cur.decimal_places}
-            return {'rate': d['rate'], 'currency': cur.id, 'channel': d['channel']}
+            return {'rate': d['rate'], 'currency': cur.id, 'channel': d['channel'],
+                    'budget': policy._travel_budget(company, today)}
 
         countries = {}
         for country in policies.mapped('country_id'):
@@ -291,9 +292,8 @@ class PbMeTrip(models.AbstractModel):
         """Countries a policy names (company or global) — listed first in the
         country picker."""
         emp = self._own_emp(emp)
-        return self.env['pb.trip.policy'].sudo().search([
-            ('active', '=', True), ('country_id', '!=', False),
-            ('company_id', 'in', [emp.company_id.id, False])]).mapped('country_id').ids
+        policy = self.env['pb.trip.policy'].sudo()
+        return policy._rules(emp.company_id, policy._home_country(emp)).country_id.ids
 
     # ============================================================== preview
     @api.model

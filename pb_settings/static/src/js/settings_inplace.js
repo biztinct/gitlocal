@@ -689,7 +689,7 @@ export const LISTS = {
     // ------------------------------------------------ Expenses › Settings › Per-diem policies
     perDiem: ormList({
         model: "pb.trip.policy", onOff: true, order: "country_id, city_tier, sequence",
-        fields: ["work_country_id", "trip_type", "valid_from", "valid_to", "name", "country_id", "city_tier", "per_diem_rate", "currency_id", "per_diem_channel", "active"],
+        fields: ["work_country_id", "trip_type", "valid_from", "valid_to", "name", "country_id", "city_tier", "hotel_limit", "per_diem_rate", "currency_id", "per_diem_channel", "active"],
         // no record rule on this model: the reader sees shared policies and their own companies' only
         domain: () => ["|", ["company_id", "=", false], ["company_id", "in", activeCompanyIds()]],
         async prepare(self) {
@@ -709,14 +709,15 @@ export const LISTS = {
         row: (r) => ({ id: r.id, destinationName: m2oName(r.country_id), name: r.name || "", work_country_id: m2o(r.work_country_id),
             trip_type: r.trip_type || "", valid_from: r.valid_from || "", valid_to: r.valid_to || "",
             country_id: m2o(r.country_id), tier: r.city_tier || "",
-            rate: r.per_diem_rate || 0, currency_id: m2o(r.currency_id), currency: m2oName(r.currency_id),
+            hotel: r.hotel_limit || 0, rate: r.per_diem_rate || 0, currency_id: m2o(r.currency_id), currency: m2oName(r.currency_id),
             channel: r.per_diem_channel || "payroll", on: Boolean(r.active) }),
         vals: (key, value) => ({
             name: () => ({ name: value }), country_id: () => ({ country_id: Number(value) || false }),
             work_country_id: () => ({ work_country_id: Number(value) || false }),
             trip_type: () => ({ trip_type: value || false }),
             valid_from: () => ({ valid_from: value || false }), valid_to: () => ({ valid_to: value || false }),
-            tier: () => ({ city_tier: value || false }), rate: () => ({ per_diem_rate: Number(value) || 0 }),
+            tier: () => ({ city_tier: value || false }), hotel: () => ({ hotel_limit: Number(value) || 0 }),
+            rate: () => ({ per_diem_rate: Number(value) || 0 }),
             currency_id: () => ({ currency_id: Number(value) || false }), channel: () => ({ per_diem_channel: value }) }[key])(),
         columns(self) {
             const look = self.state.lookup.perDiem || { countries: [], currencies: [], tiers: [], channels: [] };
@@ -738,6 +739,7 @@ export const LISTS = {
                     options: [{ value: 0, label: _t("Any destination") }, ...look.countries.map((c) => ({ value: c.id, label: c.name }))] }] : []),
                 { key: "tier", label: _t("City"), type: "select", width: "minmax(110px,1fr)",
                     options: [{ value: "", label: _t("Any city") }, ...look.tiers] },
+                { key: "hotel", label: _t("Hotel per night"), type: "number", min: 0, width: "minmax(108px,1fr)" },
                 { key: "rate", label: _t("A day"), type: "number", min: 0, width: "minmax(96px,.8fr)" },
                 { key: "currency_id", label: _t("Currency"), type: "select", width: "84px",
                     options: (row) => {

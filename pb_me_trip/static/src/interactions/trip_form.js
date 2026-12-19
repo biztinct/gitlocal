@@ -221,6 +221,22 @@ export class PbTripForm extends Interaction {
             }
             shown.value = String(currency);
         }
+        const budget = policy.budget;
+        this.show("budget", Boolean(budget?.hotel));
+        if (budget?.hotel) {
+            const local = amount => new Intl.NumberFormat(document.documentElement.lang || undefined, {
+                maximumFractionDigits: budget.digits,
+            }).format(amount * budget.fx) + " " + budget.target;
+            const pair = amount => amount + " " + budget.source +
+                (budget.fx && budget.source !== budget.target ? " · " + local(amount) : "");
+            this.out("hotel_limit", pair(budget.hotel), false);
+            this.out("meal_limit", pair(budget.meal), false);
+            this.show("budget_total", days > 0);
+            this.out("budget_total", pair(budget.hotel * Math.max(days - 1, 0) + rate * days), false);
+            this.out("budget_fx", budget.fx && budget.source !== budget.target
+                ? "1 " + budget.source + " = " + local(1) : "", false);
+            this.show("no_fx", !budget.fx);
+        }
         const allowance = rate * days;
         let lines = 0;
         for (const input of this.el.querySelectorAll('[data-pbtr-rows-in] [data-pbtr-in="line"]')) {

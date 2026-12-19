@@ -54,6 +54,7 @@ export class PbExpenseForm extends Interaction {
                     input.value = this.format(form, input.value);
                 }
             }
+            this.updateBudget(form, true);
             this.refresh(form);
         }
         const url = new URL(window.location.href);
@@ -158,11 +159,30 @@ export class PbExpenseForm extends Interaction {
     }
 
     // ------------------------------------------------------------ files
+    updateBudget(form, useTrip) {
+        const picker = form.querySelector("[data-budget-country]");
+        if (!picker) {
+            return;
+        }
+        if (useTrip) {
+            picker.value = form.elements.trip_id?.selectedOptions[0]?.dataset.destination || "";
+            if (picker.selectedIndex < 0) {
+                picker.value = "";
+            }
+        }
+        for (const row of form.querySelectorAll("[data-budget]")) {
+            row.hidden = row.dataset.budget !== picker.value;
+        }
+    }
+
     onChange(ev) {
         const input = ev.target;
         const form = input.closest("form[data-pbex-form]");
         if (!form) {
             return;
+        }
+        if (input.matches("[data-budget-country], [name=trip_id]")) {
+            this.updateBudget(form, input.name === "trip_id");
         }
         if (input.matches("[data-pbex-file]")) {
             this.onFile(input);

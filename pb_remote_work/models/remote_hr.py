@@ -241,6 +241,9 @@ class PbRemoteHr(models.AbstractModel):
             'values': self._rh_values(pol),
             'problems': pol._rw_start_problems(),
             'staff': pol._rw_staff_count(),
+            'locations': [{'value': str(loc.id), 'label': loc.name}
+                          for loc in self.env['hr.work.location'].sudo().search(
+                              [('company_id', 'in', [pol.company_id.id, False])], order='name')],
             'tz_choices': self._rh_zones(pol.country_id, pol.home_tz),
             'today': fields.Date.to_string(self.env['pb.remote.rules'].person_today(
                 self.env['hr.employee'], pol)),
@@ -278,6 +281,7 @@ class PbRemoteHr(models.AbstractModel):
             'standin': self._rh_user(pol.ceo_standin_user_id),
             'leadership': [self._rh_person(e) for e in pol.leadership_ids],
             'hr_users': [self._rh_user(u) for u in pol.hr_user_ids],
+            'office_location': str(pol.office_location_id.id or ''),
             'office_days_on': pol.office_days_on,
             'office_first_date': fields.Date.to_string(pol.office_first_date) or '',
             'office_every_weeks': pol.office_every_weeks or 1,
@@ -357,6 +361,14 @@ class PbRemoteHr(models.AbstractModel):
             out['leadership_ids'] = [(6, 0, employees(values['leadership']).ids)]
         if 'hr_users' in values:
             out['hr_user_ids'] = [(6, 0, users(values['hr_users']).ids)]
+        if 'office_location' in values:
+            raw = values['office_location']
+            if raw and not str(raw).isdigit():
+                raise UserError(_("Choose a work location from the list."))
+            loc = self.env['hr.work.location'].sudo().browse(int(raw or 0)).exists()
+            if raw and (not loc or (loc.company_id and loc.company_id != company)):
+                raise UserError(_("Choose a work location for this company."))
+            out['office_location_id'] = loc.id or False
         if 'office_jobs' in values:
             ids = [int(i) for i in (values['office_jobs'] or []) if str(i).isdigit()]
             jobs = self.env['hr.job'].sudo().browse(ids).exists()

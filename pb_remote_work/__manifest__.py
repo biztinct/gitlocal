@@ -36,7 +36,7 @@ PORTAL3 P4 — remote work for HR:
   * office days: a quiet mark on My Schedule and This week, and a "Next
     office day" card on the home within 14 days. Never a shift, never pay.
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Human Resources',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

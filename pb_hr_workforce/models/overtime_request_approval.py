@@ -101,6 +101,42 @@ class OvertimeRequestApproval(models.Model):
             return False
         return bool(bonus)
 
+    @api.model
+    def _ot_job_groups(self):
+        # Combined positions are named teams in Settings > Group. Keep the
+        # same identifier after a rename. Never expose arbitrary HR fields.
+        if ('pb.grouping' not in self.env or self.env['ir.config_parameter'].sudo()
+                .get_param('pb_group.groupings') != '1'):
+            return {}
+        groups = self.env['pb.grouping'].sudo().search([
+            ('kind', '=', 'field'), ('state', '=', 'live'),
+            ('field_name', 'in', ['job_id', 'job_title_text'])])
+        return {'ot_cover_%s' % unit.id: unit for unit in groups.unit_ids
+                if len(unit.value_ids) > 1}
+
+    def _ot_cover_facts(self, employee, company):
+        groups = self._ot_job_groups()
+        # If a team is retired after publication, keep the second approval.
+        # Missing condition values would otherwise skip both approval steps.
+        workflows = self.env['biz.approval.workflow'].sudo().search([
+            ('company_id', '=', company.id), ('process_id.key', '=', 'overtime')])
+        defaults = {}
+        for version in workflows.published_version_id:
+            for step in version.definition.get('steps', []):
+                key = (step.get('condition') or {}).get('fact') or ''
+                if key.startswith('ot_cover_'):
+                    defaults[key] = {'value': False, 'unit': ''}
+        if not groups:
+            return defaults
+        second = employee.parent_id.parent_id.user_id
+        available = (second and second.active and second not in
+                     (employee.user_id, employee.parent_id.user_id)
+                     and second._can_hold_approval_seat(company))
+        for key, unit in groups.items():
+            applies = not available and unit.grouping_id.unit_for(employee) == unit
+            defaults[key] = {'value': bool(applies), 'unit': ''}
+        return defaults
+
     def _approval_context(self):
         self.ensure_one()
         employee = self.employee_id.sudo()
@@ -131,6 +167,7 @@ class OvertimeRequestApproval(models.Model):
                             else company.name) or company.name,
             'kind_key': self.overtime_type or 'any',
             'facts': {
+                **self._ot_cover_facts(employee, company),
                 'hours': {'value': float(hours), 'unit': _('hours')},
                 'ot_type': {'value': self.overtime_type or '', 'unit': ''},
                 'year_to_date_hours': {'value': self._ot_year_hours(),
@@ -152,6 +189,9 @@ class OvertimeRequestApproval(models.Model):
     def _approval_capabilities(self):
         return {
             'facts': {
+                **{key: {'type': 'bool', 'label': _(
+                    "No second manager available for %s", unit.name)}
+                   for key, unit in self._ot_job_groups().items()},
                 'hours': {'type': 'decimal', 'label': _('Hours asked for')},
                 'ot_type': {'type': 'selection', 'label': _('Kind of hours')},
                 'year_to_date_hours': {

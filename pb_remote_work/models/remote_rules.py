@@ -565,6 +565,8 @@ class PbRemoteRules(models.AbstractModel):
             pol = by_key.get((emp.company_id.id, (emp.payroll_country or '').upper()))
             if not pol or not dates_of.get(pol.id):
                 continue
+            if pol.office_location_id and pol.office_location_id != emp.work_location_id:
+                continue
             if emp.job_id and emp.job_id in pol.office_excluded_job_ids:
                 continue
             cover[emp.id] = pol

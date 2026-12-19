@@ -294,6 +294,23 @@
           </header>
           <t t-call="pb_me_expense.pbex_alert"/>
 
+          <section t-if="budgets" class="pbme-card" data-travel-budget="">
+            <label class="pbex-field">
+              <span class="pbex-label">Travel budget</span>
+              <select class="pbex-input pbex-select" data-budget-country="">
+                <option value="">Choose your destination to see limits</option>
+                <option t-foreach="budgets" t-as="b" t-att-value="b['destination']" t-out="b['name']"/>
+              </select>
+            </label>
+            <t t-foreach="budgets" t-as="b">
+              <div hidden="hidden" t-att-data-budget="b['destination']" aria-live="polite">
+                <div>Hotel per night · <strong t-out="b['hotel']"/></div>
+                <div>Meals per day · <strong t-out="b['meal']"/></div>
+                <small t-out="b['exchange']"/>
+                <small t-if="b['missing']">No exchange rate is available. Ask HR to check it.</small>
+              </div>
+            </t>
+          </section>
           <div class="pbex-stack" data-pbex-stack="">
             <t t-foreach="blocks" t-as="blk">
               <t t-call="pb_me_expense.pbex_block"><t t-set="blank" t-value="False"/></t>
@@ -309,7 +326,7 @@
             <span class="pbex-label"><t t-call="pb_me_expense.ex_icon"><t t-set="icon" t-value="'plane'"/><t t-set="isz" t-value="14"/></t>Which trip was this for?</span>
             <select name="trip_id" class="pbex-input pbex-select">
               <option value="">Not for a trip</option>
-              <option t-foreach="trips" t-as="tr" t-att-value="tr['id']" t-att-selected="'selected' if tr['id'] == trip_id else None"><t t-out="tr['name']"/><t t-if="tr['where']"> · <t t-out="tr['where']"/></t></option>
+              <option t-foreach="trips" t-as="tr" t-att-value="tr['id']" t-att-data-destination="tr.get('destination')" t-att-selected="'selected' if tr['id'] == trip_id else None"><t t-out="tr['name']"/><t t-if="tr['where']"> · <t t-out="tr['where']"/></t></option>
             </select>
           </label>
 

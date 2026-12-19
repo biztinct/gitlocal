@@ -143,6 +143,25 @@ class TestMeTripModel(_TripCommon, TransactionCase):
         super().setUpClass()
         cls._fixtures('test_e2_model')
 
+    def test_hotel_limits_follow_work_country_and_do_not_increase_pay(self):
+        if 'payroll_country' not in self.share_emp._fields:
+            self.skipTest('Country of work is not installed')
+        self.share_emp.payroll_country = 'IN'
+        rates = self.env['pb.trip.policy']
+        rule = rates.create(dict(name='Demo travel budget', company_id=self.company.id,
+                                 work_country_id=self.env.ref('base.in').id,
+                                 country_id=self.vn.id, trip_type='international',
+                                 hotel_limit=175, per_diem_rate=42,
+                                 currency_id=self.company.currency_id.id))
+        form = self._as(self.share)
+        packed = form.policy_map(self.share_emp)['countries'][str(self.vn.id)]['base']
+        self.assertEqual(packed['budget']['hotel'], 175)
+        self.assertEqual(packed['budget']['fx'], 1)
+        self.assertEqual(packed['rate'], 42)
+        self.assertIn(self.vn.id, [b['destination'] for b in rates._expense_budgets(self.share_emp)])
+        self.share_emp.payroll_country = 'VN'
+        self.assertNotIn(rule, rates._rules(self.company, self.vn))
+
     # E2.1
     def test_employee_allowance_dates_and_type(self):
         if 'payroll_country' not in self.share_emp._fields:

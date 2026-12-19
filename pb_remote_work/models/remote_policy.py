@@ -98,6 +98,8 @@ class PbRemotePolicy(models.Model):
 
     # ----------------------------------------------------------- office days
     office_days_on = fields.Boolean(string='Office days')
+    office_location_id = fields.Many2one(
+        'hr.work.location', string='Work location for office days', ondelete='restrict')
     office_first_date = fields.Date(string='First office day')
     office_every_weeks = fields.Integer(string='Every how many weeks', default=1)
     office_excluded_job_ids = fields.Many2many(
@@ -260,7 +262,7 @@ class PbRemotePolicy(models.Model):
         Emp = self.env['hr.employee'].sudo()
         if 'payroll_country' not in Emp._fields or not self.country_id.code:
             return 0
-        return Emp.search_count([('company_id', '=', self.company_id.id),
+        return Emp.search_count([('active', '=', True), ('company_id', '=', self.company_id.id),
                                  ('payroll_country', '=', self.country_id.code)])
 
 

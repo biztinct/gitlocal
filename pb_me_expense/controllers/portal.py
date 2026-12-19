@@ -160,6 +160,8 @@ class PbMeExpensePortal(PbMePortal):
         today = fields.Date.context_today(request.env.user)
         values = {
             'page_name': 'expenses_new',
+            'budgets': (request.env['pb.trip.policy'].sudo()._expense_budgets(emp.sudo())
+                        if 'pb.trip.policy' in request.env else []),
             'categories': facade.categories(emp),
             'trips': facade.trips_for(emp),
             'trip_id': self._int(trip_id),

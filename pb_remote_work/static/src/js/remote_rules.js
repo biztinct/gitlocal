@@ -227,6 +227,9 @@ export class RemoteRules extends Component {
     }
     get tzOptions() { return this.state.data?.tz_choices || []; }
     /** The select of "How often" works on text values (templates have no `String`). */
+    get officeLocations() {
+        return [{ value: "", label: _t("All work locations") }, ...(this.state.data?.locations || [])];
+    }
     get everyWeeks() { return String(this.v?.office_every_weeks || 1); }
     get weeksOptions() {
         return [1, 2, 3, 4].map((n) => ({ value: String(n),
@@ -271,6 +274,7 @@ export class RemoteRules extends Component {
             leadership: v.leadership.map(id), hr_users: v.hr_users.map(id),
             office_days_on: v.office_days_on, office_first_date: v.office_first_date || false,
             office_every_weeks: v.office_every_weeks,
+            office_location: v.office_location || "",
             office_jobs: v.office_jobs.map(id),
             arrangements: v.arrangements.filter((r) => r.employee).map((r) => ({
                 employee_id: r.employee.id, note: r.note || "", date_to: r.date_to || false })),

@@ -143,6 +143,8 @@
               <GsField label.translate="How often" type="'select'" value="everyWeeks" options="weeksOptions" disabled="state.busy" onCommit="v => this.num('office_every_weeks', v)"/>
             </div>
             <p class="pbrr-lead">A day that falls on a public holiday is skipped. The next one stays on its usual date.</p>
+            <GsField label.translate="Work location for office days" type="'select'" value="v.office_location" options="officeLocations" disabled="state.busy" onCommit="v => this.change('office_location', v)"/>
+            <p class="pbrr-lead" t-if="v.office_location">Only people with this work location on their employee record have office days. Job and individual exceptions still apply.</p>
             <RrPicker label.translate="Job titles that do not have office days" kind="'job'" policyId="state.policyId" value="v.office_jobs" multi="true" disabled="state.busy" onChange="p => this.change('office_jobs', p)"/>
             <div class="pbrr-arr">
               <span class="pbrr-pick-l">People with an existing remote arrangement</span>

@@ -372,6 +372,15 @@
                   <span class="pbtr-toggle-ui" aria-hidden="true"/>
                   <div class="pbtr-toggle-t"><b>It is a major city</b><small>The biggest cities have a higher daily allowance.</small></div>
                 </label>
+                <section class="pbme-card" hidden="hidden" data-pbtr-show="budget" aria-live="polite">
+                  <b>Travel budget</b>
+                  <div>Hotel per night · <strong data-pbtr-out="hotel_limit"/></div>
+                  <div>Meals per day · <strong data-pbtr-out="meal_limit"/></div>
+                  <div data-pbtr-show="budget_total">Maximum for these dates · <strong data-pbtr-out="budget_total"/></div>
+                  <small data-pbtr-out="budget_fx"/>
+                  <small data-pbtr-show="no_fx">No exchange rate is available. Ask HR to check it.</small>
+                  <p>Hotel costs are a limit. Claim only what you paid.</p>
+                </section>
               </fieldset>
 
               <fieldset class="pbtr-sec">

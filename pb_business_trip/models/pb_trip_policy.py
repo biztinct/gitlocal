@@ -25,6 +25,8 @@ class PbTripPolicy(models.Model):
         ('tier1', 'Tier 1 (major city)'),
         ('tier2', 'Tier 2 (other)'),
     ], string='City Tier')
+    hotel_limit = fields.Monetary(string='Hotel limit per night',
+                                  help='For planning only. This is not paid automatically.')
     per_diem_rate = fields.Monetary(string='Per-Diem Rate / Day')
     currency_id = fields.Many2one(
         'res.currency', string='Currency',
@@ -43,6 +45,52 @@ class PbTripPolicy(models.Model):
     trip_type = fields.Selection([('domestic', 'Domestic'), ('international', 'International')])
     valid_from = fields.Date(string='Effective from')
     valid_to = fields.Date(string='Effective to')
+
+    @api.constrains('hotel_limit', 'per_diem_rate', 'currency_id')
+    def _check_hotel_limit(self):
+        for rule in self:
+            if rule.hotel_limit < 0 or (rule.hotel_limit and
+                    (not rule.currency_id or rule.per_diem_rate < 0)):
+                raise ValidationError(_("Choose a currency and enter non-negative travel amounts."))
+
+    def _travel_budget(self, company, day):
+        """For display only. Never add a room limit to a payment or a claim."""
+        if not self or not self.hotel_limit:
+            return {}
+        source, target = self.currency_id, company.currency_id
+        budget = {'hotel': self.hotel_limit, 'meal': self.per_diem_rate,
+                  'source': source.name, 'target': target.name,
+                  'digits': target.decimal_places}
+        if source != target and not self.env['res.currency.rate'].sudo().search_count([
+                ('currency_id', '=', source.id), ('name', '<=', day),
+                ('company_id', 'in', [company.root_id.id, False])], limit=1):
+            return budget
+        budget['fx'] = source._convert(1, target, company, day, round=False)
+        return budget
+
+    @api.model
+    def _expense_budgets(self, emp):
+        company = emp.company_id
+        home = self._home_country(emp)
+        today = fields.Date.context_today(self)
+        rules = self._rules(company, home)
+        rows = []
+        for country in rules.filtered('hotel_limit').country_id.sorted('name'):
+            policy = rules._eligible(country, home, today)._for_city()
+            budget = policy._travel_budget(company, today)
+            if budget:
+                def display(amount):
+                    label = f"{amount:g} {budget['source']}"
+                    if budget.get('fx') and budget['source'] != budget['target']:
+                        value = amount * budget['fx']
+                        label += f" · {value:,.{budget['digits']}f} {budget['target']}"
+                    return label
+                rows.append(dict(destination=country.id, name=country.name,
+                                 hotel=display(budget['hotel']), meal=display(budget['meal']),
+                                 exchange=display(1).replace(' · ', ' = ') if budget.get('fx')
+                                 and budget['source'] != budget['target'] else '',
+                                 missing=not budget.get('fx')))
+        return rows
 
     @api.constrains('valid_from', 'valid_to', 'active', 'work_country_id', 'trip_type', 'country_id')
     def _check_scope(self):

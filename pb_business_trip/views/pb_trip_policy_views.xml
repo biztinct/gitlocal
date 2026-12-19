@@ -12,6 +12,7 @@
                 <field name="valid_from"/>
                 <field name="valid_to"/>
                 <field name="city_tier"/>
+                <field name="hotel_limit"/>
                 <field name="per_diem_rate"/>
                 <field name="currency_id"/>
                 <field name="per_diem_channel"/>

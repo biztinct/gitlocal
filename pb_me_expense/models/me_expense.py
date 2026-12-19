@@ -181,6 +181,7 @@ class PbMeExpense(models.AbstractModel):
             where = trip.destination_city or trip.destination_country_id.name or ''
             rows.append({
                 'id': trip.id, 'name': trip.name, 'where': where,
+                'destination': trip.destination_country_id.id,
                 'from': trip.date_from, 'to': trip.date_to,
             })
         return rows
