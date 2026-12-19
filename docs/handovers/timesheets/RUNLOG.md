@@ -98,3 +98,19 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
 - Follow-ups not built: check 3 findings 3, 4, 5 and minors.
 - Stage 3: check 1 fix first (zone rule). Decision taken for the owner: the screen shows the zone pay uses
   (attendance policy zone → person → schedule → UTC). Fix round 1 running.
+
+### 19 December 2026 · Stage 2 release checks by Codex
+
+- One shared release at 7eddfcbbe. Read-only checks matched all 245 files for the five released modules
+  and Help desk, and all six installed versions on each of the five databases.
+- Private server clone, Chrome at 1440×1000 and 1440×900. Sample Sam on 16 December showed both shifts.
+  Mark as day off cleared one shift and Undo restored it. Sample Lee's leave went to the other approver
+  and stayed pending. Mark as absent saved for Sample Chris.
+- **Phone follow-up for Exceptions** at 390×844. On Sample Jo, Mark as absent clips Reason and Save.
+  The four-column grid leaves .xr-form at zero width in .pbaf-panel.exceptions (284 px available,
+  361 px of content). Use desktop for now. Stack the controls on narrow screens and retest by touch.
+- Clone suite with configured leave paths had 35 passes, one failure (17) and one skip (28).
+  Test 17 assumes the manager is the only approver. With a separate HR fallback the request correctly
+  stayed pending with HR and excluded the manager. With no independent approver, preview and save
+  both blocked the request and no leave was created. Both original test methods passed separately
+  on the plain approval route in a rolled-back clone transaction. Make the approval setup explicit in test 17.
