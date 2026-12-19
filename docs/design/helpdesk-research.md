@@ -32,7 +32,7 @@ This is a comparison of published product documentation. It covers the moments t
 
 ## Who can do what
 
-Each company starts with the following defaults. In **Client view**, use the name at the top to switch users. Choose **Jordan Ellis** at Orbit Labs, then **Help → Ticket access**. Review an example user, select the permissions and choose **Save access**. The settings apply to this company only. **Use default settings** previews the original choices before saving. The screen follows the [Guided Studio standard](GUIDED_STUDIO_STANDARD.md).
+Each company starts with the following defaults. In **Client view**, choose **Demo roles** to switch users. Choose **Jordan Ellis** at Orbit Labs, then **Help → Ticket access**. Review an example user, select the permissions and choose **Save access**. The settings apply to this company only. **Use default settings** previews the original choices before saving. The screen follows the [Guided Studio standard](GUIDED_STUDIO_STANDARD.md).
 
 | Role | Raise a ticket | Read all company tickets | Change company ticket permissions |
 | --- | --- | --- | --- |
@@ -40,23 +40,31 @@ Each company starts with the following defaults. In **Client view**, use the nam
 | Administrator | No | Yes | Yes |
 | Employee | No | No | No |
 
-Everyone can follow and reply to their own existing tickets. Company access adds read-only visibility of other requesters’ public conversations, including attachments. The support team’s internal notes stay private. The company list includes resolved requests. The follow-up menu includes only the current requester’s open tickets, even for an administrator with company access.
+The permissions work independently in both the portal and the back office.
+
+- **Raise tickets** lets people create, follow and reply to their own tickets. The follow-up list only offers their own open tickets, even when they can see the whole company.
+- **View all tickets** shows every ticket for the signed-in company, including resolved tickets, public replies and attachments. With this permission alone the entire list is read-only. With both permissions people can reply to their own tickets. Internal support notes stay private.
+- With neither permission, people see no Tickets tab, ticket history, new ticket action or reporting shortcut. Removing both permissions also hides past requests. It leaves the records available to authorised staff.
 
 Try **Mia Chen** and **Ella Brooks**, two HR leads at Orbit Labs. Both can see both tickets under **Company tickets**. In **New ticket**, Mia’s list includes #1048 and Ella’s includes #1033. Switch to an administrator to give an employee permission to raise tickets while keeping company visibility off. Check that another company retains its original settings.
 
 ## Reporting from the current screen
 
-The same **Help → Report a problem** action is available in Attendance, Payroll, Time off and My tickets. The demonstration provides sample screens for those areas. The production product would need to register the action in its shared navigation and supply each screen’s name.
+People with **Raise tickets** can choose **Tickets → New ticket** in the portal. In Attendance, Payroll or Time off, **New ticket** and **Help → Report a problem** open a shorter form with the current screen already filled in.
 
-The reporter describes the issue. The form previews the module, screen, company and reporter. The ticket records the time of submission and uses the first line of the description as the subject. It starts at normal priority. The reporter can paste or attach one PNG, JPG or WebP up to 2 MB, preview it and remove it. The app never takes a screenshot or collects employee records automatically.
+The form shows the module, screen, company and reporter. The ticket records the time of submission and uses the first line of the description as the subject. It starts at normal priority.
+
+Choose **Take screenshot** on either form to hide the form and capture the visible Payobook page. The address bar, bookmarks and other tabs are outside the image. Check the preview. Choose **Edit** to crop the image or cover private details, then **Save changes**. Only the edited image goes on the ticket. You can also retake or remove it.
+
+The demo draws its own page locally. If that fails, compatible browsers offer **Try browser capture**. Choose the current tab when prompted. The demo checks the tab, takes one frame and stops sharing. You can also upload or paste a PNG, JPG or WebP image up to 2 MB.
 
 Choose **Back to screen** to continue working or **View ticket** to review the saved context. In Payroll, try adding a reply to the same open ticket. The payroll context stays with that reply and the original Attendance details remain intact.
 
 ## Try the complete workflow
 
 1. Open the HTML in Chrome. It starts on **Attendance → Timesheet exceptions** as Mia Chen at Orbit Labs. Choose **Help → Report a problem**. Enter “Missing Friday shift”, attach a sample screenshot if useful and choose **Create ticket**. Save the number.
-2. Switch to **Team view**, find the number and assign the ticket. Add a **Private note**. In **Status**, choose **Waiting on client** and send a specific question.
-3. In **Client view**, look for **Your reply needed**. Check that the private note is absent. Reply with a date. In **Team view**, open **Needs reply**.
+2. Switch to **Demo roles → Team view**, find the number and assign the ticket. Add a **Private note**. In **Status**, choose **Waiting on client** and send a specific question.
+3. In **Client view → Tickets**, look for **Your reply needed**. Check that the private note is absent. Reply with a date. In **Demo roles → Team view**, open **Needs reply**.
 4. Choose **Resolve**, explain the fix and send it. In **Client view**, rate the answer or reply if the issue remains. The same ticket reopens.
 5. In **Team view**, try **Import → WhatsApp → Try a sample message**. Review the proposed subject. Select the person who raised the issue. Expand the open-ticket section and choose their ticket to add a reply, or leave the selection blank to create a ticket.
 6. Choose **Import → Excel → Try sample rows**. Two different requests start selected. The repeated title starts unticked. Copying your own sample rows works with Subject, Details and Priority in adjacent columns, up to 100 rows at once. The importer reads pasted cells only.

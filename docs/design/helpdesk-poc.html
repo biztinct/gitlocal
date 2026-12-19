@@ -1842,7 +1842,7 @@ article small {
 .moduleBar{background:#fff;border-bottom:1px solid var(--line)}
 .moduleBar>div{max-width:1250px;margin:auto;padding-inline:var(--gutter);display:flex;gap:29px;align-items:stretch}
 .moduleTab{justify-content:center;color:#525971;font-weight:550;height:50px;position:relative;font-size:13.5px}
-.moduleTab:last-child{margin-left:auto}
+.moduleTab[data-act=portal]{margin-left:auto}
 .moduleTab.selected,.moduleTab:hover{color:var(--p)}
 .moduleTab.selected:after{content:'';background:var(--p);height:3px;border-radius:4px;position:absolute;bottom:0;left:0;right:0}
 .sampleTitle{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 25px}
@@ -1955,6 +1955,51 @@ article>div{min-width:0}
 .sampleLine,.moduleTab,.recentTicket{scroll-margin-top:80px}
 .recentTicket span:first-child{max-width:100%}
 @media(max-width:370px){.sampleList .tabs{gap:7px}.sampleList .toolbar{padding:0 8px}.sampleList .tabs b{padding-inline:4px}}
+
+/* Shared app-only capture and image review. */
+#modal.capturing, #modal.capturing::backdrop {opacity:0;backdrop-filter:none;pointer-events:none}
+.sampleLayout.noDesk{grid-template-columns:1fr}
+.demoOnly{border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.demoOnly>small{padding:0 10px}
+#shotLabel{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:11px 13px;cursor:default;flex-wrap:wrap}
+#shotLabel:focus-within{outline:none}
+#shotLabel .take{color:var(--p);border-color:#cfc8ee;background:white}
+#shotLabel .take:hover{background:var(--soft);color:var(--ph)}
+#shotLabel .uploadShot{display:flex;align-items:center;gap:7px;color:var(--p);padding:7px;cursor:pointer;position:relative}
+.uploadShot:focus-within{outline:3px solid #8262eb;outline-offset:1px;border-radius:6px}
+#shotPreview>div{gap:13px;border-radius:12px;padding:10px 13px}
+#shotPreview .shotThumb{margin:0;cursor:zoom-in;border:1px solid #dedbeb;border-radius:8px;overflow:hidden;max-width:37%;background:#fff}
+#shotPreview img{width:122px;max-width:100%;height:78px;vertical-align:middle}
+.shotActions{min-width:0}
+.shotActions>div{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+#shotPreview .shotActions button{margin:0;font-size:13px}
+.shotActions strong{font-weight:550}
+#shotError:empty{display:none}
+#shotError:not(:empty),#fallback{margin-block:8px}
+#editor{width:min(1120px,95vw);overflow:hidden;max-height:95dvh}
+#editor[open]{display:flex;flex-direction:column}
+#editor .cap,#editor .actions{flex:none;padding:13px 19px}
+#editor .actions{background:white}
+.editTools{display:flex;align-items:center;gap:9px;padding:14px 19px 0;flex-wrap:wrap}
+.editTools [aria-pressed=true]{background:var(--soft);border-color:var(--p);color:var(--ph)}
+#editTip{font-size:13px;padding:8px 19px 12px;color:#494f66}
+.stage{padding:14px;background:#e7e9f1;display:flex;align-items:center;justify-content:center;min-height:0;overflow:auto;flex:1 1 auto}
+#work{background:#fff;max-width:100%;max-height:calc(94dvh - 245px);width:auto;height:auto;box-shadow:0 2px 12px #1010201a;cursor:crosshair;touch-action:none;user-select:none}
+@media(max-width:560px){
+  #shotLabel{gap:6px;padding:9px}
+  #shotLabel .btn,#shotLabel .uploadShot{font-size:12px;gap:4px;padding-inline:6px}
+  #shotLabel .ic{width:16px}
+  .editTools{gap:6px;padding:10px 10px 0}
+  .editTools .btn{padding-inline:7px;gap:4px;font-size:12px}
+  #editor .cap,#editor .actions{padding:10px 12px}
+  #editTip{padding:8px 12px;font-size:12px}
+  #work{max-height:calc(94dvh - 258px)}
+  .stage{padding:8px}
+  #shotPreview>div{padding:9px}
+  #shotPreview img{height:65px}
+}
+@media(max-height:510px){#editor .cap{display:none}.editTools,#editor .actions{padding:4px 10px}#editTip{padding:3px 10px;font-size:11px}#work{max-height:calc(94dvh - 146px)}.stage{padding:6px}}
+
 
 </style>
 </head>
@@ -2084,6 +2129,7 @@ article>div{min-width:0}
 <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" />
   <path d="M20.7 3.3 9.34 14.66" /></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
 <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
   <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol>
 <symbol id="i-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1" />
@@ -2291,6 +2337,7 @@ article>div{min-width:0}
 <div id="app"></div>
 <dialog id="panel"></dialog>
 <dialog id="modal"></dialog>
+<dialog id="editor" aria-label="Screenshot editor"></dialog>
 <div id="live" popover="manual" role="status"></div>
 <script>
 'use strict';
@@ -2641,8 +2688,11 @@ const canRaise = () => !client || data.access[cid].raise[role()];
 const canBrowse = () => client && data.access[cid].company[role()];
 const canConfigure = () => client && role() === 1;
 const own = t => t.c === cid && t.u === uid;
-const canRead = t => !client || own(t) || (t.c === cid && canBrowse());
-const canAppend = (t,c,u) => t.s !== 3 && t.c === +c && t.u === +u && (!client || own(t));
+const hasDesk = () => canRaise() || canBrowse();
+const canRead = t => !client || (t.c === cid && (canBrowse() || (canRaise() && own(t))));
+const canReply = t => !client || (canRaise() && own(t));
+const portalLabel = () => canBrowse() ? 'Company tickets' : 'My tickets';
+const canAppend = (t,c,u) => t.s !== 3 && t.c === +c && t.u === +u && canReply(t);
 const ticket = (id) => data.tickets.find((t) => t.id === +id);
 function age(d) {
   let m = Math.floor((now() - d) / minute);
@@ -2713,7 +2763,8 @@ function reset() {
 }
 function navigate(p = 'Tickets', v = '') {
   reset();
-  page = p;
+  page = client && !hasDesk() ? 'Product' : p;
+  companyView = canBrowse() && page === 'Tickets';
   view = v;
   draw();
   scrollTo(0, 0);
@@ -2789,29 +2840,29 @@ function productHeader(){
     <details id="supportHelp">
       <summary>${i('circle-help')}Help ${i('chevron-down','small')}</summary>
       <div class="helpMenu box">
-        ${choice('report','message-square-text','Report a problem','Get help with this screen')}
-        ${choice('portal','inbox','My tickets','See replies and progress')}
+        ${canRaise()?choice('report','message-square-text','Report a problem','Get help with this screen'):''}
+        ${hasDesk()?choice('portal','inbox',portalLabel(),'See replies and progress'):''}
         ${canConfigure()?choice('access','sliders-horizontal','Ticket access'):''}
-        ${choice('guide','book-open','Demo guide')}
+        ${choice('answers','book-open','Quick answers')}
       </div>
     </details>
-    ${btn('switch',i('headphones')+'Team view','btn switch')}
+    ${btn('switchuser',i('users-round')+'Demo roles','btn switch')}
   </header>
-  <div class="moduleBar"><div>${tabs}${btn('portal',i('inbox')+'My tickets','moduleTab'+(page!=='Product'?' selected':''))}</div></div>
+  <div class="moduleBar"><div>${tabs}${hasDesk()?btn('portal',i('inbox')+'Tickets','moduleTab'+(page!=='Product'?' selected':'')):''}</div></div>
   <div class="mobileUser">${btn('switchuser',company(cid,uid,true)+i('chevron-down'),'choice')}</div>`;
 }
 function product(){
   const s=activeScreen();
   const rows=s.rows.filter(r=>!sampleTab || r[3]===sampleTab);
   const here=data.tickets
-    .filter(t=>own(t) && (t.context?.screen===s.screen || publicMsgs(t).some(m=>m.context?.screen===s.screen)))
+    .filter(t=>canRead(t) && (canBrowse() || own(t)) && (t.context?.screen===s.screen || publicMsgs(t).some(m=>m.context?.screen===s.screen)))
     .sort((a,b)=>publicTime(b)-publicTime(a));
   return `<div class="sampleTitle">
     <div><div class="crumb">${i(s.icon)}${s.module} ${i('chevron-right','small')} <span>${s.screen}</span></div>
     <h1>${s.screen}</h1><p>${s.intro}</p></div>
     <span class="sampleBadge">${i('monitor-smartphone')}Demo workspace</span>
   </div>
-  <div class="sampleLayout">
+  <div class="sampleLayout${hasDesk()?'':' noDesk'}">
     <section class="box sampleList">
       <div class="toolbar"><div class="tabs">${s.tabs.map((name,k)=>btn('sample-tab:'+k,
         name+' <b>'+s.rows.filter(r=>!k||r[3]===k).length+'</b>',sampleTab===k?'active':'')).join('')}</div></div>
@@ -2823,20 +2874,20 @@ function product(){
           <span class="status s${k===1?2:s.topic===2?1:3}">${i(k===1?'clock-3':s.topic===2?'message-circle':'circle-check')}${s.tabs[k]}</span>
           ${i('chevron-down','small')}
         </summary>
-        <div class="sampleInfo"><p>${info}</p>${btn('report',i('circle-help')+'Report a problem','link')}</div>
+        <div class="sampleInfo"><p>${info}</p>${canRaise()?btn('report',i('circle-help')+'Report a problem','link'):''}</div>
       </details>`).join('')}
     </section>
-    <div class="sampleAside">
-      <section class="box supportCard">
+    ${hasDesk()?`<div class="sampleAside">
+      ${canRaise()?`<section class="box supportCard">
         <span class="lifebuoy">${i('life-buoy')}</span>
         <h2>Need help here?</h2>
-        <p>Use <strong>Help → Report a problem</strong> on any screen. We’ll include where you were so you only need to describe what went wrong.</p>
-        ${btn('report',i('message-square-text')+'Report a problem','btn primary')}
-      </section>
-      <section class="box recent"><h3>Your tickets from this screen</h3>
-      ${here.length?here.slice(0,3).map(t=>btn('ticket:'+t.id,`<span>#${t.id} · ${esc(t.title)}</span>${clientStatus(t)}`,'recentTicket')).join(''):'<p>You haven’t reported a problem here yet.</p>'}
-      ${btn('portal','View my tickets'+i('arrow-right'),'link')}</section>
-    </div>
+        <p>Describe what went wrong. We’ll include the screen name so the team knows where to look.</p>
+        ${btn('report',i('plus')+'New ticket','btn primary')}
+      </section>`:''}
+      <section class="box recent"><h3>Tickets from this screen</h3>
+      ${here.length?here.slice(0,3).map(t=>btn('ticket:'+t.id,`<span>#${t.id} · ${esc(t.title)}</span>${clientStatus(t)}`,'recentTicket')).join(''):'<p>No tickets from this screen yet.</p>'}
+      ${btn('portal',portalLabel()+i('arrow-right'),'link')}</section>
+    </div>`:''}
   </div>`;
 }
 document.addEventListener('click', e=>{
@@ -2850,7 +2901,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-// No employee identifiers, form fields, URL parameters or page contents are collected.
+// The automatic context contains only these four fields and the submission time.
 function screenContext(){
   const {module,screen}=activeScreen();
   return {module,screen,company:data.clients[cid][0],reporter:names(cid)[uid]};
@@ -2872,6 +2923,247 @@ function fileLink(f){
     ${image?`<img src="${esc(f.url)}" alt="Attached screenshot">`:''}
     <span>${i('paperclip')} ${esc(f.name)}</span></a>`;
 }
+// Both client forms use the same attachment and editing path.
+const editor = $('#editor');
+let capturing=false;
+function shotControls(){
+  return `<div class="shotBox">
+    <div id="shotLabel">
+      ${btn('takeShot',i('monitor-smartphone')+'Take screenshot','btn take')}
+      <label class="uploadShot">${i('upload')}Upload image<input id="screenshot" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    </div>
+    <div id="shotPreview"></div>
+    <small id="shotError" role="alert"></small>
+    <small>Only the visible Payobook page is captured. You can also paste an image up to 2 MB.</small>
+    <div id="fallback" hidden>${btn('nativeShot','Try browser capture','link')}<small>Choose this tab only. Your browser will ask for permission.</small></div>
+  </div>`;
+}
+async function shotFiles(file){
+  if(!file)return [];
+  try { await $('#shotPreview img').decode() }
+  catch { throw Error('Check the screenshot or remove it before sending.'); }
+  const [image]=await attachment(file,true);
+  image.url=image.url.replace('application/octet-stream',file.type);
+  image.image=true;
+  return [image];
+}
+function surface(w,h){
+  const canvas=document.createElement('canvas');
+  canvas.width=w; canvas.height=h;
+  return canvas;
+}
+async function imageFile(canvas){
+  // Lossless PNG first. Use WebP only when needed to fit the browser demo.
+  const encode=(type,q)=>new Promise(resolve=>canvas.toBlob(resolve,type,q));
+  let blob=await encode('image/png');
+  for(const quality of [.94,.83,.68]){
+    if(blob && blob.size<=2000000)break;
+    blob=await encode('image/webp',quality);
+  }
+  if(!blob||blob.size>2000000)throw Error('The image is too large. Try a smaller area.');
+  return new File([blob],'Payobook-'+Date.now()+'.'+blob.type.split('/')[1],{type:blob.type});
+}
+async function visiblePage(){
+  // Use the standalone app's embedded styles, font and symbol definitions.
+  // Neither dialog, drafts, floating messages nor browser chrome are in #app.
+  await document.fonts.ready;
+  const width=document.documentElement.clientWidth, height=innerHeight;
+  const clone=app.cloneNode(true);
+  const source=app.querySelectorAll('input');
+  clone.querySelectorAll('input').forEach((el,k)=>el.setAttribute('value',source[k].value));
+  clone.querySelectorAll('details:not([open])').forEach(el=>{
+    for(const child of [...el.children])if(child.tagName!=='SUMMARY')child.remove();
+  });
+  const header=clone.querySelector('.productHeader');
+  if(header)header.style.cssText='position:relative;top:'+window.scrollY+'px';
+  clone.style.cssText='position:absolute;left:0;top:-'+window.scrollY+'px;width:'+width+'px';
+  const root=document.createElement('div');
+  root.className='captureRoot client';
+  root.style.cssText='position:relative;overflow:hidden;width:'+width+'px;height:'+height+'px';
+  const style=document.createElement('style');
+  style.textContent=document.querySelector('head style').textContent
+    .replace(':root {','.captureRoot {').replace('body {','.captureRoot {')+
+    '\n.captureRoot *{transition:none!important;animation:none!important}';
+  root.append(style,document.querySelector('body>svg').cloneNode(true),clone);
+  const markup=new XMLSerializer().serializeToString(root);
+  const svgText=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${markup}</foreignObject></svg>`;
+  const img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgText);
+  await img.decode();
+  const factor=Math.min(devicePixelRatio||1,2,3200/Math.max(width,height));
+  const canvas=surface(Math.round(width*factor),Math.round(height*factor));
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  let ink=0;
+  for(let n=0;n<pixels.length;n+=32)if(pixels[n+3]>200 && pixels[n]<160)ink++;
+  if(ink<25)throw Error('Empty image');
+  return canvas;
+}
+function supportsVerifiedTab(){
+  return window===window.top && !!navigator.mediaDevices?.getDisplayMedia &&
+    !!navigator.mediaDevices.setCaptureHandleConfig && !!window.MediaStreamTrack?.prototype.getCaptureHandle;
+}
+async function verifiedTab(){
+  // Fallback for desktop browsers that can prove this is the current tab.
+  const devices=navigator.mediaDevices, handle=crypto.randomUUID();
+  let stream;
+  const video=document.createElement('video');
+  try{
+    devices.setCaptureHandleConfig({handle,permittedOrigins:['*']});
+    stream=await devices.getDisplayMedia({audio:false,video:{displaySurface:'browser'},
+      preferCurrentTab:true,selfBrowserSurface:'include',monitorTypeSurfaces:'exclude',surfaceSwitching:'exclude'});
+    const [track]=stream.getVideoTracks();
+    const verify=()=>track.getSettings().displaySurface==='browser' && track.getCaptureHandle()?.handle===handle;
+    if(!verify())throw Error('Choose the current Payobook tab.');
+    video.muted=true;
+    video.srcObject=stream;
+    await video.play();
+    const canvas=surface(video.videoWidth,video.videoHeight);
+    if(!verify()||!canvas.width||!canvas.height)throw Error('This tab could not be verified.');
+    canvas.getContext('2d').drawImage(video,0,0);
+    return canvas;
+  }finally{
+    stream?.getTracks().forEach(track=>track.stop());
+    video.srcObject=null;
+    devices.setCaptureHandleConfig({});
+  }
+}
+modal.addEventListener('cancel',e=>{if(capturing)e.preventDefault()});
+async function awaitCapture(native){
+  if(capturing || !client || !canRaise() || !modal.open || !$('#screenshot'))return;
+  capturing=true;
+  const draft=modal.querySelector('form');
+  const active=document.activeElement;
+  $('#shotError').textContent='';
+  modal.classList.add('capturing');
+  live.hidePopover?.();
+  try{
+    if(!native)await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const canvas=await (native?verifiedTab():visiblePage());
+    const result=await imageFile(canvas);
+    if(modal.open && draft.isConnected){
+      selectShot(result);
+      $('#fallback').hidden=true;
+    }
+  }catch(error){
+    if(modal.open && draft.isConnected){
+      $('#shotError').textContent=native?
+        'No image added. Only the current Payobook tab can be used.':
+        'This browser could not capture the page. Upload or paste an image instead.';
+      $('#fallback').hidden=!supportsVerifiedTab();
+    }
+  }finally{
+    modal.classList.remove('capturing');
+    capturing=false;
+    if(modal.open && draft.isConnected){
+      const target=$('#shotPreview button')||active;
+      target?.focus({preventScroll:true});
+      $('.shotBox').scrollIntoView({block:'nearest'});
+    }
+  }
+}
+
+let edits=[], originalImage=null, tool='mask', drag=null, selection=null;
+function editScreenshot(){
+  if(!shot || !previewUrl || editor.open)return;
+  originalImage=$('#shotPreview img');
+  if(!originalImage?.naturalWidth)return;
+  edits=[]; drag=selection=null;
+  editor.innerHTML=`<div class="cap between"><h2>Edit screenshot</h2>${icon('closeEditor','x','Cancel editing')}</div>
+    <div class="editTools">
+      ${btn('mask',i('lock-keyhole')+'Hide details','btn compact')}
+      ${btn('crop',i('crop')+'Crop','btn compact')}
+      ${btn('undoShot',i('undo-2')+'Undo','btn compact')}
+    </div>
+    <p id="editTip" aria-live="polite"></p>
+    <div class="stage"><canvas id="work" aria-label="Drag across the screenshot to select an area"></canvas></div>
+    <div class="actions">${btn('closeEditor','Cancel')}${btn('saveShot','Save changes','btn primary')}</div>`;
+  editor.showModal();
+  const work=$('#work');
+  work.addEventListener('pointerdown',e=>{
+    if(drag || e.button!==0)return;
+    e.preventDefault();
+    drag={...position(e),id:e.pointerId};
+    work.setPointerCapture(e.pointerId);
+  });
+  work.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return;
+    selection=rect(position(e));
+    paintEdits();
+  });
+  work.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId)return;
+    const r=rect(position(e));
+    drag=selection=null;
+    if(r.w>=3 && r.h>=3)edits.push({...r,tool});
+    paintEdits();
+  });
+  work.addEventListener('lostpointercapture',()=>{drag=selection=null;paintEdits()});
+  setTool('mask');
+}
+function position(e){
+  const canvas=$('#work'), b=canvas.getBoundingClientRect();
+  return {x:Math.min(canvas.width,Math.max(0,Math.round((e.clientX-b.left)*canvas.width/b.width))),
+    y:Math.min(canvas.height,Math.max(0,Math.round((e.clientY-b.top)*canvas.height/b.height)))};
+}
+function rect(end){
+  return {x:Math.min(drag.x,end.x),y:Math.min(drag.y,end.y),w:Math.abs(end.x-drag.x),h:Math.abs(end.y-drag.y)};
+}
+function setTool(name){
+  tool=name;
+  for(const button of $$('.editTools button:not([data-act=undoShot])'))
+    button.setAttribute('aria-pressed',String(button.dataset.act===name));
+  $('#editTip').textContent=tool==='mask'?
+    'Drag over each private detail to cover it in black. Save to remove the covered pixels.':
+    'Drag a box around the part to keep. Use Undo to try again.';
+  paintEdits();
+}
+function paintEdits(){
+  const canvas=$('#work');
+  if(!canvas||!originalImage)return;
+  // Coordinates are relative to the crop visible when each edit was made.
+  let x=0,y=0,w=originalImage.naturalWidth,h=originalImage.naturalHeight;
+  const masks=[];
+  for(const action of edits){
+    if(action.tool==='crop'){x+=action.x;y+=action.y;w=action.w;h=action.h}
+    else masks.push({...action,x:x+action.x,y:y+action.y});
+  }
+  if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  ctx.drawImage(originalImage,x,y,w,h,0,0,w,h);
+  ctx.fillStyle='#000';
+  masks.forEach(m=>ctx.fillRect(m.x-x,m.y-y,m.w,m.h));
+  if(selection){
+    const r=selection;
+    if(tool==='crop'){
+      ctx.fillStyle='#10152c99';
+      ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(r.x,r.y,r.w,r.h);ctx.fill('evenodd');
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(r.x,r.y,r.w,r.h);
+    }else ctx.fillRect(r.x,r.y,r.w,r.h);
+  }
+  $('[data-act=undoShot]').disabled=!edits.length;
+  $('[data-act=saveShot]').disabled=!edits.length || !!drag;
+}
+async function saveEdits(){
+  if(!editor.open||drag||!edits.length)return;
+  const work=$('#work');
+  try{
+    // Only the flattened result is attached. Never persist the raw capture or edit history.
+    const result=await imageFile(work);
+    if(!editor.open||!work.isConnected)return;
+    selectShot(result);
+    editor.close();
+  }catch(e){$('#editTip').textContent=e.message}
+}
+editor.addEventListener('close',()=>{
+  originalImage=drag=selection=null;
+  edits=[];
+  editor.replaceChildren();
+  $('#shotPreview button')?.focus({preventScroll:true});
+});
+
 let shot=null, previewUrl='';
 function clearShot(){
   shot=null;
@@ -2893,8 +3185,11 @@ function selectShot(file){
   }
   shot=file;
   previewUrl=URL.createObjectURL(file);
-  $('#shotPreview').innerHTML=`<div><img alt="Screenshot preview" src="${previewUrl}"><span>${esc(file.name)}</span>${icon('removeShot','x','Remove screenshot')}</div>`;
+  $('#shotPreview').innerHTML=`<div>
+    <button type="button" data-act="editShot" class="shotThumb" aria-label="Review screenshot"><img alt="Screenshot preview" src="${previewUrl}"></button>
+    <div class="shotActions"><strong>${esc(file.name)}</strong><div>${btn('editShot','Edit','link')}${btn('takeShot','Retake','link')}${btn('removeShot','Remove','link')}</div></div></div>`;
   $('#shotLabel').hidden=true;
+  $('#shotPreview').scrollIntoView({block:'nearest'});
   $('#shotPreview img').onerror=()=>{
     if(shot!==file)return;
     clearShot();
@@ -2903,32 +3198,19 @@ function selectShot(file){
 }
 modal.addEventListener('close',()=>{if(!modal.open)clearShot()});
 modal.addEventListener('paste',e=>{
-  if(!$('#screenReport'))return;
+  if(!modal.open||!$('#screenshot')||editor.open||capturing)return;
   const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
   if(file){e.preventDefault();selectShot(file)}
 });
 function reportProblem(){
-  if(!client)return;
-  if(!canRaise()){
-    pop('Report a problem',`<p>Your company hasn’t enabled new tickets for your role. You can still reply to your own tickets.</p>
-      ${canConfigure()?choice('access','sliders-horizontal','Ticket access','Review your company’s settings'):'<p>Ask your company administrator for access.</p>'}
-      ${choice('openMine','inbox','My tickets')}`);
-    return;
-  }
+  if(!client||!canRaise())return;
   clearShot();
   pop('Report a problem',`<div class="reportBody">
     ${related(cid,uid)}
     ${area('body','What went wrong?','Tell us what you tried and what happened.')}
-    <div class="shotBox">
-      <label id="shotLabel">${i('paperclip')}Attach a screenshot <span>Optional</span>
-        <input id="screenshot" type="file" accept="image/png,image/jpeg,image/webp">
-      </label>
-      <div id="shotPreview"></div>
-      <small id="shotError" role="alert"></small>
-      <small>You can also paste an image up to 2 MB. Hide personal details first.</small>
-    </div>
+    ${shotControls()}
     ${contextCard(screenContext())}
-    <small class="privacy">${i('shield-check')}No automatic screenshot. Only the details shown here and what you add are included. Use sample data only.</small>
+    <small class="privacy">${i('shield-check')}Screenshots are optional. Check for private details before sending. Use sample data only.</small>
   </div>${actions('Create ticket')}`,'screenReport');
   $('#screenReport textarea').focus({preventScroll:true});
   const existing=$('#screenReport [name=existing]');
@@ -2944,17 +3226,9 @@ async function sendReport(f,d){
   if(!client||!canRaise())throw Error('Your account cannot create tickets.');
   const c=cid,u=uid,context=screenContext(),topic=activeScreen().topic;
   const file=shot;
-  if(file){
-    try { await $('#shotPreview img').decode() }
-    catch { throw Error('Check the image or remove it before sending.'); }
-  }
-  const files=file?await attachment(file,true):[];
+  const files=await shotFiles(file);
   if(!modal.open||!f.isConnected||c!==cid||u!==uid||!canRaise())return;
   if(file!==shot)throw Error('The screenshot changed. Check it before sending again.');
-  if(file){
-    files[0].url=files[0].url.replace('application/octet-stream',file.type);
-    files[0].image=true;
-  }
   const body=d.body.trim();
   const summary=body.split(/\r?\n/)[0].trim();
   const title=summary.length>86?summary.slice(0,85).trimEnd()+'…':summary;
@@ -3071,8 +3345,8 @@ function desk() {
  ${!shown.length ? empty() : mode === 'list' ? list(shown) : board(shown)}</section>`;
 }
 function empty() {
-  const helpText = client && !canRaise() ? 'You can still follow existing tickets. Your administrator can check your access.' : 'Try a different view or create a ticket.';
-  return `<div class="empty">${i('pb-inbox','emptyIcon')}<h2>No tickets here</h2><p>${helpText}</p>${btn('clear',client?'Show my tickets':'Show all tickets')} ${canRaise()?btn('new','New ticket','btn primary'):''}</div>`;
+  const helpText = client && !canRaise() ? 'Try another filter or search term.' : 'Try a different view or create a ticket.';
+  return `<div class="empty">${i('pb-inbox','emptyIcon')}<h2>No tickets here</h2><p>${helpText}</p>${btn('clear',client?'Clear filters':'Show all tickets')} ${canRaise()?btn('new','New ticket','btn primary'):''}</div>`;
 }
 function subject(t) {
   return `<span class="subject">${btn('ticket:' + t.id, esc(t.title), 'title')}<small>#${t.id}<em></em>${channel(t.ch)}${t.msgs.some((m) => m.files?.length) ? i('paperclip', 'small') : ''}${t.star ? i('star', 'gold small') : ''}</small></span>`;
@@ -3108,16 +3382,17 @@ function board(ts) {
     .join('')}</div>`;
 }
 function clientStatus(t) {
-  return !own(t) && t.s === 2 ? status(t.s).replace('Your reply needed','Waiting for reply') : status(t.s);
+  return !canReply(t) && t.s === 2 ? status(t.s).replace('Your reply needed','Waiting for reply') : status(t.s);
 }
 function portal() {
+  if (!hasDesk()) return product();
   const all = base().sort((a,b)=>publicTime(b)-publicTime(a)),
     ts = all.filter(t=>!tab || (tab === 1 ? t.s !== 3 : t.s === 3));
   const title = companyView ? 'Company tickets' : 'My tickets';
   const access = canConfigure() ? btn('access',i('sliders-horizontal')+'Ticket access','btn') : '';
   return `<section class="hero">${svg('sky','sky')}<div>
   <h1>Hi ${esc(names(cid)[uid].split(' ')[0])}, how can we help?</h1>
-  <p>${canRaise()? 'Ask our team or check an existing ticket.' : canConfigure() ? 'Choose Ticket access to change who can raise or view tickets.' : 'You can follow existing tickets. Ask your administrator for access to new tickets.'}</p>
+  <p>${canRaise()? 'Ask our team or check an existing ticket.' : 'You can read tickets from everyone in your company.'}</p>
   <div class="heroActions">${canRaise()?btn('new',i('plus')+'New ticket','btn primary'):''}${access}</div></div></section>
 
   <div class="portal"><div><div class="heading"><h2>${title} <span class="count">${all.length}</span></h2>
@@ -3125,10 +3400,13 @@ function portal() {
   <section class="box"><div class="toolbar"><div class="tabs">${['All','Open','Resolved'].map((n,k)=>btn('tab:'+k,n,tab===k?'active':'')).join('')}</div>
   <input id="portalSearch" placeholder="Search tickets" aria-label="Search ${title.toLowerCase()}" value="${esc(query)}"></div>
   ${ts.map(t=>btn('ticket:'+t.id,`<span><strong>${esc(t.title)}</strong><small>#${t.id} · ${companyView?esc(requester(t))+' · ':''}${topics[t.topic]} · ${age(publicTime(t))}</small></span>${clientStatus(t)}${i('chevron-right')}`,'portalitem')).join('')||empty()}</section></div>
-  <div><div class="heading"><h2>Quick answers</h2></div>${help()}${btn('guide',i('circle-help')+'About this demo','link guide')}</div></div>`;
+  <div><div class="heading"><h2>Quick answers</h2></div>${help()}</div></div>`;
 }
 function chooseUser() {
-  pop('Switch demo user', select('workspace',data.clients.map(c=>c[0]),cid,'Company')+'<div id="people"></div>');
+  pop('Switch demo user', select('workspace',data.clients.map(c=>c[0]),cid,'Company')+'<div id="people"></div>'+
+    '<div class="demoOnly"><small>Prototype controls</small>'+
+    choice('switch','headphones','Team view','Switch to Alex Morgan, Payobook support admin')+
+    choice('guide','book-open','Demo guide')+'</div>');
   showUsers(cid);
 }
 function showUsers(c) {
@@ -3140,9 +3418,9 @@ function accessSettings(policy=data.access[cid]) {
   const rows = roles.map((name,k)=>`<div class="ruleRow"><strong>${name}</strong>${['raise','company'].map((key,j)=>`<label><input type="checkbox" name="${key}${k}" aria-label="${name} · ${j?'View company tickets':'Raise tickets'}" ${policy[key][k]?'checked':''}></label>`).join('')}</div>`).join('');
   pop('Ticket access', `<div class="studio">
     <section><h3>${esc(data.clients[cid][0])}</h3><p>Choose who can open tickets and who can see everyone’s tickets in this company.</p>
-    <small>Everyone can still read and reply to their own tickets.</small></section>
+    <small>With neither box selected, this role sees no tickets, including past ones.</small></section>
     <div><div class="ruleRow headings"><span>Role</span><span>Raise tickets</span><span>View all tickets</span></div>${rows}
-    <p class="muted">People with company access can read messages and files. They can only reply to their own tickets.</p>
+    <p class="muted">Raise tickets lets people open and follow their own requests. View all tickets gives read access to company messages and files. People can only reply to their own tickets if they can raise tickets.</p>
     ${btn('defaults','Use default settings','link')}</div>
     <section class="example"><h3>Check the result</h3>${select('example',names(cid),uid,'Example user')}<div id="result" aria-live="polite"></div></section></div>
     ${actions('Save access')}`,'accessForm');
@@ -3155,8 +3433,8 @@ function readAccess(f) {
 function previewAccess() {
   const f=$('#accessForm'), access=readAccess(f), who=+f.elements.example.value, k=profileRoles[who];
   const mine=data.tickets.filter(t=>t.c===cid&&t.u===who);
-  const total=access.company[k]?data.tickets.filter(t=>t.c===cid).length:mine.length;
-  $('#result').innerHTML=`<strong>${roles[k]}</strong><p>${access.raise[k]?'Can raise tickets.':'Cannot raise tickets.'}</p><p>${access.company[k]?'Can see all company tickets.':'Can see personal tickets only.'}</p><small>${total} visible · Own open tickets — ${mine.filter(t=>t.s!==3).length}</small>`;
+  const total=access.company[k]?data.tickets.filter(t=>t.c===cid).length:access.raise[k]?mine.length:0;
+  $('#result').innerHTML=`<strong>${roles[k]}</strong><p>${access.raise[k]?'Can raise tickets.':'Cannot raise tickets.'}</p><p>${access.company[k]?'Can see all company tickets.':access.raise[k]?'Can see personal tickets only.':'No tickets or ticket controls are shown.'}</p><small>${total} visible${access.raise[k]?' · Own open tickets — '+mine.filter(t=>t.s!==3).length:''}</small>`;
 }
 function publicMsgs(t) {
   return t.msgs.filter((m) => !m.note && !m.private);
@@ -3165,7 +3443,7 @@ function publicTime(t) {
   return publicMsgs(t).at(-1).at;
 }
 function help() {
-  return `<div class="box help">${articles.map(([q, a]) => `<details><summary>${i('book-text')}${q}${i('chevron-down')}</summary><p>${a}</p></details>`).join('')}</div>`;
+  return `<div class="box help">${articles.filter((_,j)=>canRaise()||j!==2).map(([q, a]) => `<details><summary>${i('book-text')}${q}${i('chevron-down')}</summary><p>${a}</p></details>`).join('')}</div>`;
 }
 function other() {
   let ts = data.tickets;
@@ -3231,7 +3509,8 @@ function related(c,u) {
   <p>Choose a ticket to add a reply instead of opening a new one.</p></details>`;
 }
 function create(ch=1,draft={}) {
-  if(!canRaise()){toast('Contact your company administrator for access.');return}
+  if(!canRaise())return;
+  clearShot();
   const c=client?cid:+(draft.c??filters.c??cid), u=client?uid:+(draft.u??0);
   pop('New ticket', `${client?company(cid,uid):`<div class="fields">${clientSelect(c,u)}</div>${select('ch',channels,draft.ch??ch,'Source')}`}
  <div id="related">${related(c,u)}</div>
@@ -3239,7 +3518,7 @@ function create(ch=1,draft={}) {
  <div id="similar"></div></div>
  ${area('body','Details','What happened? What did you expect?',draft.body)}
  <div class="fields" id="newFields">${select('topic',topics,draft.topic??5,'Topic')}${select('p',priorities,draft.p??2,'Priority')}</div>
- <div>${fileBox()}${safety}</div>${actions('Create ticket')}`,'create');
+ ${client?shotControls():''}<div>${fileBox()}${safety}</div>${actions('Create ticket')}`,'create');
   duplicateHint();
   syncForm();
 }
@@ -3459,7 +3738,7 @@ function timeline(t) {
 function detail(id, keep = false) {
   const t = ticket(id);
   if (!t || !canRead(t)) return;
-  const readOnly = client && !own(t);
+  const readOnly = !canReply(t);
   current = t.id;
   note = false;
   const done = t.s === 3,
@@ -3534,16 +3813,22 @@ function act(action) {
       sampleTab = n;
       render();
       break;
-    case 'openMine':
-      modal.close();
-      navigate();
+    case 'answers':
+      pop('Quick answers',help());
       break;
     case 'portal':
-      navigate();
+      if(hasDesk()) navigate();
       break;
     case 'report':
       reportProblem();
       break;
+    case 'takeShot': awaitCapture(false); break;
+    case 'nativeShot': awaitCapture(true); break;
+    case 'editShot': editScreenshot(); break;
+    case 'closeEditor': editor.close(); break;
+    case 'mask': case 'crop': setTool(a); break;
+    case 'undoShot': edits.pop(); paintEdits(); break;
+    case 'saveShot': saveEdits(); break;
     case 'removeShot':
       clearShot();
       break;
@@ -3564,6 +3849,7 @@ function act(action) {
       navigate('Tickets', channels[n]);
       break;
     case 'switch':
+      modal.close();
       client = !client;
       mode = 'list';
       navigate();
@@ -3578,6 +3864,7 @@ function act(action) {
       navigate(page);
       break;
     case 'scope':
+      if(!canBrowse())return;
       companyView = canBrowse() && !companyView;
       query='';tab=0;render();
       break;
@@ -3674,7 +3961,7 @@ function act(action) {
     case 'guide':
       pop(
         'Try the help desk',
-        `<div class="guide"><h3>1. Report a problem</h3><p>In Client view, open Attendance, Payroll or Time off. Choose Help → Report a problem. Describe the problem and optionally add a screenshot. The form includes the module, screen, company, reporter and time. Only sample information belongs in this demo.</p><p>Use My tickets to see the result. Use the name at the top to try a different user. Choose an administrator to edit Ticket access. HR leads and administrators can see company tickets by default. Only HR leads can raise tickets by default.</p><h3>2. Collect existing requests</h3><p>In Team view, choose Import. Paste a WhatsApp message or copy issue rows from Excel. Nothing is connected or sent outside this browser.</p><h3>3. Work together</h3><p>Assign a ticket, write a private note or send a reply. Drag a ticket on the board or change its status in the ticket. Choose Resolve to share the fix.</p><h3>4. Check the result</h3><p>Return to Client view to rate the fix or reply to reopen. Updates are due in 1, 4, 8 or 24 hours from urgent to low. Waiting pauses reminders.</p><p>Use fictional data only. Both roles share this browser’s storage. Press / to search, N for a new ticket and Esc to close a window.</p>${btn('confirm', 'Reset demo data')}</div>`,
+        `<div class="guide"><h3>1. Report a problem</h3><p>In Client view, open Attendance, Payroll or Time off. Choose Help → Report a problem. Describe the problem. Choose Take screenshot to capture just the visible Payobook page. Use Edit to crop it or cover private details before sending. The form includes the module, screen, company, reporter and time. Only sample information belongs in this demo.</p><p>Open Tickets to see the result. Choose Demo roles to try a different user or switch to Team view. Choose an administrator to edit Ticket access. HR leads and administrators can see company tickets by default. Only HR leads can raise tickets by default. With neither permission there is no ticket access, even for previous requests.</p><h3>2. Collect existing requests</h3><p>In Team view, choose Import. Paste a WhatsApp message or copy issue rows from Excel. Nothing is connected or sent outside this browser.</p><h3>3. Work together</h3><p>Assign a ticket, write a private note or send a reply. Drag a ticket on the board or change its status in the ticket. Choose Resolve to share the fix.</p><h3>4. Check the result</h3><p>Return to Client view to rate the fix or reply to reopen. Updates are due in 1, 4, 8 or 24 hours from urgent to low. Waiting pauses reminders.</p><p>Use fictional data only. Both roles share this browser’s storage. Press / to search, N for a new ticket and Esc to close a window.</p>${btn('confirm', 'Reset demo data')}</div>`,
       );
       break;
     case 'confirm':
@@ -3721,7 +4008,8 @@ function act(action) {
       uid = ticket(n).u;
       navigate();
       modal.close();
-      detail(n);
+      if(canRead(ticket(n)))detail(n);
+      else toast('This role has no ticket access.');
       break;
     case 'take':
       assign(ticket(n), 'a', 1);
@@ -3741,7 +4029,7 @@ function act(action) {
         );
       break;
     case 'rate':
-      if (!client || !own(t) || t.s!==3) return;
+      if (!client || !canReply(t) || t.s!==3) return;
       t.score = n;
       finish('Feedback saved');
       break;
@@ -3918,6 +4206,7 @@ document.addEventListener('submit', async (e) => {
   try {
     if (f.querySelector('textarea[required]') && !f.querySelector('textarea').value.trim())
       throw Error('Please enter a message.');
+    if(capturing || editor.open) return;
     if (submit) submit.disabled = true;
     switch (f.id) {
       case 'screenReport':
@@ -3926,7 +4215,8 @@ document.addEventListener('submit', async (e) => {
       case 'accessForm':
         if(!canConfigure()) throw Error('Only company administrators can save ticket access.');
         data.access[cid]=readAccess(f);
-        companyView=false;
+        companyView=canBrowse();
+        if(!hasDesk()) page='Product';
         finish('Ticket access saved for '+data.clients[cid][0]);
         break;
       case 'newclient':
@@ -3939,7 +4229,10 @@ document.addEventListener('submit', async (e) => {
       case 'create': {
         if(!canRaise())throw Error('Your administrator can check your ticket access.');
         const c=client?cid:+d.c, u=client?uid:+d.u;
+        const file=shot;
         const files = await attachment(d.file);
+        if(client && file) files.push(...await shotFiles(file));
+        if(!modal.open || !f.isConnected || !canRaise() || file!==shot) return;
         if (d.existing) {
           const t = ticket(d.existing);
           if (!t || !canAppend(t,c,u)) throw Error('Choose an open ticket for this person.');
@@ -3987,7 +4280,7 @@ document.addEventListener('submit', async (e) => {
         break;
       }
       case 'reply':
-        if(client && !own(ticket(current)))throw Error('Only the person who opened this ticket can reply.');
+        if(!canReply(ticket(current)))throw Error('Only the person who opened this ticket can reply.');
         respond(ticket(current), d.text.trim(), client ? 0 : 1, await attachment(d.file), !client && note);
         finish(note ? 'Private note saved' : 'Reply saved');
         break;
@@ -4034,6 +4327,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (!e.metaKey && !e.ctrlKey && e.key === 'n') {
     e.preventDefault();
+    if(!canRaise())return;
     if(client && page==='Product') reportProblem();
     else create();
   }
