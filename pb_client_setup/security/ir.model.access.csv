@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cs_area_admin,Set-up area administrator,model_pb_cs_area,base.group_system,1,1,1,1
+access_cs_question_admin,Set-up question administrator,model_pb_cs_question,base.group_system,1,1,1,1
+access_cs_contact_admin,Set-up contact administrator,model_pb_cs_contact,base.group_system,1,1,1,1
+access_cs_plan_admin,Set-up plan administrator,model_pb_cs_plan,base.group_system,1,1,1,1
+access_cs_plan_area_admin,Set-up plan_area administrator,model_pb_cs_plan_area,base.group_system,1,1,1,1
+access_pb_cs_answer_admin,Client answers,model_pb_cs_answer,base.group_system,1,1,1,1
+access_pb_cs_answer_file_admin,Files for a question,model_pb_cs_answer_file,base.group_system,1,1,1,1
+access_cs_review_admin,Review set-up requirements,model_pb_cs_requirement,base.group_system,1,0,0,0
+access_cs_channel_admin,Conversation types,model_pb_cs_channel,base.group_system,1,1,1,0

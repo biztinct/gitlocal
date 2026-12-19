@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <!-- The box: a real button. Blank when empty (no placeholder time). A time
+       that came from the clock is greyed and locked and never opens. -->
+  <t t-name="pb_wf_kit.WfTimeBox">
+    <span t-if="props.locked" class="wf-tbox is-locked" role="text"
+          t-att-title="props.lockedTitle" t-att-aria-label="props.label + ': ' + text">
+      <span class="wf-tbox__v" t-esc="text"/>
+      <span class="wf-tbox__ic" aria-hidden="true" t-out="ic('lock', 12)"/>
+    </span>
+    <button t-else="" type="button" t-ref="box"
+            t-attf-class="wf-tbox {{ isBlank ? 'is-blank' : '' }} {{ props.invalid ? 'is-invalid' : '' }}"
+            aria-haspopup="dialog" t-att-aria-label="props.label + (text ? ': ' + text : '')"
+            t-att-aria-invalid="props.invalid ? 'true' : 'false'"
+            t-att-disabled="props.disabled"
+            t-on-click="open" t-on-keydown="onKeydown">
+      <span class="wf-tbox__v" t-esc="text"/>
+      <span class="wf-tbox__ic" aria-hidden="true" t-out="ic('clock', 13)"/>
+    </button>
+  </t>
+
+  <t t-name="pb_wf_kit.WfTimePicker">
+    <div class="wf-tp" t-ref="root" role="dialog" t-att-aria-label="props.label">
+      <div t-attf-class="wf-tp__v {{ value === null ? 'is-blank' : '' }}" aria-live="polite" t-esc="display"/>
+      <div class="wf-tp__h" t-esc="t.hour"/>
+      <div class="wf-tp__g h" role="group" t-att-aria-label="t.hour" t-on-keydown="onGridKey">
+        <button t-foreach="HOURS" t-as="h" t-key="h" type="button"
+                t-attf-class="{{ s.h === h ? 'on' : '' }}" t-att-aria-pressed="s.h === h ? 'true' : 'false'"
+                t-att-tabindex="hourTab(h)"
+                t-on-click="() => this.setHour(h)" t-esc="pad2(h)"/>
+      </div>
+      <div class="wf-tp__h" t-esc="t.minute"/>
+      <div class="wf-tp__g m" role="group" t-att-aria-label="t.minute" t-on-keydown="onGridKey">
+        <button t-foreach="MINUTES" t-as="m" t-key="m" type="button"
+                t-attf-class="{{ s.h !== null and s.m === m ? 'on' : '' }}"
+                t-att-aria-pressed="s.h !== null and s.m === m ? 'true' : 'false'"
+                t-att-disabled="s.h === null" t-att-tabindex="minuteTab(m)"
+                t-on-click="() => this.setMinute(m)" t-esc="pad2(m)"/>
+      </div>
+      <div class="wf-tp__nudge">
+        <button type="button" t-att-disabled="value === null" t-on-click="() => this.nudge(-1)" t-esc="t.earlier"/>
+        <button type="button" t-att-disabled="value === null" t-on-click="() => this.nudge(1)" t-esc="t.later"/>
+      </div>
+      <div class="wf-tp__ap" role="group" aria-label="AM or PM">
+        <button type="button" t-attf-class="{{ s.ap === 'AM' ? 'on' : '' }}"
+                t-att-aria-pressed="s.ap === 'AM' ? 'true' : 'false'" t-on-click="() => this.setAp('AM')">AM</button>
+        <button type="button" t-attf-class="{{ s.ap === 'PM' ? 'on' : '' }}"
+                t-att-aria-pressed="s.ap === 'PM' ? 'true' : 'false'" t-on-click="() => this.setAp('PM')">PM</button>
+      </div>
+      <div class="wf-tp__foot">
+        <button type="button" class="wf-tp__clear" t-on-click="clear" t-esc="t.clear"/>
+        <button type="button" class="wf-tp__done" t-on-click="done">
+          <span aria-hidden="true" t-out="ic('check', 14)"/><span t-esc="t.done"/>
+        </button>
+      </div>
+    </div>
+  </t>
+
+</templates>

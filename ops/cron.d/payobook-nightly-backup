@@ -1,0 +1,5 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# A bare percent sign ends a cron command: it must stay escaped (missed backup, 17 Dec 2026).
+# 01:15 AEDT / 00:15 AEST. Run backup and maintenance in sequence.
+15 14 * * * root systemd-run --quiet --wait --pipe --collect --unit=payobook-maintenance -p CPUQuota=20\% -p Nice=19 -p IOSchedulingClass=idle /bin/bash /odoo/ops/daily_maintenance.sh >> /var/log/payobook-nightly-backup.log 2>&1

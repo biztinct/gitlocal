@@ -1,0 +1,2246 @@
+# Translation of Payobook Server.
+# This file contains the translation of the following modules:
+# 	* pb_contracts
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 23:11+0000\n"
+"PO-Revision-Date: 2026-12-08 23:11+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%(name)s must be between %(low)s and %(high)s."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%(saved)s saved, %(refused)s left alone."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "%(who)s: answers confirmed."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s answers confirmed."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "%s answers to check"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s cannot be changed here — it is read-only on this contract."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s cannot be changed here."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s cannot be left empty — fill it in before saving."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s changes"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "%s changes need a look"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s changes saved."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "%s contracts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s holds an amount, not text — type a number instead."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s holds text, not an amount — type the words instead."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid ""
+"%s is filled automatically from a mapping, so it cannot be removed here."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "%s%% of the way through the band"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "'%(value)s' is not a date — type it as 2026-06-01."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "'%(value)s' is not a number — type an amount like 1500000."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "'%(value)s' is not a whole number — type a number like 2."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "'%(value)s' is not one of the choices — use %(list)s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "'%s' is not a whole number — type a number like 2."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "0 is the bottom of the band and 100 the top."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "1 answer confirmed."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "1 answer to check"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "1 change"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "1 change needs a look"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "1 change saved."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "1 contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid ""
+"A change like this usually starts a new contract. This one is saved onto the"
+" contract you are looking at."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid ""
+"A contract is the agreement payroll is worked out from. Add the first one."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "A contract must always have a monthly wage — type one before saving."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "A contract must always have a start date — pick one before saving."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid ""
+"A contract must always have a working schedule — pick one before saving."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid ""
+"A contract must always have an employee category — pick one before saving."
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__target_model
+msgid "About which kind of record"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__target_id
+msgid "About which record"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Above the band"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Action failed."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Activating…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Active, expiring and historical contracts across your workforce."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Add a component"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Advance"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_detail.xml:0
+msgid "Advanced form"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "All %s look right"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "All contracts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "All correct"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Answers Payobook filled in by itself"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Answers to check"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__applied_at
+msgid "Applied At"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__approval_request_id
+msgid "Approval"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__approval_state
+msgid "Approval status"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Approvals"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Apr"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__user_id
+msgid "Asked by"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__seat_user_ids
+msgid "Asked to decide"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Aug"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Average wage"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Back pay"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Back pay worked out for an earlier period"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_detail.xml:0
+msgid "Back to Contracts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Being prepared"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Below the band"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Between %(low)s and %(high)s."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Build from a total"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Cancel"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid ""
+"Cancel %s's contract? It will be marked as cancelled and will stop feeding "
+"pay runs."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Cancel it"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Cancel this contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Cancelled"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Cancelling…"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__applied
+msgid "Carried out"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Change"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Change a contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Change pay"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Change pay scheme"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Changed on the contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Changed on the contract screen"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Changes what they are paid"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Checked %s contracts."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Checked 1 contract."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Checked by %s, no change"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Choose who is paid by what"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model,name:pb_contracts.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Components"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Components are the named amounts a pay run reads off a contract."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Components changed"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid ""
+"Components follow the scheme that pays somebody, so until\n"
+"                  one does there is nothing here to show."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Confirm %s contracts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Confirm 1 contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid ""
+"Confirm the answers Payobook filled in on %(n)s contracts (%(names)s)? "
+"Nothing is changed; each answer is marked as checked by you."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid ""
+"Confirm the answers Payobook filled in on 1 contract (%s)? Nothing is "
+"changed; each answer is marked as checked by you."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Confirm the filled-in answers"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid ""
+"Confirms every answer Payobook filled in on this contract. Nothing is "
+"changed."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+#: model:ir.actions.client,name:pb_contracts.action_pb_contract_detail
+msgid "Contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Contract category"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Contract change · %s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Contract ends"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Contract not found"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Contract starts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Contract status"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_detail.xml:0
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+#: model:ir.actions.client,name:pb_contracts.action_pb_contracts
+msgid "Contracts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Cost centre"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Could not load this contract."
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Dates"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Days to contract end"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Dec"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Department"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Dependants"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Discard"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__display_name
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contracts__display_name
+#: model:ir.model.fields,field_description:pb_contracts.field_res_company__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Do not add this component"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Done."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Draft"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Earliest end date first"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+#: code:addons/pb_contracts/static/src/xml/contract_detail.xml:0
+msgid "Employee"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Employee category"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Employment status"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Empty"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "End this contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Ended"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Ended %s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Ended %s days ago"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Ending soon"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Ending within 30 days"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Ends"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Ends in %s days"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Ends today"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Ends within 30 days"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid ""
+"Every answer Payobook filled in by itself has been confirmed or changed by a"
+" person."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Every change made from now on is listed here."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Expired"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Expiring within 30 days"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__facts_json
+msgid "Facts (JSON)"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Feb"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Filled from the component's default"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Filled in by Payobook from the scheme's usual answer"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Filled in by Payobook · checked by %(who)s on %(when)s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Filled in by Payobook · not checked"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Filled in by Payobook, not checked"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Finance approver"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "From a pay data file"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "From the connected system"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid ""
+"From the usual answers of the scheme that pays each person. Confirm the ones"
+" that are right; change the rest."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "From this pay run"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Full form"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Gross, before deductions."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "HR lead"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "HR responsible"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__title_text
+msgid "Headline"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Held on this contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid ""
+"Held on this contract, but not used by\n"
+"                    the scheme that pays this person."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Highest wage first"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "History"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__snapshot_json
+msgid "How it looked at the time (JSON)"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__id
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contracts__id
+#: model:ir.model.fields,field_description:pb_contracts.field_res_company__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "In force"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "It looks right"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Jan"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Job position"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Jul"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Jun"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Keep editing"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Keep it running"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Kind of contract"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Leave"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Leave empty"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Leave empty for an open-ended contract."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_detail.xml:0
+msgid "Lifecycle"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Loading contracts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Loading contracts…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_detail.xml:0
+msgid "Loading contract…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Location"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Looks right"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Mar"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "May"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Monthly pay"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Monthly wage"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "New contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "New monthly pay"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "New — not saved yet"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Newest start first"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Next step"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "No"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "No category"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "No choice matches that."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "No contracts match these filters"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "No contracts yet"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "No department"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "No end date"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "No job position"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "No pay structure"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "No payroll scheme pays this person yet."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "No start date"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "No trial period"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Not fed by anything"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Not running"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Nothing changed — that step could not be taken. %s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Nothing has changed on this contract yet."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid ""
+"Nothing is stored on the contract itself, and nothing is feeding these "
+"components yet."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid ""
+"Nothing is stored on the contract itself. Every component below is filled "
+"when a pay run %s."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid ""
+"Nothing is stored on the contract itself. Most of the components below are "
+"filled when a pay run %s."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Nothing matches — and nothing is created from here."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Nothing matches “"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Nothing to check"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Nothing to save."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Nothing was left to check."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Nothing was saved — %s could not be used."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Nothing was saved — the change could not be sent. %s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Nothing was saved."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Nov"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Oct"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Oldest start first"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Open full contract list →"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Open this payroll scheme"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Open-ended"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Opening the contract…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Opens the full contract screen, where this happens"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Other values on this contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Paid"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Paid by"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Past its end date"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Pay band"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Pay structure"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model,name:pb_contracts.model_pb_contracts
+msgid "Payobook contracts cockpit data"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Payobook could not open this contract just now. Try again in a moment."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Payobook could not save this change. Nothing was changed for it."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Payobook filled in %s answers for this contract."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Payobook filled in 1 answer for this contract."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid ""
+"Payobook filled these in from the scheme's usual answers. Open the contract "
+"to check or change them."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Payroll rules"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Person"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Person, A to Z"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Pick %s from the list."
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model,name:pb_contracts.model_pb_contract_proposal
+msgid "Proposed contract change"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Re-activate"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__name
+msgid "Reference"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Regular"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Remove a filter above, or start again from every contract."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Remove this component from the contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Renew"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Renew contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Running"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Salary journal"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Salary structure"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Save %(ok)s · leave %(bad)s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Save %s changes"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Save 1 change"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Save or discard your changes first, then confirm the answers."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Save or discard your changes first."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Saved."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Saves onto this contract. Ctrl+Enter does the same."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "Search person, reference, structure, job…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "See the request"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Sent for approval."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Sep"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Set running"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Show"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Show all contracts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Showing"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Showing %(shown)s of %(total)s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Social insurance participation"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Started"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Started this month"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Starts"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__state
+msgid "State"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Status"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Tax number"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Tenure"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Terminate"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid ""
+"Terminate %s's contract? It will be marked as ended today and will stop "
+"feeding pay runs."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Terminating…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Terms"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "That choice no longer exists."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "That component is no longer on this contract."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "That component no longer exists."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "That contract is no longer here."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "That is not something this screen can change, so it was left alone."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "The answers could not be confirmed just now. Try again in a moment."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "The connection may have dropped. Your filters are kept."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "The contract could not be changed."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "The contract list could not load"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid ""
+"The contract list could not load. Check your connection, then press Try "
+"again."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "The list of answers could not be read just now. Try again in a moment."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "The money"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid ""
+"The next pay run will replace this with the answer from its own period."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid ""
+"The next pay run will replace this with the value from the connected system."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid ""
+"The next pay run will replace this with the value from the pay data file."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid ""
+"The next pay run will work this value out with a formula and replace what "
+"you type."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid ""
+"The steps above the list: running contracts ending within 30 days are "
+"\"Ending soon\", the rest are \"Running\"."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "These pay lines could not be filled in here: %s"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid ""
+"They came from the usual answers of the scheme that pays this person. Change"
+" any that are wrong, then confirm the rest."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "This component"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "This contract already has %s."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "This contract carries no components."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "This contract has been cancelled."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "This contract has been ended."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "This contract is now running."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "To check"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Trial ends"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Trial period ends"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "Try again"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Type to filter…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Type to search…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Typed in Payobook"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "Undo"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Union participation"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Unsaved changes"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Visible to payroll managers only"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Waiting for approval: %(scheme)s from %(date)s"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__result_json
+msgid "What happened (JSON)"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__kind
+msgid "What is being asked for"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__amount
+msgid "What it is worth"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__payload_json
+msgid "What was asked for (JSON)"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__scope_label
+msgid "Where"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__scope_json
+msgid "Where it applies (JSON)"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "Where it is"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Where the pay sits in the band"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Where they sit"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Who is paid by what is not switched on for this company."
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__subject_json
+msgid "Who it is about (JSON)"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__note
+msgid "Why"
+msgstr ""
+
+#. module: pb_contracts
+#: model:ir.model.fields,field_description:pb_contracts.field_pb_contract_proposal__block_note
+msgid "Why it could not be carried out"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Work back from take-home"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Worked out by a formula"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/contract_approval.py:0
+msgid "Working hours"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "Working schedule"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_detail.js:0
+msgid "Working…"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "Yes"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid ""
+"You can look at contracts but not change them. Ask an HR manager to make "
+"this change."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "You can see this contract but not change it. An HR manager can."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid ""
+"You cannot confirm the answers on a contract. Ask an administrator for the "
+"right to change contracts."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid ""
+"You do not have access to contracts. Ask an administrator for the HR or "
+"Payroll Officer role."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "You have %s unsaved changes on this contract. Leave them?"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "You have 1 unsaved change on this contract. Leave it?"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "contracts"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "d"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "monthly"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "more"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "not filled in yet"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "of"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "one change"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "reads a pay data file"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "reads its own period"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "reads the connected system"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "somebody"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contracts.py:0
+msgid "state"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contract_360.js:0
+msgid "this person"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "usually starts a new contract"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contract_360.xml:0
+msgid "was"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-python
+#: code:addons/pb_contracts/models/pb_contract_360.py:0
+msgid "works the value out with a formula"
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/xml/contracts.xml:0
+msgid "”. Check the spelling, or search by person, reference or structure."
+msgstr ""
+
+#. module: pb_contracts
+#. odoo-javascript
+#: code:addons/pb_contracts/static/src/js/contracts.js:0
+msgid "…and %s more"
+msgstr ""

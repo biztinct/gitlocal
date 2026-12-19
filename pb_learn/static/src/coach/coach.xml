@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- The launcher and the drawer.
+
+     Note what is NOT here: no backdrop, no o_dialog, no focus trap. The screen
+     behind the drawer stays readable and clickable, because the whole reason
+     someone opens this is that they are stuck on that screen.
+
+     The launcher is bottom-right, stacked ABOVE PayAI's pill and (until the
+     deploy-time uninstall) the retired guided-tour module's
+     FAB — see coach.scss. Those two are not modified and not hidden: a demo
+     user gets all three, deliberately. -->
+<t t-name="pb_learn.CoachHost">
+    <!-- `data-place` is the subscription to tab changes (LEARN REFRESH
+         step 1): reading `placeKey` here is what re-renders the helper when
+         the hub on screen switches tab, drawer open or not. -->
+    <!-- PAYAI CALM P1 — `onGuideInput` is delegated from the root: the
+         Fields card's find box now sits in a card in the chat (it acts only
+         on that box; every other input passes through untouched). -->
+    <div class="lrn-coachhost" t-on-click="onClick" t-on-input="onGuideInput" t-att-data-place="placeKey">
+
+        <!-- The Coach is on EVERY screen, so it cannot borrow the Journey's
+             sprite: off the Journey the launcher rendered as a blank circle
+             with no icon at all. Same symbols, injected wherever it mounts. -->
+        <t t-call="pb_learn.IconSprite"/>
+
+        <!-- THE ONE HELPER. The only floating control in the corner: PayAI's
+             pill stands down when this module is installed and its chat is
+             the drawer below (ONECHAT: one chat, called PayAI). `helper-orb`
+             is the tour's last stop. -->
+        <button class="lrn-fab" t-on-click="toggle" data-coach="helper-orb"
+                t-att-class="{ open: state.open }"
+                t-att-aria-expanded="state.open"
+                aria-haspopup="dialog"
+                t-att-title="state.open ? '' : launcherTitle"
+                t-att-aria-label="state.open ? closeLabel : launcherLabel">
+            <span class="lrn-fabcore" aria-hidden="true">
+                <svg class="lrn-ic"><use t-attf-href="#lrn-i-#{state.open ? 'x' : 'sparkles'}"/></svg>
+            </span>
+            <span class="lrn-fablabel" t-if="!state.open" t-esc="launcherLabel"/>
+            <kbd class="lrn-fabkey" t-if="!state.open" aria-hidden="true">?</kbd>
+        </button>
+
+        <!-- LEARN v3 — one moment card above the button: a milestone, the
+             month-end nudge, or "first time on this screen". -->
+        <div class="lrn-momenthost" t-if="state.moment and !state.open" t-out="momentHTML"/>
+
+        <aside class="lrn-drawer" t-if="state.open" role="dialog"
+               t-att-class="{ 'lrn-still': isStill, 'lrn-has-chat': !!chat, 'lrn-has-guide': guideShown, 'lrn-dockable': guideOn and state.dock === 'dock', 'lrn-lp-on': lpFront, 'lrn-lp-paused': lpPaused }"
+               t-att-aria-label="coachName">
+            <!-- PAYAI CALM P1 (owner decision D1/D2) — ONE header, left to
+                 right: mark · PayAI · the place chip · (space) · Screen guide ·
+                 More · Close. Language and dock / float live in More. Every
+                 control is a declared data-act handled by the root's one
+                 delegated click handler: a direct t-on-click here once did not
+                 fire and cost three rounds to notice (ledger C2). -->
+            <header class="lrn-dhead">
+                <span class="lrn-dtitle">
+                    <span class="lrn-dmark" aria-hidden="true">
+                        <svg class="lrn-ic"><use href="#lrn-i-sparkles"/></svg>
+                    </span>
+                    <span class="lrn-dname"><b t-esc="coachName"/></span>
+                </span>
+                <!-- Where the helper thinks you are, always: the pin and the
+                     short name in the chip, the whole place ("Pay Run › Runs")
+                     as its tooltip. "On:" is read out but not drawn: at 420 px
+                     beside the worded pill it left no room for the name (B15
+                     walk, Vietnamese "Đang ở:" showed only "Đ…"). -->
+                <span t-if="screenLabel" class="lrn-dplace" t-att-title="screenLabel" t-key="screenLabel">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-map-pin"/></svg>
+                    <span class="lrn-dplacetx"><span class="lrn-sr"><t t-esc="onScreenText"/> </span><b t-esc="shortPlace"/></span>
+                </span>
+                <span class="lrn-dsp"/>
+                <!-- While a lesson plays the pill gives way to "Ask a
+                     question": the chat comes back, the lesson waits. -->
+                <button t-if="lpFront" type="button" class="lrn-btn sm lrn-lpask" data-act="c-lpask">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-message-circle"/></svg>
+                    <span t-esc="askQuestionLabel"/>
+                </button>
+                <!-- "Screen guide": the guide for this screen, dropped into the
+                     chat as a card (Guide off: Explain this screen). -->
+                <button t-elif="covered or guideShown" type="button" class="lrn-gpill" data-act="c-guide"
+                        t-att-title="pillHint" t-att-aria-label="pillLabel">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-book-open"/></svg>
+                    <span class="lrn-gpilltx" t-esc="pillLabel"/>
+                </button>
+                <!-- ONECHAT OC2 — More: the language row, dock / float (Guide on,
+                     ≥ 1280 px), read answers aloud, clear the conversation,
+                     practice mode, use my voice. The menu is built in coach.js
+                     so every control in it is a declared data-act; arrows move
+                     through it, Escape closes it first. -->
+                <span class="lrn-menuhost" t-on-keydown="onMenuKey">
+                    <button class="lrn-btn sm ghost lrn-hbtn" data-act="c-more"
+                            aria-haspopup="menu" t-att-aria-expanded="menu.open ? 'true' : 'false'"
+                            t-att-aria-label="moreLabel" t-att-title="moreLabel">
+                        <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-ellipsis"/></svg>
+                    </button>
+                    <t t-out="menuHTML"/>
+                </span>
+                <button class="lrn-btn sm ghost lrn-hbtn" data-act="c-close"
+                        t-att-aria-label="closeLabel" t-att-title="closeLabel">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
+                </button>
+            </header>
+
+            <!-- The status strip, only when there is a status: a lesson paused
+                 behind the chat ("Lesson paused · Step n of N", Continue), or a
+                 walkthrough playing beside the drawer ("Playing", Stop). -->
+            <div t-if="stripShown" class="lrn-dstrip" t-out="stripHTML"/>
+
+            <!-- ONECHAT OC2 — ONE CHAT. No tab strip, no "Your next step".
+                 PayAI's embedded chat draws the stream and the composer and
+                 is handed this drawer's guide, context card and practice
+                 doors through `helper`. The `lang` prop is what re-renders
+                 it on a language flip (helper never changes identity). It is
+                 mounted while the drawer is open and unmounted on close, so a
+                 recording in progress is discarded with it.
+                 PAYAI CALM P1 — nothing sits between the header and the chat
+                 any more: the Guide's parts arrive IN the chat as cards. The
+                 one exception is a lesson playing: it takes the body, and the
+                 chat stays MOUNTED behind it (hidden by CSS, so a draft or a
+                 recording survives) until "Ask a question", Leave or Finish. -->
+            <div t-if="lpFront" class="lrn-guide lrn-lpane" t-out="lpPaneHTML"/>
+            <t t-if="chat">
+                <t t-component="chat.Component" helper="helper" lang="state.lang"
+                   screen="state.screen || ''" place="chatPlace" close="closeHelper"/>
+            </t>
+            <!-- No PayAI chat for this person: the same router, guide-only,
+                 in a stream of this drawer's own. No microphone here (voice
+                 needs the assistant's speech service). -->
+            <t t-else="">
+                <!-- The opening card while nothing has been said; then each
+                     turn as its own stable Markup (ledger C1), so a redraw for
+                     another reason leaves a card's find box and its scroll
+                     alone. -->
+                <div class="lrn-dbody lrn-stream" aria-live="polite">
+                    <t t-if="!state.ready or !state.turns.length" t-out="bodyHTML"/>
+                    <t t-else="">
+                        <!-- PAYAI CALM P2 (S1) — two or more history rows at
+                             the top fold under one "Earlier · N answers" pill
+                             (the PayAI chat does the same). The fold is always
+                             the stream's first rows: drawn before the loop. -->
+                        <t t-set="fold" t-value="foldLocal"/>
+                        <t t-if="fold" t-out="fold.html"/>
+                        <t t-foreach="state.turns" t-as="turn" t-key="turn.id">
+                            <t t-if="!(fold and fold.ids.includes(turn.id))" t-out="turnMarkup(turn)"/>
+                        </t>
+                    </t>
+                </div>
+                <!-- PAYAI CALM P2 (S2) — one line of quiet questions directly
+                     above the typing box, once the person has asked something
+                     on this screen. Never "Screen guide" (owner decision D3). -->
+                <t t-set="srow" t-value="rowLocal"/>
+                <t t-if="srow" t-out="srow"/>
+                <form class="lrn-dask lrn-composer" t-on-submit="onSubmit">
+                    <textarea t-ref="input" rows="1" data-coach="helper-composer"
+                              t-att-value="state.question" t-on-input="onInput"
+                              t-on-keydown="onComposerKey" t-att-disabled="state.busy"
+                              t-att-placeholder="askPlaceholder" t-att-aria-label="askPlaceholder"/>
+                    <button class="lrn-btn sm pri lrn-send" type="submit"
+                            t-att-disabled="state.busy or !state.question.trim()"
+                            t-att-aria-label="sendLabel" t-att-title="sendLabel">
+                        <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-send"/></svg>
+                    </button>
+                </form>
+            </t>
+        </aside>
+    </div>
+</t>
+
+</templates>

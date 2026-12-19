@@ -1,0 +1,565 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leave set-up · one place · Payobook design preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: dark bar (3 views) · ONE guided studio frame (steps | one decision | try it + checks) · drawer for one kind. Sample data only. */
+:root{
+  --bg:#F5F4FA; --bg2:#FAF9FD; --card:#FFFFFF; --ink:#1C1A2E; --muted:#5F5B78; --faint:#8E8AA6; --line:#E4E1F2;
+  --p:#5A4BB0; --p-dark:#43378A; --p-soft:#EEEBFA; --on-p:#FFFFFF;
+  --ok:#1F7A4D; --ok-soft:#E5F4EC; --warn:#B4541A; --warn-soft:#FDEFE4; --off:#77738F; --off-soft:#EFEEF5;
+  --bad:#B3261E; --bad-soft:#FBE9E7;
+  --bar:#211D3A; --bar-ink:#E9E6F7; --bar-muted:#A9A4C8; --night:#211D3A; --night2:#2F2A52; --night-ink:#ECEAF6; --night-muted:#B3AED2;
+  --shadow:0 18px 44px rgba(40,30,90,.16);
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --head:"Manrope","Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--body)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,h4{font-family:var(--head);margin:0}
+p{margin:0} small{font-size:12.5px;color:var(--muted)}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:16px}
+.bar{background:var(--bar);color:var(--bar-ink);position:sticky;top:0;z-index:30}
+.bar .wrap{display:flex;gap:14px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar h1{font-size:15px;font-weight:700;margin-right:auto}
+.bar h1 span{font-weight:500;color:var(--bar-muted)}
+.tabs{display:flex;gap:4px}
+.tabs button{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:500;color:var(--bar-muted)}
+.tabs button.on{background:#5A4BB0;color:#fff}
+.intro{padding-block:20px 14px}
+.intro h2{font-size:25px;font-weight:800;letter-spacing:-.01em}
+.intro p{margin-top:6px;color:var(--muted);max-width:86ch;font-size:15px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn.solid{background:var(--p);color:var(--on-p)} .btn.solid:hover{background:var(--p-dark)}
+.btn.ghost{border:1px solid var(--line);color:var(--p-dark);background:var(--card)} .btn.ghost:hover{background:var(--p-soft)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.link{color:var(--p);font-weight:600;font-size:13px;display:inline-flex;gap:5px;align-items:center}
+.link:hover{text-decoration:underline}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.def{background:var(--off-soft);color:var(--off)} .pill.p{background:var(--p-soft);color:var(--p-dark)}
+
+.frame{border:1px solid var(--line);border-radius:16px;background:var(--bg2);overflow:hidden;box-shadow:var(--shadow);margin-bottom:28px}
+.ftop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.crumb{color:var(--muted);font-size:13px;margin-right:auto} .crumb b{color:var(--ink)}
+.studio{display:grid;grid-template-columns:230px minmax(0,1fr) 310px;gap:20px;padding:20px 16px;min-height:660px}
+@media(max-width:1080px){.studio{grid-template-columns:1fr}}
+.rail{display:flex;flex-direction:column;gap:2px}
+.rg{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:2px 8px 6px}
+.step{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;width:100%}
+.step:hover{background:var(--p-soft)}
+.step.cur{background:var(--card);box-shadow:0 2px 10px rgba(40,30,90,.10)}
+.step .num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--off-soft);color:var(--muted);font-size:11.5px;font-weight:700;flex:none}
+.step.cur .num{background:var(--p);color:var(--on-p)}
+.step.done .num{background:var(--ok-soft);color:var(--ok)} .step.warn .num{background:var(--warn-soft);color:var(--warn)}
+.step span{display:flex;flex-direction:column;min-width:0}
+.step b{font-size:13.5px;font-weight:600}
+.step.done small{color:var(--ok)} .step.warn small{color:var(--warn)}
+.railnote{margin:14px 8px 0;padding:10px;border-radius:10px;background:var(--p-soft);color:var(--p-dark);font-size:12.5px}
+
+.mid{min-width:0;display:flex;flex-direction:column;gap:12px}
+.mid h3{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.mid .lead{color:var(--muted);max-width:64ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.find{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);flex:1 1 180px;max-width:260px}
+.find input{border:0;background:none;flex:1;min-width:0;outline:0;font-size:13px}
+.chipf{padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:12.5px;font-weight:600;color:var(--muted)}
+.chipf.on{background:var(--p);border-color:var(--p);color:var(--on-p)}
+
+table.k{width:100%;border-collapse:collapse}
+table.k th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.k td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.k tr:last-child td{border-bottom:0}
+table.k tbody tr{cursor:pointer} table.k tbody tr:hover{background:var(--bg2)}
+table.k td b{font-weight:600} .cc{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--p-soft);color:var(--p-dark);font-size:11px;font-weight:700;margin-right:8px}
+.pathsel{border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:var(--card);font-size:13px;font-weight:500;max-width:190px}
+.pathsel:hover{border-color:var(--p)}
+.switch{width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s;display:inline-block}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.on{background:var(--p)} .switch.on::after{transform:translateX(16px)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.lanes{grid-template-columns:1fr}}
+.lane{padding:14px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s}
+.lane.over{border-color:var(--p);box-shadow:0 0 0 3px var(--p-soft)}
+.lane header{display:flex;align-items:center;gap:8px}
+.lane header b{font-family:var(--head);font-size:15px;margin-right:auto}
+.chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
+.who{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:9px;background:var(--p-soft);color:var(--p-dark);font-weight:600}
+.who.sent{background:var(--off-soft);color:var(--off)} .who.none{background:var(--ok-soft);color:var(--ok)}
+.who.add{background:var(--warn-soft);color:var(--warn)}
+.chain .ic{color:var(--faint)}
+.kchips{display:flex;gap:6px;flex-wrap:wrap;min-height:30px}
+.kchip{padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);font-size:12.5px;font-weight:500;cursor:grab}
+.kchip:hover{border-color:var(--p)} .kchip.sel{background:var(--p);border-color:var(--p);color:var(--on-p)}
+.kchip.off{opacity:.5}
+.movehere{font-size:12px;font-weight:700;color:var(--p);padding:3px 8px;border:1px dashed var(--p);border-radius:8px}
+.extra{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
+.extra:first-of-type{border-top:0}
+.extra span{flex:1;display:flex;flex-direction:column} .extra b{font-weight:600;font-size:13.5px}
+.extra input[type=number]{width:52px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card);text-align:center}
+.addlane{align-items:center;justify-content:center;text-align:center;border-style:dashed;color:var(--p-dark);background:transparent;min-height:120px}
+.addlane:hover{background:var(--p-soft);border-color:var(--p)} .addlane .ic{width:22px;height:22px}
+.editor{border-color:var(--p);box-shadow:0 0 0 3px var(--p-soft)}
+.editor .who button{display:inline-grid;place-items:center;margin-left:4px;opacity:.7;font-weight:700} .editor .who button:hover{opacity:1} .editor .who button .ic{width:12px;height:12px}
+.kchip.ex{cursor:default;display:inline-flex;gap:5px;align-items:center;border-color:var(--warn);background:var(--warn-soft)} .kchip.ex button{display:grid;place-items:center} .kchip.ex .ic{width:12px;height:12px}
+.ppick .tick{align-items:center} .ppick .tick b{width:110px!important}
+.namedbox{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px;padding:10px;border-radius:10px;background:var(--bg2);border:1px dashed var(--line)} .namedbox .fld{flex:1 1 150px}
+.dfootin{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ppick b{width:auto!important;max-width:170px}
+.sub{font-family:var(--head);font-size:15px;font-weight:700;margin-top:6px}
+
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.try{padding:14px;display:flex;flex-direction:column;gap:10px}
+.try header{display:flex;align-items:center;justify-content:space-between}
+.try h4{font-size:16px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.fld select,.fld input[type=number],.fld input[type=text]{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl{display:flex;flex-direction:column;gap:0;margin-top:2px}
+.tl div{display:flex;gap:10px;padding:8px 0;position:relative}
+.tl i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--p);color:var(--on-p);font-style:normal;font-size:11.5px;font-weight:700;flex:none;z-index:1}
+.tl div:not(:last-child)::before{content:"";position:absolute;left:11.5px;top:30px;bottom:-8px;width:1.5px;background:var(--line)}
+.tl i.z{background:var(--off-soft);color:var(--off)} .tl i.g{background:var(--ok);color:#fff}
+.tl span{display:flex;flex-direction:column} .tl b{font-size:13.5px;font-weight:600}
+.night{background:var(--night);color:var(--night-ink);border-radius:14px;padding:14px}
+.night .eyebrow{color:var(--night-muted)} .night .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.night .tags span{padding:3px 9px;border-radius:99px;background:var(--night2);font-size:12px}
+
+.chk{display:flex;gap:12px;padding:13px 14px;border-top:1px solid var(--line);align-items:flex-start}
+.chk:first-child{border-top:0}
+.chk .bd{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:none;background:var(--warn-soft);color:var(--warn)}
+.chk.info .bd{background:var(--p-soft);color:var(--p)} .chk.stop .bd{background:var(--bad-soft);color:var(--bad)}
+.chk span{flex:1;display:flex;flex-direction:column;min-width:0} .chk b{font-weight:600}
+.allgood{padding:28px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.allgood .ic{width:34px;height:34px;color:var(--ok)}
+.sumrow{display:flex;gap:10px;flex-wrap:wrap}
+.sum{flex:1 1 150px;padding:12px 14px} .sum b{font-family:var(--head);font-size:20px;display:block}
+
+.scrim{position:fixed;inset:0;background:rgba(28,26,46,.35);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--bg2);z-index:60;transform:translateX(102%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-18px 0 44px rgba(40,30,90,.18)}
+.drawer.on{transform:none}
+.dhead{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.dhead h3{font-size:17px;margin-right:auto}
+.dbody{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.sec{padding:14px;display:flex;flex-direction:column;gap:10px}
+.sec h4{font-size:14.5px;display:flex;gap:8px;align-items:center}
+.sec h4 i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--p);color:var(--on-p);font-style:normal;font-size:11px}
+.picks{display:flex;gap:6px;flex-wrap:wrap}
+.pick{padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-weight:500;font-size:13px}
+.pick.on{border-color:var(--p);background:var(--p);color:var(--on-p);font-weight:600}
+.ppick{display:flex;flex-direction:column;gap:6px}
+.ppick button{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+.ppick button.on{border-color:var(--p);box-shadow:0 0 0 3px var(--p-soft)}
+.ppick b{font-size:13px;font-weight:600;width:130px;flex:none}
+.radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+.on>.radio{border:5px solid var(--p)}
+.tick{display:flex;gap:10px;align-items:flex-start}
+.tick .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--faint);flex:none;margin-top:2px;display:grid;place-items:center;color:#fff}
+.tick.on .box{background:var(--p);border-color:var(--p)} .tick .box .ic{width:12px;height:12px;stroke-width:3}
+.tick span{display:flex;flex-direction:column} .tick b{font-weight:600;font-size:13.5px}
+.inlinewarn{display:flex;gap:8px;padding:9px 11px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:12.5px;font-weight:500}
+.dfoot{display:flex;gap:10px;align-items:center;padding:12px 16px;background:var(--card);border-top:1px solid var(--line)}
+.saved{color:var(--ok);font-size:12.5px;font-weight:600;margin-right:auto;display:inline-flex;gap:6px;align-items:center}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;padding-bottom:40px}
+.note{padding:16px;display:flex;flex-direction:column;gap:8px}
+.note h4{font-size:15.5px} .note .was{color:var(--muted)} .note .now{padding:9px 11px;border-radius:10px;background:var(--ok-soft);color:var(--ok);font-weight:500;font-size:13px}
+.mini{border:1px dashed var(--line);border-radius:12px;padding:12px;background:var(--bg2);display:flex;flex-direction:column;gap:8px}
+.gap td,.gap th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.gap th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.gap{width:100%;border-collapse:collapse} .gap td:first-child{font-weight:600;width:24%}
+</style>
+
+<div class="bar"><div class="wrap">
+  <h1>Leave set-up <span>· design preview · sample data</span></h1>
+  <div class="tabs" id="tabs"></div>
+</div></div>
+<div class="wrap" id="app"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+
+<script>
+const IC={
+ umbrella:'<path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>', arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ warn:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ plus:'<path d="M5 12h14"/><path d="M12 5v14"/>', zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+ circleok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', ext:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const STEPS=['Their manager','Their manager\u2019s manager','Department head','The HR team','The payroll team'];
+const PATHS=[
+ {id:'mgr', name:'Manager only', steps:['Their manager'], fixed:true},
+ {id:'both',name:'Manager, then HR', steps:['Their manager','The HR team'], fixed:true},
+ {id:'hr',  name:'HR only', steps:['The HR team'], fixed:true},
+ {id:'none',name:'No approval', steps:[], fixed:true},
+ {id:'c1',  name:'Manager, then department head', steps:['Their manager','Department head']},
+ {id:'c2',  name:'Factory: two managers', steps:['Their manager',STEPS[1]], part:'Factory'},
+];
+let pn=2;
+const PARTS=['Factory','Office','Farm operations'];
+/* a path for one part of the business never replaces a kind's main path: it is an exception on top of it, so nobody is left without a path */
+const onPath=(k,p)=>p.part?k.ex[p.part]===p.id:k.path===p.id;
+function setPath(k,pid){const p=P(pid); if(p.part)k.ex[p.part]=p.id; else k.path=p.id}
+const exTag=k=>{const ps=Object.keys(k.ex);return ps.length?` <small style="color:inherit;opacity:.7">· except ${ps.join(', ')}</small>`:''};
+const STAFF=['Do Thanh Huong','Bui Thi Mai','Vo Duc Anh','Tran Minh Chau','Le Hoang Yen'];
+const STANDIN={};   /* named person -> who is asked when they are away, have left, or are the one asking */
+const lab=s=>STANDIN[s]?`${s} <small style="font-weight:500;color:inherit;opacity:.75">or ${STANDIN[s]}</small>`:s;
+const P=id=>PATHS.find(p=>p.id===id);
+let n=0; const K=(name,c,unit,path,pay,o={})=>({id:++n,name,c,unit,path,pay,hrOnly:false,after:false,doc:false,on:true,policy:false,ex:{},...o});
+const S={
+ view:'new', step:'kinds', edit:null, q:'', country:'All', sel:null, open:null,
+ kinds:[
+  K('Annual leave','VN','Whole days','both','Paid',{policy:true}),
+  K('Sick leave','VN','Half days','mgr','Paid',{after:true,doc:true,policy:true,ex:{Factory:'c2'}}),
+  K('Unpaid leave','VN','Whole days','none','Unpaid'),
+  K('Maternity leave','VN','Whole days','hr','Paid',{doc:true,policy:true}),
+  K('Compensatory days','VN','Hours','mgr','Paid'),
+  K('Work from home','VN','Whole days','none','Paid',{doc:true}),
+  K('Annual leave','ID','Half days','both','Paid',{policy:true}),
+  K('Marriage leave','ID','Whole days','mgr','Not decided yet'),
+  K('Bereavement leave','ID','Whole days','mgr','Paid',{after:true}),
+  K('Annual leave','IN','Whole days','c1','Paid'),
+  K('Garden leave','IN','Whole days','mgr','Paid',{hrOnly:true}),
+  K('Annual leave','SG','Whole days','both','Paid'),
+  K('Study leave','SG','Whole days','hr','Partly paid',{on:false}),
+ ],
+ extras:{long:true,longDays:10,payrun:true,unpaid:false},
+ noMgrSent:false, tradingAdopted:false,
+ ex:{person:0,kind:1,days:3,payrun:false},
+};
+const PEOPLE=[
+ {name:'Nguyen Thi Lan', role:'Packer', mgr:'Tran Minh Chau', mgr2:'Vo Duc Anh', head:'Bui Thi Mai', part:'Factory'},
+ {name:'Pham Quoc Bao', role:'New starter, no manager on record', mgr:null, mgr2:null, head:'Bui Thi Mai', part:'Factory'},
+ {name:'Le Hoang Yen', role:'HR officer', mgr:'Do Thanh Huong', mgr2:null, head:'Do Thanh Huong', part:'Office'},
+];
+const fullName=k=>`${k.name} (${k.c})`;
+
+/* ---------- the one rule: who is asked ---------- */
+function whoIsAsked(k,person,days,payrun){
+  const p=P(k.ex[person.part])||P(k.path), out=[], notes=[];
+  if(k.ex[person.part]) notes.push(`Works in ${person.part}, so the ${person.part} path \u201c${p.name}\u201d is used instead of \u201c${P(k.path).name}\u201d.`);
+  if(p.id==='none'){ return {steps:[],notes:[payrun&&S.extras.payrun?'Payroll is told, because that month’s pay is already being worked out.':null].filter(Boolean)}; }
+  for(const s of p.steps){
+    if(s==='Their manager'){
+      if(person.mgr) out.push({who:person.mgr,why:'Their manager'});
+      else { out.push({who:'The HR team',why:'No manager on record, so HR steps in'}); }
+    } else if(s===STEPS[1]) out.push(person.mgr2?{who:person.mgr2,why:s}:{who:'The HR team',why:'Nobody above their manager on record, so HR steps in'});
+    else if(s==='Department head') out.push(person.head?{who:person.head,why:s}:{who:'The HR team',why:'No department head on record, so HR steps in'});
+    else if(STANDIN[s]) out.push(s===person.name?{who:STANDIN[s],why:`${s} is the one asking, so their stand-in decides`}:{who:s,why:`Named person. If away or gone: ${STANDIN[s]}`});
+    else if(s==='The payroll team') out.push({who:s,why:'Any one person in the payroll team'});
+    else out.push({who:s,why:'Any one person in the HR team'});
+  }
+  const hasHR=()=>out.some(o=>o.who==='The HR team');
+  if(S.extras.long && days>S.extras.longDays && !hasHR()) out.push({who:'The HR team',why:`Extra check: longer than ${S.extras.longDays} days`,add:1});
+  if(S.extras.unpaid && k.pay==='Unpaid' && !hasHR()) out.push({who:'The HR team',why:'Extra check: unpaid leave',add:1});
+  if(S.extras.payrun && payrun) out.push({who:'The payroll team',why:'Extra check: that month’s pay is already being worked out',add:1});
+  const seen=new Set(), steps=out.filter(o=>!seen.has(o.who)&&seen.add(o.who));
+  if(k.hrOnly) notes.push('HR enters this for the person. The HR person who entered it is never the one who approves it.');
+  if(k.doc) notes.push('The form asks for a document before it can be sent.');
+  return {steps,notes};
+}
+
+/* ---------- checks, worked out live from the settings ---------- */
+function checks(){
+  const c=[];
+  for(const k of S.kinds.filter(k=>k.on)){
+    const p=P(k.path);
+    if(k.pay==='Not decided yet') c.push({lv:'stop',t:`${fullName(k)}: pay is not decided`,d:'People can ask for it, but payroll will not know what to pay.',fix:'Decide its pay',run:()=>{S.open=k.id}});
+    if(p.id==='none'&&k.doc) c.push({lv:'warn',t:`${fullName(k)}: a document is asked for, but nobody looks at it`,d:'It is approved at once, so the document is never checked.',fix:'Send it to HR only',run:()=>{k.path='hr'}});
+    if(p.id==='none'&&k.pay==='Unpaid') c.push({lv:'warn',t:`${fullName(k)}: unpaid leave that nobody approves`,d:'It lowers someone’s pay with no one signing it off.',fix:'Send it to the manager',run:()=>{k.path='mgr'}});
+    if(k.hrOnly&&p.steps.includes('Their manager')) c.push({lv:'warn',t:`${fullName(k)}: only HR can enter it, yet the manager is asked`,d:'The manager is asked to approve something they may not know about.',fix:'Send it to HR only',run:()=>{k.path='hr'}});
+    if(k.unit==='Hours'&&S.extras.long) c.push({lv:'info',t:`${fullName(k)}: taken in hours`,d:`The “longer than ${S.extras.longDays} days” check counts 8 hours as one day for this kind.`});
+  }
+  for(const p of PATHS.filter(p=>!p.fixed&&!S.kinds.some(k=>onPath(k,p)))) c.push({lv:'info',t:`Your path \u201c${p.name}\u201d has no kinds on it`,d:'It does nothing until a kind is moved onto it.',fix:'Remove it',run:()=>{PATHS.splice(PATHS.indexOf(p),1)}});
+  if(!S.noMgrSent) c.push({lv:'info',t:'3 people have no manager on record',d:'Their requests go straight to the HR team instead of getting stuck.',fix:'Show me who',run:()=>{S.noMgrSent=true}});
+  if(!S.tradingAdopted) c.push({lv:'warn',t:'Demo Trading does not use these paths yet',d:'Its requests still follow the older per-kind setting, so two companies behave differently.',fix:'Use the same paths there',run:()=>{S.tradingAdopted=true}});
+  return c;
+}
+const problems=()=>checks().filter(c=>c.lv!=='info').length;
+
+/* ---------- views ---------- */
+const TABS=[['new','The new page'],['points','Your five points'],['gaps','Other gaps I found']];
+function render(){
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="${S.view===k?'on':''}" data-a="view" data-v="${k}">${l}</button>`).join('');
+  document.getElementById('app').innerHTML = S.view==='new'?vNew():S.view==='points'?vPoints():vGaps();
+  drawDrawer();
+}
+function vNew(){
+  const nOn=S.kinds.filter(k=>k.on).length, pr=problems();
+  const steps=[
+   ['kinds','Kinds of leave',`${nOn} switched on`,'done'],
+   ['who','Who approves',`${PATHS.length} paths`,'done'],
+   ['allow','Allowance and pay','Set by your leave policy','done'],
+   ['hol','Holidays','4 countries','done'],
+   ['check','Check and finish',pr?`${pr} to look at`:'All clear',pr?'warn':'done'],
+  ];
+  return `<div class="intro"><h2>One page for everything about leave</h2>
+  <p>Kinds of leave, who approves them, allowances, holidays and a final check now sit on one page, laid out like Add employee. Who approves is set in <b>one</b> place and shown everywhere else. Click around: every control here works.</p></div>
+  <div class="frame">
+   <div class="ftop"><span class="crumb">Workforce › Settings › <b>Leave set-up</b></span><span class="pill ok">${ic('check')} Saved as you go</span></div>
+   <div class="studio">
+    <nav class="rail"><div class="rg">Leave set-up</div>
+     ${steps.map(([k,l,s,st],i)=>`<button class="step ${st} ${S.step===k?'cur':''}" data-a="step" data-v="${k}"><i class="num">${st==='warn'?'!':i+1}</i><span><b>${l}</b><small>${s}</small></span></button>`).join('')}
+     <div class="railnote">This replaces four places: the kinds list, the kinds screen, the Time off route under Approvals, and the “Workforce is set up” card.</div>
+    </nav>
+    <section class="mid">${({kinds:mKinds,who:mWho,allow:mAllow,hol:mHol,check:mCheck})[S.step]()}</section>
+    <aside class="side">${sTry()}${sShows()}</aside>
+   </div>
+  </div>`;
+}
+function pathSelect(k){return `<select class="pathsel" data-a="setpath" data-id="${k.id}">${PATHS.filter(p=>!p.part).map(p=>`<option value="${p.id}" ${p.id===k.path?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${exTag(k)}`}
+function mKinds(){
+  const cs=['All','VN','ID','IN','SG'];
+  const rows=S.kinds.filter(k=>(S.country==='All'||k.c===S.country)&&k.name.toLowerCase().includes(S.q.toLowerCase()));
+  const payc={'Paid':'var(--ok)','Unpaid':'var(--off)','Partly paid':'var(--p)','Not decided yet':'var(--warn)'};
+  return `<span class="eyebrow">Step 1</span><h3>Which kinds of leave do people take?</h3>
+  <p class="lead">Change who approves right on the row. Click a row for everything else.</p>
+  <div class="tools"><label class="find">${ic('search')}<input id="q" placeholder="Find a kind" value="${esc(S.q)}"></label>
+   ${cs.map(c=>`<button class="chipf ${S.country===c?'on':''}" data-a="country" data-v="${c}">${c==='All'?'Every country':c}</button>`).join('')}
+   <button class="btn ghost sm" style="margin-left:auto">${ic('plus')} Add a kind</button></div>
+  <div class="card"><table class="k"><thead><tr><th>Kind</th><th>Taken in</th><th>Who approves</th><th>Pay</th><th>On</th></tr></thead><tbody>
+  ${rows.map(k=>`<tr data-a="open" data-id="${k.id}"><td><span class="cc">${k.c}</span><b>${esc(k.name)}</b>${k.policy?' <small>· leave policy</small>':''}</td>
+   <td>${k.unit}</td><td>${pathSelect(k)}</td><td><i class="dot" style="background:${payc[k.pay]}"></i>${k.pay}</td>
+   <td><button class="switch ${k.on?'on':''}" data-a="toggle" data-id="${k.id}" aria-label="Switch on or off"></button></td></tr>`).join('')||'<tr><td colspan="5"><small>Nothing matches.</small></td></tr>'}
+  </tbody></table></div>`;
+}
+function chain(p){
+  if(!p.steps.length) return `<span class="who none">${ic('zap')} Approved at once</span>`;
+  return `<span class="who sent">${ic('user')} Person asks</span>`+p.steps.map(s=>`${ic('arrow')}<span class="who">${ic(s==='Their manager'||STANDIN[s]?'user':'users')} ${lab(s)}</span>`).join('');
+}
+function mWho(){
+  const sel=S.sel&&S.kinds.find(k=>k.id===S.sel);
+  return `<span class="eyebrow">Step 2</span><h3>Who approves each kind?</h3>
+  <p class="lead">Four ready-made paths, plus any you add. Every kind has one main path; a path made for one part of the business sits on top of it for those people only. Drag a kind to another path, or click it and press “Move here”.</p>
+  ${S.edit?pathEditor():''}
+  <div class="lanes">${PATHS.map(p=>lane(p,sel)).join('')}
+   <button class="card lane addlane" data-a="newpath">${ic('plus')}<b>Add your own path</b><small>For example: manager, then department head, then a named person.</small></button></div>
+  <div class="sub">Extra checks, for every kind</div>
+  <div class="card">
+   <label class="extra"><span><b>Long leave also goes to HR</b><small>Longer than <input type="number" id="longDays" min="1" value="${S.extras.longDays}"> days in one request.</small></span><button class="switch ${S.extras.long?'on':''}" data-a="extra" data-v="long"></button></label>
+   <label class="extra"><span><b>Leave in a month whose pay is already being worked out also goes to payroll</b><small>So a finished payslip is never changed quietly.</small></span><button class="switch ${S.extras.payrun?'on':''}" data-a="extra" data-v="payrun"></button></label>
+   <label class="extra"><span><b>Unpaid leave also goes to HR</b><small>Uses the kind’s own “Is it paid?” answer.</small></span><button class="switch ${S.extras.unpaid?'on':''}" data-a="extra" data-v="unpaid"></button></label>
+  </div>
+  <div class="sub">Always true</div>
+  <div class="card">
+   <div class="extra"><span><b>Nobody approves their own leave</b><small>If a step would land on the person who asked or entered it, the next person up is asked.</small></span><span class="pill ok">Always on</span></div>
+   <div class="extra"><span><b>No manager on record → the HR team</b><small>A request never waits for someone who does not exist.</small></span><span class="pill ok">Always on</span></div>
+   <div class="extra"><span><b>A named person is away or has left → their stand-in</b><small>Also when the named person is the one asking. Removing a named person from the company asks you to pick a replacement first.</small></span><span class="pill ok">Always on</span></div>
+   <div class="extra"><span><b>No answer in 2 working days → the HR team is told</b><small></small></span><span class="pill ok">Always on</span></div>
+  </div>`;
+}
+function lane(p,sel){
+  const ks=S.kinds.filter(k=>onPath(k,p));
+  return `<div class="card lane" data-lane="${p.id}">
+    <header><b>${esc(p.name)}</b>${p.part?`<span class="pill warn">${p.part} only</span>`:''}${p.fixed?'':`<span class="pill p">Yours</span><button class="link" data-a="editpath" data-v="${p.id}">Edit</button>`}${sel&&!onPath(sel,p)?`<button class="movehere" data-a="move" data-v="${p.id}">${p.part?'Use for '+p.part:'Move here'}</button>`:`<span class="pill def">${ks.length} kinds</span>`}</header>
+    <div class="chain">${chain(p)}</div>
+    <div class="kchips">${ks.map(k=>p.part
+      ?`<span class="kchip ex">${k.c} · ${esc(k.name)}<button data-a="rmex" data-id="${k.id}" data-v="${p.part}" title="Stop using this path for ${p.part}">${ic('x')}</button></span>`
+      :`<button class="kchip ${S.sel===k.id?'sel':''} ${k.on?'':'off'}" draggable="true" data-a="pick" data-id="${k.id}">${k.c} · ${esc(k.name)}${exTag(k)}</button>`).join('')
+      ||`<small>${p.part?`Drag a kind here to use this path for ${p.part} people only.`:'No kinds here.'}</small>`}</div>
+   </div>`;
+}
+function pathEditor(){
+  const e=S.edit, used=e.id?S.kinds.filter(k=>onPath(k,P(e.id))).length:0, left=STEPS.filter(s=>!e.steps.includes(s));
+  return `<div class="card sec editor"><h4>${e.id?'Change your path':'Your own path'}</h4>
+   <label class="fld"><span>Name</span><input type="text" id="pname" placeholder="For example: Manager, then department head" value="${esc(e.name)}"></label>
+   <div class="fld"><span>For which part of the business</span><div class="picks">${[null,...PARTS].map(x=>`<button class="pick ${e.part===x?'on':''}" data-a="epart" data-v="${x||''}">${x||'The whole company'}</button>`).join('')}</div>
+    ${e.part?`<small>Only people working in ${e.part} follow this path. Everyone else keeps the kind\u2019s main path, so nobody is left without one.</small>`:''}</div>
+   <div class="fld"><span>Who is asked, in order</span><div class="chain"><span class="who sent">${ic('user')} Person asks</span>
+    ${e.steps.map((s,i)=>`${ic('arrow')}<span class="who">${i+1}. ${lab(s)}${i?`<button data-a="upstep" data-v="${i}" title="Move earlier">\u2190</button>`:''}<button data-a="rmstep" data-v="${i}" title="Remove">${ic('x')}</button></span>`).join('')}</div></div>
+   ${e.steps.length<4&&left.length?`<div class="fld"><span>Add a step</span><div class="picks">${left.map(s=>`<button class="pick" data-a="addstep" data-v="${esc(s)}">${ic('plus')} ${s}</button>`).join('')}<button class="pick ${e.named?'on':''}" data-a="named">${ic('user')} A named person</button></div>
+    ${e.named?`<div class="namedbox"><label class="fld"><span>Person</span><select id="nwho"><option value="">Choose</option>${STAFF.filter(s=>!e.steps.includes(s)).map(s=>`<option>${s}</option>`).join('')}</select></label>
+     <label class="fld"><span>Stand-in (needed)</span><select id="nalt"><option value="">Choose</option>${STAFF.map(s=>`<option>${s}</option>`).join('')}</select></label>
+     <button class="btn solid sm" data-a="addnamed">Add</button>
+     <small style="flex-basis:100%">The stand-in is asked when the person is on leave, has left, or is the one asking.</small></div>`:''}</div>`:'<small>Four steps is the most a path can have.</small>'}
+   ${e.err?`<div class="inlinewarn">${ic('warn')}<span>${esc(e.err)}</span></div>`:''}
+   <div class="dfootin">${e.id?(used?`<small>${used} kind${used>1?'s':''} use this path. Move them first to remove it.</small>`:`<button class="link" style="color:var(--bad)" data-a="delpath">Remove this path</button>`):''}
+    <span style="margin-left:auto;display:flex;gap:8px"><button class="btn ghost sm" data-a="cancelpath">Cancel</button><button class="btn solid sm" data-a="savepath">Save path</button></span></div>
+  </div>`;
+}
+function addNamed(who,alt){
+  const e=S.edit;
+  if(!who||!alt) e.err='Choose the person and a stand-in.';
+  else if(who===alt) e.err='The stand-in must be someone else.';
+  else if(e.steps.includes(alt)) e.err=`${alt} is already a step on this path. Choose another stand-in.`;
+  else { STANDIN[who]=alt; e.steps.push(who); e.named=false; e.err=''; }
+}
+function savePath(){
+  const e=S.edit; e.name=(document.getElementById('pname')||{value:e.name}).value.trim();
+  const same=PATHS.find(p=>p.id!==e.id&&p.steps.join('|')===e.steps.join('|')&&(p.part||null)===e.part);
+  const moved=e.id&&(P(e.id).part||null)!==e.part&&S.kinds.some(k=>onPath(k,P(e.id)));
+  if(!e.name) e.err='Give the path a name.';
+  else if(moved) e.err='Kinds are using this path. Move them off it before changing which part of the business it is for.';
+  else if(!e.steps.length) e.err='Add at least one step. For leave nobody approves, use the ready-made \u201cNo approval\u201d path.';
+  else if(PATHS.some(p=>p.id!==e.id&&p.name.toLowerCase()===e.name.toLowerCase())) e.err='Another path already has this name.';
+  else if(same) e.err=`This asks the same people as \u201c${same.name}\u201d. Use that path instead.`;
+  else { if(e.id){const p=P(e.id);p.name=e.name;p.steps=e.steps;p.part=e.part} else PATHS.push({id:'c'+(++pn),name:e.name,steps:e.steps,part:e.part}); S.edit=null; }
+}
+function mAllow(){
+  return `<span class="eyebrow">Step 3</span><h3>How many days, and what is paid?</h3>
+  <p class="lead">Your leave policy decides this for the kinds it covers. The rest are set on the kind itself.</p>
+  <div class="sumrow"><div class="card sum"><b>${S.kinds.filter(k=>k.policy).length}</b><small>kinds set by a leave policy</small></div>
+  <div class="card sum"><b>${S.kinds.filter(k=>!k.policy).length}</b><small>kinds set on the kind</small></div>
+  <div class="card sum"><b>${S.kinds.filter(k=>k.pay==='Not decided yet').length}</b><small>with pay still to decide</small></div></div>
+  <div class="card"><div class="extra"><span><b>Vietnam leave policy</b><small>12 days a year · extra day every 5 years · unused days run out after 3 months</small></span><button class="btn ghost sm">Open ${ic('arrow')}</button></div>
+  <div class="extra"><span><b>Indonesia leave policy</b><small>12 days a year after 12 months of service</small></span><button class="btn ghost sm">Open ${ic('arrow')}</button></div>
+  <div class="extra"><span><b>India, Singapore</b><small>No leave policy yet. Days are given by HR.</small></span><button class="btn ghost sm">${ic('plus')} Start one</button></div></div>
+  <small>The existing Leave policies studio opens inside this page, on the same rail. Nothing new to learn.</small>`;
+}
+function mHol(){
+  return `<span class="eyebrow">Step 4</span><h3>Which public holidays apply?</h3>
+  <p class="lead">Holidays follow the country a person works in.</p>
+  <div class="card">${[['Vietnam','11 days in 2027'],['Indonesia','16 days in 2027'],['India','14 days in 2027'],['Singapore','11 days in 2027']].map(([c,d])=>`<div class="extra"><span><b>${c}</b><small>${d}</small></span><button class="btn ghost sm">Open ${ic('arrow')}</button></div>`).join('')}</div>`;
+}
+function mCheck(){
+  const c=checks();
+  return `<span class="eyebrow">Step 5</span><h3>Anything that does not add up?</h3>
+  <p class="lead">Payobook reads all your leave settings together and lists what clashes. One press fixes each.</p>
+  <div class="card">${c.length?c.map((x,i)=>`<div class="chk ${x.lv}"><i class="bd">${ic(x.lv==='info'?'info':'warn')}</i><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span>${x.fix?`<button class="btn ghost sm" data-a="fix" data-v="${i}">${x.fix}</button>`:'<span class="pill def">For your information</span>'}</div>`).join('')
+   :`<div class="allgood">${ic('circleok')}<h4>Leave is set up, and nothing clashes</h4><small>You can change anything later from this page.</small></div>`}</div>`;
+}
+function sTry(){
+  const e=S.ex,k=S.kinds[e.kind],p=PEOPLE[e.person],r=whoIsAsked(k,p,e.days,e.payrun);
+  return `<div class="card try"><header><h4>Try an example</h4><span class="pill def">Nothing is sent</span></header>
+   <label class="fld"><span>Who is asking</span><select data-a="ex" data-v="person">${PEOPLE.map((x,i)=>`<option value="${i}" ${i===e.person?'selected':''}>${x.name} · ${x.part} · ${x.role}</option>`).join('')}</select></label>
+   <label class="fld"><span>Kind of leave</span><select data-a="ex" data-v="kind">${S.kinds.map((x,i)=>`<option value="${i}" ${i===e.kind?'selected':''}>${fullName(x)}</option>`).join('')}</select></label>
+   <div class="two"><label class="fld"><span>How many days</span><input type="number" min="1" value="${e.days}" data-a="ex" data-v="days"></label>
+   <label class="fld"><span>Pay being worked out</span><select data-a="ex" data-v="payrun"><option value="0" ${e.payrun?'':'selected'}>No</option><option value="1" ${e.payrun?'selected':''}>Yes</option></select></label></div>
+   <div class="tl"><div><i class="z">${ic('user')}</i><span><b>${p.name} asks</b><small>${e.days} day${e.days>1?'s':''} of ${k.name.toLowerCase()}</small></span></div>
+   ${r.steps.map((s,i)=>`<div><i>${i+1}</i><span><b>${s.who}</b><small ${s.add?'style="color:var(--warn)"':''}>${s.why}</small></span></div>`).join('')}
+   <div><i class="g">${ic('check')}</i><span><b>${r.steps.length?'Approved and recorded':'Approved at once and recorded'}</b><small>${r.steps.length?`after ${r.steps.length} approval${r.steps.length>1?'s':''}`:'Nobody is asked'}</small></span></div></div>
+   ${r.notes.map(t=>`<small>${ic('info')} ${t}</small>`).join('')}
+  </div>`;
+}
+function sShows(){return `<div class="night"><span class="eyebrow">Where this shows</span><div class="tags"><span>Leave request form</span><span>Approvals inbox</span><span>Settings › Approvals</span><span>Payslips</span></div></div>`}
+
+/* ---------- drawer for one kind ---------- */
+function drawDrawer(){
+  const k=S.open&&S.kinds.find(x=>x.id===S.open), d=document.getElementById('drawer');
+  document.getElementById('scrim').classList.toggle('on',!!k); d.classList.toggle('on',!!k);
+  if(!k) return;
+  const p=P(k.path), w=[];
+  if(p.id==='none'&&k.doc) w.push('Nobody approves this kind, so nobody will look at the document.');
+  if(k.hrOnly&&p.steps.includes('Their manager')) w.push('Only HR can enter it, yet the manager is asked to approve.');
+  const tick=(f,l,s)=>`<button class="tick ${k[f]?'on':''}" data-a="flag" data-v="${f}"><i class="box">${k[f]?ic('check'):''}</i><span><b>${l}</b><small>${s}</small></span></button>`;
+  d.innerHTML=`<div class="dhead"><i class="who">${ic('umbrella')}</i><h3>${esc(fullName(k))}</h3><span class="pill ${k.on?'ok':'def'}">${k.on?'Switched on':'Switched off'}</span><button data-a="close" aria-label="Close">${ic('x')}</button></div>
+  <div class="dbody">
+   <div class="card sec"><h4><i>1</i>How people take it</h4>
+    <div class="picks">${['Whole days','Half days','Hours'].map(u=>`<button class="pick ${k.unit===u?'on':''}" data-a="unit" data-v="${u}">${u}</button>`).join('')}</div>
+    ${tick('hrOnly','Only HR can enter this','People do not see it on their own leave page.')}
+    ${tick('after','Can be asked for after it happened','For sick leave and the like.')}
+    ${tick('doc','A document is needed','The form asks for it before sending.')}
+   </div>
+   <div class="card sec"><h4><i>2</i>Who approves it</h4>
+    <div class="ppick">${PATHS.filter(x=>!x.part).map(x=>`<button class="${x.id===k.path?'on':''}" data-a="dpath" data-v="${x.id}"><i class="radio"></i><b>${x.name}</b><span class="chain">${x.steps.length?x.steps.map((s,i)=>`${i?ic('arrow'):''}<span class="who">${lab(s)}</span>`).join(''):'<span class="who none">Approved at once</span>'}</span></button>`).join('')}</div>
+    ${PATHS.some(x=>x.part)?`<small style="font-weight:700">Different for one part of the business</small><div class="ppick">${PATHS.filter(x=>x.part).map(x=>`<button class="tick ${k.ex[x.part]===x.id?'on':''}" data-a="dex" data-v="${x.id}"><i class="box">${k.ex[x.part]===x.id?ic('check'):''}</i><b>${x.part}</b><span class="chain">${x.steps.map((s,i)=>`${i?ic('arrow'):''}<span class="who">${lab(s)}</span>`).join('')}</span></button>`).join('')}</div>`:''}
+    ${w.map(t=>`<div class="inlinewarn">${ic('warn')}<span>${t}</span></div>`).join('')}
+    <button class="link" data-a="gowho">See every kind on its path ${ic('arrow')}</button>
+   </div>
+   <div class="card sec"><h4><i>3</i>Pay</h4>
+    ${k.policy?`<small>${ic('info')} Set by your leave policy: <b>${k.pay}</b>, paid by the company.</small><button class="link" data-a="goallow">Open the leave policy ${ic('arrow')}</button>`
+     :`<div class="picks">${['Paid','Partly paid','Unpaid','Not decided yet'].map(u=>`<button class="pick ${k.pay===u?'on':''}" data-a="pay" data-v="${u}">${u}</button>`).join('')}</div>`}
+   </div>
+  </div>
+  <div class="dfoot"><span class="saved">${ic('check')} Saved</span><button class="btn ghost" data-a="toggle" data-id="${k.id}">${k.on?'Switch off':'Switch on'}</button><button class="btn solid" data-a="close">Done</button></div>`;
+}
+
+/* ---------- the two explanation views ---------- */
+function vPoints(){
+  const pts=[
+   ['1 · Two places decide who approves','On the kind you pick “Their manager, then HR”. Under Approvals, the Time off route has a hidden rule that reads that answer. The route screen shows that rule wrongly (“is yes”), and touching it can break it. If the route has only the manager step, a “manager, then HR” request gets stuck half-approved.','One list of paths: four ready-made, plus your own. The kind points at a path; the path holds the steps. The dropdown on the kind and the Approvals page show the same thing, so they cannot disagree.',null],
+   ['2 · No link from Approvals to the kinds of leave','You have to know to go and find Workforce › Settings yourself.','Under Settings › Approvals, Time off becomes a short summary card with one button.',
+    `<div class="mini"><b>Time off</b><small>Set per kind of leave · 4 ready-made paths + 1 of yours · 13 kinds</small><div class="chain"><span class="who">Manager only · 5</span><span class="who">Manager, then HR · 3</span><span class="who">Manager, then department head · 1</span><span class="who">HR only · 2</span><span class="who none">No approval · 2</span></div><span><button class="btn solid sm" data-a="jump" data-v="who">Open Leave set-up ${ic('arrow')}</button></span></div>`],
+   ['3 · “Workforce is set up” links do nothing, and the page is mostly empty','The links change the step behind the card, but the card stays on top, so nothing appears to happen.','The links open the page they name. The finished card is small and sits beside the summary, with no empty band.',
+    `<div class="mini"><span class="pill ok">${ic('check')} Workforce is set up</span><span><button class="link" data-a="jump" data-v="kinds">Kinds of leave ${ic('arrow')}</button> &nbsp; <button class="link" data-a="jump" data-v="check">Check and finish ${ic('arrow')}</button></span></div>`],
+   ['4 · The old kinds table is a second copy','“Later on” shows a plain table with only name, days, pay and on/off. The real screen is behind “More options”.','The old table goes. “Kinds of leave” on the Settings list opens step 1 of this page.',null],
+   ['5 · Too much running around','Kinds, approvals, leave policies and holidays live in four different areas.','One rail, five steps, one check at the end. Who approves can be changed on the row, with no drawer and no second screen.',null],
+  ];
+  return `<div class="intro"><h2>Your five points, and what changes</h2><p>You were right on each one. I checked how the product behaves today before drawing this.</p></div>
+  <div class="notes">${pts.map(([h,was,now,mini])=>`<div class="card note"><h4>${h}</h4><p class="was"><b>Today:</b> ${was}</p><p class="now">${now}</p>${mini||''}</div>`).join('')}</div>`;
+}
+function vGaps(){
+  const g=[
+   ['A kind with “no approval” skips every check','Even leave in a month whose pay is already being worked out goes through unseen.','Payroll is told (not asked). The final check flags unpaid or document kinds that nobody approves.'],
+   ['Person with no manager','The request can sit waiting, and HR can then approve it around the route.','It goes to the HR team automatically, and the example panel shows that.'],
+   ['Leave approved with nobody signing','If no step applies, a request sent from the employee’s own page is approved at once.','Every kind is on a named path, so “no approval” only happens when you chose it. Your own path must have at least one step.'],
+   ['“Only HR can enter this” still asks the manager','The manager is asked about leave they may not know of; the HR person who entered it may be dropped from the HR step.','Flagged on the kind and in the final check, with a one-press move to “HR only”.'],
+   ['“A document is needed” means two things','The kind says sending is never blocked; the leave policy can block at approval, leaving a request approved but not recorded.','One meaning: the form asks for the document before sending, so approval never fails later.'],
+   ['“Unpaid” is judged by the name','The approval rule looks for the word “unpaid” in the name, not at “Is it paid?”.','The extra check reads the kind’s own pay answer.'],
+   ['Pay-month check looks at every company','A pay run in one company can send another company’s leave to payroll.','Only the person’s own company and pay scheme count.'],
+   ['Kinds taken in hours','“Longer than 10 days” counts days, so hours-based kinds are judged oddly.','8 hours counts as a day, and the check says so.'],
+   ['A company with no route','It quietly follows the older per-kind setting, so two companies behave differently.','The final check lists it with “Use the same paths there”.'],
+   ['Pay shown in two places','A leave policy sets pay, yet the kind still shows its own pay buttons.','Policy kinds show pay as read-only with a link to the policy.'],
+   ['New kind starts half-made','Added from the old table, it starts as “HR approves, pay not decided”.','A new kind asks three things up front: taken in, path, pay.'],
+  ];
+  return `<div class="intro"><h2>Other gaps I found while checking</h2><p>Each of these is how the product behaves today. The right-hand column is how the new page deals with it.</p></div>
+  <div class="card" style="margin-bottom:40px;overflow:auto"><table class="gap"><thead><tr><th>Gap</th><th>What happens today</th><th>On the new page</th></tr></thead><tbody>
+  ${g.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- events ---------- */
+const kid=el=>S.kinds.find(k=>k.id===+el.dataset.id);
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]'); if(e.target.id==='scrim'){S.open=null;return render()}
+  if(!el) return; const a=el.dataset.a,v=el.dataset.v;
+  if(el.tagName==='SELECT'||el.tagName==='INPUT'){e.stopPropagation();return}
+  if(a==='view')S.view=v; else if(a==='step')S.step=v; else if(a==='country')S.country=v;
+  else if(a==='toggle'){kid(el).on=!kid(el).on;e.stopPropagation()}
+  else if(a==='open'){ if(e.target.closest('select,.switch'))return; S.open=+el.dataset.id}
+  else if(a==='close')S.open=null;
+  else if(a==='pick')S.sel=S.sel===+el.dataset.id?null:+el.dataset.id;
+  else if(a==='move'){setPath(S.kinds.find(k=>k.id===S.sel),v);S.sel=null}
+  else if(a==='extra')S.extras[v]=!S.extras[v];
+  else if(a==='newpath')S.edit={id:null,name:'',steps:['Their manager'],part:null};
+  else if(a==='editpath'){const p=P(v);S.edit={id:p.id,name:p.name,steps:[...p.steps],part:p.part||null}}
+  else if(a==='epart'){const e=S.edit;e.name=document.getElementById('pname').value;e.part=v||null;e.err=''}
+  else if(a==='rmex')delete kid(el).ex[v];
+  else if(a==='dex'){const k=S.kinds.find(x=>x.id===S.open),p=P(v); if(k.ex[p.part]===p.id)delete k.ex[p.part]; else k.ex[p.part]=p.id}
+  else if(a==='cancelpath')S.edit=null;
+  else if(a==='savepath')savePath();
+  else if(a==='delpath'){PATHS.splice(PATHS.indexOf(P(S.edit.id)),1);S.edit=null}
+  else if(a==='named'||a==='addnamed'){const e=S.edit;e.name=document.getElementById('pname').value;
+    if(a==='named'){e.named=!e.named;e.err=''} else addNamed(document.getElementById('nwho').value,document.getElementById('nalt').value)}
+  else if(a==='addstep'||a==='rmstep'||a==='upstep'){const e=S.edit;e.name=document.getElementById('pname').value;e.err='';
+    if(a==='addstep')e.steps.push(v); else if(a==='rmstep')e.steps.splice(+v,1); else e.steps.splice(+v-1,0,e.steps.splice(+v,1)[0])}
+  else if(a==='fix'){checks()[+v].run(); if(S.open)S.step='kinds'}
+  else if(a==='flag'){const k=S.kinds.find(x=>x.id===S.open);k[v]=!k[v]}
+  else if(a==='unit')S.kinds.find(x=>x.id===S.open).unit=v;
+  else if(a==='pay')S.kinds.find(x=>x.id===S.open).pay=v;
+  else if(a==='dpath')S.kinds.find(x=>x.id===S.open).path=v;
+  else if(a==='gowho'){S.open=null;S.step='who'} else if(a==='goallow'){S.open=null;S.step='allow'}
+  else if(a==='jump'){S.view='new';S.step=v}
+  else return;
+  render();
+});
+document.addEventListener('change',e=>{
+  const el=e.target, a=el.dataset.a;
+  if(a==='setpath'){kid(el).path=el.value;render()}
+  else if(a==='ex'){S.ex[el.dataset.v]=el.dataset.v==='payrun'?el.value==='1':Math.max(1,+el.value||1);render()}
+  else if(el.id==='longDays'){S.extras.longDays=Math.max(1,+el.value||1);render()}
+});
+document.addEventListener('input',e=>{ if(e.target.id==='q'){S.q=e.target.value;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)} });
+document.addEventListener('dragstart',e=>{const c=e.target.closest('.kchip'); if(c)e.dataTransfer.setData('text/plain',c.dataset.id)});
+document.addEventListener('dragover',e=>{const l=e.target.closest('.lane'); if(l){e.preventDefault();l.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const l=e.target.closest('.lane'); if(l&&!l.contains(e.relatedTarget))l.classList.remove('over')});
+document.addEventListener('drop',e=>{const l=e.target.closest('.lane'); if(!l)return; e.preventDefault();
+  const k=S.kinds.find(x=>x.id===+e.dataTransfer.getData('text/plain')); if(k){setPath(k,l.dataset.lane);S.sel=null;render()}});
+render();
+</script>

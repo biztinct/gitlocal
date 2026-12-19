@@ -1,0 +1,137 @@
+import base64
+from io import BytesIO
+
+from openpyxl import load_workbook
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestSheets(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
+        cls.company = cls.env['res.company'].create({'name': 'Fern Meadow Training'})
+        cls.service = cls.env['pb.cs.plan'].with_context(lang='en_US').with_company(cls.company)
+        cls.plan = cls.service._admin_plan()
+
+    def export(self):
+        result = self.service.download_questions()
+        book = load_workbook(BytesIO(base64.b64decode(result['file_b64'])))
+        self.assertEqual(len(book.worksheets), 1 + len(self.plan.area_ids.filtered('enabled')))
+        self.assertEqual(result['questions'], len(self.plan._question_scope(False)))
+        return book
+
+    @staticmethod
+    def encoded(book):
+        stream = BytesIO()
+        book.save(stream)
+        return base64.b64encode(stream.getvalue()).decode()
+
+    @staticmethod
+    def rows(book):
+        return {(r[0].value, r[4].value): r for sheet in book.worksheets[1:] for r in sheet.iter_rows(min_row=2)}
+
+    def test_t1_t13_t19_round_trip(self):
+        drop = self.env.ref('pb_client_setup.q_ws_01')
+        self.service.change_plan('include_question', drop.id, False)
+        book = self.export()
+        rows = self.rows(book)
+        self.assertNotIn((drop.name, drop.example), rows)
+        questions = self.plan._question_scope(False)
+        for q in questions:
+            cells = rows[q.name, q.example]
+            self.assertEqual(cells[4].value, q.example)
+            self.assertEqual(cells[5].value, q.detail)
+            self.assertFalse(cells[1].value)
+            self.assertFalse(cells[2].value)
+        chosen = questions.filtered(lambda q: q.shape in ('words', 'choice'))[:10]
+        self.assertEqual(len(chosen), 10)
+        for q in chosen:
+            rows[q.name, q.example][1].value = q._choices()[0]['label'] if q.shape == 'choice' else 'Start on Monday.'
+        other = (questions - chosen).filtered(lambda q: q.shape == 'choice')[0]
+        rows[other.name, other.example][1].value = 'We are unsure.'
+        rows[chosen[0].name, chosen[0].example][2].value = 'Send a reminder on Friday.'
+        raw = self.encoded(book)
+        for _ in range(2):
+            result = self.service.import_questions(raw)
+            self.assertEqual(result, {'read': 11, 'matched': 10, 'unclear': 1,
+                                      'remarks': 1, 'questions': [other.name]})
+        answers = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)])
+        self.assertEqual(set(answers.question_id.ids), set(chosen.ids))
+        self.assertEqual(set(answers.mapped('sheet_revision')), {1})
+        self.assertEqual(self.env['pb.cs.line'].search_count([('plan_id', '=', self.plan.id)]), 2)
+        self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)]))
+        self.assertTrue(all(not r[1].value for r in self.rows(self.export()).values()))
+
+    def test_t13_t18_bad_file_other_company_and_live(self):
+        book = self.export()
+        raw = self.encoded(book)
+        with self.assertRaises(UserError):
+            self.env['pb.cs.plan'].import_questions(raw)
+        with self.assertRaises(AccessError):
+            self.service.with_user(self.env.ref('base.public_user')).download_questions()
+        with self.assertRaises(AccessError):
+            self.service.with_user(self.env.ref('base.public_user')).import_questions(raw)
+        book.worksheets[1]['B2'] = '=1+1'
+        for value in [self.encoded(book), 'not a sheet', None]:
+            with self.assertRaises(UserError):
+                self.service.import_questions(value)
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'training')
+        with self.assertRaises(UserError):
+            self.service.import_questions(raw)
+
+    def test_t13_t20_referred_and_changed_answers(self):
+        q = self.env.ref('pb_client_setup.q_ws_01')
+        book = self.export()
+        cell = self.rows(book)[q.name, q.example][1]
+        cell.value = 'Fern'
+        self.service.import_questions(self.encoded(book))
+        cell.value = 'Pine'
+        self.assertEqual(self.service.import_questions(self.encoded(book))['unclear'], 1)
+        answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)])
+        self.assertEqual(answer.value, {'words': 'Fern'})
+        answer.delegated_to = self.env['pb.cs.contact'].create({'plan_id': self.plan.id,
+            'name': 'Lake Spring', 'email': 'spring@example.invalid'})
+        with self.assertRaises(UserError):
+            self.service.import_questions(self.encoded(book))
+        self.assertEqual(answer.value, {'words': 'Fern'})
+
+    def test_t13_multiple_shifts_and_paths(self):
+        book = self.export()
+        rows = self.rows(book)
+        q = self.env.ref('pb_client_setup.q_wf_01')
+        rows[q.name, q.example][1].value = 'Day | 07:30 | 16:30 | 60\nNight | 19:30 | 04:30 | 60'
+        path = self.plan._question_scope(False).filtered('process_key')[0]
+        rows[path.name, path.example][1].value = 'Their manager\nOnly above an amount | | 500 | USD'
+        result = self.service.import_questions(self.encoded(book))
+        self.assertEqual(result['matched'], 2)
+        for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)]):
+            self.assertEqual(len(answer.value['rows']), 2)
+
+    def test_t17_t19_catalogue_and_translated_sheet(self):
+        questions = self.env['pb.cs.question'].search([])
+        records = questions.get_external_id()
+        bank = questions.filtered(lambda q: records[q.id].startswith('pb_client_setup.q_'))
+        self.assertEqual(len(set(bank.mapped('bank_key'))), 352)
+        self.assertEqual(set(bank.mapped('sequence')), set(range(1, 353)))
+        self.plan.area_ids.write({'enabled': True})
+        for code in ('en_US', 'vi_VN', 'id_ID'):
+            if code not in dict(self.env['res.lang'].get_installed()):
+                continue
+            local = self.service.with_context(lang=code)
+            file = local.download_questions()
+            book = load_workbook(BytesIO(base64.b64decode(file['file_b64'])))
+            rows = self.rows(book)
+            q = local.env.ref('pb_client_setup.q_ex_07')
+            self.assertIn((q.name, q.example), rows)
+            self.assertEqual(rows[q.name, q.example][5].value, q.detail)
+            if code != 'en_US':
+                self.assertNotEqual(q.example, q.with_context(lang='en_US').example)
+                self.assertNotEqual(book.worksheets[1]['D1'].value, 'How to answer')
+            for sheet in book:
+                self.assertFalse(any('odoo' in str(cell.value).lower() for line in sheet for cell in line))
+            rows[q.name, q.example][1].value = q._choices()[0]['label']
+            self.assertEqual(self.service.import_questions(self.encoded(book))['matched'], 1)

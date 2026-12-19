@@ -1,0 +1,196 @@
+// PORTAL3 P3 — remote work on My Payobook. A thin layer over the .pbme kit
+// (tokens, cards, buttons, Inter) and the My Work shell. Every text colour is
+// chosen for 4.5:1 on its own background; touch targets are at least 44 px.
+
+$pbrw-amber-ink: #92400E;   // 7.1:1 on amber-soft
+$pbrw-rose-ink:  #9D174D;   // 7.4:1 on rose-soft
+$pbrw-green-ink: #1F5C39;   // 7.0:1 on green-soft
+$pbrw-slate-ink: #475569;   // 6.9:1 on slate-soft
+$pbrw-teal-ink:  #115E59;   // 6.6:1 on teal-soft
+
+.pbme.pbrw {
+    .pbrw-h2 { font-size: 16px; font-weight: 800; margin: 0 0 6px; color: var(--pbim-text); }
+    .pbrw-h3 { font-size: 13px; font-weight: 800; margin: 16px 0 6px; color: var(--pbim-text); }
+    .pbrw-small { font-size: 12.5px; color: var(--pbim-muted); margin: 8px 0 0; }
+    .pbrw-help { font-size: 12.5px; color: var(--pbim-muted); margin: 4px 0 8px; }
+    .pbrw-quiet { font-size: 13px; color: var(--pbim-muted); margin: 4px 0 0; }
+    .pbrw-year { color: var(--pbim-muted); font-weight: 700; }
+
+    // ------------------------------------------------- toast and alert
+    .pbrw-toast, .pbrw-alert {
+        display: flex; gap: 10px; align-items: flex-start;
+        border-radius: var(--pbim-r-sm); padding: 12px 14px; margin: 0 0 16px; font-size: 13.5px;
+    }
+    .pbrw-toast { background: var(--pbim-green-soft); color: $pbrw-green-ink; animation: pbrw-in .35s ease-out; }
+    .pbrw-alert { background: var(--pbim-rose-soft); color: $pbrw-rose-ink; }
+
+    // ---------------------------------------------- intro and meter
+    .pbrw-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+    .pbrw-closed { margin-bottom: 16px; }
+    .pbrw-intro, .pbrw-closed { display: flex; gap: 14px; align-items: flex-start;
+        p { margin: 0 0 4px; font-size: 13.5px; color: var(--pbim-text); }
+        .pbrw-small { color: var(--pbim-muted); }
+    }
+    .pbrw-intro-ic {
+        flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+        background: var(--pbim-teal-soft); color: $pbrw-teal-ink;
+    }
+    .pbrw-m { margin-top: 12px; }
+    .pbrw-m-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .pbrw-m-name { font-weight: 700; }
+    .pbrw-m-left { color: var(--pbim-muted); b { color: var(--pbim-text); font-size: 15px; } }
+    .pbrw-bar {
+        display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin: 6px 0;
+        background: var(--pbim-line-2); box-shadow: inset 0 0 0 1px var(--pbim-line);
+        i { display: block; height: 100%; transition: width .5s ease; }
+    }
+    .pbrw-bar-ok { background: var(--pbim-primary); }
+    .pbrw-bar-wait {
+        background: repeating-linear-gradient(135deg, var(--pbim-primary-light) 0 5px, var(--pbim-soft) 5px 10px);
+    }
+    .pbrw-m-key { display: flex; gap: 14px; font-size: 12px; color: var(--pbim-muted); }
+    .pbrw-key::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .pbrw-key--ok::before { background: var(--pbim-primary); }
+    .pbrw-key--wait::before { background: var(--pbim-primary-light); }
+
+    // ------------------------------------------------- form + summary
+    .pbrw-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+    .pbrw-form { min-width: 0; }
+    .pbrw-q { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+    .pbrw-legend { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; margin: 6px 0 10px; color: var(--pbim-text); float: none; width: auto; padding: 0; }
+    .pbrw-n {
+        display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+        background: var(--pbim-soft); color: var(--pbim-primary-strong); font-size: 12px; font-weight: 800;
+    }
+    .pbrw-sub { font-size: 13px; font-weight: 800; margin: 14px 0 0; }
+    .pbrw-places { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .pbrw-place {
+        position: relative; display: flex; gap: 10px; align-items: flex-start; min-height: 44px; cursor: pointer;
+        border: 1.5px solid var(--pbim-line); border-radius: var(--pbim-r-sm); padding: 12px; margin: 0;
+        transition: border-color .15s, box-shadow .15s, background .15s;
+        input { margin-top: 3px; accent-color: var(--pbim-primary); width: 18px; height: 18px; flex: none; }
+        &:hover { border-color: var(--pbim-primary-light); }
+        &:has(input:checked) { border-color: var(--pbim-primary); background: var(--pbim-soft); }
+        &:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--pbim-ring); outline: 2px solid #3B2F8F; outline-offset: 1px; }
+    }
+    .pbrw-place-body { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: var(--pbim-text);
+        small { font-size: 12.5px; color: var(--pbim-muted); }
+    }
+    .pbrw-place:has(input:checked) .pbrw-place-body small { color: $pbrw-slate-ink; }
+    .pbme-flabel { margin: 10px 0 5px; color: $pbrw-slate-ink; }
+    .pbrw-input {
+        display: block; width: 100%; min-height: 44px; border: 1px solid var(--pbim-line); border-radius: 9px;
+        padding: 9px 11px; font: inherit; font-size: 14px; color: var(--pbim-text); background: #fff;
+        &:focus { outline: none; border-color: var(--pbim-primary); box-shadow: 0 0 0 3px var(--pbim-ring); }
+    }
+    textarea.pbrw-input { min-height: 64px; resize: vertical; }
+    .pbrw-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pbrw-abroad[hidden], .pbrw-tz[hidden] { display: none !important; }
+    .pbrw-abroad:not([hidden]) { animation: pbrw-in .25s ease-out; }
+    .pbrw-tick {
+        display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 13.5px; cursor: pointer; margin: 0;
+        input { width: 18px; height: 18px; accent-color: var(--pbim-primary); flex: none; }
+        input:focus-visible { outline: 2px solid #3B2F8F; outline-offset: 2px; }
+    }
+    .pbrw-cost {
+        border-top: 1px solid var(--pbim-line-2); padding-top: 14px; margin-top: 4px;
+        p { font-size: 13px; margin: 0 0 2px; color: var(--pbim-text); }
+    }
+    .pbrw-returned { background: var(--pbim-amber-soft); color: $pbrw-amber-ink; border-radius: 9px; padding: 10px 12px; font-size: 13px; }
+    .pbrw-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .pbme-btn { min-height: 44px; }
+    .pbme-btn:focus-visible { outline: 3px solid #3B2F8F; outline-offset: 2px; }
+    .pbrw-send[disabled] { opacity: .7; cursor: progress; }
+
+    .pbrw-sum { position: sticky; top: 16px; transition: box-shadow .2s;
+        &.is-fresh { box-shadow: 0 0 0 3px var(--pbim-ring), var(--pbim-sh); }
+    }
+    .pbrw-facts { margin: 8px 0 12px; display: grid; gap: 0;
+        div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--pbim-line-2); }
+        dt { font-weight: 600; font-size: 13px; color: $pbrw-slate-ink; }
+        dd { margin: 0; font-size: 14px; text-align: right; }
+        dd.is-low b { color: $pbrw-rose-ink; }
+    }
+    .pbrw-verdict {
+        display: flex; gap: 10px; align-items: flex-start; border-radius: var(--pbim-r-sm); padding: 12px; font-size: 13px;
+        p { margin: 0 0 6px; } p:last-child { margin-bottom: 0; }
+        &.is-ok { background: var(--pbim-green-soft); color: $pbrw-green-ink; }
+        &.is-no { background: var(--pbim-rose-soft); color: $pbrw-rose-ink; }
+        &.is-todo { background: var(--pbim-slate-soft); color: $pbrw-slate-ink; }
+        .pbew-ic { flex: none; margin-top: 1px; }
+    }
+    .pbrw-btn-leave { margin-top: 4px; background: #fff; color: $pbrw-rose-ink; border-color: currentColor; }
+    .pbrw-route { list-style: none; padding: 0; margin: 0; counter-reset: pbrw;
+        li { counter-increment: pbrw; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 5px 0 5px 30px; position: relative; font-size: 13.5px; }
+        li::before { content: counter(pbrw); position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--pbim-soft); color: var(--pbim-primary-strong); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+        span { color: var(--pbim-muted); font-size: 12.5px; }
+    }
+
+    // --------------------------------------------------------- the list
+    .pbrw-list { margin-top: 22px; }
+    .pbrw-rows { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+    .pbrw-row { padding: 16px; }
+    .pbrw-row-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .pbrw-row-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pbrw-row-where { font-size: 14.5px; overflow-wrap: anywhere; }
+    .pbrw-row-sub { font-size: 12.5px; color: var(--pbim-muted); }
+    .pbrw-pill { flex: none; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .pbrw-pill--act { background: var(--pbim-amber-soft); color: $pbrw-amber-ink; }
+    .pbrw-pill--wait { background: var(--pbim-slate-soft); color: $pbrw-slate-ink; }
+    .pbrw-pill--ok { background: var(--pbim-green-soft); color: $pbrw-green-ink; }
+    .pbrw-pill--no { background: var(--pbim-rose-soft); color: $pbrw-rose-ink; }
+    .pbrw-pill--off { background: var(--pbim-slate-soft); color: $pbrw-slate-ink; }
+    .pbrw-row-steps { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .pbrw-st { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: baseline; font-size: 12.5px; background: var(--pbim-line-2); color: $pbrw-slate-ink; border-radius: 8px; padding: 5px 9px;
+        b { color: var(--pbim-text); }
+        &.is-done { background: var(--pbim-green-soft); color: $pbrw-green-ink; }
+        &.is-active { background: var(--pbim-soft); color: var(--pbim-primary-dark); }
+        &.is-blocked { background: var(--pbim-amber-soft); color: $pbrw-amber-ink; }
+    }
+    .pbrw-st-state::before { content: "· "; }
+    .pbrw-row-why { margin: 10px 0 0; font-size: 13px; background: var(--pbim-amber-soft); color: $pbrw-amber-ink; border-radius: 8px; padding: 8px 10px; }
+    .pbrw-row-note { margin: 10px 0 0; font-size: 13px; }
+    .pbrw-row-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+        form { margin: 0; }
+    }
+
+    // ---------------------------------------------------------- phone
+    @media (max-width: 991px) {
+        .pbrw-top, .pbrw-grid { grid-template-columns: minmax(0, 1fr); }
+        .pbrw-sum { position: static; }
+    }
+    @media (max-width: 575px) {
+        .pbrw-places, .pbrw-two { grid-template-columns: minmax(0, 1fr); }
+        .pbrw-row-main { flex-direction: column; }
+        .pbrw-actions .pbme-btn, .pbrw-row-act .pbme-btn, .pbrw-row-act form { flex: 1 1 100%; width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pbrw-toast, .pbrw-abroad:not([hidden]) { animation: none; }
+        .pbrw-bar i { transition: none; }
+    }
+}
+
+// PORTAL3 P4 — office days: a quiet mark on My Schedule and This week, and a
+// small home card. Teal ink on teal-soft (6.6:1).
+// Own class names, no parent scope: My home's root is .pbme-home, not .pbme.
+.pbrw-officechip {
+    display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 2px; padding: 2px 8px;
+    border-radius: 99px; font-size: 11.5px; font-weight: 700; color: $pbrw-teal-ink; background: #E0F2F2;
+    max-width: 100%; overflow-wrap: anywhere;
+    &--remote { color: #4A3D96; background: #EDEAF8; }
+}
+// under the day's words, never on top of the day name
+.pbrw-week-mark {
+    display: grid; place-items: center; margin: 3px auto 0;
+    width: 16px; height: 16px; border-radius: 50%; color: $pbrw-teal-ink; background: #E0F2F2;
+}
+.pbrw-office-card {
+    .pbrw-office-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 0; font-size: 15px; }
+    .pbrw-office-when { font-size: 13px; color: $pbrw-slate-ink; }
+}
+
+@keyframes pbrw-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+// PORTAL3 P4: a withdrawn or cancelled request is a short card with no steps
+.pbme.pbrw .pbrw-row.pbrw-row--compact { padding-top: 10px; padding-bottom: 10px; }
+.pbme.pbrw .pbrw-row--compact .pbrw-row-act { margin-top: 6px; }

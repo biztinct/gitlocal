@@ -1,0 +1,255 @@
+<odoo>
+  <template id="requirements" name="Requirements">
+    <html t-att-lang="lang.replace('_','-')">
+      <head>
+        <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title><t t-out="title"/> · Payobook</title>
+        <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
+        <script defer="defer" src="/pb_client_setup/static/src/requirements_page.js"></script>
+        <t t-if="not document and kind in ('call','note') and not live">
+          <script type="text/javascript">var odoo = { __session_info__: {}, csrf_token: "<t t-esc="request.csrf_token()"/>", debug: "" };</script>
+          <t t-call-assets="pb_client_setup.assets_editor" t-css="false"/>
+        </t>
+      </head>
+      <body class="pbim pbgs cs-welcome cs-doc" t-att-data-kind="kind if not document else ''"
+            t-att-data-token="token if document else ''" t-att-data-live="'1' if live else '0'">
+        <header class="pbgs-top">
+          <div class="pbgs-crumb"><b t-out="plan.company_id.name"/> · Requirements</div>
+          <div class="cs-controls" role="group" aria-label="View">
+            <a class="pbgs-btn pbgs-btn--sm" href="/client-setup/requirements" t-att-aria-current="'page' if not document else None">Collect</a>
+            <a class="pbgs-btn pbgs-btn--sm" href="/client-setup/requirements?view=document" t-att-aria-current="'page' if document else None">Requirements document</a>
+          </div>
+          <div class="pbgs-sp"/><span class="pbgs-prog">Step 3 of 5</span>
+          <a t-if="can_answer" class="cs-link" href="/client-setup/answers">Answers</a>
+          <a t-if="not person" class="cs-link" href="/bizapp/client-setup-review">Into the system</a>
+          <a t-if="not person or person == plan.main_contact_id" href="/client-setup/checks" class="cs-link">Check</a>
+          <form method="post" action="/client-setup/language" class="cs-controls">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="stage" value="requirements"/>
+            <select name="lang" aria-label="Language"><option t-foreach="languages" t-as="language" t-att-value="language.code" t-att-selected="language.code == lang" t-out="language.name"/></select>
+            <button class="pbgs-btn pbgs-btn--sm">Apply</button>
+          </form>
+          <a class="cs-link" href="/web/session/logout">Sign out</a>
+        </header>
+        <div hidden="hidden" data-error="" role="alert" class="pbgs-hint pbgs-hint--err"><span data-reason=""/><a href="" class="cs-link">Reload</a></div>
+        <div hidden="hidden" data-fallback="">We could not save that. Check your connection and try again.</div>
+        <p t-if="live" class="pbgs-hint">This company is already live. You can read its document.</p>
+        <t t-if="document" t-call="pb_client_setup.document"/>
+        <t t-else="" t-call="pb_client_setup.collect"/>
+      </body>
+    </html>
+  </template>
+
+  <template id="collect" name="Collect">
+    <div class="pbgs-work">
+      <nav class="pbgs-steps" aria-label="Sources">
+        <h3>Where it came from</h3>
+        <a t-foreach="rail" t-as="item" t-att-class="'pbgs-step is-cur' if kind == item['key'] else 'pbgs-step'"
+           t-att-href="'/client-setup/requirements?kind=' + item['key']">
+          <span class="pbgs-dot"><i t-att-class="'fa fa-' + item['icon']" aria-hidden="true"/></span>
+          <span class="pbgs-step-t"><b t-out="item['label']"/><small t-out="item['hint']"/></span>
+        </a>
+      </nav>
+      <main class="pbgs-col">
+        <h2 t-out="current"/>
+        <input type="file" multiple="multiple" hidden="hidden" id="cs-files" accept=".pdf,.xlsx,.xls,.docx,.doc,.png,.jpg,.jpeg,.webp"/>
+        <t t-if="kind == 'files'">
+          <p>PDF, Excel, Word, photos and scans.</p>
+          <section class="pbgs-card pbgs-pad">
+            <p t-if="not entries and not topic_files">No files yet.</p>
+            <div t-foreach="topic_files" t-as="entry" class="cs-row">
+              <i class="fa fa-file-o" aria-hidden="true"/>
+              <a class="cs-link" t-att-href="'/client-setup/source?answer_file=%s' % entry.id" t-out="entry.name"/>
+              <span class="pbgs-chip" t-out="entry.answer_id.question_id.area_id.name"/>
+              <small t-out="'%s KB' % ((entry.attachment_id.file_size + 1023) // 1024)"/>
+            </div>
+            <div t-foreach="entries" t-as="entry" class="cs-row">
+              <i class="fa fa-file-o" aria-hidden="true"/>
+              <a class="cs-link" t-att-href="'/client-setup/source?item=%s' % entry.id" target="_blank" rel="noopener" t-out="entry.name"/>
+              <small t-out="'%s KB' % ((entry.attachment_id.file_size + 1023) // 1024)"/>
+            </div>
+          </section>
+          <div t-if="not live" class="cs-controls">
+            <button class="pbgs-btn" data-files=""><i class="fa fa-upload" aria-hidden="true"/> Add files</button>
+            <small>Or drop them anywhere on this page.</small><small>Up to 10 MB each.</small>
+          </div>
+        </t>
+        <t t-elif="chat">
+          <p>Paste as much as you like. New messages are added under the old ones, with date and sender.</p>
+          <div class="cs-thread pbgs-col">
+            <p t-if="not entries" class="pbgs-hint" t-out="empty"/>
+            <t t-set="previous" t-value="False"/>
+            <t t-foreach="entries" t-as="entry">
+              <small t-if="previous != entry.day" t-out="date_label(entry.day)"/>
+              <t t-set="previous" t-value="entry.day"/>
+              <article class="pbgs-card"><small t-out="entry.name"/><span t-out="entry.body"/>
+                <img t-if="entry.attachment_id" t-att-src="'/client-setup/source?item=%s' % entry.id" alt="Screenshot" loading="lazy"/>
+              </article>
+            </t>
+          </div>
+          <form t-if="not live" class="pbgs-card pbgs-pad pbgs-col" data-composer="">
+            <div class="cs-controls"><input aria-label="Who said it" name="name" required="required" maxlength="240" t-att-value="sender"/>
+              <input type="date" name="day" aria-label="Date" required="required" t-att-value="today"/></div>
+            <textarea name="body" t-att-placeholder="paste" aria-label="Paste chat"/>
+            <div class="cs-controls">
+              <button class="pbgs-btn pbgs-btn--pri pbgs-btn--sm">+ Add to the thread</button>
+              <button type="button" class="pbgs-btn pbgs-btn--sm" data-screenshot="">Add a screenshot</button>
+              <input type="file" id="cs-screenshot" accept="image/jpeg,image/png,image/webp" hidden="hidden"/>
+            </div>
+          </form>
+        </t>
+        <t t-else="">
+          <p>Write freely, one page per call or topic. Headings, lists and pictures are kept.</p>
+          <div class="cs-controls">
+            <a t-foreach="entries" t-as="entry" class="pbgs-btn pbgs-btn--sm" t-att-aria-current="'page' if entry == page else None"
+               t-att-href="'?kind=%s&amp;item=%s' % (kind, entry.id)"><t t-out="entry.name"/> · <t t-out="date_label(entry.day)"/></a>
+            <button t-if="not live" class="pbgs-btn pbgs-btn--sm" data-new="">+ New page</button>
+          </div>
+          <t t-if="not live">
+            <input data-title="" aria-label="Page title" placeholder="Page title" maxlength="240" t-att-value="page.name or ''"/>
+            <div class="pbgs-card">
+              <div class="cs-controls cs-tools" role="toolbar" aria-label="Formatting">
+                <button data-format="bold"><b>B</b> Bold</button><button data-format="heading">Heading</button>
+                <button data-format="list"><i class="fa fa-list-ul" aria-hidden="true"/> List</button>
+                <button data-format="picture"><i class="fa fa-upload" aria-hidden="true"/> Picture</button>
+                <input type="file" id="cs-picture" accept="image/jpeg,image/png,image/webp" hidden="hidden"/>
+              </div>
+              <div id="cs-editor" t-att-data-html="page.body or ''" t-att-data-item="str(page.id or 0)"
+                   t-att-data-revision="str(page.revision or 0)" aria-label="Page text"/>
+            </div>
+            <small role="status"><span data-ready="">Saved as you type.</span><span data-saving="" hidden="hidden">Saving…</span></small>
+          </t>
+          <div t-elif="page" class="pbgs-card pbgs-pad" t-out="safe_page"/>
+        </t>
+      </main>
+      <aside class="pbgs-side">
+        <section class="pbgs-card pbgs-pad pbgs-col">
+          <span class="pbgs-eyebrow">Ready to read</span><small t-out="summary"/>
+          <button class="pbgs-btn pbgs-btn--pri" data-read="" t-att-disabled="live or bool(read_reason)" t-out="read_label"/>
+          <small t-if="read_reason" t-out="read_reason"/>
+          <div data-reading="" hidden="hidden" role="status"><progress/> Reading everything…</div>
+          <small>Only what changed is updated. Your edits are kept.</small>
+        </section>
+        <section class="pbgs-example"><span class="pbgs-eyebrow">What PayAI does with it</span><h3>Four outcomes</h3>
+          <p>Matches a setting: an administrator checks it before updating. We can do it but did not ask: a draft is made. Unclear, or two sources disagree: a question for the client. We can’t do it yet: the to-do list.</p>
+        </section>
+      </aside>
+    </div>
+  </template>
+  <template id="document" name="Requirements document">
+    <div class="pbgs-work">
+      <nav class="pbgs-steps" aria-label="Areas">
+        <h3>Contents</h3>
+        <button class="pbgs-step is-cur" data-section="all" aria-pressed="true">
+          <span class="pbgs-dot"><i class="fa fa-list" aria-hidden="true"/></span>
+          <span class="pbgs-step-t"><b>Whole document</b><small><t t-out="line_count(len(lines))"/></small></span>
+        </button>
+        <button t-foreach="sections" t-as="section" t-att-class="'pbgs-step is-warn' if section['open'] else 'pbgs-step'"
+                t-att-data-section="section['area'].id" aria-pressed="false">
+          <span class="pbgs-dot" t-out="section_index + 1"/>
+          <span class="pbgs-step-t"><b t-out="section['area'].name"/>
+            <small><t t-out="line_count(len(section['rows']))"/><t t-if="section['open']">, question open</t></small>
+          </span>
+        </button>
+      </nav>
+      <main class="pbgs-col">
+        <div class="pbgs-card">
+          <div class="pbgs-pad">
+            <span class="pbgs-eyebrow">Requirements document</span>
+            <h2 t-out="plan.company_id.name"/>
+            <small><t t-out="line_count(len(lines))"/> · <t t-out="counts['set']"/> linked to a setting · updated <t t-out="updated"/></small>
+          </div>
+          <div class="pbgs-pad cs-filters">
+            <div class="cs-controls"><span>From</span>
+              <button data-from="all" aria-pressed="true">Everything <t t-out="len(lines)"/></button>
+              <t t-foreach="types" t-as="key"><button t-if="sources[key]" t-att-data-from="key" aria-pressed="false"><t t-out="types[key]"/> <t t-out="sources[key]"/></button></t>
+            </div>
+            <div class="cs-controls"><span>Show</span>
+              <button data-show="all" aria-pressed="true">All</button>
+              <button t-foreach="kinds" t-as="key" t-att-data-show="key" aria-pressed="false"><t t-out="outcomes[key]"/> <t t-out="counts[key]"/></button>
+            </div>
+          </div>
+          <div t-if="not has_read" class="pbgs-hint"><i class="fa fa-question-circle-o" aria-hidden="true"/><span t-if="not any(r['entry'] for r in lines)">Files, chats and notes have not been read yet. Only answers from the form are shown.</span>
+            <span t-else="">Files, chats and notes have not been read yet.</span>
+            <a class="cs-link" href="/client-setup/requirements">Go to Collect</a>
+          </div>
+          <p class="pbgs-pad" data-none="" hidden="hidden">Nothing matches these filters.</p>
+          <p t-if="not lines" class="pbgs-pad" data-empty="">No requirements yet.</p>
+          <section t-foreach="sections" t-as="section" t-att-data-area="section['area'].id">
+            <h3><t t-out="section_index + 1"/>. <t t-out="section['area'].name"/></h3>
+            <p t-if="not section['rows']" class="pbgs-pad">No requirements in this area yet.</p>
+            <article t-foreach="section['rows']" t-as="line" class="cs-line" t-att-data-number="line['number']"
+                t-att-data-source="line['source']" t-att-data-from-keys="' '.join(line['from_keys'])" t-att-data-outcome="line['kind']">
+              <span class="pbgs-num" t-out="line['number']"/>
+              <span class="cs-statement"><t t-out="line['statement']"/> <small t-if="line['edited']">(edited)</small></span>
+              <div class="cs-meta">
+                <button t-foreach="line['from_keys']" t-as="key" class="cs-tag" t-att-title="line['origin']" data-toggle="quote" aria-expanded="false" t-out="types.get(key, types['own'])"/>
+                <span class="cs-status" t-att-title="outcomes[line['kind']]"><t t-if="line['sent']">Sent</t><t t-else="" t-out="kinds[line['kind']]"/></span>
+                <span class="cs-actions">
+                  <a t-if="line['url']" t-att-href="line['url']" target="_blank" rel="noopener" title="Open the setting" aria-label="Open the setting"><i class="fa fa-external-link"/></a>
+                  <t t-if="not live">
+                    <a t-if="line['question'] and can_answer" t-att-href="'/client-setup/answers?question=%s' % line['question']" title="Change in the form" aria-label="Change in the form"><i class="fa fa-pencil"/></a>
+                    <button t-if="line['entry']" data-toggle="edit" title="Edit" aria-label="Edit"><i class="fa fa-pencil"/></button>
+                    <button t-if="not person and line['kind'] == 'ask' and not line['sent']" data-action="send" title="Ask the client" aria-label="Ask the client"><i class="fa fa-paper-plane-o"/></button>
+                    <button data-toggle="comment" title="Comment" aria-label="Comment"><i class="fa fa-comment-o"/><t t-if="line['comments']" t-out="len(line['comments'])"/></button>
+                    <button t-if="line['entry']" data-action="drop" title="Not a requirement" aria-label="Not a requirement"><i class="fa fa-times"/></button>
+                  </t>
+                </span>
+              </div>
+              <div data-part="quote" class="cs-copy" hidden="hidden">
+                <t t-if="line.get('proof')">
+                  <p t-foreach="line['proof']" t-as="ref"><b t-out="ref['name']"/><br/><mark t-out="ref['quote']"/></p>
+                </t>
+                <p t-else=""><b t-out="line['origin']"/><br/><mark t-out="line['quote']"/></p>
+                <span t-out="line['note']"/>
+                <t t-if="line.get('proposal') and not live">
+                  <p t-out="line['preview']"/>
+                  <button class="pbgs-btn pbgs-btn--sm" data-action="accept">Right</button>
+                </t>
+                <p t-foreach="line['comments']" t-as="comment"><b t-out="comment[0]"/> · <t t-out="comment[1]"/></p>
+              </div>
+            </article>
+            <button t-if="not live and section['add']" data-toggle="add" class="cs-link">+ Add a requirement</button>
+          </section>
+          <button t-if="not live and any(s['add'] for s in sections)" data-toggle="add" data-any="" class="cs-link">+ Add a requirement</button>
+          <form class="cs-controls pbgs-pad" data-write="" hidden="hidden">
+            <textarea name="statement" aria-label="Requirement" maxlength="6000" required="required"/>
+            <div data-extra="" class="cs-controls">
+              <select name="area" aria-label="Area"><t t-foreach="sections" t-as="s"><option t-if="s['add']" t-att-value="s['area'].id" t-out="s['area'].name"/></t></select>
+              <select name="source" aria-label="Source"><option value="own">Own words</option>
+                <t t-foreach="types" t-as="key"><option t-if="key not in ('own','form')" t-att-value="key" t-out="types[key]"/></t>
+              </select>
+              <select name="kind" aria-label="What happens next"><option value="manual">Needs you</option>
+                <option value="ask">Question for the client</option><option value="todo">To-do</option></select>
+            </div>
+            <button class="pbgs-btn pbgs-btn--sm pbgs-btn--pri">Save</button><button type="button" class="cs-link" data-cancel="">Cancel</button>
+          </form>
+        </div>
+        <small>Press a source tag to see the original words. The icons at the end of a line open the setting, edit the line, or drop it.</small>
+      </main>
+      <aside class="pbgs-side">
+        <section class="pbgs-card pbgs-pad pbgs-col">
+          <span class="pbgs-eyebrow">At a glance</span>
+          <div><div class="cs-row" t-foreach="kinds" t-as="key"><span t-out="outcomes[key]"/><b class="pbgs-num" t-out="counts[key]"/></div></div>
+          <a t-if="not person" class="pbgs-btn pbgs-btn--sm" href="/bizapp/client-setup-review">See them as settings →</a>
+        </section>
+        <section class="pbgs-card pbgs-pad pbgs-col"><span class="pbgs-eyebrow">Questions for the client</span>
+          <small t-if="not asks">No open questions.</small>
+          <ul t-else=""><li t-foreach="asks" t-as="ask"><button class="cs-link" t-att-data-jump="ask['number']" t-out="ask['statement']"/></li></ul>
+          <button t-if="unsent and not person and not live" class="pbgs-btn pbgs-btn--pri pbgs-btn--sm" data-action="send">Send all <t t-out="len(unsent)"/> to the client</button>
+        </section>
+        <section class="pbgs-card pbgs-pad pbgs-col">
+          <span class="pbgs-eyebrow">Share</span>
+          <a class="pbgs-btn pbgs-btn--sm" href="/client-setup/requirements.docx">Download as Word</a>
+          <span t-if="confirmation == 'confirm'" class="pbgs-saved">Confirmed by the client</span>
+          <t t-elif="not live">
+            <button t-if="not person" class="pbgs-btn pbgs-btn--sm" data-action="share" t-att-disabled="not lines or confirmation == 'share'">
+              <t t-if="confirmation == 'share'">Sent</t><t t-else="">Send to confirm</t>
+            </button>
+            <button t-elif="person == plan.main_contact_id and confirmation == 'share'" class="pbgs-btn pbgs-btn--pri" data-action="confirm">Looks right</button>
+          </t>
+        </section>
+      </aside>
+    </div>
+  </template>
+</odoo>

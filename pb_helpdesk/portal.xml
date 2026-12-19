@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="links" name="Help desk actions">
+    <t t-set="desk" t-value="request.env['pb.desk']._rights()"/>
+    <div class="pbd-links" t-if="desk['raiseTicket'] or desk['browse'] or desk['configure'] or desk['team']">
+      <a t-if="desk['raiseTicket'] or desk['browse']" href="/my/helpdesk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 6 4h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l2 3h4l2-3h5"/></svg>Tickets
+      </a>
+      <a t-if="desk['raiseTicket']" class="pbd-primary" href="/my/helpdesk?view=new" data-pbd-report="1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New ticket
+      </a>
+      <a t-if="desk['configure']" href="/my/helpdesk?view=access">Ticket access</a>
+      <a t-if="desk['team']" href="/my/helpdesk?view=team">Support inbox</a>
+    </div>
+  </template>
+  <template id="home" inherit_id="pb_me_portal.portal_my_home_ess" name="Help desk on My Payobook" priority="95">
+    <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+      <t t-call="pb_helpdesk.links"/>
+    </xpath>
+  </template>
+  <template id="pages" inherit_id="portal.portal_layout" name="Help on portal pages" priority="95">
+    <xpath expr="//div[hasclass('o_portal_wrap')]/*[1]" position="before">
+      <t t-if="request.httprequest.path.rstrip('/') not in ('/my','/my/home') and request.httprequest.path.startswith('/my/') and not request.env.user._is_public()">
+        <t t-call="pb_helpdesk.links"/>
+      </t>
+    </xpath>
+  </template>
+</odoo>

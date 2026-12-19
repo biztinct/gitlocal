@@ -1,0 +1,418 @@
+<title>Field Help Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a dark switcher bar, then ONE working form the reader can point at, then plain notes under it. */
+:root{
+  --bg:#F5F4FA; --card:#FFFFFF; --ink:#1C1A2E; --muted:#5F5B78; --faint:#8E8AA6; --line:#E4E1F2;
+  --p:#5A4BB0; --p-dark:#43378A; --p-soft:#EEEBFA; --on-p:#FFFFFF;
+  --eg:#FFF6DF; --eg-line:#F0DCA4; --eg-ink:#6B4E00;
+  --warn:#B4541A; --warn-soft:#FDEFE4; --ok:#1F7A4D; --ok-soft:#E5F4EC;
+  --bar:#211D3A; --bar-ink:#E9E6F7; --bar-muted:#A9A4C8; --shadow:0 18px 44px rgba(40,30,90,.18);
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --head:"Space Grotesk","Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14121F; --card:#1E1B2E; --ink:#ECEAF6; --muted:#B1ADC9; --faint:#8783A1; --line:#34304A;
+  --p:#9D8FF0; --p-dark:#C3B9FA; --p-soft:#2C2748; --on-p:#16132A;
+  --eg:#33290F; --eg-line:#5C4A1A; --eg-ink:#F2D992;
+  --warn:#F0A070; --warn-soft:#3A2416; --ok:#6FD3A0; --ok-soft:#16301F;
+  --bar:#0E0C18; --bar-ink:#E9E6F7; --bar-muted:#9A95B8; --shadow:0 18px 44px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14121F; --card:#1E1B2E; --ink:#ECEAF6; --muted:#B1ADC9; --faint:#8783A1; --line:#34304A;
+  --p:#9D8FF0; --p-dark:#C3B9FA; --p-soft:#2C2748; --on-p:#16132A;
+  --eg:#33290F; --eg-line:#5C4A1A; --eg-ink:#F2D992;
+  --warn:#F0A070; --warn-soft:#3A2416; --ok:#6FD3A0; --ok-soft:#16301F;
+  --bar:#0E0C18; --bar-ink:#E9E6F7; --bar-muted:#9A95B8; --shadow:0 18px 44px rgba(0,0,0,.55); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14.5px/1.55 var(--body)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* switcher */
+.bar{background:var(--bar);color:var(--bar-ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:30}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bar)}
+.bar .wrap{display:flex;gap:14px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar h1{font-size:15px;font-weight:600;margin-right:auto;white-space:nowrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.tabs button{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:500;color:var(--bar-muted);white-space:nowrap}
+.tabs button:hover{color:var(--bar-ink)}
+.tabs button.on{background:#5A4BB0;color:#fff}
+.tabs .rec{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:6px;opacity:.85}
+
+.intro{padding-block:22px 6px}
+.intro h2{font-size:26px;letter-spacing:-.01em}
+.intro p{margin:6px 0 0;color:var(--muted);max-width:66ch}
+.try{display:inline-flex;gap:8px;align-items:center;margin-top:12px;padding:7px 12px;border-radius:10px;background:var(--p-soft);color:var(--p-dark);font-weight:600;font-size:13.5px}
+
+/* the app frame */
+.frame{margin-block:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.crumb{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pillbtn{display:inline-flex;gap:6px;align-items:center;padding:6px 11px;border-radius:99px;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted)}
+.pillbtn.on{background:var(--p);border-color:var(--p);color:var(--on-p)}
+.kbd{font:600 11px var(--body);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--muted)}
+.body{display:grid;grid-template-columns:minmax(0,1fr)}
+.body.side{grid-template-columns:minmax(0,1fr) 340px}
+.form{padding:20px 18px 24px;min-width:0}
+.form h3{font-size:18px}
+.form .sub{color:var(--muted);margin:2px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.f{min-width:0;border-radius:12px;padding:8px;margin:-8px;transition:background .15s}
+.f.hot{background:var(--p-soft)}
+.f.spot{animation:spot 1.6s ease}
+@keyframes spot{0%,100%{box-shadow:0 0 0 0 transparent}30%,70%{box-shadow:0 0 0 3px var(--p)}}
+.lab{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:13.5px;margin-bottom:6px;border-radius:6px;padding:1px 3px;margin-left:-3px}
+.lab .req{color:var(--warn);font-weight:700}
+.lab .ic{width:14px;height:14px;color:var(--faint);opacity:0;transition:opacity .15s}
+.m1 .lab{cursor:help;text-decoration:underline dotted var(--faint);text-underline-offset:4px}
+.m1 .lab:hover .ic,.m1 .lab:focus-visible .ic,.m1 .lab.open .ic{opacity:1;color:var(--p)}
+.m1 .lab.open,.m1 .lab:hover{color:var(--p-dark)}
+.all .lab{background:var(--p-soft);color:var(--p-dark)} .all .lab .ic{opacity:1;color:var(--p)}
+.ctl{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.ctl:focus{border-color:var(--p);outline:2px solid var(--p-soft)}
+.ctl::placeholder{color:var(--faint)}
+
+/* option 1: hover card */
+.hc{position:absolute;z-index:50;width:min(372px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;animation:up .16s ease}
+@keyframes up{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hc-h{display:flex;gap:8px;align-items:center}
+.hc-h b{font-family:var(--head);font-size:15.5px}
+.chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--p-soft);color:var(--p-dark)}
+.chip.req{background:var(--warn-soft);color:var(--warn)}
+.hc-h .x{margin-left:auto;display:flex;gap:2px}
+.icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.icon:hover,.icon.on{background:var(--p-soft);color:var(--p-dark)}
+.plain{margin:8px 0 10px}
+.eg{background:var(--eg);border:1px solid var(--eg-line);color:var(--eg-ink);border-radius:12px;padding:9px 11px;display:flex;gap:9px;align-items:flex-start}
+.eg .ic{margin-top:3px}
+.eg b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.seg{display:flex;gap:4px;margin:12px 0 8px;border-bottom:1px solid var(--line)}
+.seg button{padding:6px 9px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.seg button.on{color:var(--p-dark);border-color:var(--p)}
+.pane{font-size:13.5px;color:var(--muted);min-height:54px}
+.pane ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.pane li b{color:var(--ink)} .pane li span{display:block}
+.miss{display:flex;gap:8px;align-items:flex-start;color:var(--warn)} .miss span{color:var(--muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:9px;border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.btn:hover{border-color:var(--p);color:var(--p-dark)}
+.btn.pri{background:var(--p);border-color:var(--p);color:var(--on-p)} .btn.pri:hover{background:var(--p-dark);color:var(--on-p)}
+
+/* option 2: hint under the field */
+.hint{margin-top:7px;font-size:13px;color:var(--muted);animation:up .16s ease}
+.hint .row{display:flex;gap:8px;align-items:flex-start}
+.hint .row .ic{color:var(--eg-ink);margin-top:2px}
+.hint em{font-style:normal;color:var(--ink)}
+.hint .more{color:var(--p-dark);font-weight:600;margin-left:4px;white-space:nowrap}
+.hint .open{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.hint .open p{margin:0 0 8px}
+
+/* option 3: help panel */
+.panel{border-left:1px solid var(--line);background:var(--bg);padding:18px;min-width:0}
+.panel .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.panel h3{font-size:19px;margin:2px 0 8px}
+.panel .sec{margin-top:14px}
+.panel .sec>b{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink);margin-bottom:4px}
+.panel .sec p,.panel .sec ul{margin:0;color:var(--muted);font-size:13.5px}
+.panel ul{padding:0;list-style:none;display:grid;gap:6px} .panel li b{color:var(--ink)}
+.panel .nav{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.idle{color:var(--muted)} .idle .list{display:grid;gap:4px;margin-top:10px}
+.idle .list button{text-align:left;padding:7px 9px;border-radius:9px;font-weight:600;color:var(--ink)}
+.idle .list button:hover{background:var(--p-soft);color:var(--p-dark)}
+
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-block:6px 30px}
+.notes h3{font-size:14px;margin-bottom:6px}
+.notes ul{margin:0;padding-left:18px;color:var(--muted)} .notes li{margin-bottom:4px}
+
+/* wording + compare */
+.page{padding-block:6px 36px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 26px;margin:14px 0 22px;padding:0;list-style:none}
+.rules li{display:flex;gap:9px;align-items:flex-start} .rules .ic{color:var(--ok);margin-top:3px}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);margin-bottom:16px}
+.ba>div{padding:16px;min-width:0} .ba>div+div{border-left:1px solid var(--line)}
+.ba .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.ba .after .k{color:var(--p-dark)}
+.ba .was{color:var(--muted)}
+.ba h3{grid-column:1/-1;font-size:15px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.ba p{margin:0 0 8px} .ba .eg{margin-top:8px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:13.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.y{color:var(--ok);font-weight:600} td.n{color:var(--warn);font-weight:600}
+.recbox{margin-top:20px;border:1px solid var(--p);border-radius:16px;padding:18px;background:var(--p-soft)}
+.recbox h3{font-size:18px;color:var(--p-dark);margin-bottom:6px}
+.recbox p{margin:0 0 8px;max-width:70ch} .recbox ul{margin:0;padding-left:18px}
+.note{color:var(--muted);font-size:13px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--bar);color:var(--bar-ink);padding:10px 16px;border-radius:12px;font-size:13.5px;z-index:60;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
+@media (max-width:820px){.body.side{grid-template-columns:minmax(0,1fr)}.panel{border-left:0;border-top:1px solid var(--line)}.notes,.rules,.ba{grid-template-columns:minmax(0,1fr)}.ba>div+div{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.intro h2{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="bar"><div class="wrap">
+  <h1>Field help: three options</h1>
+  <div class="tabs" role="tablist">
+    <button data-view="o1" class="on">1 · Hover card<span class="rec">Recommended</span></button>
+    <button data-view="o2">2 · Hint under the field</button>
+    <button data-view="o3">3 · Help panel that follows you</button>
+    <button data-view="words">The new wording</button>
+    <button data-view="compare">Compare and recommendation</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <section id="stage">
+    <div class="intro"><h2 id="t"></h2><p id="d"></p><div class="try"><svg class="ic"><use href="#i-pointer"/></svg><span id="try"></span></div></div>
+    <div class="frame">
+      <div class="crumb"><span>People</span><span>›</span><span>Add employee</span><span>›</span><b>Pay and tax</b>
+        <div class="sp" id="tools"></div></div>
+      <div class="body" id="body">
+        <div class="form"><h3>Pay and tax</h3><p class="sub">Nguyễn Văn An · Sales executive · joining 16 Dec 2026</p><div class="grid" id="grid"></div></div>
+      </div>
+    </div>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <section id="words" class="page" hidden>
+    <div class="intro"><h2>The new wording, in one standard</h2><p>The same rules for field help, lessons and coaching answers, in English and Vietnamese. Sentences can be as long as they need to be. What matters is that a person who has never run payroll understands them the first time.</p></div>
+    <ul class="rules" id="rules"></ul>
+    <div id="bas"></div>
+    <p class="note">The "Today" texts are typical of the current style, and the "New" texts were written by hand for this mock-up to set the tone. The real rewrite goes through every field, lesson and answer.</p>
+  </section>
+
+  <section id="compare" class="page" hidden>
+    <div class="intro"><h2>Compare and recommendation</h2><p>All three show the same content. They differ in how the person reaches it and how much room it takes.</p></div>
+    <div class="tw"><table><thead><tr><th></th><th>1 · Hover card</th><th>2 · Hint under the field</th><th>3 · Help panel that follows you</th></tr></thead><tbody id="cmp"></tbody></table></div>
+    <div class="recbox"><h3>Recommendation: Option 1, with two pieces borrowed from the others</h3>
+      <p>The hover card answers your request directly: point at a label and the help is there, with the example first and the other choices one press away. It works on every screen, including boards and tables where there is nothing to type into.</p>
+      <ul><li><b>From Option 2:</b> on forms, the one-line example also appears under the box while you type. It costs no room and helps the person who never hovers, and everyone on a phone.</li>
+      <li><b>From Option 3:</b> the pin on the card. A new person filling in a whole form can pin the help open at the side, so it follows them field by field. Everyone else never sees a panel.</li></ul></div>
+    <div class="recbox" style="background:var(--card);border-color:var(--line)"><h3 style="color:var(--ink)">What is reused, and one more idea</h3>
+      <ul><li>The field cards PayAI shows today, the "Watch this field" walkthrough and the small (i) on board columns already exist. The hover card is the same content, brought to the label.</li>
+      <li>"Ask PayAI" on the card opens the chat already knowing which field you mean, so nobody has to pick it from a list.</li>
+      <li><b>Show all help:</b> a "Help" button (or the <span class="kbd">?</span> key) lights up every label that has help, so a first-time user can see at a glance what can be explained. Try it on Option 1.</li></ul></div>
+  </section>
+</div>
+
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+  <symbol id="i-fill" viewBox="0 0 24 24"><path d="M12 20h9M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+</svg>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const F=[
+ {k:'wage',label:'Monthly wage',req:1,type:'text',ph:'e.g. 15,000,000',fill:'15,000,000',
+  plain:'The amount you agree to pay this person for one full month of work, before any tax or insurance is taken off. It is the starting figure for every payslip.',
+  eg:'An is offered 15,000,000 ₫ a month, so you enter 15,000,000. Because An joins on 16 December, the first payslip pays about half of that, for the days actually worked.',
+  short:'15,000,000 for a salary of 15 million ₫ a month, before tax',
+  change:[['Payslip','This is the figure the payslip starts from.'],['Insurance and tax','Both are worked out from it each month.'],['Overtime','The hourly overtime rate is based on it.']],
+  miss:'Entering the take-home amount. Take-home pay is worked out for you, after tax and insurance.'},
+ {k:'scheme',label:'Pay scheme',req:1,type:'select',opts:['Choose…','Monthly staff','Hourly workers','Expat package'],fill:'Monthly staff',
+  plain:'The set of pay rules this person follows. It decides which allowances they get, how overtime is worked out and on which day they are paid.',
+  eg:'An works in the office and is paid once a month, so choose Monthly staff. A warehouse worker paid by the hour would be Hourly workers.',
+  short:'Monthly staff for office employees paid once a month',
+  choices:[['Monthly staff','A fixed wage each month. Most office employees.'],['Hourly workers','Paid for the hours on the timesheet.'],['Expat package','Adds housing and schooling allowances.']],
+  change:[['Allowances','Only the ones in the chosen scheme appear on the payslip.'],['Pay day','Each scheme has its own pay day.']],
+  miss:'Leaving a new joiner on the wrong scheme. Their first payslip then misses allowances they are owed.'},
+ {k:'start',label:'Start date',req:1,type:'text',ph:'e.g. 16 Dec 2026',fill:'16 Dec 2026',
+  plain:'The first day this person works for you. Pay is counted from this day, so it decides how much of the first month they are paid for.',
+  eg:'An starts on 16 December 2026. The December payslip then covers 16 to 31 December only.',
+  short:'16 Dec 2026, the first day at work',
+  change:[['First payslip','Only the days from this date are paid.'],['Leave','Annual leave starts building up from this date.']],
+  miss:'Using the day the contract was signed. If An signed on 1 December but starts on the 16th, use the 16th.'},
+ {k:'dep',label:'Dependants for tax',type:'text',ph:'e.g. 2',fill:'2',
+  plain:'The number of people this employee supports and has registered with the tax office, such as children or elderly parents. Each one lowers the income tax taken from their pay.',
+  eg:'An supports two young children and has registered both, so you enter 2. If nobody is registered yet, enter 0 and change it later.',
+  short:'2 if two children are registered with the tax office',
+  change:[['Income tax','Each dependant lowers the pay that tax is charged on.'],['Take-home pay','Lower tax means a little more take-home pay.']],
+  miss:'Counting family members who are not registered. Only registered dependants lower the tax.'},
+ {k:'bank',label:'Bank account',req:1,type:'text',ph:'e.g. 0123 456 789',fill:'0123 456 789',
+  plain:'The account the take-home pay is sent to on pay day. It should be in the employee’s own name.',
+  eg:'An banks with Vietcombank and the account number is 0123 456 789. Type the number exactly as it appears on the bank card or statement.',
+  short:'0123 456 789, exactly as on the bank statement',
+  change:[['Bank file','This number goes into the payment file sent to the bank.']],
+  miss:'An account in someone else’s name. The bank may reject the payment and the employee is paid late.'},
+ {k:'loc',label:'Work location',req:1,type:'select',opts:['Choose…','Ho Chi Minh City office','Hanoi office','Da Nang warehouse'],fill:'Ho Chi Minh City office',
+  plain:'The office or site where this person normally works. It decides which public holidays apply to them and which regional minimum wage they are checked against.',
+  eg:'An is based in the Ho Chi Minh City office, so choose that. Someone who works from home still gets the office they report to.',
+  short:'The office the person reports to',
+  choices:[['Ho Chi Minh City office','Head office.'],['Hanoi office','Northern sales team.'],['Da Nang warehouse','Warehouse and delivery staff.']],
+  change:[['Holidays','The location’s holiday calendar is used.'],['Minimum wage check','The wage is checked against that region’s minimum.']],
+  miss:'Choosing the client’s site for someone who visits it. Use the place they are employed at.'},
+];
+const byK=k=>F.find(f=>f.k===k);
+const V={
+ o1:{t:'Option 1 · Hover card',d:'Every label that has help carries a faint dotted underline. Point at it and a card opens beside the field with the plain meaning, a worked example, and the other things people ask about, without leaving the form and without opening PayAI.',try:'Point at any label, or press Tab to reach one. On a phone, tap the label.',
+  notes:[['How it works',['Point at a label for a moment and the card opens. It stays while you move into it.','The meaning and the example come first. Choices, what it changes and the common mistake are one press away.','"Use the example" fills the box. "Show me" highlights the field. "Ask PayAI" opens the chat already on this field.','The pin keeps the card open while you type.']],['Best for',['Any screen: forms, boards, tables and reports.','People who want help only at the moment they are unsure.','Keeping the screen clean. Nothing is shown until asked for.']],['What you give up',['A person has to know that labels can be pointed at. The dotted underline and the Help button tell them.','On a phone there is no hovering, so it is a tap.']]]},
+ o2:{t:'Option 2 · Hint under the field',d:'Nothing to point at. When you click into a box, one line with an example appears under it. "What is this?" opens the full explanation in place, right where you are typing.',try:'Click into any box to see its example. Then press "What is this?".',
+  notes:[['How it works',['The empty box already shows a short example in grey.','Clicking into the box shows one line of example under it.','"What is this?" opens the meaning, the common mistake and the same actions, in place.']],['Best for',['Forms that people fill in from top to bottom.','Phones and tablets, where hovering does not exist.','People who would never think to look for help.']],['What you give up',['It only works where there is a box to click into. Boards, tables and reports get nothing.','The form moves down a little when an explanation opens.']]]},
+ o3:{t:'Option 3 · Help panel that follows you',d:'A help panel sits at the side of the screen. Whatever field you point at or click into, the panel shows its full explanation with plenty of room. Switch it off with the Help button when you no longer need it.',try:'Move the pointer over the fields, or click into one, and watch the panel on the right.',
+  notes:[['How it works',['The panel always shows the field you are on.','Everything is visible at once: meaning, example, choices, what it changes, common mistake.','Previous and Next walk through the fields like a short lesson.']],['Best for',['A new person doing a whole form for the first time.','Long explanations and big tables of choices.','Training sessions, where the trainer points and the room reads.']],['What you give up',['It takes about a third of the screen while it is on.','On a small screen the panel drops below the form.','An experienced person will switch it off and may forget it exists.']]]},
+};
+let view='o1', pinned=null, cur=null, hideT=null, showT=null, seg='c', helpOn=true, p3=null;
+
+function fieldHTML(f){
+  const ctl=f.type==='select'
+    ?`<select class="ctl" id="in-${f.k}" data-k="${f.k}">${f.opts.map(o=>`<option>${o}</option>`).join('')}</select>`
+    :`<input class="ctl" id="in-${f.k}" data-k="${f.k}" placeholder="${view==='o2'?f.ph:''}" autocomplete="off">`;
+  return `<div class="f" data-f="${f.k}"><button type="button" class="lab" data-lab="${f.k}" aria-describedby="hc">${f.label}${f.req?'<span class="req">*</span>':''}${ic('info')}</button>${ctl}<div class="hintslot"></div></div>`;
+}
+function paneHTML(f,which){
+  if(which==='c'&&f.choices) return `<ul>${f.choices.map(c=>`<li><b>${c[0]}</b><span>${c[1]}</span></li>`).join('')}</ul>`;
+  if(which==='m') return `<div class="miss">${ic('warn')}<span>${f.miss}</span></div>`;
+  return `<ul>${f.change.map(c=>`<li><b>${c[0]}</b><span>${c[1]}</span></li>`).join('')}</ul>`;
+}
+function actsHTML(f){return `<div class="acts"><button class="btn pri" data-do="fill" data-k="${f.k}">${ic('fill')}Use the example</button><button class="btn" data-do="spot" data-k="${f.k}">${ic('play')}Show me</button><button class="btn" data-do="ask" data-k="${f.k}">${ic('spark')}Ask PayAI</button></div>`}
+function egHTML(f){return `<div class="eg">${ic('bulb')}<div><b>Example</b>${f.eg}</div></div>`}
+
+/* ---- option 1 ---- */
+function cardHTML(f){
+  const tabs=[f.choices?['c','Choices']:null,['w','What it changes'],['m','Common mistake']].filter(Boolean);
+  if(!tabs.some(t=>t[0]===seg)) seg=tabs[0][0];
+  return `<div class="hc-h"><b>${f.label}</b>${f.req?'<span class="chip req">Required</span>':'<span class="chip">Optional</span>'}
+    <div class="x"><button class="icon${pinned===f.k?' on':''}" data-do="pin" data-k="${f.k}" title="Keep open" aria-label="Keep open">${ic('pin')}</button><button class="icon" data-do="close" title="Close" aria-label="Close">${ic('x')}</button></div></div>
+    <p class="plain">${f.plain}</p>${egHTML(f)}
+    <div class="seg">${tabs.map(t=>`<button data-seg="${t[0]}" class="${t[0]===seg?'on':''}">${t[1]}</button>`).join('')}</div>
+    <div class="pane">${paneHTML(f,seg)}</div>${actsHTML(f)}`;
+}
+function openCard(k){
+  clearTimeout(hideT); cur=k; const f=byK(k); let hc=$('#hc');
+  if(!hc){hc=document.createElement('div');hc.id='hc';hc.className='hc';hc.setAttribute('role','tooltip');document.body.appendChild(hc);
+    hc.addEventListener('mouseenter',()=>clearTimeout(hideT)); hc.addEventListener('mouseleave',softClose);}
+  hc.innerHTML=cardHTML(f); place(hc,k);
+  $$('.lab').forEach(l=>l.classList.toggle('open',l.dataset.lab===k));
+}
+function place(hc,k){
+  const fr=$(`[data-f="${k}"]`).getBoundingClientRect(), lr=$(`[data-lab="${k}"]`).getBoundingClientRect();
+  const r={left:lr.left,top:lr.top,bottom:fr.bottom-4}, w=hc.offsetWidth, h=hc.offsetHeight, vw=document.documentElement.clientWidth;
+  let left=r.left+window.scrollX, top=r.bottom+window.scrollY+8;
+  if(left+w>vw-12) left=Math.max(12,vw-12-w);
+  if(r.bottom+8+h>window.innerHeight && r.top-8-h>60) top=r.top+window.scrollY-8-h;
+  hc.style.left=left+'px'; hc.style.top=top+'px';
+}
+function closeCard(force){ if(pinned&&!force) return; const hc=$('#hc'); if(hc) hc.remove(); cur=null; if(force) pinned=null; $$('.lab').forEach(l=>l.classList.remove('open')); }
+function softClose(){ clearTimeout(hideT); hideT=setTimeout(()=>closeCard(),320); }
+
+/* ---- option 2 ---- */
+function hint(k,open){
+  $$('.hintslot').forEach(s=>s.innerHTML=''); if(!k) return; const f=byK(k);
+  $(`[data-f="${k}"] .hintslot`).innerHTML=`<div class="hint"><div class="row">${ic('bulb')}<span><em>Example:</em> ${f.short}.<button class="more" data-do="more" data-k="${k}" aria-expanded="${!!open}">${open?'Hide':'What is this?'}</button></span></div>
+    ${open?`<div class="open"><p>${f.plain}</p>${egHTML(f)}<div class="miss" style="margin-top:10px">${ic('warn')}<span>${f.miss}</span></div>${actsHTML(f)}</div>`:''}</div>`;
+}
+
+/* ---- option 3 ---- */
+function panel(k){
+  const el=$('#panel'); if(!el) return; p3=k; $$('.f').forEach(x=>x.classList.toggle('hot',x.dataset.f===k));
+  if(!k){el.innerHTML=`<div class="idle"><div class="k">Help</div><h3>Point at any field</h3><p>The explanation appears here as you move through the form.</p><div class="list">${F.map(f=>`<button data-do="p3" data-k="${f.k}">${f.label}</button>`).join('')}</div></div>`;return}
+  const f=byK(k), i=F.indexOf(f);
+  el.innerHTML=`<div class="k">Help for this field · ${i+1} of ${F.length}</div><h3>${f.label}</h3><p style="margin:0 0 10px">${f.plain}</p>${egHTML(f)}
+    ${f.choices?`<div class="sec"><b>Choices</b><ul>${f.choices.map(c=>`<li><b>${c[0]}</b> — ${c[1]}</li>`).join('')}</ul></div>`:''}
+    <div class="sec"><b>What it changes</b><ul>${f.change.map(c=>`<li><b>${c[0]}</b> — ${c[1]}</li>`).join('')}</ul></div>
+    <div class="sec"><b style="color:var(--warn)">${ic('warn')}Common mistake</b><p>${f.miss}</p></div>${actsHTML(f)}
+    <div class="nav"><button class="btn" data-do="p3" data-k="${F[(i+F.length-1)%F.length].k}">Previous field</button><button class="btn" data-do="p3" data-k="${F[(i+1)%F.length].k}">Next field ${ic('arrow')}</button></div>`;
+}
+
+/* ---- shared ---- */
+function toast(t){let e=$('.toast'); if(e) e.remove(); e=document.createElement('div'); e.className='toast'; e.setAttribute('role','status'); e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600)}
+function act(doit,k){
+  const f=k&&byK(k);
+  if(doit==='fill'){const i=$(`#in-${k}`); i.value=f.fill; toast(`Filled in: ${f.fill}`)}
+  else if(doit==='spot'){const el=$(`[data-f="${k}"]`); el.classList.remove('spot'); void el.offsetWidth; el.classList.add('spot'); el.scrollIntoView({block:'nearest'})}
+  else if(doit==='ask') toast(`PayAI opens, already on "${f.label}". No list to pick from.`);
+  else if(doit==='pin'){pinned=pinned===k?null:k; openCard(k)}
+  else if(doit==='close') closeCard(true);
+  else if(doit==='more'){const open=$(`[data-f="${k}"] .more`).getAttribute('aria-expanded')==='true'; hint(k,!open)}
+  else if(doit==='p3') panel(k);
+  else if(doit==='all'){const g=$('#grid'); g.classList.toggle('all'); $('[data-do="all"]').classList.toggle('on',g.classList.contains('all'))}
+  else if(doit==='help'){helpOn=!helpOn; show(view)}
+}
+function show(v){
+  view=v; closeCard(true);
+  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  const isOpt=!!V[v]; $('#stage').hidden=!isOpt; $('#words').hidden=v!=='words'; $('#compare').hidden=v!=='compare';
+  if(!isOpt){window.scrollTo(0,0);return}
+  const o=V[v]; $('#t').textContent=o.t; $('#d').textContent=o.d; $('#try').textContent=o.try;
+  const g=$('#grid'); g.className='grid '+(v==='o1'?'m1':v==='o2'?'m2':'m3'); g.innerHTML=F.map(fieldHTML).join('');
+  $('#tools').innerHTML=v==='o1'?`<button class="pillbtn" data-do="all">${ic('help')}Help</button><span class="kbd">?</span>`
+    :v==='o3'?`<button class="pillbtn${helpOn?' on':''}" data-do="help">${ic('help')}Help ${helpOn?'on':'off'}</button>`:'';
+  const body=$('#body'); const old=$('#panel'); if(old) old.remove(); body.classList.toggle('side',v==='o3'&&helpOn);
+  if(v==='o3'&&helpOn){const p=document.createElement('aside'); p.id='panel'; p.className='panel'; p.setAttribute('aria-live','polite'); body.appendChild(p); panel('wage')}
+  $('#notes').innerHTML=o.notes.map(n=>`<div><h3>${n[0]}</h3><ul>${n[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-view]'); if(t){show(t.dataset.view);return}
+  const s=e.target.closest('[data-seg]'); if(s){seg=s.dataset.seg; openCard(cur);return}
+  const d=e.target.closest('[data-do]'); if(d){act(d.dataset.do,d.dataset.k);return}
+  const l=e.target.closest('[data-lab]');
+  if(l&&view==='o1'){ if(cur===l.dataset.lab&&pinned===cur){closeCard(true)} else {pinned=l.dataset.lab; openCard(l.dataset.lab)} return}
+  if(l&&view==='o2'){ $(`#in-${l.dataset.lab}`).focus(); return}
+  if(l&&view==='o3'){ panel(l.dataset.lab); return}
+  if(view==='o1'&&!e.target.closest('#hc')) closeCard(true);
+});
+document.addEventListener('mouseover',e=>{
+  if(view==='o1'){const z=e.target.closest('[data-f]'); if(z&&z.dataset.f===cur) clearTimeout(hideT);
+    const l=e.target.closest('[data-lab]'); if(l&&!pinned){clearTimeout(hideT);clearTimeout(showT);showT=setTimeout(()=>openCard(l.dataset.lab),cur?80:320)}}
+  if(view==='o3'&&helpOn){const f=e.target.closest('[data-f]'); if(f&&f.dataset.f!==p3) panel(f.dataset.f)}
+});
+document.addEventListener('mouseout',e=>{ if(view!=='o1') return; if(e.target.closest('[data-lab]')) clearTimeout(showT);
+  const f=e.target.closest('[data-f]'); if(f&&!pinned&&!(e.relatedTarget&&f.contains(e.relatedTarget))) softClose(); });
+document.addEventListener('focusin',e=>{
+  const k=e.target.dataset&&(e.target.dataset.k||e.target.dataset.lab); if(!k||e.target.closest('#hc,.hint,.panel')) return;
+  if(view==='o1'&&e.target.dataset.lab&&!pinned) openCard(k);
+  if(view==='o2'&&e.target.classList.contains('ctl')) hint(k,false);
+  if(view==='o3'&&helpOn) panel(k);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeCard(true);
+  if(e.key==='?'&&view==='o1'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) act('all');
+});
+window.addEventListener('resize',()=>{const hc=$('#hc'); if(hc&&cur) place(hc,cur)});
+
+/* ---- wording + compare content ---- */
+$('#rules').innerHTML=['Use the words a person would say at a desk, not the words the system uses inside.','Say what the thing is for before saying how to fill it in.','Always give an example with real-looking names, dates and amounts.','Name the one mistake people most often make, and what happens if they make it.','A sentence can be long if it carries one idea. Never shorten it so far that the meaning is lost.','Say what changes elsewhere: the payslip, the tax, the bank file.','The Vietnamese text is written with the same care, not translated word for word.','No abbreviations or codes unless they are printed on the screen.']
+  .map(x=>`<li>${ic('check')}<span>${x}</span></li>`).join('');
+$('#bas').innerHTML=[
+ ['Field help · Monthly wage',
+  '<p>Contract wage. Base amount used by the salary structure for computation of gross and statutory contributions.</p>',
+  `<p>${F[0].plain}</p>${egHTML(F[0])}<div class="miss" style="margin-top:10px">${ic('warn')}<span>${F[0].miss}</span></div>`],
+ ['Lesson step · Send a pay run for approval',
+  '<p>Open the batch in Draft state and click Submit. The run transitions to Waiting and is routed per the approval matrix.</p>',
+  `<p>When you have checked the payslips and the totals look right, press <b>Send for approval</b> at the top of the pay run. The run is now locked, so nobody can change it by accident, and the person who approves payroll in your company gets a message asking them to look at it.</p><div class="eg">${ic('bulb')}<div><b>Example</b>You finish the December pay run for the Ho Chi Minh City office on the 28th and press Send for approval. Ms Lan, the finance manager, sees it in her Inbox and approves it the same afternoon. Only then can the money be paid.</div></div>`],
+ ['Coaching answer · "Why is my run stuck waiting?"',
+  '<p>The run is pending at an approval step. Check the approval request for the current approver and the configured route.</p>',
+  `<p>A pay run that says <b>Waiting</b> is not broken. It has been sent for approval and one person still needs to say yes before it can move on. The card for the run names that person, so you know who to ask.</p><div class="eg">${ic('bulb')}<div><b>Example</b>Your December run shows "Waiting · with Ms Lan". She is on leave until Thursday. You can wait, or ask the person who looks after approvals to pass her requests to someone else while she is away.</div></div>`],
+].map(b=>`<div class="ba"><h3>${b[0]}</h3><div class="was"><div class="k">Today</div>${b[1]}</div><div class="after"><div class="k">New</div>${b[2]}</div></div>`).join('');
+$('#cmp').innerHTML=[
+ ['How the person gets help','Point at the label (tap on a phone)','Click into the box','Just move through the form'],
+ ['Needs PayAI or a list to pick from','No','No','No'],
+ ['Works on boards, tables and reports','<td class="y">Yes','<td class="n">No, forms only','<td class="y">Yes'],
+ ['Room it takes','<td class="y">None until asked','<td class="y">One line','<td class="n">About a third of the screen'],
+ ['Works without a mouse','Tap, or Tab key','<td class="y">Yes, naturally','Yes'],
+ ['Will a first-time user find it?','Yes, with the dotted underline and the Help button','<td class="y">Yes, it appears by itself','<td class="y">Yes, it is always there'],
+ ['Good for long explanations','Good','Fair','<td class="y">Best'],
+ ['Gets in an experienced person\'s way','<td class="y">No','<td class="y">Hardly','<td class="n">Yes, until switched off'],
+ ['Build effort','Medium. Reuses the field cards that exist.','Small','Medium to large'],
+].map(r=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map(c=>c.startsWith('<td')?c+'</td>':`<td>${c}</td>`).join('')}</tr>`).join('');
+
+show('o1');
+</script>

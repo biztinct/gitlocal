@@ -1,0 +1,45 @@
+.pbgs.pb-wall-studio {
+  --pbgs-muted: #505d74;
+  --pbgs-faint: #5a667c;
+}
+
+// OPENROLE P8 (D5): the dark look of every guided screen. The publishing studio draws the wall's own cards and
+// fields (`.wh-card`, `.wh-fields`, white by literal) and the dark preview card; in the dark look they take
+// the shell's tokens. The shell's switch (`pbgs-dark`), nothing else: the light look is unchanged.
+.pbim.pbgs.pb-wall-studio {
+  @include pbgs-dark {
+    .pbwall {
+      color: var(--pbgs-ink);
+      --edge: var(--pbgs-line); --ink: var(--pbgs-ink); --muted: var(--pbgs-muted);
+      --primary: var(--pbgs-p); --soft: var(--pbgs-p-soft); --deep: var(--pbgs-p-dark);
+    }
+    .pbwall button { background: var(--pbgs-card); color: var(--pbgs-ink); }
+    .pbwall button:hover { background: var(--pbgs-hover); }
+    .pbwall button[aria-pressed="true"] { background: var(--pbgs-p-soft); border-color: var(--pbgs-p-light); color: var(--pbgs-p-dark); }
+    .wh-primary, .pbwall .wh-primary { background: var(--pbgs-p); color: var(--pbgs-on-p); }
+    .wh-card { background: var(--pbgs-card); border-color: var(--pbgs-line); }
+    .wh-card h2 { color: var(--pbgs-ink); }
+    .wh-fields input, .wh-fields select, .wh-fields textarea, select {
+      background: var(--pbgs-card); color: var(--pbgs-ink); border-color: var(--pbgs-line);
+    }
+    .wh-filters button, .wh-actions button, .wh-link { color: var(--pbgs-p); }
+    .wh-error { background: var(--pbgs-err-soft); color: var(--pbgs-err-ink); }
+    .wh-studio-preview { background: var(--pbgs-ex-bg); }
+    .wh-studio-preview select { background: var(--pbgs-ex-field); color: var(--pbgs-ex-ink); border: 1px solid var(--pbgs-ex-field-line); }
+  }
+}
+
+.wh-workspace {
+  width: 100%;
+  min-width: 0;
+  .pbwh-nav {
+    max-width: 1178px;
+    margin: 12px auto;
+    padding: 0 12px;
+    flex-wrap: wrap;
+  }
+  .pbwh-nav button[aria-current="page"] {
+    color: #fff;
+    background: #5a4bb0;
+  }
+}

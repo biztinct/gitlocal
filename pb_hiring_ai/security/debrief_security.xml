@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A debrief draft belongs to its company: the hiring team of one
+         company never reads another's. The facade gates every verb on top
+         (hiring readers of THAT role only). -->
+    <record id="rule_debrief_draft_company" model="ir.rule">
+        <field name="name">Debrief draft: own companies</field>
+        <field name="model_id" ref="model_pb_hiring_debrief_draft"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

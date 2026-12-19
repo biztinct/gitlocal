@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ==================================================================
+       PORTAL3 P2 — `/my/leave-calendar`: who is away in my country.
+
+       Name and dates only, approved leave only (owner decision). This page
+       is drawn from `pb.leave.calendar.mine.page`, which never reads the kind
+       of leave, so there is no kind to leak into a class, an attribute or a
+       tooltip. Do NOT add one. One neutral look for everybody.
+
+       Server drawn; every control is a link or a plain GET form, so it works
+       with no script. Icons: Lucide paths inlined (the kit's `ess_icon` has no
+       search or chevrons), the name passed with `t-value="'name'"` and never
+       as a t-set body (W87). No `t-key` (R5). Every sentence on one line.
+       Loop names: `wk` weeks, `ce` cells, `pe` people, `dy` days.
+       ================================================================== -->
+
+  <template id="lc_icon" name="Leave calendar icon">
+    <t t-set="isz" t-value="isz or 18"/>
+    <svg t-att-width="isz" t-att-height="isz" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round"
+         stroke-linejoin="round" class="pblc-ic" aria-hidden="true" focusable="false">
+      <t t-if="icon == 'calendar'"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></t>
+      <t t-elif="icon == 'search'"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></t>
+      <t t-elif="icon == 'chevron-left'"><path d="m15 18-6-6 6-6"/></t>
+      <t t-elif="icon == 'chevron-right'"><path d="m9 18 6-6-6-6"/></t>
+      <t t-elif="icon == 'users'"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></t>
+      <t t-elif="icon == 'check'"><path d="M20 6 9 17l-5-5"/></t>
+      <t t-elif="icon == 'map-pin'"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></t>
+      <t t-elif="icon == 'x'"><path d="M18 6 6 18M6 6l12 12"/></t>
+      <t t-else=""><circle cx="12" cy="12" r="10"/></t>
+    </svg>
+  </template>
+
+  <template id="lc_avatar" name="Leave calendar face">
+    <span class="pblc-av" aria-hidden="true">
+      <span class="pblc-av-i" t-esc="pe['initials']"/>
+      <img t-if="pe['photo']" t-att-src="pe['photo']" alt="" loading="lazy"/>
+    </span>
+  </template>
+
+  <template id="portal_breadcrumbs_leave_calendar" name="Leave calendar breadcrumbs"
+            inherit_id="portal.portal_breadcrumbs" priority="48">
+    <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+      <li t-if="page_name == 'leave_calendar'" class="breadcrumb-item active">Leave calendar</li>
+    </xpath>
+  </template>
+
+  <!-- The tile. Words, icon and place come from the tile registry
+       (`pb_timeoff/models/leave_calendar_mine.py`); this only draws it. -->
+  <template id="portal_my_home_leave_calendar" name="Leave calendar home tile"
+            inherit_id="portal.portal_my_home" customize_show="True" priority="48">
+    <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+      <t t-if="pbme_home" t-call="portal.portal_docs_entry">
+        <t t-set="title">Leave calendar</t>
+        <t t-set="text">See who is away</t>
+        <t t-set="url" t-value="'/my/leave-calendar'"/>
+        <t t-set="config_card" t-value="True"/>
+      </t>
+    </xpath>
+  </template>
+
+  <!-- ============================== the page ============================= -->
+  <template id="portal_my_leave_calendar" name="Leave calendar">
+    <t t-call="portal.portal_layout">
+      <div class="pbme pblc">
+        <t t-call="pb_me_portal.ess_hero">
+          <t t-set="hero_eyebrow">Time off</t>
+          <t t-set="hero_title">Leave calendar</t>
+          <t t-set="hero_sub" t-value="lc.get('sub')"/>
+        </t>
+
+        <!-- Something went wrong: a calm sentence, never a 500. -->
+        <section t-if="lc.get('failed')" class="pbme-card pblc-note" role="status">
+          <span class="pblc-note-ic"><t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'calendar'"/><t t-set="isz" t-value="22"/></t></span>
+          <p>The calendar could not be shown right now. Please try again in a moment.</p>
+        </section>
+
+        <!-- No country of work: no names at all. -->
+        <section t-elif="lc.get('no_country')" class="pbme-card pblc-note" role="status">
+          <span class="pblc-note-ic"><t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="22"/></t></span>
+          <p>Your country of work is not set yet. Please ask HR to add it.</p>
+        </section>
+
+        <t t-else="">
+          <!-- == away today == -->
+          <section class="pbme-card pblc-today" aria-labelledby="pblc-today-h">
+            <div class="pblc-today-h">
+              <h2 id="pblc-today-h" class="pbme-card-title">Away today</h2>
+              <span t-if="lc['away_today_total']" class="pblc-count" t-esc="lc['away_today_total']"/>
+            </div>
+            <p t-if="not lc['away_today']" class="pblc-allin">
+              <t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'check'"/><t t-set="isz" t-value="16"/></t>
+              <span t-if="lc['q']">Nobody with that name is away today.</span>
+              <span t-else="" t-esc="lc['today_note']"/>
+            </p>
+            <ul t-else="" class="pblc-faces">
+              <li t-foreach="lc['away_today']" t-as="pe" class="pblc-face">
+                <t t-call="pb_timeoff.lc_avatar"/>
+                <span class="pblc-face-t">
+                  <span class="pblc-name"><t t-esc="pe['name']"/><span t-if="pe['you']" class="pblc-you">You</span></span>
+                  <span t-if="pe['back_label']" class="pblc-sub" t-esc="pe['back_label']"/>
+                  <span t-if="pe['part_label']" class="pblc-sub" t-esc="pe['part_label']"/>
+                </span>
+              </li>
+              <li t-if="lc['away_today_more']" class="pblc-face pblc-face--more" t-esc="lc['away_today_more']"/>
+            </ul>
+          </section>
+
+          <!-- == month bar == -->
+          <section class="pbme-card pblc-cal">
+            <div class="pblc-bar">
+              <div class="pblc-nav">
+                <a t-if="lc['prev_url']" class="pbme-btn pblc-nav-b" t-att-href="lc['prev_url']" aria-label="Previous month"><t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'chevron-left'"/><t t-set="isz" t-value="18"/></t></a>
+                <span t-else="" class="pbme-btn pblc-nav-b is-off" aria-disabled="true"><t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'chevron-left'"/><t t-set="isz" t-value="18"/></t></span>
+                <h2 class="pblc-month" t-esc="lc['month_label']"/>
+                <a t-if="lc['next_url']" class="pbme-btn pblc-nav-b" t-att-href="lc['next_url']" aria-label="Next month"><t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'chevron-right'"/><t t-set="isz" t-value="18"/></t></a>
+                <span t-else="" class="pbme-btn pblc-nav-b is-off" aria-disabled="true"><t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'chevron-right'"/><t t-set="isz" t-value="18"/></t></span>
+                <a class="pbme-btn pblc-today-b" t-att-href="lc['today_url']">Today</a>
+              </div>
+              <form class="pblc-search" method="get" action="/my/leave-calendar" role="search">
+                <input type="hidden" name="month" t-att-value="lc['month']"/>
+                <label class="pblc-search-f">
+                  <t t-call="pb_timeoff.lc_icon"><t t-set="icon" t-value="'search'"/><t t-set="isz" t-value="16"/></t>
+                  <input type="search" name="q" t-att-value="lc['q']" maxlength="60" placeholder="Search by name" aria-label="Search by name" autocomplete="off"/>
+                </label>
+                <button type="submit" class="pbme-btn pbme-btn--primary pblc-go">Search</button>
+                <a t-if="lc['q']" class="pbme-btn pblc-clear" t-att-href="lc['clear_url']">Clear</a>
+              </form>
+            </div>
+
+            <p t-if="not lc['has_any'] and not lc['q']" class="pblc-quiet">Nobody is away this month.</p>
+            <p t-elif="lc['q'] and not lc['visible_any']" class="pblc-quiet">Nobody with that name is away this month.</p>
+
+            <!-- == the month grid (wide screens) == -->
+            <a class="pbme-btn pblc-skip visually-hidden-focusable" href="#pblc-day">Skip to the day's list</a>
+            <div class="pblc-grid">
+              <div class="pblc-row pblc-row--h">
+                <span t-foreach="lc['weekdays']" t-as="wd" class="pblc-wd" t-esc="wd"/>
+              </div>
+              <div t-foreach="lc['weeks']" t-as="wk" class="pblc-row">
+                <t t-foreach="wk" t-as="ce">
+                  <div t-if="not ce['in_month']" class="pblc-cell is-out"/>
+                  <div t-else=""
+                       t-attf-class="pblc-cell #{ce['today'] and 'is-today' or ''} #{ce['weekend'] and 'is-off' or ''} #{ce['holiday'] and 'is-hol' or ''} #{ce['selected'] and 'is-sel' or ''}">
+                    <a class="pblc-num" t-att-href="ce['url']" t-att-aria-label="ce['weekday_label']" t-att-aria-current="ce['today'] and 'date' or None"><span class="pblc-n" t-esc="ce['num']"/></a>
+                    <span t-if="ce['holiday']" class="pblc-hol" t-esc="ce['holiday']"/>
+                    <ul t-if="ce['shown']" class="pblc-names">
+                      <li t-foreach="ce['shown']" t-as="pe" class="pblc-nm"><t t-esc="pe['name']"/><span t-if="pe['part_label']" class="pblc-half" t-esc="pe['part_label']"/></li>
+                    </ul>
+                    <a t-if="ce['more']" class="pblc-more" t-att-href="ce['url']" t-esc="ce['more']"/>
+                  </div>
+                </t>
+              </div>
+            </div>
+
+            <!-- == a small month strip and a list (phones) == -->
+            <div class="pblc-strip" aria-hidden="true">
+              <div class="pblc-srow pblc-srow--h">
+                <span t-foreach="lc['weekdays']" t-as="wd" class="pblc-swd" t-esc="wd[:1]"/>
+              </div>
+              <div t-foreach="lc['weeks']" t-as="wk" class="pblc-srow">
+                <t t-foreach="wk" t-as="ce">
+                  <span t-if="not ce['in_month']" class="pblc-sc is-out"/>
+                  <a t-else="" t-att-href="ce['url']" tabindex="-1"
+                     t-attf-class="pblc-sc #{ce['today'] and 'is-today' or ''} #{ce['weekend'] and 'is-off' or ''} #{ce['holiday'] and 'is-hol' or ''} #{ce['selected'] and 'is-sel' or ''}">
+                    <span t-esc="ce['num']"/>
+                    <i t-if="ce['total']" class="pblc-dot"/>
+                  </a>
+                </t>
+              </div>
+            </div>
+          </section>
+
+          <!-- == the opened day == -->
+          <section t-if="lc['day']" id="pblc-day" class="pbme-card pblc-day" aria-labelledby="pblc-day-h">
+            <div class="pblc-today-h">
+              <h2 id="pblc-day-h" class="pbme-card-title" t-esc="lc['day']['label']"/>
+              <span t-if="lc['day']['total']" class="pblc-count" t-esc="lc['day']['count_label']"/>
+            </div>
+            <p t-if="lc['day']['holiday']" class="pblc-dayhol" t-esc="lc['day']['holiday']"/>
+            <p t-if="not lc['day']['people']" class="pblc-quiet">
+              <span t-if="lc['q']">Nobody with that name is away on this day.</span>
+              <span t-else="">Nobody is away on this day.</span>
+            </p>
+            <ul t-else="" class="pblc-list">
+              <li t-foreach="lc['day']['people']" t-as="pe" class="pblc-li">
+                <t t-call="pb_timeoff.lc_avatar"/>
+                <span class="pblc-li-t">
+                  <span class="pblc-name"><t t-esc="pe['name']"/><span t-if="pe['you']" class="pblc-you">You</span></span>
+                  <span class="pblc-sub"><t t-esc="pe['range']"/><t t-if="pe['part_label']"> · <t t-esc="pe['part_label']"/></t></span>
+                </span>
+              </li>
+            </ul>
+            <p t-if="lc['day']['capped']" class="pblc-quiet">There are many people away on this day. Use the search to find a name.</p>
+          </section>
+
+          <!-- == day by day (phones only, see the css) == -->
+          <section t-if="lc['days']" class="pbme-card pblc-days" aria-labelledby="pblc-days-h">
+            <h2 id="pblc-days-h" class="pbme-card-title">Day by day</h2>
+            <ul class="pblc-dl">
+              <li t-foreach="lc['days']" t-as="dy" t-attf-class="pblc-dd #{dy['today'] and 'is-today' or ''}">
+                <a class="pblc-dd-h" t-att-href="dy['url']"><t t-esc="dy['label']"/><span t-if="dy['holiday']" class="pblc-hol" t-esc="dy['holiday']"/></a>
+                <ul class="pblc-names">
+                  <li t-foreach="dy['shown']" t-as="pe" class="pblc-nm"><t t-esc="pe['name']"/><span t-if="pe['part_label']" class="pblc-half" t-esc="pe['part_label']"/></li>
+                </ul>
+                <a t-if="dy['more']" class="pblc-more" t-att-href="dy['url']" t-esc="dy['more']"/>
+              </li>
+            </ul>
+          </section>
+        </t>
+      </div>
+    </t>
+  </template>
+
+</odoo>

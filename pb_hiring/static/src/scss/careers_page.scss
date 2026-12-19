@@ -1,0 +1,115 @@
+// The public page and the editor sample use the same local fonts and rules.
+@font-face { font-family: PBCInter; src: url('/pb_import_kit/static/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: PBCLato; src: url('/web/static/fonts/lato/Lato-Reg-webfont.ttf'); font-display: swap; }
+@font-face { font-family: PBCLato; src: url('/web/static/fonts/lato/Lato-Bol-webfont.ttf'); font-weight: 700; font-display: swap; }
+@each $family in Roboto, Raleway {
+    @font-face { font-family: PBC#{$family}; src: url('/web/static/fonts/google/#{$family}/#{$family}-Regular.ttf'); font-display: swap; }
+    @font-face { font-family: PBC#{$family}; src: url('/web/static/fonts/google/#{$family}/#{$family}-Bold.ttf'); font-weight: 700; font-display: swap; }
+}
+
+[data-careers] {
+    &:has(> .pc-inner) { container-type: inline-size; }
+    overflow-wrap: anywhere;
+    &, h1, h2, h3, h4, h5, h6, p, a, input, button, select, textarea {
+        font-family: var(--pc-font), sans-serif !important;
+    }
+    &, &.pb-apply { background: var(--pc-bg); color: var(--pc-ink); }
+    &.js_hr_recruitment a:not(.btn), &.js_hr_recruitment .text-primary { color: var(--pc-main) !important; }
+    .pc-inner { max-width: 1160px; padding: 4% 5%; margin: auto; }
+    .pc-inner h1, .pc-inner h2, .pc-inner h3, .pc-about h2, .pc-team,
+    &.js_hr_recruitment h1, &.js_hr_recruitment h5 { color: var(--pc-main); margin: 0; font-weight: 700; }
+    .pc-inner h1 { font-size: clamp(23px, 4cqw, 48px); line-height: 1.15; }
+    .pc-inner h2, .pc-about h2, .pc-team { font-size: 21px; margin: 1em 0 .5em; }
+    .pc-inner h3 { font-size: 18px; }
+    .pc-hero, .pc-about { display: flex; align-items: center; gap: 5%; padding: 1rem 0; }
+    .pc-hero > div, .pc-about > div { flex: 1; min-width: 0; }
+    .pc-hero p, .pc-about p { margin: .75em 0; white-space: pre-line; color: var(--pc-ink); }
+    .pc-logo { max-width: 150px; max-height: 56px; margin-bottom: 1rem; }
+    .pc-banner, .pc-about img { width: 42%; aspect-ratio: 1.8; object-fit: cover; border-radius: var(--pc-radius); }
+    .pc-about, .pc-links { margin: auto; max-width: 1160px; padding: 2rem 5%; background: var(--pc-bg); }
+    .pc-links, .pc-filters, .pc-facts { display: flex; gap: 12px; flex-wrap: wrap; }
+    .pc-links u, .pc-links a { color: var(--pc-main) !important; text-decoration: underline; }
+    .pc-filters { align-items: end; margin: 1.5rem 0; font-size: 14px; }
+    .pc-filters label { color: var(--pc-ink); display: grid; gap: 5px; flex: 1 1 115px; margin: 0; min-width: 0; }
+    .pc-filters input, .pc-filters select, .pc-filters .pc-filter {
+        background: var(--pc-bg); color: var(--pc-ink); padding: .5rem .8rem;
+        border: 1px solid var(--pc-main); border-radius: var(--pc-radius); height: 44px; min-width: 0;
+    }
+    .pc-list { display: grid; gap: 14px; }
+    .pc-job {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        border: 1px solid color-mix(in srgb, var(--pc-main) 35%, transparent);
+        padding: 20px; border-radius: var(--pc-radius); color: var(--pc-ink); text-decoration: none;
+        &:hover, &:focus-visible { outline: 2px solid var(--pc-main); outline-offset: 2px; }
+    }
+    .pc-facts { margin-top: 8px; font-size: 14px; color: var(--pc-ink); }
+    .pc-button, .btn.btn-primary, &.pb-apply .btn.btn-primary {
+        display: inline-flex; justify-content: center; align-items: center; min-height: 44px;
+        background: var(--pc-button) !important; color: var(--pc-on-button) !important;
+        padding: .6em 1.2em; border: 1px solid var(--pc-main); border-radius: var(--pc-radius);
+        font-weight: 700; font-size: 14px; flex: none;
+        &:hover, &:focus-visible { outline: 2px solid var(--pc-main); outline-offset: 2px; }
+    }
+    &[data-careers="cards"] .pc-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    &[data-careers="cards"] .pc-job { flex-direction: column; align-items: start; }
+    &.pb-apply {
+        --pba-accent: var(--pc-main);
+        --pba-line: var(--pc-main);
+        --pba-accent-ink: var(--pc-on-main);
+        --pba-ink: var(--pc-ink);
+        --pba-text: var(--pc-ink);
+        --pba-muted: var(--pc-ink);
+        --pba-accent-soft: var(--pc-bg);
+        --pba-card: var(--pc-bg);
+        --pba-field: var(--pc-bg);
+        .pb-apply-card, .pba-langs, .pb-apply-heading {
+            background: var(--pc-bg) !important; color: var(--pc-ink) !important;
+            border-radius: var(--pc-radius);
+        }
+        .pb-apply-card h2, .pb-apply-heading h1, .pb-apply-eyebrow, .pb-apply-back { color: var(--pc-main) !important; }
+    }
+}
+@container (max-width: 560px) {
+    [data-careers] {
+        .pc-hero, .pc-job, .pc-about { align-items: stretch; flex-direction: column; gap: 12px; }
+        .pc-banner, .pc-about img { width: 100%; }
+        &[data-careers="cards"] .pc-list { grid-template-columns: 1fr; }
+    }
+}
+
+// A published look also covers the stock job detail and rich advert text.
+// Keep paired foregrounds and surfaces together, including interaction states.
+#wrap[data-careers]:not(.rz-site), main.pb-apply[data-careers],
+#wrap.rz-site[data-careers] main.pb-apply[data-careers] {
+    &, .pb-apply-card, .pb-apply-heading, .pba-langs, .pba-drop, .pba-choice, .pba-consent,
+    .pba-alert, .pba-progress, .pba-preview-banner, .pba-next, .pba-next li,
+    .pba-send-row, .pba-actions, .pc-filters, .pc-job, .page-link, input, textarea, select, option {
+        background: var(--pc-bg) !important; color: var(--pc-ink) !important;
+    }
+    // A stock job description may include light sections, inline text colours
+    // or a background picture. Leave embedded content images intact.
+    &.js_hr_recruitment :where(div, section, article, aside, header, footer, table, tr, td, th, ul, ol, li),
+    :is(p, span, b, strong, em, small, label, legend, dt, dd, li, h1, h2, h3, h4, h5, h6, a, .text-muted, .badge) {
+        color: var(--pc-ink) !important; background: transparent !important;
+        text-shadow: none; opacity: 1;
+    }
+    :is(h1, h2, h3, h4, h5, h6, a, .pb-apply-eyebrow, .pba-err, .pba-req, .text-primary),
+    :is(h1, h2, h3, h4, h5, h6, a) :is(span, b, strong) { color: var(--pc-main) !important; }
+    :is(input, textarea)::placeholder { color: var(--pc-ink) !important; opacity: 1; }
+    :is(input, textarea, select, .pba-choice, .pba-drop) { border-color: var(--pc-main); }
+    .pba-choice:has(:checked), .pba-lang:hover { outline: 2px solid var(--pc-main); }
+    .pba-choice-box { color: transparent !important; }
+    .pba-choice-box, .pba-choice-dot { border-color: var(--pc-main); }
+    .pba-bar > span, .pba-lang.is-on, .active > .page-link, .pba-done-ic,
+    input:checked + :is(.pba-choice-dot, .pba-choice-box) {
+        background: var(--pc-main) !important; color: var(--pc-on-main) !important;
+    }
+    .pc-button, .btn.btn-primary, .btn.btn-primary :is(span, b, strong), .pc-job span.pc-button {
+        background: var(--pc-button) !important; color: var(--pc-on-button) !important;
+        opacity: 1;
+    }
+    .pc-button, .btn.btn-primary, .pc-job span.pc-button {
+        border: 1px solid var(--pc-main) !important;
+    }
+    :focus-visible { outline: 2px solid var(--pc-main); outline-offset: 3px; }
+}

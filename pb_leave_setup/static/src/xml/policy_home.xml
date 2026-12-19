@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_leave_setup.PolicyHome">
+    <div class="pbim pbgs pblp-board">
+      <header class="pbgs-top">
+        <button t-if="state.opening" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-att-disabled="state.busy" t-on-click="() => this.state.opening = false"><t t-out="icon('back')"/>Back to Leave policies</button>
+        <button t-else="" class="pbgs-btn pbgs-btn--sm pbgs-btn--out" t-on-click="kinds"><t t-out="icon('back')"/>Back to Leave set-up</button>
+        <div class="pbgs-crumb"><span>Time off</span> › <b t-esc="state.opening ? 'Year opening' : 'Leave policies'"/></div>
+      </header>
+      <main t-if="state.opening" class="pblp-home pbgs-stack">
+        <div class="pbgs-q"><h1>Year opening</h1><p>On 1 January, unused annual leave carries over up to the limit. New days are added once. Sick days start fresh where shown.</p></div>
+        <p t-if="state.saved" role="status" class="pbgs-card pbgs-pad">People scheduled · <b t-esc="state.saved"/>. No days have been added yet.</p>
+        <div t-if="state.error" class="pbgs-card pbgs-pad" role="alert"><span t-esc="state.error"/> <button class="pbgs-btn" t-on-click="() => this.review(state.review and state.review.year)">Refresh</button></div>
+        <div t-if="!state.review and state.busy" class="pbgs-skeleton" aria-busy="true">Checking leave records…</div>
+        <t t-if="state.review">
+          <t t-set="d" t-value="state.review"/>
+          <fieldset class="pblp-form pbgs-stack" t-att-disabled="state.busy">
+            <div class="pbgs-card pbgs-pad pbgs-stack">
+              <h2><t t-esc="d.company"/> · 1 January <t t-esc="d.year"/></h2>
+              <div class="pblp-fields">
+                <label>Year<select t-on-change="ev => this.review(ev.target.value)"><option t-foreach="[d.current,d.current+1]" t-as="y" t-key="y" t-att-selected="d.year === y" t-esc="y"/></select></label>
+                <label>Country<select t-model="state.country" t-on-change="() => this.state.chosen = []"><option value="">All countries</option><option t-foreach="countries" t-as="c" t-key="c" t-esc="c"/></select></label>
+                <label>Employee<input type="search" t-model="state.query" t-on-input="() => this.state.chosen = []" placeholder="Search by name"/></label>
+              </div>
+              <div class="pbgs-between"><b><t t-esc="ready.length"/> ready out of <t t-esc="visible.length"/></b>
+                <label t-if="ready.length"><input type="checkbox" t-att-checked="picked.length === ready.length" t-on-change="ev => this.state.chosen = ev.target.checked ? this.ready.map(r => r.id) : []"/> Select everyone ready in this list</label>
+              </div>
+              <t t-if="picked.length">
+                <label>Who approved this opening?<input type="text" t-model="state.ref" placeholder="Name and approval date"/></label>
+                <label t-if="!d.enabled"><input type="checkbox" t-model="state.enable"/> Start the daily opening job for this site at 00:05 UTC on 1 January.</label>
+                <div class="pbgs-between"><b><t t-esc="picked.length"/> selected for <t t-esc="d.year"/></b>
+                  <button class="pbgs-btn pbgs-btn--pri" t-att-disabled="!state.ref.trim() || !(d.enabled || state.enable) || state.busy" t-on-click="authorize">Authorize January opening</button>
+                </div>
+              </t>
+              <small t-elif="!d.enabled" class="pbgs-sub">The daily opening job is off. You can start it when you schedule people.</small>
+            </div>
+            <small t-if="d.enabled" class="pbgs-sub">Daily opening job is on. Check scheduled people below. For a blocked opening, go back to Leave policies and choose Individual openings.</small>
+            <section class="pbgs-card">
+              <p t-if="!visible.length" class="pbgs-pad">No people found. Try a different country or name.</p>
+              <label t-foreach="visible" t-as="r" t-key="r.id" class="pblp-person">
+                <input t-if="r.ready" type="checkbox" t-att-checked="state.chosen.includes(r.id)" t-on-change="() => this.toggle(r.id)"/>
+                <span t-else=""/>
+                <span><b t-esc="r.name"/><small><t t-esc="r.country"/><t t-if="r.joined"> · Joined <t t-esc="date(r.joined)"/></t></small></span>
+                <span t-if="r.ready"><b><t t-esc="r.days"/> new days</b> + up to <t t-esc="r.cap"/> carried<small t-if="r.wellness"><t t-esc="r.wellness"/> new sick days</small></span>
+                <span t-else="" t-esc="r.detail"/>
+                <b t-esc="r.status"/>
+              </label>
+            </section>
+          </fieldset>
+        </t>
+      </main>
+      <main t-else="" class="pblp-home pbgs-stack">
+        <div class="pbgs-between"><div class="pbgs-q"><h1>Leave policies</h1><p>The rules behind each country's leave: how many days, what carries over, what is paid.</p></div>
+          <button t-if="state.data and state.data.can_operate" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.review()">Year opening</button>
+          <button t-if="state.data and state.data.can_manage and rows.length" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.open(false)"><t t-out="icon('plus')"/>Add a policy</button>
+          <label t-if="state.data and state.data.ended"><input type="checkbox" t-model="state.showEnded"/> <t t-esc="showEnded()"/></label>
+        </div>
+        <div t-if="state.failed" class="pbgs-card pbgs-fail" role="alert"><h2>The policies could not be loaded.</h2><button class="pbgs-btn pbgs-btn--out" t-on-click="load">Try again</button></div>
+        <div t-elif="!state.data" class="pbgs-skeleton" aria-busy="true"/>
+        <t t-else="">
+          <section t-if="rows.length" class="pbgs-card">
+            <button t-foreach="rows" t-as="row" t-key="row.id" class="pblp-policy" t-on-click="() => this.open(row.id)">
+              <span class="pblp-flag" t-esc="row.country_code"/><span class="pblp-name"><b t-esc="row.name"/><small t-esc="people(row)"/></span>
+              <span class="pblp-stat"><small>Yearly leave</small><b t-esc="days(row)"/></span>
+              <span class="pblp-stat"><small>Live since</small><b t-if="row.live_since" t-esc="date(row.live_since)"/><b t-else="">Not live yet</b></span>
+              <span class="pblp-chips"><span t-foreach="rowChips(row)" t-as="chip" t-key="chip_index" t-attf-class="pbgs-chip is-{{chip[0]}}" t-esc="chip[1]"/></span><t t-out="icon('chevron')"/>
+            </button>
+          </section>
+          <section t-else="" class="pbgs-card pbgs-fail"><h2>No leave policy yet</h2><p>A policy sets the yearly days, what carries over and what is paid when someone leaves.</p><button t-if="state.data.can_manage" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.open(false)"><t t-out="icon('plus')"/>Add a policy</button></section>
+          <small t-if="rows.length" class="pbgs-sub">A live policy is locked. To change one, open it and press Change from a date. The first day of leave determines which rules apply.</small>
+          <nav t-if="state.data.can_operate" class="pblp-links"><span>Also here</span><button t-foreach="links" t-as="link" t-key="link[0]" t-on-click="() => this.sibling(link[0])" t-esc="link[1]"/></nav>
+        </t>
+      </main>
+    </div>
+  </t>
+</templates>

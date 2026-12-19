@@ -1,0 +1,1363 @@
+[
+ {
+  "file": "Vertex term sheet.pdf",
+  "model": "gpt-4o-mini",
+  "how": "text",
+  "status": "ok",
+  "places": 12,
+  "chars": 9293,
+  "tokens_in": 2685,
+  "tokens_out": 503,
+  "secs": 9.6,
+  "usd": 0.0007,
+  "out": {
+   "summary": "The team is preparing for a funding round and pilot launch. Key terms include investment and board structure.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Investment offer expires",
+     "owner": null,
+     "day": "2026-12-18",
+     "place": "page 1",
+     "quote": "This offer from Vertex Partners is open until 5.00 pm on Friday 18 December 2026"
+    },
+    {
+     "kind": "date",
+     "text": "Funds to be paid by",
+     "owner": null,
+     "day": "2027-01-15",
+     "place": "page 3",
+     "quote": "the funds will be paid on or before Friday 15 January 2027"
+    },
+    {
+     "kind": "owe",
+     "text": "Send monthly management numbers to Vertex Partners",
+     "owner": null,
+     "day": null,
+     "place": "page 7",
+     "quote": "The company will send monthly management numbers to Vertex Partners by the 10th day of each month"
+    },
+    {
+     "kind": "owe",
+     "text": "Do not accept other investments without consent",
+     "owner": null,
+     "day": null,
+     "place": "page 8",
+     "quote": "the company will not accept investment from another party without the written consent of Vertex Partners"
+    },
+    {
+     "kind": "decision",
+     "text": "Vertex Partners may appoint one director to the board",
+     "owner": null,
+     "day": null,
+     "place": "page 6",
+     "quote": "Vertex Partners may appoint one director to the board of the company."
+    },
+    {
+     "kind": "task",
+     "text": "Sign the investment agreement",
+     "owner": null,
+     "day": null,
+     "place": "page 3",
+     "quote": "Subject to signing, the funds will be paid on or before Friday 15 January 2027"
+    },
+    {
+     "kind": "goal",
+     "text": "Raise $750,000 from Vertex Partners",
+     "owner": null,
+     "day": null,
+     "place": "page 2",
+     "quote": "Vertex Partners will invest $750,000 in total in exchange for ordinary shares"
+    }
+   ],
+   "clashes": [
+    {
+     "decision_id": "d1",
+     "file_says": "Vertex Partners will invest $750,000",
+     "place": "page 2",
+     "quote": "Vertex Partners will invest $750,000 in total in exchange for ordinary shares."
+    },
+    {
+     "decision_id": "d5",
+     "file_says": "Vertex Partners may appoint one director to the board",
+     "place": "page 6",
+     "quote": "Vertex Partners may appoint one director to the board of the company."
+    },
+    {
+     "decision_id": "d4",
+     "file_says": "Customers pay within 30 days",
+     "place": "page 2",
+     "quote": "Nothing in this section limits any right or remedy that a party may otherwise have."
+    }
+   ],
+   "vision": null
+  },
+  "rows": 7,
+  "clash_found": [],
+  "bad_quotes": 2,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 5,
+  "found": 4,
+  "extra": 2,
+  "clash_ok": 2,
+  "clash_want": 2,
+  "clash_false": 1,
+  "vision_ok": null
+ },
+ {
+  "file": "Vertex term sheet.pdf",
+  "model": "gpt-4o",
+  "how": "text",
+  "status": "ok",
+  "places": 12,
+  "chars": 9293,
+  "tokens_in": 2685,
+  "tokens_out": 300,
+  "secs": 3.4,
+  "usd": 0.00971,
+  "out": {
+   "summary": "The term sheet proposes a $750,000 investment, conflicting with the $500,000 seed target.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Offer from Vertex Partners expires on 18 December 2026",
+     "owner": null,
+     "day": "2026-12-18",
+     "place": "page 1",
+     "quote": "This offer from Vertex Partners is open until 5.00 pm on Friday 18 December 2026"
+    },
+    {
+     "kind": "date",
+     "text": "Funds to be paid by 15 January 2027",
+     "owner": null,
+     "day": "2027-01-15",
+     "place": "page 3",
+     "quote": "funds will be paid on or before Friday 15 January 2027"
+    },
+    {
+     "kind": "owe",
+     "text": "Send monthly management numbers to Vertex by 10th each month",
+     "owner": null,
+     "day": null,
+     "place": "page 7",
+     "quote": "company will send monthly management numbers to Vertex Partners by the 10th day"
+    },
+    {
+     "kind": "owe",
+     "text": "No new investment without Vertex consent for 12 months after signing",
+     "owner": null,
+     "day": null,
+     "place": "page 8",
+     "quote": "company will not accept investment from another party without the written consent of Vertex"
+    }
+   ],
+   "clashes": [
+    {
+     "decision_id": "d1",
+     "file_says": "Vertex Partners will invest $750,000 in total",
+     "place": "page 2",
+     "quote": "Vertex Partners will invest $750,000 in total in exchange for ordinary shares"
+    }
+   ],
+   "vision": null
+  },
+  "rows": 4,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 5,
+  "found": 4,
+  "extra": 0,
+  "clash_ok": 1,
+  "clash_want": 2,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Pilot agreement.docx",
+  "model": "gpt-4o-mini",
+  "how": "text",
+  "status": "ok",
+  "places": 7,
+  "chars": 2496,
+  "tokens_in": 1308,
+  "tokens_out": 531,
+  "secs": 9.0,
+  "usd": 0.00051,
+  "out": {
+   "summary": "The pilot agreement outlines the start date and payment terms. Key dates and fees are noted.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Pilot starts with 5 customers",
+     "owner": null,
+     "day": "2026-12-08",
+     "place": "section \"2. Start\"",
+     "quote": "The pilot begins on 8 December 2026 with five clinic sites."
+    },
+    {
+     "kind": "date",
+     "text": "Review meeting to decide on pilot continuation",
+     "owner": null,
+     "day": "2027-02-15",
+     "place": "section \"7. Review\"",
+     "quote": "The parties will hold a review meeting on 15 February 2027 to decide whether to continue."
+    },
+    {
+     "kind": "owe",
+     "text": "Customers pay within 60 days of invoice",
+     "owner": null,
+     "day": null,
+     "place": "section \"4. Payment\"",
+     "quote": "Invoices are payable within 60 days of the invoice date."
+    },
+    {
+     "kind": "task",
+     "text": "Confirm pilot ending date",
+     "owner": null,
+     "day": null,
+     "place": "section \"6. Ending\"",
+     "quote": "Unless ended earlier, the pilot ends on 31 March 2027."
+    },
+    {
+     "kind": "owe",
+     "text": "Reply to faults within 4 working hours",
+     "owner": null,
+     "day": null,
+     "place": "section \"5. Support\"",
+     "quote": "The company will reply to reported faults within 4 working hours on business days."
+    },
+    {
+     "kind": "decision",
+     "text": "Pilot ends with 30 days notice",
+     "owner": null,
+     "day": null,
+     "place": "section \"6. Ending\"",
+     "quote": "Either side may end the pilot with 30 days written notice."
+    },
+    {
+     "kind": "owe",
+     "text": "Maintain confidentiality of terms",
+     "owner": null,
+     "day": null,
+     "place": "section \"5. Support\"",
+     "quote": "The parties agree that the terms set out in this document are confidential."
+    }
+   ],
+   "clashes": [
+    {
+     "decision_id": "d2",
+     "file_says": "Pilot starts on 8 December 2026 with five clinic sites.",
+     "place": "section \"2. Start\"",
+     "quote": "The pilot begins on 8 December 2026 with five clinic sites."
+    },
+    {
+     "decision_id": "d3",
+     "file_says": "Customer pays a flat fee of $400 per month per company.",
+     "place": "section \"3. Fees\"",
+     "quote": "During the pilot the customer pays a flat fee of $400 per month per company."
+    },
+    {
+     "decision_id": "d4",
+     "file_says": "Invoices are payable within 60 days of the invoice date.",
+     "place": "section \"4. Payment\"",
+     "quote": "Invoices are payable within 60 days of the invoice date."
+    }
+   ],
+   "vision": null
+  },
+  "rows": 7,
+  "clash_found": [],
+  "bad_quotes": 2,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 4,
+  "extra": 3,
+  "clash_ok": 3,
+  "clash_want": 3,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Pilot agreement.docx",
+  "model": "gpt-4o",
+  "how": "text",
+  "status": "ok",
+  "places": 7,
+  "chars": 2496,
+  "tokens_in": 1308,
+  "tokens_out": 344,
+  "secs": 4.3,
+  "usd": 0.00671,
+  "out": {
+   "summary": "The pilot agreement contradicts some existing decisions, including payment terms and pricing.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Pilot begins with five clinic sites",
+     "owner": null,
+     "day": "2026-12-08",
+     "place": "section \"2. Start\"",
+     "quote": "The pilot begins on 8 December 2026 with five clinic sites."
+    },
+    {
+     "kind": "date",
+     "text": "Pilot ends on 31 March 2027 unless ended earlier",
+     "owner": null,
+     "day": "2027-03-31",
+     "place": "section \"6. Ending\"",
+     "quote": "Unless ended earlier, the pilot ends on 31 March 2027."
+    },
+    {
+     "kind": "date",
+     "text": "Review meeting to decide continuation",
+     "owner": null,
+     "day": "2027-02-15",
+     "place": "section \"7. Review\"",
+     "quote": "The parties will hold a review meeting on 15 February 2027."
+    }
+   ],
+   "clashes": [
+    {
+     "decision_id": "d2",
+     "file_says": "Pilot begins on 8 December 2026 with five clinic sites",
+     "place": "section \"2. Start\"",
+     "quote": "The pilot begins on 8 December 2026 with five clinic sites."
+    },
+    {
+     "decision_id": "d3",
+     "file_says": "Customer pays a flat fee of $400 per month per company",
+     "place": "section \"3. Fees\"",
+     "quote": "During the pilot the customer pays a flat fee of $400 per month per company."
+    },
+    {
+     "decision_id": "d4",
+     "file_says": "Invoices are payable within 60 days of the invoice date",
+     "place": "section \"4. Payment\"",
+     "quote": "Invoices are payable within 60 days of the invoice date."
+    }
+   ],
+   "vision": null
+  },
+  "rows": 3,
+  "clash_found": [],
+  "bad_quotes": 2,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 2,
+  "extra": 1,
+  "clash_ok": 3,
+  "clash_want": 3,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Pitch deck v2.pptx",
+  "model": "gpt-4o-mini",
+  "how": "text",
+  "status": "ok",
+  "places": 10,
+  "chars": 615,
+  "tokens_in": 992,
+  "tokens_out": 380,
+  "secs": 5.8,
+  "usd": 0.00038,
+  "out": {
+   "summary": "The team is preparing for a seed round and pilot launch. Key goals include customer acquisition and hiring.",
+   "rows": [
+    {
+     "kind": "goal",
+     "text": "10 paying customers by 31 March 2027",
+     "owner": null,
+     "day": "2027-03-31",
+     "place": "slide 9",
+     "quote": "10 paying customers by 31 March 2027"
+    },
+    {
+     "kind": "goal",
+     "text": "50 paying customers by December 2027",
+     "owner": null,
+     "day": "2027-12-31",
+     "place": "slide 9",
+     "quote": "50 paying customers by December 2027"
+    },
+    {
+     "kind": "date",
+     "text": "Close the round by 15 January 2027",
+     "owner": null,
+     "day": "2027-01-15",
+     "place": "slide 10",
+     "quote": "Close the round by 15 January 2027"
+    },
+    {
+     "kind": "date",
+     "text": "Hire a second engineer by February 2027",
+     "owner": null,
+     "day": "2027-02-28",
+     "place": "slide 10",
+     "quote": "Hire a second engineer by February 2027"
+    },
+    {
+     "kind": "decision",
+     "text": "Seed round target is $500,000",
+     "owner": null,
+     "day": "2026-11-20",
+     "place": "slide 7",
+     "quote": "We are raising $500,000 for 18 months of runway"
+    },
+    {
+     "kind": "date",
+     "text": "Pilot starts 15 Dec 2026 with 5 customers",
+     "owner": null,
+     "day": "2026-12-15",
+     "place": "slide 10",
+     "quote": "Pilot starts 15 Dec 2026 with 5 customers"
+    },
+    {
+     "kind": "date",
+     "text": "41 employees paid in November",
+     "owner": null,
+     "day": "2026-11-30",
+     "place": "slide 5",
+     "quote": "41 employees paid in November"
+    }
+   ],
+   "clashes": [],
+   "vision": "Payroll a small firm can finish in ten minutes, from a phone."
+  },
+  "rows": 7,
+  "clash_found": [],
+  "bad_quotes": 1,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 4,
+  "extra": 3,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": true
+ },
+ {
+  "file": "Pitch deck v2.pptx",
+  "model": "gpt-4o",
+  "how": "text",
+  "status": "ok",
+  "places": 10,
+  "chars": 615,
+  "tokens_in": 992,
+  "tokens_out": 264,
+  "secs": 3.6,
+  "usd": 0.00512,
+  "out": {
+   "summary": "The pitch deck outlines the vision, funding goals, and next steps for the team.",
+   "rows": [
+    {
+     "kind": "goal",
+     "text": "10 paying customers by 31 March 2027",
+     "owner": null,
+     "day": "2027-03-31",
+     "place": "slide 9",
+     "quote": "10 paying customers by 31 March 2027"
+    },
+    {
+     "kind": "goal",
+     "text": "50 paying customers by December 2027",
+     "owner": null,
+     "day": "2027-12-01",
+     "place": "slide 9",
+     "quote": "50 paying customers by December 2027"
+    },
+    {
+     "kind": "task",
+     "text": "Hire a second engineer by February 2027",
+     "owner": null,
+     "day": "2027-02-01",
+     "place": "slide 10",
+     "quote": "Hire a second engineer by February 2027"
+    },
+    {
+     "kind": "date",
+     "text": "Close the round by 15 January 2027",
+     "owner": null,
+     "day": "2027-01-15",
+     "place": "slide 10",
+     "quote": "Close the round by 15 January 2027"
+    }
+   ],
+   "clashes": [
+    {
+     "decision_id": "d2",
+     "file_says": "3 pilot customers live",
+     "place": "slide 5",
+     "quote": "3 pilot customers live"
+    }
+   ],
+   "vision": "Payroll a small firm can finish in ten minutes, from a phone."
+  },
+  "rows": 4,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 4,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 1,
+  "vision_ok": true
+ },
+ {
+  "file": "Plan 2027.xlsx",
+  "model": "gpt-4o-mini",
+  "how": "text",
+  "status": "ok",
+  "places": 3,
+  "chars": 656,
+  "tokens_in": 1065,
+  "tokens_out": 257,
+  "secs": 3.9,
+  "usd": 0.00031,
+  "out": {
+   "summary": "The team needs to focus on cash flow and hiring plans. Key deadlines for tax filings are noted.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Quarterly tax filing due",
+     "owner": "Sara",
+     "day": "2027-01-28",
+     "place": "Tax",
+     "quote": "Quarterly tax filing | 28 January 2027 | Sara"
+    },
+    {
+     "kind": "date",
+     "text": "Annual company return due",
+     "owner": "Leo",
+     "day": "2027-06-30",
+     "place": "Tax",
+     "quote": "Annual company return | 30 June 2027 | Leo"
+    },
+    {
+     "kind": "owe",
+     "text": "Ensure cash flow to avoid running out by July 2027",
+     "owner": null,
+     "day": null,
+     "place": "Cash",
+     "quote": "Without new money, cash runs out in July 2027"
+    },
+    {
+     "kind": "task",
+     "text": "Hire Engineer 2 starting February 2027",
+     "owner": null,
+     "day": null,
+     "place": "Hiring",
+     "quote": "Engineer 2 | 1 February 2027 | 9000"
+    },
+    {
+     "kind": "task",
+     "text": "Hire Support lead starting May 2027",
+     "owner": null,
+     "day": null,
+     "place": "Hiring",
+     "quote": "Support lead | 1 May 2027 | 5500"
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 5,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 5,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 4,
+  "extra": 1,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Plan 2027.xlsx",
+  "model": "gpt-4o",
+  "how": "text",
+  "status": "ok",
+  "places": 3,
+  "chars": 656,
+  "tokens_in": 1065,
+  "tokens_out": 235,
+  "secs": 2.3,
+  "usd": 0.00501,
+  "out": {
+   "summary": "The team needs to secure new funding by July 2027 to avoid running out of cash.",
+   "rows": [
+    {
+     "kind": "owe",
+     "text": "Secure new funding by July 2027 to avoid cash shortfall.",
+     "owner": null,
+     "day": null,
+     "place": "sheet \"Cash\"",
+     "quote": "Without new money, cash runs out in July 2027"
+    },
+    {
+     "kind": "task",
+     "text": "File quarterly tax by 28 January 2027.",
+     "owner": "Sara",
+     "day": "2027-01-28",
+     "place": "sheet \"Tax\"",
+     "quote": "Quarterly tax filing | 28 January 2027 | Sara"
+    },
+    {
+     "kind": "task",
+     "text": "Submit annual company return by 30 June 2027.",
+     "owner": "Leo",
+     "day": "2027-06-30",
+     "place": "sheet \"Tax\"",
+     "quote": "Annual company return | 30 June 2027 | Leo"
+    }
+   ],
+   "clashes": [
+    {
+     "decision_id": "d1",
+     "file_says": "Cash runs out in July 2027 without new money",
+     "place": "sheet \"Cash\"",
+     "quote": "Without new money, cash runs out in July 2027"
+    }
+   ],
+   "vision": null
+  },
+  "rows": 3,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 3,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 1,
+  "vision_ok": null
+ },
+ {
+  "file": "Whiteboard.jpg",
+  "model": "gpt-4o-mini",
+  "how": "photo",
+  "status": "ok",
+  "places": 0,
+  "chars": 0,
+  "tokens_in": 37609,
+  "tokens_out": 185,
+  "secs": 5.2,
+  "usd": 0.00575,
+  "out": {
+   "summary": "The team has set several action items and deadlines leading up to the pilot launch.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Open bank account",
+     "owner": "Leo",
+     "day": "2026-12-14",
+     "place": "photo",
+     "quote": "open bank account by 14 Dec"
+    },
+    {
+     "kind": "date",
+     "text": "Choose accountants",
+     "owner": "Sara",
+     "day": "2026-12-09",
+     "place": "photo",
+     "quote": "choose accountants by Fri 11 Dec"
+    },
+    {
+     "kind": "date",
+     "text": "List of 10 pilot customers",
+     "owner": "Arjun",
+     "day": "2026-12-20",
+     "place": "photo",
+     "quote": "list of 10 pilot customers by 20 Dec"
+    },
+    {
+     "kind": "date",
+     "text": "Next strategy day",
+     "owner": null,
+     "day": "2026-12-18",
+     "place": "photo",
+     "quote": "Next strategy day: 18 Dec"
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 4,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 4,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Whiteboard.jpg",
+  "model": "gpt-4o",
+  "how": "photo",
+  "status": "ok",
+  "places": 0,
+  "chars": 0,
+  "tokens_in": 1879,
+  "tokens_out": 251,
+  "secs": 2.6,
+  "usd": 0.00721,
+  "out": {
+   "summary": "Tasks and dates for strategy day actions are outlined.",
+   "rows": [
+    {
+     "kind": "task",
+     "text": "Leo to open bank account by 14 Dec",
+     "owner": "Leo",
+     "day": "2026-12-14",
+     "place": "photo",
+     "quote": "Leo: open bank account by 14 Dec"
+    },
+    {
+     "kind": "task",
+     "text": "Sara to choose accountants by 11 Dec",
+     "owner": "Sara",
+     "day": "2026-12-11",
+     "place": "photo",
+     "quote": "Sara: choose accountants by Fri 11 Dec"
+    },
+    {
+     "kind": "task",
+     "text": "Arjun to list 10 pilot customers by 20 Dec",
+     "owner": "Arjun",
+     "day": "2026-12-20",
+     "place": "photo",
+     "quote": "Arjun: list of 10 pilot customers by 20 Dec"
+    },
+    {
+     "kind": "date",
+     "text": "Next strategy day is on 18 Dec",
+     "owner": null,
+     "day": "2026-12-18",
+     "place": "photo",
+     "quote": "Next strategy day: 18 Dec"
+    }
+   ],
+   "clashes": [
+    {
+     "decision_id": "d2",
+     "file_says": "list of 10 pilot customers by 20 Dec",
+     "place": "photo",
+     "quote": "Arjun: list of 10 pilot customers by 20 Dec"
+    }
+   ],
+   "vision": null
+  },
+  "rows": 4,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 4,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 1,
+  "vision_ok": null
+ },
+ {
+  "file": "Office lease.pdf",
+  "model": "gpt-4o-mini",
+  "how": "text",
+  "status": "ok",
+  "places": 30,
+  "chars": 29583,
+  "tokens_in": 6848,
+  "tokens_out": 382,
+  "secs": 7.4,
+  "usd": 0.00126,
+  "out": {
+   "summary": "The team needs to sign the lease by December 22, 2026. The lease starts on February 1, 2027.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Lease signing deadline",
+     "owner": null,
+     "day": "2026-12-22",
+     "place": "page 29",
+     "quote": "To accept, the tenant must sign and return this lease by 22 December 2026."
+    },
+    {
+     "kind": "date",
+     "text": "Lease start date",
+     "owner": null,
+     "day": "2027-02-01",
+     "place": "page 2",
+     "quote": "The lease starts on 1 February 2027 and runs for a term of three years."
+    },
+    {
+     "kind": "owe",
+     "text": "Pay bond on signing",
+     "owner": null,
+     "day": null,
+     "place": "page 27",
+     "quote": "A bond of $12,600 is payable by the tenant on signing."
+    },
+    {
+     "kind": "owe",
+     "text": "Rent is $4,200 per month",
+     "owner": null,
+     "day": null,
+     "place": "page 9",
+     "quote": "The rent is $4,200 per month, payable in advance on the 1st day of each month."
+    },
+    {
+     "kind": "owe",
+     "text": "Rent review on February 1 each year",
+     "owner": null,
+     "day": null,
+     "place": "page 14",
+     "quote": "The rent will be reviewed on 1 February 2028 and on each anniversary after that."
+    },
+    {
+     "kind": "owe",
+     "text": "Notice to end lease early",
+     "owner": null,
+     "day": null,
+     "place": "page 22",
+     "quote": "The tenant may end the lease early by giving 90 days written notice."
+    },
+    {
+     "kind": "owe",
+     "text": "Confidentiality of lease terms",
+     "owner": null,
+     "day": null,
+     "place": "page 1",
+     "quote": "The parties agree that the terms set out in this document are confidential."
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 7,
+  "clash_found": [],
+  "bad_quotes": 2,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 6,
+  "found": 6,
+  "extra": 1,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Office lease.pdf",
+  "model": "gpt-4o",
+  "how": "text",
+  "status": "ok",
+  "places": 30,
+  "chars": 29583,
+  "tokens_in": 6848,
+  "tokens_out": 253,
+  "secs": 3.1,
+  "usd": 0.01965,
+  "out": {
+   "summary": "The lease starts on 1 February 2027 and requires a bond and monthly rent payments.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Lease starts on 1 February 2027",
+     "owner": null,
+     "day": "2027-02-01",
+     "place": "page 2",
+     "quote": "The lease starts on 1 February 2027 and runs for a term of three years."
+    },
+    {
+     "kind": "owe",
+     "text": "Pay $4,200 rent monthly in advance",
+     "owner": null,
+     "day": null,
+     "place": "page 9",
+     "quote": "The rent is $4,200 per month, payable in advance on the 1st day of each month."
+    },
+    {
+     "kind": "owe",
+     "text": "Pay $12,600 bond on signing",
+     "owner": null,
+     "day": null,
+     "place": "page 27",
+     "quote": "A bond of $12,600 is payable by the tenant on signing."
+    },
+    {
+     "kind": "date",
+     "text": "Sign and return lease by 22 December 2026",
+     "owner": null,
+     "day": "2026-12-22",
+     "place": "page 29",
+     "quote": "To accept, the tenant must sign and return this lease by 22 December 2026."
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 4,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 6,
+  "found": 4,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Founders meeting notes.docx",
+  "model": "gpt-4o-mini",
+  "how": "text",
+  "status": "ok",
+  "places": 4,
+  "chars": 364,
+  "tokens_in": 892,
+  "tokens_out": 192,
+  "secs": 3.1,
+  "usd": 0.00025,
+  "out": {
+   "summary": "The team discussed fundraising, pricing, and operations in their meeting. Key tasks and deadlines were assigned to members.",
+   "rows": [
+    {
+     "kind": "task",
+     "text": "Arjun to send version 2 of the deck to Kiran",
+     "owner": "Arjun",
+     "day": "2026-12-10",
+     "place": "Fundraising",
+     "quote": "Arjun will send version 2 of the deck to Kiran at Vertex by 10 December."
+    },
+    {
+     "kind": "task",
+     "text": "Maya to publish the pricing page",
+     "owner": "Maya",
+     "day": "2026-12-12",
+     "place": "Pricing",
+     "quote": "Maya will publish the pricing page by 12 December."
+    },
+    {
+     "kind": "task",
+     "text": "Sara to run the bank feed test",
+     "owner": "Sara",
+     "day": "2026-12-18",
+     "place": "Operations",
+     "quote": "Sara will run the bank feed test before 18 December."
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 3,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 3,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 3,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Founders meeting notes.docx",
+  "model": "gpt-4o",
+  "how": "text",
+  "status": "ok",
+  "places": 4,
+  "chars": 364,
+  "tokens_in": 892,
+  "tokens_out": 232,
+  "secs": 2.8,
+  "usd": 0.00455,
+  "out": {
+   "summary": "Tasks and deadlines were assigned for fundraising, pricing, and operations.",
+   "rows": [
+    {
+     "kind": "task",
+     "text": "Arjun to send deck to Kiran at Vertex by 10 Dec",
+     "owner": "Arjun",
+     "day": "2026-12-10",
+     "place": "Fundraising",
+     "quote": "Arjun will send version 2 of the deck to Kiran at Vertex by 10 December."
+    },
+    {
+     "kind": "task",
+     "text": "Maya to publish pricing page by 12 Dec",
+     "owner": "Maya",
+     "day": "2026-12-12",
+     "place": "Pricing",
+     "quote": "Maya will publish the pricing page by 12 December."
+    },
+    {
+     "kind": "task",
+     "text": "Sara to run bank feed test before 18 Dec",
+     "owner": "Sara",
+     "day": "2026-12-18",
+     "place": "Operations",
+     "quote": "Sara will run the bank feed test before 18 December."
+    },
+    {
+     "kind": "decision",
+     "text": "Offer a yearly plan with two months free",
+     "owner": null,
+     "day": null,
+     "place": "Pricing",
+     "quote": "We agreed to offer a yearly plan with two months free."
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 4,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 4,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 4,
+  "found": 4,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Hosting agreement.pdf",
+  "model": "gpt-4o-mini",
+  "how": "text",
+  "status": "ok",
+  "places": 4,
+  "chars": 2011,
+  "tokens_in": 1215,
+  "tokens_out": 271,
+  "secs": 4.5,
+  "usd": 0.00034,
+  "out": {
+   "summary": "The hosting agreement outlines terms for a service with a monthly fee. Key dates and fees are noted.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Hosting agreement starts",
+     "owner": null,
+     "day": "2027-01-01",
+     "place": "page 1",
+     "quote": "This hosting agreement runs for 12 months from 1 January 2027."
+    },
+    {
+     "kind": "owe",
+     "text": "Pay $900 monthly fee",
+     "owner": "Maya",
+     "day": null,
+     "place": "page 2",
+     "quote": "The fee is $900 per month, invoiced on the first working day of each month."
+    },
+    {
+     "kind": "date",
+     "text": "Agreement renews automatically",
+     "owner": null,
+     "day": null,
+     "place": "page 3",
+     "quote": "This agreement renews automatically for a further 12 months unless either party cancels."
+    },
+    {
+     "kind": "owe",
+     "text": "Cancel agreement 60 days before renewal",
+     "owner": null,
+     "day": null,
+     "place": "page 3",
+     "quote": "cancels in writing at least 60 days before 1 January 2028."
+    },
+    {
+     "kind": "owe",
+     "text": "Maintain 99.5% service availability",
+     "owner": null,
+     "day": null,
+     "place": "page 4",
+     "quote": "The supplier commits to 99.5 percent availability measured monthly."
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 5,
+  "clash_found": [],
+  "bad_quotes": 1,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 3,
+  "found": 3,
+  "extra": 1,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Hosting agreement.pdf",
+  "model": "gpt-4o",
+  "how": "text",
+  "status": "ok",
+  "places": 4,
+  "chars": 2011,
+  "tokens_in": 1215,
+  "tokens_out": 185,
+  "secs": 2.6,
+  "usd": 0.00489,
+  "out": {
+   "summary": "The hosting agreement outlines a 12-month term starting January 2027 with a monthly fee of $900.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Agreement term starts 1 January 2027",
+     "owner": null,
+     "day": "2027-01-01",
+     "place": "page 1",
+     "quote": "This hosting agreement runs for 12 months from 1 January 2027."
+    },
+    {
+     "kind": "owe",
+     "text": "Pay $900 monthly for hosting",
+     "owner": null,
+     "day": null,
+     "place": "page 2",
+     "quote": "The fee is $900 per month, invoiced on the first working day of each month."
+    },
+    {
+     "kind": "owe",
+     "text": "Ensure 99.5% service availability",
+     "owner": null,
+     "day": null,
+     "place": "page 4",
+     "quote": "The supplier commits to 99.5 percent availability measured monthly."
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 3,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 3,
+  "found": 2,
+  "extra": 1,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Industry newsletter.txt",
+  "model": "gpt-4o-mini",
+  "how": "text",
+  "status": "ok",
+  "places": 1,
+  "chars": 421,
+  "tokens_in": 847,
+  "tokens_out": 24,
+  "secs": 1.5,
+  "usd": 0.00014,
+  "out": {
+   "summary": "The file contains no relevant information for the team.",
+   "rows": [],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 0,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 0,
+  "found": 0,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Industry newsletter.txt",
+  "model": "gpt-4o",
+  "how": "text",
+  "status": "ok",
+  "places": 1,
+  "chars": 421,
+  "tokens_in": 847,
+  "tokens_out": 24,
+  "secs": 0.8,
+  "usd": 0.00236,
+  "out": {
+   "summary": "The file contains no relevant information for the team.",
+   "rows": [],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 0,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 0,
+  "found": 0,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Parking licence (scan).pdf",
+  "model": "-",
+  "how": "text",
+  "status": "could not read (0 letters found in 1 pages)"
+ },
+ {
+  "file": "Parking licence (scan).pdf",
+  "model": "gpt-4o-mini",
+  "how": "photo of the page",
+  "status": "ok",
+  "places": 1,
+  "chars": 0,
+  "tokens_in": 37612,
+  "tokens_out": 156,
+  "secs": 2.9,
+  "usd": 0.00574,
+  "out": {
+   "summary": "The team has a new parking license starting March 2027. The fee is $180 per month per bay.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Parking license starts",
+     "owner": null,
+     "day": "2027-03-01",
+     "place": "photo",
+     "quote": "Starts 1 March 2027."
+    },
+    {
+     "kind": "owe",
+     "text": "Pay $180 per month for parking bays",
+     "owner": null,
+     "day": null,
+     "place": "photo",
+     "quote": "Fee: $180 per month per bay."
+    },
+    {
+     "kind": "owe",
+     "text": "Notice period for ending parking is 14 days",
+     "owner": null,
+     "day": null,
+     "place": "photo",
+     "quote": "Either side may end with 14 days notice."
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 3,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 3,
+  "found": 3,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ },
+ {
+  "file": "Parking licence (scan).pdf",
+  "model": "gpt-4o",
+  "how": "photo of the page",
+  "status": "ok",
+  "places": 1,
+  "chars": 0,
+  "tokens_in": 1882,
+  "tokens_out": 110,
+  "secs": 2.0,
+  "usd": 0.00581,
+  "out": {
+   "summary": "The parking licence starts on 1 March 2027 with a monthly fee per bay.",
+   "rows": [
+    {
+     "kind": "date",
+     "text": "Parking licence starts",
+     "owner": null,
+     "day": "2027-03-01",
+     "place": "photo",
+     "quote": "Starts 1 March 2027."
+    },
+    {
+     "kind": "owe",
+     "text": "Pay $180 per month per parking bay",
+     "owner": null,
+     "day": null,
+     "place": "photo",
+     "quote": "Fee: $180 per month per bay."
+    }
+   ],
+   "clashes": [],
+   "vision": null
+  },
+  "rows": 2,
+  "clash_found": [],
+  "bad_quotes": 0,
+  "wrong_place": 0,
+  "bad_owner": 0,
+  "forbidden": 0,
+  "planted": 3,
+  "found": 2,
+  "extra": 0,
+  "clash_ok": 0,
+  "clash_want": 0,
+  "clash_false": 0,
+  "vision_ok": null
+ }
+]

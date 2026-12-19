@@ -1,0 +1,20 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_huddle_room,Huddle room,model_pb_huddle_room,group_huddle_member,1,0,0,0
+access_huddle_member,Huddle member,model_pb_huddle_member,group_huddle_member,1,0,0,0
+access_huddle_message,Huddle message,model_pb_huddle_message,group_huddle_member,1,0,0,0
+access_huddle_change,Huddle change,model_pb_huddle_change,group_huddle_member,1,0,0,0
+access_huddle_task,Huddle task,model_pb_huddle_task,group_huddle_member,1,0,0,0
+access_huddle_event,Huddle event,model_pb_huddle_event,group_huddle_member,1,0,0,0
+access_huddle_decision,Huddle decision,model_pb_huddle_decision,group_huddle_member,1,0,0,0
+access_huddle_goal,Huddle goal,model_pb_huddle_goal,group_huddle_member,1,0,0,0
+access_huddle_idea,Huddle idea,model_pb_huddle_idea,group_huddle_member,1,0,0,0
+access_huddle_brief,Huddle brief,model_pb_huddle_brief,group_huddle_member,1,0,0,0
+access_huddle_capture,Huddle capture,model_pb_huddle_capture,group_huddle_member,1,0,0,0
+access_huddle_vote,Huddle vote,model_pb_huddle_vote,group_huddle_member,1,0,0,0
+access_huddle_ballot,Huddle ballot,model_pb_huddle_ballot,group_huddle_member,1,0,0,0
+access_huddle_ai_log,Huddle AI usage,model_pb_huddle_ai_log,base.group_system,1,0,0,0
+access_huddle_ai_budget,Huddle AI daily totals,model_pb_huddle_ai_budget,base.group_system,1,0,0,0
+access_huddle_minutes,Huddle minutes,model_pb_huddle_minutes,group_huddle_member,1,0,0,0
+access_huddle_meeting,Huddle meeting,model_pb_huddle_meeting,group_huddle_member,1,0,0,0
+access_huddle_doc,Huddle doc,model_pb_huddle_doc,group_huddle_member,1,0,0,0
+access_huddle_find,Huddle find,model_pb_huddle_find,group_huddle_member,1,0,0,0

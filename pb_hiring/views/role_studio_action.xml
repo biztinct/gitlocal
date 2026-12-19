@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <!-- OPENROLE P1: the guided "Open a role" screen (client action
+       pb_hiring_role_studio, static/src/js/role_studio.js). A role still
+       being set up is reopened with context {'pb_role_id': id}.
+       Test URL: /bizapp/open-a-role -->
+  <record id="action_pb_hiring_role_studio" model="ir.actions.client">
+    <field name="name">Open a role</field>
+    <field name="tag">pb_hiring_role_studio</field>
+    <field name="path">open-a-role</field>
+  </record>
+</odoo>

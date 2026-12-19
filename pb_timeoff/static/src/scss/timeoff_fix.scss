@@ -1,0 +1,100 @@
+// TIMEOFF2 P7 — "Fix this" (why a holiday cannot be added yet). Self-contained:
+// it opens over TIME OFF's review AND over the Holidays screen's own dialogs
+// (pbim modals sit at z-index 1400), so it carries its own tokens — the page's
+// green identity (pb_timeoff.scss), white surfaces, no gradients.
+
+.pbtofx {
+    --fx-p: #2E7D4F; --fx-ph: #246A42; --fx-soft: #E3F2E9;
+    --fx-ink: #1B1733; --fx-muted: #64748B; --fx-line: #E2E8F0; --fx-line2: #EEF1F5;
+    --fx-warn: #B45309; --fx-warn-s: #FEF3C7; --fx-rose: #DC2668; --fx-rose-s: #FCE7EF;
+    position: fixed; inset: 0; z-index: 1450; display: grid; place-items: center;
+    background: rgba(16, 12, 40, .45); padding: 16px; color: var(--fx-ink);
+    font-size: 14px; -webkit-font-smoothing: antialiased;
+    * { box-sizing: border-box; }
+    svg { display: inline-block; vertical-align: middle; }
+
+    .fx-modal { width: 560px; max-width: 100%; max-height: 90vh; display: flex; flex-direction: column;
+        background: #fff; border-radius: 14px; box-shadow: 0 24px 60px rgba(16, 12, 40, .3);
+        animation: pbtofx-in .16s ease-out; }
+    @keyframes pbtofx-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .fx-h { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px 12px; border-bottom: 1px solid var(--fx-line); }
+    .fx-ht { flex: 1; min-width: 0; }
+    .fx-t { font-weight: 800; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+    .fx-s { margin-top: 2px; font-size: 12.5px; color: var(--fx-muted); }
+    .fx-x { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
+        border: 1px solid var(--fx-line); background: #fff; color: var(--fx-muted); cursor: pointer;
+        &:hover { color: var(--fx-ink); background: #F8FAFC; }
+        &:focus-visible { outline: 2px solid var(--fx-p); outline-offset: 1px; } }
+
+    .fx-b { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; }
+    .fx-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--fx-line); }
+
+    .fx-load { display: flex; align-items: center; gap: 10px; padding: 26px 4px; color: var(--fx-muted); font-size: 13px; }
+    .fx-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--fx-soft);
+        border-top-color: var(--fx-p); animation: pbtofx-spin .8s linear infinite; }
+    @keyframes pbtofx-spin { to { transform: rotate(360deg); } }
+
+    .fx-err { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; padding: 12px; border-radius: 10px;
+        background: var(--fx-rose-s); color: #9F1239;
+        .tx { flex: 1; min-width: 200px; } .t { font-weight: 700; } .s { font-size: 12.5px; overflow-wrap: anywhere; } }
+
+    .fx-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 26px 10px;
+        .i { color: var(--fx-p); animation: pbtofx-pop .3s ease-out; }
+        .t { font-weight: 800; font-size: 15px; } .s { font-size: 12.5px; color: var(--fx-muted); max-width: 360px; } }
+    @keyframes pbtofx-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    .fx-card { border: 1px solid var(--fx-line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column;
+        gap: 8px; transition: opacity .15s;
+        &.is-busy { opacity: .55; } }
+    .fx-who { display: flex; gap: 10px; align-items: center;
+        .av { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+            background: var(--fx-soft); color: var(--fx-p); font-weight: 800; font-size: 13px; }
+        .nm { min-width: 0; b { font-weight: 700; } }
+        .sub { font-size: 12px; color: var(--fx-muted); overflow-wrap: anywhere; } }
+    .fx-say { margin: 0; font-size: 13.5px; line-height: 1.5; }
+    .fx-why { margin: 0; font-size: 12px; line-height: 1.45; color: var(--fx-muted); }
+
+    .fx-choice, .fx-req { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--fx-line2); }
+    .fx-req > .fx-btn { align-self: flex-start; }
+    .fx-choice > .fx-btn { align-self: flex-start; }
+    .fx-req-b { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #F8FAFC; }
+    .fx-kv { display: flex; gap: 10px; font-size: 12.5px;
+        span { flex: none; width: 110px; color: var(--fx-muted); } b { font-weight: 600; overflow-wrap: anywhere; } }
+    .fx-lab { font-size: 11.5px; font-weight: 600; color: var(--fx-muted); }
+    .fx-in { width: 100%; border: 1px solid var(--fx-line); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 13px;
+        color: var(--fx-ink); background: #fff; resize: vertical;
+        &:focus { outline: none; border-color: var(--fx-p); box-shadow: 0 0 0 3px rgba(46, 125, 79, .15); } }
+    .fx-hint { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.45; color: var(--fx-muted);
+        > span:first-child { flex: none; margin-top: 1px; }
+        &.warn { color: var(--fx-warn); padding: 8px 10px; border-radius: 10px; background: var(--fx-warn-s); } }
+
+    .fx-btn { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border: 1px solid transparent;
+        border-radius: 10px; padding: 8px 13px; font-size: 13px; font-weight: 600; font-family: inherit; transition: all .12s;
+        text-align: left;
+        &.primary { background: var(--fx-p); color: #fff; &:hover { background: var(--fx-ph); } }
+        &.ghost { background: #fff; color: var(--fx-p); border-color: var(--fx-line); &:hover { background: var(--fx-soft); border-color: var(--fx-p); } }
+        &.bad { align-self: flex-start; background: #fff; color: var(--fx-rose); border-color: rgba(220, 38, 104, .3);
+            &:hover { background: var(--fx-rose-s); } }
+        &:focus-visible { outline: 2px solid var(--fx-p); outline-offset: 2px; }
+        &[disabled] { opacity: .5; cursor: not-allowed; } }
+
+    @media (max-width: 640px) {
+        padding: 0; place-items: end stretch;
+        .fx-modal { width: 100%; max-height: 92vh; border-radius: 14px 14px 0 0; }
+        .fx-kv span { width: 90px; }
+        .fx-btn { width: 100%; justify-content: center; }
+        .fx-req > .fx-btn, .fx-choice > .fx-btn, .fx-btn.bad { align-self: stretch; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .fx-modal, .fx-done .i, .fx-spin { animation: none; }
+    }
+}
+
+// the review row's "Fix this" and the writers' refusal box
+.pbto .hol-rv-fix, .pbhd-blocked .pbhd-fix { margin-top: 6px; }
+.pbhd-blocked { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px;
+    background: #FEF3C7; color: #92400E; font-size: 12.5px; line-height: 1.45;
+    &.is-fixed { background: #E3F2E9; color: #1F5C3A; }
+    .pbhd-fix { align-self: flex-start; }
+}

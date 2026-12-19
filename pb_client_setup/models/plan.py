@@ -1,0 +1,308 @@
+from markupsafe import Markup
+from psycopg2.errors import UniqueViolation
+
+from odoo import Command, api, fields, models
+from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
+from odoo.tools import email_normalize
+
+
+class SetupArea(models.Model):
+    _name = 'pb.cs.area'
+    _description = 'Set-up topic'
+    _order = 'sequence, id'
+
+    name = fields.Char(required=True, translate=True)
+    description = fields.Char(required=True, translate=True)
+    icon = fields.Char(required=True)
+    sequence = fields.Integer()
+    fixed = fields.Boolean()
+    selected_by_default = fields.Boolean()
+
+
+class SetupQuestion(models.Model):
+    _name = 'pb.cs.question'
+    _description = 'Set-up question'
+    _order = 'sequence, id'
+
+    area_id = fields.Many2one('pb.cs.area', required=True, ondelete='restrict', index=True)
+    name = fields.Char(required=True, translate=True)
+    example = fields.Text(required=True, translate=True)
+    detail = fields.Text(required=True, translate=True)
+    sequence = fields.Integer()
+    active = fields.Boolean(default=True)
+    shape = fields.Selection([('choice', 'Choice'), ('list', 'List'), ('rules', 'Rules'),
+                              ('path', 'Approval path'), ('file', 'File'), ('words', 'In your own words')],
+                             required=True)
+    adapter_key = fields.Char()
+    bank_key = fields.Char(index=True)
+    answer_hint = fields.Text(translate=True)
+    editor = fields.Selection([('shifts', 'Shifts'), ('late', 'Late arrivals'), ('payday', 'Pay day')])
+    process_key = fields.Char(index=True)
+    applies_to_id = fields.Many2one('pb.cs.area', ondelete='restrict')
+    _bank_key_once = models.Constraint('unique(bank_key)', 'Each catalogue question needs its own place.')
+
+    @api.model
+    def _in_plan(self, plan, areas):
+        questions = self.search([('area_id', 'in', areas.ids)])
+        paths = questions.filtered('process_key')
+        available = set()
+        if paths and 'biz.approval.process' in self.env:
+            available = set(self.env['biz.approval.process'].sudo().search([
+                ('key', 'in', paths.mapped('process_key'))]).mapped('key'))
+        enabled = plan.area_ids.filtered('enabled').area_id
+        return questions.filtered(lambda q: not q.process_key or (q.process_key in available and
+                                  (not q.applies_to_id or q.applies_to_id in enabled)))
+
+
+class SetupContact(models.Model):
+    _name = 'pb.cs.contact'
+    _description = 'Set-up contact'
+    _order = 'id'
+
+    plan_id = fields.Many2one('pb.cs.plan', required=True, ondelete='cascade', index=True)
+    name = fields.Char(required=True)
+    email = fields.Char(required=True)
+    user_id = fields.Many2one('res.users', ondelete='restrict', copy=False)
+    invited_at = fields.Datetime(readonly=True, copy=False)
+    _email_once = models.Constraint('unique(plan_id, email)', 'This person is already on the plan.')
+    _user_once = models.Constraint('unique(user_id)', 'Each client sign-in belongs to one plan.')
+
+    def _make_sign_in(self, destination):
+        self.ensure_one()
+        users = self.env['res.users'].sudo().with_context(no_reset_password=True)
+        if self.user_id or users.with_context(active_test=False).search_count([('login', '=ilike', self.email)], limit=1):
+            raise UserError(self.env._('This email already has a sign-in. Use a separate email for client set-up.'))
+        group = self.env.ref('pb_client_setup.group_cs_client')
+        company = self.plan_id.company_id
+        user = users.create({'login': self.email, 'email': self.email, 'name': self.name,
+                             'company_id': company.id, 'company_ids': [Command.set(company.ids)],
+                             'group_ids': [Command.set(group.ids)], 'lang': self.env.lang})
+        if not user.share or user._has_group('base.group_user'):
+            raise ValidationError(self.env._('The restricted sign-in could not be created.'))
+        self.user_id = user
+        user.partner_id.signup_prepare(signup_type='signup')
+        return user.partner_id._get_signup_url_for_action(url=destination)[user.partner_id.id]
+
+
+class PlanArea(models.Model):
+    _name = 'pb.cs.plan.area'
+    _description = 'Topic in a set-up plan'
+    _order = 'id'
+
+    plan_id = fields.Many2one('pb.cs.plan', required=True, ondelete='cascade', index=True)
+    area_id = fields.Many2one('pb.cs.area', required=True, ondelete='restrict')
+    enabled = fields.Boolean()
+    review_round = fields.Integer(copy=False, default=0)
+    owner_id = fields.Many2one('pb.cs.contact', ondelete='restrict')
+    _area_once = models.Constraint('unique(plan_id, area_id)', 'A topic can appear only once in a plan.')
+
+    @api.constrains('plan_id', 'area_id', 'enabled', 'owner_id')
+    def _check_scope(self):
+        for row in self:
+            if row.area_id.fixed and not row.enabled:
+                raise ValidationError(self.env._('This topic is always needed.'))
+            if row.owner_id and row.owner_id.plan_id != row.plan_id:
+                raise ValidationError(self.env._('Choose a person on this plan.'))
+
+
+class SetupPlan(models.Model):
+    _name = 'pb.cs.plan'
+    _description = 'Client set-up plan'
+    _rec_name = 'company_id'
+
+    company_id = fields.Many2one('res.company', required=True, ondelete='cascade', index=True)
+    mode = fields.Selection([('client', 'The client'), ('analyst', 'Our analyst')], required=True, default='client')
+    analyst_id = fields.Many2one('res.users', ondelete='restrict')
+    notified_analyst_id = fields.Many2one('res.users', ondelete='set null', copy=False)
+    main_contact_id = fields.Many2one('pb.cs.contact', ondelete='restrict')
+    contact_ids = fields.One2many('pb.cs.contact', 'plan_id')
+    area_ids = fields.One2many('pb.cs.plan.area', 'plan_id')
+    omitted_ids = fields.Many2many('pb.cs.question', string='Questions left out')
+    _company_once = models.Constraint('unique(company_id)', 'This company already has a set-up plan.')
+
+    @api.constrains('main_contact_id', 'analyst_id', 'company_id')
+    def _check_people(self):
+        for plan in self:
+            if plan.main_contact_id and plan.main_contact_id.plan_id != plan:
+                raise ValidationError(self.env._('Choose a person on this plan.'))
+            if plan.analyst_id and (plan.analyst_id.share or not plan.analyst_id.active
+                                    or plan.company_id not in plan.analyst_id.company_ids):
+                raise ValidationError(self.env._('Choose a member of staff who can work in this company.'))
+
+    @api.model
+    def _admin_plan(self, *, edit=False):
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError(self.env._('Only a platform administrator can change the plan.'))
+        company = self.env.company
+        plan = self.search([('company_id', '=', company.id)], limit=1)
+        if edit and self._is_live():
+            raise UserError(self.env._('Make changes to live settings in Settings.'))
+        if not plan:
+            try:
+                with self.env.cr.savepoint():
+                    plan = self.create({'company_id': company.id})
+            except UniqueViolation as error:
+                if error.diag.constraint_name != 'pb_cs_plan_company_once':
+                    raise
+                # The winning insert may be newer than this request's snapshot.
+                raise ConcurrencyError('A set-up plan was opened concurrently.') from error
+        missing = self.env['pb.cs.area'].search([]) - plan.area_ids.area_id
+        if missing:
+            plan._lock_for_change()
+            self.env['pb.cs.plan.area'].create([{'plan_id': plan.id, 'area_id': area.id,
+                                                'enabled': area.fixed or area.selected_by_default} for area in missing])
+        return plan
+
+    @api.model
+    def _is_live(self):
+        return bool(self.env['ir.config_parameter'].sudo().get_param('pb_settings.live'))
+
+    def _lock_for_change(self):
+        # With repeatable reads a concurrent change now retries the entire request.
+        self.ensure_one()
+        self.env.cr.execute('UPDATE pb_cs_plan SET id = id WHERE id = %s', [self.id])
+
+    def _topics(self, contact=None, *, editing=False):
+        self.ensure_one()
+        areas = self.area_ids.sorted(lambda row: (row.area_id.sequence, row.id))
+        if not editing:
+            areas = areas.filtered('enabled')
+        questions = self.env['pb.cs.question']._in_plan(self, areas.area_id)
+        if contact and not editing and contact != self.main_contact_id:
+            questions = self._question_scope(contact)
+            areas = areas.filtered(lambda row: (self.mode == 'client' and row.owner_id == contact)
+                                   or row.area_id in questions.area_id)
+        omitted = set(self.omitted_ids.ids)
+        grouped = questions.grouped('area_id')
+        approvals = self.env.ref('pb_client_setup.area_approvals')
+        topics = []
+        for row in areas:
+            area = row.area_id
+            items = grouped.get(area, questions.browse())
+            selected = items.filtered(lambda item: item.id not in omitted)
+            owner = self.analyst_id if self.mode == 'analyst' else row.owner_id
+            topic = {'id': area.id, 'name': area.name, 'description': area.description, 'icon': area.icon,
+                     'count': len(selected), 'approvals': area == approvals,
+                     'paths': len(selected.filtered('process_key')),
+                     'owner': owner.name or '', 'enabled': row.enabled}
+            if editing:
+                topic.update(fixed=area.fixed, owner_id=row.owner_id.id,
+                             questions=[{'id': q.id, 'name': q.name, 'example': q.example, 'detail': q.detail,
+                                         'removed': q.id in omitted} for q in items])
+            topics.append(topic)
+        return topics
+
+    def _welcome(self, contact):
+        self.ensure_one()
+        if not contact or contact.plan_id != self:
+            raise AccessError(self.env._('This invitation is not available.'))
+        topics = self._topics(contact)
+        return {**self._welcome_progress(contact), 'checks': contact == self.main_contact_id, 'name': contact.name.split()[0], 'company': self.company_id.name, 'topics': topics,
+                'total': sum(t['count'] for t in topics), 'paths': sum(t['paths'] for t in topics)}
+
+    @api.model
+    def read_plan(self):
+        plan = self._admin_plan()
+        return plan._snapshot()
+
+    def _snapshot(self):
+        self.ensure_one()
+        topics = self._topics(editing=True)
+        if self._is_live():
+            self._live_topics(topics)
+        return {'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode, 'analyst': self.analyst_id.name or '',
+                'my_assignment': self.mode == 'analyst' and self.analyst_id.id == self.env.uid,
+                'topics': topics, 'main': self.main_contact_id.id,
+                'people': [{'id': c.id, 'name': c.name, 'sent': bool(c.invited_at)} for c in self.contact_ids],
+                'welcome': self._welcome(self.main_contact_id) if self.main_contact_id else False}
+
+    @api.model
+    def change_plan(self, action, key=False, value=False):
+        plan = self._admin_plan()
+        plan._lock_for_change()
+        if action in ('include_area', 'assign'):
+            row = plan.area_ids.filtered(lambda line: line.area_id.id == key)
+            if not row:
+                raise UserError(self.env._('This topic is not on the plan.'))
+            if action == 'include_area':
+                if value and not row.enabled and plan._is_live():
+                    row.review_round += 1
+                row.enabled = bool(value)
+            else:
+                person = plan.contact_ids.filtered(lambda contact: contact.id == value)
+                if value and not person:
+                    raise UserError(self.env._('Choose a person on this plan.'))
+                row.owner_id = person
+        elif action == 'review_area' and plan._is_live():
+            plan._review_area(key)
+        elif action == 'remind' and plan._is_live():
+            plan._remind_people()
+        elif action == 'include_question':
+            question = self.env['pb.cs.question'].search([('id', '=', key), ('area_id', 'in', plan.area_ids.area_id.ids)], limit=1)
+            if not question:
+                raise UserError(self.env._('This question is not on the plan.'))
+            plan.omitted_ids = [Command.unlink(key) if value else Command.link(key)]
+        elif action == 'mode' and value in ('client', 'analyst'):
+            plan.write({'mode': value, 'analyst_id': (plan.analyst_id or self.env.user).id if value == 'analyst' else False})
+        elif action == 'analyst':
+            plan.analyst_id = self.env['res.users'].search([('login', '=ilike', str(value).strip()),
+                                                           ('share', '=', False), ('company_ids', 'in', plan.company_id.ids)], limit=1)
+            if not plan.analyst_id:
+                raise UserError(self.env._('Enter the work login of a staff member in this company.'))
+        elif action == 'main':
+            person = plan.contact_ids.filtered(lambda contact: contact.id == key)
+            if not person:
+                raise UserError(self.env._('Choose a person on this plan.'))
+            plan.main_contact_id = person
+        elif action == 'contact':
+            name = str(key or '').strip()
+            email = email_normalize(value or '')
+            if not name or not email:
+                raise UserError(self.env._('Enter a name and a valid work email.'))
+            person = self.env['pb.cs.contact'].create({'plan_id': plan.id, 'name': name, 'email': email})
+            if not plan.main_contact_id:
+                plan.main_contact_id = person
+        else:
+            raise UserError(self.env._('Please choose an action on the plan.'))
+        return plan._snapshot()
+
+    @api.model
+    def send_invitations(self):
+        plan = self._admin_plan()
+        plan._lock_for_change()
+        if not plan.main_contact_id:
+            raise UserError(self.env._('Add the main contact first.'))
+        topics = plan.area_ids.filtered('enabled')
+        if plan.mode == 'client' and any(not row.owner_id for row in topics):
+            raise UserError(self.env._('Choose a person for each selected topic.'))
+        if not any(topic['count'] for topic in plan._topics()):
+            raise UserError(self.env._('Add questions to the plan before sending it.'))
+        people = plan.main_contact_id
+        if plan.mode == 'client':
+            people |= topics.owner_id
+        for contact in people.filtered(lambda c: not c.invited_at):
+            link = contact._make_sign_in('/client-setup')
+            user = contact.user_id
+            recipient = contact.with_context(lang=user.lang)
+            welcome = plan.with_context(lang=user.lang)._welcome(recipient)
+            body = Markup('<p>%s</p><p>%s</p><ul>%s</ul><p><a href="%s">%s</a></p>') % (
+                self.env._('Hello %(name)s,', name=contact.name),
+                self.env._('Please help set up Payobook for %(company)s. These are your topics:', company=plan.company_id.name),
+                Markup('').join(Markup('<li>%s</li>') % t['name'] for t in welcome['topics']),
+                link, self.env._('Choose a password and open your welcome page'))
+            self.env['mail.mail'].sudo().create({'subject': self.env._('Your Payobook set-up invitation'),
+                                                 'body_html': body, 'email_to': contact.email, 'auto_delete': True})
+            contact.invited_at = fields.Datetime.now()
+        if plan.mode == 'analyst' and plan.analyst_id != plan.notified_analyst_id:
+            analyst = plan.analyst_id
+            if not analyst.email:
+                raise UserError(self.env._('Add a work email for the analyst before sending the plan.'))
+            link = plan.company_id.get_base_url().rstrip('/') + '/client-setup/answers'
+            translated = self.with_context(lang=analyst.lang).env
+            body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (
+                translated._('Please fill in the set-up questions with %(company)s.', company=plan.company_id.name),
+                link, translated._('Open my questions'))
+            self.env['mail.mail'].sudo().create({'subject': translated._('Your client set-up questions'),
+                                                 'email_to': analyst.email, 'body_html': body, 'auto_delete': True})
+            plan.notified_analyst_id = analyst
+        return plan._snapshot()

@@ -1,0 +1,2285 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="q_pe_01" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-01</field>
+    <field name="sequence">36</field>
+    <field name="name">Which departments do people work in?</field>
+    <field name="example">Our departments are Packing, Maintenance and Finance. Packing has two teams, Day and Night.</field>
+    <field name="detail">List the departments you use today and any teams within them. If a department is missing from Payobook, we’ll record it for follow-up.</field>
+    <field name="answer_hint">Department
+Parent department</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_01</field>
+  </record>
+  <record id="q_pe_02" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-02</field>
+    <field name="sequence">37</field>
+    <field name="name">Where do people work on each day of the week?</field>
+    <field name="example">The office team works at Fern House Monday to Thursday and from home on Friday.</field>
+    <field name="detail">List the workplaces, the teams that use them and which days people go there. Include home working if it follows a pattern.</field>
+    <field name="answer_hint">Team
+Workplace
+Days
+Other location</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_02</field>
+  </record>
+  <record id="q_pe_03" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-03</field>
+    <field name="sequence">38</field>
+    <field name="name">Which jobs and levels exist?</field>
+    <field name="example">Packing has three jobs: packer, senior packer and shift lead. A senior packer is one level above a packer.</field>
+    <field name="detail">A job is the work someone does. A level shows how much responsibility it carries. Give the names your company uses for both.</field>
+    <field name="answer_hint">Job title
+Level
+Order
+Job family</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_03</field>
+  </record>
+  <record id="q_pe_04" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-04</field>
+    <field name="sequence">39</field>
+    <field name="name">Which cost centre pays for each team?</field>
+    <field name="example">Packing wages go to “Factory operations”. Delivery wages go to “Distribution”.</field>
+    <field name="detail">A cost centre is the part of the budget that pays for a team. Give its name or accounting number and the team it covers.</field>
+    <field name="answer_hint">Name
+Code
+Company
+Team</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_04</field>
+  </record>
+  <record id="q_pe_05" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-05</field>
+    <field name="sequence">40</field>
+    <field name="name">Who reports to whom and who handles HR for each team?</field>
+    <field name="example">Packers report to the shift lead. The shift lead reports to the site manager. Our site HR adviser handles staff questions.</field>
+    <field name="detail">For each team, name the manager and the person in HR who helps it. Include anyone who reports to a different manager.</field>
+    <field name="answer_hint">Person
+Manager
+Country
+Team
+HR contact</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_05</field>
+  </record>
+  <record id="q_pe_06" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-06</field>
+    <field name="sequence">41</field>
+    <field name="name">Which employee list should we start from?</field>
+    <field name="example">Use the staff list from our February payroll. Match people by staff number, including people with the same name.</field>
+    <field name="detail">Identify the most reliable current list, its owner and the date it was last checked. Say which detail uniquely identifies each person.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">pe_06</field>
+  </record>
+  <record id="q_pe_07" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-07</field>
+    <field name="sequence">42</field>
+    <field name="name">Which extra details do you keep for each person or contract?</field>
+    <field name="example">For drivers, record licence class and expiry date. On contracts, record whether a work phone is included.</field>
+    <field name="detail">Think of information your existing form asks for that a basic staff record might miss. Give each item a name and one made-up value.</field>
+    <field name="answer_hint">Detail and translations
+Type and choices
+Required
+Countries
+Who can see it</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_07</field>
+  </record>
+  <record id="q_pe_08" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-08</field>
+    <field name="sequence">43</field>
+    <field name="name">Which details may staff see or change on their own page?</field>
+    <field name="example">Staff may update their phone number. They can see their job title, but only HR can change it.</field>
+    <field name="detail">For each detail, say who may read it and who may edit it. Mention changes someone must approve.</field>
+    <field name="answer_hint">Section
+Detail
+Order
+Who can see it
+Who can edit or approve it</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_08</field>
+  </record>
+  <record id="q_pe_09" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-09</field>
+    <field name="sequence">44</field>
+    <field name="name">Which details should appear in lists or be available for pay calculations?</field>
+    <field name="example">Show work site in the employee list. Payroll needs the person’s shift group to calculate the night allowance.</field>
+    <field name="detail">Name the details people need on a list, then name any used to work out pay. Explain how payroll uses each one.</field>
+    <field name="answer_hint">Detail
+Country
+Use in lists
+Use in pay</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_09</field>
+  </record>
+  <record id="q_pe_10" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-10</field>
+    <field name="sequence">45</field>
+    <field name="name">Which documents do you keep and when do they expire?</field>
+    <field name="example">Keep forklift licences with their expiry dates. HR needs a reminder one month before renewal.</field>
+    <field name="detail">List document types, who supplies them and whether they expire. Say when someone needs a reminder.</field>
+    <field name="answer_hint">Document
+Provided by
+Expiry
+Reminder</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_10</field>
+  </record>
+  <record id="q_pe_11" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-11</field>
+    <field name="sequence">46</field>
+    <field name="name">What letters do you send, and in which language?</field>
+    <field name="example">We send offer letters in English and Vietnamese. We send a confirmation letter after probation.</field>
+    <field name="detail">List each type of letter, when you send it and which language the recipient needs.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">pe_11</field>
+  </record>
+  <record id="q_pe_12" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-12</field>
+    <field name="sequence">47</field>
+    <field name="name">What should each letter look like and who signs it?</field>
+    <field name="example">Our offer letter uses the company logo at the top, the job title in the first paragraph and the HR lead’s signature.</field>
+    <field name="detail">Share a blank sample or describe it from top to bottom. Say which details change for each person and who is allowed to sign.</field>
+    <field name="answer_hint">Letter
+Layout and page
+When to use
+Country and language
+Signer
+Filing category</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_12</field>
+  </record>
+  <record id="q_pe_13" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-13</field>
+    <field name="sequence">48</field>
+    <field name="name">What needs to happen when someone joins, changes jobs or leaves?</field>
+    <field name="example">For a new starter, HR prepares the contract, IT sets up email and the manager organises first-day training.</field>
+    <field name="detail">Describe the tasks in order. For each, tell us who does it and when it is due. Give separate lists for joining, moving and leaving.</field>
+    <field name="answer_hint">Checklist
+Task in order
+Person responsible
+Due date
+Instructions</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_13</field>
+  </record>
+  <record id="q_pe_14" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-14</field>
+    <field name="sequence">49</field>
+    <field name="name">Are any joining or leaving checklists already under way?</field>
+    <field name="example">Two people are halfway through joining. Their contracts are signed, and IT still needs to issue laptops.</field>
+    <field name="detail">Tell us which checklists have already started, what is complete and what work is still due. This helps the team pick up where it left off.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">pe_14</field>
+  </record>
+  <record id="q_pe_15" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-15</field>
+    <field name="sequence">50</field>
+    <field name="name">What should new joiners bring, and where should they go on day one?</field>
+    <field name="example">Ask new starters to bring their signed forms to the front desk at 9 am and ask for the shift lead.</field>
+    <field name="detail">Think about what you would tell someone the evening before their first day. Include time, place, contact and anything to bring.</field>
+    <field name="shape">words</field>
+    <field name="adapter_key">pe_15</field>
+  </record>
+  <record id="q_pe_16" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-16</field>
+    <field name="sequence">51</field>
+    <field name="name">Which equipment should a new joiner get?</field>
+    <field name="example">Office staff receive a laptop and charger on day one. Warehouse staff receive a locker key and work boots.</field>
+    <field name="detail">List items by job or team. Say who provides them and whether they must be returned.</field>
+    <field name="answer_hint">Team
+Equipment
+When to provide
+Company
+Return required</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_16</field>
+  </record>
+  <record id="q_pe_17" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-17</field>
+    <field name="sequence">52</field>
+    <field name="name">Which contract types and benefits do you use?</field>
+    <field name="example">We use permanent full-time contracts and six-month project contracts. Only the permanent contract includes our transport benefit.</field>
+    <field name="detail">Give the names of the agreements you offer and the benefits attached to each. A blank contract can help explain the differences.</field>
+    <field name="answer_hint">Contract type
+Benefit
+Unit
+Amount</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_17</field>
+  </record>
+  <record id="q_pe_18" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-18</field>
+    <field name="sequence">53</field>
+    <field name="name">What limits apply to fixed-term contracts?</field>
+    <field name="example">Our project contracts run for six months. HR reviews any request to renew before the end date.</field>
+    <field name="detail">Describe your company’s approved rules for contracts with an end date. Say how long they can last and who checks renewals.</field>
+    <field name="answer_hint">Country
+Contracts in a row
+Months each
+Total months
+Time between contracts</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">pe_18</field>
+  </record>
+  <record id="q_pe_19" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-19</field>
+    <field name="sequence">54</field>
+    <field name="name">How long is probation and who reviews it?</field>
+    <field name="example">New office staff have a three-month trial period. Their manager reviews progress two weeks before it ends.</field>
+    <field name="detail">Probation is the trial period after joining. Give its length, who checks progress and when the decision is due.</field>
+    <field name="answer_hint">Country
+Months
+When to review
+Time for feedback
+Number of colleagues
+Reviewers</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">pe_19</field>
+  </record>
+  <record id="q_pe_20" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-20</field>
+    <field name="sequence">55</field>
+    <field name="name">What happens if probation is extended?</field>
+    <field name="example">If the first review is delayed, HR has five days to arrange it. An approved extension lasts one month.</field>
+    <field name="detail">Say who can extend the trial period, how much extra time they can give and when the next review takes place.</field>
+    <field name="answer_hint">Extra days
+Extension in months</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">pe_20</field>
+  </record>
+  <record id="q_pe_21" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-21</field>
+    <field name="sequence">56</field>
+    <field name="name">How much notice must someone give when leaving?</field>
+    <field name="example">Our office team follows the notice period in each signed contract. HR checks the last working day with the manager.</field>
+    <field name="detail">Notice is the time between saying you will leave and your last day. List the periods your approved policy uses for different groups.</field>
+    <field name="answer_hint">Country
+Days of notice</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">pe_21</field>
+  </record>
+  <record id="q_pe_22" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-22</field>
+    <field name="sequence">57</field>
+    <field name="name">Which benefit plans are offered and who is covered automatically?</field>
+    <field name="example">Permanent employees join our health plan after probation. Other staff can ask HR about joining.</field>
+    <field name="detail">Name each benefit, who qualifies and when it starts. Say whether the person must ask to join.</field>
+    <field name="answer_hint">Benefit
+Provider
+Country
+Cover
+Who qualifies
+Link</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_22</field>
+  </record>
+  <record id="q_pe_23" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-23</field>
+    <field name="sequence">58</field>
+    <field name="name">How should staff changes from another system be handled?</field>
+    <field name="example">A job title change from our staff system goes to HR for checking before the employee record changes.</field>
+    <field name="detail">Tell us which system sends changes, which details it sends and whether a person must check them first.</field>
+    <field name="answer_hint">Change
+How to match
+Action
+Order</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">pe_23</field>
+  </record>
+  <record id="q_pe_24" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-24</field>
+    <field name="sequence">59</field>
+    <field name="name">Which teams or jobs are paused for hiring and why?</field>
+    <field name="example">Pause recruitment for the evening packing team until the new line opens. The site manager can lift the pause.</field>
+    <field name="detail">List the affected teams or jobs, the reason for the pause and who may let hiring start again.</field>
+    <field name="answer_hint">Team or job
+Reason
+Start date</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_24</field>
+  </record>
+  <record id="q_pe_25" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-25</field>
+    <field name="sequence">60</field>
+    <field name="name">How should temporary work in another company affect pay?</field>
+    <field name="example">For a two-month transfer, the home company keeps paying base salary. The host company pays the site allowance.</field>
+    <field name="detail">Describe who pays which part while someone works temporarily elsewhere. Include the start and end dates and what changes when they return.</field>
+    <field name="answer_hint">Home company
+Host company
+Division
+Pay plan
+Period
+Who pays what</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">pe_25</field>
+  </record>
+  <record id="q_pe_26" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">PE-26</field>
+    <field name="sequence">61</field>
+    <field name="name">Should staff keep a list of their skills, and which skills matter for each job?</field>
+    <field name="example">Record forklift driving for warehouse jobs. Use three levels: learning, working alone and able to train others.</field>
+    <field name="detail">Say whether you want a skills list. For each job, list the skills you look for and how people describe their level.</field>
+    <field name="answer_hint">Use a skills list
+Job
+Skill
+Levels</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">pe_26</field>
+  </record>
+  <record id="q_py_01" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-01</field>
+    <field name="sequence">118</field>
+    <field name="name">Which groups need a different pay scheme?</field>
+    <field name="example">Our salaried office staff and hourly workshop staff need separate pay rules.</field>
+    <field name="detail">A pay scheme is a set of rules for working out pay. List groups whose pay dates, calculations or benefits differ.</field>
+    <field name="answer_hint">Company
+Country
+Division
+Group
+Currency
+Pay plan
+Start date</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_01</field>
+  </record>
+  <record id="q_py_06" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-06</field>
+    <field name="sequence">123</field>
+    <field name="name">What makes up a person's pay?</field>
+    <field name="example">Our packers receive hourly pay, shift allowance and overtime. Their payslips also show deductions.</field>
+    <field name="detail">List the amounts that add to or come out of pay. Use the names staff see on their payslips.</field>
+    <field name="answer_hint">Pay item
+Amount or calculation
+Unit
+Who qualifies
+Source
+When it applies</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_06</field>
+  </record>
+  <record id="q_py_07" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-07</field>
+    <field name="sequence">124</field>
+    <field name="name">Which allowances do people get and what earns each one?</field>
+    <field name="example">The site allowance is 8 currency units for each shift worked at Fern Yard. Office days do not earn it.</field>
+    <field name="detail">An allowance is extra pay for a cost or condition. Give the amount, who gets it and what earns one payment.</field>
+    <field name="answer_hint">Allowance
+Group
+Days or hours
+Amount
+Limit
+Tax
+Start date</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_07</field>
+  </record>
+  <record id="q_py_08" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-08</field>
+    <field name="sequence">125</field>
+    <field name="name">What deductions should payroll take and in what order?</field>
+    <field name="example">Take the agreed loan repayment after tax. If too little pay remains, send the case to payroll for checking.</field>
+    <field name="detail">List each amount taken from pay, its order and what to do if a person’s pay does not cover them all.</field>
+    <field name="answer_hint">Reason
+Amount or percentage
+Pay used
+Limit
+When and in what order</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_08</field>
+  </record>
+  <record id="q_py_09" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-09</field>
+    <field name="sequence">126</field>
+    <field name="name">Do you pay a bonus or an extra month's salary?</field>
+    <field name="example">In December we pay eligible staff an extra month of base salary, reduced for anyone who joined during the year.</field>
+    <field name="detail">Give the payment month, who qualifies and how the amount is worked out for a partial year.</field>
+    <field name="answer_hint">Who qualifies
+Amount
+Month
+Part of a year
+Source</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_09</field>
+  </record>
+  <record id="q_py_10" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-10</field>
+    <field name="sequence">127</field>
+    <field name="name">How do you pay someone who joins or leaves part way through a period?</field>
+    <field name="example">Someone who joins halfway through a month gets base salary for the scheduled workdays from their start date.</field>
+    <field name="detail">Explain how you divide a full period’s pay. Say which days or hours count and how rounding works.</field>
+    <field name="answer_hint">Pay items
+Days to count
+Rounding</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_10</field>
+  </record>
+  <record id="q_py_11" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-11</field>
+    <field name="sequence">128</field>
+    <field name="name">How should earlier pay changes appear in a later pay run?</field>
+    <field name="example">Show a March increase agreed in April as its own “March pay adjustment” line on April’s payslip.</field>
+    <field name="detail">Tell us how payroll should pay or recover a difference from an earlier period and how staff should see it.</field>
+    <field name="answer_hint">Earlier change
+Pay item
+When to include
+Approval</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_11</field>
+  </record>
+  <record id="q_py_12" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-12</field>
+    <field name="sequence">129</field>
+    <field name="name">When should a change in take-home pay be flagged for review?</field>
+    <field name="example">Ask a reviewer to check when take-home pay changes by more than 15% from the previous pay run.</field>
+    <field name="detail">Take-home pay is the amount left after deductions. Give the size of change that needs checking and what to compare it with.</field>
+    <field name="answer_hint">Percentage or off</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_12</field>
+  </record>
+  <record id="q_py_13" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-13</field>
+    <field name="sequence">130</field>
+    <field name="name">Which pay values come from a file, staff records or another system?</field>
+    <field name="example">Read base salary from the contract, overtime from approved hours and commission from the monthly sales sheet.</field>
+    <field name="detail">For each pay item, name the record or file it comes from. Say how to match a row to a person and what a blank value means.</field>
+    <field name="answer_hint">Pay item
+Source
+Column
+Priority
+Usual value
+Can it be zero</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_13</field>
+  </record>
+  <record id="q_py_14" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-14</field>
+    <field name="sequence">131</field>
+    <field name="name">Which employee or pay details should appear on payslips?</field>
+    <field name="example">Show staff number, pay period, base pay, overtime, deductions and the final amount. Hide a bonus line when it is zero.</field>
+    <field name="detail">List the information employees need to check their pay. Mention the order, labels, languages and lines that appear only sometimes.</field>
+    <field name="answer_hint">Item
+Order
+Label
+When to hide
+Decimal places
+Language</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_14</field>
+  </record>
+  <record id="q_py_15" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-15</field>
+    <field name="sequence">132</field>
+    <field name="name">What should the payslip look like?</field>
+    <field name="example">Put the logo at the top, earnings above deductions and the final amount in a box at the bottom.</field>
+    <field name="detail">Share a blank payslip or describe the layout. Point out headings, totals and any words that must stay the same.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">py_15</field>
+  </record>
+  <record id="q_py_16" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-16</field>
+    <field name="sequence">133</field>
+    <field name="name">Which bank and account identifier should each pay run use?</field>
+    <field name="example">Use our main salary account for monthly office pay and the workshop account for weekly wages.</field>
+    <field name="detail">Name the bank and the account nickname for each group. The authorised finance person can enter bank numbers in the protected banking screen.</field>
+    <field name="answer_hint">Pay run
+Bank
+Country
+Currency
+Account label</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_16</field>
+  </record>
+  <record id="q_py_17" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-17</field>
+    <field name="sequence">134</field>
+    <field name="name">What payment file does the bank accept?</field>
+    <field name="example">The bank accepts a comma-separated file with one payment per row. Treasury has a blank template from the bank.</field>
+    <field name="detail">Ask the person who uploads salary payments which file format the bank accepts. A blank template is enough to show the layout.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">py_17</field>
+  </record>
+  <record id="q_py_18" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-18</field>
+    <field name="sequence">135</field>
+    <field name="name">Which columns does the bank need?</field>
+    <field name="example">Our file starts with staff reference, account number, amount and payment date. The amount needs two decimal places.</field>
+    <field name="detail">List the columns in order, what goes in each one and any rule about length, dates or decimals. Use invented values in examples.</field>
+    <field name="answer_hint">Heading
+Source or fixed text
+Order
+Width
+What fills gaps
+Required checks</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_18</field>
+  </record>
+  <record id="q_py_19" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-19</field>
+    <field name="sequence">136</field>
+    <field name="name">Which funds and tax tables apply to each country and scheme?</field>
+    <field name="example">For our Singapore team, use the retirement contribution and income-tax tables our payroll lead approved for January. Keep the previous tables for pay earned in December.</field>
+    <field name="detail">Name the funds and published tables used by payroll, the groups covered and when each version starts.</field>
+    <field name="answer_hint">Country
+Start date
+Tax year starts
+Tax table
+Fund and policy</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_19</field>
+  </record>
+  <record id="q_py_20" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-20</field>
+    <field name="sequence">137</field>
+    <field name="name">What rates, thresholds, exemptions or limits differ from the standard country tables?</field>
+    <field name="example">Under our example staff agreement, the company contributes 4% on the first $2,000 of monthly base pay from July. Finance supplies the signed agreement.</field>
+    <field name="detail">Tell us about exceptions to the usual table. Give the value, dates, people covered and the document Finance uses to check it.</field>
+    <field name="answer_hint">Pay range
+Amount or rate
+Start date
+Employee share
+Company share
+Pay used
+Document</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_20</field>
+  </record>
+  <record id="q_py_21" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-21</field>
+    <field name="sequence">138</field>
+    <field name="name">Who receives each fund payment and what should the payment say?</field>
+    <field name="example">Send the retirement fund payment to our approved fund provider. Use the pay month and employer reference in the payment description.</field>
+    <field name="detail">For each payment, give the recipient, due date, currency and reference. Name the person who can confirm the bank details securely.</field>
+    <field name="answer_hint">Recipient
+Currency
+Due day
+Pay items
+Payment wording</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_21</field>
+  </record>
+  <record id="q_py_22" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-22</field>
+    <field name="sequence">139</field>
+    <field name="name">Which employer details and pay totals go on each government return?</field>
+    <field name="example">The monthly return needs our employer registration number, staff count, taxable wages and total tax withheld.</field>
+    <field name="detail">Use a blank copy of the return. Point out which company detail or payroll total belongs on each line.</field>
+    <field name="answer_hint">Form
+Region
+Employer reference
+Line
+Pay item
+Add or subtract
+Share</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_22</field>
+  </record>
+  <record id="q_py_23" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-23</field>
+    <field name="sequence">140</field>
+    <field name="name">Which accounts should payroll post to?</field>
+    <field name="example">Base wages go to our Wages account. Employer contributions go to Staff benefits, and net pay goes to Salaries payable.</field>
+    <field name="detail">Ask Finance which accounts receive each part of a pay run. Include the account names or numbers used in your books.</field>
+    <field name="answer_hint">Journal
+Debit account
+Credit account
+Pay plan
+When to record</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_23</field>
+  </record>
+  <record id="q_py_24" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-24</field>
+    <field name="sequence">141</field>
+    <field name="name">Which pay ranges do you use for each job level?</field>
+    <field name="example">Grade B office roles have a monthly range of 3,000 to 4,200 in our payroll currency.</field>
+    <field name="detail">For each job level, give the lowest and highest usual salary, currency and pay period. Include a middle amount if you use one.</field>
+    <field name="answer_hint">Job family
+Level
+Country
+Minimum
+Middle
+Maximum
+Currency
+Start date</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_24</field>
+  </record>
+  <record id="q_py_25" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-25</field>
+    <field name="sequence">142</field>
+    <field name="name">Do you use grades and pay steps?</field>
+    <field name="example">Grade B has three salary steps. A person moves to the next step only after an approved review.</field>
+    <field name="detail">A grade groups similar jobs. A step is a set pay amount within a grade. List the steps and the rule for moving up.</field>
+    <field name="answer_hint">Grade
+Jobs
+Range
+Step
+Start date
+Base pay
+Other amounts</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_25</field>
+  </record>
+  <record id="q_py_26" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-26</field>
+    <field name="sequence">143</field>
+    <field name="name">What rises are usual for each performance rating and position in the pay band?</field>
+    <field name="example">For a strong rating, someone below the middle of the pay range is normally considered for a 4% rise.</field>
+    <field name="detail">Show how the usual rise depends on both the review rating and the person’s current pay within the range.</field>
+    <field name="answer_hint">Country
+Rating
+Position in range
+Usual rise</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_26</field>
+  </record>
+  <record id="q_py_27" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-27</field>
+    <field name="sequence">144</field>
+    <field name="name">What limits apply to pay reviews and which changes need Finance?</field>
+    <field name="example">Each division has a total pay-rise budget. A rise over 6% goes to Finance for a second check.</field>
+    <field name="detail">Give the budget or limit, who it applies to and whether exceeding it should show a warning or stop the change.</field>
+    <field name="answer_hint">Division
+Budget
+Warning or stop
+Finance threshold
+What staff see</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_27</field>
+  </record>
+  <record id="q_py_28" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-28</field>
+    <field name="sequence">145</field>
+    <field name="name">Which components should appear in payroll workbooks and on staff input screens?</field>
+    <field name="example">The input sheet starts with staff number and name. Payroll can enter overtime hours, but the calculated overtime amount is locked.</field>
+    <field name="detail">Describe what the payroll team types, what the sheet works out for them and the order they expect to see.</field>
+    <field name="answer_hint">Heading
+Order
+Format
+Can edit
+Required
+Identifies a person</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">py_28</field>
+  </record>
+  <record id="q_py_29" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-29</field>
+    <field name="sequence">146</field>
+    <field name="name">Which items make up final pay when someone leaves?</field>
+    <field name="example">Final pay includes salary through the last workday, approved unused leave and any outstanding advance repayment.</field>
+    <field name="detail">List the items that can add to or reduce someone’s last payment. Say who checks the final figures.</field>
+    <field name="answer_hint">Pay still due
+Loans
+Leave
+Deductions
+Approval</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_29</field>
+  </record>
+  <record id="q_py_30" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">PY-30</field>
+    <field name="sequence">147</field>
+    <field name="name">How is each loan or pay advance repaid?</field>
+    <field name="example">Recover a 600-unit advance in six monthly repayments of 100. Payroll checks the balance if the employee leaves early.</field>
+    <field name="detail">Give the starting amount, repayment size or schedule, and what happens if a payment is missed or the person leaves.</field>
+    <field name="answer_hint">Loan or advance
+Amount per payment
+Number of payments
+First month
+Balance on leaving</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">py_30</field>
+  </record>
+  <record id="q_ex_01" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">EX-01</field>
+    <field name="sequence">148</field>
+    <field name="name">What can a person claim back?</field>
+    <field name="example">Staff may claim work travel, meals on overnight trips and approved office supplies.</field>
+    <field name="detail">List the expense types your company repays. Include any groups, places or purchases that have different rules.</field>
+    <field name="answer_hint">Kind
+Name
+Currency
+Who may claim</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ex_01</field>
+  </record>
+  <record id="q_ex_02" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">EX-02</field>
+    <field name="sequence">149</field>
+    <field name="name">What is the yearly limit for each kind of expense?</field>
+    <field name="example">Books have a yearly limit of SGD 200 per person, starting on 1 January. Work travel has its own limit.</field>
+    <field name="detail">Give a separate amount and currency for each kind of expense. Say when the yearly limit starts again.</field>
+    <field name="answer_hint">Year
+Kind
+Person or everyone
+Amount
+Currency
+Reason</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ex_02</field>
+  </record>
+  <record id="q_ex_03" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">EX-03</field>
+    <field name="sequence">150</field>
+    <field name="name">Can someone claim more than their limit?</field>
+    <field name="example">A claim above the book allowance needs the department head’s written approval.</field>
+    <field name="detail">Tell us whether a person can submit more than the allowance and who decides what happens to the extra amount.</field>
+    <field name="shape">choice</field>
+    <field name="adapter_key">ex_03</field>
+  </record>
+  <record id="q_ex_04" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">EX-04</field>
+    <field name="sequence">151</field>
+    <field name="name">Above what amount do you require a receipt?</field>
+    <field name="example">A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every hotel stay needs a receipt.</field>
+    <field name="detail">Tell us the threshold and exceptions your team uses. Payobook can record this requirement for follow-up because it has no amount-based receipt setting today.</field>
+    <field name="answer_hint">Amount
+Currency
+Kind
+Exceptions</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">ex_04</field>
+  </record>
+  <record id="q_ex_05" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">EX-05</field>
+    <field name="sequence">152</field>
+    <field name="name">Which trip costs should people be able to choose?</field>
+    <field name="example">Offer train, taxi, hotel and meals when someone reports business trip costs.</field>
+    <field name="detail">Give the names travellers should see when they choose a cost type. Mention any type that only applies to certain trips.</field>
+    <field name="answer_hint">Category
+Order
+In use</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ex_05</field>
+  </record>
+  <record id="q_ex_06" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">EX-06</field>
+    <field name="sequence">153</field>
+    <field name="name">How much does a day of travel pay?</field>
+    <field name="example">For an overnight trip we pay a daily meal allowance of 40. For a half day we pay 20.</field>
+    <field name="detail">List the daily amount, currency and whether the destination, length of stay or part days change it.</field>
+    <field name="answer_hint">Country
+City group
+Daily amount
+Currency
+How to pay</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ex_06</field>
+  </record>
+  <record id="q_ex_07" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">EX-07</field>
+    <field name="sequence">154</field>
+    <field name="name">How are approved claims paid back?</field>
+    <field name="example">Pay approved staff claims with the next salary. Urgent travel claims go by separate bank transfer.</field>
+    <field name="detail">Describe how people get their money, when payment happens and which claims follow a different route.</field>
+    <field name="shape">choice</field>
+    <field name="adapter_key">ex_07</field>
+  </record>
+  <record id="q_ex_08" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">EX-08</field>
+    <field name="sequence">155</field>
+    <field name="name">Who approves trips, advances, expense claims and their settlement?</field>
+    <field name="example">The manager approves the trip, Finance approves the advance and Accounts checks receipts when the traveller returns.</field>
+    <field name="detail">Separate permission to travel, money given before the trip, expenses claimed and the final check of money spent.</field>
+    <field name="shape">path</field>
+    <field name="adapter_key">ex_08</field>
+  </record>
+  <record id="q_hi_01" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-01</field>
+    <field name="sequence">156</field>
+    <field name="name">Who looks after hiring and who covers the recruiter in each country?</field>
+    <field name="example">Our Singapore recruiter handles new roles there. The regional hiring lead covers when that recruiter is away.</field>
+    <field name="detail">Name the person responsible for hiring in each country and who can take over their work.</field>
+    <field name="answer_hint">Country
+Recruiter
+Lead
+Stand-in
+Dates</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_01</field>
+  </record>
+  <record id="q_hi_02" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-02</field>
+    <field name="sequence">157</field>
+    <field name="name">What steps does a candidate usually go through?</field>
+    <field name="example">For an office role we screen the application, hold a phone interview, run a team interview and then prepare an offer.</field>
+    <field name="detail">Describe the steps from application to offer in the order a candidate experiences them. Mention roles with a different path.</field>
+    <field name="answer_hint">Job
+Steps in order
+People involved</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_02</field>
+  </record>
+  <record id="q_hi_03" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-03</field>
+    <field name="sequence">158</field>
+    <field name="name">Which interviews does each role normally need?</field>
+    <field name="example">Packers have a practical skills interview. Shift leads also meet the site manager for a leadership interview.</field>
+    <field name="detail">List the interviews for each job, who joins them and what each interview should check.</field>
+    <field name="answer_hint">Job and stage
+Interview type
+Minutes
+Interviewer
+Score sheet</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_03</field>
+  </record>
+  <record id="q_hi_04" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-04</field>
+    <field name="sequence">159</field>
+    <field name="name">What should an interviewer score and what does a good answer look like?</field>
+    <field name="example">For a safety question, score 1 to 5. A score of 5 means the candidate identifies the hazard and explains how to make it safe.</field>
+    <field name="detail">Give the topic, scoring scale and a short description of a strong answer. Include any score needed to continue.</field>
+    <field name="answer_hint">What to score
+Order
+Good answer
+Score sheet
+Weight</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_04</field>
+  </record>
+  <record id="q_hi_05" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-05</field>
+    <field name="sequence">160</field>
+    <field name="name">What do applicants need to tell you?</field>
+    <field name="example">Ask for contact details, the role applied for and preferred work location. Applicants can attach a résumé.</field>
+    <field name="detail">List what someone must fill in and what they may leave blank. Mention any questions that change by role or country.</field>
+    <field name="answer_hint">Job
+Question
+Language
+Answer type
+Order
+Required
+Choices</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_05</field>
+  </record>
+  <record id="q_hi_06" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-06</field>
+    <field name="sequence">161</field>
+    <field name="name">What words should applicants see about your company and your jobs?</field>
+    <field name="example">Start our adverts with “Join our workshop team”. Show the shift times, work location and how to apply.</field>
+    <field name="detail">Provide the approved company description and any wording that should appear on every job advert.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">hi_06</field>
+  </record>
+  <record id="q_hi_07" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-07</field>
+    <field name="sequence">162</field>
+    <field name="name">Where should roles be advertised and who looks after each channel?</field>
+    <field name="example">Post office roles on our careers page. Our recruiter handles job-board posts for workshop vacancies.</field>
+    <field name="detail">List the places people hear about jobs and who publishes or removes each advert.</field>
+    <field name="answer_hint">Channel
+Countries
+Contact
+Posting rules</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_07</field>
+  </record>
+  <record id="q_hi_08" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-08</field>
+    <field name="sequence">163</field>
+    <field name="name">Which candidate details may each person see at each stage?</field>
+    <field name="example">Interviewers see the résumé and their own interview notes. Only the hiring lead sees the proposed salary.</field>
+    <field name="detail">For each stage, say which roles need to see contact details, scores, notes or pay information.</field>
+    <field name="answer_hint">Role
+Stage
+Details visible
+Details hidden</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">hi_08</field>
+  </record>
+  <record id="q_hi_09" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-09</field>
+    <field name="sequence">164</field>
+    <field name="name">Which checks must finish before someone receives an offer?</field>
+    <field name="example">Before a driver gets an offer, HR checks their driving licence and obtains a reference.</field>
+    <field name="detail">List the checks for each type of job, who does them and which ones must finish before the offer goes out.</field>
+    <field name="answer_hint">Country
+Check
+Required
+Proof of completion</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_09</field>
+  </record>
+  <record id="q_hi_10" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-10</field>
+    <field name="sequence">165</field>
+    <field name="name">Which documents must a new joiner send?</field>
+    <field name="example">New joiners upload proof of their right to work and send signed forms before their first day.</field>
+    <field name="detail">List the documents your approved process asks for, which roles need each one and when they are due.</field>
+    <field name="answer_hint">Document
+Required
+Instructions
+Order</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_10</field>
+  </record>
+  <record id="q_hi_11" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-11</field>
+    <field name="sequence">166</field>
+    <field name="name">What should the offer say and who signs for the company?</field>
+    <field name="example">Our offer states the job title, starting pay, start date and work site. The HR director signs.</field>
+    <field name="detail">Describe the wording or share a blank offer. Name the signing role and any details that change by country.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">hi_11</field>
+  </record>
+  <record id="q_hi_12" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-12</field>
+    <field name="sequence">167</field>
+    <field name="name">How do you estimate the total cost of an offer?</field>
+    <field name="example">For each offer, add base pay, the agreed allowance and the employer’s contributions to get the monthly cost.</field>
+    <field name="detail">List the amounts Finance includes when deciding what hiring someone will cost. Tell us whether to show a monthly or yearly total.</field>
+    <field name="answer_hint">Country
+Pay plan
+Pay before deductions
+Company costs
+Usual values
+Start date</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">hi_12</field>
+  </record>
+  <record id="q_hi_13" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-13</field>
+    <field name="sequence">168</field>
+    <field name="name">Who must be told when an offer or request exceeds budget?</field>
+    <field name="example">If the proposed offer costs more than the approved amount, notify the finance lead and wait for the hiring director’s decision.</field>
+    <field name="detail">Say what amount to compare, who receives the notice and who decides whether the request continues.</field>
+    <field name="shape">path</field>
+    <field name="adapter_key">hi_13</field>
+  </record>
+  <record id="q_hi_14" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-14</field>
+    <field name="sequence">169</field>
+    <field name="name">Which emails or messages should applicants and interviewers receive?</field>
+    <field name="example">Send a confirmation when an application arrives. Send interviewers the date, role and questions the day before the meeting.</field>
+    <field name="detail">List the message, what causes it to be sent, who receives it and the wording or language to use.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">hi_14</field>
+  </record>
+  <record id="q_hi_15" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-15</field>
+    <field name="sequence">170</field>
+    <field name="name">Which hiring tasks or reminders should happen automatically?</field>
+    <field name="example">If interview feedback is missing after two workdays, remind the interviewer. Tell the hiring lead after four.</field>
+    <field name="detail">For each automatic task, tell us what starts it, how long to wait and what should happen next.</field>
+    <field name="answer_hint">Event
+Delay
+Stage
+Team and country
+Action
+Recipient
+Message
+Repeat</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">hi_15</field>
+  </record>
+  <record id="q_hi_16" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-16</field>
+    <field name="sequence">171</field>
+    <field name="name">Which steps should happen between accepting an offer and starting work?</field>
+    <field name="example">Once the offer is accepted, HR collects documents, IT prepares equipment and the manager sends first-day instructions.</field>
+    <field name="detail">List the tasks between accepting and arriving. Give the owner and due date of each task.</field>
+    <field name="answer_hint">Task
+Person responsible
+Days before or after starting</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_16</field>
+  </record>
+  <record id="q_hi_17" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-17</field>
+    <field name="sequence">172</field>
+    <field name="name">How long should applicant details be kept in each country?</field>
+    <field name="example">Under our example policy, HR reviews unsuccessful applications 12 months after the final decision. Our privacy lead confirms the period for each country.</field>
+    <field name="detail">Retention means how long you keep someone’s details. Say when the period starts, what happens at the end and who approves exceptions.</field>
+    <field name="answer_hint">Country
+Months
+How to remove
+Approved notice</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">hi_17</field>
+  </record>
+  <record id="q_hi_18" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-18</field>
+    <field name="sequence">173</field>
+    <field name="name">Which calendar, interview, job board or signing services may recruiters use?</field>
+    <field name="example">Use our company calendar for interview invites and our approved signing service for offers. IT connects both.</field>
+    <field name="detail">List the services recruiters use, the task each handles and who manages the account.</field>
+    <field name="answer_hint">Service
+Countries
+Account owner
+Sender
+Purpose</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_18</field>
+  </record>
+  <record id="q_hi_19" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-19</field>
+    <field name="sequence">174</field>
+    <field name="name">Who may approve a request for a new role?</field>
+    <field name="example">A team manager requests a new role. Finance checks the cost and the division head gives final approval.</field>
+    <field name="detail">Describe who may ask to add a job and whose approval is needed before recruiting starts.</field>
+    <field name="shape">path</field>
+    <field name="adapter_key">hi_19</field>
+  </record>
+  <record id="q_ta_01" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-01</field>
+    <field name="sequence">175</field>
+    <field name="name">When does each goal year run and how long do people have to write their goals?</field>
+    <field name="example">Our goal year runs from April to March. Staff write goals in April and managers agree them by 15 May.</field>
+    <field name="detail">Give the start and end dates of the period and any deadlines for writing, reviewing and approving goals.</field>
+    <field name="answer_hint">Cycle
+Start
+End
+Midpoint
+Days to submit</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ta_01</field>
+  </record>
+  <record id="q_ta_02" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-02</field>
+    <field name="sequence">176</field>
+    <field name="name">Which goals should new goal sheets start with?</field>
+    <field name="example">All shift leads start with a safety goal. Each adds one improvement goal with their manager.</field>
+    <field name="detail">List the goals people should see when they open a new goal sheet and which roles each goal fits.</field>
+    <field name="answer_hint">Jobs and teams
+Goal
+Description
+Results
+Note
+Order</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ta_02</field>
+  </record>
+  <record id="q_ta_03" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-03</field>
+    <field name="sequence">177</field>
+    <field name="name">Which score ranges mean each rating?</field>
+    <field name="example">On our five-point scale, an overall score from 3.0 up to 4.0 means “Meets expectations”. A score of 4.0 starts the next rating.</field>
+    <field name="detail">Give the scoring scale, the words for each rating and exactly where one rating changes to the next.</field>
+    <field name="answer_hint">Cycle
+Rating
+Lowest score
+Upper limit
+Meaning</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">ta_03</field>
+  </record>
+  <record id="q_ta_04" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-04</field>
+    <field name="sequence">178</field>
+    <field name="name">What should people and managers answer at review time?</field>
+    <field name="example">Staff describe one achievement and one area to improve. Managers add comments and an overall rating.</field>
+    <field name="detail">Give the questions each person sees, who answers first and which answers are required.</field>
+    <field name="answer_hint">Form
+Skill
+Question
+Answer type
+Choices
+Who answers
+Required</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ta_04</field>
+  </record>
+  <record id="q_ta_05" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-05</field>
+    <field name="sequence">179</field>
+    <field name="name">How much of the review score comes from goals, skills and questions?</field>
+    <field name="example">Our review score is 60% goals, 30% job skills and 10% team feedback.</field>
+    <field name="detail">List the parts of the final score and the share each contributes. If you use percentages, check that they add to 100.</field>
+    <field name="answer_hint">Part
+Percentage</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">ta_05</field>
+  </record>
+  <record id="q_ta_06" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-06</field>
+    <field name="sequence">180</field>
+    <field name="name">When may a person see their manager's review?</field>
+    <field name="example">Staff can read the manager’s comments after the manager and HR finish the review.</field>
+    <field name="detail">Tell us the event or date that makes the review visible and which parts the person may read.</field>
+    <field name="shape">choice</field>
+    <field name="adapter_key">ta_06</field>
+  </record>
+  <record id="q_ta_07" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-07</field>
+    <field name="sequence">181</field>
+    <field name="name">What should a performance improvement plan contain?</field>
+    <field name="example">Our improvement plan records the agreed goal, weekly check-ins, support offered and a review after six weeks.</field>
+    <field name="detail">Describe what a manager and employee need to agree on, how progress is recorded and when someone reviews the result.</field>
+    <field name="answer_hint">Focus
+Length
+How often to meet
+Support</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ta_07</field>
+  </record>
+  <record id="q_ta_08" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-08</field>
+    <field name="sequence">182</field>
+    <field name="name">Which questions should appear in staff surveys?</field>
+    <field name="example">Ask “Do you have the tools you need?” on a five-point scale, then offer a space for comments.</field>
+    <field name="detail">Give the wording, answer choices and which teams should receive the survey. Mention whether names are collected.</field>
+    <field name="answer_hint">Question
+Topic
+Answer type
+Choices
+Order</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ta_08</field>
+  </record>
+  <record id="q_ta_09" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-09</field>
+    <field name="sequence">183</field>
+    <field name="name">Which company values and recognition periods do you use?</field>
+    <field name="example">We recognise teamwork and customer care. Nominations close on the last Friday of each quarter.</field>
+    <field name="detail">List what people can be recognised for and when they can nominate or receive recognition.</field>
+    <field name="answer_hint">Value
+Description
+Order
+Icon
+Dates
+Company</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ta_09</field>
+  </record>
+  <record id="q_ta_10" model="pb.cs.question">
+    <field name="area_id" ref="area_talent" />
+    <field name="bank_key">TA-10</field>
+    <field name="sequence">184</field>
+    <field name="name">Should birthdays and work anniversaries appear on the staff wall?</field>
+    <field name="example">Show work anniversaries on the staff wall. Show birthdays only when the person has agreed.</field>
+    <field name="detail">The staff wall is a shared page colleagues can read. Say which occasions appear there and who can choose whether to take part.</field>
+    <field name="answer_hint">Event
+Show it
+Permission needed</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ta_10</field>
+  </record>
+  <record id="q_le_01" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-01</field>
+    <field name="sequence">185</field>
+    <field name="name">Which country course packs apply and who should take each course?</field>
+    <field name="example">All new workshop staff in Singapore take the local safety course. Office staff take the general induction course.</field>
+    <field name="detail">List the country or site, each required course and the people who need it. A course pack is a group of courses offered together.</field>
+    <field name="answer_hint">Country
+Course
+Job or team
+Site
+Staff or contractors
+Safety group</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">le_01</field>
+  </record>
+  <record id="q_le_02" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-02</field>
+    <field name="sequence">186</field>
+    <field name="name">How can someone meet each training requirement?</field>
+    <field name="example">Staff can finish safety training in class or show a valid certificate from an approved provider.</field>
+    <field name="detail">Describe what counts as completing each requirement and who checks proof of completion.</field>
+    <field name="answer_hint">Requirement
+Accepted proof
+Name
+Hours
+Who issued it</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">le_02</field>
+  </record>
+  <record id="q_le_03" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-03</field>
+    <field name="sequence">187</field>
+    <field name="name">How soon is a course due, and when must people renew it?</field>
+    <field name="example">Complete induction within ten days of starting. Renew the forklift certificate every two years.</field>
+    <field name="detail">Give the first deadline and any later renewal period. Say which date starts the clock.</field>
+    <field name="answer_hint">Course
+Days until due
+Months between renewals
+Extra time
+Refresher</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">le_03</field>
+  </record>
+  <record id="q_le_04" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-04</field>
+    <field name="sequence">188</field>
+    <field name="name">Do any sites need a minimum number of trained people on duty?</field>
+    <field name="example">Each evening shift at Fern Yard needs at least one person with current first-aid training.</field>
+    <field name="detail">Tell us the site, skill and minimum number of qualified people needed at the same time.</field>
+    <field name="answer_hint">Site or team
+Training
+Minimum on duty
+Team size</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">le_04</field>
+  </record>
+  <record id="q_le_05" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-05</field>
+    <field name="sequence">189</field>
+    <field name="name">Which courses should new joiners receive on day one?</field>
+    <field name="example">Assign the welcome course to everyone on day one. Assign machine safety only to workshop starters.</field>
+    <field name="detail">List the courses a new person should receive automatically and which jobs or sites each course covers.</field>
+    <field name="answer_hint">Course
+Job or department
+Days until due
+Counts for probation</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">le_05</field>
+  </record>
+  <record id="q_le_06" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-06</field>
+    <field name="sequence">190</field>
+    <field name="name">Which courses belong together and in what order?</field>
+    <field name="example">Complete “Safe lifting” before “Moving stock”. Both belong to our warehouse induction.</field>
+    <field name="detail">Group the courses into a learning path. Tell us whether one must be finished before the next starts.</field>
+    <field name="answer_hint">Course group
+Steps
+Deadlines
+Job or team
+Counts for probation</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">le_06</field>
+  </record>
+  <record id="q_le_07" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-07</field>
+    <field name="sequence">191</field>
+    <field name="name">Which courses repeat and when should the next group start?</field>
+    <field name="example">Run the supervisor course every three months. Start the next group on 5 April.</field>
+    <field name="detail">Give the course, repeat interval, next start date and who should be included each time.</field>
+    <field name="answer_hint">Course
+Job or team
+Repeat every few months
+Next start
+Days to finish</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">le_07</field>
+  </record>
+  <record id="q_le_08" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-08</field>
+    <field name="sequence">192</field>
+    <field name="name">Who may assign courses and manage attendance or certificates?</field>
+    <field name="example">Team leads may assign courses to their teams. Trainers mark attendance and HR checks certificates.</field>
+    <field name="detail">Name who may give a person a course, record who attended and confirm that someone passed.</field>
+    <field name="answer_hint">Role
+Person
+Company
+Tasks
+Stand-in</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">le_08</field>
+  </record>
+  <record id="q_le_09" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-09</field>
+    <field name="sequence">193</field>
+    <field name="name">Should people be reminded about unfinished courses?</field>
+    <field name="example">Remind the learner two days before the deadline. Tell their manager if it is five days overdue.</field>
+    <field name="detail">Say who should get a reminder, when it should arrive and when reminders should stop.</field>
+    <field name="answer_hint">Reminders on
+When to remind learner
+Days late for manager
+Days late for HR</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">le_09</field>
+  </record>
+  <record id="q_le_10" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-10</field>
+    <field name="sequence">194</field>
+    <field name="name">When should people hear that a certificate will expire?</field>
+    <field name="example">Email the certificate holder 60 days before expiry. Tell their manager with 14 days remaining.</field>
+    <field name="detail">Give the number of days before expiry for each notice and the person who needs to act.</field>
+    <field name="answer_hint">Certificate
+Who to tell
+Days before expiry
+Days to renew</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">le_10</field>
+  </record>
+  <record id="q_le_11" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-11</field>
+    <field name="sequence">195</field>
+    <field name="name">How many required courses can be assigned in one morning?</field>
+    <field name="example">Assign up to 50 required courses each morning and leave the rest for the following day.</field>
+    <field name="detail">If many people become due for training at once, give the most assignments the team can handle in a day.</field>
+    <field name="shape">words</field>
+    <field name="adapter_key">le_11</field>
+  </record>
+  <record id="q_le_12" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-12</field>
+    <field name="sequence">196</field>
+    <field name="name">Should learners give feedback, and should their manager be asked later?</field>
+    <field name="example">Ask learners about the course the next day. Ask their manager a month later whether they used the skill.</field>
+    <field name="detail">Say who should provide feedback, the questions you want answered and how long to wait before asking.</field>
+    <field name="answer_hint">Ask learner
+Ask manager
+Days after finishing</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">le_12</field>
+  </record>
+  <record id="q_le_13" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-13</field>
+    <field name="sequence">197</field>
+    <field name="name">Who should receive the training report and how often?</field>
+    <field name="example">Send a monthly training report to the HR lead with overdue courses and certificates about to expire.</field>
+    <field name="detail">Name the recipients, the figures they need and how often to send the report.</field>
+    <field name="answer_hint">Send email
+How often
+Recipients</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">le_13</field>
+  </record>
+  <record id="q_le_14" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-14</field>
+    <field name="sequence">198</field>
+    <field name="name">How much may someone spend on outside training?</field>
+    <field name="example">Each person can spend up to 500 a year on outside courses with manager approval.</field>
+    <field name="detail">Give the amount, currency and period, which costs it covers and who can approve spending it.</field>
+    <field name="answer_hint">Person or company
+Year
+Currency
+Amount
+Reason</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">le_14</field>
+  </record>
+  <record id="q_le_15" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-15</field>
+    <field name="sequence">199</field>
+    <field name="name">Which tests and questions should learners see?</field>
+    <field name="example">End the safety course with five questions. Learners need four correct and can try again the following day.</field>
+    <field name="detail">Give the questions, correct answers, pass mark and what happens if a learner needs another try.</field>
+    <field name="answer_hint">Topic
+Questions
+Answers
+What counts as passing</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">le_15</field>
+  </record>
+  <record id="q_le_16" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">LE-16</field>
+    <field name="sequence">200</field>
+    <field name="name">What learning help should staff see inside Payobook?</field>
+    <field name="example">Give new payroll staff a short guide when they first open Payroll. Experienced staff can open the guide when they need it.</field>
+    <field name="detail">Describe who needs help using Payobook, where the help should appear and which tasks it should explain.</field>
+    <field name="answer_hint">Team
+Guide
+When to show</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">le_16</field>
+  </record>
+  <record id="q_cm_01" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-01</field>
+    <field name="sequence">201</field>
+    <field name="name">Which announcements should be ready to send?</field>
+    <field name="example">Keep a welcome announcement and a planned office-closure notice ready for HR to fill in.</field>
+    <field name="detail">List messages you send regularly. Give their usual wording, who receives them and what information changes each time.</field>
+    <field name="answer_hint">Template
+Subject
+Text
+Pictures
+Order
+Company</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">cm_01</field>
+  </record>
+  <record id="q_cm_02" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-02</field>
+    <field name="sequence">202</field>
+    <field name="name">Who writes announcements for each company?</field>
+    <field name="example">The local HR lead writes site announcements. The communications manager handles messages for all companies.</field>
+    <field name="detail">Name the person or team responsible for each company and who covers when they are away.</field>
+    <field name="answer_hint">Person
+Company
+Note</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">cm_02</field>
+  </record>
+  <record id="q_cm_03" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-03</field>
+    <field name="sequence">203</field>
+    <field name="name">Who should answer questions from staff?</field>
+    <field name="example">Send staff policy questions to the HR help team. The HR lead covers urgent questions.</field>
+    <field name="detail">Tell us who first receives a question and who should take over if that person is away or cannot answer it.</field>
+    <field name="answer_hint">Team or person
+Name
+Backup</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">cm_03</field>
+  </record>
+  <record id="q_cm_04" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-04</field>
+    <field name="sequence">204</field>
+    <field name="name">Which calendar services may staff connect?</field>
+    <field name="example">Let staff connect their company Microsoft calendars. Pause calendar updates during our move to a new account.</field>
+    <field name="detail">List the calendar services your company allows and who can turn each connection on, off or back on.</field>
+    <field name="answer_hint">Calendar service
+Connect or pause
+Person responsible</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">cm_04</field>
+  </record>
+  <record id="q_cm_05" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-05</field>
+    <field name="sequence">205</field>
+    <field name="name">Who needs to connect their own calendar?</field>
+    <field name="example">Each recruiter connects their own work calendar before scheduling interviews.</field>
+    <field name="detail">Identify the people who need calendar access and tell us which calendar each person will use. Each person gives permission for their own calendar.</field>
+    <field name="answer_hint">Person
+Calendar service</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">cm_05</field>
+  </record>
+  <record id="q_cm_06" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-06</field>
+    <field name="sequence">206</field>
+    <field name="name">Which processes have their own forms and steps?</field>
+    <field name="example">Our equipment request asks for the item, reason and cost, then goes through a manager check and an IT check.</field>
+    <field name="detail">Name each process that needs a form of its own. Give the information to collect and the steps that follow.</field>
+    <field name="answer_hint">Process
+What starts it
+Company
+Version
+Steps
+Conditions
+Finish</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">cm_06</field>
+  </record>
+  <record id="q_cm_07" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-07</field>
+    <field name="sequence">207</field>
+    <field name="name">Who handles each step and what happens if it runs late?</field>
+    <field name="example">A manager checks an equipment request in two workdays. If it is late, remind the manager and alert IT the next day.</field>
+    <field name="detail">For each step, say who does the work, when it is due and where an overdue item should go.</field>
+    <field name="shape">path</field>
+    <field name="adapter_key">cm_07</field>
+  </record>
+  <record id="q_cm_08" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-08</field>
+    <field name="sequence">208</field>
+    <field name="name">Which team owns each stage and how long should it take?</field>
+    <field name="example">HR owns the document check for new starters and has three workdays. IT owns account setup and has one workday.</field>
+    <field name="detail">Give the team responsible for each stage and the time they normally have to finish it.</field>
+    <field name="answer_hint">Stage
+When it starts
+Team
+Hours allowed</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">cm_08</field>
+  </record>
+  <record id="q_cm_09" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-09</field>
+    <field name="sequence">209</field>
+    <field name="name">Which conduct issues and letters should managers use?</field>
+    <field name="example">Managers choose “Repeated lateness” or “Workplace conduct”. HR supplies the approved meeting and outcome letters.</field>
+    <field name="detail">Give the terms and blank letters your team already uses for conduct cases. Say which letter belongs to which step.</field>
+    <field name="answer_hint">Reason
+Country guidance
+Steps
+Letter</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">cm_09</field>
+  </record>
+  <record id="q_cm_10" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">CM-10</field>
+    <field name="sequence">210</field>
+    <field name="name">Which policy documents may staff read?</field>
+    <field name="example">Publish the leave handbook to all staff. Limit the manager guide to team leads and HR.</field>
+    <field name="detail">List the approved policies, who may read each one and who keeps the current version up to date.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">cm_10</field>
+  </record>
+  <record id="q_in_01" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-01</field>
+    <field name="sequence">211</field>
+    <field name="name">Which systems send information to Payobook or receive it back?</field>
+    <field name="example">Our time clock sends attendance to Payobook. Payobook sends approved wage totals to our accounting system.</field>
+    <field name="detail">Name each system and the information that moves between it and Payobook. Say which direction the information travels.</field>
+    <field name="answer_hint">System
+Company
+Country
+Send or receive
+Owner
+Information</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">in_01</field>
+  </record>
+  <record id="q_in_02" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-02</field>
+    <field name="sequence">212</field>
+    <field name="name">When should each connection run?</field>
+    <field name="example">Import clock readings every night at 10 pm local time. Send payroll totals only after Finance approves the run.</field>
+    <field name="detail">Tell us how often each transfer should happen, its time zone and whether a person must start it.</field>
+    <field name="answer_hint">Connection
+Action
+How often
+Day
+Local time</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">in_02</field>
+  </record>
+  <record id="q_in_03" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-03</field>
+    <field name="sequence">213</field>
+    <field name="name">Where in each file or system do the records come from?</field>
+    <field name="example">Read approved hours from the “Weekly totals” sheet. The first row has headings and staff numbers are in the first column.</field>
+    <field name="detail">Describe where the information sits in the source file or system. A blank file with headings is enough to explain the layout.</field>
+    <field name="answer_hint">Source
+Information
+Sheet
+Heading row
+First record
+Staff identifier</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">in_03</field>
+  </record>
+  <record id="q_in_04" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-04</field>
+    <field name="sequence">214</field>
+    <field name="name">How should we match and convert each incoming value?</field>
+    <field name="example">Match “Worker No.” to staff number. Read dates as day, month, year, and turn 90 minutes into 1.5 hours.</field>
+    <field name="detail">Say which detail identifies each person, which columns belong together and how to translate dates, units or labels.</field>
+    <field name="answer_hint">Source column
+Destination
+Format
+How to match
+If missing
+Conversion</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">in_04</field>
+  </record>
+  <record id="q_in_05" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-05</field>
+    <field name="sequence">215</field>
+    <field name="name">What happens when two sources provide the same pay value?</field>
+    <field name="example">Use the signed contract for base salary when the staff sheet shows a different amount. Ask payroll to review the mismatch.</field>
+    <field name="detail">For each pay item, tell us which source wins if two disagree and which differences need a person to check.</field>
+    <field name="answer_hint">Pay item
+Preferred source
+If missing
+Is zero allowed
+Who checks</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">in_05</field>
+  </record>
+  <record id="q_in_06" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-06</field>
+    <field name="sequence">216</field>
+    <field name="name">Which columns should import and update sheets use?</field>
+    <field name="example">Our staff update sheet needs staff number, change date and new team. The note column can stay blank.</field>
+    <field name="detail">List the sheet names, required headings and optional columns. Give an example of one row with made-up details.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">in_06</field>
+  </record>
+  <record id="q_in_07" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-07</field>
+    <field name="sequence">217</field>
+    <field name="name">May routine changes from the staff details sheet take effect straight away?</field>
+    <field name="example">A work phone change can be accepted after checking the staff number. A pay change needs payroll approval.</field>
+    <field name="detail">Give examples of a routine change and a sensitive one. Tell us who must check each before the record changes.</field>
+    <field name="shape">choice</field>
+    <field name="adapter_key">in_07</field>
+  </record>
+  <record id="q_in_08" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-08</field>
+    <field name="sequence">218</field>
+    <field name="name">Which reports should be ready to open?</field>
+    <field name="example">We need a monthly headcount report by site with team, job and number of active staff.</field>
+    <field name="detail">Describe what the report should help someone find. List the columns, filters and people who may open it.</field>
+    <field name="answer_hint">Report
+Numbers and columns
+Filters
+Grouping and order
+Readers
+Owner</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">in_08</field>
+  </record>
+  <record id="q_in_09" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-09</field>
+    <field name="sequence">219</field>
+    <field name="name">Who should receive each report, how often, and in what format?</field>
+    <field name="example">Send site managers a PDF of their own headcount report on the first workday of each month.</field>
+    <field name="detail">Give the recipient, date or frequency, file type and how much of the company each person may see.</field>
+    <field name="answer_hint">Report
+Recipients
+Day
+How often
+Format and layout</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">in_09</field>
+  </record>
+  <record id="q_in_10" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-10</field>
+    <field name="sequence">220</field>
+    <field name="name">Which payroll changes deserve an alert and who receives it?</field>
+    <field name="example">Alert the payroll lead when total overtime pay is more than 20% above last month for the same site.</field>
+    <field name="detail">Name the figure to watch, the comparison period and the size of change that should trigger a message.</field>
+    <field name="answer_hint">Pay item
+Change to flag
+Report or email
+Recipients</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">in_10</field>
+  </record>
+  <record id="q_in_11" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-11</field>
+    <field name="sequence">221</field>
+    <field name="name">Which staffing needs and skills should planning track?</field>
+    <field name="example">Track how many forklift drivers and packers each shift needs at each site.</field>
+    <field name="detail">List the jobs or skills planners must cover, how many people are needed and the dates or shifts involved.</field>
+    <field name="answer_hint">Role
+Site
+Skills
+People needed
+Dates
+Expected pay</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">in_11</field>
+  </record>
+  <record id="q_in_12" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-12</field>
+    <field name="sequence">222</field>
+    <field name="name">What should planners assume for pay, overtime, hiring and turnover?</field>
+    <field name="example">For our April plan, assume two new packers start and overtime averages three hours per person each week.</field>
+    <field name="detail">A planning assumption is a number used to estimate future needs. Give the value, time period and team for each estimate.</field>
+    <field name="answer_hint">Company or region
+Workdays
+Pay and extras
+Hiring
+People leaving
+Cost assumptions</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">in_12</field>
+  </record>
+  <record id="q_in_13" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-13</field>
+    <field name="sequence">223</field>
+    <field name="name">What limits should a plan check before approval?</field>
+    <field name="example">Warn the division manager if planned staff costs reach 95% of budget. Finance must approve a plan above budget.</field>
+    <field name="detail">Give each limit and what happens at that point. Say who can approve a plan that goes over.</field>
+    <field name="answer_hint">Team or grade
+Limit
+Warning or stop
+Approval steps</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">in_13</field>
+  </record>
+  <record id="q_in_14" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-14</field>
+    <field name="sequence">224</field>
+    <field name="name">Which pay rises should planners model?</field>
+    <field name="example">Model a 3% rise for office staff from July and a separate increase for shift leads in October.</field>
+    <field name="detail">Give the amount or percentage, the people it applies to and the effective date. These figures are for planning.</field>
+    <field name="answer_hint">Team or grade
+Rating
+Pay range
+Rise
+Start date
+Who qualifies</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">in_14</field>
+  </record>
+  <record id="q_in_15" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">IN-15</field>
+    <field name="sequence">225</field>
+    <field name="name">Which accounting, payroll and bank layouts do you need to export?</field>
+    <field name="example">Finance needs a monthly wages file for accounting and a separate salary payment file for the bank.</field>
+    <field name="detail">Name who receives each file and what they use it for. A blank layout or list of headings shows what they expect.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">in_15</field>
+  </record>
+  <record id="q_ns_02" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">NS-02</field>
+    <field name="sequence">234</field>
+    <field name="name">How early should HR hear that a contract or work permit will expire?</field>
+    <field name="example">Tell HR 60 days before a work permit ends and 30 days before a contract ends.</field>
+    <field name="detail">Give a separate notice period for each document so the person responsible has time to act.</field>
+    <field name="answer_hint">Days before contract ends
+Days before permit ends</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">ns_02</field>
+  </record>
+  <record id="q_ns_09" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">NS-09</field>
+    <field name="sequence">241</field>
+    <field name="name">May people send claims by email or use a company expense card?</field>
+    <field name="example">Allow receipts by email to claims@orchid.example. Staff with a company card mark the cost as already paid.</field>
+    <field name="detail">Describe the ways people submit purchases and which costs the company has already paid. Mention whether you use receipt scanning.</field>
+    <field name="answer_hint">Claims email
+Read receipts
+Company card
+Pay with salary</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_09</field>
+  </record>
+  <record id="q_ns_10" model="pb.cs.question">
+    <field name="area_id" ref="area_claims" />
+    <field name="bank_key">NS-10</field>
+    <field name="sequence">242</field>
+    <field name="name">Which journal and payment methods should staff claims use?</field>
+    <field name="example">Record approved claims in our Staff Expenses book. Pay staff by bank transfer.</field>
+    <field name="detail">A journal is the accounting book for these costs. Ask Finance for its name and the ways they pay people back.</field>
+    <field name="answer_hint">Journal
+Payment methods</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_10</field>
+  </record>
+  <record id="q_ns_11" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">NS-11</field>
+    <field name="sequence">243</field>
+    <field name="name">Should your careers page post openings, send interview surveys or read CVs?</field>
+    <field name="example">Publish jobs on our careers page and let applicants upload a résumé. Recruiters enter interview scores themselves.</field>
+    <field name="detail">Tell us whether you want online adverts, interview surveys or automatic reading of résumés. Explain which steps people do by hand.</field>
+    <field name="answer_hint">Publish openings
+Interview surveys
+Read résumés</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_11</field>
+  </record>
+  <record id="q_ns_12" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">NS-12</field>
+    <field name="sequence">244</field>
+    <field name="name">Should payroll accept spreadsheet inputs and post accounting entries?</field>
+    <field name="example">Import monthly commission from a checked spreadsheet. After the pay run, create a wages entry for Finance.</field>
+    <field name="detail">Say whether payroll uses spreadsheet inputs and whether approved totals should also appear in the accounts.</field>
+    <field name="answer_hint">Use spreadsheets
+Record in accounts</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_12</field>
+  </record>
+  <record id="q_ns_16" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">NS-16</field>
+    <field name="sequence">248</field>
+    <field name="name">Which public site should show jobs or courses, and in which languages?</field>
+    <field name="example">List vacancies on jobs.orchid.example in English and Vietnamese, with English shown first.</field>
+    <field name="detail">Give the public web address, the company behind the site, its name or logo and the languages visitors can choose.</field>
+    <field name="answer_hint">Site
+Address
+Company
+Icon
+Languages
+First language
+Shared sign-in</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_16</field>
+  </record>
+  <record id="q_ns_17" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">NS-17</field>
+    <field name="sequence">249</field>
+    <field name="name">Which notices and pictures should visitors see, and may the site use analytics?</field>
+    <field name="example">Show our privacy notice before optional tracking starts. Use the blue company logo when someone shares a job post.</field>
+    <field name="detail">Tell us what visitors should read, what they can choose about tracking, and which picture appears when a page is shared.</field>
+    <field name="answer_hint">Notice
+Outside services
+Shared picture
+Search
+Visitor statistics</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_17</field>
+  </record>
+  <record id="q_ns_18" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">NS-18</field>
+    <field name="sequence">250</field>
+    <field name="name">Which learning features do you use on the public site?</field>
+    <field name="example">Staff courses need quizzes and completion certificates. Public courses also need a way to take payment.</field>
+    <field name="detail">List which learning features people will use, such as tests, discussion, course emails, slides or payment.</field>
+    <field name="answer_hint">Feature
+Use it
+Who can use it</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_18</field>
+  </record>
+  <record id="q_ns_20" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">NS-20</field>
+    <field name="sequence">252</field>
+    <field name="name">Which tax calculations, payment formats and reporting controls affect payroll and expenses?</field>
+    <field name="example">Our Finance team rounds tax per line, tracks expenses by team and sends bank payments in the format its bank accepts.</field>
+    <field name="detail">Describe the finance rules that affect wages or staff expenses. A blank example Finance has already checked is a good starting point.</field>
+    <field name="answer_hint">Country
+Tax and rounding
+When to record
+Cost tracking
+Payment format
+Change history</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">ns_20</field>
+  </record>
+  <record id="q_ns_21" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">NS-21</field>
+    <field name="sequence">253</field>
+    <field name="name">Which people should receive scheduled summary emails and which figures should they see?</field>
+    <field name="example">Send our finance lead a Monday summary of staff costs and unpaid claims.</field>
+    <field name="detail">A summary email groups a few figures into one message. Give the figures, recipients and timing.</field>
+    <field name="answer_hint">Report
+Recipients
+How often
+Figures</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_21</field>
+  </record>
+  <record id="q_ns_23" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">NS-23</field>
+    <field name="sequence">255</field>
+    <field name="name">How should your public job or course forms check that a visitor is a person?</field>
+    <field name="example">Check the public job application form before it sends an application. If a visitor’s check is uncertain, ask them to complete an extra check. IT manages this service.</field>
+    <field name="detail">Some public forms check whether a real person is filling them in. Say which forms need that check and which service IT supports.</field>
+    <field name="answer_hint">Check to use
+When to check again
+Person responsible</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_23</field>
+  </record>
+  <record id="q_ns_28" model="pb.cs.question">
+    <field name="area_id" ref="area_connected" />
+    <field name="bank_key">NS-28</field>
+    <field name="sequence">260</field>
+    <field name="name">How should the jobs or courses site deliver large pictures and files?</field>
+    <field name="example">Serve course videos from media.orchid.example. Keep ordinary careers pages on our main site.</field>
+    <field name="detail">Large files can be sent through a separate service so they load faster. Ask the site owner which service and files to use.</field>
+    <field name="answer_hint">Use a delivery service
+Address
+Files</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_28</field>
+  </record>
+  <record id="q_ns_29" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">NS-29</field>
+    <field name="sequence">261</field>
+    <field name="name">Who should set up payments for courses that people buy?</field>
+    <field name="example">Our finance lead manages the payment provider for paid courses and accepts Singapore dollars.</field>
+    <field name="detail">Name the person responsible for course payments, the payment service and the currencies customers can use.</field>
+    <field name="answer_hint">Payment service
+Currencies
+Person responsible</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">ns_29</field>
+  </record>
+  <record id="q_op_01" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">OP-01</field>
+    <field name="sequence">264</field>
+    <field name="name">How long should a recruiter wait before chasing a job description or an open role?</field>
+    <field name="example">Chase a missing job description after three workdays. Ask the recruiter about a role that has not moved for two weeks.</field>
+    <field name="detail">Give one deadline for a missing document and another for a role waiting too long. Say who should get each reminder.</field>
+    <field name="answer_hint">What is missing
+Days before reminder
+Days without progress
+Recipient</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_01</field>
+  </record>
+  <record id="q_op_02" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">OP-02</field>
+    <field name="sequence">265</field>
+    <field name="name">Who may move an applicant, share interview notes or finish an interview without all scores?</field>
+    <field name="example">Managers can move applicants on their own vacancies. Interview notes stay private unless shared, and all scores are due before the final decision.</field>
+    <field name="detail">Describe who may move a candidate, who may read notes and what must be finished before an interview or offer can move on.</field>
+    <field name="answer_hint">Role
+Move applicants
+Share notes
+Finish with missing scores
+Who signs off</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_02</field>
+  </record>
+  <record id="q_op_03" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">OP-03</field>
+    <field name="sequence">266</field>
+    <field name="name">When do interview reminders, feedback chasers and urgent notices go out?</field>
+    <field name="example">Remind an interviewer one day before the interview. If feedback is still missing two days later, remind them once more and tell the hiring lead.</field>
+    <field name="detail">List each message, when it should go out, whether to repeat it and when to stop.</field>
+    <field name="answer_hint">Meeting minutes
+Feedback deadline
+Urgent after
+Repeat interval
+When to stop
+Who to tell</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_03</field>
+  </record>
+  <record id="q_op_04" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">OP-04</field>
+    <field name="sequence">267</field>
+    <field name="name">Which recruiting messages go to candidates, referrers, managers and agencies?</field>
+    <field name="example">Send candidates the interview invitation, tell the referring employee when the role closes and send offer letters from our hiring inbox.</field>
+    <field name="detail">For each event, list who gets a message and who appears as the sender. Include any messages you prefer to send by hand.</field>
+    <field name="answer_hint">Event
+Sender
+Recipient
+Message
+When to send</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_04</field>
+  </record>
+  <record id="q_op_05" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">OP-05</field>
+    <field name="sequence">268</field>
+    <field name="name">When should joiners be asked for documents and when should a contract be prepared?</field>
+    <field name="example">Ask for joining documents after the checks are complete. Give the new hire five days to send them, then prepare the contract for review.</field>
+    <field name="detail">Say what starts each task, how long the person has to respond, when to remind them and who prepares the contract.</field>
+    <field name="answer_hint">When to ask
+Days to respond
+Reminder days
+First-day reminder
+When to prepare contract</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_05</field>
+  </record>
+  <record id="q_op_06" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">OP-06</field>
+    <field name="sequence">269</field>
+    <field name="name">How soon should an unanswered joining question be passed on?</field>
+    <field name="example">If a new starter’s question has no reply after two workdays, send it to the HR lead.</field>
+    <field name="detail">Tell us how long to wait for the first person to reply and who takes over after that.</field>
+    <field name="answer_hint">Time to wait
+Person to contact</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_06</field>
+  </record>
+  <record id="q_op_07" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">OP-07</field>
+    <field name="sequence">270</field>
+    <field name="name">When may an agency submit someone who applied before?</field>
+    <field name="example">An agency may put someone forward again six months after their last application, if the hiring lead checks the earlier record.</field>
+    <field name="detail">Describe how long the agency must wait, how you recognise the same applicant and who decides which agency gets credit.</field>
+    <field name="answer_hint">Months to wait
+Channel
+Who handles it</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_07</field>
+  </record>
+  <record id="q_op_08" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">OP-08</field>
+    <field name="sequence">271</field>
+    <field name="name">Should managers be able to pause hiring across the company?</field>
+    <field name="example">Only the hiring director can pause recruitment across all teams. Site managers can ask for a pause at their own site.</field>
+    <field name="detail">Say who may stop new hiring, what the pause covers and who can let hiring resume.</field>
+    <field name="answer_hint">Where to pause
+Who can pause
+Reason</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_08</field>
+  </record>
+  <record id="q_op_09" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">OP-09</field>
+    <field name="sequence">272</field>
+    <field name="name">Should someone receive a completion email, and what happens after a failed course test?</field>
+    <field name="example">Email learners when they finish. If someone fails the final test, keep their course open so they can try again.</field>
+    <field name="detail">Describe what a learner should see after passing or failing, and whether their course access should continue.</field>
+    <field name="answer_hint">Email on completion
+What happens after failing</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">op_09</field>
+  </record>
+  <record id="q_op_10" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">OP-10</field>
+    <field name="sequence">273</field>
+    <field name="name">What is the usual course deadline and when do managers hear about expiring certificates?</field>
+    <field name="example">New assignments are usually due in 14 days. Managers hear about expiring certificates two weeks before expiry.</field>
+    <field name="detail">Give the normal completion deadline and the warning period a manager needs before a qualification runs out.</field>
+    <field name="answer_hint">Days to finish
+Days before expiry</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_10</field>
+  </record>
+  <record id="q_op_11" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">OP-11</field>
+    <field name="sequence">274</field>
+    <field name="name">May someone claim more than their training allowance?</field>
+    <field name="example">For a course over the training allowance, staff must get the training lead’s approval before booking.</field>
+    <field name="detail">Say whether someone can ask for more than the usual amount and who decides if the extra cost is allowed.</field>
+    <field name="shape">choice</field>
+    <field name="adapter_key">op_11</field>
+  </record>
+  <record id="q_op_12" model="pb.cs.question">
+    <field name="area_id" ref="area_learn" />
+    <field name="bank_key">OP-12</field>
+    <field name="sequence">275</field>
+    <field name="name">Should course pages be available only to staff?</field>
+    <field name="example">Only signed-in staff may view our internal induction courses. Our public course catalogue can be read by visitors.</field>
+    <field name="detail">Tell us who may open the course pages and whether the rule changes for courses intended for the public.</field>
+    <field name="shape">choice</field>
+    <field name="adapter_key">op_12</field>
+  </record>
+  <record id="q_op_16" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">OP-16</field>
+    <field name="sequence">279</field>
+    <field name="name">May a bank payment go into an account in another person's name?</field>
+    <field name="example">Pay only into an account in the employee’s own name. Finance must review any request to use a joint account.</field>
+    <field name="detail">Say what your approved payment policy allows and who can check exceptions. Give examples without real bank numbers.</field>
+    <field name="shape">choice</field>
+    <field name="adapter_key">op_16</field>
+  </record>
+  <record id="q_op_17" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">OP-17</field>
+    <field name="sequence">280</field>
+    <field name="name">Which insurance contributions apply, on which pay base, and up to what ceiling?</field>
+    <field name="example">In our example staff plan, the employee pays 2% and the company pays 3% of the first $1,000 of monthly base pay. On $1,200 of pay, their shares are $20 and $30.</field>
+    <field name="detail">For each fund, say which pay items count, who contributes, the rates and the highest pay amount used. Include the date the rule starts.</field>
+    <field name="answer_hint">Fund
+Company rate
+Staff rate
+Maximum
+Pay used
+Include in costs
+Dates</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_17</field>
+  </record>
+  <record id="q_op_18" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">OP-18</field>
+    <field name="sequence">281</field>
+    <field name="name">Which workers are exempt from each fund, and for how long?</field>
+    <field name="example">Staff covered by our approved temporary waiver are excluded from the named fund from April through June. Payroll checks the waiver before applying it.</field>
+    <field name="detail">An exemption means a fund rule does not apply to a person for a time. Give the fund, the people covered, dates and required proof.</field>
+    <field name="answer_hint">Fund
+Group
+Reason
+Start
+End</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_18</field>
+  </record>
+  <record id="q_op_19" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">OP-19</field>
+    <field name="sequence">282</field>
+    <field name="name">What deductions and tax bands should this tax year use?</field>
+    <field name="example">Our practice table uses 0% on the first $1,000 and 5% on the next $500. A practice worker with $1,200 of taxable pay owes $10 under this made-up table.</field>
+    <field name="detail">Provide the approved year’s figures or name the person who can supply them. Explain which workers each table or deduction covers.</field>
+    <field name="answer_hint">Tax year
+Personal deduction
+Dependant deduction
+Insurance exemption
+From
+To
+Rate</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_19</field>
+  </record>
+  <record id="q_op_20" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">OP-20</field>
+    <field name="sequence">283</field>
+    <field name="name">How should a mapped pay amount be calculated from several source rows?</field>
+    <field name="example">If a worker has three commission rows for the month, add them together and bring one commission total into pay.</field>
+    <field name="detail">When the same person appears more than once, say whether to add, select or ignore rows. Give a small example the team can check.</field>
+    <field name="answer_hint">Which rows
+Period
+Group by
+Calculation
+If missing
+Preferred source</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_20</field>
+  </record>
+  <record id="q_op_21" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">OP-21</field>
+    <field name="sequence">284</field>
+    <field name="name">Which trial payslips should be used to confirm a scheme?</field>
+    <field name="example">Try one new starter, one person with overtime and one person leaving. Compare each trial payslip with Finance’s checked example.</field>
+    <field name="detail">Choose representative cases and include an unusual one. Tell us who has checked the expected result and which items should match.</field>
+    <field name="shape">file</field>
+    <field name="adapter_key">op_21</field>
+  </record>
+  <record id="q_op_22" model="pb.cs.question">
+    <field name="area_id" ref="area_ppl" />
+    <field name="bank_key">OP-22</field>
+    <field name="sequence">285</field>
+    <field name="name">Which changes need a new contract, and which pay items appear on the contract?</field>
+    <field name="example">A permanent change to base salary needs a new contract letter. A one-off travel repayment stays off the contract.</field>
+    <field name="detail">List the events that need a new agreement and which pay items the agreement must show.</field>
+    <field name="answer_hint">Change
+Pay items
+How often
+Start date</field>
+    <field name="shape">rules</field>
+    <field name="adapter_key">op_22</field>
+  </record>
+  <record id="q_op_23" model="pb.cs.question">
+    <field name="area_id" ref="area_pay" />
+    <field name="bank_key">OP-23</field>
+    <field name="sequence">286</field>
+    <field name="name">How should a workbook look when your payroll team opens it?</field>
+    <field name="example">Keep staff number and name visible when scrolling. Show hours to two decimal places and put overtime next to basic hours.</field>
+    <field name="detail">Describe the spreadsheet layout your payroll team can read easily, including column size, number formats and headings.</field>
+    <field name="answer_hint">Column
+Order and width
+Keep visible
+Row height
+Number format
+Other layout choices</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">op_23</field>
+  </record>
+  <record id="q_op_24" model="pb.cs.question">
+    <field name="area_id" ref="area_plat" />
+    <field name="bank_key">OP-24</field>
+    <field name="sequence">287</field>
+    <field name="name">What evidence will you use to check attendance, rosters, payroll, time off, claims and approvals?</field>
+    <field name="example">Use last month’s checked overtime totals for attendance and payroll. Use made-up cases for leave and claims because those records are not ready.</field>
+    <field name="detail">For each of the six areas, say whether you have checked past records or want to test with examples. Give the period and who will confirm the result.</field>
+    <field name="answer_hint">Area
+Past data or test cases
+Period
+Who signs off</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">op_24</field>
+  </record>
+</odoo>

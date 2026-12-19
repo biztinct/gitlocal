@@ -1,0 +1,143 @@
+<odoo>
+  <template id="checks" name="Check">
+    <html t-att-lang="lang.replace('_','-')">
+      <head>
+        <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>Check · Payobook</title>
+        <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
+      </head>
+      <body class="pbim pbgs cs-welcome cs-checks">
+        <header class="pbgs-top">
+          <div class="pbgs-crumb"><b t-out="company"/> · Check</div>
+          <div class="pbgs-sp"/><span class="pbgs-prog">Step 5 of 5</span>
+          <a class="cs-link" href="/client-setup/requirements?view=document">Requirements document</a>
+          <a t-if="not person" class="cs-link" href="/bizapp/client-setup-review">Into the system</a>
+          <form method="post" action="/client-setup/language" class="cs-controls">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="stage" value="checks"/>
+            <select name="lang" aria-label="Language"><option t-foreach="languages" t-as="language" t-att-value="language.code" t-att-selected="language.code == lang" t-out="language.name"/></select>
+            <button class="pbgs-btn pbgs-btn--sm">Apply</button>
+          </form>
+          <a class="cs-link" href="/web/session/logout">Sign out</a>
+        </header>
+        <main>
+          <p t-if="error" role="alert" class="pbgs-hint pbgs-hint--err" t-out="error"/>
+          <p t-if="not summary" class="pbgs-hint">There are no areas to check in this plan.</p>
+          <t t-else="">
+            <form method="post" class="cs-controls">
+              <t t-call="pb_client_setup.check_hidden"/>
+              <b>Check with:</b>
+              <a class="pbgs-btn" t-att-aria-current="'page' if mode=='past' else None" t-att-href="'/client-setup/checks?mode=past&amp;area='+area">Their past data</a>
+              <a class="pbgs-btn" t-att-aria-current="'page' if mode=='cases' else None" t-att-href="'/client-setup/checks?mode=cases&amp;area='+area">Test cases made for them</a>
+              <div class="pbgs-sp"/>
+              <button t-if="mode=='cases'" name="action" value="more" class="pbgs-btn" t-att-disabled="locked or not page['can_more']">Make more cases</button>
+            </form>
+            <nav class="cs-controls">
+              <a t-foreach="summary" t-as="item" t-att-href="'/client-setup/checks?mode=' + mode + '&amp;area=' + item['area']" class="pbgs-btn pbgs-btn--sm" t-att-aria-current="'page' if item['area'] == area else None">
+                <t t-if="item['signed']">✓ </t><t t-out="item['name']"/><t t-if="item['redo']"> · Check again</t>
+              </a>
+            </nav>
+            <t t-if="mode=='past'">
+              <t t-set="past" t-value="page['past']"/>
+              <form t-if="not locked" method="post" enctype="multipart/form-data" class="cs-controls">
+                <t t-call="pb_client_setup.check_hidden"/>
+                <label><input aria-label="Choose a file" type="file" name="file" required="required" accept=".csv,.xlsx"/></label>
+                <button class="pbgs-btn" name="action" value="upload">Upload last month's file</button>
+              </form>
+              <p t-if="past.get('error')" role="alert" t-out="past['error']"/>
+              <p>Use one sheet with a heading for each column. Use made-up names. A new upload replaces the previous comparison for this area.</p>
+              <p t-out="' · '.join(past['columns'])"/>
+              <p t-if="area=='attendance'">Use the shift name, Worker or Manager, minutes late and paid hours. For example, Night, Worker, 10, 7.5. This assumes the person left at the normal end of the shift.</p>
+              <p t-if="area=='roster'">Use the saved week name, date and old shift name. For example, Oak week, 2028-01-31, Day. Use No shift for a day off.</p>
+              <p t-if="area=='leave'">Use the type of time off and Yes or No. For example, Study break, No. This checks the rule for taking leave early. Each person’s available days may differ.</p>
+              <p t-if="area=='expenses'">Was a claim above the yearly limit allowed? Put Yes or No beside each example.</p>
+              <p t-if="area=='approvals'">Copy the question about who approves the request. Add the amount and the old approval steps in order, separated by →. For example, Team lead → Finance.</p>
+              <p t-if="area=='payroll'">This checks pay dates only. Use the month and the old pay date. For example, 2028-02 and 2028-02-29. Pay amounts are not compared.</p>
+              <form t-if="past['headings'] and not locked" class="cs-controls" method="post">
+                <t t-call="pb_client_setup.check_hidden"/>
+                <label t-foreach="past['columns']" t-as="field">
+                  <b t-out="field"/>
+                  <select name="column" required="required">
+                    <option value="">Choose a column</option>
+                    <option t-foreach="past['headings']" t-as="heading" t-att-value="str(heading_index)"
+                        t-att-selected="heading.casefold()==field.casefold()" t-out="heading"/>
+                  </select>
+                </label>
+                <button class="pbgs-btn pbgs-btn--pri" name="action" value="match">Compare</button>
+              </form>
+              <div class="cs-stats">
+                <div><b t-out="past['total']"/> checked</div>
+                <div><b t-out="past['same']"/> same</div>
+                <div><b t-out="past['total']-past['same']"/> different</div>
+              </div>
+            </t>
+            <t t-else="">
+            <p>No data needed. Cases are made from the rules, including the edges and the gaps.</p>
+            <div class="cs-stats">
+              <div><b t-out="len(page['rows'])"/> Cases made</div>
+              <div><b t-out="len(page['rows']) - page['left']"/> Decided</div>
+              <div><b t-out="page['left']"/> Still to decide</div>
+            </div>
+            </t>
+            <form method="post" class="cs-controls">
+              <t t-call="pb_client_setup.check_hidden"/>
+              <p t-if="page['signed']" role="status" t-out="page['status']"/>
+              <button t-else="" name="action" value="sign" class="pbgs-btn pbgs-btn--pri" t-att-disabled="locked or bool(page['left']) or not page['signable']">Sign off <t t-out="page['name']"/></button>
+              <strong t-if="ready">Ready to go live</strong>
+              <a t-if="ready and admin" class="pbgs-btn pbgs-btn--pri" t-att-href="'/bizapp/action-%s' % request.env.ref('pb_settings.action_pb_settings_hub').id">Settings</a>
+            </form>
+            <table t-if="mode=='past' and page['signable']">
+              <thead><tr><th>Example</th><th>Before</th><th>With the new set-up</th><th>Why</th><th>Your call</th></tr></thead>
+              <tbody>
+                <tr t-foreach="page['rows']" t-as="row">
+                  <td><strong t-out="row['title']"/><small t-out="row['detail']"/></td>
+                  <td><b>Before</b><t t-out="row['before']"/></td>
+                  <td><b>With the new set-up</b><t t-out="row['outcome']"/></td>
+                  <td><b>Why</b><t t-out="row['rule']"/><small><t t-out="row['count']"/> with this reason</small></td>
+                  <td>
+                    <form method="post" class="cs-controls">
+                      <t t-call="pb_client_setup.check_hidden"/>
+                      <input type="hidden" name="pos" t-att-value="str(row['index'])"/>
+                      <button name="action" value="ok" class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="'true' if row['decision']=='ok' else 'false'" t-att-disabled="locked or page['signed']">New result is right</button>
+                      <button name="action" value="no" class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="'true' if row['decision']=='no' else 'false'" t-att-disabled="locked">Change the set-up</button>
+                    </form>
+                  </td>
+                </tr>
+                <tr t-if="past['sample']">
+                  <td t-out="past['sample']['title']"/>
+                  <td><b>Before</b><t t-out="past['sample']['before']"/></td>
+                  <td><b>With the new set-up</b><t t-out="past['sample']['outcome']"/></td>
+                  <td colspan="2">Same</td>
+                </tr>
+              </tbody>
+            </table>
+            <table t-if="mode=='cases'">
+              <thead><tr><th>Case</th><th>What happens with this set-up</th><th>Rule used</th><th>Your call</th></tr></thead>
+              <tbody>
+                <tr t-foreach="page['rows']" t-as="row">
+                  <td><strong t-out="row['title']"/><small t-out="row['detail']"/></td>
+                  <td><b>What happens with this set-up</b><t t-out="row['outcome']"/></td>
+                  <td><b>Rule used</b><t t-out="row['rule']"/></td>
+                  <td>
+                    <form method="post" class="cs-controls">
+                      <t t-call="pb_client_setup.check_hidden"/>
+                      <input type="hidden" name="pos" t-att-value="str(row['index'])"/>
+                      <button name="action" value="ok" class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="'true' if row['decision']=='ok' else 'false'" t-att-disabled="locked or page['signed']">That is right</button>
+                      <button name="action" value="no" class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="'true' if row['decision']=='no' else 'false'" t-att-disabled="locked">Not right</button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </t>
+        </main>
+      </body>
+    </html>
+  </template>
+  <template id="check_hidden">
+    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+    <input type="hidden" name="mode" t-att-value="mode"/>
+    <input type="hidden" name="area" t-att-value="area"/>
+    <input type="hidden" name="token" t-att-value="page['token']"/>
+  </template>
+</odoo>

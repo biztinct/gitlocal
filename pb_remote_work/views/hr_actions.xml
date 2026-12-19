@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PORTAL3 P4 — the two HR screens have a name and an address of their
+         own (a bare tag gives a breadcrumb with no name). Their everyday
+         doors: Settings › HR › Remote work rules, and Workforce › Remote
+         work (the lens beside Time Off). Each screen's server half checks
+         the group again. -->
+    <record id="action_pb_remote_rules" model="ir.actions.client">
+        <field name="name">Remote work rules</field>
+        <field name="tag">pb_remote_rules</field>
+    </record>
+    <record id="action_pb_remote_requests" model="ir.actions.client">
+        <field name="name">Remote work</field>
+        <field name="tag">pb_remote_requests</field>
+    </record>
+</odoo>
