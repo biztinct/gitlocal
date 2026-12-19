@@ -114,3 +114,18 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
   stayed pending with HR and excluded the manager. With no independent approver, preview and save
   both blocked the request and no leave was created. Both original test methods passed separately
   on the plain approval route in a rolled-back clone transaction. Make the approval setup explicit in test 17.
+
+## 20 Dec morning — stage 3 released; stages 4 and 5 under way
+
+- Stage 3: check 1 fix first (zone drift) → fix round 1 (zone = attendance policy zone first) → rebased onto stage 2
+  by the orchestrator (9 conflicts) → check 2 ship. Released 08:03 Sydney at f7f992270, 583s down, OK ×5.
+- Owner decision 20 Dec: keep the zone rule as built; the three rize people with Sydney set by mistake were corrected
+  to Asia/Kolkata (resource_resource.tz and res_partner.tz) on the owner's instruction.
+- Follow-ups from STAGE3_CHECK2.md: portal Request a fix on a night shift leaves a broken draft (older, fix soon);
+  screen vs Excel zone after a rules change; lock message date format; Draft badge contrast 4.2:1; raw error on a
+  tampered portal day. Sydney daylight-saving night shows 0 hours for a night shift (older, attendance engine).
+- Stage 4 built (04e758b38 on timesheets-s4), check running. Open owner question: should Normal hours exclude
+  overtime that falls inside the clocked time ("14.17 +5")?
+- Stage 5 building on timesheets-s5 (undo last import, path-to-payroll strip).
+- Overnight stops: a permission pop-up paused the stage 3 checker ~7 h; the stage 4 builder stopped on an expired
+  sign-in. Every brief now tells workers to write scripts as files and run them with short commands.
