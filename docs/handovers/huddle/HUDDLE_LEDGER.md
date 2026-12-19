@@ -195,3 +195,6 @@ Study of the first real room on payobook at 19.0.8.2.0 (5 members, 73 messages, 
 | G77 | A JSON list on an older record can arrive as false. Normalise it before using list methods. Test the sheet on a task created before upgrade. |
 | G78 | The stylesheet compiler treats CSS min() as a calculation. Quote mixed-unit expressions and use unquote so the browser receives the original expression. |
 | G79 | The standard translation export misses strings inside some template expressions. Include literal _t calls in XML attributes and verify the new labels in the English template. |
+| G80 | A working update banner cannot help if a script or stylesheet fails before the app starts. Render the startup and retry controls independently of the application bundle. |
+| G81 | Confirm the mounted version, user and asset URLs before replacing the last usable shell. A successful download alone cannot prove the application can start. Never restore a cached page after a sign-in redirect or access denial. |
+| G82 | Give the private test runner a different HTTP port when leaving a browser open across an upgrade. Otherwise its polling can hit the test transaction during shutdown. |
