@@ -136,6 +136,10 @@ export class PbAttendanceFlow extends Component {
             group: "day",               // day | person
             ticks: {},                  // row_key -> true
             saving: false,              // a ticked-rows save in flight
+            // TIMESHEETS S2: the ticked-rows bar's own small form
+            // (Convert to leave · Mark as day off · Mark as absent)
+            bulk: { act: "", kinds: [], loading: false, type_id: 0, part: "full",
+                    reason: "", note: "", error: "" },
             // fix round: the caller's own fixes still inside the undo window
             recent: [],                 // [{correction_id, name, date, times, outcome, until}]
             recentOpen: false,
@@ -407,7 +411,24 @@ export class PbAttendanceFlow extends Component {
         const d = luxon.DateTime.fromISO(String(iso));
         return d.isValid ? d.toFormat("cccc d LLLL") : String(iso);
     }
-    rowKey(x) { return x.row_key || `${x.employee_id}-${x.date}-${x.kind}`; }
+    /** The row's identifier: person, day, kind AND its shift (or open
+     *  punch). The server sends it; this is the same shape for a row it did
+     *  not (one person may have two shifts on one day). */
+    rowKey(x) {
+        if (x.row_key) { return x.row_key; }
+        const tail = x.shift_id ? `s${x.shift_id}` : x.attendance_id ? `a${x.attendance_id}` : "0";
+        return `${x.employee_id}-${x.date}-${x.kind}-${tail}`;
+    }
+    /** Which row of its day an item is about, for the server. */
+    _ref(x) { return { shift_id: x.shift_id || false, attendance_id: x.attendance_id || false }; }
+    /** The other rows with no clock times for the same person and day (a
+     *  day with two shifts has one row per shift). */
+    _sameDay(x) {
+        if (x.kind !== "missing_punch") { return []; }
+        const k = this.rowKey(x);
+        return this.allExceptions.filter((y) => y.kind === "missing_punch"
+            && y.employee_id === x.employee_id && y.date === x.date && this.rowKey(y) !== k);
+    }
     isFixable(x) { return !!x.fixable; }
 
     /** One form per fixable row; existing picks survive any reload. */
@@ -418,7 +439,8 @@ export class PbAttendanceFlow extends Component {
             const k = this.rowKey(x);
             keep.add(k);
             if (!this.fx[k]) {
-                this.fx[k] = { in: null, out: null, reason: "forgot", error: "", busy: false, leaving: false };
+                this.fx[k] = { in: null, out: null, reason: "forgot", error: "", busy: false, leaving: false,
+                               ...this._blankBox() };
             }
         }
         for (const k of Object.keys(this.fx)) {
@@ -448,6 +470,7 @@ export class PbAttendanceFlow extends Component {
             clockIn: _t("Clock in"), clockOut: _t("Clock out"),
             fromClock: _t("From the time clock"),
             noShift: _t("No shift planned"),
+            dayOff: _t("Mark as day off"), absent: _t("Mark as absent"),
         };
     }
     boxLabel(x, which) {
@@ -502,6 +525,7 @@ export class PbAttendanceFlow extends Component {
         if (!form) { return; }
         form[which] = value;
         form.error = "";
+        form.actErr = "";
     }
     setReason(x, ev) {
         const form = this.fx[this.rowKey(x)];
@@ -536,6 +560,7 @@ export class PbAttendanceFlow extends Component {
             employee_id: x.employee_id,
             date: x.date,
             kind: x.kind,
+            ...this._ref(x),
             check_in: this.knownIn(x) ? "" : wireTime(form.in),
             check_out: wireTime(form.out),
             reason_code: form.reason || "forgot",
@@ -574,16 +599,23 @@ export class PbAttendanceFlow extends Component {
             const x = byKey.get(r.row_key);
             if (!x) { continue; }
             const form = this.fx[r.row_key];
+            // clock times on one shift's row answer the whole day: the
+            // day's other rows with no clock times go (or wait) with it
+            const same = this._sameDay(x);
             if (r.ok && r.outcome === "applied") {
                 applied += 1;
                 undoIds.push(r.correction_id);
-                gone.push(r.row_key);
-                delete this.state.ticks[r.row_key];
+                for (const y of [x, ...same]) {
+                    gone.push(this.rowKey(y));
+                    delete this.state.ticks[this.rowKey(y)];
+                }
             } else if (r.ok && r.outcome === "waiting") {
                 waiting += 1;
                 undoIds.push(r.correction_id);
-                x.waiting = r.waiting;
-                delete this.state.ticks[r.row_key];
+                for (const y of [x, ...same]) {
+                    y.waiting = r.waiting;
+                    delete this.state.ticks[this.rowKey(y)];
+                }
             } else {
                 failed += 1;
                 if (form) { form.error = r.message; }
@@ -605,6 +637,7 @@ export class PbAttendanceFlow extends Component {
      *  with it) without a reload. */
     _leave(keys) {
         if (!keys.length) { return; }
+        this._focusAfter(keys);
         for (const k of keys) { if (this.fx[k]) { this.fx[k].leaving = true; } }
         const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         setTimeout(() => {
@@ -615,6 +648,35 @@ export class PbAttendanceFlow extends Component {
             for (const k of keys) { delete this.fx[k]; }
         }, reduce ? 0 : 380);
     }
+    /** Fix round B6: when the row that had keyboard focus leaves, focus goes
+     *  to the next row still on the list (its tick box, else its first
+     *  control), or to the tab's first control when none is left. */
+    _focusAfter(keys) {
+        const active = document.activeElement;
+        const drop = new Set(keys);
+        const mine = keys.some((k) => {
+            const el = document.getElementById(this.rowDomId(k));
+            return el && (el.contains(active) || active === document.body || !active);
+        });
+        if (!mine) { return; }
+        const order = this.visibleExceptions.map((x) => this.rowKey(x));
+        const at = Math.max(...keys.map((k) => order.indexOf(k)));
+        const after = order.slice(at + 1).filter((k) => !drop.has(k));
+        const before = order.slice(0, Math.max(at, 0)).filter((k) => !drop.has(k)).reverse();
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(() => {
+            let target = null;
+            for (const k of [...after, ...before]) {
+                const row = document.getElementById(this.rowDomId(k));
+                target = row && row.querySelector(
+                    "input[type=checkbox], button:not([disabled]), select:not([disabled])");
+                if (target) { break; }
+            }
+            target = target || document.querySelector(".pbaf-xtool .pbaf-tabs button");
+            if (target) { target.focus(); }
+        }, (reduce ? 0 : 380) + 60);
+    }
+    rowDomId(key) { return `pbaf-xr-${key}`; }
 
     _toast(rows, results, { applied, waiting, failed, undoIds }) {
         if (!applied && !waiting) {
@@ -647,7 +709,7 @@ export class PbAttendanceFlow extends Component {
     /** The toast with Undo stays 8 seconds and waits while the pointer is on
      *  it or the keyboard is inside it. Undo stays reachable for the full ten
      *  minutes from the "Saved in the last 10 minutes" line. */
-    _undoToast(msg, type, undoIds) {
+    _undoToast(msg, type, undoIds, undoFn = null) {
         const tag = `pbaf-undo-toast-${++PbAttendanceFlow._toastSeq}`;
         let left = TOAST_MS;
         let started = Date.now();
@@ -665,7 +727,7 @@ export class PbAttendanceFlow extends Component {
             onClose: stop,
             buttons: [{
                 name: _t("Undo"),
-                onClick: () => { close(); this.undo(undoIds); },
+                onClick: () => { close(); (undoFn || ((ids) => this.undo(ids)))(undoIds); },
             }],
         });
         let paused = false;
@@ -722,8 +784,11 @@ export class PbAttendanceFlow extends Component {
         return _t("Saved in the last 10 minutes · %s", this.state.recent.length);
     }
     toggleRecent() { this.state.recentOpen = !this.state.recentOpen; }
-    undoLabel(r) { return _t("Undo the fix for %(name)s, %(day)s", { name: r.name, day: this.dayLabel(r.date) }); }
-    undoRecent(r) { this.undo([r.correction_id]); }
+    /** Fix round B6: the button reads "Undo" for every kind of action. */
+    undoLabel(r) { return _t("Undo, %(name)s, %(day)s", { name: r.name, day: this.dayLabel(r.date) }); }
+    undoRecent(r) {
+        if (r.mark_id) { this.undoMarks([r.mark_id]); } else { this.undo([r.correction_id]); }
+    }
 
     async undo(ids) {
         if (!ids || !ids.length) { return; }
@@ -769,7 +834,7 @@ export class PbAttendanceFlow extends Component {
     get tickable() { return this.visibleExceptions.filter((x) => x.fixable && !x.waiting); }
     get tickCount() { return Object.keys(this.state.ticks).length; }
     tickAllShown() { for (const x of this.tickable) { this.state.ticks[this.rowKey(x)] = true; } }
-    clearTicks() { this.state.ticks = {}; }
+    clearTicks() { this.state.ticks = {}; this.state.bulk.act = ""; }
     get tickedRows() { return this.allExceptions.filter((x) => this.isTicked(x) && x.fixable && !x.waiting); }
     get tickedLabel() { return this.tickCount === 1 ? _t("1 ticked") : _t("%s ticked", this.tickCount); }
     /** Fill the empty boxes of every ticked row from its shift and save them
@@ -794,6 +859,462 @@ export class PbAttendanceFlow extends Component {
         } finally {
             this.state.saving = false;
         }
+    }
+
+    // ======================= TIMESHEETS S2: the person was away (one row)
+    // Convert to leave · Mark as day off · Mark as absent, on a row of kind
+    // "No clock-in or clock-out". The server says per row which of the three
+    // the reader may use (`x.acts`) and checks everything again on save.
+    _blankBox() {
+        return { box: "", boxErr: "", boxBusy: false,
+                 kinds: [], kindsLoading: false, typeId: 0, part: "full",
+                 preview: null, pvLoading: false, pvSeq: 0,
+                 offReason: "roster_wrong", absReason: "no_show", note: "", actErr: "" };
+    }
+    acts(x) { return (x.kind === "missing_punch" && !x.waiting && x.acts) || {}; }
+    hasActs(x) { const a = this.acts(x); return !!(a.leave || a.day_off || a.absent); }
+    /** Ids for the box and its opener (focus goes back there on close). */
+    boxId(x) { return `pbaf-box-${this.rowKey(x)}`; }
+    openerId(x, act) { return `pbaf-op-${act}-${this.rowKey(x)}`; }
+    boxOpen(x, act) { return this.f(x).box === act; }
+    /** While a box is open its own button is the one solid button on the row. */
+    saveSolid(x) { return !this.f(x).box; }
+
+    get offReasons() {
+        return [
+            { key: "roster_wrong", label: _t("Roster was wrong") },
+            { key: "swapped", label: _t("Swapped shift") },
+            { key: "other", label: _t("Other") },
+        ];
+    }
+    get absReasons() {
+        return [
+            { key: "no_show", label: _t("No show") },
+            { key: "unpaid_agreed", label: _t("Unpaid day agreed") },
+            { key: "other", label: _t("Other") },
+        ];
+    }
+    get parts() {
+        return [
+            { key: "full", label: _t("Whole day") },
+            { key: "am", label: _t("First half") },
+            { key: "pm", label: _t("Second half") },
+        ];
+    }
+    kindOption(k) {
+        if (k.counted && k.left !== null && k.left !== undefined) {
+            return `${k.name} · ${this.fmtNum(k.left)} ${k.sub}`;
+        }
+        return k.name;
+    }
+    fmtNum(n) {
+        const v = Math.round((Number(n) || 0) * 100) / 100;
+        return v.toLocaleString();
+    }
+    pickedKind(x) {
+        const form = this.f(x);
+        return (form.kinds || []).find((k) => k.id === form.typeId) || null;
+    }
+    halfOk(x) { const k = this.pickedKind(x); return !!(k && k.half_ok); }
+    noteLabel(x) { return _t("Note for %(name)s, %(day)s", { name: x.name, day: this.dayLabel(x.date) }); }
+
+    /** Focus the first match of each selector in turn (a comma list is one
+     *  step). A step that finds nothing yet is retried for a moment, as the
+     *  box may not have drawn its loaded list; then the next step is used. */
+    _focus(id, sel = "", ...fallbacks) {
+        const steps = [sel, ...fallbacks];
+        let tries = 0;
+        const attempt = () => {
+            const el = document.getElementById(id);
+            if (!el) { return; }
+            const first = steps[0] ? el.querySelector(steps[0]) : el;
+            if (first) { first.focus(); return; }
+            if (++tries < 10) { setTimeout(attempt, 30); return; }
+            for (const s of steps.slice(1)) {
+                const t = el.querySelector(s);
+                if (t) { t.focus(); return; }
+            }
+        };
+        setTimeout(attempt, 30);
+    }
+
+    toggleBox(x, act) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form || form.busy || form.boxBusy) { return; }
+        if (form.box === act) { this.closeBox(x); return; }
+        Object.assign(form, { box: act, boxErr: "", note: "", actErr: "" });
+        if (act === "leave") {
+            // the list is disabled until it arrives, so focus follows the load
+            this._loadKinds(x).then(() => {
+                if (form.box === "leave") { this._focus(this.boxId(x), "select:not([disabled])", "button.primary:not([disabled])", ".pbaf-link"); }
+            });
+        } else {
+            this._focus(this.boxId(x), "select, input");
+        }
+    }
+    closeBox(x) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form) { return; }
+        const act = form.box;
+        form.box = "";
+        form.boxErr = "";
+        if (act) { this._focus(this.openerId(x, act)); }
+    }
+    onBoxKey(x, ev) {
+        if (ev.key === "Escape") { ev.stopPropagation(); this.closeBox(x); }
+    }
+
+    async _loadKinds(x) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form || form.kindsLoading) { return; }
+        form.kindsLoading = true;
+        form.boxErr = "";
+        try {
+            const r = await this.orm.call(MODEL, "leave_kinds", [x.employee_id, x.date]);
+            form.kinds = r.kinds || [];
+            if (!form.kinds.some((k) => k.id === form.typeId)) {
+                // the leave module lists the kinds with days left first
+                form.typeId = form.kinds.length ? form.kinds[0].id : 0;
+                form.part = "full";
+            }
+        } catch (e) {
+            form.kinds = [];
+            form.boxErr = this._err(e);
+        } finally {
+            form.kindsLoading = false;
+        }
+        if (form.typeId) { this._loadPreview(x); }
+    }
+    setKindPick(x, ev) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form) { return; }
+        form.typeId = parseInt(ev.target.value, 10) || 0;
+        if (!this.halfOk(x)) { form.part = "full"; }
+        form.boxErr = "";
+        this._loadPreview(x);
+    }
+    setPart(x, ev) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form) { return; }
+        form.part = ev.target.value;
+        form.boxErr = "";
+        this._loadPreview(x);
+    }
+    async _loadPreview(x) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form || !form.typeId) { return; }
+        const seq = ++form.pvSeq;
+        form.pvLoading = true;
+        try {
+            const p = await this.orm.call(MODEL, "leave_preview",
+                [x.employee_id, x.date, form.typeId, form.part], { day_label: this.dayLabel(x.date) });
+            if (seq !== form.pvSeq) { return; }
+            form.preview = p;
+        } catch (e) {
+            if (seq !== form.pvSeq) { return; }
+            form.preview = { ok: false, error: this._err(e) };
+        } finally {
+            if (seq === form.pvSeq) { form.pvLoading = false; }
+        }
+    }
+    /** What stops the leave, in the leave module's own words, or "". */
+    leaveStop(x) {
+        const p = this.f(x).preview;
+        if (!p) { return ""; }
+        if (!p.ok) { return p.error || ""; }
+        return p.blocked ? (p.block_reason || "") : "";
+    }
+    canConvert(x) {
+        const form = this.f(x);
+        return !!(form.typeId && form.preview && !form.pvLoading && !this.leaveStop(x) && !form.boxBusy);
+    }
+    setBoxReason(x, ev) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form) { return; }
+        form[form.box === "off" ? "offReason" : "absReason"] = ev.target.value;
+        form.boxErr = "";
+    }
+    setBoxNote(x, ev) {
+        const form = this.fx[this.rowKey(x)];
+        if (form) { form.note = ev.target.value; form.boxErr = ""; }
+    }
+
+    /** The plain sentence for a choice that is not complete yet, or "". */
+    _reasonProblem(code, note) {
+        if (!code) { return _t("Pick a reason."); }
+        if (code === "other" && !(note || "").trim()) { return _t("Write a short note for Other."); }
+        return "";
+    }
+    async confirmBox(x) {
+        const form = this.fx[this.rowKey(x)];
+        if (!form || form.boxBusy) { return; }
+        const base = { row_key: this.rowKey(x), employee_id: x.employee_id, date: x.date, kind: x.kind,
+                       ...this._ref(x), day_label: this.dayLabel(x.date) };
+        let method, item;
+        if (form.box === "leave") {
+            if (!this.canConvert(x)) { return; }
+            method = "convert_to_leave";
+            item = { ...base, type_id: form.typeId, part: form.part };
+        } else {
+            const code = form.box === "off" ? form.offReason : form.absReason;
+            const problem = this._reasonProblem(code, form.note);
+            if (problem) { form.boxErr = problem; return; }
+            method = form.box === "off" ? "mark_day_off" : "mark_absent";
+            item = { ...base, reason_code: code, note: (form.note || "").trim() };
+        }
+        form.boxBusy = true;
+        let results = [];
+        try {
+            results = await this.orm.call(MODEL, method, [[item]]);
+        } catch (e) {
+            form.boxErr = this._err(e);
+            return;
+        } finally {
+            form.boxBusy = false;
+        }
+        this._afterDay(method, [x], results, 0);
+    }
+
+    /** Shared by one row and the ticked rows: the rows that are done leave
+     *  the list (a half-day leave stays, the other half still needs times),
+     *  the others keep their box and say why; then one toast with Undo. */
+    _afterDay(method, rows, results, skipped) {
+        const byKey = new Map(rows.map((x) => [this.rowKey(x), x]));
+        const gone = [];
+        const markIds = [];
+        let done = 0, waiting = 0, stays = 0, failed = 0;
+        for (const r of results) {
+            const x = byKey.get(r.row_key);
+            if (!x) { continue; }
+            const form = this.fx[r.row_key];
+            if (r.ok) {
+                markIds.push(r.mark_id);
+                delete this.state.ticks[r.row_key];
+                if (r.outcome === "waiting") { waiting += 1; } else { done += 1; }
+                if (r.stays) {
+                    stays += 1;
+                    if (form) { Object.assign(form, this._blankBox()); }
+                } else {
+                    gone.push(r.row_key);
+                }
+                if (r.whole_day) {
+                    // absent, or leave for the whole day: every row of that
+                    // day is dealt with (a day off is one shift only)
+                    for (const y of this._sameDay(x)) {
+                        gone.push(this.rowKey(y));
+                        delete this.state.ticks[this.rowKey(y)];
+                    }
+                }
+            } else {
+                failed += 1;
+                if (form) { if (form.box) { form.boxErr = r.message; } else { form.actErr = r.message; } }
+                if (r.stale) { gone.push(r.row_key); delete this.state.ticks[r.row_key]; }
+            }
+        }
+        // a day with two shifts, both ticked: one record answers both rows
+        const marks = [...new Set(markIds)];
+        this._leave([...new Set(gone)]);
+        if (marks.length) {
+            this.kit.refresh();
+            this._changed();
+            this.loadRecent();
+        }
+        failed += skipped;
+        if (!marks.length) {
+            if (rows.length > 1 && failed) {
+                this.notif.add(_t("Nothing was saved. Each row says why."), { type: "warning" });
+            }
+            return;
+        }
+        let msg;
+        if (rows.length === 1 && !failed) {
+            const x = rows[0];
+            const who = x.first_name || x.name;
+            const day = this.dayLabel(x.date);
+            if (method === "convert_to_leave") {
+                msg = waiting
+                    ? _t("Leave request made for %(who)s. It is waiting for approval.", { who })
+                    : _t("Leave saved for %(who)s.", { who });
+                if (stays) { msg = `${msg} ${_t("The other half of the day still needs clock times.")}`; }
+            } else if (method === "mark_day_off") {
+                msg = _t("Marked as day off: %(who)s, %(day)s.", { who, day });
+            } else {
+                msg = _t("Marked as absent: %(who)s, %(day)s.", { who, day });
+            }
+        } else {
+            const n = marks.length;
+            const parts = [];
+            if (method === "convert_to_leave") {
+                parts.push(n === 1 ? _t("1 leave request made") : _t("%s leave requests made", n));
+            } else if (method === "mark_day_off") {
+                parts.push(_t("%s marked as day off", n));
+            } else {
+                parts.push(_t("%s marked as absent", n));
+            }
+            if (failed) { parts.push(failed === 1 ? _t("1 needs a look") : _t("%s need a look", failed)); }
+            msg = parts.join(", ");
+        }
+        this._undoToast(msg, failed ? "warning" : "success", marks, (ids) => this.undoMarks(ids));
+    }
+
+    async undoMarks(ids) {
+        if (!ids || !ids.length) { return; }
+        let res = [];
+        try {
+            res = await this.orm.call(MODEL, "undo_day_marks", [ids]);
+        } catch (e) {
+            this.notif.add(this._err(e), { type: "danger" });
+            return;
+        }
+        const bad = res.filter((r) => !r.ok);
+        if (bad.length) {
+            this.notif.add(bad[0].message, { type: "warning" });
+        } else {
+            this.notif.add(_t("Undone. The day is back as it was."), { type: "info" });
+        }
+        await this.load();
+        this.kit.refresh();
+        this._changed();
+    }
+
+    // ===================== TIMESHEETS S2: the same three for the ticked rows
+    _ticksFor(act) {
+        return this.tickedRows.filter((x) => this.acts(x)[act]);
+    }
+    get bulkActs() {
+        const rows = this.tickedRows;
+        const any = (act) => rows.some((x) => this.acts(x)[act]);
+        return { leave: any("leave"), day_off: any("day_off"), absent: any("absent") };
+    }
+    get bulkKind() {
+        return (this.state.bulk.kinds || []).find((k) => k.id === this.state.bulk.type_id) || null;
+    }
+    /** Fix round B4: of the ticked rows that may be converted, the ones whose
+     *  person can take the picked kind (their kind, and days left). */
+    get bulkLeaveFit() {
+        const rows = this._ticksFor("leave");
+        const k = this.bulkKind;
+        const ok = new Set((k && k.ok) || []);
+        return { rows, fit: rows.filter((x) => ok.has(x.employee_id)) };
+    }
+    get bulkFitLabel() {
+        const { rows, fit } = this.bulkLeaveFit;
+        return _t("%(n)s of %(m)s can take this", { n: fit.length, m: rows.length });
+    }
+    _cannotTake(x, k) {
+        if (k && (k.empty || []).includes(x.employee_id)) {
+            // the server's own sentence: no "days" word next to a kind name
+            // that may already say it, in any language
+            return _t("%(name)s has no %(kind)s left.", { name: x.name, kind: k.name });
+        }
+        return _t("%(name)s cannot take %(kind)s.", { name: x.name, kind: k ? k.name : "" });
+    }
+    get bulkTitle() {
+        const a = this.state.bulk.act;
+        return a === "leave" ? _t("Convert to leave") : a === "off" ? _t("Mark as day off") : _t("Mark as absent");
+    }
+    bulkDoLabel() {
+        const act = this.state.bulk.act;
+        const n = act === "leave" ? this.bulkLeaveFit.fit.length
+            : this._ticksFor(act === "off" ? "day_off" : act).length;
+        if (act === "leave") { return _t("Convert %s to leave", n); }
+        if (act === "off") { return _t("Mark %s as day off", n); }
+        return _t("Mark %s as absent", n);
+    }
+    async openBulk(act) {
+        const b = this.state.bulk;
+        Object.assign(b, { act, error: "", note: "", part: "full",
+                           reason: act === "off" ? "roster_wrong" : act === "absent" ? "no_show" : "" });
+        if (act === "leave") {
+            b.loading = true;
+            try {
+                const ids = [...new Set(this._ticksFor("leave").map((x) => x.employee_id))];
+                const r = await this.orm.call(MODEL, "leave_kinds_many", [ids]);
+                b.kinds = r.kinds || [];
+                // the server lists first the kind most of them can take
+                b.type_id = b.kinds.length ? b.kinds[0].id : 0;
+                if (!b.kinds.length) { b.error = _t("None of these people can take leave from here."); }
+            } catch (e) {
+                b.kinds = [];
+                b.error = this._err(e);
+            } finally {
+                b.loading = false;
+            }
+        }
+        this._focus("pbaf-bulk-form", "select:not([disabled]), input:not([disabled])", "button:not([disabled])");
+    }
+    closeBulk() {
+        const act = this.state.bulk.act;
+        this.state.bulk.act = "";
+        this.state.bulk.error = "";
+        if (act) { this._focus(`pbaf-bulk-${act}`); }
+    }
+    onBulkKey(ev) {
+        if (ev.key === "Escape") { ev.stopPropagation(); this.closeBulk(); }
+    }
+    setBulk(field, ev) {
+        const b = this.state.bulk;
+        b[field] = field === "type_id" ? (parseInt(ev.target.value, 10) || 0) : ev.target.value;
+        if (field === "type_id" && !(this.bulkKind && this.bulkKind.half_ok)) { b.part = "full"; }
+        b.error = "";
+    }
+    /** ONE call for every ticked row that allows the action; ticked rows that
+     *  do not allow it stay ticked and say why. */
+    async runBulk() {
+        const b = this.state.bulk;
+        if (this.state.saving || !b.act) { return; }
+        const act = b.act;
+        const key = act === "off" ? "day_off" : act;
+        const method = act === "leave" ? "convert_to_leave" : act === "off" ? "mark_day_off" : "mark_absent";
+        if (act === "leave" && !b.type_id) { b.error = _t("Pick a kind of leave."); return; }
+        if (act !== "leave") {
+            const problem = this._reasonProblem(b.reason, b.note);
+            if (problem) { b.error = problem; return; }
+        }
+        const rows = [];
+        let skipped = 0;
+        const kind = act === "leave" ? this.bulkKind : null;
+        const fit = new Set((kind && kind.ok) || []);
+        for (const x of this.tickedRows) {
+            const form = this.fx[this.rowKey(x)];
+            if (this.acts(x)[key] && (act !== "leave" || fit.has(x.employee_id))) {
+                rows.push(x);
+                continue;
+            }
+            skipped += 1;
+            if (form) {
+                form.actErr = x.kind !== "missing_punch"
+                    ? _t("This can only be done on a day with no clock-in or clock-out.")
+                    : !this.acts(x)[key]
+                        ? _t("You cannot do this for this person.")
+                        : this._cannotTake(x, kind);
+            }
+        }
+        if (!rows.length) {
+            this.notif.add(_t("Nothing was saved. Each row says why."), { type: "warning" });
+            return;
+        }
+        const items = rows.map((x) => {
+            const base = { row_key: this.rowKey(x), employee_id: x.employee_id, date: x.date, kind: x.kind,
+                           ...this._ref(x), day_label: this.dayLabel(x.date) };
+            return act === "leave"
+                ? { ...base, type_id: b.type_id, part: b.part }
+                : { ...base, reason_code: b.reason, note: (b.note || "").trim() };
+        });
+        this.state.saving = true;
+        for (const x of rows) { const fm = this.fx[this.rowKey(x)]; if (fm) { fm.boxBusy = true; fm.actErr = ""; } }
+        let results = [];
+        try {
+            results = await this.orm.call(MODEL, method, [items]);
+        } catch (e) {
+            b.error = this._err(e);
+            return;
+        } finally {
+            this.state.saving = false;
+            for (const x of rows) { const fm = this.fx[this.rowKey(x)]; if (fm) { fm.boxBusy = false; } }
+        }
+        b.act = "";
+        this._afterDay(method, rows, results, skipped);
     }
 
     // ---------------------------------------------- grouping and the header

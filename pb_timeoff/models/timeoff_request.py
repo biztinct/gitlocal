@@ -428,6 +428,13 @@ class PbTimeoffRequest(models.AbstractModel):
             raise UserError(_("Select an employee."))
         if emp.company_id.id not in su._co_ids():
             raise AccessError(_('This person works for a company you are not working in.'))
+        return su._pb_apply_kinds_for(emp)
+
+    def _pb_apply_kinds_for(self, emp):
+        """The kind cards for one person (sudo; the caller gated). Split out
+        of `get_apply_kinds` (TIMESHEETS S2 fix round) so a line manager's
+        narrow path (`_pb_report_gate`) offers exactly the same list."""
+        su = self.sudo()
         country = su._emp_country(emp)
         chips = [t for t in su._apply_types() if not t['country'] or t['country'] == country]
         kinds = su.env['hr.leave.type'].browse([t['id'] for t in chips]).filtered(
@@ -500,6 +507,16 @@ class PbTimeoffRequest(models.AbstractModel):
         Officer gate; the person must be in the current companies; writes
         nothing (the prediction's savepoint is always rolled back)."""
         self._require_officer()
+        return self._pb_preview_request(
+            employee_id, type_id, date_from, date_to, period_from=period_from,
+            period_to=period_to, hour_from=hour_from, hour_to=hour_to, again_of=again_of)
+
+    def _pb_preview_request(self, employee_id, type_id, date_from, date_to, period_from=False,
+                            period_to=False, hour_from=False, hour_to=False, again_of=False):
+        """The body of `preview_request`, ungated (TIMESHEETS S2 fix round).
+        ``self`` decides who the predicted create runs as: the real officer
+        (`preview_request`), or sudo for a line manager's narrow path, whose
+        real create also runs under sudo after its own gate."""
         su = self.sudo()
         try:
             emp, lt = su._preview_target(employee_id, type_id)

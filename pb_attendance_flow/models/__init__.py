@@ -9,3 +9,6 @@ from . import attendance_correction
 from . import attendance_cockpit
 from . import attendance_correction_approval
 from . import attendance_fix
+# TIMESHEETS stage 2: convert to leave, mark as day off, mark as absent
+from . import attendance_day_mark
+from . import attendance_day_actions

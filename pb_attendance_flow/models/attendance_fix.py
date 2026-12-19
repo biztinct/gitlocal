@@ -582,6 +582,9 @@ class PbAttendanceFlowFix(models.AbstractModel):
             # the public profile serves the same picture to them
             for r in rows:
                 r['avatar_url'] = '/web/image/hr.employee.public/%s/avatar_128' % r['employee_id']
+        for r in rows:
+            # every row, fixable or not: the screen's list key
+            r['row_key'] = self._row_key(r)
         fixable = [r for r in rows if r.get('kind') in FIX_KINDS]
         if not fixable:
             return {'zones': []}
@@ -640,7 +643,6 @@ class PbAttendanceFlowFix(models.AbstractModel):
             if cid not in span_cache:
                 span_cache[cid] = self._max_span_hours(emp.company_id)
             r.update({
-                'row_key': '%s-%s-%s' % (emp.id, r['date'], r['kind']),
                 'fixable': True,
                 'dept': emp.department_id.name or '',
                 'code': (emp.barcode or '') if badge else '',
@@ -704,6 +706,56 @@ class PbAttendanceFlowFix(models.AbstractModel):
         batch = self._fix_batch(items)
         return [self._fix_one(item, batch) for item in items]
 
+    # ------------------------------------------------------------ which row
+    @api.model
+    def _row_key(self, row):
+        """The screen's identifier of one exception row: person, day, kind
+        AND the shift (or, for a missing clock-out, the open punch) it is
+        about. Unique and stable: one person may have two shifts on one day
+        (check 2 finding 3 — a repeated key blanked the whole list)."""
+        if row.get('shift_id'):
+            tail = 's%d' % row['shift_id']
+        elif row.get('attendance_id'):
+            tail = 'a%d' % row['attendance_id']
+        else:
+            tail = '0'
+        return '%s-%s-%s-%s' % (row.get('employee_id'), row.get('date'),
+                                row.get('kind'), tail)
+
+    @api.model
+    def _item_ref(self, item):
+        """('s', shift id) | ('a', punch id) | None: which of the day's rows
+        of one kind an item names — its ``shift_id`` / ``attendance_id``,
+        else the tail of its ``row_key``. Only ever used to CHOOSE among the
+        server's own rows for that person and day; an id that matches none
+        of them matches nothing."""
+        for field, tag in (('shift_id', 's'), ('attendance_id', 'a')):
+            value = item.get(field)
+            if value and not isinstance(value, bool):
+                try:
+                    return tag, int(value)
+                except (TypeError, ValueError):
+                    return tag, 0
+        found = re.search(r'-([sa])(\d+)$', str(item.get('row_key') or ''))
+        if found:
+            return found.group(1), int(found.group(2))
+        return None
+
+    @api.model
+    def _pick_row(self, rows, item):
+        """The row of ``rows`` (one person, day and kind) the item is about:
+        the one with its shift / punch, or the first when the item names
+        none (an older screen, a direct call). None when it names one that is
+        no longer open."""
+        rows = list(rows or [])
+        if not rows:
+            return None
+        ref = self._item_ref(item)
+        if not ref:
+            return rows[0]
+        field = 'shift_id' if ref[0] == 's' else 'attendance_id'
+        return next((r for r in rows if r.get(field) == ref[1]), None)
+
     @api.model
     def _fix_key(self, item):
         try:
@@ -755,8 +807,10 @@ class PbAttendanceFlowFix(models.AbstractModel):
             if allowed:
                 for r in self.env['pb.attendance.exception.engine']._get_exceptions(
                         allowed, df, dt):
+                    # every row of a (person, day, kind): a day may have two
+                    # shifts (`_pick_row` chooses the item's own)
                     batch['rows'].setdefault(
-                        (r['employee_id'], r['date'], r['kind']), r)
+                        (r['employee_id'], r['date'], r['kind']), []).append(r)
         for c in self.env['hr.attendance.correction'].sudo().search([
                 ('employee_id', 'in', emp_ids), ('date', 'in', days),
                 ('state', '=', 'submitted')]):
@@ -834,12 +888,11 @@ class PbAttendanceFlowFix(models.AbstractModel):
 
         # never trust the row from the browser: is it STILL an open exception?
         if live:
-            rows = self.env['pb.attendance.exception.engine']._get_exceptions(
-                emp, day, day)
-            row = next((r for r in rows
-                        if r['kind'] == kind and r['date'] == day.isoformat()), None)
+            rows = [r for r in self.env['pb.attendance.exception.engine']._get_exceptions(
+                emp, day, day) if r['kind'] == kind and r['date'] == day.isoformat()]
         else:
-            row = batch['rows'].get((emp.id, day.isoformat(), kind))
+            rows = batch['rows'].get((emp.id, day.isoformat(), kind))
+        row = self._pick_row(rows, item)
         if not row:
             raise _FixRefusal(_(
                 "Someone already fixed this day. The list will refresh."),

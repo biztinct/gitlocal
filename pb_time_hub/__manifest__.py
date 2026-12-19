@@ -30,8 +30,16 @@ ships no private pickers. pbim indigo tokens, Lucide icons, no gradients.
 built-ins through the `pb_time_hub.lenses` JS registry, and their tab badge
 through `pb.time.hub._extra_lens_counts`. The Time clocks module adds "Time
 clocks". The person drawer reads the person's local day, like the Week Grid.
+
+1.7.2 (TIMESHEETS stage 2): the review's day data says when HR marked a day
+as absent (`absent`, `absent_reason`); the Exceptions lesson explains Convert
+to leave, Mark as day off and Mark as absent.
+
+1.7.3 (TIMESHEETS stage 2, fix round 1): the Exceptions lesson says who may do
+what (line managers: Convert to leave for their team) and that a paid public
+holiday with no clock times is not asked about (en + vi).
 """,
-    'version': '19.0.1.7.1',
+    'version': '19.0.1.7.4',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

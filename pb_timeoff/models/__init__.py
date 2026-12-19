@@ -73,3 +73,7 @@ from . import holiday_blockers
 # and dates of approved leave among people of the same country of work. Reads
 # only; reuses the day rule of the Leave calendar above.
 from . import leave_calendar_mine
+
+# TIMESHEETS S2 fix round (owner A2): a line manager files leave for a direct
+# report from the Timesheets Exceptions row. Private; no RPC.
+from . import report_request

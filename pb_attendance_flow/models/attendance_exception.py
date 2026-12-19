@@ -85,22 +85,37 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
         return days
 
     @api.model
-    def _leave_maps(self, employee_ids, df, dt):
+    def _leave_maps(self, employee_ids, df, dt, states=('validate',)):
+        """(full days, part days) of leave in `states` — VALIDATED leave by
+        default. TIMESHEETS S2 also asks it for leave still WAITING for
+        approval (`_pending_leave_maps`)."""
         full, parts = defaultdict(set), defaultdict(list)
         if 'hr.leave' not in self.env:
             return full, parts
-        # leaves carry datetimes; compare against the whole last day
-        start_dt = datetime.combine(df, time.min)
-        end_dt = datetime.combine(dt, time.max)
+        # leaves carry UTC datetimes; read a day of slack each side, the
+        # person's own day is worked out below
+        start_dt = datetime.combine(df - timedelta(days=1), time.min)
+        end_dt = datetime.combine(dt + timedelta(days=1), time.max)
         leaves = self.env['hr.leave'].sudo().search([
             ('employee_id', 'in', employee_ids),
-            ('state', '=', 'validate'),
+            ('state', 'in', list(states)),
             ('date_from', '<=', end_dt), ('date_to', '>=', start_dt),
         ])
+        Att = self.env['hr.attendance']
+        tz_cache = {}
         for lv in leaves:
             partial = self._leave_partial_days(lv) or set()
-            d0 = max(lv.date_from.date(), df)
-            d1 = min(lv.date_to.date(), dt)
+            # TIMESHEETS S2 fix round (B5): the days a leave covers are the
+            # PERSON's local days (`_pb_local_tz`, the zone every other day
+            # here is read in), never the UTC dates: a Sydney leave for Tue
+            # starts on Mon in UTC and used to hide Monday too. An end exactly
+            # at local midnight does not cover the next day.
+            first = Att._pb_local_day_of(lv.employee_id, lv.date_from, tz_cache)
+            last = Att._pb_local_day_of(
+                lv.employee_id,
+                max(lv.date_from, lv.date_to - timedelta(seconds=1)), tz_cache)
+            d0 = max(first, df)
+            d1 = min(last, dt)
             cur = d0
             while cur <= d1:
                 iso = cur.isoformat()
@@ -111,6 +126,24 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
                 parts[(lv.employee_id.id, iso)].append(
                     (lv.date_from, lv.date_to))
         return full, parts
+
+    @api.model
+    def _holiday_map(self, employees, df, dt):
+        """{emp_id: set(iso)} of the PAID public / company holidays of each
+        person, exactly as pay reads them (`pb.clock.payroll._holidays`: their
+        company's holiday rows on their own or the company calendar, in the
+        calendar's zone). Soft-hook: empty without pb_attendance_policy.
+
+        TIMESHEETS S2 fix round (B1): a paid holiday with no clock times is
+        not an exception — the person was not expected in, and the day is
+        paid as a holiday whatever the roster says."""
+        if 'pb.clock.payroll' not in self.env or not employees:
+            return {}
+        if not isinstance(employees, models.BaseModel):
+            employees = self.env['hr.employee'].browse([int(e) for e in employees])
+        hol = self.env['pb.clock.payroll'].sudo()._holidays(
+            employees.sudo().exists(), df, dt)
+        return {eid: {d.isoformat() for d in days} for eid, days in hol.items() if days}
 
     @api.model
     def _first_contract_day(self, employee_ids):
@@ -154,6 +187,15 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
 
         trip_map = self._trip_days(emp_ids, df, dt)
         leave_map, part_map = self._leave_maps(emp_ids, df, dt)
+        # TIMESHEETS S2: a day with no clock times is no longer asked about
+        # while a leave request for the WHOLE shift waits for approval (it
+        # comes back if the leave is refused or withdrawn), nor once HR has
+        # marked it as absent. Only the missing punch is dropped: lateness and
+        # open clock-outs are facts about punches that exist.
+        wait_map, wait_parts = self._leave_maps(
+            emp_ids, df, dt, states=('confirm', 'validate1'))
+        absent_map = self.env['pb.attendance.day.mark']._absent_map(emp_ids, df, dt)
+        holiday_map = self._holiday_map(employees, df, dt)
         first_contract = self._first_contract_day(emp_ids)
         Rule = self.env['pb.attendance.rule']
         threshold_cache = {}  # company_id -> open_checkout_hours
@@ -179,6 +221,16 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
                 if closing and start < moment <= end:
                     return True
                 if not closing and start <= moment < end:
+                    return True
+            return False
+
+        def waiting_covers(emp_id, iso, shift):
+            """A waiting part-day leave (hours) that spans the whole shift."""
+            start, end = shift.start_datetime, shift.end_datetime
+            if not (start and end):
+                return False
+            for a, b in wait_parts.get((emp_id, iso), ()):
+                if a <= start and end <= b:
                     return True
             return False
 
@@ -257,6 +309,10 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
             if status == 'absent':
                 # a punch may exist but be unlinked to the shift — only a truly
                 # punchless day is a missing punch (never invent an absence)
+                if (emp.id, iso) in absent_map or iso in wait_map.get(emp.id, ()) \
+                        or waiting_covers(emp.id, iso, shift) \
+                        or iso in holiday_map.get(emp.id, ()):
+                    continue
                 if not day_atts:
                     add(emp, d, KIND_MISSING_PUNCH,
                         _("No punch against the published %s shift.",

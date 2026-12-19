@@ -693,3 +693,15 @@ msgstr "Nội dung"
 #: code:addons/pb_close/models/unlock_approval.py:0
 msgid "Reopen closed days"
 msgstr "Mở lại các ngày đã chốt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Marked as absent"
+msgstr "Đã đánh dấu là vắng mặt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Marked as absent: %s"
+msgstr "Đã đánh dấu là vắng mặt: %s"

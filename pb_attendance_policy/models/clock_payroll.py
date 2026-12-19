@@ -242,6 +242,11 @@ class ClockPayroll(models.AbstractModel):
             leaves_by_emp[lv.employee_id.id] |= lv
 
         Att = self.env['hr.attendance'].sudo()
+        # TIMESHEETS S2: days HR marked as absent on the Exceptions tab. The
+        # absence is unchanged (still unpaid, still in `absent`); only the
+        # "needs HR review" question is already answered for them.
+        absent_marks = self.env['pb.attendance.day.mark']._absent_map(
+            employees.ids, first, last)
         out = {}
         for emp in employees:
             tz = self._tz(emp)
@@ -403,7 +408,8 @@ class ClockPayroll(models.AbstractModel):
                 if not rules:
                     continue
                 vals = rules.values
-                if day in actual_absence and vals.get('absence') == 'review':
+                if day in actual_absence and vals.get('absence') == 'review' \
+                        and (emp.id, day.isoformat()) not in absent_marks:
                     blockers['absence_review'].add(day)
                 modes = [vals.get('allowance_late')] if day in late_dates else []
                 if day in actual_absence:
@@ -494,6 +500,12 @@ class ClockPayroll(models.AbstractModel):
             'arrangements': self.env['pb.work.arrangement'].sudo().search([('employee_id', '=', employee.id), ('date_from', '<=', last)]).read([
                 'kind', 'date_from', 'date_to', 'group_key', 'required_work_hours', 'paid_normal_hours', 'early_limit_hours', 'probation_days', 'full_day_hours', 'overtime_hours', 'reason']),
         }
+        # TIMESHEETS S2: days HR marked as absent answer the "absence needs HR
+        # review" question. Added only when there are some, so every existing
+        # fingerprint stays exactly as it was.
+        marks = self.env['pb.attendance.day.mark']._absent_map(employee.ids, first, last)
+        if marks:
+            data['absent_marks'] = sorted(iso for _e, iso in marks)
         raw = json.dumps(data, sort_keys=True, default=str, ensure_ascii=False)
         return hashlib.sha256(raw.encode()).hexdigest()
 

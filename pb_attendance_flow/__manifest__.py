@@ -84,9 +84,31 @@ to their own day. A reviewer reads the day as "Mon 14 Dec" and the times as
 "07:30 AM" in the person's own zone, never the stored time or the record
 number. A fix that was approved but could not be saved (for example a young
 worker's daily limit) says why on the row, and what to do next.
+
+1.8.0 (TIMESHEETS stage 2): the person was away. A "No clock-in or clock-out"
+row also offers Convert to leave, Mark as day off and Mark as absent (and the
+ticked-rows bar offers the same three, in one call). Convert to leave makes a
+real leave request through the time off module, as the real user, on the
+company's normal leave approval; while it waits the day is not asked about,
+and it comes back if the leave is refused or withdrawn. Mark as day off
+cancels that day's shift with a reason kept in the shift's history (only
+people who may change the roster). Mark as absent is HR's recorded decision
+(`pb.attendance.day.mark`): the row clears, Close & send to payroll shows it as
+dealt with, pay still counts the absence. Never your own day for the last two;
+a day sent to payroll is refused; Undo for ten minutes, by the person who did it.
+
+1.8.1 (TIMESHEETS stage 2, fix round 1): HR and payroll officers may mark a
+day off from the row (a narrow, logged write on that one shift; roster rights
+unchanged). A line manager may convert a direct report's day to leave through
+pb_timeoff's private report path; nothing is approved here. A paid public
+holiday with no clock times is never an exception, and cannot be marked as a
+day off. Plain sentences for every leave refusal; bulk leave lists only kinds
+someone ticked can take ("N of M can take this"); the waiting-leave hide uses
+the person's local day; Undo refused once an approver has acted; focus moves
+to the next row after an action. New field `pb.attendance.day.mark.via`.
 """,
     'post_init_hook': 'post_init_hook',
-    'version': '19.0.1.7.0',
+    'version': '19.0.1.8.2',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

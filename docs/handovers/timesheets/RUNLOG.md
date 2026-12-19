@@ -74,3 +74,13 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
   were left alone** (rize: default with independence off; sudima: manager review → HR for every fix).
   Open owner question: give rize the new step ("Their manager, or HR", own day always waits)?
 - Next: stage 2 (convert to leave, day off, absent).
+
+## 19 Dec 2026, late morning — stage 2 built; owner decisions
+
+- Owner (about 8:00 am): **Rize keeps its own approval set-up** for clock fixes. Do not re-raise.
+- Stage 2 built (STAGE2_REPORT.md); independent check running (STAGE2_CHECK.md).
+- Owner: **"Mark as day off" is also for HR and payroll officers** (the cockpit's `_is_officer` people),
+  from the Exceptions row only, with the reason kept; they get no wider roster rights.
+- Owner: **line managers may "Convert to leave" for their team** (normal leave approval follows);
+  day off and absent stay with HR / payroll / attendance administrators.
+- Both go into the stage 2 fix round together with the checker's findings.

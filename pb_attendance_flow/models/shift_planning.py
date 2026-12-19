@@ -18,6 +18,16 @@ from odoo import api, fields, models
 class ShiftPlanning(models.Model):
     _inherit = 'hr.shift.planning'
 
+    # TIMESHEETS S2: "Mark as day off" cancels the shift WITH a reason. Kept
+    # on the shift and tracked, so the shift's own history says who and why.
+    pb_off_reason = fields.Selection([
+        ('roster_wrong', 'Roster was wrong'),
+        ('swapped', 'Swapped shift'),
+        ('other', 'Other'),
+    ], string='Day off reason', tracking=True, copy=False, readonly=True)
+    pb_off_note = fields.Char(string='Day off note', tracking=True, copy=False,
+                              readonly=True)
+
     @api.depends('state', 'actual_check_in', 'actual_check_out',
                  'start_datetime', 'end_datetime', 'date')
     def _compute_compliance_status(self):

@@ -60,4 +60,14 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!-- TIMESHEETS S2: what was decided about a day with no clock times.
+         Read-only for the HR / payroll groups, company-scoped; every write
+         goes through the cockpit's sealed helpers. -->
+    <record id="day_mark_rule_company" model="ir.rule">
+        <field name="name">Day decision: company</field>
+        <field name="model_id" ref="model_pb_attendance_day_mark"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
 </odoo>

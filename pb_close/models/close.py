@@ -173,11 +173,23 @@ class PbClose(models.AbstractModel):
 
         rows, stats, totals = self._classify(emps, df, dt, days, today)
         reviews = self._reviews(emps, df, dt)
+        # TIMESHEETS S2: a day HR marked as absent on the Exceptions tab is a
+        # decision already taken about that missing punch. It shows here as
+        # dealt with (greyed, with the reason) and no longer blocks the lock;
+        # pay still counts it as an absence.
+        absent = self.env['pb.attendance.day.mark']._absent_map(
+            emps.ids, df, dt) if emps else {}
         for row in rows:
             key = (row['employee_id'], row['date'], row['kind'])
             row['reviewed'] = key in reviews
             if row['reviewed']:
                 row['review_note'] = reviews[key]
+            elif row['kind'] == 'missing_punch' and \
+                    (row['employee_id'], row['date']) in absent:
+                row['reviewed'] = True
+                why = absent[(row['employee_id'], row['date'])]
+                row['review_note'] = (_("Marked as absent: %s", why) if why
+                                      else _("Marked as absent"))
             row['locked'] = fields.Date.to_date(row['date']) in locked_days
         # unreviewed first, then by day, then by name — the officer works down
         # the list and the rows they have already dealt with sink.
@@ -417,6 +429,10 @@ class PbClose(models.AbstractModel):
         Engine = self.env['pb.attendance.exception.engine']
         trip_map = Engine._trip_days(emp_ids, df, dt)
         leave_map = Engine._leave_days(emp_ids, df, dt)
+        # TIMESHEETS S2 fix round (B1): a paid public / company holiday with
+        # no clock times is not a missing punch — the exception engine's own
+        # rule, read the way pay reads holidays
+        holiday_map = Engine._holiday_map(emps, df, dt)
         first_contract = Engine._first_contract_day(emp_ids)
 
         rows = []
@@ -457,6 +473,8 @@ class PbClose(models.AbstractModel):
                 emp_actual += actual
                 delta = round(actual - sched, 2)
 
+                if not day_atts and iso in holiday_map.get(emp.id, ()):
+                    excused = True
                 if excused:
                     # An approved trip or a validated leave IS the explanation.
                     # Counting it clean would inflate the "auto-approved" number

@@ -8,3 +8,5 @@ from . import test_wdgap_qf3_half_day
 from . import test_fix_on_row
 # TIMESHEETS stage 1, fix round: the default route (manager, or HR)
 from . import test_fix_route
+# TIMESHEETS stage 2: Convert to leave, Mark as day off, Mark as absent
+from . import test_day_actions

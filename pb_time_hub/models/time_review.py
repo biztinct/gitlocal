@@ -239,6 +239,16 @@ class TimeReview(models.AbstractModel):
                     if not c['scheduled'] and not c['punches']:
                         c['issues'].append(_('Punch received without a published shift. Check this date and the previous night.'))
                         c['pending_update'] = True
+            # TIMESHEETS S2: a day HR marked as absent carries a flag (and its
+            # reason) for the day sheet and the grid to show later (stages 3
+            # and 4). Nothing else about the day changes here.
+            if 'pb.attendance.day.mark' in self.env:
+                marks = self.env['pb.attendance.day.mark']._absent_map(employees.ids, first, last)
+                for (emp_id, iso), why in marks.items():
+                    if emp_id in rows:
+                        c = cell(emp_id, iso)
+                        c['absent'] = True
+                        c['absent_reason'] = why
             estimates = self._estimates(employees, first, last)
             requests = self.env['hr.overtime.request'].sudo().search([
                 ('employee_id', 'in', employees.ids), ('company_id', 'in', self.env.companies.ids),

@@ -547,6 +547,53 @@
         .xr-wait { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 6px;
             .why { color: var(--muted2); font-size: 12.5px; } }
     }
+    // ============================ TIMESHEETS S2 — the person was away
+    // Three quiet links under the form; the box they open sits under them.
+    // Teal = leave (as in the mock-up); lilac = a roster or pay decision.
+    // While a box is open its button is the row's one solid button and
+    // Save times turns outline.
+    --teal: #0F6B66; --teal-s: #DDF3F1;
+    .xr {
+        .fixalt { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px;
+            font-size: 12.5px;
+            .pbaf-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px;
+                &[disabled] { opacity: .55; cursor: default; text-decoration: none; } }
+            .pbaf-link .i { display: inline-flex; color: var(--teal); }
+            .sp { flex: 1; } }
+        .xr-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; animation: pbaf-rise .2s ease-out;
+            .bx-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+            .fl.grow { flex: 1; min-width: 160px; }
+            select, input[type="text"] { height: 34px; padding: 0 8px; border-radius: 8px; background: #fff;
+                font-size: 13px; color: var(--ink); max-width: 280px; }
+            input[type="text"] { width: 100%; max-width: none; }
+            .bx-say { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 12.5px;
+                line-height: 1.4;
+                .err { display: inline-flex; align-items: flex-start; gap: 6px; color: var(--bad); font-weight: 600;
+                       white-space: pre-line; > span:first-child { padding-top: 2px; } }
+                .muted { color: var(--muted2); } }
+            select:focus-visible, input:focus-visible { outline: 2px solid var(--p); outline-offset: 2px; box-shadow: none; }
+            &.lv { background: var(--teal-s); border: 1px solid #BFE5E1;
+                .fl-t { color: var(--teal); }
+                select { border: 1px solid #5DB3AC; }
+                .bx-say { color: #0B4F4B; } }
+            &.off { background: #F5F4FB; border: 1px solid #DCD8EE;
+                select, input[type="text"] { border: 1px solid #A9A3CF; }
+                .bx-say { color: var(--muted2); } } }
+        .fix-foot .err { white-space: normal; }
+    }
+    .pbaf-bulk {
+        .pbaf-bulk-form { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;
+            .fl { display: flex; flex-direction: column; gap: 3px; margin: 0;
+                .fl-t { font-size: 11.5px; font-weight: 600; color: #E9E6F7; } }
+            select, input[type="text"] { height: 32px; padding: 0 8px; border: 1px solid rgba(255,255,255,.55);
+                border-radius: 8px; background: #fff; color: #1B1733; font-size: 13px; max-width: 240px; }
+            select:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+            .bulk-fit { align-self: center; color: #E9E6F7; font-size: 12.5px; font-weight: 600; }
+            .bulk-err { flex-basis: 100%; color: #FFD3CF; font-weight: 600; font-size: 12.5px; } }
+        .pbaf-btn.solid-on-dark { background: #fff; color: #241F52; border: 1px solid #fff; font-weight: 700;
+            &:hover { background: #EFEEF5; }
+            &[disabled] { opacity: .6; } } }
+
     // a laptop (1280 px): narrower person/day columns and fields, so the
     // whole form, Save times included, stays on one line
     @media (max-width: 1399.98px) {
@@ -581,6 +628,6 @@
 
     @media (prefers-reduced-motion: reduce) {
         .xr, .xr.is-leaving, .pbaf-bulk, .pbaf-skelboard span, .pbaf-skelboard .sk-line,
-        .pbaf-recent .chev { animation: none; transition: none; }
+        .pbaf-recent .chev, .xr .xr-box { animation: none; transition: none; }
     }
 }
