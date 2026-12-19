@@ -7,7 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Employee menu for project hours and invoices | In progress. Assignment, permission and Chrome checks pending. Separate release review required. | draft | pb_me_portal, project time integration where installed | 19 Dec 2026 13:30 Sydney |
-| Help desk, portal and back-office reporting, consolidated support inbox | In progress. Permission, file, workflow and Chrome checks pending on isolated copies. | draft | +pb_helpdesk on all five | 19 Dec 2026 13:14 Sydney |
+| Help desk, portal and back-office reporting, consolidated support inbox | Ready. Two isolated databases, three automated tests and Chrome at 1440/390 passed. Wait for the ongoing Leave and Huddle restart to finish. | 238cb5b28 | +pb_helpdesk 19.0.1.0.0 on all five, CLONE_SECONDS=23 | 19 Dec 2026 13:32 Sydney. Owner requested implementation and release of Help desk at 13:12. |
 | Leave policies navigation and January openings | Ready. January simulation, duplicate run, admin save and reopen, Chrome at 1840/1366/768/390, Inter, no overflow, visible focus and contrast >=5.59. 32 tests. | c769e5d41 | pb_leave_setup 19.0.1.9.0, pb_timeoff 19.0.1.26.0 all five. Risky, CLONE_SECONDS=29 | Owner approved combined leave and Huddle release 19 Dec 2026 13:28 Sydney, fresh backups, 175–380s estimate |
 | Huddle long press, reaction button and growing message box | Ready. Private checks passed, including both browser cases run separately in Chrome. Owner approved shared restart with leave on 19 Dec 2026 at 13:28 Sydney. | e1c725614 | pb_huddle on payobook only | 19 Dec 2026 |
 
