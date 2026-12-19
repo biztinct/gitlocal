@@ -119,6 +119,9 @@
         font-size: 13.5px; font-family: inherit; width: 100%; background: #fff;
         &:focus { outline: none; border-color: var(--pbim-primary); box-shadow: 0 0 0 3px var(--pbim-ring); }
     }
+    // fix round 1: the hour / minutes / AM-PM picker of a fix request
+    .pbew-tpick { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: var(--pbim-muted); }
+    .pbew-tpick__row { display: flex; gap: 6px; select { flex: 1 1 0; min-width: 0; font-variant-numeric: tabular-nums; } }
 
     // ---------- WDGAP QF3: my leave ----------
     .pbew-tile-wait {

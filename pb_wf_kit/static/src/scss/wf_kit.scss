@@ -231,6 +231,25 @@
     .wfdr-body { flex: 1 1 auto; overflow: auto; padding: 14px 16px 22px; font-size: 13px; }
 }
 
+// TIMESHEETS S3: the wide drawer (day sheet). It sticks to the top of the
+// scrolling page so its header never scrolls away on a long hub page.
+.wfdr-scrim--wide { align-items: flex-start; }
+.wfdr.wfdr--wide {
+    width: unquote("min(1120px, 100%)");
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100vh - 60px);
+    min-height: unquote("min(560px, calc(100vh - 60px))");
+    position: sticky;
+    top: 0;
+    background: var(--pbim-bg, #FAF9FD);
+    &:focus { outline: none; }
+    .wfdr-head { align-items: center; background: var(--pbim-surface, #fff); }
+    .wfdr-title { font-size: 17px; }
+    .wfdr-body { padding: 12px 18px 22px; }
+}
+.wfdr-x:focus-visible { outline: 2px solid var(--pbim-primary, #5A4BB0); outline-offset: 2px; }
+
 @keyframes wfdr-in {
     from { transform: translateX(18px); opacity: 0; }
     to   { transform: translateX(0);    opacity: 1; }
@@ -267,12 +286,13 @@
     &--amber {
         background: var(--pbim-amber-soft, #FEF3C7);
         border-color: var(--pbim-amber, #D97706);
-        color: var(--pbim-amber, #D97706);
+        // S3 contrast: plain amber on its tint is 2.9:1
+        color: color-mix(in srgb, var(--pbim-amber, #D97706) 60%, var(--pbim-ink, #1B1733));
     }
     &--rose {
         background: var(--pbim-rose-soft, #FCE7EF);
         border-color: var(--pbim-rose, #DC2668);
-        color: var(--pbim-rose, #DC2668);
+        color: var(--pbim-pink, #BE185D);   // S3: 3.9 → 5.1:1
     }
     &--green {
         background: var(--pbim-green-soft, #E3F2E9);

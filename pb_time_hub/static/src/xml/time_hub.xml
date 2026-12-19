@@ -41,7 +41,7 @@
       <div class="pbtimehub-body" >
 
         <div class="pbtimehub-lensbody" t-if="state.lens === 'timeline' or state.lens === 'grid'">
-          <TimeReview view="state.lens" onPerson="_h.onPerson"/>
+          <TimeReview view="state.lens" onPerson="_h.onPerson" onOpenLens="_h.onOpenLens"/>
         </div>
 
         <!-- Exceptions — the Attendance Control board + composer, embedded.
@@ -79,7 +79,7 @@
            answer. Both actions stay HERE, in the host: filing a correction
            writes, and writes belong to event handlers (W21.1). -->
       <WfDrawer t-if="wf.personId and !state.drawerHidden"
-                title="drawerTitle" subtitle="drawerSubtitle"
+                title="drawerTitle" subtitle="drawerSubtitle" trapFocus="true"
                 onClose="() => this.closePerson()">
         <WfPersonWeek data="state.person" filing="state.filing"
                       onFileCorrection="_h.onFileCorrection"

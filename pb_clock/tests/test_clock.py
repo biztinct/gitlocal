@@ -182,7 +182,7 @@ class TestClockLedger(ClockCase):
         self.assertEqual((att.id, att.check_in, att.check_out), before,
                          "a closed day is never changed by machine data")
         self.assertEqual(late.state, 'held')
-        self.assertIn('02 Nov 2026', late.note)
+        self.assertIn('Mon 2 Nov', late.note)   # S3: the one date format
 
     # ================================================================== 10
     def test_10_manual_entry_wins(self):

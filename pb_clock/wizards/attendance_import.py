@@ -37,6 +37,8 @@ from datetime import date, datetime, time, timedelta
 from odoo import _, api, models
 from odoo.exceptions import UserError
 
+from odoo.addons.pb_time_hub.models.time_format import day_label
+
 from ..models.clock_punch import dedup_key
 
 try:
@@ -639,7 +641,7 @@ class PbAttendanceImportWizard(models.TransientModel):
             last = days[-1]
             for k in range(6, -1, -1):
                 d = last - timedelta(days=k)
-                spark.append({'date': d.isoformat(), 'label': d.strftime('%a %d'),
+                spark.append({'date': d.isoformat(), 'label': day_label(self.env, d),
                               'n': per_day.get(d, 0)})
         return {
             'format': table['format'],

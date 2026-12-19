@@ -67,7 +67,7 @@ class TestD11(ClockCase):
         self.assertEqual([(r['employee_id'], r['day']) for r in rows
                           if r['employee_id'] == self.e227.id],
                          [(self.e227.id, '2026-10-27')])
-        self.assertEqual(rows[0]['check_in'], '07:30')
+        self.assertEqual(rows[0]['check_in'], '07:30 AM')   # S3: the one clock format
         # the late check-out of day 1 turns up after all → the day heals
         self.punch('227', '2026-10-27 16:30')
         self.run_pairing()

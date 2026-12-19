@@ -69,7 +69,7 @@
     &--accent:hover:not(:disabled) { background: var(--pbf-soft); color: var(--pbf-p-ink); }
     &--primary { background: var(--pbf-p); border-color: var(--pbf-p); color: #fff; }
     &--primary:hover:not(:disabled) { background: var(--pbf-p-hover); border-color: var(--pbf-p-hover); color: #fff; }
-    &--ghost { border-color: transparent; background: transparent; color: var(--pbf-mute); }
+    &--ghost { border-color: transparent; background: transparent; color: color-mix(in srgb, var(--pbf-mute) 75%, var(--pbf-ink)); }   // S3: 4.4 → 5.9:1 on page grey
     &--ghost:hover:not(:disabled) { background: var(--pbf-soft); border-color: transparent; color: var(--pbf-p-ink); }
     &--danger { border-color: transparent; background: transparent; color: var(--pbf-rose); }
     &--danger:hover:not(:disabled) { background: var(--pbf-rose-soft); border-color: transparent; color: var(--pbf-rose); }
@@ -116,7 +116,7 @@
     .pbf-tab-i { display: flex; color: inherit; opacity: .75; }
     .pbf-tab-n {
         font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
-        background: var(--pbf-line2); color: var(--pbf-mute); transition: background .14s, color .14s;
+        background: var(--pbf-line2); color: var(--pbf-ink2); transition: background .14s, color .14s;  // 4.2 → 9.9:1 (Timesheets S3)
     }
     &.on .pbf-tab-n { background: var(--pbf-soft); color: var(--pbf-p-ink); }
     .pbf-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pbf-p); margin-left: -3px; }
@@ -198,8 +198,8 @@
     }
 }
 .pbf-kbd {
-    font-size: 11px; font-weight: 600; line-height: 1; color: var(--pbf-faint); border: 1px solid var(--pbf-line); border-bottom-width: 2px;
-    border-radius: 5px; padding: 3px 6px; background: var(--pbf-well);
+    font-size: 11px; font-weight: 600; line-height: 1; color: var(--pbf-mute); border: 1px solid var(--pbf-line); border-bottom-width: 2px;
+    border-radius: 5px; padding: 3px 6px; background: var(--pbf-card);   // 2.37 → 4.76:1 (Timesheets S3)
 }
 .pbf-bar-end { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
 
@@ -397,7 +397,7 @@
     border: 0; background: none; padding: 4px 6px; color: var(--pbf-p); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px;
     &:hover { background: var(--pbf-soft); }
 }
-.pbf-matched { margin-left: auto; font-size: 12.5px; color: var(--pbf-mute); white-space: nowrap; }
+.pbf-matched { margin-left: auto; font-size: 12.5px; color: color-mix(in srgb, var(--pbf-mute) 75%, var(--pbf-ink)); white-space: nowrap; }   // S3 contrast
 
 // ------------------------------------------------------- busy / loading
 @keyframes pbf-indet { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }

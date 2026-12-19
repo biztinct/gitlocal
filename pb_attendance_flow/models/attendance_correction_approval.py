@@ -262,7 +262,19 @@ class HrAttendanceCorrectionApproval(models.Model):
             'correction_type': {'value': self.correction_type or '',
                                 'unit': ''},
             'from_exception': {'value': bool(self.exception_kind), 'unit': ''},
+            # TIMESHEETS S3: the inbox says WHO raised it, not "the system"
+            'raised_by': {'value': self._fix_raised_by(), 'unit': ''},
         }
+
+    def _fix_raised_by(self):
+        """The name of whoever filed this fix: a person, or "The system"
+        when no person did (an automatic job)."""
+        self.ensure_one()
+        user = self.sudo().create_uid
+        if not user or user.id == SUPERUSER_ID or user._is_public():
+            return _('The system')
+        employee = user.employee_id if 'employee_id' in user._fields else False
+        return (employee.name if employee else '') or user.name or _('The system')
 
     @api.model
     def _chain_fact_specs(self):
@@ -276,8 +288,12 @@ class HrAttendanceCorrectionApproval(models.Model):
                             'label': _('Their own day, or 15 minutes or more')},
             'correction_type': {'type': 'selection',
                                 'label': _('What kind of fix')},
-            'from_exception': {'type': 'bool',
-                               'label': _('Raised by the system itself')},
+            # TIMESHEETS S3: true words. Every fix started from a row on the
+            # Exceptions list carries a kind, whoever typed it; it steers the
+            # route only, and the person deciding sees `raised_by` instead.
+            'from_exception': {'type': 'bool', 'internal': True,
+                               'label': _('Started from the Exceptions list')},
+            'raised_by': {'type': 'char', 'label': _('Raised by')},
         }
 
     def _approval_context(self):
@@ -400,6 +416,31 @@ class HrAttendanceCorrectionApproval(models.Model):
         seated = step.seat_ids.mapped('user_id')
         return bool(seated) and seated != mgr
 
+    @api.model
+    def _short_names(self, names, most=3):
+        """'Ann, Bao, Chi +2 more' — at most three names (TIMESHEETS S3)."""
+        names = [n for n in names if n]
+        if len(names) <= most:
+            return ', '.join(names)
+        return _('%(names)s +%(count)s more',
+                 names=', '.join(names[:most]), count=len(names) - most)
+
+    def _approval_widget_payload(self, steps):
+        """The stepper names at most three people on a step (S3): a fix that
+        sits with HR can have a long list of HR people."""
+        payload = super()._approval_widget_payload(steps)
+        request = self.approval_request_id if self._chain_spec() else None
+        if not request or not payload:
+            return payload
+        data = json.loads(payload)
+        names = {'step:%s' % step.key: sorted({seat.acting_user_id.name or ''
+                                               for seat in step.seat_ids})
+                 for step in request.sudo().step_ids}
+        for row in data.get('steps') or []:
+            if row.get('state') in names:
+                row['group_label'] = self._short_names(names[row['state']])
+        return json.dumps(data)
+
     def _fix_waiting_label(self, request=None):
         """Who a waiting fix waits for, in screen words: "HR", or the names."""
         self.ensure_one()
@@ -411,8 +452,8 @@ class HrAttendanceCorrectionApproval(models.Model):
             if request else request
         if not step:
             return ''
-        return ', '.join(sorted({s.acting_user_id.name for s in step.seat_ids
-                                 if s.status == 'open' and s.acting_user_id}))
+        return self._short_names(sorted({s.acting_user_id.name for s in step.seat_ids
+                                         if s.status == 'open' and s.acting_user_id}))
 
     def _fix_review_times(self):
         """The day and times a reviewer reads, in the person's own zone (the

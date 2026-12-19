@@ -7,6 +7,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
 from .attendance_export import MEASURES, attendance_workbook, clock_columns, local_clock
+from .time_format import punch_labels, zone_words
 
 
 class TimeReview(models.AbstractModel):
@@ -190,10 +191,12 @@ class TimeReview(models.AbstractModel):
                     c['issues'].append(_('Previous hours need review after a rule change. They are not included in these totals.'))
                 else:
                     c['normal'] += Week._att_hours(a) if a.check_out else 0
-                zone = Week._emp_tz(a.employee_id)
+                zone = Week._emp_tz(a.employee_id, cache)
                 c['punches'].append({'id': a.id,
                     'in': str(fields.Datetime.context_timestamp(a.with_context(tz=zone), a.check_in)),
-                    'out': str(fields.Datetime.context_timestamp(a.with_context(tz=zone), a.check_out)) if a.check_out else ''})
+                    'out': str(fields.Datetime.context_timestamp(a.with_context(tz=zone), a.check_out)) if a.check_out else '',
+                    # TIMESHEETS S3: the words a person reads ("07:30 AM")
+                    **punch_labels(a, zone)})
                 if not a.check_out:
                     c['issues'].append(_('Missing check-out'))
             shifts = self.env['hr.shift.planning'].sudo().search([
@@ -399,7 +402,8 @@ class TimeReview(models.AbstractModel):
         if not employees:
             return
         week = self.env['hr.attendance.weekentry']
-        zones = {e.id: week._emp_tz(e) for e in employees}
+        tz_cache = {}
+        zones = {e.id: week._emp_tz(e, tz_cache) for e in employees}
         shifts = self.env['hr.shift.planning'].sudo().search([
             ('employee_id', 'in', employees.ids), ('company_id', 'in', self.env.companies.ids),
             ('date', '>=', first), ('date', '<=', last),
@@ -409,7 +413,22 @@ class TimeReview(models.AbstractModel):
             roster[shift.employee_id.id, shift.date].append(shift)
         # Use the same connector evidence (including unpaired readings) as team review.
         points = shifts._pb_day_punches() if shifts and hasattr(shifts, '_pb_day_punches') else {}
-        ledger = defaultdict(set)
+        # TIMESHEETS S3 fix round 1 (N2): the raw taps are kept in UTC and
+        # read in each cell's own zone (below), so a tap is never dropped when
+        # the cell's zone (the shift's pay rule) differs from the person's.
+        ledger_utc = defaultdict(list)
+        ledger = {}
+
+        def ledger_day(emp, zone_name, d):
+            key = emp, zone_name
+            if key not in ledger:
+                by_day = defaultdict(set)
+                for utc in ledger_utc.get(emp, ()):
+                    stamp = local_clock(utc, zone_name)
+                    by_day[stamp.date()].add(stamp)
+                ledger[key] = by_day
+            return ledger[key].get(d, ())
+
         if 'pb.clock.punch' in self.env:
             punches = self.env['pb.clock.punch'].sudo().search_fetch([
                 ('employee_id', 'in', employees.ids), ('company_id', 'in', self.env.companies.ids),
@@ -418,9 +437,7 @@ class TimeReview(models.AbstractModel):
                 ('punch_utc', '<', fields.Datetime.to_datetime(last + timedelta(days=3)))],
                 ['employee_id', 'punch_utc'])
             for punch in punches:
-                emp = punch.employee_id.id
-                stamp = local_clock(punch.punch_utc, zones[emp])
-                ledger[emp, stamp.date()].add(stamp)
+                ledger_utc[punch.employee_id.id].append(punch.punch_utc)
 
         for row in data['rows']:
             emp = row['id']
@@ -438,11 +455,12 @@ class TimeReview(models.AbstractModel):
                     zone = active[0].pb_policy_id.tz or zone
                 def readings(d):
                     times = set(points.get((emp, zone, d), ()))
-                    if zone == zones[emp]:
-                        times.update(ledger.get((emp, d), ()))
+                    times.update(ledger_day(emp, zone, d))
                     return times
                 cell['clock'] = clock_columns(day, cell, templates, zone, readings(day),
                                               readings(day + timedelta(days=1)))
+                # TIMESHEETS S3: the zone in plain words, not its database name
+                cell['clock'][6] = zone_words(self.env, zone, day)
 
     @api.model
     def export_period(self, start, end, filters=None, search='', sort=None, focus='all'):

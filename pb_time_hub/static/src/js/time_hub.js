@@ -180,6 +180,14 @@ export class PbTimeHub extends Component {
                 this.state.seed = { correction_id: seed.correction_id };
                 this.state.excNonce += 1;
             }
+            // TIMESHEETS S3: the day sheet's "Fix on Exceptions" hands over a
+            // person and a day. The pin narrows the queue to that person and
+            // the context week to that day's week — the Today board's own
+            // door (pb_focus "queue"): the person drawer stays shut.
+            if (seed && seed.employee_id) {
+                this.state.drawerHidden = true;
+                this.ctxSvc.set({ personId: seed.employee_id, day: seed.date || this.wf.day });
+            }
             this.setLens(key);
             return;
         }

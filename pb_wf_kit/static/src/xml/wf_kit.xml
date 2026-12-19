@@ -85,10 +85,13 @@
 
   <!-- ========================================================= right drawer -->
   <t t-name="pb_wf_kit.WfDrawer">
-    <div class="wfdr-scrim" t-on-click="() => props.onClose()">
+    <div class="wfdr-scrim" t-att-class="{ 'wfdr-scrim--wide': props.wide }" t-ref="scrim" t-on-click="() => props.onClose()">
       <!-- .stop so a click inside the panel does not reach the scrim's close -->
-      <aside class="wfdr" role="dialog" aria-modal="true" t-on-click.stop="() => {}">
+      <aside class="wfdr" t-att-class="{ 'wfdr--wide': props.wide }" role="dialog" aria-modal="true"
+             t-ref="panel" tabindex="-1" t-att-aria-label="props.ariaLabel or props.title"
+             t-on-click.stop="() => {}">
         <header class="wfdr-head">
+          <t t-if="props.slots and props.slots.head" t-slot="head"/>
           <div class="wfdr-head__txt">
             <h3 class="wfdr-title" t-esc="props.title"/>
             <p class="wfdr-sub" t-if="props.subtitle" t-esc="props.subtitle"/>

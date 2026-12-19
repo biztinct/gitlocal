@@ -16,6 +16,8 @@ import pytz
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from odoo.addons.pb_time_hub.models.time_format import clock_label, day_label
+
 _logger = logging.getLogger(__name__)
 
 _OFFICER = 'hr_attendance.group_hr_attendance_officer'
@@ -291,7 +293,8 @@ class PbClockLens(models.AbstractModel):
             try:
                 day = a._pb_local_day(cache)
                 emp = a.employee_id
-                tz = pytz.timezone(emp._get_tz() or 'UTC')
+                # TIMESHEETS S3: the one zone rule (the zone that decides the day)
+                tz = self.env['hr.attendance']._pb_local_tz(emp, cache)
                 local_in = pytz.UTC.localize(a.check_in).astimezone(tz)
                 filed = bool(Corr and Corr.search_count([
                     ('employee_id', '=', emp.id), ('date', '=', day),
@@ -299,8 +302,8 @@ class PbClockLens(models.AbstractModel):
                 out.append({
                     'id': a.id, 'employee_id': emp.id, 'name': emp.name,
                     'day': fields.Date.to_string(day),
-                    'day_label': day.strftime('%a %d %b'),
-                    'check_in': local_in.strftime('%H:%M'),
+                    'day_label': day_label(self.env, day),
+                    'check_in': clock_label(local_in.hour * 60 + local_in.minute),
                     'filed': filed,
                     'note': _("Check-out missing; closed so later days can be paired."),
                 })
@@ -482,7 +485,7 @@ class PbClockLens(models.AbstractModel):
                 'employee_id': emp.id if emp else False,
                 'name': emp.name if emp else '',
                 'day': fields.Date.to_string(day) if day else '',
-                'day_label': day.strftime('%a %d %b') if day else '',
+                'day_label': day_label(self.env, day) if day else '',
                 'note': note or '', 'punches': n,
             })
         return {'rows': rows, 'total': len(rows)}
@@ -541,9 +544,10 @@ class PbClockLens(models.AbstractModel):
             kind, tone = STATE_CHIP.get(p.state, ('waiting', 'slate'))
         return {
             'id': p.id,
-            'time': p.punch_local.strftime('%H:%M') if p.punch_local else '',
-            'seconds': p.punch_local.strftime(':%S') if p.punch_local else '',
-            'day': p.punch_local.strftime('%a %d %b') if p.punch_local else '',
+            # TIMESHEETS S3: "07:30 AM", never seconds (the time on the machine)
+            'time': clock_label(p.punch_local.hour * 60 + p.punch_local.minute) if p.punch_local else '',
+            'seconds': '',
+            'day': day_label(self.env, p.punch_local.date()) if p.punch_local else '',
             'employee_id': p.employee_id.id or False,
             'name': p.employee_id.name or '',
             'code': p.user_code,
@@ -864,7 +868,7 @@ class PbClockLens(models.AbstractModel):
         return {'ok': True, 'device_id': target.id, 'message': _(
             "%(name)s is connected. Its punches from %(day)s on will arrive in "
             "the next minute or two.", name=name,
-            day=history_from.strftime('%d %b %Y'))}
+            day=day_label(self.env, history_from, history_from.year != fields.Date.today().year))}
 
     @api.model
     def ignore_device(self, device_id):
@@ -915,4 +919,4 @@ class PbClockLens(models.AbstractModel):
         return {'ok': True, 'message': _(
             "Asked %(name)s to send its punches since %(day)s again. Punches "
             "already here are kept once.", name=device.name,
-            day=day.strftime('%d %b %Y'))}
+            day=day_label(self.env, day, day.year != fields.Date.today().year))}

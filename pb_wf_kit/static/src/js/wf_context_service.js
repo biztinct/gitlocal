@@ -11,6 +11,7 @@
  */
 import { reactive } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { dayLabel as oneDayLabel, monthLabel } from "./wf_time_picker";
 
 export const WF_CTX_KEY = "pbwf.ctx.v1";
 
@@ -47,21 +48,22 @@ export function addDays(startISO, days) {
     return isoLocal(dt);
 }
 
-/** "Aug 11 – 17" / "Aug 28 – Sep 3" — compact, month repeated only when it changes. */
+/** "11 – 17 Aug" / "28 Aug – 3 Sep" — compact, month repeated only when it
+ *  changes. TIMESHEETS S3: day before month, like "Mon 14 Dec" everywhere.
+ *  Fix round 1 (N5): the month word comes from the one day formatter, so it
+ *  is in the reader's language ("14 – 20 thg 12"), not always English. */
 export function weekLabel(startISO) {
+    const endISO = addDays(startISO, 6);
     const s = parseLocal(startISO);
-    const e = parseLocal(addDays(startISO, 6));
-    const mo = (dt) => dt.toLocaleDateString("en-US", { month: "short" });
+    const e = parseLocal(endISO);
     return s.getMonth() === e.getMonth()
-        ? `${mo(s)} ${s.getDate()} – ${e.getDate()}`
-        : `${mo(s)} ${s.getDate()} – ${mo(e)} ${e.getDate()}`;
+        ? `${s.getDate()} – ${e.getDate()} ${monthLabel(endISO)}`
+        : `${s.getDate()} ${monthLabel(startISO)} – ${e.getDate()} ${monthLabel(endISO)}`;
 }
 
-/** "Mon Aug 11" — the day pill's label. */
+/** "Mon 11 Aug" — the day pill's label: the one day formatter (S3). */
 export function dayLabel(dayISO) {
-    return parseLocal(dayISO).toLocaleDateString("en-US", {
-        weekday: "short", month: "short", day: "numeric",
-    });
+    return oneDayLabel(dayISO);
 }
 
 /** 0 = Monday … 6 = Sunday. The week is Monday-based everywhere in the kit. */

@@ -47,8 +47,8 @@ MANIFESTS = {
                     'vi': 'Mỗi ô là một ngày. Các ô tổng hợp chấm công và giờ tăng ca đã ghi nhận của những người khớp với bộ lọc. Bạn chọn xem theo tuần, hai tuần hoặc tháng để thay đổi khoảng ngày trên lịch.',
                 },
                 'if_changed': {
-                    'en': 'Open a date to see the people with records for that day. Reading the calendar or opening its details leaves their hours as recorded. For hours grouped by employee, open Hours grid.',
-                    'vi': 'Bạn mở một ngày để xem những ai có dữ liệu hôm đó. Xem lịch hoặc mở chi tiết không làm thay đổi giờ đã ghi nhận. Để xem số giờ theo từng người, bạn mở Bảng giờ làm.',
+                    'en': 'Open a date to see everyone on that day, one line each, with their clock times. Reading the day changes nothing. To fix a day, use Fix on Exceptions.',
+                    'vi': 'Bạn mở một ngày để xem mọi người trong ngày đó, mỗi người một dòng, kèm giờ chấm công. Xem ngày không làm thay đổi gì. Muốn sửa một ngày, hãy dùng Sửa ở Ngoại lệ.',
                 },
                 'anchor': 'wf-time',
                 # PLAINWORDS P2a — plain help (tone B).
@@ -56,48 +56,59 @@ MANIFESTS = {
                     'en': "The Timeline tab shows your staff's hours as a calendar. You choose "
                           "Week, Fortnight or Month at the top. Each day is one tile.\n\nEach tile "
                           "says how many people have attendance that day, and adds up their "
-                          "hours. Normal hours are the hours worked from punch in to punch out. "
-                          "Recorded OT is overtime: extra hours on top of the normal day, which "
-                          "are usually paid at a higher rate. A tile also says how many people's "
-                          "days need a look, for example a day with a missing check-out.\n\nPress "
-                          "a day to see every person's hours and punches for it in a panel at "
-                          "the side. The line above the calendar adds up the whole period, and "
-                          "Download Excel gives you the same figures as a spreadsheet.",
+                          "hours. Normal hours are the hours worked from clock in to clock out. "
+                          "Overtime worked is extra time on top of the normal day, which is "
+                          "usually paid at a higher rate. A tile also says how many people's "
+                          "days need a look, for example a day with no clock-out.\n\nPress "
+                          "a day to open the day view. It has one line per person: the shift, "
+                          "clock in and clock out (like 07:30 AM), and a bar that shows the "
+                          "shift, the time worked, overtime and night hours. Use the chips "
+                          "(Needs a look, Late, No clock times, On leave) or type a name. Open a "
+                          "line to see every clock record and where it came from. The arrows, "
+                          "or the left and right keys, go to the day before or after. Fix on "
+                          "Exceptions takes you to that person's day to fix it.\n\nThe line "
+                          "above the calendar adds up the whole period, and Download Excel gives "
+                          "you the same figures as a spreadsheet.",
                     'vi': "Tab Dòng thời gian cho thấy giờ làm của nhân viên dưới dạng lịch. Bạn "
                           "chọn Week (tuần), Fortnight (hai tuần) hoặc Month (tháng) ở phía "
                           "trên. Mỗi ngày là một ô.\n\nMỗi ô cho biết hôm đó có bao nhiêu người có "
-                          "chấm công, và cộng giờ làm của họ lại. Giờ thường (normal h) là số "
-                          "giờ làm từ lúc chấm vào đến lúc chấm ra. Giờ tăng ca ghi nhận "
-                          "(recorded OT h) là giờ làm thêm ngoài ngày làm bình thường, thường "
-                          "được trả với mức cao hơn. Mỗi ô cũng cho biết có bao nhiêu ngày công "
-                          "cần xem lại, ví dụ một ngày thiếu giờ ra.\n\nBấm vào một ngày để xem "
-                          "giờ làm và lượt chấm của từng người trong ngày đó ở khung bên cạnh. "
-                          "Dòng phía trên lịch cộng tổng cả kỳ, và nút Download Excel tải các "
-                          "con số đó về dưới dạng bảng tính.",
+                          "chấm công, và cộng giờ làm của họ lại. Giờ thường là số giờ làm từ "
+                          "lúc chấm vào đến lúc chấm ra. Làm thêm đã làm là giờ làm thêm ngoài "
+                          "ngày làm bình thường, thường được trả với mức cao hơn. Mỗi ô cũng cho "
+                          "biết có bao nhiêu ngày công cần xem lại, ví dụ một ngày không có giờ "
+                          "ra.\n\nBấm vào một ngày để mở màn hình xem ngày. Mỗi người một dòng: "
+                          "ca làm, giờ vào và giờ ra (ví dụ 07:30 AM), và một thanh cho thấy ca, "
+                          "thời gian đã làm, làm thêm và giờ làm đêm. Dùng các mục lọc (Cần xem "
+                          "lại, Đi muộn, Không có giờ chấm công, Nghỉ phép) hoặc gõ tên. Mở một "
+                          "dòng để xem mọi lượt chấm và nguồn của nó. Các mũi tên, hoặc phím "
+                          "trái và phải, chuyển sang ngày trước hoặc ngày sau. Sửa ở Ngoại lệ "
+                          "đưa bạn đến ngày của người đó để sửa.\n\nDòng phía trên lịch cộng "
+                          "tổng cả kỳ, và nút Download Excel tải các con số đó về dưới dạng "
+                          "bảng tính.",
                 },
                 'example': {
                     'en': "You choose Week and go to 7–13 December 2026. The tile for Wednesday "
-                          "9 says 40 people with attendance, 320 normal h and 12 recorded OT h, "
-                          "and 2 to review. You press it. The side panel lists each person's "
-                          "hours that day and shows that Hà and Minh both have a missing "
-                          "check-out.",
+                          "9 says 40 people with clock records, 320 normal hours, 12 overtime "
+                          "worked and 2 to review. You press it. The day view lists all 40 "
+                          "people. You press the Needs a look chip: Hà and Minh both show No "
+                          "clock-out. You open Hà's line and see one clock record, 07:30 AM from "
+                          "the time clock.",
                     'vi': "Bạn chọn Week và đến tuần 7–13/12/2026. Ô của thứ Tư ngày 9 ghi 40 "
-                          "người có chấm công, 320 giờ thường, 12 giờ tăng ca ghi nhận, và 2 mục "
-                          "cần xem lại. Bạn bấm vào ô đó. Khung bên cạnh liệt kê giờ làm của "
-                          "từng người trong ngày, và cho thấy Hà và Minh đều thiếu giờ ra.",
+                          "người có giờ chấm công, 320 giờ thường, 12 giờ làm thêm đã làm, và 2 "
+                          "mục cần xem lại. Bạn bấm vào ô đó. Màn hình xem ngày liệt kê cả 40 "
+                          "người. Bạn bấm mục Cần xem lại: Hà và Minh đều hiện Không có giờ ra. "
+                          "Bạn mở dòng của Hà và thấy một lượt chấm, 07:30 AM từ máy chấm công.",
                 },
                 'note_kind': 'know',
                 'note': {
-                    'en': "Recorded OT includes overtime that nobody has approved yet, so it is "
-                          "not the overtime that will be paid. Nothing on this tab changes "
-                          "anyone's hours or pay. To change a day, press the person's name on the "
-                          "Hours grid tab and send a correction, which is a request to change a "
-                          "day's hours.",
-                    'vi': "Giờ tăng ca ghi nhận có cả phần tăng ca chưa ai duyệt, nên đó chưa "
-                          "phải là giờ tăng ca sẽ được trả lương. Không có gì trên tab này làm "
-                          "thay đổi giờ làm hay lương của ai. Muốn sửa một ngày, hãy bấm vào tên "
-                          "người đó ở tab Bảng giờ làm và gửi một đề nghị chỉnh sửa, tức là yêu cầu "
-                          "thay đổi giờ làm của ngày đó.",
+                    'en': "Overtime worked includes overtime that nobody has approved yet, so it "
+                          "is not the overtime that will be paid. Nothing on this tab changes "
+                          "anyone's hours or pay. Times follow each person's work zone, and the "
+                          "day view says which zone that is.",
+                    'vi': "Làm thêm đã làm có cả phần làm thêm chưa ai duyệt, nên đó chưa phải "
+                          "là giờ làm thêm sẽ được trả lương. Không có gì trên tab này làm thay "
+                          "đổi giờ làm hay lương của ai. Giờ theo múi giờ nơi làm việc của từng "
+                          "người, và màn hình xem ngày ghi rõ múi giờ đó.",
                 },
             },
             {
@@ -120,32 +131,32 @@ MANIFESTS = {
                           "everyone's hours: one line per person, one column per day, and the "
                           "Period total at the end. The bottom line adds up all the people that "
                           "match your filters.\n\nShow in each day chooses which number the table "
-                          "shows. For example Normal hours are the hours between punch in and "
-                          "punch out, and Recorded OT is overtime, the extra hours on top of a "
-                          "normal day. A small dot in a cell means that day needs a look. Press "
-                          "a cell to see the punches and any overtime requests behind it.\n\nThis "
-                          "table only shows hours. To type hours in or change them, press Edit "
-                          "weekly entries.",
+                          "shows. For example Normal hours are the hours between clock in and "
+                          "clock out, and Overtime worked is the extra time on top of a normal "
+                          "day. A small dot in a cell means that day needs a look. Press a cell "
+                          "to see that person's days, with clock times and the clock records "
+                          "behind them.\n\nThis table only shows hours. To type hours in or "
+                          "change them, press Edit weekly entries.",
                     'vi': "Trên màn hình, tab này có tên Bảng giờ làm. Đó là bảng giờ "
                           "làm của mọi người: mỗi người một dòng, mỗi ngày một cột, và cột "
                           "Period total (tổng cả kỳ) ở cuối. Dòng dưới cùng cộng tất cả những "
                           "người khớp với bộ lọc của bạn.\n\nÔ Show in each day chọn con số bảng "
                           "sẽ hiện. Ví dụ Normal hours là giờ làm từ lúc chấm vào đến lúc chấm "
-                          "ra, còn Recorded OT là giờ tăng ca, tức giờ làm thêm ngoài ngày làm "
-                          "bình thường. Một chấm nhỏ trong ô nghĩa là ngày đó cần xem lại. Bấm "
-                          "vào một ô để xem các lượt chấm và yêu cầu tăng ca của ngày đó.\n\nBảng "
-                          "này chỉ để xem giờ. Muốn nhập hoặc sửa giờ, hãy bấm Edit weekly "
-                          "entries (nhập giờ theo tuần).",
+                          "ra, còn Overtime worked (làm thêm đã làm) là giờ làm thêm ngoài ngày "
+                          "làm bình thường. Một chấm nhỏ trong ô nghĩa là ngày đó cần xem lại. "
+                          "Bấm vào một ô để xem các ngày của người đó, kèm giờ chấm công và các "
+                          "lượt chấm.\n\nBảng này chỉ để xem giờ. Muốn nhập hoặc sửa giờ, hãy "
+                          "bấm Edit weekly entries (nhập giờ theo tuần).",
                 },
                 'example': {
-                    'en': "You choose Month for December 2026, and Show in each day: Recorded "
-                          "OT. Minh's line shows 2 on 3 December and 3 on 10 December, and a "
+                    'en': "You choose Month for December 2026, and Show in each day: Overtime "
+                          "worked. Minh's line shows 2 on 3 December and 3 on 10 December, and a "
                           "Period total of 5. Minh's cell for 15 December has a dot. You press "
-                          "it and read \"Missing check-out\".",
-                    'vi': "Bạn chọn Month cho tháng 12/2026, và ở Show in each day chọn Recorded "
-                          "OT. Dòng của Minh hiện 2 vào ngày 3/12 và 3 vào ngày 10/12, và Period "
+                          "it and read \"No clock-out\".",
+                    'vi': "Bạn chọn Month cho tháng 12/2026, và ở Show in each day chọn Overtime "
+                          "worked. Dòng của Minh hiện 2 vào ngày 3/12 và 3 vào ngày 10/12, và Period "
                           "total là 5. Ô ngày 15/12 của Minh có một chấm. Bạn bấm vào và đọc "
-                          "dòng \"Missing check-out\" (thiếu giờ ra).",
+                          "dòng \"No clock-out\" (không có giờ ra).",
                 },
                 'note_kind': 'mistake',
                 'note': {

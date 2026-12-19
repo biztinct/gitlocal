@@ -241,16 +241,12 @@ class PbWfLock(models.Model):
         """
         if not dt_utc:
             return False
-        cache = _cache if _cache is not None else {}
-        tzinfo = cache.get(employee.id)
-        if tzinfo is None:
-            try:
-                tzinfo = pytz.timezone(
-                    employee.tz or employee.company_id.resource_calendar_id.tz
-                    or 'UTC')
-            except Exception:
-                tzinfo = pytz.UTC
-            cache[employee.id] = tzinfo
+        # TIMESHEETS stage 3 fix round 1: the ONE zone helper (the person's
+        # attendance rules' zone when they have rules, else their own zone,
+        # else the work schedule's, else UTC) — the same day the Week Grid,
+        # the Timeline and pay count the punch under. Before, this kept its own
+        # copy of the old order (person → company schedule → UTC).
+        tzinfo = self.env['hr.attendance']._pb_local_tz(employee, _cache)
         return pytz.UTC.localize(dt_utc).astimezone(tzinfo).date()
 
     # ==================================================================

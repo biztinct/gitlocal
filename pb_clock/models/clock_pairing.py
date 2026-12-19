@@ -39,6 +39,8 @@ from datetime import datetime, timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
+from odoo.addons.pb_time_hub.models.time_format import day_label
+
 from . import clock_code
 
 _logger = logging.getLogger(__name__)
@@ -499,7 +501,7 @@ class PbClockPairing(models.AbstractModel):
         if 'pb.wf.lock' in self.env:
             for day in self.env['pb.wf.lock'].sudo()._locked_dates(
                     emp.company_id, dates):
-                out[day] = _("Not applied: %s is closed.") % day.strftime('%d %b %Y')
+                out[day] = _("Not applied: %s is closed.") % day_label(self.env, day)
         if 'pb.timesheet.freeze' in self.env:
             frozen = self.env['pb.timesheet.freeze'].sudo().frozen_map(
                 [(emp.id, d) for d in dates])
@@ -508,7 +510,7 @@ class PbClockPairing(models.AbstractModel):
                     _("Not applied: the week of %s has been approved.")
                     if packet.state == 'approved' else
                     _("Not applied: the week of %s is waiting for approval."))
-                    % packet.week_start.strftime('%d %b'))
+                    % day_label(self.env, packet.week_start))
         if 'hr.attendance.correction' in self.env:
             corrs = self.env['hr.attendance.correction'].sudo().search([
                 ('employee_id', '=', emp.id), ('date', 'in', dates),

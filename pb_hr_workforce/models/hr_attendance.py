@@ -29,15 +29,32 @@ class HrAttendance(models.Model):
     #  check-in (23:30 UTC the day before) landed on the previous day — and on
     #  the previous WEEK on a Monday. Device punches make that the common case.
     #
-    #  The tz order is IDENTICAL to `pb.wf.lock._local_day`
-    #  (pb_close/models/wf_lock.py): employee tz → company calendar tz → UTC.
-    #  These helpers live here, the lowest module in the attendance chain, so
-    #  every caller above (pb_attendance_flow, pb_time_hub, pb_timesheet_approval,
-    #  pb_clock) can use the one answer.
+    #  THE ZONE (TIMESHEETS stage 3 fix round 1 — "the screen shows what pay
+    #  uses"). This is the ONE zone of a person's clock times: the day a punch
+    #  counts under, every Timesheets screen, the Excel file, the week entry
+    #  form, file import, the Exceptions fix times and the zone words. Order:
+    #    1. the person's attendance rules' zone — added by pb_attendance_policy
+    #       (`hr.attendance._pb_local_tz` override there), the zone pay reads
+    #       first (`pb.clock.payroll._tz`);
+    #    2. the person's own zone;
+    #    3. the person's work schedule zone, then the company work schedule
+    #       zone (only reachable when the person's zone is empty — the field is
+    #       required, so in practice never);
+    #    4. UTC. A junk zone name is UTC. Never the viewer's zone.
+    #  Steps 2–4 are pay's own fallback (`_pb_shift_tzname`) minus its "signed
+    #  in user" step. `pb.wf.lock._local_day` (pb_close) calls this helper, so
+    #  the CLOSE lock guards the same day. These helpers live here, the lowest
+    #  module in the attendance chain, so every caller above
+    #  (pb_attendance_flow, pb_time_hub, pb_timesheet_approval, pb_clock,
+    #  pb_close) uses the one answer.
     # ------------------------------------------------------------------
     @api.model
     def _pb_local_tz(self, employee, _cache=None):
-        """The pytz zone that defines `employee`'s calendar day."""
+        """The pytz zone that defines `employee`'s calendar day and in which
+        their clock times are shown.
+
+        `_cache` is a dict the caller keeps across a loop: one lookup per
+        person, never one per row."""
         cache = _cache if _cache is not None else {}
         key = employee.id if employee else 0
         tzinfo = cache.get(key)
@@ -46,7 +63,8 @@ class HrAttendance(models.Model):
             if employee:
                 try:
                     emp = employee.sudo()
-                    name = emp.tz or emp.company_id.resource_calendar_id.tz
+                    name = (emp.tz or emp.resource_calendar_id.tz
+                            or emp.company_id.resource_calendar_id.tz)
                 except Exception:  # noqa: BLE001 — a vanished id reads as UTC
                     name = False
             try:

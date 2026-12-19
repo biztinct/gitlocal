@@ -19,7 +19,6 @@ redirect loop or a 500 (T1).
 from odoo import _, http
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
-from odoo.tools.misc import format_date
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
 from ..models.ess_workforce import LEAVE_DOC_MAX, LEAVE_DOC_MAX_BYTES
@@ -141,13 +140,35 @@ class PbEssWorkforcePortal(CustomerPortal):
             'flash': flash,
         })
 
+    @staticmethod
+    def _picked_time(post, key):
+        """The fix form's picked time ("07:30 AM" as hour / minutes / AM-PM
+        boxes) → the "HH:MM" 24-hour wire value `request_fix` reads. All
+        three blank = no time. TIMESHEETS S3 fix round 1. An older form that
+        still posts a typed "HH:MM" box keeps working."""
+        h = (post.get('%s_h' % key) or '').strip()
+        m = (post.get('%s_m' % key) or '').strip()
+        ap = (post.get('%s_ap' % key) or '').strip().upper()
+        if not (h or m or ap):
+            return post.get(key)
+        try:
+            hour, minute = int(h), int(m or 0)
+        except ValueError:
+            hour = minute = -1
+        if ap not in ('AM', 'PM') or not 1 <= hour <= 12 or not 0 <= minute <= 59:
+            if key == 'check_in':
+                raise UserError(_("Pick the hour and AM or PM for the clock-in time."))
+            raise UserError(_("Pick the hour and AM or PM for the clock-out time."))
+        return '%02d:%02d' % (hour % 12 + (12 if ap == 'PM' else 0), minute)
+
     @http.route(['/my/work/timesheet/fix'], type='http', auth='user',
                 website=True, methods=['POST'])
     def portal_my_work_fix(self, **post):
         try:
             res = self._ess().request_fix(
                 post.get('day'), post.get('reason'),
-                post.get('check_in'), post.get('check_out'))
+                self._picked_time(post, 'check_in'),
+                self._picked_time(post, 'check_out'))
         except _ERRORS as e:
             return self._error_page('work_timesheet', e, '/my/work/timesheet')
         done = {'submitted': 'fix_sent', 'approved': 'fix_applied'}.get(
@@ -284,8 +305,7 @@ class PbEssWorkforcePortal(CustomerPortal):
             # ONE sentence, one msgid (W80.2): the day and the time are values
             stale = _("You are still clocked in from %(day)s at %(time)s. Clock "
                       "out now, then ask your manager to fix that day.",
-                      day=format_date(request.env, clock.get('since_date'),
-                                      date_format='EEEE d MMMM'),
+                      day=clock.get('since_day_label') or '',
                       time=clock.get('since_label') or '')
         return request.render('pb_ess_workforce.portal_my_work_clock', {
             'page_name': 'work_clock',

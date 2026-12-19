@@ -31,6 +31,8 @@ import pytz
 
 from odoo import _, api, fields, models
 
+from odoo.addons.pb_time_hub.models.time_format import clock_label, day_label
+
 _logger = logging.getLogger(__name__)
 
 KINDS = [
@@ -448,14 +450,16 @@ class PbClockAlert(models.Model):
         tz = self._tz()
         local = pytz.UTC.localize(dt).astimezone(tz)
         today = pytz.UTC.localize(now).astimezone(tz).date()
+        # TIMESHEETS S3: "07:30 AM" and "Mon 14 Dec", the one format
+        clock = clock_label(local.hour * 60 + local.minute)
         if local.date() == today:
-            text = local.strftime('%H:%M')
+            text = clock
         elif local.date() == today - timedelta(days=1):
-            text = _("yesterday %s") % local.strftime('%H:%M')
+            text = _("yesterday %s") % clock
         elif (today - local.date()).days < 7:
-            text = local.strftime('%a %H:%M')
+            text = '%s %s' % (day_label(self.env, local.date()), clock)
         else:
-            text = local.strftime('%d %b')
+            text = day_label(self.env, local.date())
         company_tz = self.company_id.resource_calendar_id.tz or 'UTC'
         if self.device_id and self.device_id.tz and self.device_id.tz != company_tz:
             city = self.device_id.tz.split('/')[-1].replace('_', ' ')
@@ -520,7 +524,7 @@ class PbClockAlert(models.Model):
         return dict(KINDS).get(k, k)
 
     def _day_label(self):
-        return self.day.strftime('%a %d %b') if self.day else ''
+        return day_label(self.env, self.day) if self.day else ''
 
     # ================================================================ readers
     @api.model

@@ -51,6 +51,8 @@ import pytz
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from odoo.addons.pb_time_hub.models.time_format import clock_label, day_label
+
 # How far the schedule page looks: the current week and the next one. Past
 # shifts inside the current week stay visible (read-only) — an employee needs to
 # see the week they are IN, not the week they have left.
@@ -117,18 +119,28 @@ class PbEssWorkforce(models.AbstractModel):
     @api.model
     def _tzinfo(self, emp):
         """The employee's wall clock (W63): a shift stored in UTC has to be read
-        back where the person works, or an 08:00 Vietnamese shift reads 01:00."""
-        name = (emp.tz if emp else None) or self.env.user.tz or 'UTC'
-        try:
-            return pytz.timezone(name)
-        except Exception:                                     # pragma: no cover
-            return pytz.UTC
+        back where the person works, or an 08:00 Vietnamese shift reads 01:00.
+
+        TIMESHEETS S3 — the one zone rule: the person's zone, then the
+        company work schedule's, then UTC (``hr.attendance._pb_local_tz``), the
+        same zone that decides which day a clock record counts on. Never the
+        viewer's own setting."""
+        return self.env['hr.attendance']._pb_local_tz(emp)
 
     @api.model
     def _hhmm(self, dt_utc, tzinfo):
         if not dt_utc:
             return ''
-        return pytz.UTC.localize(dt_utc).astimezone(tzinfo).strftime('%H:%M')
+        local = pytz.UTC.localize(dt_utc).astimezone(tzinfo)
+        return clock_label(local.hour * 60 + local.minute)   # S3: 07:30 AM
+
+    @api.model
+    def _when_label(self, local, today=None):
+        """'Mon 14 Dec, 07:30 AM' — the one date and clock format (S3).
+        The year shows only when it is not this year."""
+        today = today or fields.Date.context_today(self)
+        return '%s, %s' % (day_label(self.env, local.date(), local.year != today.year),
+                           clock_label(local.hour * 60 + local.minute))
 
     @api.model
     def _monday(self, day=False):
@@ -347,12 +359,25 @@ class PbEssWorkforce(models.AbstractModel):
                             <= fields.Date.context_today(self))
         data['prev_week'] = (first - timedelta(days=7)).isoformat()
         data['next_week'] = (first + timedelta(days=7)).isoformat()
+        # TIMESHEETS S3: the week header in words, not ISO dates
+        last = first + timedelta(days=6)
+        data['week_label'] = '%s – %s' % (
+            day_label(self.env, first, first.year != last.year),
+            day_label(self.env, last, True))
+        states = dict(Corr._fields['state']._description_selection(self.env))
+        for d in data['days']:
+            if d['fix']:
+                d['fix']['state_label'] = states.get(d['fix']['state'], '')
         # TIMESHEETS S1 fix round 2: who a fix to my own day goes to, so the
         # form says it truly. My manager, when I have one with a login who is
         # not me; otherwise HR (the default approval route's own rule).
         mgr = emp.sudo().parent_id.user_id
         data['fix_to_manager'] = bool(mgr and mgr.active
                                       and mgr != self.env.user)
+        # TIMESHEETS S3 fix round 1: the zone the fix times are read in (the
+        # one zone rule — the zone pay uses), said once under the form
+        data['zone_label'] = self.env['pb.attendance.flow']._zone_label(
+            self._tzinfo(emp), fields.Date.context_today(self))
         return data
 
     @api.model
@@ -1300,14 +1325,16 @@ class PbEssWorkforce(models.AbstractModel):
         today_minutes = week[-1]['minutes']
         open_minutes = self._clock_minutes(open_att, now) if open_att else 0
 
-        since = since_label = since_date = ''
+        since = since_label = since_date = since_day_label = ''
         since_ms = 0
         since_days_ago = 0
         if open_att:
             since_local = local(open_att.check_in)
             since = since_local.isoformat()
-            since_label = since_local.strftime('%H:%M')
+            since_label = clock_label(since_local.hour * 60 + since_local.minute)
             since_date = since_local.date().isoformat()
+            since_day_label = day_label(self.env, since_local.date(),
+                                        since_local.year != today.year)
             since_ms = int(pytz.UTC.localize(open_att.check_in).timestamp() * 1000)
             since_days_ago = (today - since_local.date()).days
 
@@ -1320,9 +1347,11 @@ class PbEssWorkforce(models.AbstractModel):
             when_local = local(when)
             last_punch = {
                 'kind': kind,
-                'when': when_local.strftime('%H:%M'),
+                'when': clock_label(when_local.hour * 60 + when_local.minute),
                 'iso': when_local.isoformat(),
                 'date': when_local.date().isoformat(),
+                'date_label': day_label(self.env, when_local.date(),
+                                        when_local.year != today.year),
                 'is_today': when_local.date() == today,
             }
 
@@ -1348,6 +1377,7 @@ class PbEssWorkforce(models.AbstractModel):
             'since': since,
             'since_label': since_label,
             'since_date': since_date,
+            'since_day_label': since_day_label,
             'since_ms': since_ms,
             'since_days_ago': since_days_ago,
             'open_attendance_id': open_att.id or False,
@@ -1355,8 +1385,8 @@ class PbEssWorkforce(models.AbstractModel):
             'open_minutes': open_minutes,
             'open_seconds': max(0, int((now - open_att.check_in).total_seconds())) if open_att else 0,
             'session': {
-                'started': local(session.check_in).strftime('%d %b %Y, %H:%M:%S'),
-                'ended': local(session.check_out).strftime('%d %b %Y, %H:%M:%S') if session.check_out else '',
+                'started': self._when_label(local(session.check_in), today),
+                'ended': self._when_label(local(session.check_out), today) if session.check_out else '',
                 'start_location': location('in'),
                 'end_location': location('out') if session.check_out else None,
             } if session else None,

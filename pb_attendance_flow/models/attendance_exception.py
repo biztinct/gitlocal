@@ -256,13 +256,8 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
         tz_cache = {}
 
         def local_day(emp, dt_utc):
-            tzinfo = tz_cache.get(emp.id)
-            if tzinfo is None:
-                try:
-                    tzinfo = pytz.timezone(emp.tz or 'UTC')
-                except Exception:
-                    tzinfo = pytz.UTC
-                tz_cache[emp.id] = tzinfo
+            # TIMESHEETS S3: the one zone rule (person → company schedule → UTC)
+            tzinfo = self.env['hr.attendance']._pb_local_tz(emp, tz_cache)
             return pytz.UTC.localize(dt_utc).astimezone(tzinfo).date()
 
         att_days = defaultdict(list)  # (emp_id, iso) -> [attendance]

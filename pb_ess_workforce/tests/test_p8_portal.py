@@ -56,8 +56,9 @@ class TestP8Portal(EssWorkforceCase):
         data = self._as(self.user_a).get_my_schedule()
         card = [s for w in data['weeks'] for d in w['days'] for s in d['shifts']
                 if s['id'] == shift.id][0]
-        self.assertEqual(card['start'], '08:00')
-        self.assertEqual(card['end'], '17:00')
+        # S3: the one clock format
+        self.assertEqual(card['start'], '08:00 AM')
+        self.assertEqual(card['end'], '05:00 PM')
 
     # ----------------------------------------------------------- timesheet
     def test_my_week_uses_the_hubs_arithmetic_for_my_own_employee(self):

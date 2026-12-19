@@ -64,17 +64,19 @@ class AttendanceWeekEntry(models.TransientModel):
         return d - timedelta(days=d.weekday())
 
     @api.model
-    def _emp_tz(self, emp):
-        # working-schedule tz first (§5.3), then the company schedule, then the
-        # employee resource tz, then the requesting user's tz, finally UTC.
-        cal = emp.resource_calendar_id or emp.company_id.resource_calendar_id
-        name = ((cal.tz if cal else False) or emp.tz
-                or self.env.user.tz or 'UTC')
-        try:
-            timezone(name)
-        except UnknownTimeZoneError:
-            name = 'UTC'
-        return name
+    def _emp_tz(self, emp, _cache=None):
+        """The zone name a person's clock times are shown and typed in.
+
+        TIMESHEETS stage 3, ONE zone rule: this is `hr.attendance._pb_local_tz`
+        (the person's attendance rules' zone when pb_attendance_policy is
+        installed → the person's zone → work schedule zone → UTC), the same
+        zone that decides which day a clock record counts under and the zone
+        pay reads. It never falls back to the viewer's zone. Before stage 3
+        this read the work schedule's zone first and the viewer's zone as a
+        fallback, so a time could be shown in one zone and counted in another.
+        `_cache`: see `_pb_local_tz`.
+        """
+        return self.env['hr.attendance']._pb_local_tz(emp, _cache).zone or 'UTC'
 
     @api.model
     def _att_token(self, recs):

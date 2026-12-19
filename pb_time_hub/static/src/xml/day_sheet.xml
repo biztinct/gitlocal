@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <!-- TIMESHEETS S3: the day sheet (and, with a person, the one-person view) -->
+  <t t-name="pb_time_hub.DaySheet">
+    <WfDrawer title="title" subtitle="subtitle" wide="true" trapFocus="true"
+              ariaLabel="isPerson ? title : (state.data ? state.data.title : '')"
+              onClose="() => this.close()">
+      <t t-set-slot="head">
+        <div class="pbdy-nav" t-if="!isPerson">
+          <button class="pbdy-arrow" t-att-disabled="!stepDay(-1)"
+                  t-att-aria-label="prevAria"
+                  t-att-title="state.data and state.data.prev_label"
+                  t-on-click="() => this.goDay(this.stepDay(-1))"><t t-out="ic('chevronLeft', 16)"/></button>
+          <button class="pbdy-arrow" t-att-disabled="!stepDay(1)"
+                  t-att-aria-label="nextAria"
+                  t-att-title="state.data and state.data.next_label"
+                  t-on-click="() => this.goDay(this.stepDay(1))"><t t-out="ic('chevron', 16)"/></button>
+        </div>
+        <button class="pbdy-back" t-if="isPerson and state.back" t-on-click="() => this.backToDay()">
+          <t t-out="ic('chevronLeft', 14)"/><t t-esc="backLabel"/>
+        </button>
+      </t>
+
+      <div class="pbdy">
+        <!-- the zone, once per screen -->
+        <div class="pbdy-zone" t-if="state.data"><t t-out="ic('clock', 13)"/><span t-esc="state.data.zone_line"/></div>
+
+        <!-- error -->
+        <div class="pbdy-state pbdy-state--error" t-if="state.error and !state.busy" role="alert">
+          <t t-out="ic('triangleAlert', 22)"/>
+          <b>This day could not be opened</b>
+          <span t-esc="state.error"/>
+          <button class="pbim-btn primary" t-on-click="() => this.load()">Try again</button>
+        </div>
+
+        <!-- loading skeleton -->
+        <div class="pbdy-skel" t-elif="state.busy and !state.data" role="status" aria-label="Loading the day">
+          <div class="pbdy-skel__row" t-foreach="[1,2,3,4,5,6]" t-as="i" t-key="i"><i/><i/><i/><i/></div>
+        </div>
+
+        <t t-elif="state.data">
+          <!-- person view: the six hour totals -->
+          <div class="pbdy-six pbdy-six--top" t-if="isPerson">
+            <div t-foreach="measures" t-as="m" t-key="m.key"><b t-esc="fmt(state.data.totals[m.key])"/><span t-esc="m.label"/></div>
+          </div>
+
+          <!-- day view: filter chips + search -->
+          <div class="pbdy-tool" t-if="!isPerson">
+            <div class="pbdy-chips" role="group" aria-label="Show">
+              <button t-foreach="chips" t-as="c" t-key="c.key"
+                      t-attf-class="pbdy-chip t-{{ c.tone or 'p' }} {{ state.filter === c.key ? 'is-on' : '' }}"
+                      t-att-aria-pressed="state.filter === c.key ? 'true' : 'false'"
+                      t-on-click="() => this.setFilter(c.key)">
+                <span t-esc="c.label"/><b t-esc="c.n"/>
+              </button>
+            </div>
+            <label class="pbdy-search"><t t-out="ic('search', 14)"/>
+              <input t-ref="search" type="search" placeholder="Find a person" aria-label="Find a person by name"
+                     t-att-value="state.q" t-on-input="onSearch"/>
+            </label>
+            <span class="pbdy-totals">
+              <t t-foreach="totalsLine" t-as="t" t-key="t.key"><span><t t-esc="t.label"/> <b t-esc="t.v"/></span></t>
+            </span>
+          </div>
+
+          <!-- empty day -->
+          <div class="pbdy-state" t-if="!state.data.rows.length">
+            <t t-out="ic('calendar', 24)"/>
+            <b>Nobody on this day</b>
+            <span>Nobody was on the roster or clocked in on <t t-esc="state.data.title"/>.</span>
+            <button class="pbim-btn outline" t-if="state.data.next" t-on-click="() => this.goDay(this.stepDay(1))">Next day</button>
+          </div>
+
+          <div class="pbdy-rows" t-else="" t-att-aria-busy="state.busy ? 'true' : 'false'">
+            <div class="pbdy-head" aria-hidden="true">
+              <span t-if="isPerson">Day</span><span t-else="">Person</span><span>Shift</span><span>Clock in</span><span>Clock out</span>
+              <span class="pbdy-axis"><i t-foreach="ticks" t-as="k" t-key="k.m" t-att-style="k.style" t-esc="k.label"/></span>
+              <span class="r">Normal</span><span class="r">Overtime</span><span>Status</span><span/>
+            </div>
+
+            <div class="pbdy-state pbdy-state--small" t-if="!filtered.length">
+              <b>Nobody in this group</b><span>Pick another chip or clear the search.</span>
+            </div>
+
+            <div t-foreach="shown" t-as="r" t-key="r.key" class="pbdy-row"
+                 t-att-class="{ 'is-open': state.open[r.key], 'is-quiet': r.kind !== 'work' }">
+              <div class="pbdy-main" t-on-click="(ev) => this.rowClick(ev, r)">
+                <div class="pbdy-who">
+                  <span class="pbdy-av" aria-hidden="true" t-esc="isPerson ? r.date.slice(8) : r.initials"/>
+                  <span class="pbdy-who__t">
+                    <button t-if="!isPerson" class="pbdy-name" t-on-click="() => this.openPerson(r)"
+                            t-att-title="seeLabel(r)" t-esc="r.name"/>
+                    <b t-else="" class="pbdy-name pbdy-name--day" t-esc="r.day_label"/>
+                    <small><t t-if="!isPerson" t-esc="r.department"/><t t-if="r.show_zone"><t t-if="!isPerson and r.department"> · </t><t t-esc="r.zone_label"/></t></small>
+                  </span>
+                </div>
+                <div class="pbdy-shift">
+                  <t t-if="r.shift"><b t-esc="r.shift.name"/><small><t t-esc="r.shift.start"/> – <t t-esc="r.shift.end"/><sup t-if="r.shift.next_day" title="Next day">+1</sup></small></t>
+                  <small t-else="">No shift</small>
+                </div>
+                <t t-if="r.kind === 'work'">
+                  <span class="pbdy-tm pbdy-tm--in" t-att-class="{ 'is-miss': !r.clock_in and r.flags.missing }">
+                    <small class="pbdy-tm__k">In</small>
+                    <t t-if="r.clock_in"><t t-esc="r.clock_in"/><sup t-if="r.in_next_day" title="Next day">+1</sup></t>
+                    <t t-elif="r.flags.missing">Missing</t><t t-else="">—</t>
+                  </span>
+                  <span class="pbdy-tm pbdy-tm--out" t-att-class="{ 'is-miss': !r.clock_out and r.flags.missing }">
+                    <small class="pbdy-tm__k">Out</small>
+                    <t t-if="r.clock_out"><t t-esc="r.clock_out"/><sup t-if="r.out_next_day" title="Next day">+1</sup></t>
+                    <t t-elif="r.flags.missing">Missing</t><t t-elif="r.open">Still in</t><t t-else="">—</t>
+                  </span>
+                  <div class="pbdy-rb" t-att-title="barTitle(r)" role="img" t-att-aria-label="barTitle(r) or 'No clock times'">
+                    <i t-if="r.shift" class="pbdy-rb__sh" t-att-style="barStyle(r.shift.s, r.shift.e)"/>
+                    <i t-foreach="r.parts" t-as="p" t-key="p_index" t-attf-class="pbdy-rb__{{ p.t }}" t-att-style="barStyle(p.s, p.e)"/>
+                  </div>
+                </t>
+                <t t-else="">
+                  <span class="pbdy-tm pbdy-tm--none pbdy-tm--in">—</span><span class="pbdy-tm pbdy-tm--none pbdy-tm--out">—</span>
+                  <div class="pbdy-tagline"><span class="pbdy-tag" t-att-class="'k-' + r.kind" t-esc="r.tag"/></div>
+                </t>
+                <span class="pbdy-hn" t-att-class="{ z: !(r.hours and r.hours.normal) }" t-esc="r.pending_update ? '—' : hoursCell(r, 'normal')"/>
+                <span class="pbdy-hn o" t-att-class="{ z: !(r.hours and r.hours.overtime) }" t-esc="r.pending_update ? '—' : hoursCell(r, 'overtime')"/>
+                <span class="pbdy-st">
+                  <span t-if="r.status.label" class="pbdy-pill" t-att-class="'t-' + r.status.tone" t-esc="r.status.label"/>
+                  <span t-if="r.leave_tag" class="pbdy-pill t-teal" t-esc="r.leave_tag"/>
+                  <button t-if="r.exception and props.onOpenExceptions" class="pbdy-link"
+                          t-on-click="() => this.fixOnExceptions(r)">Fix on Exceptions</button>
+                </span>
+                <button class="pbdy-chev" t-att-aria-expanded="state.open[r.key] ? 'true' : 'false'"
+                        t-att-aria-label="expandLabel(r)" t-att-title="expandLabel(r)"
+                        t-on-click="() => this.toggle(r)"><t t-out="ic(state.open[r.key] ? 'chevronUp' : 'chevronDown', 15)"/></button>
+              </div>
+
+              <div class="pbdy-more" t-if="state.open[r.key]">
+                <div>
+                  <h4>Clock records</h4>
+                  <p class="pbdy-muted" t-if="!r.events.length">No clock records on this day.</p>
+                  <div class="pbdy-punch" t-foreach="r.events" t-as="e" t-key="e.key" t-att-class="{ 'is-unused': !e.used }">
+                    <b t-esc="e.time"/><span class="pbdy-io" t-esc="eventDir(e)"/>
+                    <small><t t-esc="e.source"/><t t-if="e.next_day"> · next day</t></small>
+                  </div>
+                  <p class="pbdy-muted pbdy-shiftline" t-if="r.shift">Shift: <t t-esc="r.shift.name"/> · <t t-esc="r.shift.start"/> – <t t-esc="r.shift.end"/><t t-if="r.shift.next_day"> · next day</t></p>
+                </div>
+                <div>
+                  <h4>Hours</h4>
+                  <p class="pbdy-muted" t-if="r.pending_update">These hours need a look after a rule change. They are not counted yet.</p>
+                  <div class="pbdy-six" t-else="">
+                    <div t-foreach="measures" t-as="m" t-key="m.key"><b t-esc="r.hours ? fmt(r.hours[m.key]) : '—'"/><span t-esc="m.label"/></div>
+                  </div>
+                </div>
+                <div>
+                  <h4>Overtime</h4>
+                  <p class="pbdy-muted" t-if="!r.requests.length">No overtime on this day.</p>
+                  <div class="pbdy-req" t-foreach="r.requests" t-as="q" t-key="q.key">
+                    <b><t t-esc="q.kind"/> · <t t-esc="fmt(q.hours)"/> h</b>
+                    <span class="pbdy-pill" t-att-class="q.state === 'approved' ? 't-ok' : 't-warn'" t-esc="q.state_label"/>
+                  </div>
+                  <t t-if="r.issues.length">
+                    <h4 class="pbdy-h4gap">Needs a look</h4>
+                    <p class="pbdy-issue" t-foreach="r.issues" t-as="x" t-key="x_index" t-esc="x"/>
+                  </t>
+                  <button t-if="!isPerson" class="pbdy-link pbdy-link--gap" t-on-click="() => this.openPerson(r)">
+                    <t t-out="ic('user', 13)"/>See <t t-esc="r.name"/> for the whole period</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pbdy-moreBtn" t-if="more">
+              <button class="pbim-btn outline" t-on-click="() => this.showMore()"><t t-esc="moreLabel"/></button>
+              <span><t t-esc="shown.length"/> of <t t-esc="filtered.length"/> shown</span>
+            </div>
+          </div>
+
+          <div class="pbdy-legend" aria-hidden="true">
+            <span><i class="lg-sh"/>Shift</span><span><i class="lg-w"/>Worked</span><span><i class="lg-ot"/>Overtime</span>
+            <span><i class="lg-night"/>Night hours</span><span><i class="lg-late"/>Late or left early</span>
+            <span class="pbdy-keys" t-if="!isPerson"><kbd>←</kbd> <kbd>→</kbd> day before / after · <kbd>/</kbd> find · <kbd>Esc</kbd> close</span>
+          </div>
+        </t>
+      </div>
+    </WfDrawer>
+  </t>
+</templates>

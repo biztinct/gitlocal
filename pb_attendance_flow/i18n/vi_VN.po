@@ -1337,13 +1337,13 @@ msgstr "nhập khẩu trong tháng này"
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
 msgid "late this week"
-msgstr "cuối tuần này"
+msgstr "đi muộn trong tuần này"
 
 #. module: pb_attendance_flow
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "m"
-msgstr "tôi"
+msgstr "ph"
 
 #. module: pb_attendance_flow
 #. odoo-javascript
@@ -2602,14 +2602,14 @@ msgstr "Đã đánh dấu %s"
 #. module: pb_attendance_flow
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
-msgid "Times follow each person's work schedule: %s"
-msgstr "Giờ theo lịch làm việc của từng người: %s"
+msgid "Times follow each person's work zone: %s"
+msgstr "Giờ theo múi giờ nơi làm việc của từng người: %s"
 
 #. module: pb_attendance_flow
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
-msgid "Times follow each person's work schedule. People here are in %s time zones, so each row shows its zone."
-msgstr "Giờ theo lịch làm việc của từng người. Những người ở đây thuộc %s múi giờ, nên mỗi dòng ghi rõ múi giờ của mình."
+msgid "Times follow each person's work zone. People here are in %s time zones, so each row shows its zone."
+msgstr "Giờ theo múi giờ nơi làm việc của từng người. Những người ở đây thuộc %s múi giờ, nên mỗi dòng ghi rõ múi giờ của mình."
 
 #. module: pb_attendance_flow
 #. odoo-javascript
@@ -3572,3 +3572,73 @@ msgstr "Ngày này là ngày lễ nên vẫn được trả lương. Không cầ
 #: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
 msgid "You cannot undo this."
 msgstr "Bạn không thể hoàn tác việc này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "%(names)s +%(count)s more"
+msgstr "%(names)s và %(count)s người khác"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "By hand"
+msgstr "Nhập tay"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Clock in for %(name)s, %(day)s"
+msgstr "Giờ vào của %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Clock out for %(name)s, %(day)s"
+msgstr "Giờ ra của %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "From a file"
+msgstr "Từ tệp"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Phone"
+msgstr "Điện thoại"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Raised by"
+msgstr "Người tạo"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Started from the Exceptions list"
+msgstr "Tạo từ danh sách Ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid ""
+"That time does not exist, or happens twice, on this day because the clocks "
+"moved. Pick another time."
+msgstr ""
+"Giờ này không có, hoặc có hai lần, trong ngày này vì đồng hồ được chỉnh. Hãy"
+" chọn giờ khác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "The system"
+msgstr "Hệ thống"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Time clock"
+msgstr "Máy chấm công"

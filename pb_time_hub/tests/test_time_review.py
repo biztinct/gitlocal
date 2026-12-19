@@ -101,7 +101,7 @@ class TestTimeReview(TransactionCase):
                 if v is None: return None
                 return strings[int(v.text)] if c.attrib.get('t') == 's' else float(v.text)
             for n in range(1, 10):
-                self.assertEqual(value(cells(n)['A2']), 'Period: 01 Nov 2026 to 03 Nov 2026')
+                self.assertEqual(value(cells(n)['A2']), 'Period: Sun 1 Nov 2026 to Tue 3 Nov 2026')
             regular, ot = cells(6), cells(7)
             self.assertEqual(value(ot['F5']), '02 Nov')
             self.assertEqual(value(ot['F6']), 'Mon')

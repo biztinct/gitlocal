@@ -68,7 +68,7 @@
             text-transform: uppercase; letter-spacing: .06em;
         }
         h1 { margin: 4px 0 2px; font-size: 26px; font-weight: 800; color: var(--pbim-ink, #1B1733); }
-        .sub { color: var(--muted); font-size: 13px; }
+        .sub { color: color-mix(in srgb, var(--muted) 75%, var(--pbim-ink, #1B1733)); font-size: 13px; }
         .sub .dot { margin: 0 7px; opacity: .5; }
         .sub .warn { color: var(--amber); font-weight: 600; }
     }
@@ -157,8 +157,9 @@
                      padding: 0 6px; font-weight: 700; font-size: 10.5px; }
         .detail { color: var(--muted); font-size: 12.5px; }
         .mins { font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 999px;
-                &.amber { background: var(--amber-s); color: var(--amber); }
-                &.rose { background: var(--rose-s); color: var(--rose); } }
+                // S3 contrast: the plain amber / rose read 2.9 and 3.9:1 on their tints
+                &.amber { background: var(--amber-s); color: color-mix(in srgb, var(--amber) 60%, var(--pbim-ink, #1B1733)); }
+                &.rose { background: var(--rose-s); color: var(--pbim-pink, #BE185D); } }
         .acts { display: flex; gap: 6px; }
     }
 
@@ -192,7 +193,8 @@
     // ------------------------------------------------------------ sub-head (composer/import)
     .pbaf-sub-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
         h1 { margin: 0; font-size: 22px; font-weight: 800; }
-        .sub { color: var(--muted); font-size: 13px; }
+        // S3 contrast: it sits on the page grey (4.4:1 with plain muted)
+        .sub { color: color-mix(in srgb, var(--muted) 75%, var(--pbim-ink, #1B1733)); font-size: 13px; }
         .sub .dot { margin: 0 7px; opacity: .5; }
         .badge { margin-left: 8px; }
     }
@@ -225,8 +227,9 @@
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm);
         cursor: pointer; transition: all .12s; background: #fff;
+        // S3: the source is already in words ("Time clock"), sentence case
         .src { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px;
-               color: var(--muted); text-transform: capitalize; }
+               color: var(--muted); }
         .src .shield { color: var(--cyan); }
         .tm { font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 600; }
         &:hover { border-color: var(--p); }
@@ -243,6 +246,9 @@
         &.active { background: var(--p); color: #fff; border-color: var(--p); }
     }
     .pbaf-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 16px; }
+    // TIMESHEETS S3: the composer's time pickers
+    .pbaf-pick { display: flex; flex-direction: column; gap: 5px; > span { font-size: 12px; font-weight: 600; color: var(--pbim-ink, #1B1733); } }
+    .pbaf-pick-note { grid-column: 1 / -1; font-size: 12px; color: var(--pbim-ink, #1B1733); }
     .pbaf-fields label, .pbaf-reason { display: flex; flex-direction: column; gap: 5px;
         span { font-size: 11.5px; font-weight: 600; color: var(--muted); } }
     .pbaf-reason { padding: 8px 16px 14px; }

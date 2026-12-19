@@ -22,7 +22,7 @@ import { addDays } from "@pb_wf_kit/js/wf_context_service";
 import { useFilterKit } from "@pb_filter_kit/js/filter_kit";
 import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
 import { ic as kic } from "@pb_import_kit/js/import_icons";
-import { WfTimeBox, clockLabel, wireTime } from "@pb_wf_kit/js/wf_time_picker";
+import { WfTimeBox, clockLabel, wireTime, dayLabel as oneDayLabel } from "@pb_wf_kit/js/wf_time_picker";
 
 const MODEL = "pb.attendance.flow";
 // FILTER wave 7: the corrections pipeline sits on the shared filter panel and
@@ -401,16 +401,11 @@ export class PbAttendanceFlow extends Component {
     }
 
     // ================================================ TIMESHEETS S1: fix on the row
-    /** Mon 9 Nov (the owner's date format), in the reader's language. */
-    dayLabel(iso) {
-        if (!iso) { return ""; }
-        const d = luxon.DateTime.fromISO(String(iso));
-        return d.isValid ? d.toFormat("ccc d LLL") : String(iso);
-    }
-    dayLong(iso) {
-        const d = luxon.DateTime.fromISO(String(iso));
-        return d.isValid ? d.toFormat("cccc d LLLL") : String(iso);
-    }
+    /** Mon 9 Nov (the owner's date format), in the reader's language.
+     *  TIMESHEETS S3 fix round 1 (N5): the one day formatter of the kit, so
+     *  this screen, the Timeline and the server write a date the same way. */
+    dayLabel(iso) { return oneDayLabel(iso); }
+    dayLong(iso) { return oneDayLabel(iso, false, true); }
     /** The row's identifier: person, day, kind AND its shift (or open
      *  punch). The server sends it; this is the same shape for a row it did
      *  not (one person may have two shifts on one day). */
@@ -1348,9 +1343,9 @@ export class PbAttendanceFlow extends Component {
     get zoneLine() {
         if (!this.zones.length) { return ""; }
         if (this.zones.length === 1) {
-            return _t("Times follow each person's work schedule: %s", this.zones[0]);
+            return _t("Times follow each person's work zone: %s", this.zones[0]);
         }
-        return _t("Times follow each person's work schedule. People here are in %s time zones, so each row shows its zone.", this.zones.length);
+        return _t("Times follow each person's work zone. People here are in %s time zones, so each row shows its zone.", this.zones.length);
     }
     get truncatedLine() {
         const d = this.state.data || {};
@@ -1400,18 +1395,52 @@ export class PbAttendanceFlow extends Component {
         this.state.composer.attendance_id = punchId;
         const p = (this.state.composer.day_punches || []).find((q) => q.id === punchId);
         if (p) {
-            this.state.composer.new_check_in = p.check_in;
-            this.state.composer.new_check_out = p.check_out;
+            this.state.composer.new_in_min = p.in_min ?? null;
+            this.state.composer.new_out_min = p.out_min ?? null;
         }
+    }
+
+    // TIMESHEETS S3: the draft composer's times are picked (WfTimeBox) in
+    // the person's own zone, as minutes from the local midnight of the day.
+    composerBox(which) {
+        const v = this.state.composer[which === "in" ? "new_in_min" : "new_out_min"];
+        return v === null || v === undefined ? null : ((v % 1440) + 1440) % 1440;
+    }
+    composerBoxLabel(which) {
+        const c = this.state.composer;
+        return which === "in"
+            ? _t("Clock in for %(name)s, %(day)s", { name: c.employee || "", day: c.date_label || "" })
+            : _t("Clock out for %(name)s, %(day)s", { name: c.employee || "", day: c.date_label || "" });
+    }
+    setComposerTime(which, minutes) {
+        const c = this.state.composer;
+        if (which === "in") {
+            c.new_in_min = minutes;
+        } else {
+            c.new_out_min = minutes;
+        }
+        // a clock out at or before the clock in is the next day (night shift)
+        if (c.new_out_min !== null && c.new_out_min !== undefined
+                && c.new_in_min !== null && c.new_in_min !== undefined) {
+            const out = ((c.new_out_min % 1440) + 1440) % 1440;
+            const inn = ((c.new_in_min % 1440) + 1440) % 1440;
+            c.new_in_min = inn;
+            c.new_out_min = out <= inn ? out + 1440 : out;
+        }
+    }
+    get composerNextDay() {
+        const c = this.state.composer;
+        return !!c && c.new_out_min !== null && c.new_out_min !== undefined && c.new_out_min >= 1440;
     }
 
     _composerVals() {
         const c = this.state.composer;
+        const local = (v) => (v === null || v === undefined ? false : v);
         return {
             correction_type: c.type,
             attendance_id: c.attendance_id || false,
-            new_check_in: c.new_check_in || false,
-            new_check_out: c.new_check_out || false,
+            new_in_local: local(c.new_in_min),
+            new_out_local: local(c.new_out_min),
             reason: c.reason || "",
             date: c.date || false,
         };

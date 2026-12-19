@@ -38,8 +38,15 @@ to leave, Mark as day off and Mark as absent.
 1.7.3 (TIMESHEETS stage 2, fix round 1): the Exceptions lesson says who may do
 what (line managers: Convert to leave for their team) and that a paid public
 holiday with no clock times is not asked about (en + vi).
+
+1.8.0 (TIMESHEETS stage 3): a click on a Timeline day opens the day sheet —
+one row per person on a shared time axis, the day's hours under the easier
+names, every raw clock record on demand — fed by ONE batched call
+(`pb.time.review.get_day(..., sheet=True)`). The same rows are the one-person
+view. Every clock time reads "07:30 AM" and every day "Mon 14 Dec"; the zone
+is always the one that decides the day (`hr.attendance._pb_local_tz`).
 """,
-    'version': '19.0.1.7.4',
+    'version': '19.0.1.8.1',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -62,6 +69,9 @@ holiday with no clock times is not asked about (en + vi).
         'web.assets_backend': [
             'pb_time_hub/static/src/scss/time_hub.scss',
             'pb_time_hub/static/src/js/timeline_lens.js',
+            'pb_time_hub/static/src/scss/day_sheet.scss',
+            'pb_time_hub/static/src/js/day_sheet.js',
+            'pb_time_hub/static/src/xml/day_sheet.xml',
             'pb_time_hub/static/src/js/time_review.js',
             'pb_time_hub/static/src/js/time_hub.js',
             'pb_time_hub/static/src/xml/time_review.xml',

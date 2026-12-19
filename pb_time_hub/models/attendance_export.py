@@ -8,6 +8,8 @@ from datetime import date, datetime, time, timedelta
 import pytz
 import xlsxwriter
 
+from .time_format import clock_label
+
 MEASURES = ('normal', 'overtime', 'excess', 'bonus', 'approved', 'night')
 LABELS = ('Normal hours', 'Overtime worked', 'Over the limit (estimate)',
           'Bonus hours approved', 'Overtime approved', 'Night hours')
@@ -15,6 +17,13 @@ CLOCKS = ['Punch-in', 'Punch-out', 'Out date', 'Roster start', 'Roster end', 'En
 DETAIL = ['Punch status', 'Roster status', 'Clock records', 'Saved attendance', 'Configured shifts']
 NAVY, GREEN, PURPLE = '#1A2546', '#006A67', '#4A4194'
 DURATION = '[h]:mm'
+
+
+def _file_day(value):
+    """'Thu 1 Oct 2026' — the Excel date cells' own `ddd d mmm yyyy`."""
+    names = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')
+    months = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
+    return '%s %d %s %d' % (names[value.weekday()], value.day, months[value.month - 1], value.year)
 
 
 def local_clock(utc, zone):
@@ -34,7 +43,7 @@ def clock_columns(day, cell, templates, zone, today, tomorrow):
     def show(stamp):
         if stamp is None:
             return '—'
-        label = stamp.strftime('%I:%M %p')
+        label = clock_label(stamp.hour * 60 + stamp.minute)   # the one format (S3)
         delta = (stamp.date() - day).days
         return label + (' (%+d)' % delta if delta else '')
 
@@ -84,7 +93,9 @@ def attendance_workbook(data, holidays, holiday_rows):
     book_file = io.BytesIO()
     book = xlsxwriter.Workbook(book_file, {'in_memory': True, 'strings_to_formulas': False,
                                           'strings_to_urls': False, 'strings_to_numbers': False})
-    period = '%s to %s' % tuple(date.fromisoformat(str(d)).strftime('%d %b %Y') for d in (start, end))
+    # fix round 1 (N7): the one date format, as the date cells show it
+    # ("Thu 1 Oct 2026"); the file is English like its headings
+    period = '%s to %s' % tuple(_file_day(date.fromisoformat(str(d))) for d in (start, end))
     periods = any(r.get('period') for r in rows)
     keys = ['code', 'name', 'department'] + (['period'] if periods else [])
     ids = ['Employee code', 'Employee', 'Department'] + (['Employment period'] if periods else [])
@@ -103,13 +114,13 @@ def attendance_workbook(data, holidays, holiday_rows):
              for color in (NAVY, GREEN, PURPLE)}
     head = heads[NAVY]
     normal = [style(bg, NAVY, text_wrap=True) for bg in ('#FFFFFF', '#F3F5FA')]
-    dates = [style(bg, NAVY, num_format='dd mmm yyyy', align='center') for bg in ('#FFFFFF', '#F3F5FA')]
+    dates = [style(bg, NAVY, num_format='ddd d mmm yyyy', align='center') for bg in ('#FFFFFF', '#F3F5FA')]
     punch = style('#E2F4F0', GREEN, bold=True, num_format='hh:mm AM/PM', align='center')
     roster = style('#EEECFC', PURPLE, bold=True, num_format='hh:mm AM/PM', align='center')
     hours = style('#E4F5F2', GREEN, bold=True, num_format=DURATION, align='right', indent=1)
     warning = style('#FFF2DA', '#824115', bold=True, text_wrap=True)
     decimal = style('#F3F5FA', NAVY, num_format='0.00')
-    widths = {'Employee': 28, 'Department': 25, 'Clock records': 45, 'Time zone': 24,
+    widths = {'Employee': 28, 'Department': 25, 'Clock records': 45, 'Time zone': 32,
               'Review item': 58, 'Review': 60, 'Meaning': 100, 'Field': 30, 'Saved attendance': 32,
               'Configured shifts': 32, 'Roster status': 21, 'Punch status': 19, 'Holiday': 25,
               'Status': 30, 'Measure': 35, 'Reading the report': 80, 'Result': 20}
@@ -311,9 +322,9 @@ def attendance_workbook(data, holidays, holiday_rows):
         'Blank punches are expected on paid days off. Check the rate and hours when equivalent days are blank.',
         ('Recorded holiday OT hours', 'Normal hours per day'))
     sheet('Definitions', ['Field', 'Meaning'], [
-        ['Period', f'{start} to {end}'],
+        ['Period', period],
         ['Coverage', f"All {data['count']} matching employees. The screen page size does not limit this download."],
-        ['Local times', 'Time zone is the attendance policy zone or the employee schedule zone. Minutes are shown without seconds. (+1) means the following day.'],
+        ['Local times', 'Times are in the zone each person\'s pay uses: the zone of their attendance rules, or else their own zone. For example Ho Chi Minh City time (GMT+7). The Time zone column names it. Minutes are shown without seconds. (+1) means the following day.'],
         ['Punch-in and punch-out', 'Saved attendance takes priority. Prior record means a recalculation is needed for recorded hours. Check the message on that date.'],
         ['For review', 'A single reading within one hour of just one published shift boundary is shown on that side. Confirm its direction. This does not create attendance.'],
         ['Clock records', 'Individual readings can include the following morning to help identify night shifts. A reading marked (+1) can belong to a neighbouring shift. Check both dates.'],

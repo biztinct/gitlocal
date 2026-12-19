@@ -268,7 +268,7 @@
             <a class="pbme-btn pbme-btn--ghost" t-attf-href="/my/work/timesheet?week=#{wk['prev_week']}">
               <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'arrow-left'"/><t t-set="isz" t-value="14"/></t>Previous week
             </a>
-            <span class="pbew-weeknav__l"><t t-esc="wk['week_start']"/> → <t t-esc="wk['week_end']"/></span>
+            <span class="pbew-weeknav__l"><t t-esc="wk.get('week_label')"/></span>
             <a class="pbme-btn pbme-btn--ghost" t-attf-href="/my/work/timesheet?week=#{wk['next_week']}">
               Next week<t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'arrow-right'"/><t t-set="isz" t-value="14"/></t>
             </a>
@@ -294,7 +294,7 @@
                     <td t-attf-class="pbme-num #{d['delta'] &lt; 0 and 'pbew-neg' or ''}"><t t-esc="d['delta']"/></td>
                     <td>
                       <t t-if="d['fix']">
-                        <span t-attf-class="pbme-badge pbme-badge--#{d['fix']['state']}"><t t-esc="d['fix']['state']"/></span>
+                        <span t-attf-class="pbme-badge pbme-badge--#{d['fix']['state']}"><t t-esc="d['fix'].get('state_label') or d['fix']['state']"/></span>
                       </t>
                       <t t-elif="d['can_fix']">
                         <a class="pbew-fixlink" t-attf-href="#fix-#{d['date']}">Request a fix</a>
@@ -325,8 +325,29 @@
                     </t>
                   </select>
                 </label>
-                <label><span>Check-in (HH:MM, optional)</span><input type="text" name="check_in" placeholder="08:00"/></label>
-                <label><span>Check-out (HH:MM, optional)</span><input type="text" name="check_out" placeholder="17:00"/></label>
+                <!-- TIMESHEETS S3 fix round 1: times are picked as 07:30 AM
+                     (hour, minutes, AM/PM), never typed. Blank = no time. -->
+                <div class="pbew-tpick" role="group" aria-labelledby="pbew-fix-in">
+                  <span id="pbew-fix-in">Clock in (optional)</span>
+                  <div class="pbew-tpick__row">
+                    <select name="check_in_h" aria-label="Hour"><option value="">--</option>
+                      <t t-foreach="range(1, 13)" t-as="h"><option t-att-value="h" t-esc="'%02d' % h"/></t></select>
+                    <select name="check_in_m" aria-label="Minutes"><option value="">--</option>
+                      <t t-foreach="range(60)" t-as="mi"><option t-att-value="mi" t-esc="'%02d' % mi"/></t></select>
+                    <select name="check_in_ap" aria-label="AM or PM"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
+                  </div>
+                </div>
+                <div class="pbew-tpick" role="group" aria-labelledby="pbew-fix-out">
+                  <span id="pbew-fix-out">Clock out (optional)</span>
+                  <div class="pbew-tpick__row">
+                    <select name="check_out_h" aria-label="Hour"><option value="">--</option>
+                      <t t-foreach="range(1, 13)" t-as="h"><option t-att-value="h" t-esc="'%02d' % h"/></t></select>
+                    <select name="check_out_m" aria-label="Minutes"><option value="">--</option>
+                      <t t-foreach="range(60)" t-as="mi"><option t-att-value="mi" t-esc="'%02d' % mi"/></t></select>
+                    <select name="check_out_ap" aria-label="AM or PM"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
+                  </div>
+                </div>
+                <p class="pbme-muted pbme-form-wide pbew-tzone" t-if="wk.get('zone_label')">Times are in <t t-esc="wk['zone_label']"/>.</p>
                 <label class="pbme-form-wide"><span>What happened?</span>
                   <textarea name="reason" rows="2" required="required" placeholder="e.g. the badge reader did not register my arrival"/></label>
               </div>
@@ -802,7 +823,7 @@
               </t>
               <p t-elif="is_in" class="pbew-clock__live"><i class="pbew-livedot" aria-hidden="true"/>You are clocked in. The timer keeps going until you clock out.</p>
               <p t-elif="clock.get('last_punch') and clock['last_punch'].get('kind') == 'out' and clock['last_punch'].get('is_today')" class="pbew-clock__last">Last clocked out today at <b t-out="clock['last_punch']['when']"/>.</p>
-              <p t-elif="clock.get('last_punch') and clock['last_punch'].get('kind') == 'out'" class="pbew-clock__last">Last clocked out on <b t-out="clock['last_punch']['date']" t-options="{'widget': 'date', 'format': 'EEEE d MMMM'}"/> at <b t-out="clock['last_punch']['when']"/>.</p>
+              <p t-elif="clock.get('last_punch') and clock['last_punch'].get('kind') == 'out'" class="pbew-clock__last">Last clocked out on <b t-out="clock['last_punch'].get('date_label')"/> at <b t-out="clock['last_punch']['when']"/>.</p>
               <p t-else="" class="pbew-clock__last">Not clocked in yet. Your first tap starts today's count.</p>
             </div>
             <p t-if="clock.get('tracking')" class="pbew-clock__geo">

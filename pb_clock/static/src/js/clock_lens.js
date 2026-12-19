@@ -26,6 +26,7 @@
  * no bus — and new punches slide in at the top of the list.
  */
 import { Component, useState, useRef, onWillStart, onMounted, onWillUnmount } from "@odoo/owl";
+import { clockLabel, dayLabel } from "@pb_wf_kit/js/wf_time_picker";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -48,8 +49,13 @@ function fromUtc(s) {
     const d = new Date(s.replace(" ", "T") + "Z");
     return isNaN(d.getTime()) ? null : d;
 }
+// TIMESHEETS S3: one time format ("07:30 AM") and one day format ("Mon 14 Dec")
 function hhmm(d) {
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+    return clockLabel(d.getHours() * 60 + d.getMinutes());
+}
+function dlabel(d) {
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return dayLabel(iso, d.getFullYear() !== new Date().getFullYear());
 }
 
 export class ClockLens extends Component {
@@ -224,8 +230,7 @@ export class ClockLens extends Component {
         const yest = new Date(); yest.setDate(today.getDate() - 1);
         if (d.toDateString() === today.toDateString()) { return _t("today %s", hhmm(d)); }
         if (d.toDateString() === yest.toDateString()) { return _t("yesterday %s", hhmm(d)); }
-        return d.toLocaleDateString([], { weekday: "short", day: "2-digit", month: "short" })
-            + " " + hhmm(d);
+        return dlabel(d) + " " + hhmm(d);
     }
 
     get hero() {
@@ -294,7 +299,7 @@ export class ClockLens extends Component {
         const yest = new Date(); yest.setDate(today.getDate() - 1);
         if (d.toDateString() === today.toDateString()) { return _t("noticed %s", hhmm(d)); }
         if (d.toDateString() === yest.toDateString()) { return _t("noticed yesterday %s", hhmm(d)); }
-        return _t("noticed %s", d.toLocaleDateString([], { weekday: "short", day: "2-digit", month: "short" }));
+        return _t("noticed %s", dlabel(d));
     }
     doorLabel(it) {
         const b = it.door && it.door.block;
@@ -721,7 +726,7 @@ export class ClockLens extends Component {
         const d = fromUtc(r.at);
         const today = new Date();
         const yest = new Date(); yest.setDate(today.getDate() - 1);
-        let when = d.toLocaleDateString([], { day: "2-digit", month: "short" }) + " " + hhmm(d);
+        let when = dlabel(d) + " " + hhmm(d);
         if (d.toDateString() === today.toDateString()) { when = _t("today %s", hhmm(d)); }
         else if (d.toDateString() === yest.toDateString()) { when = _t("yesterday %s", hhmm(d)); }
         const changed = r.fixed === 1 ? _t("1 day changed") : _t("%s days changed", r.fixed || 0);
@@ -764,7 +769,7 @@ export class ClockLens extends Component {
     fmtDate(iso) {
         if (!iso) { return ""; }
         const d = new Date(iso + "T00:00:00");
-        return isNaN(d.getTime()) ? iso : d.toLocaleDateString([], { day: "2-digit", month: "short", year: "numeric" });
+        return isNaN(d.getTime()) ? iso : dlabel(d);
     }
     // words in a template expression are never translated: they live here
     tipShowCode(code) { return _t("Show the punches of %s", code); }
@@ -779,7 +784,7 @@ export class ClockLens extends Component {
     get assignAllLabel() { return _t("Assign all suggested (%s)", this.suggestedCount); }
     seenLabel(utc) {
         const d = fromUtc(utc);
-        return d ? d.toLocaleDateString([], { day: "2-digit", month: "short" }) + " " + hhmm(d) : "";
+        return d ? dlabel(d) + " " + hhmm(d) : "";
     }
 }
 

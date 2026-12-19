@@ -590,19 +590,21 @@
                       t-esc="typeLabel(ty)"/>
             </div>
 
-            <div t-if="state.composer.type !== 'delete'" class="pbaf-fields">
-              <label>
-                <span>Check-in</span>
-                <input type="text" t-att-value="state.composer.new_check_in"
-                       t-on-input="(ev) => this.onComposerField('new_check_in', ev)"
-                       placeholder="YYYY-MM-DD HH:MM:SS"/>
-              </label>
-              <label>
-                <span>Check-out</span>
-                <input type="text" t-att-value="state.composer.new_check_out"
-                       t-on-input="(ev) => this.onComposerField('new_check_out', ev)"
-                       placeholder="YYYY-MM-DD HH:MM:SS"/>
-              </label>
+            <!-- TIMESHEETS S3: the shared time picker (07:30 AM, the
+                 person's own zone); never a typed timestamp -->
+            <div t-if="state.composer.type !== 'delete'" class="pbaf-fields pbaf-fields--pick">
+              <div class="pbaf-pick">
+                <span>Clock in</span>
+                <WfTimeBox value="composerBox('in')" label="composerBoxLabel('in')"
+                           onChange="(v) => this.setComposerTime('in', v)"/>
+              </div>
+              <div class="pbaf-pick">
+                <span>Clock out</span>
+                <WfTimeBox value="composerBox('out')" label="composerBoxLabel('out')"
+                           onChange="(v) => this.setComposerTime('out', v)"/>
+              </div>
+              <div class="pbaf-pick-note" t-if="composerNextDay">Clock out is the next day.</div>
+              <div class="pbaf-pick-note" t-if="state.composer.zone_label" t-esc="state.composer.zone_label"/>
             </div>
             <div t-else="" class="pbaf-note">
               <span t-out="ic('trash',15)"/> This will remove the selected punch.
@@ -775,7 +777,7 @@
           <div class="pp-meta">
             <span t-esc="state.imp.fileName"/>
             <span t-if="formatLabel(pv.format)"> · <t t-esc="formatLabel(pv.format)"/></span>
-            <span t-if="pv.date_from"> · <t t-esc="pv.date_from"/><t t-if="pv.date_to !== pv.date_from"> → <t t-esc="pv.date_to"/></t></span>
+            <span t-if="pv.date_from"> · <t t-esc="dayLabel(pv.date_from)"/><t t-if="pv.date_to !== pv.date_from"> – <t t-esc="dayLabel(pv.date_to)"/></t></span>
           </div>
           <div class="pp-facts">
             <span t-attf-class="pp-fact {{ pv.new ? 'go' : '' }}"><b t-esc="fmtN(pv.new)"/> new</span>
@@ -840,7 +842,7 @@
               <span class="pill" t-out="ic(r.ok ? 'checkCircle' : 'xCircle',15)"/>
               <span class="ix">#<t t-esc="r.index"/></span>
               <span class="emp" t-esc="r.employee"/>
-              <span class="dt" t-esc="r.date"/>
+              <span class="dt" t-esc="dayLabel(r.date)"/>
               <span class="reasons">
                 <span t-foreach="r.errors" t-as="er" t-key="er_index" class="chip" t-esc="er"/>
               </span>

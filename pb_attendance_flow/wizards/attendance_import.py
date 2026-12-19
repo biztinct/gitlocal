@@ -59,13 +59,10 @@ class PbAttendanceImportWizard(models.TransientModel):
     # ------------------------------------------------------------- tz
     @api.model
     def _emp_tz(self, emp):
-        cal = emp.resource_calendar_id or emp.company_id.resource_calendar_id
-        name = ((cal.tz if cal else False) or emp.tz or self.env.user.tz or 'UTC')
-        try:
-            timezone(name)
-        except UnknownTimeZoneError:
-            name = 'UTC'
-        return name
+        # TIMESHEETS S3, one zone rule: a typed time is read in the zone that
+        # decides its day and that every screen shows it in (person's zone →
+        # company work schedule zone → UTC; never the viewer's zone).
+        return self.env['hr.attendance']._pb_local_tz(emp).zone or 'UTC'
 
     def _to_utc(self, emp, d, t):
         tz = timezone(self._emp_tz(emp))

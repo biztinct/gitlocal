@@ -88,7 +88,7 @@
     .pbtimehub-lens__ic { flex: none; }
     .pbtimehub-lens__n {
         background: var(--pbim-rose-soft, #FCE7EF);
-        color: var(--pbim-rose, #DC2668);
+        color: var(--pbim-pink, #BE185D);   // S3: 3.9 → 5.1:1
         border-radius: 999px;
         font-size: 10px;
         font-weight: 700;
@@ -527,4 +527,13 @@
         white-space: nowrap;
         &--tot { font-weight: 800; color: var(--pbim-ink, #1B1733); }
     }
+}
+
+// TIMESHEETS S3 contrast: inside Timesheets the amber and rose glance numbers
+// read 3.2:1 on white with the plain tokens; a darker mix of the same token.
+.pbim.pbtimehub {
+    .pbim-gl.is-amber, .pbim-gl.is-amber .pbim-gl-n {
+        color: color-mix(in srgb, var(--pbim-amber, #D97706) 60%, var(--pbim-ink, #1B1733));
+    }
+    .pbim-gl.is-rose, .pbim-gl.is-rose .pbim-gl-n { color: var(--pbim-pink, #BE185D); }
 }

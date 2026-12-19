@@ -13,7 +13,7 @@ from datetime import date, datetime, time, timedelta
 import pytz
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 _OFFICER_GROUPS = ('hr_attendance.group_hr_attendance_officer',
                    'hr_attendance.group_hr_attendance_manager',
@@ -530,6 +530,11 @@ class PbAttendanceFlow(models.AbstractModel):
             **card,
             'new_check_in': self._fmt(c.new_check_in),
             'new_check_out': self._fmt(c.new_check_out),
+            # TIMESHEETS S3: what the draft's time pickers show (the person's
+            # own zone, minutes from the local midnight of the day)
+            'new_in_min': self._composer_minutes(c, c.new_check_in),
+            'new_out_min': self._composer_minutes(c, c.new_check_out),
+            'zone_label': review.get('zone', ''),
             'attendance_id': c.attendance_id.id or False,
             'exception_kind': c.exception_kind or '',
             'day_punches': self.get_day_punches(c.employee_id.id, c.date.isoformat()) if c.date else [],
@@ -601,15 +606,56 @@ class PbAttendanceFlow(models.AbstractModel):
             return text if local.date() == d else '%s, %s' % (
                 text, Flow._day_label(local.date()))
 
+        midnight = datetime.combine(d, time.min)
+
+        def minutes(value):
+            # TIMESHEETS S3: minutes from the local midnight of the day (a
+            # next-day time is 1440 or more) — the composer's picker value
+            if not value:
+                return None
+            return int((Flow._local(local_tz, value) - midnight).total_seconds() // 60)
+
+        words = self._source_words()
         return [{
             'id': a.id,
             'check_in': self._fmt(a.check_in),
             'check_out': self._fmt(a.check_out),
             'in_label': label(a.check_in),
             'out_label': label(a.check_out),
-            'source': a.pb_entry_source or 'device',
+            'in_min': minutes(a.check_in),
+            'out_min': minutes(a.check_out),
+            # TIMESHEETS S3: words, never the stored code ("device")
+            'source': words.get(a.pb_entry_source or '', words['']),
             'is_device': not a.pb_entry_source,
         } for a in atts]
+
+    @api.model
+    def _source_words(self):
+        """Where a clock record came from, in the words the day sheet uses."""
+        return {
+            '': _("Time clock"), 'device': _("Time clock"), 'portal': _("Phone"),
+            'grid': _("By hand"), 'correction': _("By hand"), 'import': _("From a file"),
+        }
+
+    def _composer_minutes(self, c, value):
+        """A stored (UTC) time of correction `c` as minutes from the local
+        midnight of its day, in the person's zone (TIMESHEETS S3)."""
+        if not value or not c.date:
+            return None
+        tzinfo = self.env['hr.attendance']._pb_local_tz(c.employee_id)
+        local = self.env['pb.attendance.flow']._local(tzinfo, value)
+        return int((local - datetime.combine(c.date, time.min)).total_seconds() // 60)
+
+    def _composer_utc(self, employee, day, minutes):
+        """Minutes from the local midnight of `day` → naive UTC (stored)."""
+        tzinfo = self.env['hr.attendance']._pb_local_tz(employee)
+        local = datetime.combine(fields.Date.to_date(day), time.min) + timedelta(minutes=int(minutes))
+        try:
+            aware = tzinfo.localize(local, is_dst=None)
+        except (pytz.exceptions.NonExistentTimeError, pytz.exceptions.AmbiguousTimeError):
+            raise UserError(_("That time does not exist, or happens twice, on this day because "
+                              "the clocks moved. Pick another time."))
+        return aware.astimezone(pytz.UTC).replace(tzinfo=None)
 
     @api.model
     def create_correction(self, payload):
@@ -662,13 +708,23 @@ class PbAttendanceFlow(models.AbstractModel):
         allowed = {'correction_type', 'attendance_id', 'new_check_in',
                    'new_check_out', 'reason', 'date'}
         clean = {}
-        for k, v in (vals or {}).items():
+        vals = dict(vals or {})
+        for k, v in vals.items():
             if k not in allowed:
                 continue
             if k == 'attendance_id':
                 clean[k] = int(v) if v else False
             else:
                 clean[k] = v if v not in ('', None) else False
+        # TIMESHEETS S3: the composer's pickers send local minutes from the
+        # day's midnight (the person's zone); stored values stay UTC
+        day = clean.get('date') or c.date
+        for key, field in (('new_in_local', 'new_check_in'), ('new_out_local', 'new_check_out')):
+            if key in vals:
+                v = vals[key]
+                # 0 is midnight, not "empty": only false/None/'' clear the box
+                empty = v is None or isinstance(v, bool) or v == ''
+                clean[field] = False if empty else self._composer_utc(c.employee_id, day, v)
         c.write(clean)
         return self.get_correction(correction_id)
 

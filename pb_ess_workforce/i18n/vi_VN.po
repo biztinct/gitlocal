@@ -51,16 +51,6 @@ msgstr "1 (xấu) đến 5 (tốt)."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
-msgid "<span>Check-in (HH:MM, optional)</span>"
-msgstr "<span>Đăng ký (HH:MM, tùy chọn)</span>"
-
-#. module: pb_ess_workforce
-#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
-msgid "<span>Check-out (HH:MM, optional)</span>"
-msgstr "<span>Trả phòng (HH:MM, tùy chọn)</span>"
-
-#. module: pb_ess_workforce
-#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
 msgid "<span>Day</span>"
 msgstr "<span>Ngày</span>"
 
@@ -1870,3 +1860,50 @@ msgstr ""
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
 msgid "Saved. HR will add the times and review it."
 msgstr "Đã lưu. Nhân sự sẽ bổ sung giờ và xem xét yêu cầu."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "<span id=\"pbew-fix-in\">Clock in (optional)</span>"
+msgstr "<span id=\"pbew-fix-in\">Giờ vào (không bắt buộc)</span>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "<span id=\"pbew-fix-out\">Clock out (optional)</span>"
+msgstr "<span id=\"pbew-fix-out\">Giờ ra (không bắt buộc)</span>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "<select name=\"check_in_ap\" aria-label=\"AM or PM\"><option value=\"\">--</option><option value=\"AM\">AM</option><option value=\"PM\">PM</option></select>"
+msgstr "<select name=\"check_in_ap\" aria-label=\"AM hoặc PM\"><option value=\"\">--</option><option value=\"AM\">AM</option><option value=\"PM\">PM</option></select>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "<select name=\"check_out_ap\" aria-label=\"AM or PM\"><option value=\"\">--</option><option value=\"AM\">AM</option><option value=\"PM\">PM</option></select>"
+msgstr "<select name=\"check_out_ap\" aria-label=\"AM hoặc PM\"><option value=\"\">--</option><option value=\"AM\">AM</option><option value=\"PM\">PM</option></select>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "Hour"
+msgstr "Giờ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "Minutes"
+msgstr "Phút"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "Times are in"
+msgstr "Thời gian tính theo"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/controllers/portal.py:0
+msgid "Pick the hour and AM or PM for the clock-in time."
+msgstr "Chọn giờ và AM hoặc PM cho giờ vào."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/controllers/portal.py:0
+msgid "Pick the hour and AM or PM for the clock-out time."
+msgstr "Chọn giờ và AM hoặc PM cho giờ ra."

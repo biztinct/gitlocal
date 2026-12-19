@@ -108,7 +108,7 @@ the person's local day; Undo refused once an approver has acted; focus moves
 to the next row after an action. New field `pb.attendance.day.mark.via`.
 """,
     'post_init_hook': 'post_init_hook',
-    'version': '19.0.1.8.2',
+    'version': '19.0.1.9.1',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

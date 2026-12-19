@@ -37,6 +37,8 @@ from datetime import date, timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
+from .time_format import day_label
+
 _logger = logging.getLogger(__name__)
 
 # Officer-and-up. `group_hr_attendance_user` ("Officer: Manage all attendances")
@@ -48,12 +50,18 @@ _OFFICER_GROUP = 'hr_attendance.group_hr_attendance_officer'
 
 # Kind → human phrase for the ribbon sentence. Ordered: what blocks payroll
 # first, what is merely a tolerance breach after.
-_KIND_PHRASE = (
-    ('missing_punch', 'missing punch', 'missing punches'),
-    ('missing_checkout', 'missing punch-out', 'missing punch-outs'),
-    ('late', 'late vs shift', 'late vs shift'),
-    ('early_leave', 'early departure', 'early departures'),
-)
+# TIMESHEETS S3: the ribbon names each kind exactly as the Exceptions chips do
+# ("No clock-in or clock-out 2"), so the banner and the tab read the same.
+_KIND_ORDER = ('missing_punch', 'missing_checkout', 'late', 'early_leave')
+
+
+def _kind_words():
+    return {
+        'missing_punch': _("No clock-in or clock-out"),
+        'missing_checkout': _("No clock-out"),
+        'late': _("Late arrival"),
+        'early_leave': _("Early departure"),
+    }
 
 # OT type → pbim semantic tone (W1 chart order: indigo, amber, blue, rose).
 _OT_TONE = {
@@ -152,10 +160,11 @@ class PbTimeHub(models.AbstractModel):
 
         total = len(rows)
         parts = []
-        for kind, one, many in _KIND_PHRASE:
+        words = _kind_words()
+        for kind in _KIND_ORDER:
             n = by_kind.get(kind)
             if n:
-                parts.append('%s %s' % (n, one if n == 1 else many))
+                parts.append('%s %s' % (words[kind], n))
 
         if total:
             head = (_("1 entry needs review") if total == 1
@@ -416,7 +425,7 @@ class PbTimeHub(models.AbstractModel):
             t_entered += entered
             out_days.append({
                 'date': iso,
-                'label': d.strftime('%a %d'),
+                'label': day_label(self.env, d),
                 'is_today': d == today,
                 # `planned` distinguishes "no shift" (sched is meaningless, the
                 # drawer shows "—") from "a shift worth 0 h".

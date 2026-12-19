@@ -38,6 +38,63 @@ export function clockLabel(minutes) {
     return `${pad2(h12)}:${pad2(m % 60)} ${h24 < 12 ? "AM" : "PM"}`;
 }
 
+/** A naive local "YYYY-MM-DD HH:MM[:SS]" (or ISO) wall-clock string → "07:30 AM".
+ *  TIMESHEETS S3: the one way a stored wall-clock string becomes words. */
+export function clockOf(text) {
+    const m = /(?:^|[ T])(\d{1,2}):(\d{2})/.exec(String(text || ""));
+    return m ? clockLabel(Number(m[1]) * 60 + Number(m[2])) : "";
+}
+
+/** The pieces of a day in the reader's language: {weekday, day, month}.
+ *  Format-context names (Intl `formatToParts`), the same CLDR names the
+ *  server's babel `EEE d MMM` uses — so a date reads the same whether the
+ *  browser or the server wrote it ("Mon 14 Dec" / "Th 2 14 thg 12").
+ *  TIMESHEETS S3 fix round 1 (N5): luxon's `ccc` / `LLL` are the
+ *  stand-alone forms ("Tháng 12"), which do not match the server's. */
+function dayParts(d, long) {
+    const opts = long
+        ? { weekday: "long", day: "numeric", month: "long" }
+        : { weekday: "short", day: "numeric", month: "short" };
+    let parts = [];
+    try {
+        parts = d.toLocaleParts(opts);
+    } catch {
+        parts = [];
+    }
+    const pick = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+    let weekday = pick("weekday") || d.toFormat(long ? "cccc" : "ccc");
+    if (!long) {
+        // Newer browsers (CLDR 46+) shorten Vietnamese weekdays to "Thứ 2";
+        // the server's babel, and every server-written label, says "Th 2".
+        // Keep the one style whatever the browser's version.
+        weekday = weekday.replace(/^Thứ (\d)$/, "Th $1");
+    }
+    return {
+        weekday,
+        day: pick("day") || String(d.day),
+        month: pick("month") || d.toFormat(long ? "LLLL" : "LLL"),
+    };
+}
+
+/** "2026-12-14" → "Mon 14 Dec" in the reader's language; the year is added
+ *  only when asked (a period that crosses a year). `long` → "Monday 14
+ *  December". THE one day formatter of the browser side (TIMESHEETS S3). */
+export function dayLabel(iso, withYear = false, long = false) {
+    if (!iso) { return ""; }
+    const d = luxon.DateTime.fromISO(String(iso).slice(0, 10));
+    if (!d.isValid) { return String(iso); }
+    const p = dayParts(d, long);
+    const out = `${p.weekday} ${p.day} ${p.month}`;
+    return withYear ? `${out} ${d.year}` : out;
+}
+
+/** "2026-12-14" → "Dec" ("thg 12") — the month word `dayLabel` uses. */
+export function monthLabel(iso) {
+    if (!iso) { return ""; }
+    const d = luxon.DateTime.fromISO(String(iso).slice(0, 10));
+    return d.isValid ? dayParts(d, false).month : "";
+}
+
 /** 450 → "07:30" — 24-hour, for the wire only, never shown. */
 export function wireTime(minutes) {
     if (minutes === null || minutes === undefined) { return ""; }
