@@ -66,6 +66,11 @@ export class HuddleRoot extends ConversationView {
         });
         this.initMemory();
         this.initVoice();
+        useEffect((count)=>{
+            if (this.props.shell!=="page" || !this.installed) return;
+            if (count) navigator.setAppBadge?.(count)?.catch(()=>{});
+            else navigator.clearAppBadge?.()?.catch(()=>{});
+        },()=>[this.s.phase==="ready" ? this.s.alerts.filter(a=>!a.opened).length : 0]);
         this._t = _t;
         this.tabs = [
             ["chat", "chat", _t("Chat")],
@@ -108,6 +113,7 @@ export class HuddleRoot extends ConversationView {
                 this.liveNoticeTimer = setTimeout(()=>this.s.liveNotice=null,8000);
             }
         };
+        this.onUpdate=()=>{this.s.updated=true;};
         this.onAlert = () => this.refreshAccess();
         this.onNet = async () => { await this.refreshAccess(); if (this.s.sheet?.startsWith("doc")) await this.refreshDocument(); };
         this.onOffline = () => {
@@ -115,6 +121,9 @@ export class HuddleRoot extends ConversationView {
             this.s.pulse = {};
             this.s.docReview = null;
             this.s.docPassage = null;
+            if (this.s.sheet==="docInfo") this.close();
+            this.s.questions=[];
+            this.s.fileMatches=null;
             this.s.offline = true;
             this.authorized = false;
         };
@@ -171,6 +180,9 @@ export class HuddleRoot extends ConversationView {
             });
             this.resize.observe(this.root.el);
             window.visualViewport?.addEventListener("resize", this.onKeyboard);
+            if (this.props.shell==="page" && navigator.serviceWorker?.controller) {
+                navigator.serviceWorker.addEventListener("controllerchange",this.onUpdate);
+            }
             window.addEventListener("hashchange", this.onAlert);
             window.addEventListener("online", this.onNet);
             window.addEventListener("offline", this.onOffline);
@@ -203,6 +215,7 @@ export class HuddleRoot extends ConversationView {
             this.bus?.unsubscribe("pb_huddle/notice", this.onNotice);
             this.bus?.unsubscribe("pb_huddle/poke", this.onPoke);
             this.bus?.unsubscribe("pb_huddle/file_progress", this.onFileProgress);
+            navigator.serviceWorker?.removeEventListener("controllerchange",this.onUpdate);
             window.removeEventListener("hashchange", this.onAlert);
             window.removeEventListener("online", this.onNet);
             window.removeEventListener("offline", this.onOffline);
@@ -229,6 +242,9 @@ export class HuddleRoot extends ConversationView {
             },
             () => [this.s.messages.length, this.s.pending.length, this.s.place, this.s.phase],
         );
+    }
+    reloadHuddle() {
+        location.reload();
     }
     get phone() {
         return this.s.width < 640;
@@ -555,7 +571,7 @@ export class HuddleRoot extends ConversationView {
                 this.s.room = changed.room[0];
                 if (this.take && !this.s.room.ai_on) this.take.excluded = true;
             }
-            if (this.s.sheet?.startsWith("doc") && (changed.doc || changed.find || gone.doc || changed.room)) {
+            if (this.s.sheet!=="docOriginal" && this.s.sheet?.startsWith("doc") && (changed.doc || changed.find || gone.doc || changed.room)) {
                 if (!this.currentDocument || !this.s.room.ai_on || this.currentDocument.state === "forgotten") {
                     this.s.docPassage = null;
                     this.s.sheet = "docReview";
@@ -573,7 +589,7 @@ export class HuddleRoot extends ConversationView {
     }
     seen() {
         const last = this.s.messages.at(-1);
-        if (!this.authorized || document.hidden || this.s.place !== "chat") return;
+        if (!this.authorized || document.hidden || this.s.place !== "chat" || !this.s.atEnd || this.s.sheet) return;
         if (this.seenId === last?.id && Date.now() - (this.seenAt || 0) < 30000) return;
         this.seenId = last?.id;
         this.seenAt = Date.now();
@@ -649,6 +665,7 @@ export class HuddleRoot extends ConversationView {
                 off_record: this.s.locked,
                 no_read: !this.s.room.ai_on,
                 attachment_ids: this.s.files.map((f) => f.id),
+                versions: Object.fromEntries(this.s.files.filter(f=>f.previous).map(f=>[f.id,f.previous])),
                 files_private: this.s.files.filter(f => f.locked).map(f => f.id),
             });
             save(this.key("outbox"), this.s.pending);
@@ -697,7 +714,8 @@ export class HuddleRoot extends ConversationView {
             this.flushing = false;
         }
     }
-    async pickFile(ev) {
+    async pickFile(ev,previous=null) {
+        const roomId=this.s.room.id;
         for (const file of ev.target.files) {
             if (!navigator.onLine) {
                 this.s.error = _t("Needs a connection");
@@ -715,7 +733,10 @@ export class HuddleRoot extends ConversationView {
                 }
                 const result = await resp.json();
                 if (result.error) this.s.error = result.error;
-                else this.s.files.push({...result, size:file.size, locked:false});
+                else if (roomId===this.s.room?.id && this.authorized) {
+                    this.s.files.push({...result,size:file.size,locked:!!previous && ["private","forgotten"].includes(previous.state),
+                        previous:previous?.id, previousName:previous?.name});
+                }
             } catch {
                 this.s.error = _t("Couldn’t send this file. Try again.");
             }

@@ -325,3 +325,40 @@ class TestHuddleAlerts(TransactionCase):
         self.assertNotIn('pulse',str(saved))
         self.assertFalse(self.env['pb.huddle.snapshot'].with_user(self.reader).has_access('read'))
         self.assertNotIn('email',self.api._op_teammate(self.room,self.member.id))
+
+    def test_poll_privacy_and_quiet_hours(self):
+        poll=self.api._op_poll(self.room,'DEMO which day?',['Monday','Tuesday'],24)
+        choice=self.reader_api._op_choose(self.room,poll['id'],0)
+        self.assertEqual(choice['poll']['counts'],[1,0])
+        self.assertEqual(choice['poll']['mine'],0)
+        self.assertNotIn('poll_answers',choice)
+        self.assertEqual(self.reader_api._op_choose(self.room,poll['id'],1)['poll']['counts'],[0,1])
+        with self.assertRaises(UserError):
+            self.reader_api._op_choose(self.room,poll['id'],2)
+        self.member.tz='UTC'
+        self.reader_api._op_quiet(self.room,'21:30','07:30')
+        for time,quiet in [('22:00',True),('07:29',True),('07:30',False),('12:00',False)]:
+            self.assertEqual(self.api._is_quiet(self.member,fields.Datetime.to_datetime('2026-12-18 '+time+':00')),quiet)
+        self.reader_api._op_seen(self.room,poll['id'])
+        self.assertEqual(self.api._op_receipts(self.room,poll['id']),self.member.ids)
+        with self.assertRaises(AccessError):
+            self.reader_api._op_receipts(self.room,poll['id'])
+
+    def test_schedule_is_private_cancelable_and_once(self):
+        now=fields.Datetime.now()
+        later=fields.Datetime.to_string(now+timedelta(minutes=5))
+        row=self.reader_api._op_scheduled(self.room,'DEMO wait',later,True)[0]
+        self.assertFalse(self.api._op_scheduled(self.room,cancel=row['id']))
+        self.assertEqual(len(self.reader_api._op_scheduled(self.room)),1)
+        self.reader_api._op_scheduled(self.room,'DEMO cancel',later)
+        cancel=self.reader_api._op_scheduled(self.room)[-1]
+        self.reader_api._op_scheduled(self.room,cancel=cancel['id'])
+        with patch.object(fields.Datetime,'now',return_value=now+timedelta(minutes=6)):
+            self.api._cron_sweep()
+            self.api._cron_sweep()
+        self.assertFalse(self.reader_api._op_scheduled(self.room))
+        posts=self.api._op_find_messages(self.room,query='DEMO wait')
+        self.assertEqual(len(posts),1)
+        self.assertTrue(posts[0]['off_record'])
+        self.assertEqual(posts[0]['author'],self.member.id)
+        self.assertFalse(self.api._op_find_messages(self.room,query='DEMO cancel'))

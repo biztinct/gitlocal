@@ -143,7 +143,7 @@ class AlertsAPI(models.AbstractModel):
             if member == actor or not self._eligible(member, kind):
                 continue
             present = kind in ('task','goal','strategy','mention','reply') and member.present_until and member.present_until > now
-            if present:
+            if present and not self._is_quiet(member,now):
                 self.env['bus.bus']._sendone(member.user_id.partner_id, 'pb_huddle/notice',
                     dict(room=member.room_id.id, member=member.id, title=titles[kind],
                          kind=target._name.removeprefix('pb.huddle.'), id=target.id))
@@ -185,10 +185,13 @@ class AlertsAPI(models.AbstractModel):
     def _deliver(self, batch, now):
         first, last = batch[0], batch[-1]
         member = first.member_id
+        if self._is_quiet(member,now) or (first.queued_at or first.create_date)<member.joined_at:
+            batch.write({'state':'skipped','mail_pending':False})
+            return
         if first.kind == 'nudge':
             batch.write({'state':'skipped'})
             return
-        if not self._receives(member,first.kind,now):
+        if not self._receives(member,first.kind,now) or (first.queued_at or first.create_date)<member.joined_at:
             batch.write({'state':'skipped','mail_pending':False})
             return
         payload = {'title':first.title if len(batch)==1 else _('New messages'),'body':last.body[:140] if len(batch)==1 else _('%s new messages',len(batch)),

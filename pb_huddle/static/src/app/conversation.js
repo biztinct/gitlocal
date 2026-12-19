@@ -9,6 +9,50 @@ export class ConversationView extends DirectionView {
         this.alertFilters = [["all",_t("All")],["mention",_t("Mentions")],["reply",_t("Replies")],["task",_t("Tasks")],["decision",_t("Decisions")]];
         this.searchModes = [["all",_t("All")],["star",_t("Starred")],["pin",_t("Pinned")],["files",_t("Files")],["voice",_t("Voice notes")]];
     }
+    async showReceipts() {
+        this.open("receipts");
+        const f=this.s.form;
+        f.seen=await this.act("receipts",{message_id:this.s.selected.id});
+    }
+    async quiet(clear=false) {
+        const result=await this.act("quiet",clear?{}:{start:this.s.form.start,end:this.s.form.end});
+        if (result) { this.s.me=result; this.open("room"); }
+    }
+    pollClosed(m) {
+        return Date.parse(m.poll.until.replace(" ","T")+"Z") <= Date.now();
+    }
+    async choosePoll(m,choice) {
+        const result=await this.act("choose",{message_id:m.id,choice});
+        if (result) { Object.assign(m,result);await this.sync(); }
+    }
+    async postPoll() {
+        const f=this.s.form;
+        if (f.saving) return;
+        f.saving=true;
+        const result=await this.act("poll",{question:f.question,options:f.options.split("\n").map(x=>x.trim()).filter(Boolean),hours:Number(f.hours)});
+        f.saving=false;
+        if (result) { this.close();this.s.atEnd=true;await this.sync(); }
+    }
+    localSchedule(value) {
+        return new Date(value.replace(" ","T")+"Z").toLocaleString("en",{dateStyle:"medium",timeStyle:"short"});
+    }
+    async schedule(action="list",cancel=null) {
+        if (this.s.sheet!=="schedule") {
+            this.open("schedule");
+            this.s.form={body:"",date:"",private:this.s.locked,list:[]};
+        }
+        const f=this.s.form;
+        if (f.saving) return;
+        const params={cancel};
+        if (action==="save") {
+            if (!f.date||!f.body.trim()) return;
+            Object.assign(params,{body:f.body,private:f.private,send_at:new Date(f.date).toISOString().slice(0,19).replace("T"," ")});
+        }
+        f.saving=true;
+        const rows=await this.act("scheduled",params);
+        f.saving=false;
+        if (rows) { f.list=rows; if (action==="save") { f.body="";f.date=""; } }
+    }
     get progressLabels() { return {working:_t("Working on it"),waiting:_t("Waiting"),blocked:_t("Blocked")}; }
     get needsHelp() {
         return this.rows("task").filter(t=>t.state==="open" && t.progress_state && t.progress_state!=="working" &&

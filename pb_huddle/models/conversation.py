@@ -78,7 +78,7 @@ class Conversation(models.AbstractModel):
 
     def _inbox(self, member):
         rows = self._rows('alert').search([('member_id','=',member.id),('queued_at','>=',member.joined_at),
-            ('kind','!=','nudge'),('hidden','=',False),'|',('kind','!=','reminder'),('send_after','<=',fields.Datetime.now())],
+            ('kind','!=','nudge'),('hidden','=',False),'|',('kind','!=','reminder'),'|',('state','!=','queued'),('send_after','<=',fields.Datetime.now())],
             order='id desc',limit=100)
         return [dict(id=a.id,title=a.title,body=a.body,route=a.url.partition('#')[2],
                      kind=a.kind,at=fields.Datetime.to_string(a.create_date),opened=a.opened) for a in rows]

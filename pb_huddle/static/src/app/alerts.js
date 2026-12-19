@@ -8,6 +8,13 @@ export class AlertsView extends HistoryView {
         if (!("PushManager" in window) || !("serviceWorker" in navigator)) return _t("This browser does not support phone alerts.");
         return "";
     }
+    async testDevice() {
+        try {
+            const reg=await navigator.serviceWorker.getRegistration("/huddle");
+            await reg.showNotification(_t("Test alert"),{body:_t("Your phone can show alerts."),tag:"huddle-local-test"});
+            this.s.alertNotice=_t("This checks this device only.");
+        } catch { this.s.alertNotice=_t("Check your phone’s notification settings."); }
+    }
     async checkPhone() {
         if (!this.authorized || this.alertUser === this.uid) return;
         this.alertUser = this.uid;

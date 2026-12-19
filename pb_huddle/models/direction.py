@@ -305,6 +305,8 @@ class DirectionAPI(models.AbstractModel):
                 helpers = item.helper_ids.filtered(lambda h: h.active and h != member).sorted('id')
                 lead = item.owner_id
                 if lead == member:
+                    if kind == 'goal':
+                        item.confidence=False
                     lead = helpers[:1]
                     if not lead and kind == 'task':
                         lead = actor if actor != member else (actor.room_id.member_ids - member).filtered('active')[:1]

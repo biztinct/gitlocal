@@ -11,3 +11,4 @@ from . import conversation
 from . import library
 from . import follow_up
 from . import planning
+from . import chat_tools

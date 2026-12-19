@@ -82,6 +82,7 @@
       </t>
       <p t-else="" t-esc="_t('File unavailable')"/>
       <button t-if="doc.previous_id and documents.some(d=>d.id===doc.previous_id)" class="hud-line" t-on-click="()=>this.openOriginal(documents.find(d=>d.id===doc.previous_id))" t-esc="_t('Open previous version')"/>
+      <label t-if="!s.recording and !s.edit" class="hud-new-version"><span t-esc="_t('Upload new version')"/><input type="file" class="visually-hidden" t-on-change="ev=>this.newVersion(ev,doc)"/></label>
       <details t-if="admin or doc.sender_id===s.me.id" class="hud-file-settings"><summary t-esc="_t('Organise this file')"/>
         <form t-on-submit.prevent="()=>this.organiseFile(doc)">
           <label><input type="checkbox" t-model="s.form.pin"/><span t-esc="_t('Pin to the top')"/></label>

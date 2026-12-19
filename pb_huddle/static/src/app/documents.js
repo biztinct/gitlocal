@@ -46,6 +46,11 @@ export class DocumentsView extends ProfileView {
         this.s.fileTab="source";
         this.s.form.source=source;
     }
+    async newVersion(event,doc) {
+        if (!event.target.files.length) return;
+        this.go("chat");
+        await this.pickFile(event,doc);
+    }
     async organiseFile(doc) {
         const f=this.s.form;
         if (await this.act("file_details",{doc_id:doc.id,pinned:f.pin,collection:f.collection.trim(),

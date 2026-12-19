@@ -471,3 +471,15 @@ class TestFiles(TransactionCase):
             other.room_id.ai_on=False
             self.api._op_ask(self.room,'DEMO question',doc_id=other.id)
             self.assertEqual(door.call_count,1)
+
+    def test_new_version_keeps_the_original(self):
+        old=self.read()
+        self.api._op_file_details(self.room,old.id,collection='Research')
+        file=self.env['ir.attachment'].sudo().create(dict(name='DEMO revision.txt',raw=b'Revision',mimetype='text/plain'))
+        self.api._rows('upload').create(dict(member_id=self.actor.id,room_id=self.room,attachment_id=file.id))
+        newer=self.api._post(self.actor,str(uuid4()),attachment_ids=file.ids,versions={str(file.id):old.id})
+        self.assertEqual(newer.doc_ids.previous_id,old)
+        self.assertEqual(newer.doc_ids.collection,'Research')
+        self.assertEqual(old.attachment_id.raw,self.quote.encode())
+        self.api._op_doc_forget(self.room,old.id)
+        self.assertEqual(old.attachment_id.raw,self.quote.encode())

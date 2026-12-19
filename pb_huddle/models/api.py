@@ -159,7 +159,7 @@ class HuddleAPI(models.AbstractModel):
                   'pending_invite': bool(row.invite_sent_at and row.user_id.partner_id.signup_type == 'signup'
                                          and not row.user_id.login_date)}
         if me:
-            result.update(alert_mode=row.alert_mode, alert_email=row.alert_email, voice_lang=row.voice_lang)
+            result.update(quiet_start=row.quiet_start,quiet_end=row.quiet_end,alert_mode=row.alert_mode, alert_email=row.alert_email, voice_lang=row.voice_lang)
         if row.room_id.member_ids.filtered(lambda m: m.user_id.id == self.env.uid and m.role == 'admin'):
             phone = self._rows('push.device').search_count([('user_id','=',row.user_id.id)])
             result['channel'] = self._channel(row, phone)
@@ -316,7 +316,8 @@ class HuddleAPI(models.AbstractModel):
         self._protect_last(member)
         self.env.cr.execute('UPDATE res_users SET write_date=NOW() WHERE id=%s', [member.user_id.id])
         self._rows('alert').search([('member_id','=',member.id),('state','=','queued')]).write({'state':'skipped'})
-        member.write({'active': False, 'present_until': False})
+        self._rows('scheduled').search([('member_id','=',member.id)]).unlink()
+        member.write({'active': False, 'present_until': False, 'starred':False})
         user = member.user_id
         if not self._rows('member').search_count([('user_id', '=', user.id)]):
             user.write({'group_ids': [Command.unlink(self.env.ref('pb_huddle.group_huddle_member').id)]})
@@ -344,7 +345,7 @@ class HuddleAPI(models.AbstractModel):
             self._system(actor, _('%s changed the room role for %s', actor.user_id.name, member.user_id.name), sys_kind='member')
         return self._ser_member(member)
 
-    def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, mentions=None, **extra):
+    def _post(self, actor, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, mentions=None, versions=None, **extra):
         try:
             client_uid = str(UUID(client_uid))
         except (ValueError, AttributeError, TypeError):
@@ -373,13 +374,23 @@ class HuddleAPI(models.AbstractModel):
         pending.attachment_id.write({'res_model': row._name, 'res_id': row.id})
         pending.unlink()
         self._register_docs(row, files_private)
+        if versions:
+            if not isinstance(versions,dict) or not set(versions).issubset({str(i) for i in files}):
+                raise UserError(_('Choose the files again.'))
+            for doc in row.doc_ids:
+                old_id=versions.get(str(doc.attachment_id.id))
+                if old_id:
+                    old=self._in_room('doc',old_id,actor)
+                    if old.id>=doc.id or old.message_id.removed:
+                        raise UserError(_('Choose an earlier file.'))
+                    doc.write(dict(previous_id=old.id,goal_id=old.goal_id.id,collection=old.collection,pillar_key=old.pillar_key))
         self._message_alerts(row, explicit=mentions is not None)
         self._change(row)
         return row
 
-    def _op_post(self, room_id, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, mentions=None):
+    def _op_post(self, room_id, client_uid, body='', reply_to_id=None, off_record=False, attachment_ids=None, no_read=False, files_private=False, mentions=None, versions=None):
         actor = self._member(room_id, lock=True)
-        return self._ser_message(self._post(actor, client_uid, body, reply_to_id, off_record, attachment_ids, no_read=no_read, files_private=files_private, mentions=mentions))
+        return self._ser_message(self._post(actor, client_uid, body, reply_to_id, off_record, attachment_ids, no_read=no_read, files_private=files_private, mentions=mentions, versions=versions))
 
     def _own_message(self, actor, message_id):
         row = self._in_room('message', message_id, actor)
@@ -393,6 +404,8 @@ class HuddleAPI(models.AbstractModel):
         now = fields.Datetime.now()
         if row.kind != 'text' or now - row.create_date > timedelta(minutes=EDIT_MINUTES):
             raise UserError(_('The time to edit this message has passed.'))
+        if row.poll_options:
+            raise UserError(_('Remove this poll and start a new one.'))
         excluded = row.ai_excluded or not actor.room_id.ai_on
         row.write({'mentions':[t for t in (row.mentions or []) if t['text'] in body], 'body': self._text(body, MAX_MESSAGE), 'edited_at': now, 'body_en': False, 'lang_code': False,
                    'ai_excluded': excluded, 'ai_state': 'skip' if excluded else 'waiting', 'ai_attempts': 0})
@@ -405,7 +418,7 @@ class HuddleAPI(models.AbstractModel):
         actor = self._member(room_id, lock=True)
         row = self._own_message(actor, message_id)
         (row.attachment_ids | row.audio_attachment_id).unlink()
-        row.write({'mentions':False,'pinned':False,'reactions':False,'removed': True, 'body': False, 'text_spoken': False, 'text_en': False,
+        row.write({'poll_answers':False,'poll_options':False,'mentions':False,'pinned':False,'reactions':False,'removed': True, 'body': False, 'text_spoken': False, 'text_en': False,
                    'body_en': False, 'waveform': False, 'voice_empty_until': False, 'ai_excluded': True, 'ai_state': 'skip'})
         self._rows('alert').search([('url','=',f'/huddle#{room_id}/message/{row.id}')]).write({'hidden':True,'state':'skipped','mail_pending':False,'body':row._alert_body()[:140]})
         self._change(row)
