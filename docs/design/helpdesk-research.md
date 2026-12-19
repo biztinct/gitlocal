@@ -25,10 +25,24 @@ This is a comparison of published product documentation. It covers the moments t
 ### Where a payroll help desk needs additional care
 
 - **A deadline is different from priority.** The demo uses elapsed hours until the next public update. Urgent gets one hour, high four, normal eight and low 24. Waiting and resolved tickets stay out of deadline queues. These are illustrative targets. For rollout, ask for the pay-run cutoff on blocking issues and use agreed working calendars and escalation owners. A status change alone should never count as an agent reply.
-- **A company may have several requesters.** This demonstration uses one contact per fictional company. Default real access to the requester. Make company-wide visibility a separate permission, especially for payslip questions. Show the agent the intended recipient before sending.
+- **A company may have several requesters.** The demo has four users per company. Opening a new ticket and reading all company tickets are separate permissions. Only the requester can add to a client conversation. Show the agent the intended recipient before sending.
 - **A spreadsheet is an intake channel.** An administrator should be able to review 20 existing issues without completing 20 forms. Keep each row separate until someone explicitly links it. During implementation add a field-mapping preview, row errors, a stable import reference, replay protection and a downloadable reconciliation of source row to ticket number.
 - **One defect may affect many clients.** Keep the diagnosis in an internal incident. Review the wording of each outward update separately. An agent should never have to copy one client’s payroll details to a different client.
 - **Use automation where the user can verify it.** [Intercom's inbox tools](https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox) illustrate the value of conversation summaries and grounded suggestions. Start with a reviewable subject from a pasted message, exact duplicate checks and saved replies. The prototype uses local rules. Any later AI summary should link to supporting messages and require human review before sending.
+
+## Who can do what
+
+Each company starts with the following defaults. In **Client view**, use the name at the top to switch users. Choose **Jordan Ellis** at Orbit Labs, then **Ticket access**. Review an example user, select the permissions and choose **Save access**. The settings apply to this company only. **Use default settings** previews the original choices before saving. The screen follows the [Guided Studio standard](GUIDED_STUDIO_STANDARD.md).
+
+| Role | Raise a ticket | Read all company tickets | Change company ticket permissions |
+| --- | --- | --- | --- |
+| HR lead | Yes | Yes | No |
+| Administrator | No | Yes | Yes |
+| Employee | No | No | No |
+
+Everyone can follow and reply to their own existing tickets. Company access adds read-only visibility of other requesters’ public conversations, including attachments. The support team’s internal notes stay private. The company list includes resolved requests. The follow-up menu includes only the current requester’s open tickets, even for an administrator with company access.
+
+Try **Mia Chen** and **Ella Brooks**, two HR leads at Orbit Labs. Both can see both tickets under **Company tickets**. In **New ticket**, Mia’s list includes #1048 and Ella’s includes #1033. Switch to an administrator to give an employee permission to raise tickets while keeping company visibility off. Check that another company retains its original settings.
 
 ## Try the complete workflow
 
@@ -36,7 +50,7 @@ This is a comparison of published product documentation. It covers the moments t
 2. Switch to **Team view**, find the number and assign the ticket. Add a **Private note**. In **Status**, choose **Waiting on client** and send a specific question.
 3. In **Client view**, look for **Your reply needed**. Check that the private note is absent. Reply with a date. In **Team view**, open **Needs reply**.
 4. Choose **Resolve**, explain the fix and send it. In **Client view**, rate the answer or reply if the issue remains. The same ticket reopens.
-5. In **Team view**, try **Import → WhatsApp → Try a sample message**. Review the proposed subject. Expand the open-ticket section to add a follow-up or create a new ticket.
+5. In **Team view**, try **Import → WhatsApp → Try a sample message**. Review the proposed subject. Select the person who raised the issue. Expand the open-ticket section and choose their ticket to add a reply, or leave the selection blank to create a ticket.
 6. Choose **Import → Excel → Try sample rows**. Two different requests start selected. The repeated title starts unticked. Copying your own sample rows works with Subject, Details and Priority in adjacent columns, up to 100 rows at once. The importer reads pasted cells only.
 7. Drag a ticket on the board or use the status field. In list view, select several tickets to change the owner together. Use **Reports → Export CSV** for a register without conversation text. **Demo guide → Reset demo data** restores the original examples.
 
