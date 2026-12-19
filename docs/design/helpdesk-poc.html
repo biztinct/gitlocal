@@ -1826,6 +1826,136 @@ article small {
 @media(min-width:701px){.hero .sky{max-height:210px;max-width:54%;right:0;bottom:0;height:auto;width:54%}}
 @media(max-width:370px){.hero .sky{height:68px;right:-38px}.hero>div{max-width:100%}}
 
+/* Client workspace and shared Help menu */
+.productHeader{padding-inline:max(var(--gutter),calc((100% - 1250px)/2 + var(--gutter)));gap:14px}
+.productHeader .identity{padding:0 10px}
+.productHeader .switch{margin-left:0}
+#supportHelp{position:relative;z-index:5}
+#supportHelp summary,.moduleTab,.crumb,.sampleBadge,.sampleName,.lifebuoy,.contextCard h3,.privacy,#shotLabel,#shotPreview>div,.sampleInfo{display:flex;align-items:center;gap:9px}
+#supportHelp summary,.sampleLine summary{list-style:none}
+#supportHelp summary::-webkit-details-marker,.sampleLine summary::-webkit-details-marker{display:none}
+#supportHelp summary{font-size:14px;font-weight:600;color:var(--p);background:white;padding:8px 12px;border:1px solid #dad6ef;border-radius:9px}
+#supportHelp[open] summary,#supportHelp summary:hover{background:var(--soft)}
+.helpMenu{width:312px;max-width:calc(100vw - 28px);position:absolute;right:0;top:calc(100% + 9px);padding:8px;box-shadow:0 16px 42px #211a5520,0 4px 8px #1711400e}
+.helpMenu .choice:first-child{background:#f3f1ff;color:var(--ph)}
+.helpMenu .choice:first-child:hover{background:#eae5ff}
+.moduleBar{background:#fff;border-bottom:1px solid var(--line)}
+.moduleBar>div{max-width:1250px;margin:auto;padding-inline:var(--gutter);display:flex;gap:29px;align-items:stretch}
+.moduleTab{justify-content:center;color:#525971;font-weight:550;height:50px;position:relative;font-size:13.5px}
+.moduleTab:last-child{margin-left:auto}
+.moduleTab.selected,.moduleTab:hover{color:var(--p)}
+.moduleTab.selected:after{content:'';background:var(--p);height:3px;border-radius:4px;position:absolute;bottom:0;left:0;right:0}
+.sampleTitle{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 25px}
+.crumb{color:var(--p);font-size:13px;font-weight:550;margin-bottom:14px}
+.crumb span,.sampleTitle p,.sampleAside p,.samplePeriod,.sampleInfo,.sampleHead,.sampleBadge{color:#596178}
+.sampleTitle p{margin-top:7px}
+.sampleBadge{border:1px solid var(--line);background:#fff;border-radius:20px;font-size:12px;font-weight:530;padding:7px 13px;white-space:nowrap}
+.sampleLayout{display:grid;grid-template-columns:minmax(0,1fr) 292px;align-items:start;gap:22px}
+.sampleGrid{display:grid;grid-template-columns:1.15fr 1.35fr 1fr .95fr 16px;gap:12px;padding:0 21px;align-items:center}
+.sampleHead{background:#f8f9fc;border-top:1px solid var(--line);height:40px;font-size:12px;font-weight:560}
+.sampleLine{border-top:1px solid var(--line);font-size:13px}
+.sampleLine summary{min-height:75px;font-weight:480;padding-block:12px}
+.sampleLine summary:hover,.sampleLine[open] summary{background:#f9f8ff}
+.sampleLine[open] summary>.ic{transform:rotate(180deg)}
+.sampleLine:last-child:not([open]) summary{border-radius:0 0 15px 15px}
+.sampleName{font-weight:600}
+.sampleName>span,.lifebuoy{display:grid;place-items:center;color:var(--p);background:var(--soft);font-size:11px;width:32px;height:32px;border-radius:50%;flex:none}
+.sampleLine:nth-child(3n+1) .sampleName>span{background:#ddf6f1;color:#116953}
+.sampleLine:nth-child(3n+2) .sampleName>span{background:#e5eeff;color:#215eb4}
+.sampleInfo{justify-content:space-between;padding:15px 21px;gap:16px}
+.sampleInfo button{flex:none}
+.sampleAside{display:grid;gap:17px;min-width:0}
+.sampleAside section{padding:22px}
+.lifebuoy{width:42px;height:42px;border-radius:13px;margin-bottom:17px}
+.lifebuoy .ic{width:24px;height:24px}
+.sampleAside h2{font-size:19px}
+.sampleAside p{font-size:13px;margin:9px 0 16px}
+.supportCard .btn{width:100%}
+.recentTicket{display:grid;justify-items:start;font-weight:550;gap:6px;font-size:13px;margin:12px 0;padding-bottom:12px;border-bottom:1px solid var(--line);width:100%;overflow-wrap:anywhere}
+.recentTicket+button.link{margin-top:4px}
+/* The header and actions stay visible while the report scrolls. */
+#modal:has(#screenReport){width:542px;overflow:hidden}
+#modal:has(#screenReport)[open]{display:flex;flex-direction:column}
+#modal .inner:has(#screenReport){padding:0;min-height:0;display:flex;flex-direction:column}
+#screenReport{display:flex;flex-direction:column;gap:0;min-height:0}
+.reportBody{padding:19px 24px;display:grid;gap:16px;overflow:auto;scroll-padding:16px;grid-template-columns:minmax(0,1fr)}
+.reportBody textarea{min-height:95px}
+.reportBody .thread label{display:block;min-width:0}
+.reportBody .thread p{margin:8px 0 0}
+#screenReport .actions{padding:14px 24px;flex:none}
+.contextCard{border:1px solid var(--line);background:#f8f9fd;border-radius:12px;padding:15px 17px;min-width:0;text-align:left}
+.contextCard h3,.scroll .contextCard h3{font-size:13px;padding:0;border:0;margin-bottom:12px}
+.contextCard h3 .ic,.privacy .ic{color:var(--p)}
+.contextCard dl{margin:0;display:grid;gap:7px;font-size:12.5px}
+.contextCard dl>div{display:grid;grid-template-columns:116px 1fr;gap:6px}
+.contextCard dt{color:#586177}
+.contextCard dd{font-weight:540;margin:0;overflow-wrap:anywhere}
+.scroll .contextCard{margin-bottom:16px}
+.privacy{align-items:flex-start;margin:0}
+#shotLabel{padding:13px 14px;border:1px dashed #a59cce;border-radius:9px;background:#faf9ff;position:relative;cursor:pointer;color:var(--p)}
+#shotLabel:focus-within{outline:3px solid #8262eb;outline-offset:2px}
+#shotLabel span{font-size:12px;font-weight:450;color:#62697f;margin-left:auto}
+#shotLabel input{position:absolute;width:100%;height:100%;opacity:0;inset:0;cursor:pointer}
+#shotError{color:#a12850}
+#shotPreview>div{padding:8px;gap:10px;background:var(--soft);border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+#shotPreview img{height:54px;width:82px;object-fit:contain;background:white;border-radius:7px}
+#shotPreview button{margin-left:auto;flex:none}
+.attachedImage{display:grid;max-width:100%;margin:8px 0;overflow-wrap:anywhere}
+.attachedImage img{max-width:100%;max-height:185px;object-fit:contain;border:1px solid var(--line);border-radius:9px}
+article>div{min-width:0}
+.receipt{text-align:center}
+.receipt>.ic{width:50px;height:50px;padding:11px;background:#e1f8ef;color:#087451;border-radius:50%}
+.receipt h3{font-size:21px;margin:12px 0 3px}
+.receipt .actions{margin-top:22px;justify-content:center}
+@media(max-width:1080px){
+.sampleLayout{grid-template-columns:minmax(0,1fr) 245px;gap:15px}
+.sampleGrid{gap:8px;padding-inline:14px;grid-template-columns:1.1fr 1fr 1fr 120px 15px}
+.sampleAside section{padding:17px}
+}
+@media(max-width:930px){
+.sampleLayout{grid-template-columns:1fr}
+.sampleAside{grid-template-columns:1fr 1fr}
+.sampleLine summary{min-height:62px}
+}
+@media(max-width:700px){
+.productHeader{gap:7px}
+.productHeader .brand{font-size:16px;gap:5px}
+.productHeader .mark{width:27px}
+#supportHelp summary,.productHeader .switch{padding:0 8px;gap:5px;font-size:12px;height:34px}
+#supportHelp summary .small{display:none}
+#supportHelp{margin-left:auto}
+.helpMenu{position:fixed;top:55px;right:14px}
+.moduleBar>div{gap:3px;justify-content:space-between}
+.moduleTab{height:60px;flex-direction:column;gap:3px;min-width:20%;font-size:12px}
+.moduleTab:last-child{margin-left:0}
+.client .mobileUser{margin:12px 14px 0}
+.client main{padding-top:16px}
+.sampleTitle{margin:2px 0 15px}
+.sampleBadge,.crumb,.sampleHead{display:none}
+.sampleTitle p{font-size:13px;margin-top:4px}
+.sampleGrid{grid-template-columns:1fr auto 14px;gap:4px 7px}
+.sampleLine summary{min-height:80px}
+.sampleName>span{display:none}
+.sampleLine .status{grid-column:2;grid-row:1;font-size:11px}
+.sampleLine summary>.ic{grid-column:3;grid-row:1}
+.samplePeriod{grid-column:1;grid-row:2;font-size:11.5px}
+.sampleType{grid-column:2/4;grid-row:2;text-align:right;font-size:11.5px}
+.sampleInfo{display:block;padding:14px}
+.sampleInfo .link{margin-top:10px}
+.sampleAside{grid-template-columns:1fr}
+.reportBody{padding:15px 16px;gap:13px}
+#screenReport .actions{padding:12px 16px}
+.contextCard{padding:12px}
+.contextCard dl>div{grid-template-columns:98px 1fr}
+.receipt .actions{flex-wrap:wrap}
+}
+@media(max-width:375px){.productHeader .switch .ic{display:none}.productHeader .brand{font-size:15px}.moduleTab{font-size:11px}.sampleGrid{padding-inline:10px}}
+.productHeader{position:sticky;top:0;z-index:8}
+.helpMenu{max-height:calc(100dvh - 82px);overflow:auto}
+.sampleLine,.moduleTab,.recentTicket{scroll-margin-top:80px}
+.recentTicket span:first-child{max-width:100%}
+@media(max-width:370px){.sampleList .tabs{gap:7px}.sampleList .toolbar{padding:0 8px}.sampleList .tabs b{padding-inline:4px}}
+
 </style>
 </head>
 <body>
@@ -2453,7 +2583,9 @@ if (!data) {
 // Earlier demos had a single requester per company.
 data.access ??= data.clients.map(defaultAccess);
 for (const t of data.tickets) t.u ??= 0;
-let page = 'Tickets',
+let page = 'Product',
+  screenIndex = 0,
+  sampleTab = 0,
   view = '',
   tab = 0,
   mode = 'list',
@@ -2461,7 +2593,7 @@ let page = 'Tickets',
   order = 0,
   query = '',
   filters = {},
-  client = false,
+  client = true,
   cid = 0,
   uid = 0,
   companyView = false,
@@ -2609,11 +2741,256 @@ function sidebar() {
  </nav><footer>${nav('Demo guide', i('circle-help'), null, 'guide')}
  <div class="profile"><span class="online">${avatar(1)}</span><div>Alex Morgan<small>Support admin</small></div></div></footer></aside>${btn('menu', '', 'shade', 'Close menu')}`;
 }
+// Each example passes only its public module and page names to the shared Help action.
+const screens = [
+  {
+    module:'Attendance', screen:'Timesheet exceptions', icon:'clock-3', topic:2,
+    intro:'Review shifts that need a correction before payroll.',
+    fields:['Employee','Shift','Exception','Status'], tabs:['All','Needs review','Waiting'],
+    rows:[
+      ['Avery Stone','Monday · 09:00 – 17:00','Missing clock-out',1,'The shift has a start time but no finish time. Check the time with the employee before approving.'],
+      ['Zoe Kim','Tuesday · 08:00 – 16:00','Late arrival',2,'The employee has been asked to confirm the start time.'],
+      ['Aria Taylor','Tuesday · 12:00 – 20:00','Missing break',1,'The recorded shift has no break. Review the original timesheet.'],
+      ['Max Carter','Wednesday · 09:00 – 17:00','Extra hours',1,'The shift ended after the scheduled finish. The extra hours need review.'],
+      ['Nora Diaz','Thursday · 08:00 – 16:00','Missing clock-in',2,'The manager is checking the start time.']
+    ]
+  },
+  {
+    module:'Payroll', screen:'Pay runs', icon:'file-text', topic:0,
+    intro:'Check the progress of your recent pay runs.',
+    fields:['Pay group','Period','Pay day','Status'], tabs:['All','Draft','Completed'],
+    rows:[
+      ['Weekly team','14 – 20 Dec','23 Dec',1,'Review the unapproved shifts before finalising this draft.'],
+      ['Monthly team','1 – 31 Dec','24 Dec',1,'Two changes to allowances are waiting for review.'],
+      ['Weekly team','7 – 13 Dec','16 Dec',2,'Payslips have been released to the team.'],
+      ['Weekly team','30 Nov – 6 Dec','9 Dec',2,'The pay run has been completed.']
+    ]
+  },
+  {
+    module:'Time off', screen:'Leave requests', icon:'calendar-days', topic:1,
+    intro:'Review upcoming leave requests and their approval status.',
+    fields:['Employee','Dates','Leave type','Status'], tabs:['All','Pending','Approved'],
+    rows:[
+      ['Max Carter','21 – 23 Dec','Annual leave',1,'Three working days are awaiting approval.'],
+      ['Nora Diaz','24 Dec','Annual leave',2,'One working day has been approved.'],
+      ['Aria Taylor','4 – 6 Jan','Study leave',1,'The request is waiting for the manager to review.'],
+      ['Avery Stone','11 – 15 Jan','Annual leave',2,'Five working days have been approved.']
+    ]
+  }
+];
+const activeScreen = () => page==='Product' ? screens[screenIndex] : {
+  module:'Help desk', screen:companyView?'Company tickets':'My tickets', topic:5
+};
+function productHeader(){
+  const tabs=screens.map((item,k)=>btn('module:'+k,i(item.icon)+item.module,
+    'moduleTab'+(page==='Product'&&screenIndex===k?' selected':''))).join('');
+  return `<header class="productHeader">${brand}
+    ${btn('switchuser',company(cid,uid,true)+i('chevron-down'),'btn identity','Switch demo user')}
+    <details id="supportHelp">
+      <summary>${i('circle-help')}Help ${i('chevron-down','small')}</summary>
+      <div class="helpMenu box">
+        ${choice('report','message-square-text','Report a problem','Get help with this screen')}
+        ${choice('portal','inbox','My tickets','See replies and progress')}
+        ${canConfigure()?choice('access','sliders-horizontal','Ticket access'):''}
+        ${choice('guide','book-open','Demo guide')}
+      </div>
+    </details>
+    ${btn('switch',i('headphones')+'Team view','btn switch')}
+  </header>
+  <div class="moduleBar"><div>${tabs}${btn('portal',i('inbox')+'My tickets','moduleTab'+(page!=='Product'?' selected':''))}</div></div>
+  <div class="mobileUser">${btn('switchuser',company(cid,uid,true)+i('chevron-down'),'choice')}</div>`;
+}
+function product(){
+  const s=activeScreen();
+  const rows=s.rows.filter(r=>!sampleTab || r[3]===sampleTab);
+  const here=data.tickets
+    .filter(t=>own(t) && (t.context?.screen===s.screen || publicMsgs(t).some(m=>m.context?.screen===s.screen)))
+    .sort((a,b)=>publicTime(b)-publicTime(a));
+  return `<div class="sampleTitle">
+    <div><div class="crumb">${i(s.icon)}${s.module} ${i('chevron-right','small')} <span>${s.screen}</span></div>
+    <h1>${s.screen}</h1><p>${s.intro}</p></div>
+    <span class="sampleBadge">${i('monitor-smartphone')}Demo workspace</span>
+  </div>
+  <div class="sampleLayout">
+    <section class="box sampleList">
+      <div class="toolbar"><div class="tabs">${s.tabs.map((name,k)=>btn('sample-tab:'+k,
+        name+' <b>'+s.rows.filter(r=>!k||r[3]===k).length+'</b>',sampleTab===k?'active':'')).join('')}</div></div>
+      <div class="sampleGrid sampleHead">${s.fields.map(title=>'<span>'+title+'</span>').join('')}</div>
+      ${rows.map(([name,period,type,k,info])=>`<details class="sampleLine">
+        <summary class="sampleGrid">
+          <span class="sampleName"><span>${s.topic===0?i('file-text'):name.split(' ').map(w=>w[0]).join('')}</span>${name}</span>
+          <span class="samplePeriod">${period}</span><span class="sampleType">${type}</span>
+          <span class="status s${k===1?2:s.topic===2?1:3}">${i(k===1?'clock-3':s.topic===2?'message-circle':'circle-check')}${s.tabs[k]}</span>
+          ${i('chevron-down','small')}
+        </summary>
+        <div class="sampleInfo"><p>${info}</p>${btn('report',i('circle-help')+'Report a problem','link')}</div>
+      </details>`).join('')}
+    </section>
+    <div class="sampleAside">
+      <section class="box supportCard">
+        <span class="lifebuoy">${i('life-buoy')}</span>
+        <h2>Need help here?</h2>
+        <p>Use <strong>Help → Report a problem</strong> on any screen. We’ll include where you were so you only need to describe what went wrong.</p>
+        ${btn('report',i('message-square-text')+'Report a problem','btn primary')}
+      </section>
+      <section class="box recent"><h3>Your tickets from this screen</h3>
+      ${here.length?here.slice(0,3).map(t=>btn('ticket:'+t.id,`<span>#${t.id} · ${esc(t.title)}</span>${clientStatus(t)}`,'recentTicket')).join(''):'<p>You haven’t reported a problem here yet.</p>'}
+      ${btn('portal','View my tickets'+i('arrow-right'),'link')}</section>
+    </div>
+  </div>`;
+}
+document.addEventListener('click', e=>{
+  const menu=$('#supportHelp');
+  if(menu && (!menu.contains(e.target)||e.target.closest('button')))menu.open=false;
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && $('#supportHelp[open]')){
+    $('#supportHelp').open=false;
+    $('#supportHelp summary').focus();
+  }
+});
+
+// No employee identifiers, form fields, URL parameters or page contents are collected.
+function screenContext(){
+  const {module,screen}=activeScreen();
+  return {module,screen,company:data.clients[cid][0],reporter:names(cid)[uid]};
+}
+function contextCard(context){
+  const timestamp = context.at ? new Date(context.at).toLocaleString('en-AU',{
+    day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'
+  }) : 'Recorded when you send';
+  return `<section class="contextCard">
+    <h3>${i('panels-top-left')}${context.at?'Reported from Payobook':'Included automatically'}</h3>
+    <dl>${[['Module',context.module],['Screen',context.screen],['Company',context.company],
+      ['Reported by',context.reporter],['Date and time',timestamp]].map(([label,value])=>
+        `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+  </section>`;
+}
+function fileLink(f){
+  const image=f.image && /^data:image\/(png|jpeg|webp);base64,/.test(f.url);
+  return `<a class="link${image?' attachedImage':''}" href="${esc(f.url)}" download="${esc(f.name)}">
+    ${image?`<img src="${esc(f.url)}" alt="Attached screenshot">`:''}
+    <span>${i('paperclip')} ${esc(f.name)}</span></a>`;
+}
+let shot=null, previewUrl='';
+function clearShot(){
+  shot=null;
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewUrl='';
+  if($('#screenshot')) {
+    $('#screenshot').value='';
+    $('#shotPreview').replaceChildren();
+    $('#shotError').textContent='';
+    $('#shotLabel').hidden=false;
+  }
+}
+function selectShot(file){
+  if(!file)return;
+  clearShot();
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2000000||!file.size){
+    $('#shotError').textContent='Choose a PNG, JPG or WebP image up to 2 MB.';
+    return;
+  }
+  shot=file;
+  previewUrl=URL.createObjectURL(file);
+  $('#shotPreview').innerHTML=`<div><img alt="Screenshot preview" src="${previewUrl}"><span>${esc(file.name)}</span>${icon('removeShot','x','Remove screenshot')}</div>`;
+  $('#shotLabel').hidden=true;
+  $('#shotPreview img').onerror=()=>{
+    if(shot!==file)return;
+    clearShot();
+    $('#shotError').textContent='This image could not be opened. Please choose another screenshot.';
+  };
+}
+modal.addEventListener('close',()=>{if(!modal.open)clearShot()});
+modal.addEventListener('paste',e=>{
+  if(!$('#screenReport'))return;
+  const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
+  if(file){e.preventDefault();selectShot(file)}
+});
+function reportProblem(){
+  if(!client)return;
+  if(!canRaise()){
+    pop('Report a problem',`<p>Your company hasn’t enabled new tickets for your role. You can still reply to your own tickets.</p>
+      ${canConfigure()?choice('access','sliders-horizontal','Ticket access','Review your company’s settings'):'<p>Ask your company administrator for access.</p>'}
+      ${choice('openMine','inbox','My tickets')}`);
+    return;
+  }
+  clearShot();
+  pop('Report a problem',`<div class="reportBody">
+    ${related(cid,uid)}
+    ${area('body','What went wrong?','Tell us what you tried and what happened.')}
+    <div class="shotBox">
+      <label id="shotLabel">${i('paperclip')}Attach a screenshot <span>Optional</span>
+        <input id="screenshot" type="file" accept="image/png,image/jpeg,image/webp">
+      </label>
+      <div id="shotPreview"></div>
+      <small id="shotError" role="alert"></small>
+      <small>You can also paste an image up to 2 MB. Hide personal details first.</small>
+    </div>
+    ${contextCard(screenContext())}
+    <small class="privacy">${i('shield-check')}No automatic screenshot. Only the details shown here and what you add are included. Use sample data only.</small>
+  </div>${actions('Create ticket')}`,'screenReport');
+  $('#screenReport textarea').focus({preventScroll:true});
+  const existing=$('#screenReport [name=existing]');
+  if(existing){
+    const button=$('#screenReport .primary');
+    existing.onchange=()=>button.textContent=existing.value?'Add reply':'Create ticket';
+    existing.closest('details').ontoggle=e=>{
+      if(!e.target.open){existing.value='';existing.onchange()}
+    };
+  }
+}
+async function sendReport(f,d){
+  if(!client||!canRaise())throw Error('Your account cannot create tickets.');
+  const c=cid,u=uid,context=screenContext(),topic=activeScreen().topic;
+  const file=shot;
+  if(file){
+    try { await $('#shotPreview img').decode() }
+    catch { throw Error('Check the image or remove it before sending.'); }
+  }
+  const files=file?await attachment(file,true):[];
+  if(!modal.open||!f.isConnected||c!==cid||u!==uid||!canRaise())return;
+  if(file!==shot)throw Error('The screenshot changed. Check it before sending again.');
+  if(file){
+    files[0].url=files[0].url.replace('application/octet-stream',file.type);
+    files[0].image=true;
+  }
+  const body=d.body.trim();
+  const summary=body.split(/\r?\n/)[0].trim();
+  const title=summary.length>86?summary.slice(0,85).trimEnd()+'…':summary;
+  let t;
+  if(d.existing){
+    t=ticket(d.existing);
+    if(!t||!canAppend(t,c,u))throw Error('Choose one of your own open tickets.');
+    respond(t,body,0,files);
+    const msg=t.msgs.findLast(m=>!m.event);
+    msg.context={...context,at:msg.at};
+    msg.source=1;
+  }else{
+    t=add({c,u,topic,title,body,context,ch:1,p:2},files);
+  }
+  clearShot();
+  save();
+  if(page==='Product') {
+    const open=$$('.sampleLine').map(row=>row.open);
+    render();
+    $$('.sampleLine').forEach((row,k)=>row.open=open[k]);
+  }else render();
+  pop(d.existing?'Reply added':'Ticket created',`<div class="receipt">
+    ${i('circle-check')}<h3>Ticket #${t.id}</h3><p>${esc(t.title)}</p>
+    <small>${esc(context.module)} · ${esc(context.screen)}</small>
+    ${volatile?'<p class="warning">Browser storage is full or disabled. This change will be lost after reload.</p>':''}
+    <div class="actions">${btn('resume','Back to screen')}${btn('reviewTicket:'+t.id,'View ticket','btn primary')}</div>
+  </div>`);
+}
+
+
 function header() {
-  return `<header>${client ? brand : icon('menu', 'panel-left', 'Toggle menu') + '<span class="divider"></span><strong>Help desk</strong>'}
- ${client ? btn('switchuser', company(cid,uid,true) + i('chevron-down'), 'btn identity', 'Switch demo client') : `<div class="search">${i('search')}<input id="search" aria-label="Search tickets" placeholder="Search tickets..." value="${esc(query)}"><kbd>⌘ K</kbd></div>`}
- <div class="row">${!client ? icon('updates', 'bell', 'Recent updates', 'icon bell' + (count(needs) ? ' ping' : '')) + '<span class="divider"></span>' : ''}
- ${btn('switch', i(client ? 'headphones' : 'monitor-smartphone') + (client ? 'Team view' : 'Client view') + i('arrow-up-right', 'small'), 'btn switch')}</div></header>`;
+  if(client) return productHeader();
+  return `<header>${icon('menu', 'panel-left', 'Toggle menu') + '<span class="divider"></span><strong>Help desk</strong>'}
+ <div class="search">${i('search')}<input id="search" aria-label="Search tickets" placeholder="Search tickets..." value="${esc(query)}"><kbd>⌘ K</kbd></div>
+ <div class="row">${icon('updates', 'bell', 'Recent updates', 'icon bell' + (count(needs) ? ' ping' : ''))}<span class="divider"></span>
+ ${btn('switch', i('monitor-smartphone')+'Client view'+i('arrow-up-right','small'), 'btn switch')}</div></header>`;
 }
 function draw() {
   document.body.classList.toggle('client', client);
@@ -2623,7 +3000,7 @@ function draw() {
 function render() {
   $('main').innerHTML =
     (volatile ? '<p class="warning">Storage is unavailable. Changes will be lost on reload.</p>' : '') +
-    (client ? portal() : page === 'Tickets' ? desk() : other());
+    (client ? (page === 'Product' ? product() : portal()) : page === 'Tickets' ? desk() : other());
 }
 function base() {
   const q = query.toLowerCase().trim().replace(/^#/, '');
@@ -2637,7 +3014,8 @@ function base() {
           t.title,
           t.id,
           data.clients[t.c][0], requester(t),
-          channels[t.ch],
+          channels[t.ch], t.context?.module, t.context?.screen,
+          ...t.msgs.flatMap(m=>[m.context?.screen,m.context?.module]),
           ...t.msgs.filter((m) => !client || (!m.note && !m.private)).map((m) => m.text),
         ]
           .join(' ')
@@ -2741,7 +3119,7 @@ function portal() {
   <h1>Hi ${esc(names(cid)[uid].split(' ')[0])}, how can we help?</h1>
   <p>${canRaise()? 'Ask our team or check an existing ticket.' : canConfigure() ? 'Choose Ticket access to change who can raise or view tickets.' : 'You can follow existing tickets. Ask your administrator for access to new tickets.'}</p>
   <div class="heroActions">${canRaise()?btn('new',i('plus')+'New ticket','btn primary'):''}${access}</div></div></section>
-  <div class="mobileUser">${btn('switchuser', company(cid,uid,true)+i('chevron-down'), 'choice')}</div>
+
   <div class="portal"><div><div class="heading"><h2>${title} <span class="count">${all.length}</span></h2>
   ${canBrowse()?btn('scope',i(companyView?'user-round':'users-round')+(companyView?'My tickets':'Company tickets'),'link scope'):''}</div>
   <section class="box"><div class="toolbar"><div class="tabs">${['All','Open','Resolved'].map((n,k)=>btn('tab:'+k,n,tab===k?'active':'')).join('')}</div>
@@ -2894,9 +3272,11 @@ function duplicateHint() {
   const d=formData(f),dupe=match(d.c??cid,d.u??uid,d.title);
   $('#similar').innerHTML=dupe?btn('existing:'+dupe.id,'Already open · View #'+dupe.id,'link'):'';
 }
-async function attachment(f) {
+async function attachment(f, screenshot=false) {
   if (!f?.size) return [];
-  if (f.size > 500000 || !/\.(jpg|jpeg|png|pdf|txt|csv)$/i.test(f.name))
+  if (screenshot && (f.size > 2000000 || !['image/png','image/jpeg','image/webp'].includes(f.type)))
+    throw Error('Choose a PNG, JPG or WebP image up to 2 MB.');
+  if (!screenshot && (f.size > 500000 || !/\.(jpg|jpeg|png|pdf|txt|csv)$/i.test(f.name)))
     throw Error('Choose a JPG, PNG, PDF, TXT or CSV under 500 KB.');
   return [
     {
@@ -2928,6 +3308,7 @@ function add(d, files = []) {
       due: at + targets[p] * minute,
       msgs: [{ by: 0, at, text: d.body.trim(), files }],
     };
+  if(d.context) t.context={...d.context,at};
   data.tickets.unshift(t);
   return t;
 }
@@ -3071,7 +3452,7 @@ function timeline(t) {
     .map((m) =>
       m.event
         ? `<div class="event">${i('circle-dot', 'small')}${esc(m.state != null ? 'Status changed to ' + label(m.state) : m.text)} · ${date(m.at)}</div>`
-        : `<article class="${m.note ? 'note' : ''}">${m.by ? avatar(m.by) : logo(t.c)}<div><strong>${esc(m.by ? agents[m.by] : requester(t))}</strong> ${m.note ? '<b>Private note</b>' : ''}<small>${date(m.at)}${m.source != null ? ' · ' + channels[m.source] : ''}</small><p>${esc(m.text)}</p>${(m.files || []).map((f) => `<a class="link" href="${esc(f.url)}" download="${esc(f.name)}">${i('paperclip')}${esc(f.name)}</a>`).join('')}</div></article>`,
+        : `<article class="${m.note ? 'note' : ''}">${m.by ? avatar(m.by) : logo(t.c)}<div><strong>${esc(m.by ? agents[m.by] : requester(t))}</strong> ${m.note ? '<b>Private note</b>' : ''}<small>${date(m.at)}${m.source != null ? ' · ' + channels[m.source] : ''}</small><p>${esc(m.text)}</p>${m.context?contextCard(m.context):''}${(m.files || []).map(fileLink).join('')}</div></article>`,
     )
     .join('');
 }
@@ -3093,6 +3474,7 @@ function detail(id, keep = false) {
      : `<div class="fields three">${select('s', statuses, t.s, 'Status')}${select('a', agents, t.a, 'Assignee')}${select('p', priorities, t.p, 'Priority')}</div>
  <div class="deadline ${late(t) ? 'red' : ''}">${i('clock-3')}${done ? 'Resolved' : waiting ? 'Waiting for a reply' : (late(t) ? 'Update overdue' : 'Next update due') + ' · ' + date(t.due)} · ${topics[t.topic]}</div>`
  }
+ ${t.context?contextCard(t.context):''}
  <h3>Conversation</h3>${timeline(t)}
  ${client && !readOnly && done ? `<div class="hint">${t.score ? 'Thanks for your feedback.' : 'Was this helpful? ' + btn('rate:1', i('thumbs-up') + 'Yes', 'btn compact') + ' ' + btn('rate:-1', i('thumbs-down') + 'No', 'btn compact')}</div>` : ''}</div>
  <div class="compose"><form id="reply"><div class="between">${client ? '<strong>' + (done ? 'Reopen this ticket' : 'Your reply') + '</strong>' : `<div class="tabs">${btn('public', i('reply') + 'Reply', 'active')}${btn('private', i('lock-keyhole') + 'Private note', '')}</div>${icon('saved', 'zap', 'Saved replies')}`}</div>
@@ -3143,6 +3525,35 @@ function act(action) {
     t = ticket(current);
   document.body.classList.remove('mobile-open');
   switch (a) {
+    case 'module':
+      screenIndex = n;
+      sampleTab = 0;
+      navigate('Product');
+      break;
+    case 'sample-tab':
+      sampleTab = n;
+      render();
+      break;
+    case 'openMine':
+      modal.close();
+      navigate();
+      break;
+    case 'portal':
+      navigate();
+      break;
+    case 'report':
+      reportProblem();
+      break;
+    case 'removeShot':
+      clearShot();
+      break;
+    case 'reviewTicket':
+      modal.close();
+      detail(n);
+      break;
+    case 'resume':
+      modal.close();
+      break;
     case 'nav':
       navigate(arg);
       break;
@@ -3164,7 +3575,7 @@ function act(action) {
       cid = n;
       uid = +action.split(':')[2];
       modal.close();
-      navigate();
+      navigate(page);
       break;
     case 'scope':
       companyView = canBrowse() && !companyView;
@@ -3263,7 +3674,7 @@ function act(action) {
     case 'guide':
       pop(
         'Try the help desk',
-        `<div class="guide"><h3>1. Raise a ticket</h3><p>Open Client view and choose New ticket. Use the name at the top to try a different user. Choose an administrator to edit Ticket access. HR leads and administrators can see company tickets by default. Only HR leads can raise tickets by default.</p><h3>2. Collect existing requests</h3><p>In Team view, choose Import. Paste a WhatsApp message or copy issue rows from Excel. Nothing is connected or sent outside this browser.</p><h3>3. Work together</h3><p>Assign a ticket, write a private note or send a reply. Drag a ticket on the board or change its status in the ticket. Choose Resolve to share the fix.</p><h3>4. Check the result</h3><p>Return to Client view to rate the fix or reply to reopen. Updates are due in 1, 4, 8 or 24 hours from urgent to low. Waiting pauses reminders.</p><p>Use fictional data only. Both roles share this browser’s storage. Press / to search, N for a new ticket and Esc to close a window.</p>${btn('confirm', 'Reset demo data')}</div>`,
+        `<div class="guide"><h3>1. Report a problem</h3><p>In Client view, open Attendance, Payroll or Time off. Choose Help → Report a problem. Describe the problem and optionally add a screenshot. The form includes the module, screen, company, reporter and time. Only sample information belongs in this demo.</p><p>Use My tickets to see the result. Use the name at the top to try a different user. Choose an administrator to edit Ticket access. HR leads and administrators can see company tickets by default. Only HR leads can raise tickets by default.</p><h3>2. Collect existing requests</h3><p>In Team view, choose Import. Paste a WhatsApp message or copy issue rows from Excel. Nothing is connected or sent outside this browser.</p><h3>3. Work together</h3><p>Assign a ticket, write a private note or send a reply. Drag a ticket on the board or change its status in the ticket. Choose Resolve to share the fix.</p><h3>4. Check the result</h3><p>Return to Client view to rate the fix or reply to reopen. Updates are due in 1, 4, 8 or 24 hours from urgent to low. Waiting pauses reminders.</p><p>Use fictional data only. Both roles share this browser’s storage. Press / to search, N for a new ticket and Esc to close a window.</p>${btn('confirm', 'Reset demo data')}</div>`,
       );
       break;
     case 'confirm':
@@ -3468,6 +3879,10 @@ document.addEventListener('change', (e) => {
     }
     render();
   }
+  if (b.id === 'screenshot') {
+    selectShot(b.files[0]);
+    return;
+  }
   if (b.type === 'file')
     b.closest('label').querySelector('span').textContent = b.files[0]?.name || 'Attach file';
   if (b.matches('#panel select')) {
@@ -3505,6 +3920,9 @@ document.addEventListener('submit', async (e) => {
       throw Error('Please enter a message.');
     if (submit) submit.disabled = true;
     switch (f.id) {
+      case 'screenReport':
+        await sendReport(f,d);
+        break;
       case 'accessForm':
         if(!canConfigure()) throw Error('Only company administrators can save ticket access.');
         data.access[cid]=readAccess(f);
@@ -3601,7 +4019,8 @@ document.addEventListener('submit', async (e) => {
     el.className = 'error';
     el.setAttribute('role', 'alert');
     el.textContent = ex.message;
-    f.append(el);
+    if(f.id==='screenReport') f.querySelector('.reportBody').append(el);
+    else f.append(el);
     el.scrollIntoView({ block: 'nearest' });
   } finally {
     if (submit) submit.disabled = false;
@@ -3615,7 +4034,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (!e.metaKey && !e.ctrlKey && e.key === 'n') {
     e.preventDefault();
-    create();
+    if(client && page==='Product') reportProblem();
+    else create();
   }
 });
 let dragging;
