@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Huddle phone upgrades and startup recovery | Ready. 109 module and 5 worker tests passed. Phone and desktop Chrome and restart recovery checked. Awaiting restart approval from 7 am Sydney. | 7915e5c0c | pb_huddle 19.0.16.2.1 on payobook only | 19 Dec 2026 |
+| Huddle phone upgrades and startup recovery | Ready. 109 module and 5 worker tests passed. Phone and desktop Chrome and restart recovery checked. Approved for immediate release with a fresh backup and one shared restart. | 7915e5c0c | pb_huddle 19.0.16.2.1 on payobook only | Owner approved 19 Dec 2026 at 12:04 pm Sydney |
 
 ## Released
 
