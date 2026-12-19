@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Timesheets: day view on the Timeline, every time as 07:30 AM and date as Mon 14 Dec, one time zone rule (attendance rules zone first, then person, then work schedule), portal Request a fix with hour/minute/AM-PM lists (TIMESHEETS stage 3) | Not ready yet. Two independent checks, final verdict ship on the code merged onto stage 2; pay figures identical over 3 months. Remaining: Claude server clone check (risky: shared kit styling, zone rule), then owner approval. Release notes: closed days move by one night for some night and early-shift workers (now matches pay) so avoid a release in the middle of a pay close; waiting fix requests show different clock times for people whose zone moved. | 4ef3f8e00 | pb_time_hub 19.0.1.8.1, pb_wf_kit 19.0.1.7.1, pb_attendance_flow 19.0.1.9.1, pb_hr_workforce 19.0.4.27.1, pb_clock 19.0.1.6.5, pb_ess_workforce 19.0.1.7.7, pb_filter_kit 19.0.1.5.2, pb_attendance_policy 19.0.1.6.0, pb_close 19.0.1.4.0 on all five | 20 Dec 2026 07:15 Sydney. Claude is preparing and will release this row; Codex please leave it. |
 
 ## Released
 
