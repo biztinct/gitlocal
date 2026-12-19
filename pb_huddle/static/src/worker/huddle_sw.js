@@ -22,7 +22,8 @@ self.addEventListener("install", (event) => event.waitUntil((async () => {
     await (await caches.open(META)).put(RECOVERY,response);
     await self.skipWaiting();
 })()));
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// Leave uncontrolled pages alone while they are loading their initial assets.
+// The next navigation uses this worker. Running apps detect updates separately.
 
 function belongsTo(response, uid) {
     return response?.headers.get("X-Huddle-User") === String(uid);
@@ -82,7 +83,7 @@ self.addEventListener("message", event => {
 async function navigate(req, url) {
     const meta = await caches.open(META);
     let response;
-    try { response = await timeoutFetch(req,9000); } catch { /* offline or restarting */ }
+    try { response = await timeoutFetch(req,4000); } catch { /* offline or restarting */ }
     if (response?.redirected || [401,403].includes(response?.status)) {
         await forgetShell();
         return response;

@@ -322,3 +322,13 @@ class TestHuddleRoutes(HttpCase):
         self.assertFalse(doc.xpath('//@src|//@href'))
         self.assertEqual(doc.find('body').get('data-reconnect'),'1')
         self.assertIn('hud-again',page.text)
+
+    def test_startup_paints_before_bundles(self):
+        self.authenticate(self.owner.login,self.password)
+        page = self.url_open('/huddle')
+        doc = html.fromstring(page.content)
+        self.assertTrue(doc.xpath('//template[@id="hud-bundles"]//script[@src]'))
+        self.assertTrue(doc.xpath('//template[@id="hud-bundles"]//link[@rel="stylesheet"]'))
+        self.assertFalse(doc.xpath('//head/script[@src]|//head/link[@rel="stylesheet"]'))
+        self.assertIn('requestAnimationFrame(start)',page.text)
+        self.assertIn('failed("empty")',page.text)

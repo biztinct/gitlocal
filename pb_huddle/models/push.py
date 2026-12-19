@@ -76,7 +76,7 @@ class AlertsAPI(models.AbstractModel):
 
     def _op_startup_health(self, room_id, code):
         self._member(room_id)
-        if code not in ('connection', 'startup', 'download', 'version', 'fallback'):
+        if code not in ('connection', 'startup', 'download', 'version', 'fallback', 'asset', 'mount', 'empty', 'timeout'):
             raise UserError(_('Check the update and try again.'))
         # Fixed vocabulary only. Never accept exception text, URLs or message data.
         _logger.info("Huddle startup event: %s", code)

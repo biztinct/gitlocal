@@ -6,6 +6,11 @@ from odoo.exceptions import UserError, AccessError
 from .join import JoinAPI
 
 
+# Keep the four original keys so existing reactions remain reversible.
+REACTIONS = ('agree', 'love', 'laugh', 'thanks', 'celebrate', 'wow',
+             'clap', 'smile', 'thinking', 'concern', 'sad', 'seen')
+
+
 class ConversationMessage(models.Model):
     _inherit = 'pb.huddle.message'
     mentions = fields.Json()
@@ -104,10 +109,13 @@ class Conversation(models.AbstractModel):
         elif action == 'star':
             member.starred = sorted(set(member.starred or []) ^ {row.id})
             return row.id in member.starred
-        elif action in ('agree','thanks','concern','seen'):
+        elif action in REACTIONS:
             reactions = dict(row.reactions or {})
             people = set(reactions.get(action,[])) ^ {member.id}
-            reactions[action] = sorted(people)
+            if people:
+                reactions[action] = sorted(people)
+            else:
+                reactions.pop(action, None)
             row.reactions = reactions
         else:
             raise UserError(_('Choose an action.'))

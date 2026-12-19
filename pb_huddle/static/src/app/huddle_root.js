@@ -737,18 +737,32 @@ export class HuddleRoot extends ConversationView {
         }
         ev.target.value = "";
     }
+    messageKey(ev, row) {
+        if (ev.target === ev.currentTarget && ev.key === "Enter") this.menu(row);
+    }
     menu(row) {
         if (row.kind === "system" || row.removed) return;
         this.open("message");
         this.s.selected = row;
     }
     touchStart(e, row) {
+        this.cancelPress();
+        this.startX = null;
+        if (e.touches.length !== 1 || e.target.closest("button,a,input")) return;
         this.startX = e.touches[0].clientX;
+        this.startY = e.touches[0].clientY;
         this.longPress = setTimeout(() => this.menu(row), 500);
+    }
+    movePress(e) {
+        if (this.startX === null || e.touches.length !== 1 ||
+            Math.abs(e.touches[0].clientX - this.startX) > 10 ||
+            Math.abs(e.touches[0].clientY - this.startY) > 10) this.cancelPress();
     }
     touchEnd(e, row) {
         clearTimeout(this.longPress);
-        if (e.changedTouches[0].clientX - this.startX > 60) this.reply(row);
+        if (this.startX !== null && !this.s.sheet && e.changedTouches[0].clientX - this.startX > 60 &&
+            Math.abs(e.changedTouches[0].clientY - this.startY) < 40) this.reply(row);
+        this.startX = null;
     }
     reply(row) {
         this.close();

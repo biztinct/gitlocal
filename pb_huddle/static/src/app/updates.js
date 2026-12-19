@@ -112,6 +112,8 @@ export function useUpdates(app) {
                 registration ||= await navigator.serviceWorker.register("/huddle/service-worker.js",
                     {scope:"/huddle",updateViaCache:"none"});
                 if (changed || manual) await registration.update();
+                // Never promote a shell which mounted without a visible screen.
+                if (!changed && window.huddleStart?.visible && !window.huddleStart.visible()) return;
                 const mounted = changed ? null : [...document.querySelectorAll("script[src],link[rel=stylesheet]")]
                     .map(el=>el.src || el.href).filter(address=>address.includes("/pb_huddle.assets_app"));
                 if (!await prepare(registration,data.version,app.uid,mounted)) throw new Error();

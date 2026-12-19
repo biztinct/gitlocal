@@ -22,4 +22,4 @@ async function start() {
         translateFn: appTranslateFn,
     });
 }
-whenReady(() => start().catch(() => window.huddleStart?.failed()));
+whenReady(() => start().catch(() => window.huddleStart?.failed("mount")));

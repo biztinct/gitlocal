@@ -5,7 +5,14 @@ export class ConversationView extends DirectionView {
     initMemory() {
         super.initMemory();
         Object.assign(this.s, {tags:[], tagQuery:null, alerts:[], alertFilter:"all", pinned:[], stars:[]});
-        this.reactionNames = {agree:_t("Agree"), thanks:_t("Thanks"), concern:_t("Concern"), seen:_t("Got it")};
+        this.reactionChoices = [
+            ["agree", "👍", _t("Agree")], ["love", "❤️", _t("Love")],
+            ["laugh", "😂", _t("Laugh")], ["thanks", "🙏", _t("Thanks")],
+            ["celebrate", "🎉", _t("Celebrate")], ["wow", "😮", _t("Wow")],
+            ["clap", "👏", _t("Applause")], ["smile", "😊", _t("Smile")],
+            ["thinking", "🤔", _t("Thinking")], ["concern", "😟", _t("Concern")],
+            ["sad", "😢", _t("Sad")], ["seen", "✅", _t("Got it")],
+        ];
         this.alertFilters = [["all",_t("All")],["mention",_t("Mentions")],["reply",_t("Replies")],["task",_t("Tasks")],["decision",_t("Decisions")]];
         this.searchModes = [["all",_t("All")],["star",_t("Starred")],["pin",_t("Pinned")],["files",_t("Files")],["voice",_t("Voice notes")]];
     }
@@ -119,12 +126,31 @@ export class ConversationView extends DirectionView {
         }
         return parts;
     }
+    reactionsFor(message) {
+        return this.reactionChoices.filter(([key]) => message.reactions?.[key]?.length);
+    }
+    reactionLabel(message, choice) {
+        const [key, , label] = choice;
+        const ids = message.reactions?.[key] || [];
+        return ids.length ? _t("%s · %s", label, ids.map(id => this.who(id)).join(", ")) : label;
+    }
     async mark(m,action) {
-        const result=await this.act("message_mark",{message_id:m.id,action});
-        if (result===undefined) return;
-        if (action==="star") this.s.stars = result ? [...this.s.stars,m.id] : this.s.stars.filter(id=>id!==m.id);
-        else await this.sync();
-        this.close();
+        if (this.s.marking || this.s.offline) return;
+        this.s.marking = m.id;
+        try {
+            const result = await this.act("message_mark",{message_id:m.id,action});
+            if (result === undefined) return;
+            if (action === "star") {
+                this.s.stars = result ? [...this.s.stars,m.id] : this.s.stars.filter(id=>id!==m.id);
+            } else {
+                const row = this.s.messages.find(item=>item.id===m.id);
+                if (row && !row.removed) row.reactions = result.reactions || {};
+                await this.sync();
+            }
+            if (this.s.sheet === "message" && this.s.selected?.id === m.id) this.close();
+        } finally {
+            this.s.marking = null;
+        }
     }
     async searchMessages(mode="all",id=null) {
         if (this.s.sheet!=="findChat") {

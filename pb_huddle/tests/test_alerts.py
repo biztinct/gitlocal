@@ -396,3 +396,34 @@ class TestHuddleAlerts(TransactionCase):
             self.assertNotIn(self.member.room_id.name,news().body)
             self.api._cron_send_alerts()
             self.assertEqual(self.sender.call_count,1)
+
+    def test_reactions_are_counted_and_reversible(self):
+        from ..models.conversation import REACTIONS
+        msg = self.post('DEMO reaction choices')
+        before = len(self.alerts())
+        mark = lambda api, key: api._op_message_mark(self.room, msg['id'], key)['reactions']
+        for key in REACTIONS:
+            self.assertEqual(mark(self.reader_api, key)[key], [self.member.id])
+            self.assertEqual(sorted(mark(self.api, key)[key]), sorted([self.actor.id, self.member.id]))
+            self.assertEqual(mark(self.reader_api, key)[key], [self.actor.id])
+            self.assertNotIn(key, mark(self.api, key))
+        self.assertEqual(len(self.alerts()), before)
+        self.assertEqual(len(REACTIONS),12)
+
+    def test_reaction_visibility_and_room_boundary(self):
+        msg = self.post('DEMO private reaction')
+        self.reader_api._op_message_mark(self.room, msg['id'], 'love')
+        self.reader_api._op_message_mark(self.room, msg['id'], 'agree')
+        found = self.api._op_find_messages(self.room,query='DEMO private reaction')
+        self.assertEqual(found[0]['reactions'],dict(love=self.member.ids,agree=self.member.ids))
+        with self.assertRaises(UserError):
+            self.reader_api._op_message_mark(self.room,msg['id'],'unrecognised')
+        other = self.api._op_room_create('DEMO other room')['id']
+        with self.assertRaises(AccessError):
+            self.api._op_message_mark(other,msg['id'],'laugh')
+        with self.assertRaises(AccessError):
+            self.reader_api._op_message_mark(other,msg['id'],'laugh')
+        removed = self.api._op_remove(self.room,msg['id'])
+        self.assertNotIn('reactions',removed)
+        with self.assertRaises(UserError):
+            self.reader_api._op_message_mark(self.room,msg['id'],'thanks')

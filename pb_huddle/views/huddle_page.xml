@@ -24,7 +24,32 @@
             <body class="hud-page">
                 <t t-call="pb_huddle.startup"/>
                 <div id="huddle-root" t-att-data-member-uid="request.env.uid" t-att-data-build="build"/>
-                <t t-call-assets="pb_huddle.assets_app"/>
+                <!-- Keep application CSS and scripts out of the first paint.
+                     A slow or interrupted bundle must not block the startup UI. -->
+                <template id="hud-bundles"><t t-call-assets="pb_huddle.assets_app"/></template>
+                <script>
+                (function () {
+                    let started = false;
+                    function start() {
+                        if (started) return;
+                        started = true;
+                        const bundles = document.getElementById("hud-bundles").content;
+                        for (const tag of bundles.querySelectorAll("link, script")) {
+                            if (tag.tagName === "LINK") {
+                                document.head.appendChild(tag.cloneNode(true));
+                            } else {
+                                const script = document.createElement("script");
+                                script.async = false;
+                                for (const attr of tag.attributes) script.setAttribute(attr.name,attr.value);
+                                script.textContent = tag.textContent;
+                                document.body.appendChild(script);
+                            }
+                        }
+                    }
+                    requestAnimationFrame(function () { requestAnimationFrame(start); });
+                    setTimeout(start,220);
+                })();
+                </script>
             </body>
         </html>
     </template>
@@ -41,6 +66,7 @@
     <!-- Keep independent of every application asset, including the stylesheet. -->
     <template id="startup" name="Huddle startup">
         <style>
+            body{margin:0;background:#f4f5fb}
             #hud-start{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;
                 justify-items:center;background:#f4f5fb;color:#1d1b32;text-align:center;font:15px/1.55 Inter,system-ui,sans-serif;padding:20px}
             #hud-start [hidden],#hud-start[hidden]{display:none}
@@ -77,7 +103,7 @@
                 try { sessionStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
             }
             const state = read();
-            let delay = 2500, next, watchdog, done = false, busy = false;
+            let delay = 2500, next, watchdog, slow, done = false, busy = false;
             function show(id) {
                 box.hidden = false;
                 for (const item of box.querySelectorAll("div")) item.hidden = item.id !== id;
@@ -121,24 +147,46 @@
                     }
                 });
             }
-            function failed() {
-                if (done || !button.hidden) return;
-                state.issue = reconnect ? "connection" : "startup";
+            function failed(reason) {
+                if (done || !document.getElementById("hud-retry").hidden) return;
+                state.issue = reconnect ? "connection" : reason || "startup";
                 write(state);
                 show("hud-retry");
                 next = setTimeout(function () { resume(false); },delay);
             }
             // If the UI disappears after a suspended window resumes, the
             // recovery controls must still work even when the app no longer does.
-            function checkRoot() {
-                if (!done || document.hidden || reconnect) return;
-                if (document.querySelector("#huddle-root .hud")) return;
-                done = false;
-                failed();
+            let verifyTimer;
+            function painted() {
+                const surface = document.querySelector("#huddle-root .hud > :is(.hud-layout, .hud-welcome)");
+                if (!surface) return false;
+                const rect = surface.getBoundingClientRect();
+                if (!rect.width || !rect.height) return false;
+                const css = getComputedStyle(surface);
+                return css.visibility !== "hidden" ? css.opacity !== "0" : false;
             }
-            window.addEventListener("pageshow",checkRoot);
+            function checkRoot() {
+                if (!done || document.hidden || reconnect || painted()) return;
+                clearTimeout(verifyTimer);
+                verifyTimer = setTimeout(function () {
+                    if (document.hidden || painted()) return;
+                    done = false;
+                    failed("empty");
+                },350);
+            }
+            function reveal() {
+                if (document.hidden) return;
+                if (!painted()) {
+                    checkRoot();
+                    return;
+                }
+                box.hidden = true;
+            }
+            window.addEventListener("pageshow",function () {
+                if (done) reveal();
+            });
             document.addEventListener("visibilitychange",function () {
-                checkRoot();
+                if (done) reveal();
                 if (!document.hidden) {
                     if (!button.hidden) resume(false);
                 }
@@ -150,11 +198,19 @@
             window.huddleStart = {
                 ready: function () {
                     done = true;
+                    button.hidden = true;
+                    if (!document.getElementById("hud-retry").hidden) show("hud-welcome");
                     clearTimeout(watchdog);
+                    clearTimeout(slow);
                     clearTimeout(next);
-                    box.hidden = true;
                     const root = document.getElementById("huddle-root");
-                    if (root) new MutationObserver(checkRoot).observe(root,{childList:true});
+                    if (root) {
+                        const changes = new MutationObserver(checkRoot);
+                        changes.observe(root,{childList:true});
+                        const hud = root.querySelector(".hud");
+                        if (hud) changes.observe(hud,{childList:true});
+                    }
+                    requestAnimationFrame(reveal);
                     write({});
                     return state.issue;
                 },
@@ -164,14 +220,18 @@
                     // A navigation may fail without replacing this document.
                     setTimeout(function () { done = false; failed(); },12000);
                 },
+                visible: painted,
                 failed: failed
             };
             if (reconnect) failed();
             else {
                 if (state.updating) show("hud-upgrading");
-                watchdog = setTimeout(failed,12000);
+                // Offer control early without cancelling a slow first download.
+                // Explicit load failures still trigger immediate recovery.
+                slow = setTimeout(function () { if (!done) button.hidden = false; },9000);
+                watchdog = setTimeout(function () { failed("timeout"); },45000);
                 window.addEventListener("error",function (e) {
-                    if (e.target?.tagName === "SCRIPT" || e.target?.rel === "stylesheet") failed();
+                    if (e.target?.tagName === "SCRIPT" || e.target?.rel === "stylesheet") failed("asset");
                 },true);
             }
         })();

@@ -1221,3 +1221,69 @@ body.hud-page {
     ul {padding-left:18px; margin:0 0 12px;}
     li + li {margin-top:6px;}
 }
+
+// Message reactions use the device's emoji font. The rest of Chat uses outline icons.
+.hud {
+    .hud-message .hud-more {
+        display: grid;
+        place-items: center;
+        align-self: flex-start;
+        margin-top: 16px;
+        flex: 0 0 34px;
+        height: 36px;
+        color: var(--hud-muted);
+        border-radius: 50%;
+        &:hover, &:focus-visible {background: var(--hud-soft); color: var(--hud-primary);}
+    }
+    .hud-message .hud-more.show, .hud-message:focus-visible .hud-more {visibility:visible;}
+    .hud-react-grid, .hud-reactions {
+        button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            border: 1px solid var(--hud-line);
+            &:hover {border-color: var(--hud-primary);}
+            &[aria-pressed="true"] {
+                background: var(--hud-soft);
+                color: var(--hud-dark);
+                border-color: var(--hud-primary);
+                box-shadow: inset 0 0 0 1px var(--hud-primary);
+            }
+        }
+    }
+    .hud-react-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0,1fr));
+        margin: 12px 0;
+        gap: 6px;
+        button {
+            font-size: 24px;
+            line-height: 1;
+            min-height: 46px;
+            padding: 0;
+            border-radius: 14px;
+            span {transition: transform .14s ease;}
+            &:hover span, &:focus-visible span {transform:scale(1.12);}
+            &:active span {transform:scale(.94);}
+        }
+    }
+    @media (max-width: 350px) {
+        .hud-react-grid {grid-template-columns:repeat(4, minmax(0,1fr));}
+    }
+    .hud-reactions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 4px;
+        button {font-size: 16px; padding: 2px 9px; min-height: 32px; border-radius: 18px; gap: 5px;}
+        b {font-size: 12px; font-weight: 650;}
+    }
+    .mine .hud-reactions {justify-content: flex-end;}
+    .hud-react-who {
+        summary {cursor:pointer; color:var(--hud-primary); font-weight:600; padding:10px 0;}
+        p {display:flex; gap:8px; overflow-wrap:anywhere; margin:6px 0;}
+    }
+    .hud-react-quote {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere;}
+    .hud-bubble {-webkit-touch-callout:none;}
+}

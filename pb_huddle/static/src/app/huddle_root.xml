@@ -77,8 +77,8 @@
                     <t t-set="d" t-value="rows('decision').find(row=>row.id===m.decision_id)"/><button t-if="d and d.state==='agreed' and !d.agree_ids.includes(s.me.id)" class="hud-outline" t-on-click="()=>this.agree(d)" t-esc="_t('Agree')"/></t></div>
                   <div t-elif="m.kind==='card' and m.vote_id" t-att-data-message="m.id"><t t-set="vote" t-value="rows('vote').find(v=>v.id===m.vote_id)"/><t t-call="pb_huddle.VoteCard"/></div>
                   <button t-elif="m.kind==='card' and m.minutes_id" class="hud-minutes-card" t-att-data-message="m.id" t-on-click="()=>this.openMinutes(m.minutes_id)"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'file'"/></t><strong t-esc="_t('Minutes are ready')"/><span t-esc="rows('minutes').find(n=>n.id===m.minutes_id)?.title"/></button>
-                  <article t-else="" t-att-class="'hud-message '+(m.author===s.me.id?'mine':'')" t-att-data-message="m.id" tabindex="-1"
-                    t-on-contextmenu.prevent="()=>this.menu(m)" t-on-touchstart="ev=>this.touchStart(ev,m)" t-on-touchend="ev=>this.touchEnd(ev,m)" t-on-touchcancel="cancelPress">
+                  <article t-else="" t-att-class="'hud-message '+(m.author===s.me.id?'mine':'')" t-att-data-message="m.id" tabindex="0" t-on-keydown="ev=>this.messageKey(ev,m)"
+                    t-on-contextmenu.prevent="()=>this.menu(m)" t-on-touchstart="ev=>this.touchStart(ev,m)" t-on-touchmove="movePress" t-on-touchend="ev=>this.touchEnd(ev,m)" t-on-touchcancel="cancelPress">
                     <span t-if="m.author!==s.me.id" class="hud-avatar" t-att-style="'background:'+colour(person(m.author))" ><img t-if="!s.offline and person(m.author)?.photo" t-att-src="avatarUrl(person(m.author))" alt=""/><t t-else="" t-esc="who(m.author)[0]"/></span>
                     <div class="hud-message-body"><small class="hud-who" t-esc="m.author===s.me.id?_t('You'):who(m.author)"/>
                       <div class="hud-bubble" t-att-class="{removed:m.removed}" t-on-click="()=>s.clock=s.clock===m.id?null:m.id">
@@ -100,14 +100,20 @@
                       </div>
                       <t t-foreach="(m.docs || []).map(id=>rows('doc').find(d=>d.id===id)).filter(d=>d)" t-as="doc" t-key="doc.id"><t t-call="pb_huddle.DocCard"/></t>
                       <small t-if="m.off_record and m.kind!=='voice'" t-esc="_t('Off the record')"/>
-                      <div t-if="!m.removed and m.reactions" class="hud-mini-actions">
-                        <t t-foreach="Object.keys(m.reactions)" t-as="key" t-key="key">
-                          <button t-if="m.reactions[key].length" t-att-class="{on:m.reactions[key].includes(s.me.id)}" t-on-click="()=>this.mark(m,key)" t-esc="reactionNames[key]+' · '+m.reactions[key].length"/>
-                        </t>
+                      <div t-if="!m.removed and reactionsFor(m).length" class="hud-reactions">
+                        <button t-foreach="reactionsFor(m)" t-as="reaction" t-key="reaction[0]" type="button"
+                          t-att-disabled="s.offline or s.marking===m.id"
+                          t-att-aria-pressed="m.reactions[reaction[0]].includes(s.me.id)?'true':'false'"
+                          t-att-aria-label="reactionLabel(m,reaction)" t-att-title="reactionLabel(m,reaction)"
+                          t-on-click.stop="()=>this.mark(m,reaction[0])">
+                          <span aria-hidden="true" t-esc="reaction[1]"/><b t-esc="m.reactions[reaction[0]].length"/>
+                        </button>
                       </div>
                       <small t-att-class="'hud-stamp ' +(s.clock===m.id?'show':'')"><t t-if="m.edited" t-esc="_t('edited')"/> <t t-esc="dateTime(m.at,{hour:'numeric',minute:'2-digit'})"/></small>
                     </div>
-                    <button class="hud-more" t-if="!m.removed" t-on-click="()=>this.menu(m)" t-att-aria-label="_t('Message actions')">⋯</button>
+                    <button class="hud-more" t-att-class="{show:s.clock===m.id}" t-if="!m.removed" t-on-click="()=>this.menu(m)" t-att-aria-label="_t('Message actions')" t-att-title="_t('React or reply')">
+                      <svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14a5 5 0 0 0 8 0M9 9h.01M15 9h.01"/></svg>
+                    </button>
                   </article>
                   <t t-if="!m.removed"><t t-foreach="rows('capture').filter(c=>c.message_id===m.id)" t-as="card" t-key="card.id" t-call="pb_huddle.CaptureCard"/></t>
                 </t>
@@ -236,8 +242,23 @@
       <p t-esc="_t('Lets Huddle catch tasks, dates and decisions, write up voice notes and minutes, and answer questions.')"/>
       <button class="hud-primary" t-on-click="saveRoom" t-esc="_t('Save')"/></t>
     <t t-elif="s.sheet==='confirmOff'"><h2 t-esc="_t('Switch AI reading off for everyone?')"/><button class="hud-primary" t-on-click="()=>this.roomAction('room')" t-esc="_t('Switch off')"/></t>
-    <t t-elif="s.sheet==='message'"><h2 t-esc="_t('Message')"/><blockquote t-esc="s.selected.body"/><button class="hud-line" t-on-click="()=>this.messageAction('reply')" t-esc="_t('Reply')"/>
-      <div class="hud-mini-actions"><button t-foreach="Object.keys(reactionNames)" t-as="r" t-key="r" t-on-click="()=>this.mark(s.selected,r)" t-esc="reactionNames[r]"/></div>
+    <t t-elif="s.sheet==='message'"><h2 t-esc="_t('Message')"/>
+      <div t-if="!s.offline" class="hud-react-grid" role="group" t-att-aria-label="_t('React to this message')">
+        <button t-foreach="reactionChoices" t-as="choice" t-key="choice[0]" type="button"
+          t-att-title="choice[2]" t-att-aria-label="choice[2]"
+          t-att-aria-pressed="s.selected.reactions?.[choice[0]]?.includes(s.me.id)?'true':'false'"
+          t-att-disabled="s.marking===s.selected.id" t-on-click="()=>this.mark(s.selected,choice[0])">
+          <span aria-hidden="true" t-esc="choice[1]"/>
+        </button>
+      </div>
+      <details t-if="reactionsFor(s.selected).length" class="hud-react-who">
+        <summary t-esc="_t('Who reacted')"/>
+        <p t-foreach="reactionsFor(s.selected)" t-as="choice" t-key="choice[0]">
+          <span aria-hidden="true" t-esc="choice[1]"/><span t-esc="reactionLabel(s.selected,choice)"/>
+        </p>
+      </details>
+      <blockquote class="hud-react-quote" t-if="s.selected.body" t-esc="s.selected.body"/>
+      <button class="hud-line" t-on-click="()=>this.messageAction('reply')" t-esc="_t('Reply')"/>
       <button class="hud-line" t-on-click="()=>this.mark(s.selected,'pin')" t-esc="s.selected.pinned?_t('Unpin'):_t('Pin in Chat')"/>
       <button class="hud-line" t-on-click="()=>this.mark(s.selected,'star')" t-esc="s.stars.includes(s.selected.id)?_t('Remove star'):_t('Star for me')"/>
       <button class="hud-line" t-on-click="()=>this.open('remind')" t-esc="_t('Remind me')"/>
