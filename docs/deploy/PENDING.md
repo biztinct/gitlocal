@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Huddle message reactions and mobile startup | In development. Private suite, update and Chrome checks pending. | huddle-reactions | pb_huddle on payobook only | 19 Dec 2026 |
 
 ## Released
 
