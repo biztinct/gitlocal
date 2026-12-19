@@ -16,6 +16,7 @@ class PolicyYearOpening(models.Model):
     company_id = fields.Many2one(related='employee_id.company_id', store=True, index=True)
     edition_id = fields.Many2one('pb.leave.policy.edition', required=True, ondelete='restrict')
     leave_type_id = fields.Many2one('hr.leave.type', required=True, ondelete='restrict')
+    wellness_type_id = fields.Many2one('hr.leave.type', ondelete='restrict', copy=False)
     year = fields.Integer(required=True, default=lambda s: fields.Date.today().year + 1)
     employment_start = fields.Date(required=True, string='Verified service start')
     review_reference = fields.Char(required=True, string='Year-opening authority reference')
@@ -89,10 +90,45 @@ class PolicyYearOpening(models.Model):
         self.filtered(lambda r: r.state == 'blocked')._stamp({'state': 'scheduled', 'result': False})
         return True
 
+    def _grant_wellness(self, start):
+        """Only explicitly selected, annual, allocation-backed wellness benefits."""
+        self.ensure_one()
+        kind = self.wellness_type_id
+        if not kind:
+            return
+        rule = self.edition_id._rule_for('wellness')
+        if (not kind.active or kind.pb_policy_category != 'wellness'
+                or kind.pb_policy_country_id != self.edition_id.country_id
+                or kind.company_id and kind.company_id != self.company_id
+                or not kind.requires_allocation or kind.request_unit == 'hour'
+                or not rule or rule.limit_period != 'year' or rule.counting != 'working'
+                or rule.quantity <= 0 or rule.review_reason):
+            raise UserError(_('Check the yearly sick leave rule before opening the year.'))
+        end = date(self.year, 12, 31)
+        Alloc = self.env['hr.leave.allocation']
+        self.env.cr.execute('SELECT pg_advisory_xact_lock(hashtext(%s))',
+                            ['pb.leave.balance:%s:%s' % (self.employee_id.id, kind.id)])
+        if Alloc.search_count([('employee_id', '=', self.employee_id.id),
+                               ('holiday_status_id', '=', kind.id), ('state', '!=', 'refuse'),
+                               ('date_from', '<=', end), '|', ('date_to', '=', False),
+                               ('date_to', '>=', start)]):
+            raise UserError(_('Sick leave already exists for this year. Check the grant before retrying.'))
+        grant = Alloc.create({'employee_id': self.employee_id.id, 'holiday_status_id': kind.id,
+                              'name': '%s · %s' % (kind.name, self.year), 'allocation_type': 'regular',
+                              'date_from': start, 'date_to': end, 'number_of_days': rule.quantity})
+        if grant.state != 'validate':
+            grant.action_approve()
+        if grant.state != 'validate':
+            raise UserError(_('The sick leave grant could not be approved.'))
+
     @api.model
     def _cron_open_year(self):
         today = fields.Date.today()
-        jobs = self.search([('state', '=', 'scheduled'), ('year', '<=', today.year)], limit=100)
+        due = [('state', '=', 'scheduled'), ('year', '<=', today.year)]
+        # A manual run has no scheduler to request the next batch.
+        scheduler = self.env.context.get('ir_cron_progress_id')
+        jobs = self.search(due, limit=25 if scheduler else None)
+        processed = 0
         for job in jobs:
             self.env.cr.execute('SELECT id FROM pb_leave_policy_year_opening WHERE id=%s FOR UPDATE SKIP LOCKED', [job.id])
             if not self.env.cr.fetchone():
@@ -102,6 +138,8 @@ class PolicyYearOpening(models.Model):
                 continue
             try:
                 with self.env.cr.savepoint():
+                    if not job.employee_id.active or not job.leave_type_id.active:
+                        raise UserError(_('Check the employee and leave type. One has been archived.'))
                     job._check_scope()
                     start = date(job.year, 1, 1)
                     if job.year != today.year:
@@ -114,8 +152,16 @@ class PolicyYearOpening(models.Model):
                             job.year, job.review_reference, job.employment_start).ids
                     posting_ids += job.edition_id.post_annual_credit(job.employee_id.id, job.leave_type_id.id,
                         job.year, job.employment_start, review_reference=job.review_reference).ids
+                    grants = self.env['pb.leave.policy.posting'].browse(posting_ids)
+                    if any(p.days > 0 and p.allocation_id.state != 'validate' for p in grants):
+                        raise UserError(_('The annual leave grant needs approval. Check the leave type.'))
+                    job._grant_wellness(start)
                     job._stamp({'state': 'done', 'completed_at': fields.Datetime.now(),
                                 'result': _('Native entitlement postings: %s') % ', '.join(map(str, posting_ids))})
             except (UserError, ValidationError, AccessError) as exc:
                 job._stamp({'state': 'blocked', 'result': str(exc)})
+            processed += 1
+        # Let the scheduler continue immediately in bounded, committed batches.
+        if processed and scheduler:
+            self.env['ir.cron']._commit_progress(processed, remaining=self.search_count(due))
         return True

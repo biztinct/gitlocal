@@ -7138,3 +7138,253 @@ msgstr "Jenis cuti ini telah berubah. Muat ulang daftar dan coba lagi."
 #: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "or every country"
 msgstr "atau semua negara"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "+ up to"
+msgstr "+ hingga"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid ". No days have been added yet."
+msgstr ". Hari belum ditambahkan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "All countries"
+msgstr "Semua negara"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Ask a system administrator to review the existing schedule and start the daily job."
+msgstr "Minta administrator memeriksa jadwal yang ada dan memulai proses harian."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Authorize January opening"
+msgstr "Setujui saldo awal Januari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Back to Leave set-up"
+msgstr "Kembali ke pengaturan cuti"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check country"
+msgstr "Periksa negara"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check eligibility"
+msgstr "Periksa kelayakan"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the December grant"
+msgstr "Periksa cuti bulan Desember"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the annual leave type and your access"
+msgstr "Periksa jenis cuti tahunan dan akses Anda"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the joining date"
+msgstr "Periksa tanggal mulai kerja"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the policy for 1 January"
+msgstr "Periksa kebijakan 1 Januari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Check the saved list before trying again."
+msgstr "Periksa daftar tersimpan sebelum mencoba lagi."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the sick leave rule"
+msgstr "Periksa aturan cuti sakit"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Checking leave records…"
+msgstr "Memeriksa catatan cuti…"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Choose this year or next year."
+msgstr "Pilih tahun ini atau tahun depan."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Completed"
+msgstr "Selesai"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Confirm the closing balance"
+msgstr "Konfirmasi saldo akhir"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Could not load the opening. Check your access and try again."
+msgstr "Saldo awal tidak dapat dimuat. Periksa akses Anda dan coba lagi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Daily opening job is on. Check scheduled people below. For a blocked opening, go back to Leave policies and choose Individual openings."
+msgstr "Proses harian aktif. Periksa jadwal di bawah. Jika terhambat, kembali ke kebijakan cuti dan pilih saldo per orang."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Individual openings"
+msgstr "Saldo per orang"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Name and approval date"
+msgstr "Nama dan tanggal persetujuan"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Needs review"
+msgstr "Perlu diperiksa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "No people found. Try a different country or name."
+msgstr "Tidak ada hasil. Coba negara atau nama lain."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "No policy assigned"
+msgstr "Belum ada kebijakan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "On 1 January, unused annual leave carries over up to the limit. New days are added once. Sick days start fresh where shown."
+msgstr "Pada 1 Januari, sisa cuti tahunan dibawa hingga batasnya. Hari baru ditambah sekali. Cuti sakit dimulai dari awal jika ditampilkan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "People scheduled ·"
+msgstr "Orang terjadwal ·"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Refresh"
+msgstr "Muat ulang"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Resolve open or cross-year requests"
+msgstr "Selesaikan permintaan tertunda atau lintas tahun"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Review existing grants for this year"
+msgstr "Periksa cuti yang sudah diberikan tahun ini"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Scheduled"
+msgstr "Terjadwal"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Select everyone ready in this list"
+msgstr "Pilih semua orang yang siap di daftar ini"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Select people and enter who approved the opening."
+msgstr "Pilih orang dan masukkan nama pemberi persetujuan."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Start the daily opening job for this site at 00:05 UTC on 1 January."
+msgstr "Mulai proses harian di situs ini pada 1 Januari pukul 00.05 UTC."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "The daily opening job is off. You can start it when you schedule people."
+msgstr "Proses harian nonaktif. Anda bisa memulainya saat menjadwalkan karyawan."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "The records changed. Refresh the list and check the people again."
+msgstr "Catatan berubah. Muat ulang daftar dan periksa kembali."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Use a reviewed opening balance"
+msgstr "Gunakan saldo awal yang sudah diperiksa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Who approved this opening?"
+msgstr "Siapa yang menyetujui saldo awal ini?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "carried"
+msgstr "dibawa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "new days"
+msgstr "hari baru"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "new sick days"
+msgstr "hari cuti sakit baru"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "ready out of"
+msgstr "siap dari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "selected for"
+msgstr "dipilih untuk"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "· 1 January"
+msgstr "· 1 Januari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "· Joined"
+msgstr "· Mulai kerja"

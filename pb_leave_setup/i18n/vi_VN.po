@@ -7111,3 +7111,253 @@ msgstr "Loại nghỉ phép này đã thay đổi. Tải lại danh sách rồi 
 #: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "or every country"
 msgstr "hoặc mọi quốc gia"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "+ up to"
+msgstr "+ tối đa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid ". No days have been added yet."
+msgstr ". Chưa cộng ngày phép."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "All countries"
+msgstr "Tất cả quốc gia"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Ask a system administrator to review the existing schedule and start the daily job."
+msgstr "Nhờ quản trị viên kiểm tra lịch hiện có và bật tác vụ hằng ngày."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Authorize January opening"
+msgstr "Duyệt cấp phép đầu tháng 1"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Back to Leave set-up"
+msgstr "Quay lại thiết lập nghỉ phép"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check country"
+msgstr "Kiểm tra quốc gia"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check eligibility"
+msgstr "Kiểm tra điều kiện"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the December grant"
+msgstr "Kiểm tra phép đã cấp tháng 12"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the annual leave type and your access"
+msgstr "Kiểm tra loại phép năm và quyền truy cập"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the joining date"
+msgstr "Kiểm tra ngày vào làm"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the policy for 1 January"
+msgstr "Kiểm tra chính sách ngày 1 tháng 1"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Check the saved list before trying again."
+msgstr "Kiểm tra danh sách đã lưu trước khi thử lại."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the sick leave rule"
+msgstr "Kiểm tra quy tắc nghỉ ốm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Checking leave records…"
+msgstr "Đang kiểm tra hồ sơ nghỉ phép…"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Choose this year or next year."
+msgstr "Chọn năm nay hoặc năm sau."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Completed"
+msgstr "Hoàn tất"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Confirm the closing balance"
+msgstr "Xác nhận số dư cuối năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Could not load the opening. Check your access and try again."
+msgstr "Không tải được số dư đầu năm. Kiểm tra quyền truy cập và thử lại."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Daily opening job is on. Check scheduled people below. For a blocked opening, go back to Leave policies and choose Individual openings."
+msgstr "Tác vụ hằng ngày đang bật. Xem danh sách bên dưới. Nếu bị chặn, quay về chính sách nghỉ phép và chọn cấp phép từng người."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Individual openings"
+msgstr "Cấp phép từng người"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Name and approval date"
+msgstr "Tên và ngày duyệt"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Needs review"
+msgstr "Cần kiểm tra"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "No people found. Try a different country or name."
+msgstr "Không tìm thấy ai. Thử quốc gia hoặc tên khác."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "No policy assigned"
+msgstr "Chưa gán chính sách"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "On 1 January, unused annual leave carries over up to the limit. New days are added once. Sick days start fresh where shown."
+msgstr "Ngày 1 tháng 1, phép năm còn lại được chuyển trong giới hạn. Phép mới được cộng một lần. Ngày nghỉ ốm được cấp lại nếu có."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "People scheduled ·"
+msgstr "Số người đã lên lịch ·"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Refresh"
+msgstr "Tải lại"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Resolve open or cross-year requests"
+msgstr "Xử lý đơn đang chờ hoặc kéo dài qua năm sau"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Review existing grants for this year"
+msgstr "Kiểm tra phép đã cấp cho năm này"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Scheduled"
+msgstr "Đã lên lịch"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Select everyone ready in this list"
+msgstr "Chọn tất cả người đã sẵn sàng trong danh sách"
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Select people and enter who approved the opening."
+msgstr "Chọn người và nhập tên người duyệt."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Start the daily opening job for this site at 00:05 UTC on 1 January."
+msgstr "Bắt đầu tác vụ hằng ngày lúc 00:05 UTC ngày 1 tháng 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "The daily opening job is off. You can start it when you schedule people."
+msgstr "Tác vụ hằng ngày đang tắt. Bạn có thể bật khi lên lịch."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "The records changed. Refresh the list and check the people again."
+msgstr "Hồ sơ đã thay đổi. Tải lại danh sách và kiểm tra lại."
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Use a reviewed opening balance"
+msgstr "Dùng số dư đầu năm đã kiểm tra"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Who approved this opening?"
+msgstr "Ai duyệt cấp phép đầu năm?"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "carried"
+msgstr "chuyển sang"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "new days"
+msgstr "ngày phép mới"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "new sick days"
+msgstr "ngày nghỉ ốm mới"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "ready out of"
+msgstr "sẵn sàng trên"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "selected for"
+msgstr "được chọn cho năm"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "· 1 January"
+msgstr "· 1 tháng 1"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "· Joined"
+msgstr "· Vào làm"

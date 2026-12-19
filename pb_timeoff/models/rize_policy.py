@@ -512,6 +512,16 @@ class LeavePolicyEdition(models.Model):
                                                   'opening_taken_days': values[2], 'cutover_date': cutover})
         return posting
 
+    def _has_reviewed_zero_close(self, employee, leave_type, prior):
+        """An explicit reviewed zero through December is distinct from a missing grant."""
+        return bool(self.env['pb.leave.policy.posting'].search_count([
+            ('employee_id', '=', employee.id), ('leave_type_id', '=', leave_type.id),
+            ('year', '=', prior.year), ('days', '=', 0), ('allocation_id', '=', False),
+            '|', '&', ('kind', '=', 'opening'), ('cutover_date', '!=', False),
+                 '&', ('kind', '=', 'annual'), ('posting_key', '=like', '%:through-dec31'),
+            ('review_reference', '!=', False), ('edition_id.code', '=', self.code),
+            ('edition_id.country_id', '=', self.country_id.id)]))
+
     def post_rollover(self, employee_id, leave_type_id, year, review_reference, employment_start=None):
         """Expire the managed prior cycle and replace its unused balance once.
 
@@ -542,7 +552,9 @@ class LeavePolicyEdition(models.Model):
             ('employee_id', '=', employee.id), ('holiday_status_id', '=', leave_type.id),
             ('state', '=', 'validate'), ('date_from', '<=', prior),
             '|', ('date_to', '=', False), ('date_to', '>=', prior)])
-        if not allocations or any(not a.pb_policy_posting_id or a.date_to != prior or a.allocation_type != 'regular' for a in allocations):
+        if ((not allocations and not self._has_reviewed_zero_close(employee, leave_type, prior))
+                or any(not a.pb_policy_posting_id or a.date_to != prior
+                       or a.allocation_type != 'regular' for a in allocations)):
             raise UserError(_('Rollover requires reconciled policy-managed allocations ending on 31 December. Import opening balances for legacy records.'))
         if self.env['hr.leave'].search_count([
             ('employee_id', '=', employee.id), ('holiday_status_id', '=', leave_type.id),

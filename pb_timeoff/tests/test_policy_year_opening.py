@@ -57,3 +57,36 @@ class TestPolicyYearOpening(TransactionCase):
             job.write({'employment_start': '2031-01-01'})
         with self.assertRaises(AccessError):
             job.write({'state': 'done'})
+
+    def test_reviewed_zero_gets_the_new_grant(self):
+        self.policy.post_opening_balance(self.employee.id, self.leave_type.id, '2030-12-31',
+                                         0, 0, 0, 'Verified zero at year end')
+        job = self._job()
+        job.action_schedule()
+        with patch.object(fields.Date, 'today', return_value=date(2031, 1, 1)):
+            job._cron_open_year()
+        self.assertEqual(job.state, 'done')
+        posts = self.env['pb.leave.policy.posting'].search([
+            ('employee_id', '=', self.employee.id), ('year', '=', 2031)])
+        self.assertEqual({p.kind: p.days for p in posts}, {'annual': 20, 'carry': 0})
+
+    def test_archived_employee_does_not_receive_grant(self):
+        job = self._job()
+        job.action_schedule()
+        self.employee.active = False
+        with patch.object(fields.Date, 'today', return_value=date(2031, 1, 1)):
+            job._cron_open_year()
+        self.assertEqual(job.state, 'blocked')
+        self.assertIn('archived', job.result)
+
+    def test_wrong_wellness_kind_rolls_back_annual_credit(self):
+        self.policy.post_annual_credit(self.employee.id, self.leave_type.id, 2030, '2020-01-01')
+        job = self._job()
+        job.wellness_type_id = self.leave_type
+        job.action_schedule()
+        with patch.object(fields.Date, 'today', return_value=date(2031, 1, 1)):
+            job._cron_open_year()
+        self.assertEqual(job.state, 'blocked')
+        self.assertIn('sick leave', job.result)
+        self.assertFalse(self.env['pb.leave.policy.posting'].search([
+            ('employee_id', '=', self.employee.id), ('year', '=', 2031)]))

@@ -17,7 +17,7 @@
 .pblp-kind-head small { color:var(--pbgs-muted); font-size:12px; }
 .pblp-kind-head > span:first-child { flex:1; min-width:140px; }
 .pblp-kind-body { padding:4px 14px 16px; }
-@media (max-width:759px) {
+@media (max-width:860px) {
     .pblp-home { padding:20px 12px; }
     .pblp-policy { grid-template-columns:40px minmax(0,1fr) 16px; gap:8px; }
     .pblp-policy .pblp-stat, .pblp-policy .pblp-chips { grid-column:2; }
@@ -53,3 +53,37 @@
 
 .pblp-field-info { border:0; background:none; color:var(--pbgs-muted); padding:1px 4px; }
 .pblp-unlinked { color:var(--pbgs-warn); }
+
+.pbim.pbgs.pblp-board {
+    --pbgs-muted: #515d75;
+    .pbgs-top, .pbgs-between { flex-wrap:wrap; }
+    .pbgs-between > .pbgs-q { flex:1 1 320px; }
+    .pbgs-chip.is-warn { color:var(--pbgs-warn-ink); }
+    .pbgs-chip.is-ok { color:#205f39; }
+    .pbgs-btn:disabled { opacity:1; color:var(--pbgs-muted); background:var(--pbgs-line2); border-color:var(--pbgs-line); }
+    :is(button, input, select):focus-visible { outline:3px solid var(--pbgs-p-dark); outline-offset:2px; }
+    .pblp-form { border:0; min-width:0; margin:0; padding:0; }
+    .pblp-fields { display:grid; gap:16px; grid-template-columns:1fr 2fr 2fr; }
+    .pblp-form :is(select,input:not([type=checkbox])) {
+        display:block; width:100%; margin-top:5px; color:var(--pbgs-ink); background:var(--pbgs-card);
+        border:1px solid var(--pbgs-p-light); border-radius:9px; padding:9px 12px;
+        &::placeholder { color:var(--pbgs-muted); opacity:1; }
+    }
+    input[type=checkbox] { accent-color:var(--pbgs-p); width:16px; height:16px; vertical-align:middle; }
+    .pblp-person {
+        display:grid; grid-template-columns:20px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr);
+        align-items:center; gap:12px; padding:14px 18px; overflow-wrap:anywhere;
+        small { display:block; margin-top:3px; color:var(--pbgs-muted); }
+        & + .pblp-person { border-top:1px solid var(--pbgs-line2); }
+        &:has(input) { cursor:pointer; }
+        &:has(input:checked) { background:var(--pbgs-p-soft); }
+    }
+    @media (max-width:760px) {
+        .pbgs-crumb { display:none; }
+        .pblp-fields { grid-template-columns:1fr 2fr; }
+        .pblp-fields label:last-child { grid-column:1 / -1; }
+        .pblp-person { grid-template-columns:20px minmax(0,1fr); gap:6px 10px; }
+        .pblp-person > :nth-child(n+3) { grid-column:2; }
+        .pblp-person > span:empty:nth-child(3) { display:none; }
+    }
+}

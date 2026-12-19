@@ -16,7 +16,7 @@ export class PbLeavePolicies extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.state = useState({data:null, showEnded:false, failed:false});
+        this.state = useState({data:null, showEnded:false, failed:false, opening:false, busy:false, review:null, error:false, saved:0, country:"", query:"", ref:"", enable:false, chosen:[]});
         onMounted(() => this.load());
     }
     icon = gsIcon;
@@ -43,12 +43,48 @@ export class PbLeavePolicies extends Component {
     days(row) { return _t("%s days",row.annual_days); }
     showEnded() { return _t("Show ended (%s)",this.state.data.ended); }
     open(id) { return this.action.doAction(STUDIO,{additionalContext:{pb_lp_edition:id || false}}); }
-    // LEAVEUNIFY: the way back is Leave set-up, on "Rules and requests", where each policy's
-    // way of asking and any stuck request sit
-    kinds() { return this.action.doAction("pb_leave_setup.action_pb_leave_set_up", {additionalContext:{pb_ls_step:"rules"}}); }
+    kinds() { return this.action.doAction("pb_leave_setup.action_pb_leave_set_up", {additionalContext:{pb_ls_step:"allowance"}}); }
+    async review(year, saved = 0) {
+        const s = this.state;
+        if (s.busy) return;
+        Object.assign(s, {opening:true, busy:true, review:null, error:false, saved, chosen:[], enable:false, ref:"", query:"", country:""});
+        try {
+            s.review = await this.orm.silent.call(MODEL, "january_review", year ? [year] : []);
+        } catch { s.error = _t("Could not load the opening. Check your access and try again."); }
+        finally { s.busy = false; }
+    }
+    get countries() {
+        return [...new Set(this.state.review.rows.map(r => r.country))].sort();
+    }
+    get visible() {
+        const s = this.state;
+        return s.review.rows.filter(r => (!s.country || r.country === s.country)
+            && r.name.toLowerCase().includes(s.query.trim().toLowerCase()));
+    }
+    get ready() { return this.visible.filter(r => r.ready); }
+    get picked() { return this.ready.filter(r => this.state.chosen.includes(r.id)); }
+    toggle(id) {
+        const a = this.state.chosen;
+        this.state.chosen = a.includes(id) ? a.filter(x => x !== id) : [...a, id];
+    }
+    async authorize() {
+        const s = this.state;
+        if (s.busy || !this.picked.length || !s.ref.trim() || !(s.review.enabled || s.enable)) return;
+        s.busy = true;
+        s.error = false;
+        s.saved = 0;
+        let count;
+        try {
+            count = await this.orm.silent.call(MODEL, "authorize_january",
+                [s.review.year, this.picked, s.ref, s.enable]);
+        } catch (e) {
+            s.error = e.data?.message || _t("Check the saved list before trying again.");
+        } finally { s.busy = false; }
+        if (count) await this.review(s.review.year, count);
+    }
     get links() {
         return [
-            ["action_policy_year_opening",_t("Year opening")],
+            ["action_policy_year_opening",_t("Individual openings")],
             ["action_policy_operations",_t("Grant or check one person")],
             ["action_policy_postings",_t("Balance history")],
             ["action_policy_settlements",_t("Final leave pay-outs")],

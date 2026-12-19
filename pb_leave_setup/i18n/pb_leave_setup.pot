@@ -6898,3 +6898,253 @@ msgstr ""
 #: code:addons/pb_leave_setup/static/src/xml/leave_set_up.xml:0
 msgid "or every country"
 msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "+ up to"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid ". No days have been added yet."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "All countries"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Ask a system administrator to review the existing schedule and start the daily job."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Authorize January opening"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Back to Leave set-up"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check country"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check eligibility"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the December grant"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the annual leave type and your access"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the joining date"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the policy for 1 January"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Check the saved list before trying again."
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the sick leave rule"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Checking leave records…"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Choose this year or next year."
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Completed"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Confirm the closing balance"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Could not load the opening. Check your access and try again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Daily opening job is on. Check scheduled people below. For a blocked opening, go back to Leave policies and choose Individual openings."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Individual openings"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Name and approval date"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Needs review"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "No people found. Try a different country or name."
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "No policy assigned"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "On 1 January, unused annual leave carries over up to the limit. New days are added once. Sick days start fresh where shown."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "People scheduled ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Refresh"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Resolve open or cross-year requests"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Review existing grants for this year"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Scheduled"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Select everyone ready in this list"
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Select people and enter who approved the opening."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Start the daily opening job for this site at 00:05 UTC on 1 January."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "The daily opening job is off. You can start it when you schedule people."
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "The records changed. Refresh the list and check the people again."
+msgstr ""
+
+#. module: pb_leave_setup
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Use a reviewed opening balance"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Who approved this opening?"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "carried"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "new days"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "new sick days"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "ready out of"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "selected for"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "· 1 January"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "· Joined"
+msgstr ""

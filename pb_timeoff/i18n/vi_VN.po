@@ -5968,3 +5968,28 @@ msgstr "Tháng %(month_num)s, %(year)s"
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
 msgid "Skip to the day's list"
 msgstr "Chuyển đến danh sách ngày đã chọn"
+
+#. module: pb_timeoff
+#: code:addons/pb_timeoff/models/policy_year_opening.py:0
+msgid "Check the yearly sick leave rule before opening the year."
+msgstr "Kiểm tra quy tắc nghỉ ốm trước khi cấp phép đầu năm."
+
+#. module: pb_timeoff
+#: code:addons/pb_timeoff/models/policy_year_opening.py:0
+msgid "Sick leave already exists for this year. Check the grant before retrying."
+msgstr "Năm này đã có ngày nghỉ ốm. Kiểm tra trước khi thử lại."
+
+#. module: pb_timeoff
+#: code:addons/pb_timeoff/models/policy_year_opening.py:0
+msgid "The sick leave grant could not be approved."
+msgstr "Không duyệt được ngày nghỉ ốm."
+
+#. module: pb_timeoff
+#: code:addons/pb_timeoff/models/policy_year_opening.py:0
+msgid "Check the employee and leave type. One has been archived."
+msgstr "Kiểm tra nhân viên và loại nghỉ. Một trong hai đã được lưu trữ."
+
+#. module: pb_timeoff
+#: code:addons/pb_timeoff/models/policy_year_opening.py:0
+msgid "The annual leave grant needs approval. Check the leave type."
+msgstr "Phép năm cần được duyệt. Kiểm tra loại nghỉ."
