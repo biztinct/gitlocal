@@ -149,6 +149,47 @@ class TestHuddleRoutes(HttpCase):
                     words.extend(re.findall(r'>([^<>]+)<',data))
         self.assertFalse([s for s in words if 'odoo' in s.lower() and 'window.odoo' not in s])
 
+    def test_chat_hold_actions_and_multiline_draft(self):
+        from uuid import uuid4
+
+        self.owner.login = self.password
+        self.api._op_room_save(self.room, 'DEMO Private Room', 'Australia/Sydney', False)
+        self.api._op_post(self.room, str(uuid4()), 'DEMO hello')
+        self.browser_js('/huddle', r"""
+            (async () => {
+                const q = s => document.querySelector(s);
+                const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+                const check = (ok, name) => { if (!ok) throw new Error(name); };
+                const box = q('.hud-compose-row textarea');
+                const height = box.offsetHeight;
+                const draft = async value => {
+                    box.value = value;
+                    box.dispatchEvent(new Event('input', {bubbles: true}));
+                    await wait(120);
+                    return box.offsetHeight;
+                };
+                check(await draft('first\nsecond') > height && box.scrollHeight <= box.clientHeight, 'two visible lines');
+                check(await draft('DEMO '.repeat(180)) > height && box.scrollHeight > box.clientHeight, 'wrap and cap');
+                check(await draft('') === height, 'shrink after clearing');
+                const button = q('.mine .hud-more');
+                check(button.offsetWidth && getComputedStyle(button).visibility === 'visible', 'visible before tap');
+                const target = q('.mine .hud-bubble');
+                const finger = new Touch({identifier: 1, target, clientX: 100, clientY: 200});
+                const touch = type => target.dispatchEvent(new TouchEvent(type, {
+                    touches: type === 'touchend' ? [] : [finger], changedTouches: [finger],
+                    bubbles: true, cancelable: true,
+                }));
+                touch('touchstart');
+                await wait(700);
+                check(!touch('touchend'), 'release must not tap through');
+                await wait(120);
+                check(q('.hud-message-sheet .hud-react-grid button'), 'picker on hold');
+                const actions = [...document.querySelectorAll('.hud-message-sheet .hud-line')];
+                check(actions.slice(0, 3).map(b => b.textContent).join() === 'Reply,Edit,Remove', 'own actions');
+                console.log('test successful');
+            })().catch(error => console.error(error.message));
+        """, ready="!!document.querySelector('.mine .hud-more')", login=self.password, timeout=100)
+
     def test_50_51_53_today_progress_order_and_members(self):
         from datetime import timedelta
         from odoo import fields
@@ -175,8 +216,9 @@ class TestHuddleRoutes(HttpCase):
                 if (JSON.stringify(names) !== JSON.stringify(['DEMO late','DEMO future','DEMO undated'])) {
                     throw new Error('Yours did not sort by late, dated and undated');
                 }
-                if (!page.querySelector('.hud-hero').textContent.includes('1 of 4 tasks done') ||
-                    page.querySelector('.hud-progress b').textContent !== '25%') throw new Error('Wrong overall ring');
+                // Since P10 the ring counts the current member’s tasks as lead or helper.
+                if (!page.querySelector('.hud-hero').textContent.includes('0 of 3 tasks done') ||
+                    page.querySelector('.hud-progress b').textContent !== '0%') throw new Error('Wrong personal ring');
                 const people = [...page.querySelectorAll('.hud-bar-link')];
                 if (!people.some(p => p.textContent.includes('0 of 3 done') && p.querySelector('.late')) ||
                     !people.some(p => p.textContent.includes('1 of 1 done'))) throw new Error('Wrong member totals');

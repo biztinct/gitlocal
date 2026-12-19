@@ -155,6 +155,7 @@ export class HuddleRoot extends ConversationView {
             rpc("/web/session/alive", {}, { silent: true }).catch((e) => this.handle(e, true));
         };
         this.onKeyboard = () => {
+            this.fitComposer();
             this.s.keyboard =
                 this.phone &&
                 this.s.place === "chat" &&
@@ -173,6 +174,8 @@ export class HuddleRoot extends ConversationView {
             const timer = setInterval(() => this.s.meetingNow = Date.now(), 1000);
             return () => clearInterval(timer);
         }, () => [this.meeting?.id, this.s.place]);
+        // Include restored drafts, edits, mentions and changes in wrapping width.
+        useEffect(() => this.fitComposer(), () => [this.input.el, this.s.draft, this.s.width]);
         onMounted(() => {
             this.resize = new ResizeObserver(([entry]) => {
                 this.s.width = entry.contentRect.width;
@@ -615,6 +618,25 @@ export class HuddleRoot extends ConversationView {
             this.s.busy = false;
         }
     }
+    fitComposer() {
+        const box = this.input.el;
+        if (!box || !box.clientWidth) return;
+        const height = box.offsetHeight;
+        const scroll = box.scrollTop;
+        const atEnd = box.selectionEnd === box.value.length;
+        const line = parseFloat(getComputedStyle(box).lineHeight);
+        const available = (window.visualViewport?.height || window.innerHeight) * 0.36;
+        const rows = Math.max(2, Math.min(8, Math.floor(available / line) - 1));
+        // Measure with one row so deletion and sending also shrink the composer.
+        box.style.height = "auto";
+        const border = box.offsetHeight - box.clientHeight;
+        const extra = box.offsetHeight - line;
+        box.style.height = Math.min(box.scrollHeight + border, rows * line + extra) + "px";
+        box.scrollTop = atEnd ? box.scrollHeight : scroll;
+        if (height !== box.offsetHeight && this.s.atEnd && this.thread.el) {
+            this.thread.el.scrollTop = this.thread.el.scrollHeight;
+        }
+    }
     onDraft(ev) {
         this.s.draft = ev.target.value;
         this.s.confirmAll=false;
@@ -742,13 +764,20 @@ export class HuddleRoot extends ConversationView {
     }
     menu(row) {
         if (row.kind === "system" || row.removed) return;
+        // A native contextmenu may arrive before the hold timer on Android.
+        if (this.startX != null) {
+            this.cancelPress();
+            this.pressOpened = true;
+            window.getSelection()?.removeAllRanges();
+        }
         this.open("message");
         this.s.selected = row;
     }
     touchStart(e, row) {
         this.cancelPress();
         this.startX = null;
-        if (e.touches.length !== 1 || e.target.closest("button,a,input")) return;
+        this.pressOpened = false;
+        if (row.removed || e.touches.length !== 1 || e.target.closest("button,a,input")) return;
         this.startX = e.touches[0].clientX;
         this.startY = e.touches[0].clientY;
         this.longPress = setTimeout(() => this.menu(row), 500);
@@ -759,7 +788,14 @@ export class HuddleRoot extends ConversationView {
             Math.abs(e.touches[0].clientY - this.startY) > 10) this.cancelPress();
     }
     touchEnd(e, row) {
-        clearTimeout(this.longPress);
+        this.cancelPress();
+        if (this.pressOpened) {
+            // Do not let the release tap through to the picker or its backdrop.
+            if (e.cancelable) e.preventDefault();
+            this.pressOpened = false;
+            this.startX = null;
+            return;
+        }
         if (this.startX !== null && !this.s.sheet && e.changedTouches[0].clientX - this.startX > 60 &&
             Math.abs(e.changedTouches[0].clientY - this.startY) < 40) this.reply(row);
         this.startX = null;
