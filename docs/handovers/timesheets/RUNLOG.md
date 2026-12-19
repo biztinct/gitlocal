@@ -84,3 +84,17 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
 - Owner: **line managers may "Convert to leave" for their team** (normal leave approval follows);
   day off and absent stay with HR / payroll / attendance administrators.
 - Both go into the stage 2 fix round together with the checker's findings.
+
+## 19 Dec evening — stage 2 released
+
+- Check 1 fix first → fix round 1 → check 2 fix first → fix round 2 → check 3 ship (STAGE2_CHECK*.md).
+- Decisions taken for the owner under "do not wait": paid public holiday with no clocks is not an exception and
+  all three actions are refused there; convert to leave hidden from people without time off rights; nobody
+  converts their own day; undo of a leave refused once an approver acted; helper lines cut.
+- Orchestrator edit: `_leave_mode` refuses another company's person before any sentence can name them (check 3 #2).
+- Rebased onto origin/19.1 (pb_timeoff → 19.0.1.26.1), pushed 7c73c094e; clone check clean; released 18:01 Sydney,
+  pbrel-20261219-065743-2316, 187s down, OK ×5. Codex had the same row queued under an "all pending" approval;
+  noted in PENDING that Claude's run held the lock.
+- Follow-ups not built: check 3 findings 3, 4, 5 and minors.
+- Stage 3: check 1 fix first (zone rule). Decision taken for the owner: the screen shows the zone pay uses
+  (attendance policy zone → person → schedule → UTC). Fix round 1 running.
