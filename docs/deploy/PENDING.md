@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Timesheets › Exceptions: convert to leave, mark as day off, mark as absent; fix for two unworked shifts on one day blanking the screen (TIMESHEETS stage 2) | Not ready yet. Three independent checks, final verdict ship; local suites after rebase show the same 18 older failures as main and none new. Remaining: Claude server clone check (risky: assets and pay code), then owner approval. | 7c73c094e | pb_attendance_flow 19.0.1.8.2, pb_timeoff 19.0.1.26.1, pb_attendance_policy 19.0.1.5.3, pb_close 19.0.1.3.4, pb_time_hub 19.0.1.7.4 on all five | 19 Dec 2026 17:40 Sydney. |
+| Timesheets › Exceptions: convert to leave, mark as day off, mark as absent; fix for two unworked shifts on one day blanking the screen (TIMESHEETS stage 2) | Ready. Three independent checks, final verdict ship; local suites after rebase show the same 18 older failures as main and none new. Claude server clone at 9b57e32a0: five modules upgraded with zero errors, versions verified, Exceptions data loads, backend bundle carries the new actions; clone dropped. Awaiting owner approval (asked 19 Dec about 18:00). | 7c73c094e | pb_attendance_flow 19.0.1.8.2, pb_timeoff 19.0.1.26.1, pb_attendance_policy 19.0.1.5.3, pb_close 19.0.1.3.4, pb_time_hub 19.0.1.7.4 on all five | 19 Dec 2026 17:58 Sydney. |
 
 ## Released
 
