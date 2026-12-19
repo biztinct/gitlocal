@@ -6,10 +6,12 @@ from werkzeug.exceptions import NotFound
 from odoo import _, http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
+from odoo.modules.module import get_manifest
 from odoo.tools.mimetypes import guess_mimetype
 
 from ..consts import FILE_BYTES, VOICE_BYTES, VOICE_SECONDS, VOICE_UPLOAD_GRACE
 
+BUILD = get_manifest('pb_huddle')['version']
 ASSET_ROOT = '/pb_huddle/static/img/'
 ICONS = [('icon-192.png', 192, 'any'), ('icon-512.png', 512, 'any'),
          ('icon-maskable-512.png', 512, 'maskable'), ('apple-touch-180.png', 180, 'any')]
@@ -32,10 +34,23 @@ class HuddleController(http.Controller):
         keys = ('uid', 'db', 'user_context', 'partner_id', 'registry_hash', 'bundle_params',
                 'websocket_worker_version', 'server_version_info', 'is_internal_user', 'currencies')
         response = request.render('pb_huddle.page', {
+            'build': BUILD,
             'session_info': {key: session[key] for key in keys if key in session},
         })
         response.headers['Cache-Control'] = 'private, no-store'
+        response.headers['X-Huddle-Version'] = BUILD
+        response.headers['X-Huddle-User'] = str(request.env.uid)
         return response
+
+    @http.route('/huddle/version', type='http', auth='user', methods=['GET'], website=False, sitemap=False)
+    def version(self):
+        return request.make_json_response({'version': BUILD, 'uid': request.env.uid},
+            headers=[('Cache-Control', 'private, no-store')])
+
+    @http.route('/huddle/reconnect', type='http', auth='public', methods=['GET'], website=False, sitemap=False)
+    def reconnect(self):
+        # Static and identity-free, even when a signed-in browser installs the worker.
+        return request.render('pb_huddle.reconnect', {}, headers=[('Cache-Control', 'no-store')])
 
     @http.route('/huddle/manifest.webmanifest', type='http', auth='public', website=False, sitemap=False)
     def manifest(self):
@@ -50,7 +65,7 @@ class HuddleController(http.Controller):
     @http.route('/huddle/service-worker.js', type='http', auth='public', website=False, sitemap=False)
     def worker(self):
         source = Path(__file__).resolve().parents[1] / 'static/src/worker/huddle_sw.js'
-        return request.make_response(source.read_bytes(), headers=[('Content-Type', 'text/javascript'),
+        return request.make_response(source.read_bytes().replace(b'__HUDDLE_BUILD__', BUILD.encode()), headers=[('Content-Type', 'text/javascript'),
             ('Service-Worker-Allowed', '/huddle'), ('Cache-Control', 'no-cache')])
 
     @http.route('/huddle/api', type='jsonrpc', auth='user')

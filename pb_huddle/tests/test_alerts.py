@@ -362,3 +362,37 @@ class TestHuddleAlerts(TransactionCase):
         self.assertTrue(posts[0]['off_record'])
         self.assertEqual(posts[0]['author'],self.member.id)
         self.assertFalse(self.api._op_find_messages(self.room,query='DEMO cancel'))
+
+    def test_startup_health_accepts_only_fixed_events(self):
+        from ..models import push
+        with patch.object(push._logger,'info') as log:
+            self.assertTrue(self.reader_api._dispatch('startup_health',dict(room_id=self.room,code='startup')))
+            log.assert_called_once_with('Huddle startup event: %s','startup')
+            with self.assertRaises(UserError):
+                self.reader_api._op_startup_health(self.room,'DEMO confidential text')
+            with self.assertRaises(AccessError):
+                self.reader_api._op_startup_health(-1,'fallback')
+            self.assertEqual(log.call_count,1)
+
+    def test_only_announced_features_notify_once(self):
+        from ..models import push
+        self.reader_api._op_push_subscribe(**self.device())
+        self.member.alert_mode='all'
+        now = fields.Datetime.now()
+        news = lambda: self.alerts().filtered(lambda a: a.kind=='news')
+        self.api._feature_news(now)
+        self.assertFalse(news())
+        with patch.object(push,'FEATURE_RELEASE',('DEMO',now.date())):
+            self.member.alert_mode='mine'
+            self.api._feature_news(now)
+            self.member.alert_mode='all'
+            self.api._feature_news(now+timedelta(days=3))
+            self.assertFalse(news())
+            self.api._feature_news(now)
+            self.api._feature_news(now)
+            self.assertEqual(len(news()),1)
+            self.assertIn('/news/',news().url)
+            self.assertFalse(news().mail_pending)
+            self.assertNotIn(self.member.room_id.name,news().body)
+            self.api._cron_send_alerts()
+            self.assertEqual(self.sender.call_count,1)

@@ -1,7 +1,21 @@
 <templates xml:space="preserve">
   <t t-name="pb_huddle.Profile">
     <h2 t-esc="_t('My profile')"/>
-    <form t-if="s.form.skills" class="hud-profile-form" t-on-submit.prevent="saveProfile">
+    <section class="hud-version" t-if="s.version">
+      <div><strong t-esc="_t('App version')"/><span t-esc="s.version"/></div>
+      <div class="hud-version-actions">
+        <button type="button" t-on-click="checkUpdates" t-att-disabled="s.checkingUpdate" t-esc="_t('Check for updates')"/>
+        <button type="button" t-on-click="reloadHuddle" t-att-disabled="s.checkingUpdate" t-esc="s.updated?_t('Update now'):_t('Refresh Huddle')"/>
+      </div>
+      <p t-if="s.updateNote" role="status" t-esc="s.updateNote"/>
+      <button type="button" t-att-aria-expanded="s.showNews?'true':'false'" t-on-click="()=>s.showNews=!s.showNews" t-esc="_t('What’s new')"/>
+      <ul t-if="s.showNews">
+        <li t-esc="_t('Huddle checks for updates when you return and waits while you work.')"/>
+        <li t-esc="_t('If a connection fails, Huddle tries again automatically.')"/>
+        <li t-esc="_t('Open original files and earlier versions in Files. Type @ in Chat to notify someone.')"/>
+      </ul>
+    </section>
+    <form t-on-input="()=>s.profileDirty=true" t-on-change="()=>s.profileDirty=true" t-if="s.form.skills" class="hud-profile-form" t-on-submit.prevent="saveProfile">
       <div class="hud-profile-photo">
         <span class="hud-profile-preview"><img t-if="profilePhotoUrl" t-att-src="profilePhotoUrl" t-att-alt="_t('Profile photo')"/><span t-else="" t-esc="(s.form.first_name || s.me.name || '').slice(0,1)"/></span>
         <div><strong t-esc="_t('Profile photo')"/><small t-esc="_t('JPG, PNG or WebP · up to 8 MB')"/>
@@ -19,7 +33,7 @@
       <label><span t-esc="_t('Key skills')"/><input maxlength="60" t-model="s.form.skillDraft" t-on-keydown="profileSkillKey" t-att-placeholder="_t('Type a skill')"/></label>
       <button type="button" class="hud-outline" t-att-disabled="!s.form.skillDraft.trim()" t-on-click="addProfileSkill" t-esc="_t('Add skill')"/>
       <div class="hud-chips" t-if="s.form.skills.length"><button type="button" t-foreach="s.form.skills" t-as="skill" t-key="skill"
-        t-att-aria-label="_t('Remove %s', skill)" t-on-click="()=>s.form.skills=s.form.skills.filter(item=>item!==skill)"><t t-esc="skill"/> ×</button></div>
+        t-att-aria-label="_t('Remove %s', skill)" t-on-click="()=>{s.profileDirty=true;s.form.skills=s.form.skills.filter(item=>item!==skill)}"><t t-esc="skill"/> ×</button></div>
       <label><span t-esc="_t('Email')"/><input type="text" readonly="readonly" t-att-value="s.form.email"/></label>
       <fieldset><legend t-esc="_t('Domain')"/><div class="hud-chips"><button type="button" t-foreach="profileDomains" t-as="domain" t-key="domain[0]"
         t-att-class="{on:s.form.domains.includes(domain[0])}" t-att-aria-pressed="s.form.domains.includes(domain[0])?'true':'false'"

@@ -20,6 +20,10 @@ from .ask import AskAPI
 
 _logger = logging.getLogger(__name__)
 
+# Maintenance updates stay silent. For an announced feature release, set a
+# (release version, first UTC day) pair. The announcement expires in 48 hours.
+FEATURE_RELEASE = None
+
 
 class PushDevice(models.Model):
     _name = 'pb.huddle.push.device'
@@ -40,7 +44,7 @@ class Alert(models.Model):
     _order = 'id'
 
     member_id = fields.Many2one('pb.huddle.member', required=True, ondelete='cascade', index=True)
-    kind = fields.Selection([(k, k.title()) for k in ('message','mention','task','vote','decision','date','due','late','minutes','goal','strategy','soon','morning','nudge','reply','reminder')], required=True)
+    kind = fields.Selection([(k, k.title()) for k in ('message','mention','task','vote','decision','date','due','late','minutes','goal','strategy','soon','morning','nudge','reply','reminder','news')], required=True)
     title = fields.Char(required=True)
     body = fields.Char(required=True)
     url = fields.Char(required=True)
@@ -68,7 +72,15 @@ class DeliverySession(requests.Session):
 
 class AlertsAPI(models.AbstractModel):
     _inherit = 'pb.huddle.api'
-    _PUBLIC = (*AskAPI._PUBLIC, 'push_key', 'push_subscribe', 'push_unsubscribe', 'push_check', 'nudge')
+    _PUBLIC = (*AskAPI._PUBLIC, 'push_key', 'push_subscribe', 'push_unsubscribe', 'push_check', 'nudge', 'startup_health')
+
+    def _op_startup_health(self, room_id, code):
+        self._member(room_id)
+        if code not in ('connection', 'startup', 'download', 'version', 'fallback'):
+            raise UserError(_('Check the update and try again.'))
+        # Fixed vocabulary only. Never accept exception text, URLs or message data.
+        _logger.info("Huddle startup event: %s", code)
+        return True
 
     def _push_member(self, room_id=None):
         if room_id:
@@ -133,7 +145,7 @@ class AlertsAPI(models.AbstractModel):
 
     def _alert(self, members, kind, body, target, actor=None):
         now = fields.Datetime.now()
-        titles = {'reply':_('New reply'), 'message':_('New message'), 'mention':_('You were mentioned'), 'task':_('New task'),
+        titles = {'news':_('What’s new'), 'reply':_('New reply'), 'message':_('New message'), 'mention':_('You were mentioned'), 'task':_('New task'),
                   'vote':_('New vote'), 'decision':_('Decision recorded'), 'date':_('Upcoming date'),
                   'goal':_('You were added to a goal'), 'strategy':_('You were added to a strategy point'),
                   'soon':_('Starting soon'), 'morning':_('Your day'), 'nudge':_('Turn on Huddle alerts'),
@@ -149,7 +161,8 @@ class AlertsAPI(models.AbstractModel):
                          kind=target._name.removeprefix('pb.huddle.'), id=target.id))
             if not present and kind != 'nudge' and not self._receives(member, kind, now):
                 continue
-            url = '/huddle#%d/%s/%d' % (member.room_id.id,target._name.removeprefix('pb.huddle.'),target.id)
+            route = 'news' if kind == 'news' else target._name.removeprefix('pb.huddle.')
+            url = '/huddle#%d/%s/%d' % (member.room_id.id,route,target.id)
             values.append({'member_id':member.id,'state':'skipped' if present else 'queued','soon_key':self.env.context.get('huddle_soon'),'mail_pending':not present and kind in ('task','goal','strategy','mention','morning','nudge'),'kind':kind,'title':titles[kind],'body':body[:140],
                            'url':url,'tag':'huddle-%s-%s-%s' % (member.id,kind,target.id),
                            'send_after':now+timedelta(seconds=60 if kind=='message' else 0)})
@@ -159,7 +172,7 @@ class AlertsAPI(models.AbstractModel):
 
     def _eligible(self, member, kind):
         return (member.active and member.room_id.active and member.user_id.active and member.alert_mode != 'none'
-                and (kind != 'message' or member.alert_mode == 'all'))
+                and (kind not in ('message','news') or member.alert_mode == 'all'))
 
     def _receives(self, member, kind, now):
         return self._eligible(member, kind) and (not member.present_until or member.present_until <= now)
@@ -327,9 +340,31 @@ class AlertsAPI(models.AbstractModel):
                     if not self._rows('alert').search_count([('soon_key','=',key)]):
                         self.with_context(huddle_soon=key)._alert(member,'soon',item.time+' · '+item.name,item)
 
+    def _feature_news(self, now):
+        if not FEATURE_RELEASE:
+            return
+        version, day = FEATURE_RELEASE
+        start = fields.Datetime.to_datetime(day)
+        if not start <= now < start + timedelta(days=2):
+            return
+        alerted = set()
+        for member in self._rows('member').search([
+                ('room_id.active','=',True), ('alert_mode','=','all'), ('user_id.active','=',True)]):
+            user = member.user_id.id
+            if user in alerted or self._is_quiet(member,now) or not self._receives(member,'news',now):
+                continue
+            if not self._rows('push.device').search_count([('user_id','=',user)]):
+                continue
+            alerted.add(user)
+            key = 'news-%s-%d' % (version,user)
+            if not self._rows('alert').search_count([('soon_key','=',key)]):
+                self.with_context(huddle_soon=key)._alert(member,'news',
+                    _('New features are ready. Tap to see what’s changed.'),member.room_id)
+
     def _cron_hourly(self):
         super()._cron_hourly()
         now = fields.Datetime.now()
+        self._feature_news(now)
         for member in self._rows('member').search([('room_id.active','=',True),('alert_mode','!=','none')]):
             local = now.replace(tzinfo=timezone.utc).astimezone(self._clock(member))
             if local.hour == 8 and member.last_morning_date != local.date():

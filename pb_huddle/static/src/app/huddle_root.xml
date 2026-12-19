@@ -48,7 +48,15 @@
               <button t-if="!phone and !desktop" t-on-click="()=>this.open('numbers')" t-esc="_t('Numbers')"/>
               <button t-if="props.shell==='page'" type="button" class="hud-profile-trigger" t-on-click="openProfile" t-att-aria-label="_t('My profile')" t-att-title="_t('My profile')" ><img t-if="avatarUrl(s.me)" t-att-src="avatarUrl(s.me)" alt=""/><t t-else="" t-esc="s.me.name?.slice(0,1) || _t('Me')"/></button>
             </header>
-            <div class="hud-strip online" t-if="s.updated and !s.recording and !s.sheet and !s.files.length and !s.draft and !s.pending.length"><span t-esc="_t('An update is ready.')"/><button t-on-click="reloadHuddle" t-esc="_t('Refresh')"/></div>
+            <div class="hud-update" role="status" t-if="s.updated and !s.snoozed and safeToUpdate()">
+              <span t-esc="_t('An update is ready.')"/>
+              <button t-on-click="reloadHuddle" t-esc="_t('Update now')"/>
+              <button t-on-click="later" t-esc="_t('Later')"/>
+            </div>
+            <div class="hud-update" role="status" t-elif="s.recovered and !s.snoozed and !s.sheet">
+              <span t-esc="_t('You’re using the last working version.')"/>
+              <button t-on-click="later" t-esc="_t('Close')"/>
+            </div>
             <div class="hud-strip" t-att-class="{online:s.fresh and !s.offline}" role="status"  t-if="s.offline || s.fresh" t-esc="s.offline?_t('No connection — showing what was saved'):_t('Back online')"/>
             <button class="hud-strip" t-if="s.liveNotice and s.liveNotice.room===s.room.id" t-on-click="()=>{this.openAlert(s.liveNotice);s.liveNotice=null}" t-esc="s.liveNotice.title"/>
             <div t-if="s.error and !s.sheet"  role="alert" class="hud-strip"><span t-esc="s.error"/><button t-on-click="()=>s.error=''" t-esc="_t('Close')"/></div>

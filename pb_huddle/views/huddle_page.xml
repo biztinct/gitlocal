@@ -19,9 +19,162 @@
                         debug: "<t t-esc="request.session.debug or ''"/>"
                     };
                 </script>
-                <t t-call-assets="pb_huddle.assets_app"/>
+
             </head>
-            <body class="hud-page"><div id="huddle-root" t-att-data-member-uid="request.env.uid"/></body>
+            <body class="hud-page">
+                <t t-call="pb_huddle.startup"/>
+                <div id="huddle-root" t-att-data-member-uid="request.env.uid" t-att-data-build="build"/>
+                <t t-call-assets="pb_huddle.assets_app"/>
+            </body>
         </html>
+    </template>
+    <template id="reconnect" name="Huddle reconnect">&lt;!DOCTYPE html&gt;
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                <title>Huddle</title>
+            </head>
+            <body data-reconnect="1"><t t-call="pb_huddle.startup"/></body>
+        </html>
+    </template>
+    <!-- Keep independent of every application asset, including the stylesheet. -->
+    <template id="startup" name="Huddle startup">
+        <style>
+            #hud-start{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;
+                justify-items:center;background:#f4f5fb;color:#1d1b32;text-align:center;font:15px/1.55 Inter,system-ui,sans-serif;padding:20px}
+            #hud-start [hidden],#hud-start[hidden]{display:none}
+            #hud-start svg{width:38px;height:38px;padding:14px;border-radius:21px;background:#5a4bb0;box-sizing:content-box}
+            #hud-start strong{font-size:24px;margin:18px 0 4px;letter-spacing:-.6px}
+            #hud-start p{margin:0;color:#455876}
+            #hud-start i{width:20px;height:20px;border-radius:50%;border:3px solid #dcd8ed;border-top-color:#5a4bb0;margin:20px auto;animation:hudSpin .9s linear infinite}
+            #hud-start button{border:none;background:#5a4bb0;color:white;border-radius:13px;padding:13px 24px;font:inherit;font-weight:600}
+            #hud-start button:hover{background:#46388e}
+            #hud-start button:focus-visible{outline:3px solid #5a4bb0;outline-offset:3px}
+            @keyframes hudSpin {to{transform:rotate(360deg)}}
+            @media (prefers-reduced-motion:reduce){#hud-start i{animation:none}}
+        </style>
+        <section id="hud-start" role="status" aria-live="polite">
+            <svg viewBox="0 0 24 24" stroke="white" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true">
+                <path d="M7.9 20.2 2 22l1.8-5.9A9.3 9.3 0 1 1 7.9 20.2Z"/>
+            </svg>
+            <div id="hud-welcome"><strong>Huddle</strong><p>Getting your room ready…</p></div>
+            <div id="hud-upgrading" hidden="hidden"><strong>Huddle is updating</strong><p>This will only take a moment.</p></div>
+            <div id="hud-retry" hidden="hidden"><strong>We’re having trouble connecting</strong><p>We’ll keep trying automatically.</p></div>
+            <i aria-hidden="true"/>
+            <button hidden="hidden" id="hud-again" type="button">Try again</button>
+        </section>
+        <script>
+        (function () {
+            const box = document.getElementById("hud-start");
+            const button = document.getElementById("hud-again");
+            const reconnect = !!document.body.dataset.reconnect;
+            const key = "huddle.start";
+            function read() {
+                try { return JSON.parse(sessionStorage.getItem(key)) || {}; } catch { return {}; }
+            }
+            function write(value) {
+                try { sessionStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+            }
+            const state = read();
+            let delay = 2500, next, watchdog, done = false, busy = false;
+            function show(id) {
+                box.hidden = false;
+                for (const item of box.querySelectorAll("div")) item.hidden = item.id !== id;
+                button.hidden = id !== "hud-retry";
+            }
+            function resume(manual) {
+                if (done || busy) return;
+                clearTimeout(next);
+                busy = true;
+                const abort = new AbortController();
+                const timeout = setTimeout(function () { abort.abort(); }, 7000);
+                fetch("/huddle/version", {cache:"no-store",signal:abort.signal}).then(async function (r) {
+                    if (done) return;
+                    if (r.redirected || [401,403].includes(r.status)) {
+                        if (manual || !state.login) {
+                            if (write({login:true}) || manual) location.reload();
+                        }
+                        return;
+                    }
+                    if (!r.ok) return;
+                    const info = await r.json();
+                    if (done || !info.version) return;
+                    const tries = state.version === info.version ? state.tries || 0 : 0;
+                    if (!manual) {
+                        if (tries >= 2) return;
+                    }
+                    const dest = new URL(location.href);
+                    if (tries === 1) dest.searchParams.set("recover","1");
+                    else dest.searchParams.delete("recover");
+                    const saved = write({version:info.version, tries:manual ? 0 : tries+1, issue:state.issue});
+                    if (saved || manual) {
+                        if (dest.href === location.href) location.reload();
+                        else location.replace(dest.href);
+                    }
+                }).catch(function () {}).finally(function () {
+                    clearTimeout(timeout);
+                    busy = false;
+                    if (!done) {
+                        delay = Math.min(delay*2,30000);
+                        next = setTimeout(function () { resume(false); },delay);
+                    }
+                });
+            }
+            function failed() {
+                if (done || !button.hidden) return;
+                state.issue = reconnect ? "connection" : "startup";
+                write(state);
+                show("hud-retry");
+                next = setTimeout(function () { resume(false); },delay);
+            }
+            // If the UI disappears after a suspended window resumes, the
+            // recovery controls must still work even when the app no longer does.
+            function checkRoot() {
+                if (!done || document.hidden || reconnect) return;
+                if (document.querySelector("#huddle-root .hud")) return;
+                done = false;
+                failed();
+            }
+            window.addEventListener("pageshow",checkRoot);
+            document.addEventListener("visibilitychange",function () {
+                checkRoot();
+                if (!document.hidden) {
+                    if (!button.hidden) resume(false);
+                }
+            });
+            window.addEventListener("online",function () {
+                if (!button.hidden) resume(false);
+            });
+            button.onclick = function () { resume(true); };
+            window.huddleStart = {
+                ready: function () {
+                    done = true;
+                    clearTimeout(watchdog);
+                    clearTimeout(next);
+                    box.hidden = true;
+                    const root = document.getElementById("huddle-root");
+                    if (root) new MutationObserver(checkRoot).observe(root,{childList:true});
+                    write({});
+                    return state.issue;
+                },
+                update: function () {
+                    write({updating:true});
+                    show("hud-upgrading");
+                    // A navigation may fail without replacing this document.
+                    setTimeout(function () { done = false; failed(); },12000);
+                },
+                failed: failed
+            };
+            if (reconnect) failed();
+            else {
+                if (state.updating) show("hud-upgrading");
+                watchdog = setTimeout(failed,12000);
+                window.addEventListener("error",function (e) {
+                    if (e.target?.tagName === "SCRIPT" || e.target?.rel === "stylesheet") failed();
+                },true);
+            }
+        })();
+        </script>
     </template>
 </odoo>

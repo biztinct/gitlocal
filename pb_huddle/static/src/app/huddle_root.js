@@ -1,3 +1,4 @@
+import { useUpdates } from "@pb_huddle/app/updates";
 import { ConversationView } from "@pb_huddle/app/conversation";
 import { VoicePlayer } from "@pb_huddle/app/voice";
 import { memoryKinds } from "@pb_huddle/app/memory";
@@ -113,7 +114,7 @@ export class HuddleRoot extends ConversationView {
                 this.liveNoticeTimer = setTimeout(()=>this.s.liveNotice=null,8000);
             }
         };
-        this.onUpdate=()=>{this.s.updated=true;};
+        useUpdates(this);
         this.onAlert = () => this.refreshAccess();
         this.onNet = async () => { await this.refreshAccess(); if (this.s.sheet?.startsWith("doc")) await this.refreshDocument(); };
         this.onOffline = () => {
@@ -180,9 +181,6 @@ export class HuddleRoot extends ConversationView {
             });
             this.resize.observe(this.root.el);
             window.visualViewport?.addEventListener("resize", this.onKeyboard);
-            if (this.props.shell==="page" && navigator.serviceWorker?.controller) {
-                navigator.serviceWorker.addEventListener("controllerchange",this.onUpdate);
-            }
             window.addEventListener("hashchange", this.onAlert);
             window.addEventListener("online", this.onNet);
             window.addEventListener("offline", this.onOffline);
@@ -215,7 +213,6 @@ export class HuddleRoot extends ConversationView {
             this.bus?.unsubscribe("pb_huddle/notice", this.onNotice);
             this.bus?.unsubscribe("pb_huddle/poke", this.onPoke);
             this.bus?.unsubscribe("pb_huddle/file_progress", this.onFileProgress);
-            navigator.serviceWorker?.removeEventListener("controllerchange",this.onUpdate);
             window.removeEventListener("hashchange", this.onAlert);
             window.removeEventListener("online", this.onNet);
             window.removeEventListener("offline", this.onOffline);
@@ -242,9 +239,6 @@ export class HuddleRoot extends ConversationView {
             },
             () => [this.s.messages.length, this.s.pending.length, this.s.place, this.s.phase],
         );
-    }
-    reloadHuddle() {
-        location.reload();
     }
     get phone() {
         return this.s.width < 640;

@@ -10,6 +10,9 @@ export class ProfileView extends AlertsView {
         ];
     }
     async openProfile() {
+        this.s.profileDirty = false;
+        this.s.showNews = false;
+        this.s.updateNote = "";
         this.open("profile");
         const result = await this.act("profile_get");
         if (result && this.s.sheet === "profile") this.s.form = {...result, skillDraft:""};
@@ -74,6 +77,7 @@ export class ProfileView extends AlertsView {
         }
     }
     toggleProfileDomain(code) {
+        this.s.profileDirty = true;
         const domains = this.s.form.domains;
         this.s.form.domains = domains.includes(code) ? domains.filter(item => item !== code) : [...domains, code];
     }

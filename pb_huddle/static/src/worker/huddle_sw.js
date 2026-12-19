@@ -1,78 +1,124 @@
-const CACHE = "pb-huddle-19.0.16.1.0";
+const BUILD = "__HUDDLE_BUILD__";
 const SHELL = "/huddle";
+const RECOVERY = "/huddle/reconnect";
+const META = "pb-huddle-startup";
+const CACHE = "pb-huddle-" + BUILD;
 const staticPath = (path) =>
     path.startsWith("/pb_huddle/static/") ||
-    /^\/web\/assets\/[a-z\d_/.-]+\/pb_huddle\.assets_app[\w.-]*\.(css|js)$/.test(path) ||
-    path === "/pb_huddle/static/fonts/InterVariable.woff2" ||
-    path === "/pb_huddle/static/fonts/manrope-700.ttf";
-self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()));
-self.addEventListener("activate", (event) =>
-    event.waitUntil(
-        (async () => {
-            for (const key of await caches.keys())
-                if (key.startsWith("pb-huddle-") && key !== CACHE) await caches.delete(key);
-            await self.clients.claim();
-        })(),
-    ),
-);
-async function rememberPage(cache, response) {
-    if (response.ok && !response.redirected && new URL(response.url).pathname === SHELL) {
-        await cache.put(SHELL, response.clone());
-    } else if (response.redirected || [401, 403].includes(response.status)) {
-        await cache.delete(SHELL);
+    /^\/web\/assets\/[a-z\d_/.-]+\/pb_huddle\.assets_app[\w.-]*\.(css|js)$/.test(path);
+const timeoutFetch = async (url, ms = 15000) => {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), ms);
+    try {
+        return await fetch(url, {cache:"no-store", signal:abort.signal});
+    } finally {
+        clearTimeout(timer);
     }
+};
+self.addEventListener("install", (event) => event.waitUntil((async () => {
+    const response = await timeoutFetch(RECOVERY);
+    if (!response.ok || response.redirected || !(await response.clone().text()).includes('id="hud-again"'))
+        throw new Error("Recovery unavailable");
+    await (await caches.open(META)).put(RECOVERY,response);
+    await self.skipWaiting();
+})()));
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
+function belongsTo(response, uid) {
+    return response?.headers.get("X-Huddle-User") === String(uid);
 }
-self.addEventListener("message", (event) => {
-    if (
-        event.data?.kind !== "assets" ||
-        !event.source?.url ||
-        new URL(event.source.url).origin !== self.location.origin
-    )
-        return;
-    event.waitUntil(
-        (async () => {
-            const cache = await caches.open(CACHE);
-            const shell = await fetch(SHELL, { credentials: "same-origin", cache: "no-store" });
-            await rememberPage(cache, shell);
-            const assets = [
-                ...event.data.assets,
-                "/pb_huddle/static/img/icons.svg",
-                "/pb_huddle/static/img/icon-192.png",
-                "/pb_huddle/static/fonts/InterVariable.woff2",
-                "/pb_huddle/static/fonts/manrope-700.ttf",
-            ];
-            await Promise.allSettled(
-                assets.map(async (address) => {
-                    const url = new URL(address, self.location.origin);
-                    if (url.origin === self.location.origin && staticPath(url.pathname))
-                        await cache.add(url.href);
-                }),
-            );
-        })(),
-    );
-});
-self.addEventListener("fetch", (event) => {
-    const req = event.request,
-        url = new URL(req.url);
-    if (req.method !== "GET" || url.origin !== self.location.origin) return;
-    if (url.pathname === SHELL && req.mode === "navigate") {
-        event.respondWith(
-            (async () => {
-                const cache = await caches.open(CACHE);
-                try {
-                    const response = await fetch(req);
-                    await rememberPage(cache, response);
-                    return response;
-                } catch (e) {
-                    const offline = await cache.match(SHELL);
-                    if (offline) return offline;
-                    throw e;
-                }
-            })(),
-        );
-    } else if (staticPath(url.pathname)) {
-        event.respondWith((async () => (await (await caches.open(CACHE)).match(req)) || fetch(req))());
+async function forgetShell() {
+    const meta = await caches.open(META);
+    await meta.delete(SHELL);
+    // The legacy worker kept a personalised shell in each bundle cache.
+    for (const name of await caches.keys())
+        if (name.startsWith("pb-huddle-") && name !== META) await (await caches.open(name)).delete(SHELL);
+}
+async function prepare(uid, confirm) {
+    const page = await timeoutFetch(SHELL);
+    if (page.redirected || [401,403].includes(page.status)) await forgetShell();
+    if (!page.ok || !belongsTo(page,uid) || page.headers.get("X-Huddle-Version") !== BUILD)
+        throw new Error("The session or release changed");
+    const html = await page.clone().text();
+    const assets = new Set();
+    for (const [, address] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+        const url = new URL(address,self.location.origin);
+        if (url.origin === self.location.origin && url.pathname.startsWith("/web/assets/") && staticPath(url.pathname))
+            assets.add(url.href);
     }
+    if (!["js","css"].every(ext => [...assets].some(url => url.endsWith("."+ext))))
+        throw new Error("Missing application bundle");
+    const cache = await caches.open(CACHE);
+    await Promise.all([...assets].map(async address => {
+        if (await cache.match(address)) return;
+        const response = await timeoutFetch(address);
+        const type = response.headers.get("content-type") || "";
+        if (!response.ok || response.redirected ||
+            !(address.endsWith(".js") ? /javascript/ : /text\/css/).test(type) ||
+            !(await response.clone().arrayBuffer()).byteLength)
+            throw new Error("Incomplete application bundle");
+        await cache.put(address,response);
+    }));
+    if (!confirm) return;
+    // Publish only after this page actually mounted the same bundle. A candidate
+    // that downloaded successfully might still fail at runtime.
+    if (assets.size !== confirm.length || !confirm.every(url => assets.has(url)))
+        throw new Error("Mounted bundle differs from candidate");
+    const meta = await caches.open(META);
+    await meta.put(SHELL,page);
+    for (const key of await caches.keys())
+        if (key.startsWith("pb-huddle-") && key !== CACHE && key !== META) await caches.delete(key);
+    await Promise.allSettled(["img/icons.svg","img/icon-192.png","fonts/InterVariable.woff2","fonts/manrope-700.ttf"]
+        .map(name => cache.add("/pb_huddle/static/"+name)));
+}
+self.addEventListener("message", event => {
+    if (!event.source?.url || new URL(event.source.url).pathname !== SHELL || event.data?.kind !== "prepare") return;
+    const {uid, version, mounted} = event.data;
+    const reply = ok => event.ports[0]?.postMessage({ok,version:BUILD});
+    if (version !== BUILD || !Number.isSafeInteger(uid)) return reply(false);
+    event.waitUntil(prepare(uid,mounted).then(() => reply(true), () => reply(false)));
+});
+
+async function navigate(req, url) {
+    const meta = await caches.open(META);
+    let response;
+    try { response = await timeoutFetch(req,9000); } catch { /* offline or restarting */ }
+    if (response?.redirected || [401,403].includes(response?.status)) {
+        await forgetShell();
+        return response;
+    }
+    const known = await meta.match(SHELL);
+    if (response && response.status < 500) {
+        if (known && response.ok) {
+            if (!belongsTo(known,response.headers.get("X-Huddle-User"))) await forgetShell();
+            else if (url.searchParams.get("recover") === "1") return known;
+        }
+        return response;
+    }
+    if (!response && known && !self.navigator.onLine) return known;
+    return await meta.match(RECOVERY) || response || Response.error();
+}
+async function asset(req, path) {
+    const match = await (await caches.open(CACHE)).match(req);
+    if (match) return match;
+    // Old windows may still need their hashed assets during a rolling update.
+    if (path.startsWith("/web/assets/")) {
+        const page = await (await caches.open(META)).match(SHELL);
+        const previous = page?.headers.get("X-Huddle-Version");
+        if (previous && previous !== BUILD) {
+            const old = await (await caches.open("pb-huddle-"+previous)).match(req);
+            if (old) return old;
+        }
+    }
+    return fetch(req);
+}
+self.addEventListener("fetch", event => {
+    const req = event.request, url = new URL(req.url);
+    if (req.method !== "GET" || url.origin !== self.location.origin) return;
+    if (url.pathname === SHELL && req.mode === "navigate")
+        event.respondWith(navigate(req,url).catch(() => fetch(req)));
+    else if (staticPath(url.pathname))
+        event.respondWith(asset(req,url.pathname).catch(() => fetch(req)));
 });
 
 async function roomRequest(method, args) {
@@ -84,7 +130,7 @@ async function roomRequest(method, args) {
     if (!response.ok || response.redirected) return false;
     return (await response.json()).result;
 }
-const alertLink = /^\/huddle#(\d+)\/(?:message|task|event|decision|minutes|goal|brief|room)\/\d+$/;
+const alertLink = /^\/huddle#(\d+)\/(?:message|task|event|decision|minutes|goal|brief|room|news)\/\d+$/;
 self.addEventListener("push", event => event.waitUntil((async () => {
     const data = event.data?.json();
     const match = typeof data?.url === "string" && data.url.match(alertLink);
@@ -99,6 +145,10 @@ self.addEventListener("notificationclick", event => event.waitUntil((async () =>
     const url = event.notification.data?.url;
     if (typeof url !== "string" || !alertLink.test(url)) return;
     const route = url.split("#")[1];
+    if (route.includes("/news/")) {
+        // Never navigate an existing window away from an unfinished message.
+        return self.clients.openWindow("/huddle?open=" + encodeURIComponent(route));
+    }
     const destination = "/huddle?open=" + encodeURIComponent(route);
     try {
         const cache = await caches.open("pb.huddle.navigation");

@@ -100,7 +100,7 @@ export class AlertsView extends HistoryView {
             }
         } catch { /* A direct link works without local storage. */ }
         const route = current.searchParams.get("open") || current.hash.slice(1) || saved?.route;
-        const match = route?.match(/^(\d+)\/(message|task|event|decision|minutes|goal|brief|room)\/(\d+)$/);
+        const match = route?.match(/^(\d+)\/(message|task|event|decision|minutes|goal|brief|room|news)\/(\d+)$/);
         return match ? {route,room:Number(match[1]),kind:match[2],id:Number(match[3]),member:saved?.route===route?saved.member:null} : null;
     }
     async openAlert(target) {
@@ -115,6 +115,11 @@ export class AlertsView extends HistoryView {
         } catch { /* Storage is optional. */ }
         if (target.room !== this.s.room?.id || (target.member && target.member !== this.s.me.id)) {
             this.s.error = _t("This room is private");
+            return;
+        }
+        if (target.kind === "news") {
+            await this.openProfile();
+            this.s.showNews = true;
             return;
         }
         if (target.kind === "room") return this.go("today");
