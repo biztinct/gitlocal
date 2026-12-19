@@ -77,7 +77,7 @@
                         <t t-if="m.kind==='voice' and !m.removed" t-call="pb_huddle.VoiceBubble"/>
                         <t t-elif="m.body_en and !m.removed"><span t-esc="original(m)?m.body:m.body_en"/><button class="hud-lang" t-on-click.stop="()=>this.toggleLanguage(m)" t-esc="original(m)?_t('Show English'):_t('Show original')"/></t>
                         <span t-elif="m.removed" t-esc="_t('Message removed')"/>
-                        <span t-else=""><span t-foreach="splitTags(m)" t-as="part" t-key="part_index" t-att-class="{'hud-mention':part.kind}" t-esc="part.text"/></span>
+                        <span t-else=""><t t-foreach="splitTags(m)" t-as="part" t-key="part_index"><button t-if="part.kind==='member' and person(part.id)" class="hud-mention" t-on-click.stop="()=>this.teammate(part.id)" t-esc="part.text"/><span t-else="" t-att-class="{'hud-mention':part.kind}" t-esc="part.text"/></t></span>
                         <button t-if="offersEnglish(m)" class="hud-lang" t-on-click.stop="()=>this.toggleLanguage(m)" t-esc="_t('Show in English')"/>
                         <t t-foreach="m.files" t-as="f" t-key="f.id">
                           <span t-if="s.offline" class="hud-attach" t-esc="f.name"/>
@@ -156,12 +156,13 @@
   </t>
   <t t-name="pb_huddle.Sheet">
     <t t-if="['inbox','findChat','everyone','remind'].includes(s.sheet)" t-call="pb_huddle.ConversationSheet"/>
+    <t t-elif="['snapshots','workload','teammate'].includes(s.sheet)" t-call="pb_huddle.Planning"/>
     <t t-elif="s.sheet==='agenda'" t-call="pb_huddle.Agenda"/>
     <t t-elif="s.sheet==='room'"><h2 t-esc="s.room.name"/><p class="hud-help" t-esc="roomClock"/><label t-if="s.boot.rooms?.length>1"><span t-esc="_t('Room')"/>
       <select t-att-aria-label="_t('Room')" t-att-value="s.room.id" t-on-change="ev=>this.switchRoom(+ev.target.value)">
       <option t-foreach="s.boot.rooms" t-as="room" t-key="room.id" t-att-value="room.id" t-att-selected="room.id===s.room.id" t-esc="room.name"/></select></label><h3 t-esc="_t('Members')"/>
       <div t-foreach="people" t-as="m" t-key="m.id" class="hud-person">
-        <span class="hud-avatar" t-att-style="'background:'+colour(m)" ><img t-if="!s.offline and m.photo" t-att-src="avatarUrl(m)" alt=""/><t t-else="" t-esc="m.name[0]"/></span><span><t t-esc="m.name"/><small t-if="admin" class="hud-channel" t-esc="m.channel"/></span>
+        <span class="hud-avatar" t-att-style="'background:'+colour(m)" ><img t-if="!s.offline and m.photo" t-att-src="avatarUrl(m)" alt=""/><t t-else="" t-esc="m.name[0]"/></span><button class="hud-bio" t-on-click="()=>this.teammate(m.id)"><t t-esc="m.name"/><small t-if="admin" class="hud-channel" t-esc="m.channel"/></button>
         <small t-if="m.role==='admin'" t-esc="_t('Admin')"/>
         <button t-if="admin" t-att-aria-label="_t('Manage %s',m.name)" t-on-click="()=>{this.open('member');s.selected=m}">⋯</button>
       </div>

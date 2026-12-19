@@ -10,12 +10,57 @@ export class DirectionView extends DocumentsView {
         this.briefTabs = [["plan", _t("Plan")], ["decisions", _t("Decisions")], ["minutes", _t("Minutes")],
             ["files", _t("Files")], ["parking", _t("Parking lot")]];
         this.answerChoices = answers;
-        Object.assign(this.s, { briefTab: "plan", highlight: null, pulse: {}, lastCheck: null });
+        Object.assign(this.s, { period:"", briefTab: "plan", highlight: null, pulse: {}, lastCheck: null });
         this.clearDrafts();
     }
     clearDrafts() {
         this.draftRequest = (this.draftRequest || 0) + 1;
         Object.assign(this.s, { suggested: null, wordings: [], wordingIndex: 0, thinking: "", draftNotice: "" });
+    }
+    get forecastNames() {
+        return {high:_t("On course"),medium:_t("Unsure"),low:_t("At risk")};
+    }
+    quarterOf(goal) {
+        if (!goal.target_day) return _t("No date");
+        return _t("Q%s %s",Math.ceil(Number(goal.target_day.slice(5,7))/3),goal.target_day.slice(0,4));
+    }
+    get quarters() {
+        return [...new Set(this.rows("goal").map(g=>this.quarterOf(g)))].sort();
+    }
+    get periodGoals() {
+        return this.rows("goal").filter(g=>!this.s.period||this.quarterOf(g)===this.s.period);
+    }
+    async forecast(goal,value) {
+        if (await this.act("confidence",{goal_id:goal.id,confidence:goal.confidence===value?false:value})) await this.sync();
+    }
+    async teammate(id) {
+        this.open("teammate");
+        this.s.form.id=id;
+        const form=this.s.form;
+        form.profile=await this.act("teammate",{member_id:id});
+    }
+    async snapshots(save=false) {
+        if (this.s.sheet!=="snapshots") {
+            this.open("snapshots");
+            this.s.form={title:"",list:[]};
+        }
+        const f=this.s.form;
+        if (f.busy) return;
+        f.busy=true;
+        const result=await this.act("snapshots",save?{label:f.title.trim()}:{});
+        if (result) Object.assign(f,{title:"",list:result});
+        f.busy=false;
+    }
+    async viewSnapshot(id) {
+        const f=this.s.form;
+        f.saved=await this.act("snapshots",{snapshot_id:id});
+    }
+    get attentionGoals() {
+        return this.rows("goal").filter(g=>g.health!=="done" && (g.confidence==="low"||g.health==="slipping"||g.health==="quiet"||!g.owner_id));
+    }
+    workload(id) {
+        const tasks=this.rows("task").filter(t=>t.state==="open"&&this.teamHas(t,id));
+        return _t("%s open · %s late · %s blocked",tasks.length,tasks.filter(t=>this.late(t)).length,tasks.filter(t=>t.progress_state==="blocked").length);
     }
     get canSuggest() {
         return !this.s.offline && this.s.room.ai_on && !this.s.room.plan_resting;

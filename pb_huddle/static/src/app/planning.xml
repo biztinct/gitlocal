@@ -1,0 +1,56 @@
+<templates xml:space="preserve">
+  <t t-name="pb_huddle.Planning">
+    <t t-if="s.sheet==='workload'">
+      <h2 t-esc="_t('Team workload')"/>
+      <button class="hud-inbox-item" t-foreach="people" t-as="p" t-key="p.id" t-on-click="()=>this.teammate(p.id)">
+        <strong t-esc="p.name"/><small t-esc="workload(p.id)"/>
+      </button>
+      <h3 t-esc="_t('Goals needing attention')"/>
+      <p t-if="!attentionGoals.length" t-esc="_t('No goals need attention right now.')"/>
+      <button class="hud-inbox-item" t-foreach="attentionGoals" t-as="g" t-key="g.id" t-on-click="()=>this.showItem('goal',g.id)">
+        <strong t-esc="g.name"/><small t-esc="!g.owner_id?_t('No lead'):g.confidence==='low'?_t('At risk'):healthLabel(g)"/>
+      </button>
+      <h3 t-esc="_t('Open tasks without a goal')"/>
+      <t t-set="loose" t-value="rows('task').filter(t=>!t.goal_id and t.state==='open')"/>
+      <p t-if="!loose.length" t-esc="_t('Every open task has a goal.')"/>
+      <t t-foreach="loose" t-as="task" t-key="task.id" t-call="pb_huddle.TaskRow"/>
+    </t>
+    <t t-elif="s.sheet==='teammate'">
+      <h2 t-esc="who(s.form.id)"/>
+      <t t-if="s.form.profile">
+        <small t-esc="_t('Local time · %s',s.form.profile.local)"/>
+        <div class="hud-mini-actions"><span t-foreach="[...s.form.profile.domains,...s.form.profile.skills]" t-as="tag" t-key="tag_index" t-esc="tag"/></div>
+        <button class="hud-line" t-esc="workload(s.form.id)" t-on-click="()=>this.showTasks('open',null,s.form.id)"/>
+        <h3 t-esc="_t('Goals and strategy')"/>
+        <t t-set="shared" t-value="rows('goal').filter(g=>teamHas(g,s.form.id))"/>
+        <button t-foreach="shared" t-as="g" t-key="g.id" class="hud-line" t-on-click="()=>this.showItem('goal',g.id)" t-esc="g.name"/>
+        <p t-foreach="briefRows('strategy').filter(p=>teamHas(p,s.form.id))" t-as="p" t-key="p.id" t-esc="p.title"/>
+        <p t-if="!shared.length and !briefRows('strategy').some(p=>teamHas(p,s.form.id))" t-esc="_t('Nothing assigned yet.')"/>
+      </t>
+    </t>
+    <t t-elif="s.sheet==='snapshots'">
+      <h2 t-esc="_t('Plan history')"/>
+      <t t-if="s.form.saved">
+        <button class="hud-doc-link" t-on-click="()=>s.form.saved=null" t-esc="_t('Back')"/>
+        <h3 t-esc="s.form.saved.label"/>
+        <p t-foreach="s.form.saved.vision" t-as="line" t-key="line_index" t-esc="line"/>
+        <p t-foreach="s.form.saved.strategy" t-as="point" t-key="point_index"><strong t-esc="point.title"/><br/><t t-esc="point.text"/></p>
+        <div class="hud-follow" t-foreach="s.form.saved.goals" t-as="g" t-key="g.id">
+          <strong t-esc="g.name"/><p t-esc="_t('Then · %s',goalLabel(g)||_t('No number'))"/>
+          <t t-set="current" t-value="rows('goal').find(row=>row.id===g.id)"/>
+          <small t-esc="current?_t('Now · %s',goalLabel(current)||_t('No number')):_t('No longer in the plan')"/>
+        </div>
+      </t>
+      <t t-else="">
+        <form t-on-submit.prevent="()=>this.snapshots(true)">
+          <label><span t-esc="_t('Name this copy of the plan')"/><input t-model="s.form.title" maxlength="80" t-att-placeholder="_t('For example, Start of Q1')"/></label>
+          <button t-att-disabled="s.form.busy or !s.form.title.trim()" class="hud-primary" t-esc="_t('Save snapshot')"/>
+        </form>
+        <button t-foreach="s.form.list" t-as="saved" t-key="saved.id" t-on-click="()=>this.viewSnapshot(saved.id)" class="hud-inbox-item">
+          <strong t-esc="saved.label"/><small t-esc="who(saved.author_id)+' · '+dayLabel(saved.create_date.slice(0,10))"/>
+        </button>
+        <p t-if="!s.form.busy and !s.form.list.length" t-esc="_t('Save a copy now to compare your progress later.')"/>
+      </t>
+    </t>
+  </t>
+</templates>

@@ -1167,3 +1167,10 @@ body.hud-page {
 }
 
 .hud .hud-follow { padding: 6px 14px 10px; border-bottom: 1px solid var(--hud-line); }
+
+.hud {
+    .hud-person .hud-bio { margin-left: 0; flex: 1; min-width: 0; text-align:left; overflow-wrap:anywhere; }
+    .hud-mini-actions > span { background:var(--hud-soft); color:var(--hud-hover); padding:5px 10px; border-radius:16px; }
+    button.hud-mention { padding:0; font-size:inherit; }
+    .hud-plan-tile .hud-doc-link { overflow-wrap:anywhere; }
+}

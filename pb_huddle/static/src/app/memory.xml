@@ -9,7 +9,7 @@
   <t t-name="pb_huddle.TaskRow">
     <div class="hud-record-row"><button class="hud-tick" t-att-aria-label="task.state==='done'?_t('Reopen task'):_t('Finish task')" t-att-aria-pressed="task.state==='done'?'true':'false'" t-on-click="()=>this.toggleTask(task)">
       <t t-if="task.state==='done'" t-call="pb_huddle.Icon"><t t-set="icon" t-value="'check'"/></t></button>
-      <button class="hud-row-label" t-on-click="()=>this.showItem('task',task.id)"><strong t-esc="task.name"/><small t-if="task.state==='open' and task.progress_state" t-esc="progressLabels[task.progress_state]"/><small t-att-class="{late:late(task)}"><t t-esc="teamNames(task)"/><t t-if="task.day or task.time"> · <t t-esc="taskWhen(task)"/></t></small></button></div>
+      <button class="hud-row-label" t-on-click="()=>this.showItem('task',task.id)"><strong t-esc="task.milestone?_t('Milestone · %s',task.name):task.name"/><small t-if="task.state==='open' and task.progress_state" t-esc="progressLabels[task.progress_state]"/><small t-att-class="{late:late(task)}"><t t-esc="teamNames(task)"/><t t-if="task.day or task.time"> · <t t-esc="taskWhen(task)"/></t></small></button></div>
   </t>
   <t t-name="pb_huddle.DateRow"><button class="hud-record-row hud-date-row" t-att-class="{past:event.day&lt;todayKey}" t-on-click="()=>this.showItem('event',event.id)">
     <b class="hud-day-tile"><small t-esc="dayLabel(event.day,{month:'short'})"/><t t-esc="+event.day.slice(-2)"/></b><span class="hud-row-label"><strong t-esc="event.name"/><small><t t-esc="dayLabel(event.day)"/><t t-if="event.time"> · <t t-esc="event.time"/></t> · <t t-esc="event.added_by===s.me.id?_t('You lead'):_t('%s leads',who(event.added_by))"/></small></span></button></t>
@@ -126,6 +126,7 @@
           <label><span t-esc="_t('Time')"/><input type="time" t-model="s.form.time"/></label>
           <div t-if="s.form.matchName and s.form.checkedName===s.form.name"><p t-esc="_t('Looks like “%s”. Add anyway?',s.form.matchName)"/><button type="button" class="hud-line" t-on-click="()=>{s.form.anywayName=s.form.name;this.saveItem()}" t-esc="_t('Add anyway')"/></div>
           <label><span t-esc="_t('Goal')"/><select t-att-aria-label="_t('Goal')" t-model="s.form.goal_id"><option value="" t-esc="_t('No goal')"/><option t-foreach="rows('goal')" t-as="g" t-key="g.id" t-att-value="g.id" t-esc="g.name"/></select></label></t>
+        <label t-if="s.itemKind==='task' and s.form.goal_id"><input type="checkbox" t-model="s.form.milestone"/><span t-esc="_t('Milestone for this goal')"/></label>
         <t t-if="s.itemKind==='event'"><label><span t-esc="_t('Day')"/><input required="required" type="date" t-model="s.form.day"/></label><label><span t-esc="_t('Time')"/><input type="time" t-model="s.form.time"/></label>
           <fieldset><legend t-esc="_t('Who is going')"/><label class="hud-switch" t-foreach="people" t-as="p" t-key="p.id"><input type="checkbox" t-att-checked="s.form.attendee_ids.includes(p.id)" t-on-change="()=>this.toggleAttendee(p.id)"/><span t-esc="p.name"/></label></fieldset>
           <label><span t-esc="_t('Note')"/><input maxlength="400" t-model="s.form.note"/></label></t>

@@ -18,6 +18,7 @@ class Task(models.Model):
     helper_ids = fields.Many2many('pb.huddle.member')
 
     name = fields.Char(required=True)
+    milestone = fields.Boolean()
     time = fields.Char(size=5)
     owner_id = fields.Many2one('pb.huddle.member', required=True, index=True)
     day = fields.Date()

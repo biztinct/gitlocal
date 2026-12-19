@@ -9,7 +9,7 @@ from .api import HuddleAPI
 from .similar import similar
 
 ITEM_FIELDS = {
-    'task': ('progress_state','wait_for','depends_on','obstacle','accepted','name', 'owner_id', 'helper_ids', 'day', 'time', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
+    'task': ('milestone','progress_state','wait_for','depends_on','obstacle','accepted','name', 'owner_id', 'helper_ids', 'day', 'time', 'goal_id', 'state', 'done_at', 'done_by', 'assigned_at', 'late', 'active'),
     'event': ('name', 'day', 'time', 'attendee_ids', 'note', 'changed_at', 'active'),
     'decision': ('text', 'state', 'kept_at', 'agree_ids', 'replaced_by_id', 'replaces_id', 'replaced_at', 'change_author_name'),
     'goal': ('name', 'target_day', 'sequence', 'active', 'owner_id', 'helper_ids', 'measure', 'target', 'current',
@@ -140,7 +140,7 @@ class MemoryAPI(models.AbstractModel):
         self._system(actor, _('%s merged similar tasks',actor.user_id.name), sys_kind='task_change')
         return self._serialize(keep)
 
-    def _op_task_save(self, room_id, name, owner_id, day=False, goal_id=False, task_id=False, source_message_id=False, time=None, anyway=False, helper_ids=None):
+    def _op_task_save(self, room_id, name, owner_id, day=False, goal_id=False, task_id=False, source_message_id=False, time=None, anyway=False, helper_ids=None, milestone=None):
         actor = self._member(room_id, lock=True)
         owner = self._person(owner_id, actor)
         goal = self._in_room('goal', goal_id, actor) if goal_id else self._rows('goal')
@@ -150,6 +150,8 @@ class MemoryAPI(models.AbstractModel):
         prior_day = old.day
         values = {'name': self._text(name, 120), 'owner_id': owner.id, 'day': self._day(day), 'goal_id': goal.id}
         values['helper_ids'] = self._helpers(actor, owner.id, old.helper_ids.ids if helper_ids is None else helper_ids)
+        if milestone is not None or not goal:
+            values['milestone']=bool(goal and milestone is True)
         if time is not None:
             if time and (not isinstance(time,str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', time)):
                 raise UserError(_('Choose a time.'))

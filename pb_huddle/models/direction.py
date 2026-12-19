@@ -69,8 +69,12 @@ class DirectionAPI(models.AbstractModel):
         values['helper_ids'] = self._helpers(actor, lead, changes.get('helper_ids', old.helper_ids.ids))
         if any(field in values and values[field] != old[field] for field in ('target','current','measure','money')):
             values.update(number_at=now, number_by=actor.id)
+        if old and lead != old.owner_id.id:
+            values['confidence']=False
         people = old.owner_id | old.helper_ids
         row = self._save_item('goal',actor,goal_id,source_message_id,values)
+        if 'number_at' in values:
+            row._log_number(actor)
         self._alert((row.owner_id | row.helper_ids) - people, 'goal', row.name, row, actor)
         self._system(actor, _('%s updated the goal “%s”',actor.user_id.name,row.name) if goal_id
                      else _('%s added a goal: %s',actor.user_id.name,row.name), sys_kind='goal')
@@ -83,6 +87,7 @@ class DirectionAPI(models.AbstractModel):
             raise UserError(_('Choose a goal with a target and enter a number.'))
         now = fields.Datetime.now()
         goal.write(dict(current=current,number_by=actor.id,number_at=now,touched_at=now))
+        goal._log_number(actor)
         self._change(goal)
         self._system(actor,_('%(who)s updated “%(goal)s”: %(now)s of %(target)s',
                              who=actor.user_id.name,goal=goal.name,now=f'{current:g}',target=f'{goal.target:g}'), sys_kind='goal')
@@ -102,7 +107,7 @@ class DirectionAPI(models.AbstractModel):
         coach = ('no_number' if not row.target and not tasks else 'no_owner' if not row.owner_id else
                  'no_day' if not row.target_day else False)
         ratio = row.current/row.target if row.target else done/len(tasks) if tasks else None
-        return dict(data,health=health,quiet_days=quiet,coach=coach,done_tasks=done,total_tasks=len(tasks),
+        return dict(data,progress_log=row.progress_log or [],confidence=row.confidence,health=health,quiet_days=quiet,coach=coach,done_tasks=done,total_tasks=len(tasks),
                     progress=None if ratio is None else max(0,min(100,100*ratio)))
 
     def _ser_room(self, row):

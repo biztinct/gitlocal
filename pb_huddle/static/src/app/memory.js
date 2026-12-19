@@ -180,6 +180,7 @@ export class MemoryView extends Component {
                 (this.people.some((p) => p.id === source?.author) ? source.author : this.s.me.id),
             day: row?.day || (kind === "event" ? this.s.calendarDay || this.todayKey : ""),
             target_day: row?.target_day || "",
+            milestone: !!row?.milestone,
             goal_id: row?.goal_id || "",
             time: row?.time || "",
             note: row?.note || "",
@@ -227,7 +228,7 @@ export class MemoryView extends Component {
             if (this.s.ideaToTask) {
                 method = "idea_to_task";
                 args.idea_id = this.s.ideaToTask;
-            } else Object.assign(args, { task_id: id, source_message_id: f.source_message_id });
+            } else Object.assign(args, {milestone:f.milestone, task_id: id, source_message_id: f.source_message_id });
         } else if (kind === "event") {
             args = {
                 name: f.name,

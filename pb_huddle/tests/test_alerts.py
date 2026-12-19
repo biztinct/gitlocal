@@ -308,3 +308,20 @@ class TestHuddleAlerts(TransactionCase):
         note=self.api._op_meeting_end(self.room)
         self.assertEqual(len(self.api._op_minutes_get(self.room,note['id'])['agenda']),2)
         self.assertEqual([t['text'] for t in self.api._op_agenda(self.room)],['DEMO next'])
+
+    def test_forecasts_progress_and_plan_history(self):
+        goal=self.api._op_goal_save(self.room,'DEMO signups',owner_id=self.member.id,target=10,current=2)
+        with self.assertRaises(AccessError):
+            self.api._op_confidence(self.room,goal['id'],'high')
+        self.reader_api._op_confidence(self.room,goal['id'],'medium')
+        task=self.api._op_task_save(self.room,'DEMO checkpoint',self.member.id,goal_id=goal['id'],milestone=True)
+        self.assertTrue(task['milestone'])
+        copy=self.reader_api._op_snapshots(self.room,label='DEMO start')[0]
+        updated=self.api._op_goal_number(self.room,goal['id'],3)
+        self.assertEqual([n['current'] for n in updated['progress_log']],[2,3])
+        self.assertEqual(updated['confidence'],'medium')
+        saved=self.api._op_snapshots(self.room,snapshot_id=copy['id'])
+        self.assertEqual(saved['goals'][0]['current'],2)
+        self.assertNotIn('pulse',str(saved))
+        self.assertFalse(self.env['pb.huddle.snapshot'].with_user(self.reader).has_access('read'))
+        self.assertNotIn('email',self.api._op_teammate(self.room,self.member.id))
