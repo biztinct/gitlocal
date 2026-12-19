@@ -277,6 +277,36 @@ class PbMeHome(models.AbstractModel):
             _logger.debug('pb_me_portal: home section %s timing_ms=%.1f', name,
                           (time.monotonic() - t0) * 1000.0)
 
+    @api.model
+    def _pbme_project_links(self, emp):
+        """Only actual assignments count, never visibility, followers or historical hours.
+
+        Return menu paths, not project data. Keep the time-entry switch and
+        normal picker eligibility in charge of whether hours can be entered.
+        """
+        if not emp or emp.sudo().user_id.id != self.env.uid:
+            return ()
+
+        def links(Project):
+            user = self.env.user
+            domain = [('company_id', 'in', [False, emp.sudo().company_id.id]),
+                      ('active', '=', True), ('is_template', '=', False),
+                      '|', '|', ('user_id', '=', user.id),
+                      ('collaborator_ids.partner_id', '=', user.partner_id.id),
+                      ('task_ids', 'any', [('active', '=', True), ('user_ids', 'in', [user.id]),
+                                           ('is_template', '=', False)])]
+            assigned = Project.sudo().search(domain)
+            if not assigned:
+                return ()
+            paths = ['/my/projects', '/my/tasks']
+            if 'pb.me.project.time' in self.env:
+                pt = self.env['pb.me.project.time']
+                if pt.page_state(emp.sudo().company_id) == 'ok' and assigned & pt._projects(emp.sudo()):
+                    paths.extend(['/my/project-time', '/my/timesheets'])
+            return tuple(paths)
+
+        return self.optional('project.project', links) or ()
+
     # ========================================================== entry point
     @api.model
     def get_home_data(self, emp, now=None):
@@ -406,8 +436,7 @@ class PbMeHome(models.AbstractModel):
             'daypart': self._pbme_daypart(now),
             'date': now.date(),
             'settings': '/odoo/action-%s' % settings.id if settings else None,
-            'account_paths': ('/my/security', '/my/addresses', '/my/invoices',
-                              '/my/projects', '/my/tasks', '/my/timesheets'),
+            'account_paths': ('/my/security', '/my/addresses'),
         }
 
     @api.model

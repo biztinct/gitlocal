@@ -258,7 +258,8 @@ class TestMeHome(TransactionCase):
         self._doc(120, 'far permit')
         req = self.env['pb.profile.change.request'].with_user(self.user).create({
             'employee_id': self.employee.id, 'x_phone': '0999'})
-        req.with_user(self.user).action_submit()
+        # Exercise a waiting reminder even on sites that auto-approve phone edits.
+        req.sudo()._chain_engine_write('hr_review')
         self.assertEqual(req.state, 'hr_review')
         data = self._home()
         needs = data['needs_you']

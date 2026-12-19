@@ -30,6 +30,23 @@ class TestE3ProjectTimePages(HttpCase):
         super().setUpClass()
         _pin_dbfilter(cls)
         setup_e3(cls, 'test_e3_http', password=PASSWORD)
+        cls.proj.write({'collaborator_ids': [
+            (0, 0, {'partner_id': cls.share.partner_id.id}),
+            (0, 0, {'partner_id': cls.plain.partner_id.id})]})
+
+    def test_home_requires_assignment_even_when_the_project_is_visible(self):
+        self.authenticate(self.plain.login, PASSWORD)
+        self.proj.collaborator_ids.filtered(lambda c: c.partner_id == self.plain.partner_id).unlink()
+        home = self.url_open('/my/home', timeout=60)
+        self.assertEqual(home.status_code, 200)
+        for path in ('invoices', 'projects', 'tasks', 'timesheets', 'project-time'):
+            self.assertNotIn('href="/my/%s"' % path, home.text)
+        self.task_a.user_ids = [(4, self.plain.id)]
+        home = self.url_open('/my/home', timeout=60)
+        self.assertIn('href="/my/project-time"', home.text)
+        self.assertNotIn('href="/my/invoices"', home.text)
+        self.task_a.active = False
+        self.assertNotIn('href="/my/project-time"', self.url_open('/my/home', timeout=60).text)
 
     def _post(self, url, data=None):
         data = dict(data or {}, csrf_token=http.Request.csrf_token(self))
@@ -129,7 +146,7 @@ class TestE3ProjectTimePages(HttpCase):
         self.assertIn('3 cells copied from last week.', _text(copied.text))
 
         # the home: the tile, and (after the lines) the card
-        home = self.url_open('/my', timeout=60)
+        home = self.url_open('/my/home', timeout=60)
         self.assertEqual(home.status_code, 200)
         self.assertIn('href="/my/project-time"', home.text)
         self.assertIn('Project time', home.text)
@@ -147,12 +164,12 @@ class TestE3ProjectTimePages(HttpCase):
         """The card appears once the person has logged project time lately
         (this test logs it in the CURRENT week, so it holds on any date)."""
         self.authenticate(self.share.login, PASSWORD)
-        home = self.url_open('/my', timeout=60)
+        home = self.url_open('/my/home', timeout=60)
         self.assertNotIn('Project time this week', home.text, 'quiet at zero')
         Pt = self.env['pb.me.project.time'].with_user(self.share)
         today = Pt._today(self.share_emp)
         Pt.set_cell(self.share_emp, self.proj.id, self.task_a.id, today, '3')
-        home = self.url_open('/my', timeout=60)
+        home = self.url_open('/my/home', timeout=60)
         self.assertIn('Project time this week', home.text)
         self.assertIn('Open the week', home.text)
         self.assertIn('pbme-b-pt', home.text)
@@ -174,7 +191,7 @@ class TestE3ProjectTimePages(HttpCase):
             'project_id': self.proj.id, 'task_id': self.task_a.id,
             'date': MONDAY.isoformat(), 'hours': '4'})
         self.assertFalse(cell['ok'])
-        home = self.url_open('/my', timeout=60)
+        home = self.url_open('/my/home', timeout=60)
         self.assertNotIn('href="/my/project-time"', home.text, 'no tile')
         self.assertNotIn('Project time this week', home.text, 'no card')
 

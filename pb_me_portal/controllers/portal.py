@@ -109,11 +109,18 @@ class PbMePortal(CustomerPortal):
         # is logged and leaves the stock page, never a 500.
         values['pbme_home'] = None
         values['pbme_admin'] = None
+        values['pbme_project_links'] = ()
         try:
             if request.httprequest.path in _PBME_HOME_PATHS:
                 emp = self._ess_employee()
                 if emp:
-                    values['pbme_home'] = request.env['pb.me.home'].get_home_data(emp)
+                    home = request.env['pb.me.home']
+                    data = values['pbme_home'] = home.get_home_data(emp)
+                    if data:
+                        links = values['pbme_project_links'] = home._pbme_project_links(emp)
+                        if '/my/project-time' not in links:
+                            data['extra_cards'] = [c for c in data['extra_cards'] if c['key'] != 'project_time']
+                            data['needs_you'] = [n for n in data['needs_you'] if n['key'] != 'project_time_missing']
                 elif request.env.user._is_internal() and request.env.user.has_group('base.group_system'):
                     # Keep the employee payload empty. Other modules use it to
                     # decide whether to show personal data and employee tools.

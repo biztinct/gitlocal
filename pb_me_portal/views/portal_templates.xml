@@ -122,7 +122,10 @@
       <t t-elif="pbme_docs and pbme_docs.get('expiring')" t-set="text"><t t-out="pbme_docs['expiring']"/> expiring soon</t>
     </xpath>
     <xpath expr="//div[contains(@t-att-class, 'o_portal_index_card')]" position="attributes">
-      <attribute name="t-if">not pbme_admin or pbme_tile['path'] in pbme_admin['account_paths']</attribute>
+      <attribute name="t-if">(not pbme_admin or pbme_tile['path'] in pbme_admin['account_paths'])
+        and (not pbme_home or (pbme_tile['path'] != '/my/invoices'
+          and (pbme_tile['path'] not in ('/my/projects', '/my/tasks', '/my/timesheets', '/my/project-time')
+               or pbme_tile['path'] in pbme_project_links)))</attribute>
       <attribute name="t-att-data-pbme-group">pbme_tile and pbme_tile['group']</attribute>
       <attribute name="t-att-data-pbme-seq">pbme_tile and pbme_tile['seq']</attribute>
       <attribute name="t-att-data-pbme-hidden">pbme_tile and pbme_tile.get('hidden') and '1'</attribute>
