@@ -191,3 +191,7 @@ Study of the first real room on payobook at 19.0.8.2.0 (5 members, 73 messages, 
 | G73 | A promise to do work on a named day can be mistaken for a calendar entry. Give the reader a separate rule for a task with a due day and check both kinds against an invented conversation. |
 | G74 | A usable photo summary can be returned alongside zero validated rows. Count pending suggestions separately from kept records and open the same review sheet from Chat and Files. |
 | G75 | Giving the model a seven-row contract schema before a planning exception made it omit entire grids. Classify first and give plans their own output schema. Even a readable DEMO image lost one box in all three acceptance reads. |
+| G76 | Database transaction time can predate a new membership created during the transaction. Use the alert queue time when filtering alerts since joining. |
+| G77 | A JSON list on an older record can arrive as false. Normalise it before using list methods. Test the sheet on a task created before upgrade. |
+| G78 | The stylesheet compiler treats CSS min() as a calculation. Quote mixed-unit expressions and use unquote so the browser receives the original expression. |
+| G79 | The standard translation export misses strings inside some template expressions. Include literal _t calls in XML attributes and verify the new labels in the English template. |

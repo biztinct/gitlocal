@@ -467,3 +467,27 @@ f44b04adb. Private suite 97 entries, zero failures or errors. Chrome DEMO Launch
 ## 19 December 2026 · P13 file library
 
 806e3594f. Private suite 98 entries, zero failures or errors. At 1440 × 900, opened Original, Summary, Actions and Ask with AI off. Pinned a DEMO image, assigned a collection and reopened from Brief at 390 × 844. The regular web client mounted. The AI call in the version comparison test was mocked. Locked, excluded and forgotten sources were withheld. The user links a previous upload using Organise this file. Answers cite extracted passages or photo notes, with up to 16 excerpts per question. Room-wide Ask looks through the latest 30 eligible read or partly read files. Provisional 8/10. Office files require a separate viewer. Release held for approval.
+
+## 19 December 2026 · P14 questions and task status
+
+1ece1d95d. 100 private test entries, zero failures or errors. A Chrome check revealed an empty confirmation field on an older DEMO task could break the task sheet. Corrected in aaf0bbfd2. Repeated at 1440 × 900 and 390 × 844. Confirmed the task, marked it blocked, verified Today showed it after refresh and checked a directed question appeared under Waiting for a reply. No new AI call. Questions use explicit person or pillar mentions with a question mark. A direct reply from each addressee clears their part. The sender can resolve or remind, at most daily. Score 8/10. An answer sent without Reply cannot be matched reliably. Not live.
+
+## 19 December 2026 · P15 meeting preparation and commitments
+
+3fbbed53c and aaf0bbfd2. 101 private test entries, zero failures or errors. Chrome on the private service at 1440 × 900 and 390 × 844. Created a DEMO topic, verified a blocked task and unanswered question appeared as suggestions, started a meeting, marked the topic discussed, ended the meeting and checked minutes. The test for unfinished topics confirmed they carry to the next meeting. Existing minutes logic retained. No external calls in tests. Score 8/10. Suggested topics depend on recorded status and linked replies. Not live.
+
+## 19 December 2026 · P16 plan and workload
+
+750e6af06. 102 private test entries, zero failures or errors. Chrome DEMO Launch at 390 × 844 and 1440 × 900. Saved a plan snapshot and compared numbers, checked a member's workload, shared a public forecast as goal lead and verified the at-risk goal appeared under Team workload. The private weekly gut check is separate and its answers never enter snapshots. Quarters follow calendar target dates. Plan snapshots are explicit and number history begins with changes made after upgrade. A milestone is a task linked to a goal. Score 8/10. The comparison is strongest for numeric goals. Not live.
+
+## 19 December 2026 · Combined candidate 19.0.16.1.0
+
+64bd372f6 adds one-choice polls, scheduled text, quiet hours, Seen by, linked replacement uploads and an update prompt. Test baseline 91, final suite 105, zero failures or errors on the private server. The original clone needed its older dependencies brought up to date before the baseline. All preparation was confined to the disposable copy. The final upgrade loaded the registry in 16.8 seconds, with an earlier phase taking 20.2 seconds. No changes to other product modules. The template has 1,226 English entries. No translated language file ships.
+
+Chrome at 1440 × 900 on DEMO Launch posted and voted on a poll, scheduled and cancelled a text, saved quiet hours, supplied an invented file to the upload input, checked the staged replacement in Chat, sent it and opened the previous image. At 390 × 844, checked the poll, Seen by with no viewers, Brief → Files, the new upload, previous image and poll composer. The image loaded at its original 640-pixel width. Page widths were 390 and 1440 with no horizontal overflow. The file sheet's lowest measured text contrast was 6.32 to 1. Post poll measured 6.84 to 1 at rest and 8.75 to 1 on hover with a visible focus outline. Huddle's console had no warnings or errors on the final walk. The regular web client mounted. Screenshots were inspected in memory. No test screenshots retained.
+
+For an existing upload, open Files and choose its name. Original opens first. Upload new version returns to Chat so the sender can check the file and reading setting before sending. The previous file stays available. The automated test compared original bytes before and after forgetting the AI findings. Removing the source message still removes the attachment. Deleted uploads cannot be recovered. Only the sender or room admin can organise a file.
+
+Use @ in Chat and choose a name, strategy point, @everyone or @me. The last choice adds a personal reminder to a room-visible message. The bell opens Notifications and search. Use the chat tools menu for polls or scheduled messages. Scheduled posts support text only and can take up to two minutes to appear. They do not send mention alerts. Seen by means someone opened the chat at or beyond the post. It cannot prove they read the words.
+
+Score 8/10. Push, email and outside AI were isolated or mocked. The checks do not establish real device delivery or live AI accuracy. Photo answers use extracted notes. No automatic skills matching, automatic detection of arbitrary dependencies, private direct messages, cross-room forwarding or voice/video calls in this release. Existing members' time zones are initialised on upgrade. Production remains at 19.0.10.0.0 pending approval for the shared restart. All new behaviour above was tested on the private copy.
