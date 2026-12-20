@@ -10,7 +10,7 @@ from werkzeug.exceptions import BadRequest, Forbidden
 from odoo import fields, http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request, content_disposition
-from odoo.tools import format_date
+from odoo.tools import format_date, format_datetime
 
 from .answers import ClientAnswers
 
@@ -86,6 +86,8 @@ class Requirements(http.Controller):
                     can_answer=bool(person or (plan.mode == 'analyst' and plan.analyst_id.id == request.env.uid)),
                     date_label=lambda d: format_date(plan.env, d, date_format='d MMM'))
         data.update(plan._read_status(person))
+        if data['has_read']:
+            data['read_time'] = format_datetime(plan.env, data['last_read'].create_date, dt_format='d MMM, HH:mm')
         if data['document']:
             data.update(service._document(plan, person))
             data['line_count'] = lambda n: (translate('1 requirement') if n == 1 else

@@ -93,7 +93,7 @@ def prepare(text, names):
     return redact_text(text, mapping), mapping
 
 
-def validated(reply, sources):
+def validated(reply, sources, stats=None):
     """Return only statements supported by literal excerpts of the supplied material."""
     if not isinstance(reply, str) or len(reply) > 100000:
         return None
@@ -103,6 +103,8 @@ def validated(reply, sources):
         return None
     if not isinstance(result, dict) or not isinstance(result.get('requirements'), list):
         return None
+    if stats is not None:
+        stats['suggested'] = len(result['requirements'])
     rows = []
     for proposal in result['requirements'][:80]:
         if not isinstance(proposal, dict):

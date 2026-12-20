@@ -35,6 +35,9 @@ class PayrollAIConfig(models.Model):
         help='API key for the selected AI provider',
     )
 
+    onboarding_model = fields.Char(string='Client onboarding model',
+                                   help='Leave blank to use the general model for client set-up.')
+
     model_name = fields.Char(
         string='Model Name',
         default='gpt-4o-mini',
@@ -191,6 +194,8 @@ class PayrollAIConfig(models.Model):
                 continue
             item = row._connection_summary()
             if editable:
+                if purpose == 'insights':
+                    item['onboarding_model'] = row.onboarding_model or ''
                 item.update(provider=row.provider_type, timeout=row.timeout,
                             max_tokens=row.max_tokens, temperature=row.temperature,
                             custom=bool(row.base_url), revision=row.write_date.isoformat())
@@ -199,7 +204,7 @@ class PayrollAIConfig(models.Model):
 
     @api.model
     def settings_save_provider(self, purpose, provider_id, revision, provider, model,
-                               timeout, max_tokens, temperature, key=''):
+                               timeout, max_tokens, temperature, key='', onboarding_model=None):
         """Edit with the caller's rights. Never move a key to another endpoint."""
         providers = self._settings_providers(purpose)
         if not self.env.user.has_group('pb_payroll_ai_insights.group_payai_admin'):
@@ -220,6 +225,13 @@ class PayrollAIConfig(models.Model):
         matching = providers.filtered(lambda r: r.company_id == company and r.provider_type == provider)
         vals = dict(model_name=model.strip(), timeout=timeout, max_tokens=max_tokens,
                     temperature=temperature)
+        # Older clients omit this argument. Only an explicit blank clears an override.
+        if onboarding_model is not None:
+            if (purpose != 'insights' or not isinstance(onboarding_model, str)
+                    or len(onboarding_model) > 200 or not onboarding_model.isprintable()
+                    or any(c.isspace() for c in onboarding_model.strip())):
+                raise UserError(_('Check the client onboarding model name.'))
+            vals['onboarding_model'] = onboarding_model.strip() or False
         if key:
             vals['api_key'] = key
         if provider_id:

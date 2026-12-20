@@ -118,6 +118,43 @@ class TestP0Gates(TransactionCase):
         self.assertFalse(row.is_active)
         self.assertEqual(row.api_key, 'test-value')
 
+    def test_onboarding_model_edit_only_for_insights(self):
+        from odoo.exceptions import UserError
+        configs = self.env['payroll.ai.config'].with_user(self.env.ref('base.user_admin'))
+        row = configs.create(dict(provider_type='openai', purpose='insights', api_key='example-only'))
+        args = ['insights', row.id, row.write_date.isoformat(), 'openai', 'gpt-4o-mini', 60, 500, 0, '']
+        configs.settings_save_provider(*args, 'gpt-5.4')
+        panel = configs.settings_provider_panel('insights')
+        self.assertEqual(next(r for r in panel['rows'] if r['id'] == row.id)['onboarding_model'], 'gpt-5.4')
+        self.assertNotIn('example-only', str(panel))
+        args[2] = row.write_date.isoformat()
+        configs.settings_save_provider(*args)
+        self.assertEqual(row.onboarding_model, 'gpt-5.4')
+        args[2] = row.write_date.isoformat()
+        for value in (False, 'bad model', 'x' * 201):
+            with self.assertRaises(UserError):
+                configs.settings_save_provider(*args, value)
+        configs.settings_save_provider(*args, '')
+        self.assertFalse(row.onboarding_model)
+        self.assertEqual(row.api_key, 'example-only')
+        with self.assertRaises(UserError):
+            configs.settings_save_provider('doc_ocr', *args[1:], 'gpt-5.4')
+
+    def test_completion_budget_for_onboarding(self):
+        from unittest.mock import Mock
+        from ..ai_providers.openai_provider import OpenAIProvider
+        for model in ('gpt-5.4', 'gpt-5.4-mini', 'gpt-4o-mini'):
+            provider = OpenAIProvider(dict(model_name=model))
+            provider._client = Mock()
+            create = provider._client.chat.completions.create
+            create.return_value.choices = [Mock()]
+            provider.generate_chat([], max_tokens=5000, temperature=0)
+            options = create.call_args.kwargs
+            self.assertEqual(options['model'], model)
+            modern = model.startswith('gpt-5')
+            self.assertEqual(options['max_completion_tokens' if modern else 'max_tokens'], 5000)
+            self.assertEqual('temperature' in options, not modern)
+
     def test_provider_panel_setup_and_edit(self):
         from odoo.exceptions import AccessError, UserError
 

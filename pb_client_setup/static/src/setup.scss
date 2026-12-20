@@ -208,6 +208,11 @@
     .pbgs-step.is-warn .pbgs-dot { color: var(--pbgs-warn-ink); }
     .pbgs-example p { color: var(--pbgs-ex-ink); }
     .pbgs-example h3 { margin: 6px 0; }
+    .cs-file-info { min-width: 0; overflow-wrap: anywhere; }
+    .cs-file-info small { display: block; margin-top: 3px; }
+    .cs-read-summary { display: grid; gap: 6px; overflow-wrap: anywhere; scroll-margin: 90px; }
+    .cs-read-summary .cs-link { justify-self: start; font-weight: 600; }
+    .cs-read-warning { color: var(--pbgs-warn-ink); }
     .cs-row { align-items: center; justify-content: flex-start; gap: 9px; }
     .cs-row > :last-child { margin-inline-start: auto; flex: none; }
     .pbgs-side .pbgs-btn { justify-content: center; }

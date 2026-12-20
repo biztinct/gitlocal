@@ -183,7 +183,11 @@
         progress.hidden = true;
         if (!result) return;
         if (result.warning) {
-            fail(result.warning);
+            // Show the saved outcome and source statuses even when nothing matched.
+            const url = new URL(location.href);
+            url.hash = "cs-read-summary";
+            history.replaceState(null, "", url);
+            location.reload();
             return;
         }
         location.assign("?view=document");

@@ -23,6 +23,7 @@
                         </span>
                     </div>
                     <p><t t-esc="row.company"/><t t-if="row.model and row.name !== 'Tesseract'"> · <t t-esc="row.model"/></t></p>
+                    <p t-if="row.onboarding_model">Client onboarding · <t t-esc="row.onboarding_model"/></p>
                     <t t-if="state.edit?.id === row.id" t-call="pb_payroll_ai_insights.ProviderEditor"/>
                     <t t-else="">
                         <p t-if="row.provider and row.provider !== 'ollama'">
@@ -67,10 +68,32 @@
                 <small t-else="">Paste your provider’s key. It stays hidden after saving.</small>
             </label>
             <label>
-                <span>Model name</span>
-                <input name="model" aria-label="Model name" t-att-value="row.model" required="required" maxlength="200" spellcheck="false"/>
+                <span t-if="props.purpose === 'insights'">General questions model</span>
+                <span t-else="">Model name</span>
+                <input name="model" t-att-aria-label="props.purpose === 'insights' ? 'General questions model' : 'Model name'" t-att-value="row.model" required="required" maxlength="200" spellcheck="false"/>
                 <small>Use the exact name from your provider.</small>
             </label>
+            <t t-if="props.purpose === 'insights'">
+                <label>
+                    <span>Client onboarding model</span>
+                    <select t-if="row.provider === 'openai'" name="onboarding_model" aria-label="Client onboarding model"
+                            t-on-change="(event) => this.state.customModel = event.target.value === 'custom'">
+                        <option value="">Use the general model</option>
+                        <option value="gpt-5.4" t-att-selected="row.onboarding_model === 'gpt-5.4'">GPT-5.4 · Detailed analysis</option>
+                        <option value="gpt-5.4-mini" t-att-selected="row.onboarding_model === 'gpt-5.4-mini'">GPT-5.4 mini · Faster</option>
+                        <option value="custom" t-att-selected="state.customModel">Another model</option>
+                    </select>
+                    <input t-else="" name="onboarding_model" maxlength="200" spellcheck="false"
+                           placeholder="Use the general model" t-att-value="row.onboarding_model || ''"/>
+                    <small>For reading files, notes and answers in Client set-up. Uses the same API key.</small>
+                    <small t-if="row.provider === 'openai'">Try GPT-5.4 for complex rules. It may cost more.</small>
+                </label>
+                <label t-if="row.provider === 'openai' and state.customModel">
+                    <span>Other onboarding model name</span>
+                    <input name="custom_model" required="required" maxlength="200" spellcheck="false"
+                           pattern="[^ ]+" t-att-value="row.onboarding_model || ''"/>
+                </label>
+            </t>
             <details>
                 <summary>Limits and response style</summary>
                 <div class="payai-limits">

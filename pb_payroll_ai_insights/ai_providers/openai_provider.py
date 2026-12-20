@@ -73,11 +73,12 @@ class OpenAIProvider(BaseAIProvider):
                     'content': msg.get('content', ''),
                 })
 
+            # Newer chat models use a completion budget and may reject temperature.
+            options = (dict(max_completion_tokens=max_tokens)
+                       if self.model.startswith(('gpt-5', 'gpt-6', 'o1', 'o3', 'o4'))
+                       else dict(max_tokens=max_tokens, temperature=temperature))
             response = client.chat.completions.create(
-                model=self.model,
-                messages=openai_messages,
-                max_tokens=max_tokens,
-                temperature=temperature,
+                model=self.model, messages=openai_messages, **options,
             )
             return response.choices[0].message.content
         except Exception as e:

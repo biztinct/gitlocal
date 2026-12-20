@@ -40,6 +40,27 @@
     </html>
   </template>
 
+  <template id="read_summary" name="Reading results">
+    <section t-if="has_read or read_failed" class="pbgs-card pbgs-pad cs-read-summary" id="cs-read-summary" role="status">
+      <p t-if="read_failed" class="cs-read-warning">Your last read did not finish. Your answers are safe. Try again or ask your administrator to check the model.</p>
+      <t t-if="has_read">
+        <small>Last completed read · <t t-out="read_time"/><t t-if="last_read.model_used"> · <t t-out="last_read.model_used"/></t></small>
+        <strong>
+          <t t-if="last_read.accepted == 1">1 requirement matched</t>
+          <t t-else=""><t t-out="last_read.accepted"/> requirements matched</t>
+          · <t t-if="read_total == 1">1 source included</t>
+          <t t-else=""><t t-out="read_total"/> sources included</t>
+          <t t-if="skipped_total"> · <t t-out="skipped_total"/> skipped</t>
+        </strong>
+        <p t-if="last_read.suggested and not last_read.verified">PayAI made suggestions but none passed the source checks. Try adding the exact policy text in Notepad.</p>
+        <p t-elif="not last_read.accepted">No requirements were added. Try adding a clear rule in Notepad or reading again with a different model.</p>
+        <p t-else="">Review the matches and their sources before accepting any changes.</p>
+        <p t-if="skipped_total" class="cs-read-warning">Some text could not be included. Check the file list or paste the important rules in Notepad.</p>
+        <a t-if="not document" class="cs-link" href="/client-setup/requirements?view=document">View requirements document</a>
+        <a t-else="" class="cs-link" href="/client-setup/requirements">Review sources</a>
+      </t>
+    </section>
+  </template>
   <template id="collect" name="Collect">
     <div class="pbgs-work">
       <nav class="pbgs-steps" aria-label="Sources">
@@ -52,6 +73,7 @@
       </nav>
       <main class="pbgs-col">
         <h2 t-out="current"/>
+        <t t-call="pb_client_setup.read_summary"/>
         <input type="file" multiple="multiple" hidden="hidden" id="cs-files" accept=".pdf,.xlsx,.xls,.docx,.doc,.png,.jpg,.jpeg,.webp"/>
         <t t-if="kind == 'files'">
           <p>PDF, Excel, Word, photos and scans.</p>
@@ -59,13 +81,19 @@
             <p t-if="not entries and not topic_files">No files yet.</p>
             <div t-foreach="topic_files" t-as="entry" class="cs-row">
               <i class="fa fa-file-o" aria-hidden="true"/>
-              <a class="cs-link" t-att-href="'/client-setup/source?answer_file=%s' % entry.id" t-out="entry.name"/>
+              <div class="cs-file-info">
+                <a class="cs-link" t-att-href="'/client-setup/source?answer_file=%s' % entry.id" t-out="entry.name"/>
+                <small t-if="has_read" t-out="read_sources.get('f%s' % entry.id)"/>
+              </div>
               <span class="pbgs-chip" t-out="entry.answer_id.question_id.area_id.name"/>
               <small t-out="'%s KB' % ((entry.attachment_id.file_size + 1023) // 1024)"/>
             </div>
             <div t-foreach="entries" t-as="entry" class="cs-row">
               <i class="fa fa-file-o" aria-hidden="true"/>
-              <a class="cs-link" t-att-href="'/client-setup/source?item=%s' % entry.id" target="_blank" rel="noopener" t-out="entry.name"/>
+              <div class="cs-file-info">
+                <a class="cs-link" t-att-href="'/client-setup/source?item=%s' % entry.id" target="_blank" rel="noopener" t-out="entry.name"/>
+                <small t-if="has_read" t-out="read_sources.get('s%s' % entry.id)"/>
+              </div>
               <small t-out="'%s KB' % ((entry.attachment_id.file_size + 1023) // 1024)"/>
             </div>
           </section>
@@ -125,10 +153,11 @@
       <aside class="pbgs-side">
         <section class="pbgs-card pbgs-pad pbgs-col">
           <span class="pbgs-eyebrow">Ready to read</span><small t-out="summary"/>
+          <small t-if="next_model">Model for this read · <t t-out="next_model"/></small>
           <button class="pbgs-btn pbgs-btn--pri" data-read="" t-att-disabled="live or bool(read_reason)" t-out="read_label"/>
           <small t-if="read_reason" t-out="read_reason"/>
           <div data-reading="" hidden="hidden" role="status"><progress/> Reading everything…</div>
-          <small>Only what changed is updated. Your edits are kept.</small>
+          <small>Up to 80,000 characters per read. Your edits are kept.</small>
         </section>
         <section class="pbgs-example"><span class="pbgs-eyebrow">What PayAI does with it</span><h3>Four outcomes</h3>
           <p>Matches a setting: an administrator checks it before updating. We can do it but did not ask: a draft is made. Unclear, or two sources disagree: a question for the client. We can’t do it yet: the to-do list.</p>
@@ -153,6 +182,7 @@
         </button>
       </nav>
       <main class="pbgs-col">
+        <t t-call="pb_client_setup.read_summary"/>
         <div class="pbgs-card">
           <div class="pbgs-pad">
             <span class="pbgs-eyebrow">Requirements document</span>

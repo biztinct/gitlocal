@@ -166,6 +166,45 @@ class TestDocument(TransactionCase):
         return dict({'topic': 'pay_day', 'kind': 'draft', 'area': self.area, 'source': 's%s' % source.id,
                      'quote': statement, 'statement': statement}, **values)
 
+    def test_read_summary_includes_large_sources_and_marks_skips(self):
+        from unittest.mock import patch
+        items = [self.client._collect(self.zalo, 'Lee', body=str(n)) for n in range(4)]
+        texts = ['x' * 40000, 'y' * 23000, 'z' * 18000, '']
+        with self._reader([self._proposal(items[0], 'Missing quote.')]), patch.object(
+                type(self.client), '_source_text', side_effect=texts):
+            self.client._read_collection()
+        plan, person = self.client._document_actor()
+        status = plan._read_status(person)
+        self.assertEqual((status['read_total'], status['skipped_total']), (2, 2))
+        last = status['last_read']
+        self.assertEqual((last.suggested, last.verified, last.accepted), (1, 0, 0))
+        self.assertEqual(set(e['reason'] for e in last.skipped.values()), {'empty', 'limit'})
+        self.assertNotIn('new', status['read_label'])
+        self.assertFalse(self.plan._read_status(self.main)['has_read'])
+        with self._reader([]) as provider:
+            provider.side_effect = TimeoutError()
+            self.assertIn('error', self.client._read_collection())
+        status = plan._read_status(person)
+        self.assertTrue(status['read_failed'])
+        self.assertEqual(status['last_read'], last)
+
+    def test_model_routing_and_fallback(self):
+        from unittest.mock import patch
+        from ..models import reading
+        config = self.env['payroll.ai.config'].create(dict(
+            provider_type='openai', company_id=self.company.id, purpose='insights',
+            model_name='gpt-4o-mini', onboarding_model='gpt-5.4', is_active=True))
+        self.client._collect('note', 'Pay', body='Pay on Friday.')
+        with patch.object(reading, 'get_provider') as factory:
+            factory.return_value.generate_chat.return_value = '{"requirements":[]}'
+            for expected in ('gpt-5.4', 'gpt-4o-mini'):
+                self.client._read_collection()
+                self.assertEqual(factory.call_args.args[1]['model_name'], expected)
+                self.assertEqual(config.get_provider_config_dict()['model_name'], 'gpt-4o-mini')
+                plan, person = self.client._document_actor()
+                self.assertEqual(plan._read_status(person)['last_read'].model_used, expected)
+                config.onboarding_model = False
+
     def test_t8_verbatim_only_and_redaction(self):
         source = self.client._collect('note', 'Pay', body='<p>Send to Maple Lake at maple@example.invalid.</p><p>Pay on Friday.</p>')
         good = self._proposal(source, 'Pay on Friday.')

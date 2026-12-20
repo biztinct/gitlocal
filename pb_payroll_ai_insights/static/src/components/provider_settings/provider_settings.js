@@ -46,6 +46,8 @@ export class ProviderConnections extends Component {
 
     edit(row) {
         this.state.edit = row;
+        this.state.customModel = Boolean(row?.onboarding_model
+            && !["gpt-5.4", "gpt-5.4-mini"].includes(row.onboarding_model));
         this.state.saveError = "";
         if (row) this.state.feedback[row.id] = "";
     }
@@ -68,7 +70,7 @@ export class ProviderConnections extends Component {
             const id = await this.orm.call("payroll.ai.config", "settings_save_provider", [
                 this.props.purpose, row.id, row.revision || "", row.provider, data.get("model"),
                 Number(data.get("timeout")), Number(data.get("tokens")), Number(data.get("temperature")),
-                (data.get("key") || "").trim(),
+                (data.get("key") || "").trim(), data.get("custom_model") ?? data.get("onboarding_model"),
             ]);
             this.edit(null);
             this.state.feedback[id] = row.enabled ? _t("Settings saved.") : _t("Saved. Enable this connection when you are ready.");
