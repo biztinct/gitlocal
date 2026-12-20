@@ -16,7 +16,7 @@
             <select name="lang" aria-label="Language"><option t-foreach="languages" t-as="language" t-att-value="language.code" t-att-selected="language.code == lang" t-out="language.name"/></select>
             <button class="pbgs-btn pbgs-btn--sm">Apply</button>
           </form>
-          <a class="cs-link" href="/web/session/logout">Sign out</a>
+          <a class="cs-link" t-att-href="'/client-setup/logout' if person else '/web/session/logout'">Sign out</a>
         </header>
         <t t-call="pb_client_setup.journey"/>
         <main>

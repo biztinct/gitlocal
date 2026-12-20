@@ -214,6 +214,9 @@ class TestClientWelcome(HttpCase):
         self.assertIn('error', wrong_question.json())
         doc = html.fromstring(self.url_open(url).content)
         self.assertEqual(doc.xpath('//textarea[@name="words"]/text()'), ['Each Friday'])
+        signed_out = self.url_open('/client-setup/logout')
+        self.assertEqual(urlsplit(signed_out.url).path, '/web/login')
+        self.assertEqual(urlsplit(self.url_open('/client-setup/answers').url).path, '/web/login')
 
     def test_t2_document_and_sources(self):
         self.authenticate(None, None)

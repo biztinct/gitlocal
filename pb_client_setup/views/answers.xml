@@ -36,7 +36,7 @@
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
             <input type="hidden" name="stage" value="answers"/><input type="hidden" name="question" t-att-value="current.id or ''"/>
             <label>Language <select name="lang"><option t-foreach="languages" t-as="item" t-att-value="item.code" t-att-selected="item.code == lang" t-out="item.name"/></select></label>
-            <button class="pbgs-btn pbgs-btn--sm">Apply</button></form><a class="cs-link" href="/web/session/logout">Sign out</a>
+            <button class="pbgs-btn pbgs-btn--sm">Apply</button></form><a class="cs-link" t-att-href="'/client-setup/logout' if person else '/web/session/logout'">Sign out</a>
         </header>
         <t t-call="pb_client_setup.journey"/>
         <p t-if="not live" class="cs-route"><t t-if="person">Your answers save here. An administrator checks them before changing any settings.</t><t t-else="">Answers save to the plan. An administrator checks them in Configure before any settings change.</t></p>

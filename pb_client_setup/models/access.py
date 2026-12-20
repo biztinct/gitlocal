@@ -43,7 +43,7 @@ class Routing(models.AbstractModel):
     @classmethod
     def _check_client_route(cls, uid, path):
         method = request.httprequest.method
-        if path in ('/client-setup', '/client-setup/language', '/web/session/logout', '/pb_tenancy/paused'):
+        if path in ('/client-setup', '/client-setup/language', '/client-setup/logout', '/web/session/logout', '/pb_tenancy/paused'):
             return
         if path in ('/client-setup/follow-up', '/client-setup/answers', '/client-setup/answers/save', '/client-setup/answers/file',
                     '/client-setup/answers/departments', '/client-setup/answers/pass',

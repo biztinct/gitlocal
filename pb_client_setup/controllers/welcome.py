@@ -50,6 +50,14 @@ class ClientWelcome(http.Controller):
         response.headers['Cache-Control'] = 'no-store'
         return response
 
+    @http.route('/client-setup/logout', auth='user', type='http', methods=['GET'], sitemap=False)
+    def client_logout(self):
+        # The website logout page reads website records before signing out.
+        # A restricted onboarding contact must never need that access.
+        self._contact()
+        request.session.logout(keep_db=True)
+        return request.redirect('/web/login', 303)
+
     @http.route('/client-setup/language', auth='user', type='http', methods=['POST'], sitemap=False)
     def language(self, lang=None, stage=None, question=None):
         if stage == 'checks':

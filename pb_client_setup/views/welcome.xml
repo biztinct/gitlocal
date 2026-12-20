@@ -10,7 +10,7 @@
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
             <label>Language <select name="lang"><option t-foreach="languages" t-as="language" t-att-value="language.code" t-att-selected="language.code == lang" t-out="language.name"/></select></label>
             <button class="pbgs-btn pbgs-btn--sm">Apply</button>
-          </form><a class="cs-link" href="/web/session/logout">Sign out</a>
+          </form><a class="cs-link" href="/client-setup/logout">Sign out</a>
         </header>
         <main class="pbgs-stage cs-welcome-inner">
           <div class="pbgs-q"><span class="pbgs-eyebrow" t-if="welcome['name']">Welcome, <t t-out="welcome['name']"/></span><span t-else="" class="pbgs-eyebrow">Welcome</span>
