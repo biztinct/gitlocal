@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Premium Settings · AI provider key, model and limits | Building inline controls. Check permissions, key handling and Chrome workflow on private clone. | Draft | pb_payroll_ai_insights, pb_settings wherever installed | 20 Dec 2026, 12:52 Sydney |
+| Premium Settings · AI provider key, model and limits | Ready. Awaiting owner approval after 7 am. Clone upgrade 105s, eight tests passed, Chrome save and reopen and visual checks passed. | 2dfb6bb0c | pb_payroll_ai_insights, pb_settings on all six | 20 Dec 2026, 13:06 Sydney |
 
 ## Released
 
