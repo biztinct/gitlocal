@@ -4,6 +4,7 @@ from contextvars import ContextVar
 from functools import lru_cache
 from importlib.util import module_from_spec, spec_from_file_location
 from io import BytesIO
+from zipfile import ZipFile
 import json
 import logging
 from pathlib import Path
@@ -36,6 +37,41 @@ def picture_text(raw):
         return pytesseract.image_to_string(image, lang=lang, timeout=12)
 
 
+class WorkbookLimit(ValueError):
+    """A partial sheet could change the meaning of a rule."""
+
+
+def workbook_text(raw):
+    from openpyxl import load_workbook
+
+    with ZipFile(BytesIO(raw)) as archive:
+        entries = archive.infolist()
+        if len(entries) > 2000 or sum(e.file_size for e in entries) > 40 * 1024 ** 2:
+            raise WorkbookLimit()
+    book = load_workbook(BytesIO(raw), read_only=True, data_only=True, keep_links=False)
+    try:
+        if len(book.worksheets) > 8:
+            raise WorkbookLimit()
+        lines = []
+        left = 80000
+        for sheet in book.worksheets:
+            # Exporters often format thousands of empty columns. Inspect actual
+            # values without padding every row to the declared worksheet width.
+            sheet.reset_dimensions()
+            for number, row in enumerate(sheet.iter_rows(values_only=True), 1):
+                if number > 1000 or any(value is not None for value in row[128:]):
+                    raise WorkbookLimit()
+                line = ' | '.join('' if v is None else str(v) for v in row[:128]).rstrip(' |')
+                if line:
+                    left -= len(line) + bool(lines)
+                    if left < 0:
+                        raise WorkbookLimit()
+                    lines.append(line)
+        return '\n'.join(lines)
+    finally:
+        book.close()
+
+
 def file_text(file):
     if file.file_size > 10 * 1024 * 1024:
         return ''
@@ -52,8 +88,10 @@ def file_text(file):
             return ''
         content = [page.extract_text() or '' for page in pages]
         return '\n'.join(content) if all(s.strip() for s in content) else ''
-    if suffix in ('docx', 'xlsx', 'txt'):
-        kind = {'docx': 'word', 'xlsx': 'sheet', 'txt': 'text'}[suffix]
+    if suffix == 'xlsx':
+        return workbook_text(raw)
+    if suffix in ('docx', 'txt'):
+        kind = {'docx': 'word', 'txt': 'text'}[suffix]
         unit, places, total = _reader().read_places(kind, raw)
         if len(places) == total:
             return '\n'.join(text for _, text in places)

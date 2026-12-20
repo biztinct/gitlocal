@@ -10,7 +10,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.addons.pb_payroll_ai_insights.ai_providers.provider_factory import get_provider
 
-from .reader import file_text, prepare, private_provider, validated
+from .reader import WorkbookLimit, file_text, prepare, private_provider, validated
 from .setting_adapters import adapter_for
 
 
@@ -131,8 +131,11 @@ class ReadService(models.Model):
             if old.get(key) == revision:
                 statuses[key] = self.env._('Included')
             elif issue.get('revision') == revision:
-                statuses[key] = (self.env._('Skipped · text limit') if issue['reason'] == 'limit'
-                                 else self.env._('Skipped · no readable text'))
+                statuses[key] = {
+                    'limit': self.env._('Skipped · text limit'),
+                    'workbook': self.env._('Skipped · split this workbook into smaller files'),
+                    'empty': self.env._('Skipped · no readable text'),
+                }[issue['reason']]
             elif key in old or key in skipped:
                 statuses[key] = self.env._('Changed since last read')
             else:
@@ -225,6 +228,9 @@ class ReadService(models.Model):
         for key, (entry, kind, version) in items.items():
             try:
                 text = plan._source_text(person, key, entry) if left > 0 else ''
+            except WorkbookLimit:
+                skipped[key] = dict(revision=version, reason='workbook')
+                continue
             except Exception:
                 text = ''
             if not text.strip() or len(text) > left:
@@ -234,6 +240,8 @@ class ReadService(models.Model):
             evidence[key] = dict(kind=kind, text=text, safe=safe, mapping=mapping, revision=version)
             left -= len(text)
         if not evidence:
+            if any(s['reason'] == 'workbook' for s in skipped.values()):
+                raise UserError(self.env._('The workbook is too large. Try a smaller extract or paste the rules in Notepad.'))
             raise UserError(self.env._('We could not read the text. Paste the words in Notepad and try again.'))
         targets = plan._targets(person)
         areas = plan._line_scope(person)

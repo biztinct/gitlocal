@@ -293,6 +293,24 @@ class TestDocument(TransactionCase):
                 self.client._read_collection()
             provider.assert_called_once()
 
+    def test_wide_workbook_includes_last_rule_or_reports_limit(self):
+        from openpyxl import Workbook
+        from ..models.reader import WorkbookLimit, workbook_text
+
+        book = Workbook()
+        sheet = book.active
+        sheet.cell(1, 16000).number_format = '0.00'
+        sheet.cell(201, 59, 'Pay on Friday.')
+        data = BytesIO()
+        book.save(data)
+        self.assertIn('Pay on Friday.', workbook_text(data.getvalue()))
+        sheet.cell(201, 129, 'Another rule.')
+        data = BytesIO()
+        book.save(data)
+        with self.assertRaises(WorkbookLimit):
+            workbook_text(data.getvalue())
+        book.close()
+
     def test_word_file_read_back(self):
         from ..models.reader import file_text
         self.add('Friday is a working day.')
