@@ -129,3 +129,18 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
 - Stage 5 building on timesheets-s5 (undo last import, path-to-payroll strip).
 - Overnight stops: a permission pop-up paused the stage 3 checker ~7 h; the stage 4 builder stopped on an expired
   sign-in. Every brief now tells workers to write scripts as files and run them with short commands.
+
+## 20 Dec afternoon — stage 4 released; stage 5 in second check
+
+- Stage 4: check 1 fix first (Overall status disagreed with the day sheet; "Overtime approved" meant two numbers) →
+  fix round 1 → fix round 2 (speed: status for the page, whole-period count in a second call) → check 2 ship.
+  Orchestrator edits: portal fix form refuses equal times and anything over 16 hours; failed count shows a dash.
+  Released 14:32 Sydney at 232be6a58 with Codex's pb_tenants row, 621s down, OK ×6 (boustead is now in the set).
+- Decisions taken for the owner: Close & send to payroll keeps its own labels; Overall shows clocked hours with an
+  "OT 5 h" tag and no plus; clock times on by default in Overall (mock-up had them off); "By hand" on the grid.
+- Stage 5: check 1 fix first (undo could lose a day joined by pairing; strip count ignored filters) → fix round 1 →
+  merged onto stage 4 by the builder (one "to fix" count function for strip, Exceptions, grid, tiles) → rebased onto
+  main by the orchestrator (3 small conflicts) → check 2 running. Decisions: undo refused on confirmed/paid pay,
+  allowed on draft pay with "must be calculated again".
+- Follow-ups from STAGE4_CHECK2.md: grid vs Exceptions count above 400 people; stale count across two tabs;
+  portal Fix column at 390 px; mixed "people / employees / Person" wording.
