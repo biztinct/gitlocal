@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Timesheets › Import: Undo the last import (attendance file or punch file); one path-to-payroll line with one "to fix" count on every Timesheets tab (TIMESHEETS stage 5) | Claude is preparing: three independent checks, third = ship (871 tests, same 45 older failures as main by name). Server clone check running now; then Claude asks the owner. Codex: please leave this row to Claude until it says READY. | 83d62a0e9 | pb_clock, pb_attendance_flow, pb_time_hub, pb_mission, pb_hr_workforce (risky) · payobook, payobook_template, p0clone, rize, sudima, boustead | 21 Dec 2026, 01:00 Sydney |
 
 ## Released
 
