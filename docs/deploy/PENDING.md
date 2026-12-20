@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Client set-up reading results and separate model | In progress. Clone upgrade, tests, Chrome and approval pending. | draft | pb_client_setup, pb_payroll_ai_insights where installed, all six | 20 Dec 2026 16:21 Sydney |
+| Client set-up reading results and separate model | Ready. Isolated upgrades 95/85s, 31 tests passed. Chrome Sample Workshop 390/1255/1517 px, model save/reopen, empty, failure, no match, Word and wide Excel to draft with simulated provider, keyboard focus and contrast ≥4.76. No key or model migration. | d76b30958, aff4a0178 | pb_payroll_ai_insights 19.0.3.16.0, pb_client_setup 19.0.9.2.0 all six | 20 Dec 2026 16:34 Sydney, approval requested for daytime release |
 
 ## Released
 
