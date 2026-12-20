@@ -6,8 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Client set-up reading results and separate model | Ready. Isolated upgrades 95/85s, 31 tests passed. Chrome Sample Workshop 390/1255/1517 px, model save/reopen, empty, failure, no match, Word and wide Excel to draft with simulated provider, keyboard focus and contrast ≥4.76. No key or model migration. | d76b30958, aff4a0178 | pb_payroll_ai_insights 19.0.3.16.0, pb_client_setup 19.0.9.2.0 all six | 20 Dec 2026 16:34 Sydney, approval requested for daytime release |
-| AI Insights model choices for general chat and client set-up | In progress. Combine with the reading update. Clone and Chrome pending. Existing provider changes await scope. | draft | pb_payroll_ai_insights on all six | 20 Dec 2026 16:53 Sydney |
+| Client set-up reading results, wider files, independent models and Luna upgrade | Ready together. Owner requested all-six AI Insights migration 16:54 Sydney. Preserve keys, enabled flags and OCR. Isolated upgrade 83s, 33 tests passed. Chrome Sample Workshop 1440/390px, both selectors, custom options, save, reopen and read model verified. Min contrast 4.76, focus visible. Earlier read tests include wide sheet to draft and failed reads. Model availability checked, simulated generation only. | d76b30958, aff4a0178, b7613eabd | pb_payroll_ai_insights 19.0.3.17.0 and pb_client_setup 19.0.9.2.1 all six | 20 Dec 2026 16:58 Sydney, release decision pending |
 
 ## Released
 
