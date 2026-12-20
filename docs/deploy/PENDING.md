@@ -7,6 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Boustead Projects staff portal and sign-in | Building tenant-only pages. Check on private clone, then preview install and ask before shared restart. | Draft | +boustead_website on boustead only | 20 Dec 2026, 11:38 Sydney |
+| Administrators can start and edit the client questionnaire | Build, clone permissions and Chrome checks pending. Combine with Boustead via a tenant-specific install. | Draft | pb_client_setup on all six where installed | 20 Dec 2026, 11:40 Sydney |
 
 ## Released
 
