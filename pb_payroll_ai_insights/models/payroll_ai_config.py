@@ -16,7 +16,7 @@ class PayrollAIConfig(models.Model):
     _rec_name = 'provider_type'
 
     provider_type = fields.Selection([
-        ('openai', 'OpenAI (GPT-4o / GPT-4o-mini)'),
+        ('openai', 'OpenAI'),
         ('anthropic', 'Anthropic Claude'),
         ('ollama', 'Ollama (local)'),
         ('tesseract', 'Tesseract OCR'),
@@ -40,8 +40,8 @@ class PayrollAIConfig(models.Model):
 
     model_name = fields.Char(
         string='Model Name',
-        default='gpt-4o-mini',
-        help='Model identifier (e.g., gpt-4o-mini, gpt-4o)',
+        default='gpt-6-luna',
+        help='Model identifier (e.g., gpt-6-luna, gpt-6-sol)',
     )
 
     base_url = fields.Char(
@@ -285,7 +285,8 @@ class PayrollAIConfig(models.Model):
         clean_key = re.sub(r'[^\x20-\x7E]', '', raw_key).strip()
         return {
             'api_key': clean_key,
-            'model_name': self.model_name or 'gpt-4o-mini',
+            'model_name': self.model_name or (
+                'gpt-6-luna' if self.provider_type == 'openai' and self.purpose == 'insights' else 'gpt-4o-mini'),
             'base_url': self.base_url or None,
             'timeout': self.timeout or 120,
             'max_tokens': self.max_tokens or 2000,

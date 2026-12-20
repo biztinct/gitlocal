@@ -140,6 +140,62 @@ class TestP0Gates(TransactionCase):
         with self.assertRaises(UserError):
             configs.settings_save_provider('doc_ocr', *args[1:], 'gpt-5.4')
 
+    def test_luna_upgrade_scope_and_repeat(self):
+        from pathlib import Path
+        import runpy
+        migrate = runpy.run_path(str(Path(__file__).parents[1] /
+                                      'migrations/19.0.3.17.0/post-migrate.py'))['migrate']
+        configs = self.env['payroll.ai.config']
+        self.assertEqual(configs.create({'provider_type': 'openai'}).model_name, 'gpt-6-luna')
+        old = 'gpt-4o-mini'
+        rows = configs.create([dict({'provider_type': 'openai', 'api_key': 'example-only',
+                                     'is_active': False, 'model_name': old}, **overrides)
+                               for overrides in ({}, {'onboarding_model': 'gpt-6-sol'},
+                                   {'model_name': 'gpt-6-astra', 'onboarding_model': old, 'is_active': True},
+                                   {'purpose': 'doc_ocr'}, {'provider_type': 'anthropic'},
+                                   {'base_url': 'https://example.invalid'})])
+        self.env.flush_all()
+        for _ in range(2):
+            migrate(self.env.cr, '19.0.3.15.0')
+            rows.invalidate_recordset()
+            self.assertEqual(rows.mapped('model_name'), ['gpt-6-luna', 'gpt-6-luna',
+                             'gpt-6-astra', old, old, old])
+            self.assertEqual(rows.mapped('onboarding_model'), [False, 'gpt-6-sol', 'gpt-6-luna',
+                                                               False, False, False])
+            self.assertEqual(rows.filtered('is_active'), rows[2])
+            self.assertTrue(all(key == 'example-only' for key in rows.mapped('api_key')))
+
+    def test_gpt6_text_chat_and_tool_protocols(self):
+        from unittest.mock import Mock
+        from types import SimpleNamespace
+        from ..ai_providers.openai_provider import OpenAIProvider
+        for model in ('gpt-6-luna', 'gpt-6-sol', 'gpt-6-astra', 'gpt-6.2-sol', 'gpt-6.3-astra'):
+            provider = OpenAIProvider(dict(model_name=model, api_key='example-only'))
+            provider._client = Mock()
+            create = provider._client.chat.completions.create
+            responses = provider._client.responses.create
+            fn = SimpleNamespace(name='query', type='function_call', arguments='{"count":1}')
+            message = SimpleNamespace(content='OK', tool_calls=[SimpleNamespace(function=fn)])
+            create.return_value.choices = [SimpleNamespace(message=message)]
+            responses.return_value.output = [SimpleNamespace(type='reasoning'), fn]
+            self.assertTrue(provider.test_connection()['success'])
+            self.assertEqual(provider.generate_text('demo', max_tokens=20), 'OK')
+            provider.generate_vision('demo', [])
+            provider.generate_chat([dict(role='user', content='demo')], max_tokens=5000)
+            self.assertEqual(create.call_args.kwargs['reasoning_effort'], 'medium')
+            call = provider.generate_tools([dict(role='user', content='demo')], [dict(name='query')])
+            self.assertEqual(call, {'tool_name': 'query', 'arguments': {'count': 1}})
+            if model in ('gpt-6-luna', 'gpt-6-sol'):
+                responses.assert_not_called()
+                self.assertEqual(create.call_args.kwargs['reasoning_effort'], 'none')
+            else:
+                self.assertFalse(responses.call_args.kwargs['store'])
+                self.assertFalse(responses.call_args.kwargs['tools'][0]['strict'])
+            for call in create.call_args_list:
+                self.assertNotIn('temperature', call.kwargs)
+                self.assertNotIn('max_tokens', call.kwargs)
+                self.assertIn('max_completion_tokens', call.kwargs)
+
     def test_completion_budget_for_onboarding(self):
         from unittest.mock import Mock
         from ..ai_providers.openai_provider import OpenAIProvider

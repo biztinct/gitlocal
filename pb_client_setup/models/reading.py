@@ -154,7 +154,8 @@ class ReadService(models.Model):
 
     def _reading_model(self, config):
         # A dedicated legacy set-up connection still takes precedence over Insights.
-        return config.onboarding_model or config.model_name or 'gpt-4o-mini'
+        return config.onboarding_model or config.model_name or (
+            'gpt-6-luna' if config.provider_type == 'openai' else 'gpt-4o-mini')
 
     def _source_text(self, person, key, entry):
         if key.startswith('w'):

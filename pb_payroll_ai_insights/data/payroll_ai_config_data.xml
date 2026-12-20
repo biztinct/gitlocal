@@ -4,7 +4,7 @@
         <!-- Default PayAI Configuration -->
         <record id="default_payai_config" model="payroll.ai.config">
             <field name="provider_type">openai</field>
-            <field name="model_name">gpt-4o-mini</field>
+            <field name="model_name">gpt-6-luna</field>
             <field name="timeout">120</field>
             <field name="max_tokens">2000</field>
             <field name="temperature">0.7</field>

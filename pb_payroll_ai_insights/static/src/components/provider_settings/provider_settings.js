@@ -13,6 +13,17 @@ const purposes = [
       sub: _t("Read text from uploaded documents.") },
 ];
 
+const openAIModels = [
+    ["gpt-6-luna", _t("GPT-6 Luna · Lower cost")],
+    ["gpt-6-sol", _t("GPT-6 Sol · General work")],
+    ["gpt-6-astra", _t("GPT-6 Astra · Complex work")],
+    ["gpt-6.2-sol", _t("GPT-6.2 Sol")],
+    ["gpt-6.3-astra", _t("GPT-6.3 Astra")],
+    ["gpt-5.4", _t("GPT-5.4")],
+    ["gpt-5.4-mini", _t("GPT-5.4 mini")],
+    ["gpt-4o-mini", _t("GPT-4o mini · Legacy")],
+];
+
 // Shared by premium Settings and the standalone connection dialog.
 export class ProviderConnections extends Component {
     static template = "pb_payroll_ai_insights.ProviderConnections";
@@ -20,6 +31,7 @@ export class ProviderConnections extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.models = openAIModels;
         this.state = useState({
             rows: [], available: [], company: "", loading: true, error: "",
             busy: null, feedback: {}, edit: null, saveError: "",
@@ -46,8 +58,10 @@ export class ProviderConnections extends Component {
 
     edit(row) {
         this.state.edit = row;
-        this.state.customModel = Boolean(row?.onboarding_model
-            && !["gpt-5.4", "gpt-5.4-mini"].includes(row.onboarding_model));
+        const choice = value => !value || this.models.some(([id]) => id === value)
+            ? (value || "") : "custom";
+        this.state.general = choice(row?.model);
+        this.state.onboarding = choice(row?.onboarding_model);
         this.state.saveError = "";
         if (row) this.state.feedback[row.id] = "";
     }
@@ -55,7 +69,8 @@ export class ProviderConnections extends Component {
     add(provider) {
         this.edit({
             id: 0, provider, name: this.providerName(provider), company: this.state.company,
-            model: provider === "openai" ? "gpt-4o-mini" : "",
+            model: provider === "openai"
+                ? (this.props.purpose === "insights" ? "gpt-6-luna" : "gpt-4o-mini") : "",
             timeout: 120, max_tokens: 2000, temperature: 0.7,
         });
     }
@@ -68,7 +83,8 @@ export class ProviderConnections extends Component {
         this.state.saveError = "";
         try {
             const id = await this.orm.call("payroll.ai.config", "settings_save_provider", [
-                this.props.purpose, row.id, row.revision || "", row.provider, data.get("model"),
+                this.props.purpose, row.id, row.revision || "", row.provider,
+                data.get("custom_general") ?? data.get("model"),
                 Number(data.get("timeout")), Number(data.get("tokens")), Number(data.get("temperature")),
                 (data.get("key") || "").trim(), data.get("custom_model") ?? data.get("onboarding_model"),
             ]);

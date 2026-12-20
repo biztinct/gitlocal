@@ -10,13 +10,13 @@ _logger = logging.getLogger(__name__)
 class OpenAIProvider(BaseAIProvider):
     """
     OpenAI provider for PayAI.
-    Supports GPT-4o, GPT-4o-mini, and other OpenAI chat models.
+    Supports GPT-6 and earlier OpenAI chat models.
     """
 
     def __init__(self, config=None):
         super().__init__(config)
         self.api_key = self.config.get('api_key', '')
-        self.model = self.config.get('model_name', 'gpt-4o-mini')
+        self.model = self.config.get('model_name') or 'gpt-6-luna'
         self.timeout = self.config.get('timeout', 120)
         self.base_url = self.config.get('base_url', None)
         self._client = None  # Cache client instance
@@ -42,6 +42,21 @@ class OpenAIProvider(BaseAIProvider):
                 "OpenAI library not installed. Install with: pip install openai"
             )
 
+    def _chat_options(self, max_tokens, temperature=None):
+        if self.model.startswith('gpt-6'):
+            # Luna and Sol can run small intent and connection checks without
+            # spending their short output budget on reasoning.
+            no_reasoning = self.model in ('gpt-6-luna', 'gpt-6-sol')
+            effort = ('none' if no_reasoning else 'low') if max_tokens < 1000 else (
+                'medium' if max_tokens >= 5000 else 'low')
+            return dict(max_completion_tokens=max_tokens, reasoning_effort=effort)
+        if self.model.startswith(('gpt-5', 'o1', 'o3', 'o4')):
+            return dict(max_completion_tokens=max_tokens)
+        options = dict(max_tokens=max_tokens)
+        if temperature is not None:
+            options['temperature'] = temperature
+        return options
+
     def generate_text(self, prompt, max_tokens=2000, temperature=0.7, **kwargs):
         """Generate text using OpenAI Chat Completions API."""
         try:
@@ -49,8 +64,7 @@ class OpenAIProvider(BaseAIProvider):
             response = client.chat.completions.create(
                 model=self.model,
                 messages=[{"role": "user", "content": prompt}],
-                max_tokens=max_tokens,
-                temperature=temperature,
+                **self._chat_options(max_tokens, temperature),
             )
             return response.choices[0].message.content
         except Exception as e:
@@ -73,12 +87,9 @@ class OpenAIProvider(BaseAIProvider):
                     'content': msg.get('content', ''),
                 })
 
-            # Newer chat models use a completion budget and may reject temperature.
-            options = (dict(max_completion_tokens=max_tokens)
-                       if self.model.startswith(('gpt-5', 'gpt-6', 'o1', 'o3', 'o4'))
-                       else dict(max_tokens=max_tokens, temperature=temperature))
             response = client.chat.completions.create(
-                model=self.model, messages=openai_messages, **options,
+                model=self.model, messages=openai_messages,
+                **self._chat_options(max_tokens, temperature),
             )
             return response.choices[0].message.content
         except Exception as e:
@@ -98,21 +109,33 @@ class OpenAIProvider(BaseAIProvider):
             if role not in ('system', 'user', 'assistant'):
                 role = 'user'
             oa_messages.append({'role': role, 'content': msg.get('content', '')})
-        response = client.chat.completions.create(
-            model=self.model,
-            messages=oa_messages,
-            tools=[{'type': 'function', 'function': {
-                'name': t['name'], 'description': t.get('description', ''),
-                'parameters': t.get('parameters') or {'type': 'object', 'properties': {}},
-            }} for t in tools],
-            tool_choice='auto',
-            max_tokens=max_tokens,
-            temperature=temperature,
-        )
-        calls = getattr(response.choices[0].message, 'tool_calls', None) or []
-        if not calls:
-            return None
-        fn = calls[0].function
+        functions = [dict(name=t['name'], description=t.get('description', ''),
+                          parameters=t.get('parameters') or {'type': 'object', 'properties': {}})
+                     for t in tools]
+        if self.model.startswith('gpt-6') and self.model not in ('gpt-6-luna', 'gpt-6-sol'):
+            # Reasoning-only GPT-6 models require Responses for tool calling.
+            # Keep the existing single-call, non-strict schema and no server storage.
+            response = client.responses.create(
+                model=self.model, input=oa_messages, store=False, parallel_tool_calls=False,
+                reasoning={'effort': 'low'}, max_output_tokens=max_tokens,
+                tools=[dict(f, type='function', strict=False) for f in functions],
+                tool_choice='auto',
+            )
+            fn = next((item for item in response.output if item.type == 'function_call'), None)
+            if not fn:
+                return None
+        else:
+            options = self._chat_options(max_tokens, temperature)
+            if self.model in ('gpt-6-luna', 'gpt-6-sol'):
+                options['reasoning_effort'] = 'none'
+            response = client.chat.completions.create(
+                model=self.model, messages=oa_messages, tool_choice='auto',
+                tools=[{'type': 'function', 'function': f} for f in functions], **options,
+            )
+            calls = getattr(response.choices[0].message, 'tool_calls', None) or []
+            if not calls:
+                return None
+            fn = calls[0].function
         try:
             args = json.loads(fn.arguments or '{}')
         except (TypeError, ValueError):
@@ -146,7 +169,7 @@ class OpenAIProvider(BaseAIProvider):
             response = client.chat.completions.create(
                 model=self.model,
                 messages=[{"role": "user", "content": content}],
-                max_tokens=max_tokens,
+                **self._chat_options(max_tokens),
             )
             return response.choices[0].message.content
         except Exception as e:
