@@ -98,7 +98,7 @@
           </section>
           <a class="pbgs-btn pbgs-btn--out" href="/client-setup/requirements">Requirements</a>
           <a class="pbgs-btn pbgs-btn--out" href="/bizapp/client-setup-review">Into the system <t t-out="icon('arrowRight')"/></a>
-          <a t-if="state.plan.my_assignment" class="pbgs-btn pbgs-btn--out" href="/client-setup/answers">Open my questions</a>
+          <a class="pbgs-btn pbgs-btn--out" href="/client-setup/answers">Open questionnaire</a>
           <section class="pbgs-card pbgs-pad pbgs-col"><span class="pbgs-eyebrow">Prefer a spreadsheet?</span><h3>Excel, out and back</h3>
             <p>One sheet per area. The same questions, with an answer column and a notes column.</p>
             <div class="cs-controls">

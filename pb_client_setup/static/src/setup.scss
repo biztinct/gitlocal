@@ -44,6 +44,7 @@
 .pbim.pbgs.cs-answers {
     .cs-answer-work { grid-template-columns: minmax(180px, 225px) minmax(0, 1fr) minmax(210px, 300px); max-width: 1280px; margin: auto; }
     .pbgs-steps { max-height: calc(100vh - 100px); overflow-y: auto; }
+    .cs-plan-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px auto; width: calc(100% - 32px); max-width: 1240px; }
     .cs-answer-help { margin: 14px auto; width: calc(100% - 32px); max-width: 1240px; padding-inline: 14px; }
     .cs-all-questions { color: var(--pbgs-ink); background: var(--pbgs-card); border: 1px solid var(--pbgs-line);
         width: calc(100% - 24px); max-width: 640px; max-height: 85vh; padding: 0 20px 16px; border-radius: 14px; }
@@ -115,9 +116,10 @@
         .cs-shift-table [data-remove-row] { justify-self: start; }
         .cs-help.cs-answer-help { width: calc(100% - 24px); }
         .cs-answer-help .cs-view-all { margin-inline-start: 0; }
-        .pbgs-steps { position: static; max-height: 140px; display: flex; flex-direction: row; overflow: auto; gap: 12px; }
-        .pbgs-steps details { min-width: 130px; }
-        .pbgs-steps details[open] { min-width: 220px; }
+        // Keep the question list in one column so long labels cannot cover the next topic.
+        .pbgs-steps { position: static; max-height: 180px; display: block; overflow-y: auto; }
+        .pbgs-step { white-space: normal; overflow-wrap: anywhere; }
+        .pbgs-step > span { min-width: 0; }
     }
 }
 

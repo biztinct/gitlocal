@@ -27,6 +27,36 @@ class TestSetupAnswers(TransactionCase):
         cls.late = cls.env.ref('pb_client_setup.q_wf_07')
         cls.payday = cls.env.ref('pb_client_setup.q_py_02')
 
+    def test_administrator_can_answer_without_reassigning(self):
+        def staff(name, group):
+            return self.env['res.users'].with_context(no_reset_password=True).create({
+                'name': name, 'login': name + '@example.invalid', 'company_id': self.company.id,
+                'company_ids': [Command.set(self.company.ids)],
+                'group_ids': [Command.set(self.env.ref(group).ids)]})
+
+        user = staff('setup-admin', 'base.group_system')
+        analyst = staff('setup-analyst', 'base.group_user')
+        admin = self.env['pb.cs.plan'].with_user(user)
+        assigned = self.env['pb.cs.plan'].with_user(analyst)
+        with self.assertRaises(AccessError):
+            assigned._answer_for(self.payday.id)
+        value = {'choice': 'other', 'words': 'The last Friday.'}
+        saved = admin._save_answer(self.payday.id, 0, 'save', value)
+        self.assertEqual(saved.answered_by, user)
+        self.assertEqual(self.service._answer_for(self.payday.id)[-1], saved)
+        admin.change_plan('mode', False, 'analyst')
+        admin.change_plan('analyst', False, analyst.login)
+        assigned._save_answer(self.payday.id, saved.revision, 'skip')
+        self.assertEqual(admin._save_answer(self.payday.id, saved.revision, 'restore').value, value)
+        self.assertEqual(self.plan.analyst_id, analyst)
+        self.assertEqual(self.plan.main_contact_id, self.main)
+        admin.change_plan('include_question', self.payday.id, False)
+        with self.assertRaises(AccessError):
+            admin._answer_for(self.payday.id)
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        with self.assertRaises(UserError):
+            admin._save_answer(self.shifts.id, 0, 'talk')
+
     def test_t1_t3_overnight_shifts_restore(self):
         shifts = {'rows': [{'name': name, 'start': start, 'end': end, 'break': '30'}
                            for name, start, end in [('Morning', '07:30', '16:30'), ('Evening', '12:00', '21:00'),

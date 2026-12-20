@@ -38,7 +38,11 @@
             <label>Language <select name="lang"><option t-foreach="languages" t-as="item" t-att-value="item.code" t-att-selected="item.code == lang" t-out="item.name"/></select></label>
             <button class="pbgs-btn pbgs-btn--sm">Apply</button></form><a class="cs-link" href="/web/session/logout">Sign out</a>
         </header>
-        <a t-if="live and not person and current and admin" class="pbgs-btn" href="/bizapp/client-setup-plan">Administrator's plan</a><a t-elif="not person and not live" href="/bizapp/client-setup-review" class="pbgs-btn">Into the system</a>
+        <div t-if="not person" class="cs-controls cs-plan-links">
+          <a t-if="admin" class="pbgs-btn" data-question-link="" href="/bizapp/client-setup-plan">Administrator's plan</a>
+          <a t-if="not live" href="/bizapp/client-setup-review" data-question-link="" class="pbgs-btn">Into the system</a>
+          <small t-if="admin and not live">Your answers save to this company’s plan.</small>
+        </div>
         <fieldset t-if="current" class="cs-help cs-answer-help"><legend>Show for all questions</legend>
               <label><input type="checkbox" data-help-all="example"/> Examples</label>
               <label><input type="checkbox" data-help-all="detail"/> Details</label>

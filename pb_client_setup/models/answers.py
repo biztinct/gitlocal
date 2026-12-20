@@ -53,11 +53,9 @@ class SetupAnswers(models.Model):
             if person:
                 return person.plan_id.with_context(active_test=True), person
         elif not user.share:
-            if self._is_live() and user.has_group('base.group_system'):
-                plan = self._admin_plan()
-                return plan.sudo(), self.env['pb.cs.contact']
-            plan = self.sudo().search([('company_id', '=', self.env.company.id), ('analyst_id', '=', user.id),
-                                       ('mode', '=', 'analyst')], limit=1)
+            # Use the same company and staff checks as the review screen. Editing
+            # answers does not require reassigning the plan or impersonating a client.
+            plan = self._review_plan()
             if plan:
                 return plan.with_context(active_test=True), self.env['pb.cs.contact']
         raise AccessError(self.env._('You do not have a question to answer on this plan.'))

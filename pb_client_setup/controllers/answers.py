@@ -59,6 +59,7 @@ class ClientAnswers(http.Controller):
         own_words = questions.filtered(lambda q: q.bank_key == 'IN-16')
         data = {'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'current': current, 'answer': answer,
                 'lang': request.env.lang, 'languages': languages, 'live': plan._is_live(),
+                'admin': not person and request.env.user.has_group('base.group_system'),
                 'locked': plan._is_live() or bool(person and plan.mode == 'analyst' and answer.delegated_to != person) or bool(answer.delegated_to and answer.delegated_to != person),
                 'with_colleague': bool(answer.delegated_to and answer.delegated_to != person),
                 'colleagues': [(p.id, p.name) for p in plan.contact_ids if p != person] if not answer.delegated_to else [],
@@ -100,14 +101,14 @@ class ClientAnswers(http.Controller):
                                 {'name': request.env._('Night'), 'start': '19:30', 'end': '04:30', 'break': '60'}]
         if progress and current:
             info = progress[current.id]
-            admin = not person and request.env.user.has_group('base.group_system')
+            admin = data['admin']
             candidates = [i for i in ids if i != current.id and progress[i]['status'] in (
                 'open', 'configured', 'changed', 'due')]
             payload = answer.value or {}
             original = current._summary(payload)
             if payload.get('rows') and current.shape != 'path':
                 original = '\n'.join(current._summary({'rows': [row]}) for row in payload['rows'])
-            data.update(info=info, admin=admin, events=plan._event_labels(), live_error=error, draft=draft or {},
+            data.update(info=info, events=plan._event_labels(), live_error=error, draft=draft or {},
                         next_open=next((i for i in candidates if ids.index(i) > at), candidates[0] if candidates else False),
                         original=original,
                         can_reply=admin or not data['with_colleague'] and not (

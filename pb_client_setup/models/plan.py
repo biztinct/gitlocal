@@ -211,7 +211,6 @@ class SetupPlan(models.Model):
         if self._is_live():
             self._live_topics(topics)
         return {'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode, 'analyst': self.analyst_id.name or '',
-                'my_assignment': self.mode == 'analyst' and self.analyst_id.id == self.env.uid,
                 'topics': topics, 'main': self.main_contact_id.id,
                 'people': [{'id': c.id, 'name': c.name, 'sent': bool(c.invited_at)} for c in self.contact_ids],
                 'welcome': self._welcome(self.main_contact_id) if self.main_contact_id else False}
