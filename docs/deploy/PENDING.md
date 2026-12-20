@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Client set-up reading results and separate model | In progress. Clone upgrade, tests, Chrome and approval pending. | draft | pb_client_setup, pb_payroll_ai_insights where installed, all six | 20 Dec 2026 16:21 Sydney |
 
 ## Released
 
