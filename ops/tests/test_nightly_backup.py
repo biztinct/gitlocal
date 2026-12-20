@@ -1,5 +1,6 @@
 import datetime
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -58,14 +59,28 @@ class NightlyRetentionTests(unittest.TestCase):
             (root / '2026-01-01').symlink_to(target)
             self.assertEqual([p for _, p, _ in m.dated_copies(root)], [target])
 
-    def test_fifteen_day_database(self):
+    def test_configured_retention_by_database(self):
+        config = json.loads((Path(__file__).parents[1] / 'nightly-backup.json').read_text())
+        with tempfile.TemporaryDirectory() as folder:
+            config['backup_root'] = folder
+            for db in config['databases']:
+                root = Path(folder) / db
+                paths = [make(root, d) for d in range(18)]
+                m.prune_one(db, config, TODAY, apply=False)
+                self.assertTrue(all(p.exists() for p in paths))
+                m.prune_one(db, config, TODAY, apply=True)
+                # Only the production window changes. Other databases keep
+                # the original seven preceding dates plus the current one.
+                kept = 15 if db == 'rize' else 8
+                self.assertEqual([p for p in paths if p.exists()], paths[:kept])
+
+    def test_count_today_never_removes_last_complete_copy(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            inside = make(root, 15)
-            outside = make(root, 16)
-            make(root, 0)
-            self.assertEqual(m.expired(m.dated_copies(root), TODAY, 15), [outside])
-            self.assertTrue(inside.exists())
+            make(root, 0, ok=False)
+            make(root, 19)
+            older = make(root, 20)
+            self.assertEqual(m.expired(m.dated_copies(root), TODAY, 15, count_today=True), [older])
 
 
 if __name__ == '__main__':

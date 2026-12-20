@@ -46,14 +46,18 @@ def dated_copies(db_root):
     return sorted(found, reverse=True)
 
 
-def expired(copies, today, keep_days):
-    """Folders to delete: complete copies older than keep_days, never the newest complete
-    one; incomplete leftovers once they are a day old (tonight's may still be running)."""
+def expired(copies, today, keep_days, *, count_today=False):
+    """Keep the newest complete copy even after an outage.
+
+    By default keep today and the preceding keep_days dates. Where today
+    counts as day one, keep exactly keep_days dates including today.
+    """
+    oldest_age = keep_days - 1 if count_today else keep_days
     newest_ok = next((p for _, p, ok in copies if ok), None)
     out = []
     for day, path, ok in copies:
         age = (today - day).days
-        if ok and path != newest_ok and age > keep_days:
+        if ok and path != newest_ok and age > oldest_age:
             out.append(path)
         elif not ok and age >= 1:
             out.append(path)
@@ -91,12 +95,17 @@ def prune_one(db, config, today, apply):
     keep = config['keep_days'].get(db, config['keep_days']['default'])
     if not isinstance(keep, int) or isinstance(keep, bool) or keep < 1:
         raise ValueError('keep_days for %s must be a positive number of days' % db)
+    inclusive = config.get('count_today_in_keep_days', [])
+    if not isinstance(inclusive, list) or not all(isinstance(name, str) for name in inclusive):
+        raise ValueError('count_today_in_keep_days must be a list of database names')
     removed = []
-    for path in expired(dated_copies(Path(config['backup_root']) / db), today, keep):
+    copies = dated_copies(Path(config['backup_root']) / db)
+    for path in expired(copies, today, keep, count_today=db in inclusive):
         if apply:
             shutil.rmtree(path)
         removed.append(str(path))
-    log(db=db, step='prune', keep_days=keep, removed=removed, apply=apply)
+    log(db=db, step='prune', keep_days=keep, count_today=db in inclusive,
+        removed=removed, apply=apply)
 
 
 def main(argv=None):
