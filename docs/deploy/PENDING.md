@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Client set-up reading results, wider files, independent models and Luna upgrade | Ready together. Owner requested all-six AI Insights migration 16:54 Sydney. Preserve keys, enabled flags and OCR. Isolated upgrade 83s, 33 tests passed. Chrome Sample Workshop 1440/390px, both selectors, custom options, save, reopen and read model verified. Min contrast 4.76, focus visible. Earlier read tests include wide sheet to draft and failed reads. Model availability checked, simulated generation only. | d76b30958, aff4a0178, b7613eabd | pb_payroll_ai_insights 19.0.3.17.0 and pb_client_setup 19.0.9.2.1 all six | 20 Dec 2026 16:58 Sydney, release decision pending |
+| Client set-up reading results, wider files, independent models and Luna upgrade | Ready together. Owner requested all-six AI Insights migration 16:54 Sydney. Preserve keys, enabled flags and OCR. Isolated upgrade 83s, 33 tests passed. Chrome Sample Workshop 1440/390px, both selectors, custom options, save, reopen and read model verified. Min contrast 4.76, focus visible. Earlier read tests include wide sheet to draft and failed reads. Model availability checked, simulated generation only. | d76b30958, aff4a0178, b7613eabd | pb_payroll_ai_insights 19.0.3.17.0 and pb_client_setup 19.0.9.2.1 all six | 20 Dec 2026 17:41 Sydney, owner approved immediate combined release across all six after preview cd0209b38 (9–18 min estimated interruption). Fresh database backups. Codex starting release. |
 
 ## Released
 
