@@ -54,8 +54,40 @@ helper each side, `hoursText` / `hours_text`), remembered with their grid
 choices on `res.users.settings`. "Download Excel" follows the screen
 (`export_view`); the nine-sheet workbook is "Full report". Fix on Exceptions
 opens that person on that single day.
+
+1.10.0 (TIMESHEETS stage 5): the path-to-payroll strip above every tab —
+Clock records in, Exceptions fixed, Overtime approved, Period closed, Sent to
+payroll — for the period in view, from one read (`get_payroll_path`). Each
+step opens the screen that clears it; on a phone only the current step shows.
+
+1.10.1 (TIMESHEETS stage 5, fix round 1): the strip follows the filters of
+the tab under it (week, department, picked person; the Timeline / Hours grid's
+own filters and search) and counts "to fix" with the Exceptions tab's own
+function; the yellow banner shows only what the strip does not say; the
+Timeline's "days to review" line is gone; overtime counts drafts too; steps the
+reader cannot open show no number; payslips to calculate again are named.
+
+1.9.1 / 1.9.2 (TIMESHEETS stage 4, fix rounds 1 and 2): one status rule for
+the grid, the day sheet and Excel; "N to fix" is the Exceptions tab's own
+count; the status is worked out for the page on screen, and the whole
+period's "N to fix" (plus each Timeline tile's) comes from its own call,
+`get_period_counts`, right after the grid shows.
+
+1.10.2 (TIMESHEETS stages 4 + 5 merged): ONE "to fix" count —
+`pb.attendance.flow._open_exceptions` — behind the grid's statuses,
+`get_period_counts`, the Timeline tiles, the Exceptions tab and badge and the
+strip. On the Timeline / Hours grid the strip takes the grid's own count
+(same period, filters, search and "Show" choice) instead of running the
+engine again; on the other tabs it takes the badge's. Both stages' screens
+keep no yellow banner and no "days to review" line.
+
+1.10.3 (TIMESHEETS stage 5, fix round 2): the strip's "to fix" is the whole
+count on every tab, never a list cut at 400 people (F2); on a tab change the
+strip shows "–" until the new answer arrives, never the tab before's number
+(F3); on the Timeline / Hours grid the Exceptions tab badge says the strip's
+number, so a filtered grid shows one number (F7).
 """,
-    'version': '19.0.1.9.3',
+    'version': '19.0.1.10.3',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -676,6 +676,7 @@ msgstr "Làm thêm giờ"
 #. module: pb_time_hub
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
 #: code:addons/pb_time_hub/models/screen_export.py:0
 #: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
@@ -1386,6 +1387,8 @@ msgstr "người"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
 #: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "%s to fix"
 msgstr "%s cần sửa"
@@ -1483,3 +1486,123 @@ msgstr "ngày có làm thêm chờ duyệt"
 #: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
 msgid "days with overtime to approve"
 msgstr "ngày có làm thêm chờ duyệt"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Clock records in"
+msgstr "Đã có giờ chấm công"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "1 record"
+msgstr "1 bản ghi"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "%s records"
+msgstr "%s bản ghi"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "None yet"
+msgstr "Chưa có"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Exceptions fixed"
+msgstr "Đã xử lý ngoại lệ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "All fixed"
+msgstr "Đã sửa hết"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "%s waiting"
+msgstr "%s đang chờ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Nothing waiting"
+msgstr "Không có gì chờ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Period closed"
+msgstr "Đã chốt kỳ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Not yet"
+msgstr "Chưa"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Closed %s"
+msgstr "Đã chốt %s"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "%(n)s of %(m)s days"
+msgstr "%(n)s/%(m)s ngày"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Not closed"
+msgstr "Chưa chốt"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Sent to payroll"
+msgstr "Đã gửi tính lương"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "1 payslip"
+msgstr "1 phiếu lương"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "%s payslips"
+msgstr "%s phiếu lương"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_hub.xml:0
+msgid "Path to payroll"
+msgstr "Các bước đến tính lương"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "Managers only"
+msgstr "Chỉ dành cho quản lý"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "%s not sent yet"
+msgstr "%s chưa gửi"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/payroll_path.py:0
+msgid "%s to calculate again"
+msgstr "%s cần tính lại"

@@ -113,26 +113,37 @@ class TimeReviewGrid(models.AbstractModel):
     @api.model
     def get_period_counts(self, start, end, filters=None, search='', focus='all'):
         """The whole period's "N to fix", and per day: the rows the Exceptions
-        tab lists for the same people and days — the same engine call the
-        grid's statuses use (fix round 1, A1), so the number is the same.
-        Asked for separately so the grid shows without waiting for it."""
+        tab lists for the same people and days — the same function the
+        grid's statuses, the Exceptions tab and the path-to-payroll strip use
+        (`pb.attendance.flow._open_exceptions`), so the number is the same.
+        Asked for separately so the grid shows without waiting for it; the
+        screen hands this answer to the strip too (stages 4 + 5 merged)."""
         self._gate()
         first, last = self._range(start, end)
+        employees = self._count_people(start, end, filters, search, focus)
+        days = {(first + timedelta(days=i)).isoformat(): 0 for i in range((last - first).days + 1)}
+        # stages 4 + 5 merged: THE one "to fix" function (the Exceptions tab,
+        # its badge and the path-to-payroll strip count through it too)
+        rows, _emps, _cut = self.env['pb.attendance.flow']._open_exceptions(
+            first, last, within=employees)
+        for x in rows:
+            if x['date'] in days:
+                days[x['date']] += 1
+        return {'fix': sum(days.values()), 'days': days}
+
+    @api.model
+    def _count_people(self, start, end, filters=None, search='', focus='all'):
+        """The people the grid's "N to fix" covers — and the strip above it
+        on the Timeline / Hours grid: the screen's filters and search, and
+        its "Show" choice. Gated by the caller."""
         if focus and focus != 'all':
             # "Needs review" / "With entries" / "Over the limit" pick their
             # people from the hours themselves: the grid's own list
             ids = [r['id'] for r in self._data(start, end, filters, search, None, focus)['rows']]
         else:
             # the same search the grid's list starts from (every match is a row)
-            ids = self._pbf_records().search(self.pbf_domain(filters, search)).ids
-        days = {(first + timedelta(days=i)).isoformat(): 0 for i in range((last - first).days + 1)}
-        if ids:
-            employees = self.env['hr.employee'].sudo().browse(ids)
-            engine = self.env['pb.attendance.exception.engine']
-            for x in engine._get_exceptions(employees, first, last):
-                if x['date'] in days:
-                    days[x['date']] += 1
-        return {'fix': sum(days.values()), 'days': days}
+            ids = self._pbf_records().search(self.pbf_domain(filters or {}, search or '')).ids
+        return self.env['hr.employee'].sudo().browse(ids)
 
     @api.model
     def _grid_words(self):

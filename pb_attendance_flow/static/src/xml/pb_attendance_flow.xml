@@ -705,6 +705,8 @@
           </button>
         </div>
 
+        <div t-attf-class="pbaf-impgrid {{ showHistory ? 'two' : '' }}">
+        <div class="pbaf-impmain">
         <!-- step rail -->
         <div class="pbaf-steprail">
           <div t-foreach="importSteps" t-as="st" t-key="st.key"
@@ -851,7 +853,7 @@
           </div>
           <div class="pbaf-valtable">
             <div t-foreach="state.imp.validation.rows" t-as="r" t-key="r_index"
-                 t-attf-class="vr {{ r.ok ? 'ok' : 'bad' }}">
+                 t-attf-class="pbaf-vrow {{ r.ok ? 'ok' : 'bad' }}">
               <span class="pill" t-out="ic(r.ok ? 'checkCircle' : 'xCircle',15)"/>
               <span class="ix">#<t t-esc="r.index"/></span>
               <span class="emp" t-esc="r.employee"/>
@@ -869,6 +871,21 @@
                     t-on-click="commitImport">
               <span t-out="ic('download',15)"/>
               <span>Import <t t-esc="state.imp.validation.summary.valid"/> rows</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DONE, then undone (TIMESHEETS S5 fix round 2, F7): the panel no
+             longer says what the import added -->
+        <div t-elif="state.imp.step === 'done' and state.imp.result and state.imp.undoneLines" class="pbaf-done">
+          <span class="i" t-out="kic('undo', 40)"/>
+          <div class="t">This import was undone</div>
+          <div class="s" t-foreach="state.imp.undoneLines" t-as="ln" t-key="ln_index" t-esc="ln"/>
+          <div class="pbaf-actbar center">
+            <button class="pbaf-btn ghost" t-on-click="openImport">Add another file</button>
+            <button class="pbaf-btn primary" t-on-click="backFromImport">
+              <t t-if="canLeaveImport">Back to control</t>
+              <t t-else="">Done</t>
             </button>
           </div>
         </div>
@@ -917,7 +934,7 @@
         <!-- DONE — attendance days -->
         <div t-elif="state.imp.step === 'done' and state.imp.result" class="pbaf-done">
           <span class="i" t-out="ic('checkCircle',40)"/>
-          <div class="t"><t t-esc="state.imp.result.created"/> punches imported</div>
+          <div class="t"><t t-esc="state.imp.result.created"/> clock records added</div>
           <div class="s">
             <t t-esc="state.imp.result.skipped"/> skipped of <t t-esc="state.imp.result.total"/> rows.
           </div>
@@ -936,6 +953,79 @@
               <t t-else="">Done</t>
             </button>
           </div>
+        </div>
+        </div>
+
+        <!-- TIMESHEETS S5: recent imports + Undo of the latest one -->
+        <aside class="pbaf-imphist" t-if="showHistory" aria-labelledby="pbaf-imphist-h">
+          <h2 id="pbaf-imphist-h" class="hh">Recent imports</h2>
+          <div class="hload" t-if="!state.hist.loaded">
+            <span t-out="kic('loader', 14)"/><span>Loading…</span>
+          </div>
+          <div class="hempty" t-elif="state.hist.error">
+            <span>The imports could not be listed.</span>
+            <button type="button" class="pbaf-btn ghost tiny" t-on-click="retryImports">Try again</button>
+          </div>
+          <div class="hempty" t-elif="!state.hist.items.length">
+            <span t-out="kic('file', 16)"/><span>No imports yet.</span>
+          </div>
+          <t t-else="">
+            <div t-foreach="state.hist.items" t-as="it" t-key="it.id"
+                 t-att-data-batch="it.id" tabindex="-1"
+                 t-attf-class="hcard {{ it_first ? 'first' : '' }} {{ it.state === 'undone' ? 'undone' : '' }}">
+              <div class="hrow">
+                <span class="hi" t-out="kic(it.state === 'undone' ? 'undo' : 'file', 16)"/>
+                <span class="hf">
+                  <span class="hname" t-esc="it.file" t-att-title="it.file"/>
+                  <span class="hwho"><t t-esc="it.who"/> · <t t-esc="it.when"/><t t-if="it.company"> · <t t-esc="it.company"/></t></span>
+                </span>
+                <span class="pbaf-hpill undone" t-if="it.state === 'undone'">Undone</span>
+                <span class="pbaf-hpill" t-elif="it_first">Saved</span>
+              </div>
+              <dl class="hdl" t-if="it_first">
+                <div><dt>Added</dt><dd t-esc="it.added ? histAdded(it) : '0'"/></div>
+                <div t-if="it.changed or (it.mode === 'punches' and it.created)"><dt>Clock records</dt><dd t-esc="histRecords(it)"/></div>
+                <div t-if="it.days"><dt>Days</dt><dd t-esc="it.days"/></div>
+                <div><dt>Skipped</dt><dd t-esc="it.skipped ? histSkipped(it) : '0'"/></div>
+              </dl>
+              <div class="hline" t-else="" t-esc="histLine(it)"/>
+              <div class="hnote" t-if="it.state === 'undone'">
+                <span t-esc="histUndone(it)"/>
+                <span class="hsub" t-if="it.undo_note and it_first" t-esc="it.undo_note"/>
+              </div>
+              <button type="button" class="pbaf-btn ghost tiny pbaf-undo-btn"
+                      t-if="it.can_undo and !undoOpen(it)" t-att-data-batch="it.id"
+                      t-att-disabled="state.undo.phase === 'loading'"
+                      t-on-click="() => this.askUndo(it)">
+                <span t-out="kic(state.undo.id === it.id and state.undo.phase === 'loading' ? 'loader' : 'undo', 14)"/>
+                <span>Undo this import</span>
+              </button>
+              <div class="pbaf-undo-box ask" t-if="undoOpen(it) and state.undo.phase !== 'loading'"
+                   role="group" aria-labelledby="pbaf-undo-q" t-on-keydown="onUndoKey">
+                <div id="pbaf-undo-q" class="uq">Undo this import?</div>
+                <p t-foreach="state.undo.lines" t-as="ln" t-key="ln_index" class="ul" t-esc="ln"/>
+                <div class="ub">
+                  <button type="button" class="pbaf-btn ghost tiny" t-on-click="cancelUndo" data-undo-focus=""
+                          t-att-disabled="state.undo.phase === 'busy'">Keep it</button>
+                  <button type="button" class="pbaf-btn primary tiny"
+                          t-att-disabled="state.undo.phase === 'busy'" t-on-click="confirmUndo">
+                    <span t-if="state.undo.phase === 'busy'" t-out="kic('loader', 14)"/>
+                    <span>Yes, undo it</span>
+                  </button>
+                </div>
+              </div>
+              <div class="pbaf-undo-box refused" t-if="undoRefused(it)" role="alert" t-on-keydown="onUndoKey">
+                <span t-out="kic('alert', 14)"/>
+                <span class="ul" t-esc="state.undo.refusal"/>
+                <button type="button" class="pbaf-btn ghost tiny" data-undo-focus="" t-on-click="cancelUndo">OK</button>
+              </div>
+            </div>
+            <!-- fix round 2 (F7): no standing rule text here — the Undo
+                 button shows only where it can work, and a refusal says the
+                 exact reason (latest only, closed day, payroll) itself -->
+            <p class="hfoot" t-if="state.hist.older">Imports from before this list began cannot be undone.</p>
+          </t>
+        </aside>
         </div>
       </div>
 

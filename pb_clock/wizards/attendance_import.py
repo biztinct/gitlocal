@@ -163,10 +163,15 @@ class PbAttendanceImportWizard(models.TransientModel):
         punches, bad = self._punches(table, mapping)
         devices, new_devices = self._resolve_devices(company, punches, filename,
                                                      create=True)
+        # TIMESHEETS S5: the upload keeps a record of the punches it added
+        # (and pairing adds the clock records they make), so it can be undone
+        batch = self.env['pb.attendance.import.batch']._start(filename, 'punches',
+                                                              company=company)
         vals_list = []
         for p in punches:
             device = devices[p['device_token']]
             vals_list.append({
+                'import_batch_id': batch.id,
                 'device_id': device.id,
                 'company_id': company.id,
                 'source': p['source'],
@@ -178,12 +183,14 @@ class PbAttendanceImportWizard(models.TransientModel):
                 'work_code': p.get('work_code') or False,
             })
         res = self.env['pb.clock.punch']._ingest(vals_list)
+        batch._finish(table['total'], res['created'], res['duplicates'] + len(bad))
         codes = sorted({p['user_code'] for p in punches})
         index = self.env['pb.clock.pairing']._code_index(company, codes)
         unknown = [c for c in codes if c not in index]
         triggered = self.env['pb.clock.pairing']._trigger_soon()
         return {
             'mode': 'punches',
+            'batch_id': batch.id,
             'created': res['created'],
             'duplicates': res['duplicates'],
             'bad': len(bad),

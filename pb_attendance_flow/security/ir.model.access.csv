@@ -14,3 +14,11 @@ access_pb_attendance_day_mark_officer,pb.attendance.day.mark officer,model_pb_at
 access_pb_attendance_day_mark_payroll,pb.attendance.day.mark payroll mgr,model_pb_attendance_day_mark,om_hr_payroll.group_hr_payroll_manager,1,0,0,0
 access_pb_attendance_day_mark_hr,pb.attendance.day.mark hr mgr,model_pb_attendance_day_mark,hr.group_hr_manager,1,0,0,0
 access_pb_attendance_day_mark_system,pb.attendance.day.mark system,model_pb_attendance_day_mark,base.group_system,1,0,0,0
+access_pb_attendance_import_batch_officer,pb.attendance.import.batch officer,model_pb_attendance_import_batch,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_pb_attendance_import_batch_payroll,pb.attendance.import.batch payroll mgr,model_pb_attendance_import_batch,om_hr_payroll.group_hr_payroll_manager,1,0,0,0
+access_pb_attendance_import_batch_hr,pb.attendance.import.batch hr mgr,model_pb_attendance_import_batch,hr.group_hr_manager,1,0,0,0
+access_pb_attendance_import_batch_system,pb.attendance.import.batch system,model_pb_attendance_import_batch,base.group_system,1,0,0,0
+access_pb_attendance_import_line_officer,pb.attendance.import.line officer,model_pb_attendance_import_line,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_pb_attendance_import_line_payroll,pb.attendance.import.line payroll mgr,model_pb_attendance_import_line,om_hr_payroll.group_hr_payroll_manager,1,0,0,0
+access_pb_attendance_import_line_hr,pb.attendance.import.line hr mgr,model_pb_attendance_import_line,hr.group_hr_manager,1,0,0,0
+access_pb_attendance_import_line_system,pb.attendance.import.line system,model_pb_attendance_import_line,base.group_system,1,0,0,0

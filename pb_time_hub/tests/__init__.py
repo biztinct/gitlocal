@@ -9,3 +9,5 @@ from . import test_hours_grid
 from . import test_fix_round1
 # TIMESHEETS S4 fix round 2: speed (status for the page, counts on their own)
 from . import test_fix_round2
+# TIMESHEETS stage 5: the path-to-payroll strip
+from . import test_payroll_path

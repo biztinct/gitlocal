@@ -48,10 +48,16 @@ class PbAttendanceFlow(models.AbstractModel):
         return False
 
     # ------------------------------------------------------------- cohort
-    def _cohort(self, df, dt, department_id=False, employee_id=False, cap=True):
+    def _cohort(self, df, dt, department_id=False, employee_id=False, cap=True,
+                within_ids=None):
         """Employees the feed covers: for an officer, everyone in-company with a
         published shift in the window or an open punch; for anyone else, just
         themselves. Bounded to _MAX_COHORT.
+
+        `within_ids` (TIMESHEETS stages 4 + 5 merged): a screen's own people
+        (the Timeline / Hours grid's filters and search). The cohort is read
+        among them only — BEFORE the cap, so the cap never drops one of them
+        in favour of someone the screen does not show.
 
         `department_id` narrows the cohort to the Time hub's context department
         (W4). The Time hub's ribbon calls THIS method with THIS window so its
@@ -83,22 +89,26 @@ class PbAttendanceFlow(models.AbstractModel):
                 # A pinned colleague outside that scope must not become a way
                 # past the rail; the pin is ignored, not honoured.
                 if pinned and pinned != emp:
-                    return pinned, 0
-                return emp, 0
+                    scope = pinned
+                else:
+                    scope = emp
+            if within_ids is not None:
+                scope = scope.filtered(lambda e: e.id in within_ids)
             return scope, 0
         co_ids = self.env.companies.ids or [self.env.company.id]
         Emp = self.env['hr.employee'].sudo()
+        only = [('employee_id', 'in', sorted(within_ids))] if within_ids is not None else []
         shifts = self.env['hr.shift.planning'].sudo().search([
             ('company_id', 'in', co_ids),
             ('date', '>=', df), ('date', '<=', dt),
             ('state', '=', 'published'),
-        ])
+        ] + only)
         emp_ids = set(shifts.mapped('employee_id').ids)
         opens = self.env['hr.attendance'].sudo().search([
             ('employee_id.company_id', 'in', co_ids),
             ('check_out', '=', False),
             ('check_in', '>=', datetime.combine(df - timedelta(days=2), time.min)),
-        ])
+        ] + only)
         emp_ids |= set(opens.mapped('employee_id').ids)
         emps = Emp.browse(sorted(emp_ids)).exists()
         if department_id:
@@ -136,6 +146,37 @@ class PbAttendanceFlow(models.AbstractModel):
             ('create_date', '>=', datetime.combine(first, time.min)),
         ])
 
+    # ------------------------------------------------------------- to fix
+    @api.model
+    def _open_exceptions(self, df, dt, department_id=False, employee_id=False,
+                         within=None, holidays=None):
+        """THE answer to "what is there to fix" for a period: the Exceptions
+        tab's queue, the tab badge, the hub's banner, the path-to-payroll
+        strip, the Hours grid's statuses and "N to fix" and the Timeline
+        tiles all call this one function, so they can never show two numbers
+        (TIMESHEETS S5 fix round 1, A2; stages 4 + 5 merged).
+
+        `within` (employees): a screen's own people — the Timeline / Hours
+        grid's filters and search — among the same cohort rule.
+        `holidays`: the paid holidays the caller already read (stage 4 fix
+        round 2), handed on to the engine so they are read once.
+
+        ALWAYS IN FULL (fix round 2, F2): a count is never cut at the
+        400-person cap — a cut count could say "All fixed" while people past
+        the cap still have days to fix. The cap is a LIST limit only:
+        `truncated` says how many people a list of the first `_MAX_COHORT`
+        would leave out, and `get_control_data` cuts its list itself.
+        Returns (rows, employees, truncated)."""
+        within_ids = None if within is None else set(within.ids)
+        if within_ids is not None and not within_ids:
+            return [], self.env['hr.employee'], 0
+        emps, _cut = self._cohort(df, dt, department_id, employee_id,
+                                  cap=False, within_ids=within_ids)
+        truncated = max(len(emps) - _MAX_COHORT, 0) if within_ids is None else 0
+        rows = self.env['pb.attendance.exception.engine']._get_exceptions(
+            emps, df, dt, holidays=holidays) if emps else []
+        return rows, emps, truncated
+
     # ------------------------------------------------------------- load
     @api.model
     def get_control_data(self, date_from=False, date_to=False,
@@ -163,10 +204,16 @@ class PbAttendanceFlow(models.AbstractModel):
         df = fields.Date.to_date(date_from) or (dt - timedelta(days=_WINDOW_DAYS - 1))
         if df > dt:
             df, dt = dt, df
-        emps, truncated = self._cohort(df, dt, department_id, employee_id)
-
-        exceptions = self.env['pb.attendance.exception.engine']._get_exceptions(
-            emps, df, dt) if emps else []
+        exceptions, emps, truncated = self._open_exceptions(df, dt, department_id, employee_id)
+        # fix round 2 (F2): counted in full; the LIST shows the first
+        # `_MAX_COHORT` people, and says how many to fix it leaves out
+        hidden = 0
+        if truncated:
+            emps = emps[:_MAX_COHORT]
+            shown = set(emps.ids)
+            listed = [x for x in exceptions if x.get('employee_id') in shown]
+            hidden = len(exceptions) - len(listed)
+            exceptions = listed
         # TIMESHEETS S1: what the row form needs (batched), and the zone(s)
         # the tab header names
         zones = self._fix_enrich(exceptions).get('zones') or []
@@ -196,6 +243,8 @@ class PbAttendanceFlow(models.AbstractModel):
             'corrections': corrections,
             'truncated': truncated,
             'cohort_cap': _MAX_COHORT,
+            # to fix among the people the list leaves out (F2)
+            'hidden_open': hidden,
             'person': self._person_chip(employee_id, emps),
             'zones': zones,
             # TIMESHEETS S1 fix round: the caller's own fixes still inside the
@@ -769,6 +818,58 @@ class PbAttendanceFlow(models.AbstractModel):
         self._require()
         return self.env['pb.attendance.import.wizard'].commit(
             file_b64, filename, mapping, mode=mode)
+
+    # ------------------------------------------------- import history (S5)
+    _IMPORT_LIST = 6
+
+    @api.model
+    def import_history(self):
+        """The recent imports of the caller's companies, newest first, with
+        Undo offered on the latest one of each company. A READ (safe on
+        mount, W21). Officers only; everyone else gets an empty list."""
+        self._require()
+        if not self._is_officer():
+            return {'imports': [], 'older': False}
+        co_ids = self.env.companies.ids or [self.env.company.id]
+        Batch = self.env['pb.attendance.import.batch'].sudo()
+        batches = Batch.search([('company_id', 'in', co_ids)], limit=self._IMPORT_LIST)
+        latest = Batch._latest_ids(co_ids)
+        officer = not self.env.su
+        cards = [b._card(latest, officer) for b in batches]
+        if len(co_ids) < 2:
+            for c in cards:     # one company in view: naming it adds nothing
+                c['company'] = ''
+        # imports from before the bookkeeping existed cannot be undone; said
+        # once, only when there are some
+        older = bool(self.env['hr.attendance'].sudo().search_count([
+            ('pb_entry_source', '=', 'import'), ('pb_import_batch_id', '=', False),
+            ('employee_id.company_id', 'in', co_ids)], limit=1))
+        return {'imports': cards, 'older': older}
+
+    def _import_batch(self, batch_id):
+        self._require()
+        # C7: a malformed id ("12abc", a list) gets the same plain sentence
+        try:
+            batch_id = int(batch_id or 0) if not isinstance(batch_id, bool) else 0
+        except (TypeError, ValueError):
+            batch_id = 0
+        batch = self.env['pb.attendance.import.batch'].sudo().browse(
+            batch_id).exists() if batch_id > 0 else self.env['pb.attendance.import.batch']
+        if not batch:
+            raise UserError(_("This import no longer exists."))
+        # the real user's environment again: the refusals read who is asking
+        # (and read the import itself sudo)
+        return batch.with_env(self.env)
+
+    @api.model
+    def import_undo_preview(self, batch_id):
+        """{ok, refusal, lines}: what Undo would do, in plain numbers. A READ."""
+        return self._import_batch(batch_id).undo_preview()
+
+    @api.model
+    def import_undo(self, batch_id):
+        """Take the import back — all or nothing (from a click only)."""
+        return self._import_batch(batch_id).action_undo()
 
     # ------------------------------------------------------------- helpers
     def _corr(self, correction_id):

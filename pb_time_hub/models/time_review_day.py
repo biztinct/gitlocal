@@ -250,15 +250,18 @@ class TimeReviewDay(models.AbstractModel):
 
         exceptions = defaultdict(list)
         if emp_ids:
-            engine = self.env['pb.attendance.exception.engine']
             # the engine's own holiday map (it reads the payroll reader too),
             # from the same reading; without that reader it has none
             hol_map = None
             if 'pb.clock.payroll' in self.env:
                 hol_map = {emp_id: {fields.Date.to_date(day).isoformat() for day in days}
                            for emp_id, days in found_hol.items() if days}
-            for x in engine._get_exceptions(self.env['hr.employee'].sudo().browse(emp_ids), lo, hi,
-                                            holidays=hol_map):
+            # stages 4 + 5 merged: through THE one "to fix" function, so a
+            # "Fix" status is exactly a row the Exceptions tab lists
+            rows, _emps, _cut = self.env['pb.attendance.flow']._open_exceptions(
+                lo, hi, within=self.env['hr.employee'].sudo().browse(emp_ids),
+                holidays=hol_map)
+            for x in rows:
                 exceptions[x['employee_id'], x['date']].append(x)
 
         marks = {}

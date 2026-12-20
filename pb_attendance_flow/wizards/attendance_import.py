@@ -361,6 +361,10 @@ class PbAttendanceImportWizard(models.TransientModel):
             by_emp.setdefault(a.employee_id.id, []).append(a)
 
         Att = self.env['hr.attendance'].sudo()
+        # TIMESHEETS S5: the import keeps a record of what it added, so the
+        # latest one can be taken back (pb.attendance.import.batch)
+        batch = self.env['pb.attendance.import.batch']._start(filename, 'days')
+        made = Att.browse()
         created, skipped, errors = 0, 0, []
         for r in prepared:
             if r['errors'] or not r['employee'] or not r['check_in']:
@@ -381,15 +385,21 @@ class PbAttendanceImportWizard(models.TransientModel):
                         'check_in': r['check_in'],
                         'check_out': r['check_out'] or False,
                         'pb_entry_source': 'import',
+                        'pb_import_batch_id': batch.id,
                     })
                 created += 1
+                made |= new
                 by_emp.setdefault(r['employee'].id, []).append(new)  # block dupes within the file
             except Exception as e:
                 skipped += 1
                 reason = (getattr(e, 'args', None) and e.args[0]) or str(e)
                 errors.append({'index': r['index'], 'employee': r['employee'].name,
                                'reason': str(reason)})
+        batch._note_created(made)
+        batch._finish(len(prepared), created, skipped,
+                      days=[r['date'] for r in prepared if r.get('date')])
         return {'created': created, 'skipped': skipped, 'errors': errors,
+                'batch_id': batch.id,
                 'total': len(prepared),
                 'truncated': truncated, 'max_rows': _MAX_ROWS}
 

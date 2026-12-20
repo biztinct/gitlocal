@@ -155,6 +155,10 @@ export class PbAttendanceFlow extends Component {
             // fix round: the caller's own fixes still inside the undo window
             recent: [],                 // [{correction_id, name, date, times, outcome, until}]
             recentOpen: false,
+            // TIMESHEETS S5: the recent imports beside the importer, and the
+            // Undo of the latest one (ask → busy; or refused with a sentence)
+            hist: { loaded: false, error: false, items: [], older: false },
+            undo: { id: 0, phase: "", lines: [], refusal: "" },
         });
         // drop a recent fix from the list the moment its ten minutes end
         this._recentTimer = setInterval(() => this._pruneRecent(), 15000);
@@ -163,7 +167,11 @@ export class PbAttendanceFlow extends Component {
             for (const stop of this._toastStops || []) { stop(); }
         });
         onWillStart(async () => {
-            if (this.state.view === "import") { await this.loadModes(); }
+            if (this.state.view === "import") {
+                // S5: a READ, not awaited — the importer paints first
+                this.loadImports();
+                await this.loadModes();
+            }
             if (!(this.props.seed && this.props.seed.correction_id)) {
                 // TIMESHEETS S1: not awaited, so the first paint is the
                 // skeleton and the rows arrive when the read returns (a pure
@@ -361,8 +369,11 @@ export class PbAttendanceFlow extends Component {
     /** The four tiles as one quiet line; amber only where someone must act. */
     get glance() {
         const k = (this.state.data && this.state.data.kpis) || {};
+        // fix round 2 (F2): the whole count, as the strip and the tab badge
+        // say it — the rows on screen plus those past the 400-person list
+        const open = this.allExceptions.length + ((this.state.data && this.state.data.hidden_open) || 0);
         return [
-            { key: "exc", n: this.allExceptions.length, label: _t("open exceptions"), tone: this.allExceptions.length ? "amber" : "", run: null },
+            { key: "exc", n: open, label: _t("open exceptions"), tone: open ? "amber" : "", run: null },
             { key: "corr", n: k.pending_corrections || 0, label: _t("pending corrections"), tone: k.pending_corrections ? "amber" : "",
               run: this.kit.loaded && !this.kit.failed ? () => this.kit.toggleFilters({ status: ["submitted"] }) : null },
             { key: "late", n: (k.late_pct || 0) + "%", label: _t("late this week"), tone: "", run: null },
@@ -1374,6 +1385,12 @@ export class PbAttendanceFlow extends Component {
     get truncatedLine() {
         const d = this.state.data || {};
         if (!d.truncated) { return ""; }
+        if (d.hidden_open) {
+            // fix round 2 (F2): say what the list leaves out, so its rows and
+            // the whole count above never read as two answers
+            return _t("Only the first %(n)s people are shown. %(m)s more to fix are not in this list. Pick a department to see the rest.",
+                      { n: d.cohort_cap || 400, m: this.fmtN(d.hidden_open) });
+        }
         return _t("Only the first %(n)s people are shown. Pick a department to see the rest.", { n: d.cohort_cap || 400 });
     }
     get canOpenGrid() { return !!this.props.onOpenLens; }
@@ -1547,6 +1564,109 @@ export class PbAttendanceFlow extends Component {
         this.state.imp = this._blankImport(this.state.imp.mode);
         this.state.view = "import";
         if (!this.state.modes.length) { this.loadModes(); }
+        if (!this.state.hist.loaded) { this.loadImports(); }
+    }
+
+    // ------------------------------------------- S5: recent imports + undo
+    /** The recent imports. A READ, safe on mount (W21). */
+    async loadImports() {
+        try {
+            const r = await this.orm.call(MODEL, "import_history", []);
+            this.state.hist = { loaded: true, error: false, items: r.imports || [], older: !!r.older };
+        } catch {
+            this.state.hist = { loaded: true, error: true, items: [], older: false };
+        }
+    }
+    retryImports() {
+        this.state.hist.loaded = false;
+        this.loadImports();
+    }
+    /** The history shows beside the drop zone and the result, not over the
+     *  wide column and check tables. */
+    get showHistory() { return ["upload", "done"].includes(this.state.imp.step); }
+    histAdded(it) {
+        if (it.mode === "punches") {
+            return it.added === 1 ? _t("1 punch") : _t("%s punches", this.fmtN(it.added));
+        }
+        return it.added === 1 ? _t("1 clock record") : _t("%s clock records", this.fmtN(it.added));
+    }
+    histRecords(it) {
+        const parts = [];
+        if (it.created) { parts.push(_t("%s added", this.fmtN(it.created))); }
+        if (it.changed) { parts.push(_t("%s changed", this.fmtN(it.changed))); }
+        return parts.join(" · ");
+    }
+    histSkipped(it) {
+        return it.skipped === 1 ? _t("1 row") : _t("%s rows", this.fmtN(it.skipped));
+    }
+    /** One line for an older import: "312 clock records · 4 skipped". */
+    histLine(it) {
+        const parts = [it.added ? this.histAdded(it) : _t("Nothing added")];
+        if (it.changed) { parts.push(_t("%s changed", this.fmtN(it.changed))); }
+        if (it.skipped) { parts.push(_t("%s skipped", this.fmtN(it.skipped))); }
+        return parts.join(" · ");
+    }
+    histUndone(it) {
+        return _t("Undone by %(who)s on %(when)s", { who: it.undone_by, when: it.undone_when });
+    }
+    undoOpen(it) { return this.state.undo.id === it.id && ["ask", "busy", "loading"].includes(this.state.undo.phase); }
+    undoRefused(it) { return this.state.undo.id === it.id && this.state.undo.phase === "refused"; }
+
+    /** "Undo this import": the server says what would happen, in numbers. */
+    async askUndo(it) {
+        if (this.state.undo.phase === "busy") { return; }
+        this.state.undo = { id: it.id, phase: "loading", lines: [], refusal: "" };
+        try {
+            const r = await this.orm.call(MODEL, "import_undo_preview", [it.id]);
+            this.state.undo = r.ok
+                ? { id: it.id, phase: "ask", lines: r.lines || [], refusal: "" }
+                : { id: it.id, phase: "refused", lines: [], refusal: r.refusal || "" };
+        } catch (e) {
+            this.state.undo = { id: it.id, phase: "refused", lines: [], refusal: this._err(e) };
+        }
+        this._focusUndo();
+    }
+    /** Focus `selector` once the next render has put it on the page (the
+     *  button that was clicked is gone by then, so focus must move on). */
+    _focusSoon(selector, tries = 12) {
+        setTimeout(() => {
+            const el = document.querySelector(selector);
+            if (el) { el.focus(); } else if (tries > 1) { this._focusSoon(selector, tries - 1); }
+        }, 25);
+    }
+    _focusUndo() { this._focusSoon(".pbaf-undo-box [data-undo-focus]"); }
+    cancelUndo() {
+        const id = this.state.undo.id;
+        if (this.state.undo.phase === "busy") { return; }
+        this.state.undo = { id: 0, phase: "", lines: [], refusal: "" };
+        this._focusSoon(`.pbaf-undo-btn[data-batch="${id}"]`);
+    }
+    onUndoKey(ev) {
+        if (ev.key === "Escape") { ev.stopPropagation(); this.cancelUndo(); }
+    }
+    /** "Yes, undo it" — a click handler, so telling the host is safe (W21). */
+    async confirmUndo() {
+        const u = this.state.undo;
+        if (u.phase !== "ask") { return; }
+        u.phase = "busy";
+        try {
+            const r = await this.orm.call(MODEL, "import_undo", [u.id]);
+            this.notif.add([r.message, ...(r.lines || [])].join(" "), { type: "success" });
+            this.state.undo = { id: 0, phase: "", lines: [], refusal: "" };
+            // fix round 2 (F7): the "Done" panel of this same import no longer
+            // says what it added — it says it was undone
+            const res = this.state.imp.result;
+            if (this.state.imp.step === "done" && res && res.batch_id === u.id) {
+                this.state.imp.undoneLines = r.lines || [];
+            }
+            await this.loadImports();
+            // ... and the keyboard stays on the list, on the import just undone
+            this._focusSoon(`.pbaf-imphist .hcard[data-batch="${u.id}"]`);
+            this._changed();
+        } catch (e) {
+            this.state.undo = { id: u.id, phase: "refused", lines: [], refusal: this._err(e) };
+            this._focusUndo();
+        }
     }
 
     /** The kinds of file the importer takes. A READ, safe on mount (W21). */
@@ -1705,6 +1825,7 @@ export class PbAttendanceFlow extends Component {
                 MODEL, "import_commit", [imp.fileB64, imp.fileName, imp.mapping, imp.mode]);
             imp.step = "done";
             this._changed();
+            this.loadImports();
             if (this.isPunches) {
                 this.notif.add(imp.result.message,
                     { type: imp.result.unknown_count ? "warning" : "success" });

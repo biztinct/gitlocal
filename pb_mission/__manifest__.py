@@ -71,6 +71,13 @@ the retired rail items move to the 900 band (W18).
 
 pbim tokens only (the command bar is the deep-indigo `--pbim-primary-dark`, not
 a new navy), Lucide icons through the shared `ic()` registry, flat fills.
+
+1.14.4 (TIMESHEETS stage 4, fix round 1): the Close rail is back to Regular
+hours / Overtime / Bonus hours.
+
+1.14.5 (TIMESHEETS stage 5, on top of stage 4): the Time lens gets
+`onHandOff`, so the Timesheets path-to-payroll strip opens the overtime desk
+and Close in place. The Close labels are unchanged.
 """,
     # 19.0.1.6.0 — IA Cycle 6: the workspace accepts `pb_cmd` on ARRIVAL, so a
     # foreign cockpit can deep link to a lens's own sub-view (Insights' bonus
@@ -80,7 +87,7 @@ a new navy), Lucide icons through the shared `ic()` registry, flat fills.
     # as every other hub in the product already allows — with the dependency
     # running the other way, so the guests name the category by its string.
     # 19.0.1.14.0 — WDGAP S5-B: Close lens section slot `pb_close_lens_section`.
-    'version': '19.0.1.14.4',
+    'version': '19.0.1.14.5',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

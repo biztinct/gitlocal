@@ -12,3 +12,5 @@ from . import attendance_fix
 # TIMESHEETS stage 2: convert to leave, mark as day off, mark as absent
 from . import attendance_day_mark
 from . import attendance_day_actions
+# TIMESHEETS stage 5: every import keeps a record of what it did; undo
+from . import attendance_import_batch

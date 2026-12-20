@@ -28,6 +28,9 @@
     <span t-foreach="measures.slice(0,4)" t-as="m" t-key="m.key"><b t-esc="fmtTotal(state.data.totals, state.data.minutes, m.key)"/> <t t-esc="m.label"/></span>
     <!-- fix round 1 (A1): one number — the Exceptions tab's list for the same days and people -->
     <!-- fix round 2: the number arrives a moment after the grid (its own call) -->
+    <!-- stages 4 + 5 merged: "N days to review" is gone for good; this "N to
+         fix" and the path-to-payroll strip's are the SAME answer (the strip
+         is handed this call's number), so they always read alike -->
     <span class="pbtr-fixcount" title="The same list as the Exceptions tab" t-att-aria-busy="state.data.fix === null ? 'true' : 'false'"><b t-esc="state.data.fix === null ? '…' : (state.data.fix === false ? '–' : state.data.fix)"/> to fix</span>
     <span t-if="state.data.ot_wait" class="pbtr-warning"><b t-esc="state.data.ot_wait"/> <t t-if="state.data.ot_wait === 1">day with overtime to approve</t><t t-else="">days with overtime to approve</t></span>
   </div>

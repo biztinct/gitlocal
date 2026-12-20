@@ -20,7 +20,8 @@ const QUIET = ['leave', 'day_off', 'absent', 'holiday'];
 export class TimeReview extends Component {
     static template = 'pb_time_hub.TimeReview';
     static components = { PbFilterLayout, DaySheet };
-    static props = { view: String, onPerson: Function, onOpenLens: { type: Function, optional: true }, '*': true };
+    static props = { view: String, onPerson: Function, onOpenLens: { type: Function, optional: true },
+        onRange: { type: Function, optional: true }, '*': true };
     setup() {
         this.orm = useService('orm');
         this.notification = useService('notification');
@@ -133,6 +134,7 @@ export class TimeReview extends Component {
                 }
                 this.state.data=data;
                 if (data.fix === null) { this._loadCounts(seq, paging); }
+                else { this._tellRange(data.fix, Object.fromEntries((data.calendar || []).map((d) => [d.date, d.fix || 0]))); }
             }
         } catch(e) { if(seq===this._seq) this.state.error=this._errorText(e, _t('Could not load attendance. Please try again.')); }
         finally { if(seq===this._seq) this.state.busy=false; }
@@ -152,9 +154,25 @@ export class TimeReview extends Component {
         }
         if (seq !== this._seq || !this.state.data) { return; }
         // a failed count must not leave "… to fix" spinning for ever
-        if (!counts) { this.state.data.fix = false; return; }
+        if (!counts) { this.state.data.fix = false; this._tellRange(null, null); return; }
         this.state.data.fix = counts.fix;
         for (const d of this.state.data.calendar || []) { d.fix = counts.days[d.date] || 0; }
+        this._tellRange(counts.fix, counts.days);
+    }
+    /** TIMESHEETS S5 (+ stages 4 + 5 merged): tell the hub which period,
+     *  filters, search and "Show" choice are in view, AND this screen's own
+     *  "N to fix" for them, so the path-to-payroll strip counts the same
+     *  people and shows the same number without asking the engine again. */
+    _tellRange(fix, days) {
+        if (!this.props.onRange) { return; }
+        const q = this.kit.query;
+        const first = days ? (Object.keys(days).filter((d) => days[d] > 0).sort()[0] || false) : false;
+        this.props.onRange(this.range[0], this.range[1], {
+            filters: JSON.parse(JSON.stringify(toRaw(q.filters || {}))),
+            search: q.search || "",
+            focus: this.state.focus || "all",
+            fix: (typeof fix === "number") ? { n: fix, first } : null,
+        });
     }
     _errorText(e, fallback) {
         const msg = e && e.data && e.data.message;

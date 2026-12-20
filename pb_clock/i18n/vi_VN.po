@@ -3052,3 +3052,51 @@ msgstr "Kết nối một máy tính văn phòng và theo dõi các lần tải 
 #: code:addons/pb_clock/static/src/js/connector_settings.js:0
 msgid "Guided Windows setup, secure IT invitations and connection health."
 msgstr "Hướng dẫn cài đặt trên Windows, lời mời an toàn cho bộ phận IT và tình trạng kết nối."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/import_batch.py:0
+msgid "Removed 1 punch."
+msgstr "Đã xoá 1 lượt chấm."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/import_batch.py:0
+msgid "Removed %s punches."
+msgstr "Đã xoá %s lượt chấm."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/import_batch.py:0
+msgid "Removes 1 punch."
+msgstr "Sẽ xoá 1 lượt chấm."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/import_batch.py:0
+msgid "Removes %s punches."
+msgstr "Sẽ xoá %s lượt chấm."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/import_batch.py:0
+msgid "Keeps 1 punch: a clock record that stays uses it."
+msgstr "Giữ 1 lượt chấm: một bản ghi chấm công còn lại đang dùng nó."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/import_batch.py:0
+msgid "Keeps %s punches: clock records that stay use them."
+msgstr "Giữ %s lượt chấm: các bản ghi chấm công còn lại đang dùng chúng."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/import_batch.py:0
+msgid "This import cannot be undone: the clock record of %(name)s on %(day)s also uses punches from another file or clock machine."
+msgstr "Không hoàn tác được lần nhập này: bản ghi chấm công của %(name)s ngày %(day)s còn dùng lượt chấm từ một tệp hoặc máy chấm công khác."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/import_batch.py:0
+msgid "a person"
+msgstr "một người"

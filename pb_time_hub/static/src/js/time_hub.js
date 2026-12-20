@@ -23,6 +23,7 @@ import { WfContextBar } from "@pb_wf_kit/js/wf_context_bar";
 import { WfDrawer } from "@pb_wf_kit/js/wf_drawer";
 import { WfPersonWeek } from "@pb_wf_kit/js/wf_person_week";
 import { WfRibbon } from "@pb_wf_kit/js/wf_ribbon";
+import { dayLabel } from "@pb_wf_kit/js/wf_time_picker";
 import { AttendanceWeekGrid } from "@pb_hr_workforce/js/attendance_weekgrid";
 import { PbAttendanceFlow } from "@pb_attendance_flow/js/pb_attendance_flow";
 import { TimeReview } from "./time_review";
@@ -100,7 +101,16 @@ export class PbTimeHub extends Component {
             // `{}` rather than null: the prop is a typed optional Object, and a
             // stable identity keeps the lens from re-rendering on every tick.
             seed: {},
+            // TIMESHEETS S5: the path-to-payroll strip for the period in view
+            path: null,
+            // the Timeline / Hours grid's own period ({from, to, depts}); the
+            // other tabs show the shared context's week
+            range: null,
+            // fix round 2 (F3): a new answer for the strip is on its way
+            pathBusy: false,
         });
+        this._pathKey = "";
+        this._pathSeq = 0;
 
         // STABLE prop references. Fresh inline arrows / object literals on every
         // render make OWL treat a child's props as changed and recreate it,
@@ -108,7 +118,8 @@ export class PbTimeHub extends Component {
         // Weekly Entry cockpit already had to fix once.
         this._h = {
             onPerson: (id) => this.openPerson(id),
-            onChanged: () => this._loadSummary(),
+            onChanged: async () => { await this._loadSummary(); this._loadPath(true); },
+            onRange: (from, to, depts) => this.setRange(from, to, depts),
             onEscalate: (id) => this.escalate(id),
             onFileCorrection: () => this.fileCorrection(),
             onOpenProfile: () => this.openProfile(),
@@ -116,8 +127,10 @@ export class PbTimeHub extends Component {
         };
 
         // Ribbon follows the context week/department, like every lens.
-        const off = this.ctxSvc.onChange(() => this._loadSummary());
-        onWillUnmount(off);
+        // stages 4 + 5 merged: the strip waits for the badge's answer, so it
+        // shows that same "to fix" without running the engine a second time
+        const off = this.ctxSvc.onChange(async () => { await this._loadSummary(); this._loadPath(); });
+        onWillUnmount(() => { off(); this._pathSeq++; });
 
         // The person drawer is driven ENTIRELY by ctx.personId, so all three
         // doors — a lens avatar, the bar's typeahead, a deep link restoring a
@@ -127,7 +140,173 @@ export class PbTimeHub extends Component {
             () => [this.wf.personId, this.wf.weekStart],
         );
 
-        onWillStart(async () => { await this._loadSummary(); });
+        onWillStart(async () => {
+            await this._loadSummary();
+            // the strip is a READ that never holds the page back (not awaited)
+            this._loadPath();
+        });
+    }
+
+    // ------------------------------------------- S5: path-to-payroll strip
+    get isReview() { return this.state.lens === "timeline" || this.state.lens === "grid"; }
+
+    /** The period AND the filters the strip describes — always those of the
+     *  tab under it (fix round 1, A2): the Timeline / Hours grid's own
+     *  period, filters and search on those tabs; the shared context's week,
+     *  department and picked person elsewhere (what the Exceptions tab reads).
+     *  A picked person narrows the strip on every tab, as it narrows the
+     *  Exceptions badge, so the two never show different numbers. */
+    get pathRange() {
+        const r = this.state.range;
+        if (this.isReview && r) {
+            const person = this.wf.personId || false;
+            // the grid's own "N to fix" covers its whole list, not one
+            // picked person: then the server counts that person itself
+            return { from: r.from, to: r.to,
+                     scope: { ...r.scope, employee_id: person, fix: person ? null : r.fix } };
+        }
+        const ws = this.wf.weekStart;
+        const d = new Date(`${ws}T12:00:00`);
+        d.setDate(d.getDate() + 6);
+        const pad = (n) => String(n).padStart(2, "0");
+        const to = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const s = this.state.summary;
+        // stages 4 + 5 merged: the badge's answer is for exactly this week,
+        // department and person — the strip takes it instead of asking again
+        const same = s && s.week_start === ws && this._summaryFor
+            === `${this.wf.departmentId || false}|${this.wf.personId || false}`;
+        return { from: ws, to, scope: {
+            department_id: this.wf.departmentId || false,
+            employee_id: this.wf.personId || false,
+            fix: same ? { n: s.open_exceptions || 0, first: s.first_day || false } : null,
+        } };
+    }
+
+    /** The Timeline / Hours grid tell the hub their period, filters, search,
+     *  "Show" choice and their own "N to fix" after each load (a READ on
+     *  this side). */
+    setRange(from, to, view) {
+        const scope = { review: true, filters: (view && view.filters) || {},
+                        search: (view && view.search) || "", focus: (view && view.focus) || "all" };
+        const fix = (view && view.fix) || null;
+        const r = this.state.range;
+        const same = r && r.from === from && r.to === to
+            && JSON.stringify(r.scope) === JSON.stringify(scope)
+            && JSON.stringify(r.fix) === JSON.stringify(fix);
+        if (same) { return; }
+        this.state.range = { from, to, scope, fix };
+        if (this.isReview) { this._loadPath(); }
+    }
+
+    async _loadPath(force = false) {
+        // Timeline / Hours grid: wait for the screen to say its period,
+        // filters and "to fix" (setRange) — one strip read, not two.
+        // Fix round 2 (F3): meanwhile the strip shows that it is loading,
+        // never the number of the tab before
+        if (this.isReview && !this.state.range) {
+            this._pathSeq++;            // an answer for the tab before is dropped
+            this._pathKey = "";
+            this.state.pathBusy = !!this.state.path;
+            return;
+        }
+        const r = this.pathRange;
+        if (!r.from) { return; }
+        // a forced reload (something was just fixed) never reuses the grid's
+        // number from before the change (the badge's was just read again)
+        const scope = force && this.isReview ? { ...r.scope, fix: null } : r.scope;
+        const key = `${r.from}|${r.to}|${JSON.stringify(scope)}`;
+        if (!force && key === this._shownKey) {
+            // the strip already shows exactly this answer
+            this._pathKey = key;
+            this._pathSeq++;
+            this.state.pathBusy = false;
+            return;
+        }
+        if (!force && key === this._pathKey) { return; }
+        this._pathKey = key;
+        const seq = ++this._pathSeq;
+        this.state.pathBusy = !!this.state.path;
+        try {
+            const data = await this.orm.call(MODEL, "get_payroll_path",
+                [r.from, r.to, scope]);
+            if (seq === this._pathSeq) {
+                this.state.path = data;
+                this._shownKey = key;
+                this.state.pathBusy = false;
+            }
+        } catch (e) {
+            // a strip that cannot load never takes the tabs down with it
+            if (seq === this._pathSeq) {
+                this.state.path = null;
+                this._pathKey = this._shownKey = "";
+                this.state.pathBusy = false;
+            }
+            console.warn("Time hub: payroll path unavailable", e);
+        }
+    }
+
+    /** The strip's steps; while a new answer is on its way (fix round 2, F3)
+     *  each shows "–" and no tick, so an old number never shows on a new tab. */
+    get pathSteps() {
+        const steps = (this.state.path && this.state.path.steps) || [];
+        if (!this.state.pathBusy) { return steps; }
+        return steps.map((s) => (s.hidden ? s : { ...s, value: "–", done: false }));
+    }
+    /** The step to do next ("" while loading). */
+    get pathCurKey() {
+        const p = this.state.path;
+        return p && !this.state.pathBusy ? (p.current || "") : "";
+    }
+    /** The one step a phone shows: the current one, else the last step the
+     *  reader may see (never a "Managers only" step). */
+    get pathPhoneKey() {
+        const p = this.state.path;
+        if (!p) { return ""; }
+        if (p.current) { return p.current; }
+        const shown = this.pathSteps.filter((s) => !s.hidden);
+        return shown.length ? shown[shown.length - 1].key : "";
+    }
+    get pathCurrent() {
+        const p = this.state.path;
+        return (p && this.pathSteps.find((s) => s.key === p.current)) || null;
+    }
+    /** The strip's "to fix" for what is on screen, or null while unknown. */
+    get pathFix() {
+        if (!this.state.path || this.state.pathBusy) { return null; }
+        const s = this.pathSteps.find((x) => x.key === "exceptions");
+        return s && !s.hidden && typeof s.n === "number" ? s.n : null;
+    }
+    /** "Mon 14 Dec – Sun 20 Dec": the period the steps describe. */
+    get pathLabel() {
+        const p = this.state.path;
+        if (!p) { return ""; }
+        const cross = p.date_from.slice(0, 4) !== p.date_to.slice(0, 4);
+        return `${dayLabel(p.date_from, cross)} – ${dayLabel(p.date_to, cross)}`;
+    }
+
+    /** A step's door: a hub tab, or a Workforce screen (overtime desk,
+     *  Close & send to payroll). A click handler only (W21). */
+    openStep(step) {
+        const link = step && step.link;
+        if (!link) { return; }
+        if (link.lens) {
+            if (link.lens === "exceptions" && link.day) {
+                // the Exceptions tab shows the week of the first day to fix
+                this.ctxSvc.set({ day: link.day });
+            }
+            this.setLens(link.lens);
+            return;
+        }
+        if (link.shell) {
+            if (link.day) { this.ctxSvc.set({ day: link.day }); }
+            if (this.props.onHandOff) {
+                this.props.onHandOff(link.shell);
+                return;
+            }
+            this.actionService.doAction("pb_mission.action_pb_workforce", {
+                additionalContext: { pb_shell_lens: link.shell },
+            }).catch((e) => console.warn("Time hub: Workforce is not installed", e));
+        }
     }
 
     ic(n, s = 15) { return ic(n, s); }
@@ -207,6 +386,11 @@ export class PbTimeHub extends Component {
     }
 
     lensCount(key) {
+        // fix round 2 (F7): on the Timeline / Hours grid the Exceptions badge
+        // says the strip's number — the people the grid shows, with its own
+        // filters and search — so one screen never shows two "to fix" numbers;
+        // nothing while that number is loading
+        if (key === "exceptions" && this.isReview) { return this.pathFix || 0; }
         const counts = (this.state.summary && this.state.summary.lens_counts) || {};
         return counts[key] || 0;
     }
@@ -258,8 +442,15 @@ export class PbTimeHub extends Component {
         // leaving Exceptions by any door (tab, ribbon, a lens link) drops
         // the one-day narrowing, so coming back shows the whole week
         if (this.state.lens === "exceptions") { this._dropOnlyDay(); }
+        const wasReview = this.isReview;
         this.state.lens = key;
+        // fix round 2 (F3): the Timeline / Hours grid mount again and say
+        // their own period, filters and count once loaded; until then nothing
+        // from before may stand in for them. (Between the two the screen is
+        // kept, with the same data: its answer still holds.)
+        if (this.isReview && !wasReview) { this.state.range = null; }
         try { window.localStorage.setItem(LENS_KEY, key); } catch { /* private mode */ }
+        this._loadPath();
     }
 
     // -------------------------------------------------------------- data
@@ -269,11 +460,15 @@ export class PbTimeHub extends Component {
             // by the same pin, so an unfiltered summary would badge the tab
             // with the whole week's count above a queue showing one person's
             // (P1b §2.4).
-            this.state.summary = await this.orm.call(MODEL, "get_hub_summary", [
+            const asked = `${this.wf.departmentId || false}|${this.wf.personId || false}`;
+            const summary = await this.orm.call(MODEL, "get_hub_summary", [
                 this.wf.departmentId || false, this.wf.weekStart,
                 this.wf.personId || false,
             ]);
+            this._summaryFor = asked;
+            this.state.summary = summary;
         } catch (e) {
+            this._summaryFor = "";
             // A ribbon that cannot load must never take the hub down with it —
             // the lenses below it are the actual work surface.
             this.state.summary = null;
@@ -283,7 +478,16 @@ export class PbTimeHub extends Component {
 
     get ribbon() {
         const s = this.state.summary;
-        if (!s || !s.ribbon || !(s.open_exceptions || s.ribbon.extra)) { return null; }
+        if (!s || !s.ribbon) { return null; }
+        if (this.state.path) {
+            // fix round 1 (A2): the strip already says how many exceptions
+            // there are to fix; the banner stays only for what the strip does
+            // not say (time-clock alerts)
+            if (!s.ribbon.extra) { return null; }
+            return { tone: "amber", text: s.ribbon.extra_text || s.ribbon.text,
+                     lens: s.ribbon.extra_lens || s.ribbon.lens };
+        }
+        if (!(s.open_exceptions || s.ribbon.extra)) { return null; }
         return s.ribbon;
     }
 

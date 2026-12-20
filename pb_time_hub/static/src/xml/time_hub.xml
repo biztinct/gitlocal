@@ -17,6 +17,34 @@
                         features="{ department: state.lens !== 'timeline' and state.lens !== 'grid', week: state.lens !== 'timeline' and state.lens !== 'grid', person: false, search: state.lens !== 'timeline' and state.lens !== 'grid' }"/>
         </div>
 
+        <!-- TIMESHEETS S5: path to payroll for the period in view. Each step is
+             a door to the screen that clears it; a step the reader cannot
+             open is shown without one. On a phone only the current step shows. -->
+        <nav t-if="pathSteps.length" aria-label="Path to payroll"
+             t-att-aria-busy="state.pathBusy ? 'true' : undefined"
+             t-attf-class="pbpath {{ state.path.current or state.pathBusy ? '' : 'is-all-done' }} {{ state.pathBusy ? 'is-busy' : '' }}">
+          <span class="pbpath__per" t-esc="pathLabel"/>
+          <ol class="pbpath__steps">
+            <li t-foreach="pathSteps" t-as="s" t-key="s.key"
+                t-attf-class="pbpath__st {{ s.done ? 'is-done' : '' }} {{ s.hidden ? 'is-hidden' : '' }} {{ pathCurKey === s.key ? 'is-cur' : '' }} {{ pathPhoneKey === s.key ? 'is-phone' : '' }}">
+              <t t-tag="s.link ? 'button' : 'span'"
+                 t-att-type="s.link ? 'button' : undefined"
+                 t-attf-class="pbpath__b {{ s.link ? '' : 'is-static' }}"
+                 t-att-aria-current="pathCurKey === s.key ? 'step' : undefined"
+                 t-on-click="() => this.openStep(s)">
+                <span class="pbpath__num" aria-hidden="true">
+                  <t t-if="s.done" t-out="ic('check', 11)"/>
+                  <t t-else="" t-esc="s_index + 1"/>
+                </span>
+                <span class="pbpath__t">
+                  <span class="pbpath__l" t-esc="s.label"/>
+                  <span class="pbpath__v" t-esc="s.value"/>
+                </span>
+              </t>
+            </li>
+          </ol>
+        </nav>
+
         <!-- lens tabs -->
         <div class="pbtimehub-lens" role="tablist" data-coach="wf-time">
           <button t-foreach="lenses" t-as="l" t-key="l.key"
@@ -41,7 +69,8 @@
       <div class="pbtimehub-body" >
 
         <div class="pbtimehub-lensbody" t-if="state.lens === 'timeline' or state.lens === 'grid'">
-          <TimeReview view="state.lens" onPerson="_h.onPerson" onOpenLens="_h.onOpenLens"/>
+          <TimeReview view="state.lens" onPerson="_h.onPerson" onOpenLens="_h.onOpenLens"
+                      onRange="_h.onRange"/>
         </div>
 
         <!-- Exceptions — the Attendance Control board + composer, embedded.

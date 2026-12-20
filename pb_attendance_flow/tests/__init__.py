@@ -10,3 +10,5 @@ from . import test_fix_on_row
 from . import test_fix_route
 # TIMESHEETS stage 2: Convert to leave, Mark as day off, Mark as absent
 from . import test_day_actions
+# TIMESHEETS stage 5: undo the last import
+from . import test_import_undo

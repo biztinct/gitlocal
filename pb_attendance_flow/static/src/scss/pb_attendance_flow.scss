@@ -356,7 +356,9 @@
              b { font-size: 22px; font-weight: 800; } span { color: var(--muted); font-size: 12px; }
              &.ok b { color: var(--green); } &.bad b { color: var(--rose); } } }
     .pbaf-valtable { max-height: 420px; overflow-y: auto; padding: 8px; }
-    .vr { display: grid; grid-template-columns: auto 46px 1.2fr 100px 2fr; align-items: center;
+    // fix round 1: was `.vr`, which is also the page's vertical-rule helper
+    // (24 px wide, faded): the rows rendered squashed and pale
+    .pbaf-vrow { display: grid; grid-template-columns: auto 46px 1.2fr 100px 2fr; align-items: center;
         gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--pbim-line-2, #F1F5F9);
         font-size: 12.5px;
         .pill { color: var(--green); } &.bad .pill { color: var(--rose); }
@@ -400,6 +402,56 @@
     .pbaf-map .mhs { color: var(--muted); font-size: 12.5px; margin: -6px 0 12px; }
     .pbaf-map .maprow .tg { text-transform: none; }
     .pbaf-steprail .s { text-transform: none; }
+
+    // ---------------------------- TIMESHEETS S5: recent imports + undo
+    .pbaf-impgrid { display: block;
+        &.two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+        @media (max-width: 980px) { &.two { grid-template-columns: 1fr; } } }
+    .pbaf-impmain { min-width: 0; }
+    .pbaf-imphist {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+        box-shadow: var(--sh); padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px;
+        .hh { margin: 0; font-size: 13px; font-weight: 800; color: var(--pbim-text, #1B1733); }
+        .hload, .hempty { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px;
+                          flex-wrap: wrap; }
+        .hcard { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 11px;
+                 display: flex; flex-direction: column; gap: 8px; background: #fff;
+                 &:not(.first) { border-style: solid; padding: 8px 11px; gap: 4px; }
+                 &.first { border-color: var(--p); box-shadow: 0 0 0 3px var(--soft); }
+                 // fix round 2 (F7): focus lands here after an undo
+                 &:focus-visible { outline: 2px solid var(--p); outline-offset: 2px; }
+                 &.first.undone { border-color: var(--line); box-shadow: none; } }
+        .hrow { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+        .hi { color: var(--p); margin-top: 1px; flex: none; }
+        .undone .hi { color: var(--muted); }
+        .hf { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+        .hname { font-weight: 700; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hwho { color: var(--muted); font-size: 11.5px; }
+        .hdl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
+               > div { display: flex; flex-direction: column; min-width: 0; }
+               dt { font-size: 11px; font-weight: 600; color: var(--muted); }
+               dd { margin: 0; font-size: 12.5px; font-weight: 700; } }
+        .hline { color: var(--muted); font-size: 11.5px; padding-left: 24px; }
+        .hnote { font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 2px;
+                 .hsub { color: var(--muted); } }
+        .pbaf-undo-btn { align-self: flex-start; }
+        .hfoot { margin: 2px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+        .pbaf-btn:focus-visible { outline: 2px solid var(--p); outline-offset: 2px; }
+    }
+    .pbaf-hpill { flex: none; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px;
+        // green on white with a soft green edge: 5.0:1 (green on the soft
+        // green fill is only 4.4:1)
+        background: var(--pbim-surface, #fff); color: var(--green);
+        box-shadow: inset 0 0 0 1px rgba(46, 125, 79, .35);
+        &.undone { background: var(--pbim-slate-soft, #EEF1F5); color: var(--pbim-text, #1B1733); } }
+    .pbaf-undo-box { border-radius: var(--r-sm); padding: 10px 11px; font-size: 12.5px;
+        &.ask { background: var(--amber-s); border: 1px solid rgba(180, 83, 9, .25);
+                .uq { font-weight: 800; margin-bottom: 4px; color: var(--pbim-text, #1B1733); }
+                .ul { margin: 0 0 3px; color: var(--pbim-text, #1B1733); }
+                .ub { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; flex-wrap: wrap; } }
+        &.refused { display: flex; align-items: flex-start; gap: 8px; background: var(--rose-s);
+                    color: var(--pbim-pink, #BE185D); border: 1px solid rgba(220, 38, 104, .25);
+                    .ul { flex: 1; } > span:first-child { margin-top: 1px; } } }
 
     // the punch check — the import's hero moment
     .pbaf-pp { animation: pbaf-rise .28s ease-out; }

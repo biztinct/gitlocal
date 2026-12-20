@@ -83,8 +83,8 @@ MANIFESTS = {
                 'key': 'queue',
                 'derived': True,
                 'column': {
-                    'en': 'Approval queue',
-                    'vi': 'Hàng chờ duyệt',
+                    'en': 'Overtime requests',
+                    'vi': 'Yêu cầu làm thêm giờ',
                 },
                 'target': ':root .pbot-queuepanel .panel-h .ttl',
                 'anchor': 'wf-overtime',

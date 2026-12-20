@@ -112,7 +112,7 @@
                nonce is what makes a repeated hand-off unambiguous. -->
           <div class="pbms-lens" t-if="state.lens === 'time'">
             <PbTimeHub t-key="'lens-time-' + state.timeNonce" embedded="true"
-                       action="state.timeArrival"/>
+                       action="state.timeArrival" onHandOff="_h.onHandOff"/>
           </div>
 
           <div class="pbms-lens" t-if="state.lens === 'timeoff'">

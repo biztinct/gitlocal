@@ -1351,6 +1351,12 @@ msgid "Overtime Requests"
 msgstr "Yêu cầu làm thêm giờ"
 
 #. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Overtime requests"
+msgstr "Yêu cầu làm thêm giờ"
+
+#. module: pb_hr_workforce
 #: model_terms:ir.ui.view,arch_db:pb_hr_workforce.view_overtime_config_form
 msgid "Overtime Rule"
 msgstr "Quy tắc làm thêm giờ"

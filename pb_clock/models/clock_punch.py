@@ -96,6 +96,11 @@ class PbClockPunch(models.Model):
                                     index=True)
     note = fields.Char()
     work_day = fields.Date(string='Work day', index=True)
+    # TIMESHEETS S5: the punch file that brought this punch (set once, at
+    # create, by the upload; a machine's own punches have none). A repeat of a
+    # punch already on record is never created, so it never gets one.
+    import_batch_id = fields.Many2one('pb.attendance.import.batch', readonly=True,
+                                      index=True, ondelete='set null', copy=False)
 
     _dedup_key_uniq = models.Constraint(
         'UNIQUE(dedup_key)', 'This punch is already on record.')

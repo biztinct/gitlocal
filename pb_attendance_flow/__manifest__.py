@@ -110,9 +110,46 @@ to the next row after an action. New field `pb.attendance.day.mark.via`.
 1.9.2 (TIMESHEETS stage 4): the Exceptions lens takes a single day from the
 host (`seed.only_day`, the day sheet's "Fix on Exceptions") and shows it as a
 clearable chip ("Mon 14 Dec only"); another week drops it.
+
+1.10.0 (TIMESHEETS stage 5): every import keeps a record
+(`pb.attendance.import.batch` + lines: what it created, what it changed and
+the values before; `hr.attendance.pb_import_batch_id`). The Import tab lists
+recent imports and offers "Undo this import" on the latest one per company:
+a plain-numbers preview, then one transaction that removes what the import
+added and puts back what it changed. Refused in one sentence when the day is
+closed for payroll, the import is not the latest, already undone, or the
+reader is not an attendance / HR / payroll officer of that company; records
+changed since, or that a fix, approved overtime or an approved week depends
+on, are left and counted.
+
+1.10.1 (TIMESHEETS stage 5, fix round 1): a record the import's pairing
+DELETED is kept whole on the import and an undo puts it back under its own id
+(or refuses, naming the day); a day whose pay is confirmed or paid refuses
+("closed" and "sent to payroll" said apart); a draft payslip adds "Pay for
+<month> must be calculated again."; overtime approved before the import no
+longer blocks; a record deleted since is told; a malformed id gets a sentence;
+`_open_exceptions` is the one "to fix" answer the tab, badge and strip share;
+the import check rows no longer clash with the page's `.vr` helper.
+
+1.10.2 (TIMESHEETS stages 4 + 5 merged): stage 4's 1.9.3 / 1.9.4 (the
+exception engine takes the caller's paid holidays, read once) and stage 5's
+1.10.x together. `_open_exceptions` takes those holidays too and a `within`
+group of people (filtered before the 400-person cap, and uncapped, so a
+screen's own people are counted in full); the Hours grid's statuses, its
+"N to fix", the Timeline tiles, the tab, the badge and the strip all count
+through it.
+
+1.10.3 (TIMESHEETS stage 5, fix round 2): `_open_exceptions` always counts
+in full — the 400-person cap is a limit of the Exceptions LIST only, which
+says how many to fix it leaves out (F2). An undo runs in one savepoint; a
+restored record's overtime figures are worked out again and it gets back the
+import it belonged to (F1). "Pay for … must be calculated again." only when a
+draft payslip was worked out from clock hours (F6). After an undo the Done
+panel says the import was undone, focus stays on the import list, and the
+standing rule line under the list is gone (F7).
 """,
     'post_init_hook': 'post_init_hook',
-    'version': '19.0.1.9.4',
+    'version': '19.0.1.10.3',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -70,4 +70,20 @@
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
+    <!-- TIMESHEETS S5: the record of each import (and its undo). Read-only
+         for the HR / payroll groups, company-scoped; written only by the
+         importers and the undo, both sudo after their own checks. -->
+    <record id="import_batch_rule_company" model="ir.rule">
+        <field name="name">Attendance import: company</field>
+        <field name="model_id" ref="model_pb_attendance_import_batch"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="import_line_rule_company" model="ir.rule">
+        <field name="name">Attendance import record: company</field>
+        <field name="model_id" ref="model_pb_attendance_import_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('batch_id.company_id', 'in', company_ids)]</field>
+    </record>
+
 </odoo>

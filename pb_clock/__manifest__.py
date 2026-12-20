@@ -33,8 +33,28 @@ WHAT THIS MODULE ADDS
 
 The hours then travel the road that already exists: the weekly timesheet, its
 approval, and the pay run.
+
+1.7.0 (TIMESHEETS stage 5): a punch file is an import that can be undone.
+Each punch carries `import_batch_id`; pairing notes on the import the clock
+records it creates or changes (with the values before). Undo removes the
+file's punches (keeping any a remaining record uses) and pairs the people
+again.
+
+1.7.1 (TIMESHEETS stage 5, fix round 1): everything pairing does BECAUSE of a
+punch file belongs to that file's import — records it deletes (kept whole),
+creates or changes, and the state of every older punch it moves
+(`pb.clock.import.punch`) — so the undo puts it all back exactly, without a
+second pairing run.
+
+1.7.2 (TIMESHEETS stage 5, fix round 2, F1): new punches from several sources
+at once (two files before the job ran; a file and a door machine; a number
+set by HR, then a new file) are paired one source at a time, in the order
+they arrived, so each import notes only what its own punches did — undoing
+the later one gives back exactly what the earlier one left. An undo that
+would leave another file's or machine's punch counted on a record that is
+gone is refused, naming the person and the day.
 """,
-    'version': '19.0.1.6.5',
+    'version': '19.0.1.7.2',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

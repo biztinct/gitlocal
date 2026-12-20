@@ -14,3 +14,4 @@ access_clock_connector_manager,clock connector manager,model_pb_clock_connector,
 access_clock_connector_event_officer,clock connector_event officer,model_pb_clock_connector_event,hr_attendance.group_hr_attendance_officer,1,0,0,0
 access_clock_connector_event_manager,clock connector_event manager,model_pb_clock_connector_event,hr_attendance.group_hr_attendance_manager,1,1,0,0
 access_clock_connector_pair,clock connector pairing,model_pb_clock_connector_pair,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_pb_clock_import_punch_system,pb.clock.import.punch system,model_pb_clock_import_punch,base.group_system,1,0,0,0

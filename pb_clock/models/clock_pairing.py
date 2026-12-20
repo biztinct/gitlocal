@@ -51,6 +51,9 @@ _OLDEST = datetime(2015, 1, 1)
 _ACTIVE = ('matched', 'paired', 'middle', 'held', 'ignored_duplicate_tap')
 _OFFICER_GROUP = 'hr_attendance.group_hr_attendance_officer'
 _RUNS_PARAM = 'pb_clock.pair_runs'
+# TIMESHEETS S5: the values of a clock record pairing writes, as an import
+# notes them (and an undo puts them back)
+_NOTED = ('check_in', 'check_out', 'pb_clock_auto_closed')
 
 
 def _AUTO_CLOSED_NOTE():
@@ -352,8 +355,34 @@ class PbClockPairing(models.AbstractModel):
         punches = Punch.search([
             ('employee_id', '=', emp.id), ('state', 'in', _ACTIVE),
             ('punch_utc', '>=', t0)], order='punch_utc, id')
+        skip = set(self.env.context.get('pb_pair_skip') or ())
+        if skip:
+            punches = punches.filtered(lambda p: p.id not in skip)
         if not punches:
             return
+        # TIMESHEETS S5 fix round 2 (F1): new punches from SEVERAL sources at
+        # once (two files uploaded before the job ran; a file plus a door
+        # machine; numbers set by HR, then a new file) are paired one source
+        # at a time, in the order they arrived — exactly as if the job had
+        # run between them. Each import then notes only what ITS punches
+        # changed, so undoing the later one gives back the state the earlier
+        # one left, and never removes the earlier one's days.
+        arrivals = self._arrivals(punches)
+        if len(arrivals) > 1:
+            for i, group in enumerate(arrivals):
+                later = set()
+                for other in arrivals[i + 1:]:
+                    later |= set(other.ids)
+                start = t_from if i == 0 else min(group.mapped('punch_utc'))
+                self.with_context(pb_pair_skip=sorted(skip | later))._pair_employee(
+                    emp, start, summary)
+            return
+        # TIMESHEETS S5 fix round 1 (A1): when this recompute runs because a
+        # punch file brought new punches, EVERYTHING it does to this person —
+        # records created, changed or deleted, other punches moved — belongs
+        # to that import, so its undo can put it all back
+        batches = self._import_batches(punches)
+        self = self.with_context(pb_import_noting=batches.ids)
 
         # double taps, then anchor + span
         kept, taps = [], []          # taps: (punch, kept partner)
@@ -422,6 +451,16 @@ class PbClockPairing(models.AbstractModel):
                 continue
             try:
                 with self.env.cr.savepoint():
+                    # A1: kept whole on the import first (same savepoint: a
+                    # delete that fails leaves no note behind) — and the
+                    # older punches that point at it, BEFORE the delete
+                    # clears their link
+                    noting = self.env.context.get('pb_import_noting')
+                    if noting:
+                        self._noting_batches()._note_deleted(row)
+                        for p in Punch.search([('attendance_id', '=', row.id)]):
+                            if p.import_batch_id.id not in noting:
+                                self.env['pb.clock.import.punch']._remember(noting, p)
                     row.unlink()
             except Exception as exc:  # noqa: BLE001
                 _logger.info("pb_clock: kept device row %s: %s", row.id, exc)
@@ -465,12 +504,18 @@ class PbClockPairing(models.AbstractModel):
         day = stale._pb_local_day(cache)
         if not day or day >= first['date'] or self._guards(emp, {day}).get(day):
             return False
+        batches = self._noting_batches()
+        before = {k: stale[k] for k in _NOTED} if batches else None
         try:
             with self.env.cr.savepoint():
                 stale.write({'check_out': stale.check_in, 'pb_clock_auto_closed': True})
         except Exception as exc:  # noqa: BLE001 — the new day is then held
             _logger.info("pb_clock: could not close open day %s: %s", stale.id, exc)
             return False
+        if batches:
+            # TIMESHEETS S5: the file's later day closed this one; an undo of
+            # the file opens it again
+            batches._note_changed(stale, before, keys=_NOTED)
         for p in self.env['pb.clock.punch'].search([('attendance_id', '=', stale.id)]):
             self._apply(p, {'note': _AUTO_CLOSED_NOTE()})
         return True
@@ -539,11 +584,43 @@ class PbClockPairing(models.AbstractModel):
         return False
 
     @api.model
+    def _arrivals(self, punches):
+        """TIMESHEETS S5 fix round 2 (F1): the punches being paired for the
+        first time (`matched`), one recordset per source — an import, or no
+        import (a door machine) — in the order they reached the ledger."""
+        groups = {}
+        for p in punches:
+            if p.state == 'matched':
+                groups.setdefault(p.import_batch_id.id or 0, []).append(p.id)
+        Punch = self.env['pb.clock.punch']
+        return [Punch.browse(ids) for ids in sorted(groups.values(), key=min)]
+
+    @api.model
+    def _import_batches(self, punches):
+        """TIMESHEETS S5: the punch file whose punches are being paired for
+        the first time in this pass (a punch the run just matched; one file
+        per pass since fix round 2). What the pairing creates or changes for
+        it is noted on that import, so it can be undone."""
+        ids = {p.import_batch_id.id for p in punches
+               if p.import_batch_id and p.state == 'matched'}
+        return self.env['pb.attendance.import.batch'].sudo().browse(sorted(ids))
+
+    @api.model
+    def _noting_batches(self):
+        """The imports this person's recompute runs for (see `_pair_employee`);
+        an empty recordset when it runs for no import."""
+        return self.env['pb.attendance.import.batch'].sudo().browse(
+            self.env.context.get('pb_import_noting') or [])
+
+    @api.model
     def _write_day(self, emp, d, summary):
         """Create / update the day's device row. A plain reason on refusal."""
         Att = self.env['hr.attendance'].sudo()
         vals = {'check_in': d['ci'], 'check_out': d['co'] or False,
                 'pb_clock_auto_closed': bool(d.get('auto'))}
+        batches = self._noting_batches()
+        before = ({k: d['row'][k] for k in _NOTED} if batches and d['row'] else None)
+        created = changed = False
         try:
             with self.env.cr.savepoint():
                 row = d['row']
@@ -552,13 +629,19 @@ class PbClockPairing(models.AbstractModel):
                     if diff:
                         row.write(diff)
                         summary['paired_days'] += 1
+                        changed = True
                 else:
                     d['row'] = Att.create(dict(vals, employee_id=emp.id,
                                                pb_entry_source='device'))
                     summary['paired_days'] += 1
+                    created = True
         except Exception as exc:  # noqa: BLE001 — refusal → held, never a crash
             d['row'] = d['row'].exists() if d['row'] else d['row']
             return self._plain_refusal(exc)
+        if batches and created:
+            batches._note_created(d['row'], keys=_NOTED)
+        elif batches and changed:
+            batches._note_changed(d['row'], before, keys=_NOTED)
         return False
 
     @api.model
@@ -604,5 +687,10 @@ class PbClockPairing(models.AbstractModel):
             if (cur or False) != (v or False):
                 diff[k] = v
         if diff:
+            noting = self.env.context.get('pb_import_noting')
+            if noting and punch.import_batch_id.id not in noting:
+                # A1: a punch from before these files is about to move —
+                # keep where it was, so their undo puts it back exactly
+                self.env['pb.clock.import.punch']._remember(noting, punch)
             punch.write(diff)
         return bool(diff)

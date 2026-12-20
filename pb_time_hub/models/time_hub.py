@@ -150,9 +150,8 @@ class PbTimeHub(models.AbstractModel):
         dt = df + timedelta(days=6)
 
         Flow = self.env['pb.attendance.flow']
-        emps, truncated = Flow._cohort(df, dt, department_id, employee_id)
-        rows = self.env['pb.attendance.exception.engine']._get_exceptions(
-            emps, df, dt) if emps else []
+        # the ONE "to fix" answer the Exceptions tab and the strip share
+        rows, emps, truncated = Flow._open_exceptions(df, dt, department_id, employee_id)
 
         by_kind = {}
         for r in rows:
@@ -207,6 +206,10 @@ class PbTimeHub(models.AbstractModel):
         if extra:
             phrase = ' · '.join(e['text'] for e in extra)
             ribbon['extra'] = sum(int(e['n']) for e in extra)
+            # TIMESHEETS S5 fix round 1: the strip already says the
+            # exceptions count, so the hub shows the banner for these alone
+            ribbon['extra_text'] = phrase
+            ribbon['extra_lens'] = extra[0].get('lens') or 'exceptions'
             if total:
                 ribbon['text'] = '%s · %s' % (text, phrase)
             else:
@@ -217,6 +220,9 @@ class PbTimeHub(models.AbstractModel):
             'week_start': df.isoformat(),
             'week_end': dt.isoformat(),
             'open_exceptions': total,
+            # stages 4 + 5 merged: handed to the strip with `total`, so the
+            # strip shows this same answer without running the engine again
+            'first_day': min((str(r['date']) for r in rows if r.get('date')), default=False),
             'by_kind': by_kind,
             'truncated': truncated,
             'ribbon': ribbon,

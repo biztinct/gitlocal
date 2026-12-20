@@ -20,8 +20,8 @@ MANIFESTS = {
         'model': None,
         'templates': [_XML, _JS, _CLOCK_JS, _CLOCK_IMPORT],
         'purpose': {
-            'en': 'Choose a week, fortnight or month to review attendance. Timeline groups the hours by date. Hours grid lets you follow one person across the period. Open Exceptions to check why a day needs attention.',
-            'vi': 'Bạn chọn một tuần, hai tuần hoặc một tháng để kiểm tra chấm công. Dòng thời gian nhóm số giờ theo ngày. Bảng giờ làm giúp bạn theo dõi một người trong cả kỳ. Mở Ngoại lệ để xem vì sao một ngày cần kiểm tra.',
+            'en': 'Choose a week, fortnight or month to review attendance. Timeline groups the hours by date. Hours grid lets you follow one person across the period. Open Exceptions to check why a day needs attention. The line of five steps at the top shows how far the period is from payroll, for the same people as the tab below it; press a step to go where it is done. A step you cannot open says Managers only.',
+            'vi': 'Bạn chọn một tuần, hai tuần hoặc một tháng để kiểm tra chấm công. Dòng thời gian nhóm số giờ theo ngày. Bảng giờ làm giúp bạn theo dõi một người trong cả kỳ. Mở Ngoại lệ để xem vì sao một ngày cần kiểm tra. Dòng năm bước ở trên cùng cho biết kỳ này còn cách tính lương bao xa, cho đúng những người mà tab bên dưới đang hiện; bấm vào một bước để đến nơi làm bước đó. Bước nào bạn không mở được sẽ ghi Chỉ dành cho quản lý.',
         },
         'path': {'tag': 'pb_workforce', 'lens': 'time'},
         'before': [
@@ -305,7 +305,14 @@ MANIFESTS = {
                           "from a time clock. Then you tell the system which column holds what. "
                           "At Check you see what the file holds before anything is saved. Only "
                           "the last press adds the hours.\n\nTimes in the file are read as each "
-                          "person's local time.",
+                          "person's local time.\n\nRecent imports, beside the file box, lists "
+                          "each import: who, when, the file and the rows added and skipped. "
+                          "The latest one has Undo this import. It first tells you in numbers "
+                          "what it will do, then removes the clock records the file added and "
+                          "puts back any it changed or removed, also those a time-clock file "
+                          "joined to another day. Records someone changed afterwards stay, "
+                          "and it says how many. Undo is refused when pay for those days is "
+                          "already confirmed or paid, or the days are closed.",
                     'vi': "Tab Nhập đưa giờ làm vào từ một tệp, để không ai phải gõ tay. Có bốn "
                           "bước: Tải lên, Cột, Kiểm tra và Hoàn tất.\n\nTrước tiên bạn chọn loại "
                           "tệp. Ngày công là tệp CSV hoặc Excel, mỗi người mỗi ngày một dòng: "
@@ -314,14 +321,23 @@ MANIFESTS = {
                           "hệ thống biết cột nào chứa thông tin gì. Ở bước Kiểm tra, bạn thấy "
                           "trong tệp có gì trước khi bất cứ thứ gì được lưu. Chỉ lần bấm cuối "
                           "cùng mới thêm giờ làm vào.\n\nGiờ trong tệp được hiểu theo giờ địa "
-                          "phương của từng người.",
+                          "phương của từng người.\n\nPhần Các lần nhập gần đây, cạnh ô tải tệp, "
+                          "liệt kê từng lần nhập: ai nhập, lúc nào, tệp nào, bao nhiêu dòng được "
+                          "thêm và bị bỏ qua. Lần gần nhất có nút Hoàn tác lần nhập này. Trước "
+                          "hết nút cho bạn biết bằng con số những gì sẽ xảy ra, rồi xoá các bản "
+                          "ghi chấm công tệp đã thêm và trả lại như cũ những bản ghi tệp đã đổi "
+                          "hoặc đã xoá, kể cả những bản ghi mà tệp máy chấm công đã gộp sang "
+                          "ngày khác. Bản ghi nào có người sửa sau đó thì được giữ nguyên, và "
+                          "nút cho biết có bao nhiêu bản ghi như vậy. Không thể hoàn tác khi "
+                          "lương của những ngày đó đã được xác nhận hoặc đã trả, hoặc các ngày "
+                          "đó đã chốt.",
                 },
                 'example': {
                     'en': "You upload a file with 250 rows, one per person per day for the week "
                           "of 7 December 2026. The system guesses the columns, and you press "
                           "Check the file. It shows 248 valid and 2 flagged, because those two "
                           "rows have no date. You press Import 248 rows. The last screen says "
-                          "248 punches imported and 2 skipped of 250 rows.",
+                          "248 clock records added and 2 skipped of 250 rows.",
                     'vi': "Bạn tải lên một tệp có 250 dòng, mỗi người mỗi ngày một dòng cho tuần "
                           "bắt đầu 7/12/2026. Hệ thống tự đoán các cột, và bạn bấm Kiểm tra tệp. "
                           "Kết quả là 248 dòng hợp lệ và 2 dòng bị gắn cờ, vì hai dòng đó không "
@@ -332,12 +348,16 @@ MANIFESTS = {
                 'note': {
                     'en': "Loading a second file to correct the first. A row whose hours overlap "
                           "hours already recorded for that person is skipped, so nothing is "
-                          "counted twice, but nothing is corrected either. To change a day that "
-                          "is already there, send a correction.",
+                          "counted twice, but nothing is corrected either. If the first file was "
+                          "wrong, press Undo this import on it while it is still the latest and "
+                          "its days are not closed or paid, then load the right file. To change "
+                          "one day that is already there, send a correction.",
                     'vi': "Nạp một tệp thứ hai để sửa tệp đầu. Dòng nào có giờ trùng với giờ đã "
                           "ghi cho người đó sẽ bị bỏ qua, nên không có gì bị tính hai lần, nhưng "
-                          "cũng không có gì được sửa. Muốn thay đổi một ngày đã có, hãy gửi đề "
-                          "nghị chỉnh sửa.",
+                          "cũng không có gì được sửa. Nếu tệp đầu bị sai, hãy bấm Hoàn tác lần "
+                          "nhập này cho tệp đó khi nó vẫn là lần nhập gần nhất và các ngày của "
+                          "nó chưa chốt và chưa trả lương, rồi nạp tệp đúng. Muốn thay đổi một "
+                          "ngày đã có, hãy gửi đề nghị chỉnh sửa.",
                 },
             },
             {

@@ -2459,6 +2459,7 @@ msgstr "Nguồn trước khi sửa"
 #. module: pb_attendance_flow
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 #: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_undone
 #: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__undone
 msgid "Undone"
@@ -3648,3 +3649,363 @@ msgstr "Máy chấm công"
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "Show the whole week"
 msgstr "Hiện cả tuần"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "An import can only be undone by a person who is signed in."
+msgstr "Chỉ người đã đăng nhập mới hoàn tác được một lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Only attendance, HR or payroll officers of this company can undo an import."
+msgstr "Chỉ cán bộ chấm công, nhân sự hoặc tiền lương của công ty này mới hoàn tác được một lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import was already undone."
+msgstr "Lần nhập này đã được hoàn tác rồi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Only the latest import can be undone."
+msgstr "Chỉ hoàn tác được lần nhập gần nhất."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import cannot be undone: %(days)s is sent to payroll. Reopen it on the Close screen first."
+msgstr "Không hoàn tác được lần nhập này: %(days)s đã được gửi sang tính lương. Hãy mở lại ngày đó ở màn hình Chốt kỳ trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "%(days)s and %(n)s more days"
+msgstr "%(days)s và %(n)s ngày khác"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Removed 1 clock record."
+msgstr "Đã xoá 1 bản ghi chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Removed %s clock records."
+msgstr "Đã xoá %s bản ghi chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Put 1 back as it was."
+msgstr "Đã trả 1 bản ghi về như cũ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Put %s back as they were."
+msgstr "Đã trả %s bản ghi về như cũ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Removes 1 clock record."
+msgstr "Sẽ xoá 1 bản ghi chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Removes %s clock records."
+msgstr "Sẽ xoá %s bản ghi chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Puts 1 back as it was."
+msgstr "Sẽ trả 1 bản ghi về như cũ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Puts %s back as they were."
+msgstr "Sẽ trả %s bản ghi về như cũ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Leaves 1 as it is: someone changed it after the import."
+msgstr "Giữ nguyên 1 bản ghi: đã có người sửa nó sau khi nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Leaves %s as they are: someone changed them after the import."
+msgstr "Giữ nguyên %s bản ghi: đã có người sửa chúng sau khi nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Leaves 1 as it is: a fix, approved overtime or an approved week depends on it."
+msgstr "Giữ nguyên 1 bản ghi: có bản sửa, giờ làm thêm đã duyệt hoặc tuần đã duyệt dựa vào nó."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Leaves %s as they are: a fix, approved overtime or an approved week depends on them."
+msgstr "Giữ nguyên %s bản ghi: có bản sửa, giờ làm thêm đã duyệt hoặc tuần đã duyệt dựa vào chúng."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "There is nothing left to undo: every record of this import was changed or removed since."
+msgstr "Không còn gì để hoàn tác: mọi bản ghi của lần nhập này đã được sửa hoặc xoá từ đó đến nay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import cannot be undone: %s"
+msgstr "Không hoàn tác được lần nhập này: %s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Import undone by %(who)s. %(what)s"
+msgstr "%(who)s đã hoàn tác lần nhập. %(what)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Import undone."
+msgstr "Đã hoàn tác lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "File without a name"
+msgstr "Tệp không có tên"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "This import no longer exists."
+msgstr "Lần nhập này không còn nữa."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 punch"
+msgstr "1 lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s punches"
+msgstr "%s lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 clock record"
+msgstr "1 bản ghi chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s clock records"
+msgstr "%s bản ghi chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s added"
+msgstr "%s thêm mới"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s changed"
+msgstr "%s đã đổi"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 row"
+msgstr "1 dòng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s rows"
+msgstr "%s dòng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Nothing added"
+msgstr "Không thêm gì"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s skipped"
+msgstr "%s bỏ qua"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Undone by %(who)s on %(when)s"
+msgstr "%(who)s đã hoàn tác lúc %(when)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Recent imports"
+msgstr "Các lần nhập gần đây"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "The imports could not be listed."
+msgstr "Không tải được danh sách lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "No imports yet."
+msgstr "Chưa có lần nhập nào."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Saved"
+msgstr "Đã lưu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Added"
+msgstr "Đã thêm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock records"
+msgstr "Bản ghi chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Days"
+msgstr "Ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Skipped"
+msgstr "Bỏ qua"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Undo this import"
+msgstr "Hoàn tác lần nhập này"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Undo this import?"
+msgstr "Hoàn tác lần nhập này?"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Keep it"
+msgstr "Giữ lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Yes, undo it"
+msgstr "Có, hoàn tác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "OK"
+msgstr "Đồng ý"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "This import was undone"
+msgstr "Lần nhập này đã được hoàn tác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Only the first %(n)s people are shown. %(m)s more to fix are not in this list. Pick a department to see the rest."
+msgstr "Chỉ hiện %(n)s người đầu tiên. Còn %(m)s mục cần sửa không có trong danh sách này. Hãy chọn một phòng ban để xem những người còn lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Imports from before this list began cannot be undone."
+msgstr "Các lần nhập trước khi có danh sách này không hoàn tác được."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "clock records added"
+msgstr "bản ghi chấm công đã được thêm"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Pay for %(days)s is already confirmed or paid. This import cannot be undone here."
+msgstr "Lương của %(days)s đã được xác nhận hoặc đã trả. Không thể hoàn tác lần nhập này ở đây."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import cannot be undone: %(days)s is closed. Reopen it on the Close screen first."
+msgstr "Không hoàn tác được lần nhập này: %(days)s đã chốt. Hãy mở lại ngày đó ở màn hình Chốt kỳ trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import cannot be undone: the clock record of %(name)s on %(day)s cannot be put back, because that day has changed since."
+msgstr "Không hoàn tác được lần nhập này: không thể trả lại bản ghi chấm công của %(name)s ngày %(day)s, vì ngày đó đã thay đổi từ sau lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "a person"
+msgstr "một người"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "%(first)s and %(last)s"
+msgstr "%(first)s và %(last)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "1 was deleted since and stays deleted."
+msgstr "1 bản ghi đã bị xoá từ sau lần nhập và vẫn bị xoá."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "%s were deleted since and stay deleted."
+msgstr "%s bản ghi đã bị xoá từ sau lần nhập và vẫn bị xoá."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Pay for %s must be calculated again."
+msgstr "Lương của %s phải được tính lại."

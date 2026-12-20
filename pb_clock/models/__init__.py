@@ -11,5 +11,7 @@ from . import clock_lens
 from . import clock_alert
 from . import clock_recheck
 from . import time_hub
+# TIMESHEETS S5: a punch file's part of "Undo the last import"
+from . import import_batch
 
 from . import clock_connector
