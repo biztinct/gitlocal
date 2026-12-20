@@ -144,3 +144,11 @@ Owner's changes, applied by the orchestrator (Fable 5.2): removed the "Fix N at 
   allowed on draft pay with "must be calculated again".
 - Follow-ups from STAGE4_CHECK2.md: grid vs Exceptions count above 400 people; stale count across two tabs;
   portal Fix column at 390 px; mixed "people / employees / Person" wording.
+
+## 21 Dec 01:11 Sydney — stage 5 released; programme complete
+
+- Fix round 2 (builder) → third check (new Opus high agent, interrupted once by the app closing, resumed) = **ship**. STAGE5_CHECK3.md.
+- Squashed to 83d62a0e9 on 19.1. Claude clone at 515f59042: 5 modules, 104 s, zero errors, versions verified. `clone_cleanup.py register/finish` refused the clone (does not know `filestore/<db>/checklist/`); service stopped, db + folder left for Codex's review.
+- Released pbrel-20261220-140053-5932 at 25df925cf, six databases, 618 s down, zero upgrade errors, jobs unchanged, logins 200. ssh link dropped mid-run (laptop slept); result verified from the server's run log.
+- Follow-later from check 3: (1) pairing ~5x slower when several sources arrive before one run (clock_pairing.py per-source loop); (2) "N days updated" counts a day once per source; (3) refusal wording "changed or removed since" when a door machine added the clock-out; (4) preview says yes then undo fails with a raw "Cannot create new attendance record … hasn't checked out" sentence (rolled back). Not checked: phone width, Vietnamese, two people undoing at once. No signed-in live walk.
+- Stray database `pw_joining_69b0f` on the server runs failing jobs — flagged in PENDING for Codex and to the owner.
