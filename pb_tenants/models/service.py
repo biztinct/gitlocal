@@ -32,7 +32,7 @@ from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .tenant_approval import pending_answer, propose_platform
-from .backup_retention import expired_backup_ids
+from .backup_retention import expired_backup_ids, production_days
 from odoo.modules.registry import Registry
 from odoo.service import db as db_service
 
@@ -2821,15 +2821,20 @@ class PbTenants(models.AbstractModel):
         return self._prune_tenant_backups(t)
 
     def _prune_tenant_backups(self, t):
-        # No configured policy means no deletion. Production is protected even
-        # if the parameter is accidentally cleared or misconfigured.
-        exempt = {'rize'} | set(self._param(
-            'pb_tenants.backup_retention_exempt_slugs', 'rize').split(','))
-        if t.slug in {slug.strip() for slug in exempt} or t.state == 'decommissioned':
+        if t.state == 'decommissioned':
             return 0
-        try:
-            days = int(self._param('pb_tenants.backup_retention_days', '0'))
-        except (TypeError, ValueError):
+        if t.slug == 'rize':
+            # The server policy supersedes the legacy unlimited exemption.
+            days = production_days(t.slug)
+        else:
+            exempt = self._param('pb_tenants.backup_retention_exempt_slugs', '').split(',')
+            if t.slug in {slug.strip() for slug in exempt}:
+                return 0
+            try:
+                days = int(self._param('pb_tenants.backup_retention_days', '0'))
+            except (TypeError, ValueError):
+                return 0
+        if days < 1:
             return 0
         backups = self.env['pb.tenant.backup'].sudo().search(
             [('tenant_id', '=', t.id), ('state', '=', 'done')])

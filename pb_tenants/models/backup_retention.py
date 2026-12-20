@@ -1,5 +1,23 @@
 """Fail-closed age retention shared by scheduled and post-backup pruning."""
+import json
 from datetime import timedelta
+from pathlib import Path
+
+
+NIGHTLY_POLICY = Path('/etc/payobook/nightly-backup.json')
+
+
+def production_days(slug):
+    """Use only an explicit production window. Never fall back to the shorter default."""
+    try:
+        policy = json.loads(NIGHTLY_POLICY.read_text())
+        days = policy['keep_days'][slug]
+        databases = policy['databases']
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+    if not isinstance(databases, list) or slug not in databases:
+        return 0
+    return days if type(days) is int and days > 0 else 0
 
 
 def expired_backup_ids(rows, now, keep_days):
