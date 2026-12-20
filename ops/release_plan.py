@@ -53,8 +53,22 @@ def inventory(modules):
 def plan(stage, live, commit, tier, sync, up, scope, seconds):
     selected = targets(scope)
     modules = sync.split(',')
-    actions = {} if up == '-' else {m.lstrip('+'): m for m in up.split(',')}
+    actions = {}
+    install_on = {}
     problems = []
+    for entry in [] if up == '-' else up.split(','):
+        action, scoped, db = entry.partition('@')
+        name = action.lstrip('+')
+        if name not in modules or action not in (name, '+' + name):
+            problems.append(f'Invalid module action: {entry}')
+        if scoped:
+            if not action.startswith('+') or db not in selected:
+                problems.append(f'Select an active database for the installation: {entry}')
+            # Joining has separate pre-install and log checks for the whole selection.
+            if name == 'pb_joining':
+                problems.append('Use a separate database selection for a Joining installation.')
+            install_on[name] = db
+        actions[name] = action
     if len(set(modules)) != len(modules) or (up != '-' and len(actions) != len(up.split(','))):
         problems.append('Duplicate module or conflicting actions')
     if tier == 'looks' and set(selected) != set(ACTIVE):
@@ -88,7 +102,10 @@ def plan(stage, live, commit, tier, sync, up, scope, seconds):
             action = 'skip'
             if state not in ('installed', 'uninstalled', 'uninstallable', 'absent'):
                 problems.append(f'{db} {m}: unresolved state {state}')
-            if state == 'installed':
+            if m in install_on and db != install_on[m]:
+                if state == 'installed':
+                    problems.append(f'{db} also uses {m}. Cannot isolate this installation.')
+            elif state == 'installed':
                 if db not in selected and (changed or current != version):
                     problems.append(f'{db} also uses {m}. Cannot isolate shared changes.')
                 elif db in selected and m in actions:

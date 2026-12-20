@@ -1,6 +1,6 @@
 #!/bin/bash
 # Ship committed custom modules and run the release under the server's deployment lock.
-# tools/release.sh <looks|normal|risky> <sync,csv> [upgrade,csv]; +name installs a module.
+# tools/release.sh <looks|normal|risky> <sync,csv> [upgrade,csv]; +name installs on selected databases, +name@db only on db.
 set -euo pipefail
 PREVIEW=0
 if [[ ${1:-} == --preview ]]; then PREVIEW=1; shift; fi
@@ -11,9 +11,10 @@ REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
 case "$TIER" in looks|normal|risky) ;; *) echo "Expected looks, normal or risky" >&2; exit 2;; esac
 [ "$TIER" != looks ] || UP=-
 [[ "$MODS" =~ ^[a-z][a-z0-9_]*(,[a-z][a-z0-9_]*)*$ ]] || { echo "Invalid module list" >&2; exit 2; }
-[[ "$UP" == - || "$UP" =~ ^\+?[a-z][a-z0-9_]*(,\+?[a-z][a-z0-9_]*)*$ ]] || { echo "Invalid upgrade list" >&2; exit 2; }
+[[ "$UP" == - || "$UP" =~ ^[+a-z0-9_@]+(,[+a-z0-9_@]+)*$ ]] || { echo "Invalid upgrade list" >&2; exit 2; }
 for entry in ${UP//,/ }; do
-  name=${entry#+}
+  [[ "$entry" == - || "$entry" =~ ^[a-z][a-z0-9_]*$ || "$entry" =~ ^\+[a-z][a-z0-9_]*(@[a-z][a-z0-9_]*)?$ ]] || { echo "Invalid action: $entry" >&2; exit 2; }
+  name=${entry#+}; name=${name%@*}
   [[ "$name" == - || ",$MODS," == *",$name,"* ]] || { echo "Upgrade module must be staged: $name" >&2; exit 2; }
 done
 COMMIT=$(git rev-parse HEAD)

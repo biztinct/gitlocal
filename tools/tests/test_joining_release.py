@@ -39,6 +39,19 @@ class JoiningRelease(unittest.TestCase):
                                         env=dict(os.environ, NOTES=notes.name))
                 self.assertEqual(result.returncode == 0, clear)
 
+    def test_mixed_release_only_installs_on_named_tenant(self):
+        runner = (REPO / 'ops/pb_release.sh').read_text()
+        helper = runner[runner.index('applies_to_db()'):runner.index('verify() {')]
+        args = runner[runner.index('  INSTALL=""'):runner.index('  [ -n "$ARGS" ] || continue')]
+        with tempfile.TemporaryDirectory() as folder:
+            for db, expected in [('boustead', '-i portal -u shared'), ('rize', '-u shared'),
+                                 ('sudima', '-u shared'), ('payobook_template', '-u shared')]:
+                (Path(folder) / f'installed_{db}.txt').write_text('shared\n')
+                result = subprocess.run(['bash', '-ec', helper + args + 'echo "$ARGS"'], check=True,
+                                        env=dict(os.environ, D=folder, db=db, UP_CSV='shared,+portal@boustead'),
+                                        capture_output=True, text=True)
+                self.assertEqual(result.stdout.strip(), expected)
+
     def test_template_requires_public_404_and_internal_200(self):
         runner = (REPO / 'ops/pb_release.sh').read_text()
         function = runner[runner.index('warm_site()'):runner.index('for db in $ALL_DBS; do warm_site')]
@@ -218,6 +231,11 @@ touch "$TEST_ROOT/staged"
             def release(mods, upgrade):
                 return command('bash', 'tools/release.sh', 'risky', mods, upgrade, env=env)
 
+            scoped = command('bash', 'tools/release.sh', '--preview', 'risky', 'demo_top,demo_nested',
+                             '+demo_top@boustead,demo_nested', env=env)
+            self.assertEqual(scoped.returncode, 0, scoped.stderr)
+            self.assertEqual(scoped.stdout.count('→ install'), 1)
+            self.assertRegex(scoped.stdout, r'boustead absent +→ install')
             blocked = release('demo_held', 'demo_held')
             self.assertIn('Owner hold', blocked.stderr)
             self.assertNotEqual(blocked.returncode, 0)

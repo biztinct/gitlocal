@@ -7,7 +7,7 @@
 #    tier  looks   JS/SCSS/templates only: copy + asset refresh, NO stop, NO upgrade
 #          normal  Python/views/strings, no stored-data change: stop, upgrade every DB, start
 #          risky   anything that rewrites stored data / new module / pay / access
-#    upgrade_csv: modules for -u; prefix a name with + to -i (install) instead.
+#    upgrade_csv: modules for -u; +name to install, +name@db to install on one selected DB.
 #
 #  env: WHO (note author), COMMIT (git hash), DBS (default: all active databases)
 #       BACKUP=nightly (default) | fresh | none
@@ -102,21 +102,31 @@ refresh_assets() {
     sudo -u odoo psql -d "$db" -qAt -c "insert into orm_signaling_assets default values;" >> "$D/run.log" 2>&1 || true
   done
 }
+applies_to_db() {
+  [[ "$1" != *@* || "${1#*@}" == "$2" ]]
+}
 verify() {
   snapshot_excluded > "$D/after.json" && cmp -s "$D/excluded.json" "$D/after.json" || finish EXCLUDED_VERSION_CHANGED 1
   for m in $SYNC; do
     [ "$(tree_hash "$STAGE/$m")" = "$(tree_hash "$ADDONS/$m")" ] || finish "HASH_MISMATCH_$m" 1
   done
   if [ "$TIER" = looks ] || [ "$UP_CSV" = - ]; then return 0; fi
-  for m in $(echo "$UP_CSV" | tr ',' ' ' | tr -d '+'); do for db in $DBS; do
+  for entry in ${UP_CSV//,/ }; do
+    m=${entry#+}; m=${m%@*}
     expected=$(python3 -c 'import ast,sys; print(ast.literal_eval(open(sys.argv[1]).read())["version"])' "$ADDONS/$m/__manifest__.py") || finish "VERSION_UNREADABLE_$m" 1
-    actual=$(sudo -u odoo psql -v ON_ERROR_STOP=1 -d "$db" -Atc "select state||' '||coalesce(latest_version,'') from ir_module_module where name='$m'") || finish "VERSION_FAILED_$db" 1
-    log "version $db $m $actual"
-    if [[ ",$UP_CSV," != *",+$m,"* ]] && ! grep -Fxq "$m" "$D/installed_$db.txt"; then
-      continue
-    fi
-    [ "$actual" = "installed $expected" ] || finish "VERSION_MISMATCH_${db}_$m" 1
-  done; done
+    for db in $DBS; do
+      actual=$(sudo -u odoo psql -v ON_ERROR_STOP=1 -d "$db" -Atc "select state||' '||coalesce(latest_version,'') from ir_module_module where name='$m'") || finish "VERSION_FAILED_$db" 1
+      log "version $db $m $actual"
+      if ! applies_to_db "$entry" "$db"; then
+        [[ "$actual" != installed* ]] || finish "UNEXPECTED_INSTALL_${db}_$m" 1
+        continue
+      fi
+      if [[ "$entry" != +* ]] && ! grep -Fxq "$m" "$D/installed_$db.txt"; then
+        continue
+      fi
+      [ "$actual" = "installed $expected" ] || finish "VERSION_MISMATCH_${db}_$m" 1
+    done
+  done
 }
 
 # ------------------------------------------------------------ looks: no stop
@@ -198,7 +208,8 @@ FAIL=""
 for db in $DBS; do
   INSTALL=""; UPGRADE=""
   for entry in ${UP_CSV//,/ }; do
-    module=${entry#+}
+    applies_to_db "$entry" "$db" || continue
+    module=${entry#+}; module=${module%@*}
     if grep -Fxq "$module" "$D/installed_$db.txt"; then
       UPGRADE="${UPGRADE:+$UPGRADE,}$module"
     elif [[ "$entry" == +* ]]; then

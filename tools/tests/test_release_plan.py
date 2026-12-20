@@ -42,6 +42,22 @@ class ReleasePlanTests(unittest.TestCase):
         self.assertIsNone(self.run_plan('payobook payobook_template p0clone rize sudima'))
         self.assertTrue(self.run_plan(' '.join(ACTIVE)))
 
+    def test_single_tenant_install(self):
+        self.live['dbs']['rize'].clear()
+        scope = ' '.join(ACTIVE)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            token = plan(self.root, self.live, 'abc', 'risky', 'demo', '+demo@boustead', scope, '42')
+        self.assertTrue(token)
+        self.assertEqual(out.getvalue().count('→ install'), 1)
+        self.assertRegex(out.getvalue(), r'boustead absent +→ install')
+        self.assertNotEqual(token, self.run_plan(scope, 'risky', '+demo@rize', '42'))
+        for invalid in ['+demo@abm', '+demo@', 'demo@boustead', '+demo@boustead,+demo', '+demo@rize@boustead']:
+            self.assertIsNone(self.run_plan(scope, 'risky', invalid))
+        self.assertIsNone(self.run_plan('rize', 'risky', '+demo@boustead'))
+        self.live['dbs']['rize']['demo'] = ['installed', '19.0.1.0.0']
+        self.assertIsNone(self.run_plan(scope, 'risky', '+demo@boustead'))
+
     def test_scope_and_timing_bound(self):
         token = self.run_plan()
         self.assertTrue(token)
