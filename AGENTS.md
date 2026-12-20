@@ -55,6 +55,10 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 - Rize is production. Keep Rize database backups for 15 days (owner, 16 December 2026), preserving the latest usable backup. Nonproduction database backups have seven-day retention, always preserving the latest usable backup. Permanent retirement archives and final backups never expire automatically.
 - Temporary cleanup must preserve active processes, live addon targets, customer workbooks and unknown files. Never blanket-delete `/tmp`.
 
+## Agent workspace cleanup
+
+Codex and Claude must follow [agent cleanup](ops/AGENT_CLEANUP.md). On the owner's Mac use the installed worktrees command for new sparse task checkouts, or register your own new linked tree, renew during long tasks and finish it after merging and closing all files. Never register another session's tree. On Payobook19v2 register each new neutralised test clone with its own unit, database and port, marking only disposable test environments disposable. Stop and finish only your own clone at task completion. Leave blocked or unrecognised files for review.
+
 ## Payobook UI standard
 
 All new or changed user-facing screens, forms and drawers must follow the existing premium Payobook UI. Reuse the shared Inter typography, colour tokens, icons, filter pattern, buttons and drawer components from established product screens. Design for clear everyday tasks, with intuitive navigation, useful empty/loading/error states and responsive layouts. Do not expose a raw legacy list or form as the finished customer experience. Verify the result on the clone in Chrome, including drawers.

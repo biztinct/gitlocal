@@ -12,7 +12,7 @@
 #    ops/claude_clone.sh status                    is the copy running, and its last log lines
 #    ops/claude_clone.sh tunnel                    prints the ssh tunnel to browse it
 #    ops/claude_clone.sh stop                      stop the copy (the service only)
-#    ops/claude_clone.sh drop                      stop it, drop its database, remove its files
+#    ops/claude_clone.sh drop                      stop it, retire only an unchanged registered clone
 #
 #  SAFETY RAILS — every one of them is fixed in this file, never taken from an argument:
 #    * the copy's service is `claude-clone`, on 127.0.0.1:8099 only, one worker, no
@@ -95,22 +95,22 @@ case "$cmd" in
     # belt and braces: nothing but the custom modules may sit ahead of the server's addons
     for d in "$STAGE"/*; do grep -qx "$(basename "$d")" <<< "$CUSTOM" || rm -rf "$d"; done
     echo "claude_clone: staging $(echo "$CUSTOM" | wc -l | tr -d ' ') custom modules of ${COMMIT:0:9}"
-    remote "sudo -n mkdir -p $ROOT/incoming && sudo -n chown \$(id -un) $ROOT/incoming"
+    # A previous or active clone belongs to its creating session until released.
+    remote "sudo -n test -x /odoo/ops/clone_cleanup.py && sudo -n test ! -e $ROOT && sudo -n test ! -L $ROOT && sudo -n -u postgres psql -XAtc \"SELECT count(*) FROM pg_database WHERE datname='$DB'\" | grep -qx 0" || die "check the registry and previous clone before starting"
+    remote "sudo -n mkdir -m 755 $ROOT && sudo -n mkdir -p $ROOT/incoming && sudo -n chown \$(id -un) $ROOT/incoming"
     rsync -az --delete --exclude=__pycache__ --exclude='*.pyc' "$STAGE"/ "$HOST:$ROOT/incoming/"
     { remote_script; cat <<EOF
 note START "claude_clone up | from \$SOURCE_DB | commit $COMMIT | ${MODE# }"
 # every START needs its DONE: tools/release.sh refuses to run while a START is open (NOTES_BUSY, SF52)
 trap 'note DONE "claude_clone up | stopped on an error, see \$ROOT/*.log"' ERR
-stop_unit
-sudo rm -rf "\$ROOT/addons" && sudo mv "\$ROOT/incoming" "\$ROOT/addons" && sudo chown -R odoo:odoo "\$ROOT/addons"
+sudo mv "\$ROOT/incoming" "\$ROOT/addons" && sudo chown -R odoo:odoo "\$ROOT/addons"
 sudo mkdir -p "\$ROOT/data" && sudo chown odoo:odoo "\$ROOT/data" "\$ROOT"
-# A fresh database every time: dropped (only claude_clone), created, filled by pg_dump | psql.
+# Create a new database only. A previous clone must be retired separately.
 # OWNED BY postgres, NOT odoo (SF51): the live server lists only the databases its own user
 # owns, so its scheduled-job workers never run the copy's jobs (memory copy-db-runs-live-crons)
 # and the live sites never serve it. The copy's own process names it with -d and an EMPTY
 # --db-filter, so it does not need to list it either. odoo still owns every table (the dump's
 # own ALTER ... OWNER) and is granted the schema for the tables an upgrade adds.
-sudo -u postgres dropdb --force --if-exists "\$DB"
 sudo -u postgres createdb -O postgres "\$DB"
 sudo -u postgres psql -q -v ON_ERROR_STOP=1 -d "\$DB" -c "grant all on schema public to odoo; grant connect, temporary on database \$DB to odoo;"
 sudo -u postgres pg_dump "\$SOURCE_DB" | sudo -u postgres psql -q -v ON_ERROR_STOP=1 -d "\$DB" 2>&1 | sudo tee "\$ROOT/restore.log" > /dev/null
@@ -133,12 +133,13 @@ sudo systemd-run --unit="\$UNIT-upgrade" --collect --wait -p MemoryMax=1500M -p 
   --logfile="\$ROOT/upgrade.log"
 sudo grep -E " (ERROR|CRITICAL) " "\$ROOT/upgrade.log" | head -20 || true
 # an upgrade may load scheduled jobs again: off once more before the copy starts
-sudo -u postgres psql -q -d "\$DB" -c "update ir_cron set active=false; update ir_mail_server set active=false;"
+sudo -u postgres psql -Xq -v ON_ERROR_STOP=1 -d "\$DB" -c "update ir_cron set active=false; update ir_mail_server set active=false; update fetchmail_server set active=false;"
 sudo systemd-run --unit="\$UNIT" --collect -p MemoryMax=1500M -p CPUQuota=100% -p User=odoo \
   /usr/bin/python3 "\$ODOO" \$common_args --http-interface=127.0.0.1 --http-port=\$PORT --gevent-port=\$GEVENT \
   --logfile="\$ROOT/clone.log"
 for i in \$(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:\$PORT/web/login" && break; sleep 2; done
 code=\$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:\$PORT/web/login")
+sudo /odoo/ops/clone_cleanup.py register "\$DB" "\$PORT" "Claude clone ${COMMIT:0:9}" --disposable
 note DONE "claude_clone up | 127.0.0.1:\$PORT answers \$code | commit $COMMIT"
 echo "claude-clone is up on 127.0.0.1:\$PORT (HTTP \$code)"
 EOF
@@ -166,9 +167,9 @@ EOF
   drop)
     { remote_script; cat <<'EOF'
 note START "claude_clone drop | service, database claude_clone, /tmp/claude-clone"
+trap 'note DONE "claude_clone drop | needs review"' ERR
 stop_unit
-sudo -u postgres dropdb --force --if-exists "$DB"
-case "$ROOT" in /tmp/claude-clone) sudo rm -rf "$ROOT" ;; *) echo "refusing to remove $ROOT"; exit 1 ;; esac
+sudo /odoo/ops/clone_cleanup.py finish "$DB" --apply
 note DONE "claude_clone drop | gone"
 echo "claude-clone dropped"
 EOF
