@@ -9,9 +9,7 @@
       <body class="pbim pbgs cs-welcome cs-checks">
         <header class="pbgs-top">
           <div class="pbgs-crumb"><b t-out="company"/> · Check</div>
-          <div class="pbgs-sp"/><span class="pbgs-prog">Step 5 of 5</span>
-          <a class="cs-link" href="/client-setup/requirements?view=document">Requirements document</a>
-          <a t-if="not person" class="cs-link" href="/bizapp/client-setup-review">Into the system</a>
+          <div class="pbgs-sp"/>
           <form method="post" action="/client-setup/language" class="cs-controls">
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
             <input type="hidden" name="stage" value="checks"/>
@@ -20,6 +18,7 @@
           </form>
           <a class="cs-link" href="/web/session/logout">Sign out</a>
         </header>
+        <t t-call="pb_client_setup.journey"/>
         <main>
           <p t-if="error" role="alert" class="pbgs-hint pbgs-hint--err" t-out="error"/>
           <p t-if="not summary" class="pbgs-hint">There are no areas to check in this plan.</p>

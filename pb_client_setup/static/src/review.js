@@ -12,7 +12,7 @@ export class SetupReview extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.state = useState({ data: null, count: 40, todos: 40, busy: false, error: "", selected: null, edit: null });
+        this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null });
         onWillStart(() => this.load());
     }
 
@@ -34,8 +34,12 @@ export class SetupReview extends Component {
             {name: _t("We can't do yet"), count: this.rows("todo").length},
         ];
     }
+    toggle(id, checked) {
+        this.state.checked = checked ? [...this.state.checked, id] : this.state.checked.filter(i => i !== id);
+    }
     get updateLabel() {
-        const count = this.rows("set").length;
+        const count = this.state.checked.length;
+        if (!count) return this.rows("set").length ? _t("Select settings to update") : _t("No settings selected");
         return count === 1 ? _t("Update 1 setting") : _t("Update %s settings", count);
     }
     addRow(row) {
@@ -73,6 +77,7 @@ export class SetupReview extends Component {
         try {
             const args = action ? [this.state.data.token, action, id, value] : [];
             this.state.data = await this.orm.call("pb.cs.plan", action ? "change_review" : "review_settings", args);
+            this.state.checked = [];
             this.select(null);
         } catch (error) {
             this.state.error = error.data?.name?.match(/\.(UserError|ValidationError|AccessError)$/)

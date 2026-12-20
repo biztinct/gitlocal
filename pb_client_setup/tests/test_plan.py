@@ -207,6 +207,11 @@ class TestClientWelcome(HttpCase):
         self.assertEqual(saved.status_code, 200)
         self.assertEqual(saved.json()['revision'], 1)
         self.assertEqual(saved.json()['summary'], 'Each Friday')
+        # Exercise the restricted client HTTP allowlist as well as the model scope.
+        wrong_question = self.url_open('/client-setup/answers/departments', data={
+            'csrf_token': token, 'question': str(question.id), 'revision': '1', 'source': 's0'})
+        self.assertEqual(wrong_question.status_code, 409)
+        self.assertIn('error', wrong_question.json())
         doc = html.fromstring(self.url_open(url).content)
         self.assertEqual(doc.xpath('//textarea[@name="words"]/text()'), ['Each Friday'])
 

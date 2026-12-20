@@ -24,13 +24,13 @@
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js"></script>
+        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js?v=10.0.0"></script>
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
             t-att-data-revision="str(answer.revision or 0)" t-att-data-locked="'1' if locked else '0'">
         <header class="pbgs-top"><div class="pbgs-crumb"><b t-out="plan.company_id.name"/> · Getting set up</div>
-          <span t-if="live">Live</span><span t-else="">Step 2 of 5</span><a class="cs-link" data-question-link="" href="/client-setup/requirements">Requirements</a>
+          <span t-if="live">Live</span>
           <span t-att-hidden="live" role="status" data-save-state=""><span data-saved="">Saved</span><span data-saving="" hidden="hidden">Saving…</span></span>
           <div class="pbgs-sp"/><form class="cs-controls" action="/client-setup/language" method="post" data-language="">
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -38,11 +38,8 @@
             <label>Language <select name="lang"><option t-foreach="languages" t-as="item" t-att-value="item.code" t-att-selected="item.code == lang" t-out="item.name"/></select></label>
             <button class="pbgs-btn pbgs-btn--sm">Apply</button></form><a class="cs-link" href="/web/session/logout">Sign out</a>
         </header>
-        <div t-if="not person" class="cs-controls cs-plan-links">
-          <a t-if="admin" class="pbgs-btn" data-question-link="" href="/bizapp/client-setup-plan">Administrator's plan</a>
-          <a t-if="not live" href="/bizapp/client-setup-review" data-question-link="" class="pbgs-btn">Into the system</a>
-          <small t-if="admin and not live">Your answers save to this company’s plan.</small>
-        </div>
+        <t t-call="pb_client_setup.journey"/>
+        <p t-if="not live" class="cs-route"><t t-if="person">Your answers save here. An administrator checks them before changing any settings.</t><t t-else="">Answers save to the plan. An administrator checks them in Configure before any settings change.</t></p>
         <fieldset t-if="current" class="cs-help cs-answer-help"><legend>Show for all questions</legend>
               <label><input type="checkbox" data-help-all="example"/> Examples</label>
               <label><input type="checkbox" data-help-all="detail"/> Details</label>
@@ -141,6 +138,21 @@
             <div t-if="live" hidden="hidden"/><div t-elif="answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
             <fieldset t-else="" t-att-disabled="locked" class="cs-answer-editor"
                       t-att-data-shape="current.shape" t-att-data-editor="current.editor or ''">
+              <section t-if="current.bank_key == 'PE-01'" class="pbgs-card pbgs-pad pbgs-col">
+                <b>Start from your employee list</b>
+                <span hidden="hidden" data-too-many="">Use up to 600 departments in one answer.</span>
+                <t t-if="workbooks">
+                  <label>Excel file<select data-workbook=""><option t-foreach="workbooks.items()" t-as="file" t-att-value="file[0]" t-out="file[1].name"/></select></label>
+                  <button class="pbgs-btn" type="button" data-departments="">Find departments</button>
+                  <div hidden="hidden" data-detected="" role="status">
+                    <p>These are the departments I found. Are any missing?</p>
+                    <p class="cs-copy" data-names=""/>
+                    <button class="pbgs-btn" type="button" data-use-names="">Add missing names to my answer</button>
+                  </div>
+                </t>
+                <p t-else="">Attach an Excel workbook with a Department column. We’ll show the names here for you to check.</p>
+                <small>This check runs in Payobook. Your team will review any new departments.</small>
+              </section>
               <t t-if="current.shape == 'choice'">
                 <div class="cs-grid"><label class="cs-area" t-foreach="choices" t-as="opt">
                   <input type="radio" name="choice" t-att-value="opt['key']" t-att-checked="value.get('choice') == opt['key']"/>
@@ -150,24 +162,6 @@
               </t>
               <t t-elif="current.shape == 'words'">
                 <label>Tell us in your own words<textarea rows="7" name="words" t-out="value.get('words', '')"/></label>
-                <button class="pbgs-btn pbgs-btn--pri" type="button" data-work-out="" t-att-data-reader="'manual' if read_reason else 'connected'">Work out my rules</button>
-                <small t-if="read_reason" t-out="read_reason"/>
-                <div data-working="" hidden="hidden" role="status"><progress/> Reading everything…</div>
-                <article t-foreach="found" t-as="item" class="pbgs-card pbgs-pad pbgs-col"
-                         t-att-data-found="item['row'].id" t-att-data-version="item['row'].revision">
-                  <small class="cs-match" t-out="item['label']"/>
-                  <p data-result-text="" t-if="item['row'].statement != item['row'].quote" t-out="item['row'].statement"/>
-                  <small t-if="item['row'].user_edited">Edited by you</small>
-                  <blockquote t-foreach="item['row'].evidence" t-as="ref"><mark t-out="ref['quote']"/></blockquote>
-                  <p t-if="item['preview']" class="cs-copy" t-out="item['preview']"/>
-                  <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
-                  <div class="cs-controls">
-                    <button type="button" class="pbgs-btn pbgs-btn--pri" data-decision="accept">Right</button>
-                    <button type="button" class="cs-link" data-decision="reword">Edit</button>
-                    <button type="button" class="cs-link" data-decision="drop">Not quite</button>
-                    <button type="button" class="pbgs-btn" data-decision="edit" hidden="hidden">Save</button>
-                  </div>
-                </article>
                 <div class="pbgs-card pbgs-pad" data-proposal="" t-att-hidden="not value.get('confirmed')">
                   <p>Check this wording before you use it.</p><blockquote data-quote=""><mark t-out="value.get('quote', '')"/></blockquote>
                   <p data-statement="" t-out="value.get('statement', '')"/><textarea data-edit-statement="" hidden="hidden" rows="3"/>
@@ -192,6 +186,53 @@
               <details t-if="not answer.delegated_to and current.process_key and current.process_key != 'leave'"><summary>Make all the same as Time off</summary>
                 <p>This replaces the steps for the requests assigned to you. Skipped requests stay as they are.</p>
                 <button type="button" class="pbgs-btn" data-action="copy_leave">Use the time off steps</button></details>
+              <div t-att-hidden="not gap" class="cs-copy" role="status" data-gap="">
+                <strong>One more detail</strong>
+                <p data-gap-text="" t-out="gap.get('text', '')"/>
+                <button class="cs-link" type="button" data-focus-gap="" t-att-data-field="gap.get('field', '')" t-att-data-row="gap.get('row', 0)">Fill this in</button>
+              </div>
+              <section t-if="not locked" class="pbgs-card pbgs-pad pbgs-col cs-guide" id="cs-guide">
+                <div class="cs-controls"><b>Where this goes</b><span t-out="destination"/></div>
+                <p t-if="current.bank_key in ('PE-01','CO-06','WF-28','EX-04')">Your answer goes on the Requirements to-do list for the team to check.</p>
+                <p t-elif="not destination">Your team will review this in Requirements.</p>
+                <article t-foreach="found" t-as="item" class="pbgs-card pbgs-pad pbgs-col"
+                         t-att-data-found="item['row'].id" t-att-data-version="item['row'].revision">
+                  <small class="cs-match" t-out="item['label']"/>
+                  <p data-result-text="" t-if="item['row'].kind == 'ask' or item['row'].statement != item['row'].quote" t-out="item['row'].statement"/>
+                  <small t-if="item['row'].user_edited">Edited by you</small>
+                  <blockquote t-foreach="item['row'].evidence" t-as="ref"><mark t-out="ref['quote']"/></blockquote>
+                  <p t-if="item['preview']" class="cs-copy" t-out="item['preview']"/>
+                  <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
+                  <div class="cs-controls">
+                    <button t-if="item['row'].kind == 'ask'" type="button" class="pbgs-btn" data-reply="">Answer this</button>
+                    <span t-elif="item['existing']">Compare this with your answer above. Edit the form to make changes.</span>
+                    <button t-else="" type="button" class="pbgs-btn pbgs-btn--pri" data-decision="accept"><t t-if="item['row'].target_id">Use in form</t><t t-else="">Keep in requirements</t></button>
+                    <button type="button" class="cs-link" data-decision="reword">Edit</button>
+                    <button type="button" class="cs-link" data-decision="drop">Not quite</button>
+                    <button type="button" class="pbgs-btn" data-decision="edit" hidden="hidden">Save</button>
+                  </div>
+                </article>
+
+                <details t-att-open="bool(found or clarification or current.shape == 'words' or value.get('choice') == 'other')" data-assist="">
+                  <summary>Check with PayAI</summary>
+                  <label>Add details or answer a follow-up
+                    <textarea rows="2" maxlength="12000" data-clarification="" t-out="clarification"/>
+                  </label>
+                  <small t-if="read_reason" t-out="read_reason"/>
+                  <small t-else="">This sends your answer, extra details and files attached here to the set-up AI service. It uses one read.</small>
+                  <div class="cs-controls">
+                    <button class="pbgs-btn pbgs-btn--pri" type="button" data-work-out="" t-att-disabled="bool(read_reason) and current.shape != 'words'" t-att-data-reader="'manual' if read_reason else 'connected'">
+                      <t t-if="read_reason">Review wording</t><t t-else="">Check my answer</t>
+                    </button>
+                    <button class="cs-link" data-save-note="" type="button">Save details only</button>
+                  </div>
+                  <div data-working="" hidden="hidden" role="status"><progress/> Checking your answer…</div>
+                </details>
+                <div class="cs-controls">
+                  <a class="cs-link" data-question-link="" href="/client-setup/requirements?view=document">Review requirements</a>
+                  <a t-if="can_add" class="cs-link" data-question-link="" t-att-href="'/client-setup/requirements?view=document#new-%s' % current.area_id.id">Add a new requirement</a>
+                </div>
+              </section>
               <div class="cs-upload">
                 <label class="cs-link"><t t-if="current.editor == 'shifts'">Or send your shift table</t><t t-else="">Attach a file</t>
                   <input class="cs-file-input" data-upload="" type="file"/></label>
@@ -219,8 +260,9 @@
                 <a data-question-link="" class="cs-link" t-att-href="'/client-setup/answers?question=%s#cs-steps' % path['id']">Open steps</a>
               </div></div>
             </section>
-            <div class="pbgs-nav"><a t-if="live and next_open" class="cs-link" t-att-href="'/client-setup/answers?question=%s' % next_open">Next question to check</a><a t-if="previous" class="pbgs-btn" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % previous">Back</a>
-              <a t-if="following" class="pbgs-btn pbgs-btn--pri" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % following">Next</a></div>
+            <div class="pbgs-nav"><a t-if="live and next_open" class="cs-link" t-att-href="'/client-setup/answers?question=%s' % next_open">Next question to check</a><a t-if="previous" class="pbgs-btn" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % previous">Previous question</a>
+              <a t-if="following" class="pbgs-btn pbgs-btn--pri" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % following">Next question</a>
+              <a t-elif="not live" class="pbgs-btn pbgs-btn--pri" data-question-link="" href="/client-setup/requirements">Continue to files</a></div>
           </main>
           <aside t-if="live" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>Questions</h2><p>Choose a question to see earlier answers and request a change.</p><a t-if="person" class="cs-link" href="/client-setup">Welcome page</a></section></aside><aside t-else="" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>What we understood</h2>
             <p data-no-answers="" t-att-hidden="bool(understood)">Your answers will appear here.</p>

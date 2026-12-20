@@ -373,3 +373,22 @@ class TestReview(TransactionCase):
                       hours=1, pay_late_minutes=False)]
         self.assertEqual(self.plan._arrival(shift, bands, 'worker', 9)['normal_hours'], 7.5)
         self.assertLess(self.plan._arrival(shift, bands, 'worker', 10)['normal_hours'], 6.5)
+
+    def test_only_selected_settings_are_applied(self):
+        admin = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Fern Admin', 'login': 'fern-admin@example.invalid',
+            'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set([self.env.ref('base.group_system').id])]})
+        self.service = self.service.with_user(admin)
+        first = self.answer('co_01', {'rows': [{'0': 'Fern Grove'}]})
+        second = self.answer('co_03', {'rows': [{'1': '555 0110'}]})
+        self.change('accept', first)
+        self.change('accept', second)
+        snapshot = self.service.review_settings()
+        with self.assertRaises(UserError):
+            self.service.change_review(snapshot['token'], 'update', value=[-1])
+        phone = self.company.phone
+        result = self.service.change_review(snapshot['token'], 'update', value=[first.id])
+        self.assertEqual([r['kind'] for r in result['rows']], ['updated', 'set'])
+        self.assertEqual(self.company.phone, phone)
+        self.assertEqual(self.company.name, 'Fern Grove')

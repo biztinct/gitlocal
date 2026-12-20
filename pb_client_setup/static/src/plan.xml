@@ -1,4 +1,13 @@
 <templates xml:space="preserve">
+  <t t-name="pb_client_setup.Journey"><nav class="cs-journey" aria-label="Set-up steps">
+          <a t-if="journey['previous']" class="cs-link" t-att-href="journey['previous']['url']">← Back</a>
+          <div>
+            <a t-foreach="journey['steps']" t-as="step" t-key="step.url" t-att-href="step['url']" t-att-aria-current="step.current ? 'step' : undefined">
+              <span t-out="step['number']"/><t t-out="step['label']"/>
+            </a>
+          </div>
+          <a t-if="journey['following']" class="cs-link" t-att-href="journey['following']['url']">Next →</a>
+        </nav></t>
   <t t-name="pb_client_setup.Plan">
     <div class="pbim pbgs cs-plan">
       <div class="pbgs-top">
@@ -8,6 +17,7 @@
           <button class="pbgs-btn" t-att-aria-pressed="(state.preview) ? 'true' : 'false'" t-on-click="() => state.preview = true">Client's welcome page</button>
         </div>
       </div>
+      <t t-if="state.plan and !state.preview" t-call="pb_client_setup.Journey"><t t-set="journey" t-value="state.plan.journey"/></t>
       <div t-if="state.error" class="pbgs-card pbgs-pad" role="alert"><span t-esc="state.error"/> <button class="pbgs-btn" t-on-click="() => this.load()">Try again</button></div>
       <t t-if="!state.plan"><p t-if="state.busy" role="status" class="pbgs-pad">Opening your plan…</p></t>
       <iframe t-elif="state.preview" class="cs-preview" src="/client-setup/preview" title="Client's welcome page"/>
@@ -27,7 +37,11 @@
               <span class="cs-tick" aria-hidden="true"><t t-if="topic.enabled" t-out="icon('check', 14)"/></span>
             </button>
           </div>
-          <div class="pbgs-q"><h2>Questions in the plan</h2><p>Remove what does not apply to this client. It can be put back any time.</p></div>
+          <div class="pbgs-q"><h2>Questions in the plan</h2><p>Hide a question to leave it out of the form and review. Its answer is kept.</p></div>
+          <div class="cs-controls">
+            <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="state.filter === 'hidden' ? 'true' : 'false'" t-on-click="() => this.filterBy(state.filter === 'hidden' ? '' : 'hidden')">Hidden · <t t-esc="questions.filter(q => q.removed).length"/></button>
+            <span t-if="state.filter === 'hidden'">Showing hidden questions across selected topics.</span>
+          </div>
           <fieldset class="cs-help"><legend>Show for all questions</legend>
             <label><input type="checkbox" t-ref="examples" t-on-change="ev => this.setAll('example', ev)"/> Examples</label>
             <label><input type="checkbox" t-ref="details" t-on-change="ev => this.setAll('detail', ev)"/> Details</label>
@@ -38,7 +52,7 @@
           </div>
           <div t-if="current" class="pbgs-card pbgs-pad">
             <button t-if="state.plan.live and !state.allTopics" class="cs-link" t-att-disabled="state.busy" t-on-click="() => this.change('review_area', current.id)">Request a review of this topic</button>
-            <p t-if="!listed.length">There are no questions in this topic yet.</p>
+            <p t-if="!listed.length">No questions to show here.</p>
             <div t-foreach="pageQuestions" t-as="q" t-key="q.id" class="cs-row cs-question">
               <div><span t-att-class="q.removed ? 'cs-removed' : ''" t-esc="q.name"/>
                 <div t-if="state.plan.live and !q.removed" class="cs-live-row">
@@ -53,8 +67,8 @@
                 <p class="cs-copy" t-att-id="'example-' + q.id" t-att-hidden="!state.example[q.id]" t-esc="q.example"/>
                 <p class="cs-copy" t-att-id="'detail-' + q.id" t-att-hidden="!state.detail[q.id]" t-esc="q.detail"/>
               </div>
-              <button t-att-disabled="state.busy" class="cs-link" t-if="q.removed" t-on-click="() => this.change('include_question', q.id, true)">Put back</button>
-              <button t-att-disabled="state.busy" class="pbgs-btn pbgs-btn--sm" t-else="" aria-label="Remove question" t-on-click="() => this.change('include_question', q.id, false)"><t t-out="icon('x')"/></button>
+              <button t-att-disabled="state.busy" class="cs-link" t-if="q.removed" t-on-click="() => this.change('include_question', q.id, true)">Show question</button>
+              <button t-att-disabled="state.busy" class="pbgs-btn pbgs-btn--sm" t-else="" t-on-click="() => this.change('include_question', q.id, false)">Hide question</button>
             </div>
           </div>
           <div t-if="pageCount > 1" class="pbgs-nav">
@@ -97,7 +111,7 @@
             <div t-foreach="state.plan.people.filter(p => p.sent)" t-as="p" t-key="p.id"><t t-esc="p.name"/> · Invitation sent</div>
           </section>
           <a class="pbgs-btn pbgs-btn--out" href="/client-setup/requirements">Requirements</a>
-          <a class="pbgs-btn pbgs-btn--out" href="/bizapp/client-setup-review">Into the system <t t-out="icon('arrowRight')"/></a>
+          <a class="pbgs-btn pbgs-btn--out" href="/bizapp/client-setup-review">Configure <t t-out="icon('arrowRight')"/></a>
           <a class="pbgs-btn pbgs-btn--out" href="/client-setup/answers">Open questionnaire</a>
           <section class="pbgs-card pbgs-pad pbgs-col"><span class="pbgs-eyebrow">Prefer a spreadsheet?</span><h3>Excel, out and back</h3>
             <p>One sheet per area. The same questions, with an answer column and a notes column.</p>

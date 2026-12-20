@@ -28,7 +28,8 @@ class SettingAdapter:
     def validate(self, payload):
         if not (payload.get('rows') or payload.get('choice') or payload.get('logo')):
             return [self.env._('Add an answer before updating this setting.')]
-        return []
+        detail = self.question._next_detail(payload)
+        return [detail['text']] if detail else []
 
     def apply(self, payload):
         records = self._save(payload)

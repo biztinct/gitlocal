@@ -128,6 +128,13 @@
                 submit({ action, number: line?.dataset.number || "" });
             }
         });
+        const area = location.hash.match(/^#new-(\d+)$/)?.[1];
+        if (area && !readOnly && Array.from(writer.elements.area.options).some(opt => opt.value === area)) {
+            filter("section", area);
+            find('[data-area="' + area + '"] [data-toggle="add"]')?.click();
+            writer.elements.kind.value = "todo";
+            history.replaceState(null, "", location.pathname + location.search);
+        }
         return;
     }
     if (readOnly) return;

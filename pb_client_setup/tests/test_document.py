@@ -491,3 +491,79 @@ class TestDocument(TransactionCase):
         for data in (b'Example,Example\na,b', b'a,b\n' + b'c,d\n'*501, b'PKbad'):
             with self.assertRaises(UserError):
                 self.plan._past_cells(data)
+
+    def test_guided_roles_and_hidden_questions(self):
+        steps = self.plan._journey('answers', self.other)['steps']
+        self.assertEqual([step['label'] for step in steps], ['My answers', 'Files', 'Review answers'])
+        self.assertEqual(len(self.plan._journey('files', self.main)['steps']), 4)
+        self.assertEqual(len(self.admin.read_plan()['journey']['steps']), 5)
+        q = self.env.ref('pb_client_setup.q_py_02')
+        row = self.client._save_answer(q.id, 0, 'save', {'choice': 'last_working'})
+        self.admin.change_plan('include_question', q.id, False)
+        with self.assertRaises(AccessError):
+            self.client._answer_for(q.id)
+        self.assertFalse(self.admin.review_settings()['rows'])
+        self.admin.change_plan('include_question', q.id, True)
+        self.assertEqual(self.client._answer_for(q.id)[-1], row)
+
+    def test_one_detail_blocks_incomplete_configuration(self):
+        q = self.env.ref('pb_client_setup.q_wf_15')
+        row = {'0': 'Standard', '1': 'Full blocks', '4': '2027-01-01'}
+        self.assertEqual(q._next_detail({'rows': [row]})['field'], '2')
+        row['2'] = '30'
+        self.assertEqual(q._next_detail({'rows': [row]})['field'], '3')
+        answer = self.client._save_answer(q.id, 0, 'save', {'rows': [row]})
+        review = self.admin.review_settings()
+        with self.assertRaises(UserError):
+            self.admin.change_review(review['token'], 'accept', answer.id)
+        row['3'] = '0'
+        self.assertFalse(q._next_detail({'rows': [row]}))
+        self.assertFalse(q._next_detail({'rows': [{'1': 'Exact minutes', '4': '2027-01-01'}]}))
+
+    def test_guided_clarification_to_draft_or_todo(self):
+        q = self.env.ref('pb_client_setup.q_py_02')
+        answer = self.client._save_answer(q.id, 0, 'clarify', {'words': 'We pay monthly.'})
+        source = 'w%s' % answer.id
+        proposal = dict(source=source, quote='We pay monthly.', topic='pay_day',
+                        statement='Which day?', kind='ask', target='PY-02')
+        with self._reader([proposal]) as provider:
+            self.client._read_collection(q.id, answer.revision)
+            self.assertIn('"focus"', provider.call_args.args[-1][-1]['content'])
+        self.assertTrue(any(r['statement'] == 'Which day?' for r in self.doc()['asks']))
+        text = 'We pay monthly. Last working day. Also deliver paper slips by courier.'
+        answer = self.client._save_answer(q.id, answer.revision, 'clarify', {'words': text})
+        with self.assertRaises(UserError):
+            self.client._read_collection(q.id, 1)
+        with self.assertRaises(AccessError):
+            self.guest._read_collection(q.id, answer.revision)
+        proposal.update(quote='Last working day.', statement='Last working day.', kind='set',
+                        payload={'choice': 'last_working'})
+        extra = dict(source=source, quote='deliver paper slips by courier', topic='courier',
+                     statement='Deliver paper slips by courier.', kind='todo')
+        with self._reader([proposal, extra]):
+            result = self.client._read_collection(q.id, answer.revision)
+        lines = self.env['pb.cs.line'].browse(result['ids'])
+        draft = lines.filtered('target_id')
+        todo = lines.filtered(lambda line: line.kind == 'todo')
+        self.assertTrue(todo)
+        self.assertFalse(todo.target_id)
+        self.assertEqual(draft.target_id, q)
+        self.assertFalse(answer.value)
+        self.client._decide_proposal(draft.id, draft.revision, 'accept')
+        self.assertEqual(answer.value['choice'], 'last_working')
+        self.assertEqual([r['kind'] for r in self.admin.review_settings()['rows']], ['draft', 'todo'])
+
+    def test_department_names_only_from_scoped_workbook(self):
+        from openpyxl import Workbook
+        book = Workbook()
+        for row in [('Staff', 'Department'), ('A', 'Finance'), ('B', ' finance '), ('C', 'Projects')]:
+            book.active.append(row)
+        buffer = BytesIO()
+        book.save(buffer)
+        source = self.client._collect('files', upload=('Teams.xlsx', buffer.getvalue()))
+        key = 's%s' % source.id
+        q = self.env.ref('pb_client_setup.q_pe_01')
+        self.assertEqual(self.client._departments(q.id, 0, key)['names'], ['Finance', 'Projects'])
+        with self.assertRaises(AccessError):
+            self.guest._departments(q.id, 0, key)
+        self.assertFalse(self.client._answer_for(q.id)[-1])

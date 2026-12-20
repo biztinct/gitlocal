@@ -1,11 +1,20 @@
 <odoo>
+  <template id="journey"><nav class="cs-journey" aria-label="Set-up steps">
+          <a t-if="journey['previous']" class="cs-link" data-question-link="" t-att-href="journey['previous']['url']">← Back</a>
+          <div>
+            <a t-foreach="journey['steps']" t-as="step" data-question-link="" t-att-href="step['url']" t-att-aria-current="'step' if step['current'] else None">
+              <span t-out="step['number']"/><t t-out="step['label']"/>
+            </a>
+          </div>
+          <a t-if="journey['following']" class="cs-link" data-question-link="" t-att-href="journey['following']['url']">Next →</a>
+        </nav></template>
   <template id="requirements" name="Requirements">
     <html t-att-lang="lang.replace('_','-')">
       <head>
         <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title><t t-out="title"/> · Payobook</title>
         <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script defer="defer" src="/pb_client_setup/static/src/requirements_page.js"></script>
+        <script defer="defer" src="/pb_client_setup/static/src/requirements_page.js?v=10.0.0"></script>
         <t t-if="not document and kind in ('call','note') and not live">
           <script type="text/javascript">var odoo = { __session_info__: {}, csrf_token: "<t t-esc="request.csrf_token()"/>", debug: "" };</script>
           <t t-call-assets="pb_client_setup.assets_editor" t-css="false"/>
@@ -19,10 +28,7 @@
             <a class="pbgs-btn pbgs-btn--sm" href="/client-setup/requirements" t-att-aria-current="'page' if not document else None">Collect</a>
             <a class="pbgs-btn pbgs-btn--sm" href="/client-setup/requirements?view=document" t-att-aria-current="'page' if document else None">Requirements document</a>
           </div>
-          <div class="pbgs-sp"/><span class="pbgs-prog">Step 3 of 5</span>
-          <a t-if="can_answer" class="cs-link" href="/client-setup/answers">Answers</a>
-          <a t-if="not person" class="cs-link" href="/bizapp/client-setup-review">Into the system</a>
-          <a t-if="not person or person == plan.main_contact_id" href="/client-setup/checks" class="cs-link">Check</a>
+          <div class="pbgs-sp"/>
           <form method="post" action="/client-setup/language" class="cs-controls">
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
             <input type="hidden" name="stage" value="requirements"/>
@@ -31,6 +37,7 @@
           </form>
           <a class="cs-link" href="/web/session/logout">Sign out</a>
         </header>
+        <t t-call="pb_client_setup.journey"/>
         <div hidden="hidden" data-error="" role="alert" class="pbgs-hint pbgs-hint--err"><span data-reason=""/><a href="" class="cs-link">Reload</a></div>
         <div hidden="hidden" data-fallback="">We could not save that. Check your connection and try again.</div>
         <p t-if="live" class="pbgs-hint">This company is already live. You can read its document.</p>
@@ -250,7 +257,7 @@
                 <t t-foreach="types" t-as="key"><option t-if="key not in ('own','form')" t-att-value="key" t-out="types[key]"/></t>
               </select>
               <select name="kind" aria-label="What happens next"><option value="manual">Needs you</option>
-                <option value="ask">Question for the client</option><option value="todo">To-do</option></select>
+                <option value="ask">Question for the client</option><option value="todo">To-do · new request</option></select>
             </div>
             <button class="pbgs-btn pbgs-btn--sm pbgs-btn--pri">Save</button><button type="button" class="cs-link" data-cancel="">Cancel</button>
           </form>

@@ -1,3 +1,5 @@
+from datetime import date
+
 from odoo import models
 from odoo.exceptions import UserError
 
@@ -142,3 +144,56 @@ class QuestionEditor(models.Model):
         if len(rows) > 3:
             lines.append(self.env._('%(count)s more lines', count=len(rows) - 3))
         return ' · '.join(line for line in lines if line)
+
+    def _next_detail(self, payload):
+        """Ask about one missing input at a time, using the setting's actual fields."""
+        if payload.get('choice') == 'other' and not payload.get('words', '').strip():
+            return dict(field='words', text=self.env._('What should happen instead?'), row=0)
+        for index, row in enumerate(payload.get('rows', [])):
+            def ask(key, text):
+                return dict(field=key, text=text if not index else self.env._(
+                    'Row %(number)s · %(text)s', number=index + 1, text=text), row=index)
+
+            def field(key):
+                return row.get(key, '').strip()
+
+            if self.editor == 'shifts':
+                if not field('name'):
+                    return ask('name', self.env._('What do you call this shift?'))
+                if not field('start'):
+                    return ask('start', self.env._('What time does this shift start?'))
+                if not field('end'):
+                    return ask('end', self.env._('What time does this shift finish?'))
+                # Older imports omit the key to mean zero. New forms submit
+                # an empty field when the break has not been answered yet.
+                if 'break' in row and not field('break').isdigit():
+                    return ask('break', self.env._('How many minutes are unpaid? Enter 0 for no unpaid break.'))
+            if self.shape == 'path':
+                if field('kind') in ('person', 'role') and not field('name'):
+                    return ask('name', self.env._('Who should approve this step? Enter their name or role.'))
+                if field('kind') == 'amount':
+                    if not field('amount'):
+                        return ask('amount', self.env._('Above what amount is this approval needed?'))
+                    if not field('currency'):
+                        return ask('currency', self.env._('Which currency is that amount in?'))
+            if self.editor == 'late' and not field('from').isdigit():
+                return ask('from', self.env._('How many minutes late does this rule start at?'))
+            if self.bank_key == 'WF-11':
+                if not field('0'):
+                    return ask('0', self.env._('Is this for a workday, rest day or public holiday?'))
+                if not field('1').removesuffix('%').isdigit():
+                    return ask('1', self.env._('What percentage of normal pay applies? For example, enter 150% for time and a half.'))
+            if self.bank_key == 'WF-15':
+                method = field('1').casefold()
+                if method in ('blocks', 'full blocks', 'complete blocks', 'trọn khối', 'blok penuh'):
+                    if not field('2').isdigit() or not field('2').lstrip('0'):
+                        return ask('2', self.env._('How many minutes make up one full block?'))
+                    if not field('3').isdigit():
+                        return ask('3', self.env._('How many minutes short can a block be? Enter 0 for a full block.'))
+                elif method not in ('exact', 'exact minutes', 'từng phút', 'menit tepat'):
+                    return ask('1', self.env._('Do you count exact minutes or full blocks?'))
+                try:
+                    date.fromisoformat(field('4'))
+                except ValueError:
+                    return ask('4', self.env._('When does this rule start? Use YYYY-MM-DD.'))
+        return {}

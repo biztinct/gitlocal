@@ -333,3 +333,63 @@
         border-radius: 8px; font: inherit; color: var(--pbgs-ink); background: var(--pbgs-card); }
     small { color: var(--pbgs-ink); }
 }
+
+.pbim.pbgs.cs-plan, .pbim.pbgs.cs-welcome {
+    .cs-journey, .cs-route {
+        margin: 0 auto;
+        padding: 10px 20px;
+        max-width: 1240px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .cs-journey, .cs-journey > div, .cs-journey > div a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .cs-journey > div {
+        flex: 1;
+        flex-wrap: wrap;
+        padding: 5px;
+        border: 1px solid var(--pbgs-line);
+        border-radius: 14px;
+        background: var(--pbgs-card);
+    }
+    .cs-journey > div a {
+        flex: auto;
+        color: var(--pbgs-ink);
+        text-decoration: none;
+        font-weight: 600;
+        padding: 7px 9px;
+        border-radius: 9px;
+    }
+    .cs-journey span {
+        display: inline-grid;
+        place-items: center;
+        width: 23px;
+        height: 23px;
+        color: var(--pbgs-p);
+        background: var(--pbgs-p-soft);
+        border-radius: 50%;
+    }
+    .cs-journey a:hover, .cs-journey a[aria-current] { background: var(--pbgs-p-soft); }
+    .cs-journey a[aria-current] span { background: var(--pbgs-p); color: var(--pbgs-on-p); }
+    .cs-route { text-align: center; padding-block: 0 8px; }
+    .cs-guide { border-inline-start: 3px solid var(--pbgs-p); overflow-wrap: anywhere; }
+    .cs-guide summary { font-weight: 650; color: var(--pbgs-p); }
+    .cs-guide details > * + * { display: block; margin-top: 10px; }
+    .cs-guide details > .cs-controls { display: flex; }
+    .cs-guide details [hidden] { display: none; }
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+        outline: 3px solid var(--pbgs-p);
+        outline-offset: 2px;
+    }
+    @media (max-width: 760px) {
+        .cs-journey { flex-wrap: wrap; justify-content: space-between; padding: 8px 12px; }
+        .cs-journey > div { flex: 1 1 100%; order: -1; gap: 2px; }
+        .cs-journey > div a { padding: 5px; gap: 4px; font-size: 13px; }
+        .cs-guide .cs-controls { flex-wrap: wrap; }
+        .cs-question { flex-wrap: wrap; }
+    }
+}

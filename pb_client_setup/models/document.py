@@ -171,7 +171,7 @@ class Document(models.Model):
             rows.append(dict(number=row['number'], area=entry.area_id.id, revision=entry.revision,
                 statement=entry.statement, kind='draft' if entry.kind == 'manual' else entry.kind,
                 source=entry.source, origin=row['source'], quote=entry.quote, note=note, url='',
-                question=0, edited=entry.user_edited if entry.evidence else entry.revision > 1, entry=entry.id))
+                question=entry.from_question_id.id if entry.from_question_id in questions else 0, edited=entry.user_edited if entry.evidence else entry.revision > 1, entry=entry.id))
             if entry.evidence:
                 proof = plan._proof(entry, items, types)
                 rows[-1].update(proof=proof, origin=proof[0]['name'], proposal=bool(entry.target_id))

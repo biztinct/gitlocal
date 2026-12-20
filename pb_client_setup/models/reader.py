@@ -41,7 +41,7 @@ class WorkbookLimit(ValueError):
     """A partial sheet could change the meaning of a rule."""
 
 
-def workbook_text(raw):
+def workbook_text(raw, *, departments=False):
     from openpyxl import load_workbook
 
     with ZipFile(BytesIO(raw)) as archive:
@@ -53,21 +53,36 @@ def workbook_text(raw):
         if len(book.worksheets) > 8:
             raise WorkbookLimit()
         lines = []
+        names = {}
         left = 80000
         for sheet in book.worksheets:
             # Exporters often format thousands of empty columns. Inspect actual
             # values without padding every row to the declared worksheet width.
             sheet.reset_dimensions()
+            column = None
             for number, row in enumerate(sheet.iter_rows(values_only=True), 1):
                 if number > 1000 or any(value is not None for value in row[128:]):
                     raise WorkbookLimit()
+                if departments:
+                    if column is None and number <= 15:
+                        hits = [i for i, value in enumerate(row) if str(value).strip().casefold() in
+                                ('department', 'department name', 'dept', 'phòng ban', 'bộ phận', 'departemen')]
+                        if len(hits) == 1:
+                            column = hits[0]
+                    elif column is not None and len(row) > column and isinstance(row[column], str):
+                        name = ' '.join(row[column].split())
+                        if name and len(name) <= 120 and not name.startswith(('=', '+', '-', '@')):
+                            names.setdefault(name.casefold(), name)
+                        if len(names) > 600:
+                            raise WorkbookLimit()
+                    continue
                 line = ' | '.join('' if v is None else str(v) for v in row[:128]).rstrip(' |')
                 if line:
                     left -= len(line) + bool(lines)
                     if left < 0:
                         raise WorkbookLimit()
                     lines.append(line)
-        return '\n'.join(lines)
+        return list(names.values()) if departments else '\n'.join(lines)
     finally:
         book.close()
 

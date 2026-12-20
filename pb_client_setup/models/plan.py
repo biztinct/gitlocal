@@ -205,12 +205,32 @@ class SetupPlan(models.Model):
         plan = self._admin_plan()
         return plan._snapshot()
 
+    def _journey(self, stage, person=None):
+        steps = []
+        if not person and self.env.user.has_group('base.group_system'):
+            steps.append(('plan', self.env._('Plan'), '/bizapp/client-setup-plan'))
+        steps.extend([
+            ('answers', self.env._('My answers') if person else self.env._('Answers'), '/client-setup/answers'),
+            ('files', self.env._('Files') if person else self.env._('Requirements'), '/client-setup/requirements'),
+        ])
+        if person:
+            steps.append(('document', self.env._('Review answers'), '/client-setup/requirements?view=document'))
+        else:
+            steps.append(('configure', self.env._('Configure'), '/bizapp/client-setup-review'))
+        if not person or person == self.main_contact_id:
+            steps.append(('checks', self.env._('Check examples'), '/client-setup/checks'))
+        index = [key for key, _, _ in steps].index(stage)
+        links = [dict(label=label, url=url, current=key == stage, number=i + 1)
+                 for i, (key, label, url) in enumerate(steps)]
+        return dict(steps=links, previous=links[index - 1] if index else None,
+                    following=links[index + 1] if index + 1 < len(links) else None)
+
     def _snapshot(self):
         self.ensure_one()
         topics = self._topics(editing=True)
         if self._is_live():
             self._live_topics(topics)
-        return {'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode, 'analyst': self.analyst_id.name or '',
+        return {'journey': self._journey('plan'), 'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode, 'analyst': self.analyst_id.name or '',
                 'topics': topics, 'main': self.main_contact_id.id,
                 'people': [{'id': c.id, 'name': c.name, 'sent': bool(c.invited_at)} for c in self.contact_ids],
                 'welcome': self._welcome(self.main_contact_id) if self.main_contact_id else False}

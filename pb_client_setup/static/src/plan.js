@@ -39,6 +39,7 @@ export class SetupPlan extends Component {
         return items.filter(q => this.matches(q, this.state.filter));
     }
     matches(q, key) {
+        if (key === "hidden") return q.removed;
         if (!key) return true;
         if (q.removed) return false;
         if (key === "new") return q.new;

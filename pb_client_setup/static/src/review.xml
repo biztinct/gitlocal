@@ -3,22 +3,29 @@
     <div class="pbim pbgs cs-plan cs-review">
       <header class="pbgs-top">
         <span class="pbgs-crumb"><b t-if="state.data" t-esc="state.data.company"/> · Settings from the set-up</span>
-        <div class="pbgs-sp"/><a class="cs-link" href="/client-setup/requirements?view=document">Requirements document</a><span class="pbgs-prog">Step 4 of 5</span>
+        <div class="pbgs-sp"/><a class="cs-link" href="/client-setup/requirements?view=document">Requirements document</a>
       </header>
+      <t t-if="state.data" t-call="pb_client_setup.Journey"><t t-set="journey" t-value="state.data.journey"/></t>
       <main class="pbgs-col">
         <div t-if="state.error" role="alert" class="pbgs-hint pbgs-hint--warn">
           <span t-esc="state.error"/> <button class="cs-link" t-on-click="() => this.load()">Reload</button>
         </div>
         <p t-if="!state.data and state.busy" role="status">Opening the review…</p>
         <t t-if="state.data">
+          <div t-if="!locked and rows('set').length" class="cs-controls">
+            <span>Check the proposed values, then select the settings to update. Drafts need your approval first.</span>
+            <button t-if="rows('set').length" class="cs-link" t-on-click="() => state.checked = state.checked.length ? [] : rows('set').map(row => row.id)">
+              <t t-if="state.checked.length">Clear selection</t><t t-else="">Select all ready settings</t>
+            </button>
+          </div>
           <section class="cs-stats">
             <div class="pbgs-card" t-foreach="stats" t-as="stat" t-key="stat.name">
               <b class="pbgs-num" t-esc="stat.count"/><small t-esc="stat.name"/>
             </div>
             <a href="/client-setup/checks" t-if="!rows('set').length and rows('updated').length and !state.data.live"
                 class="pbgs-btn pbgs-btn--pri" >Start the checks <t t-out="icon('arrow')"/></a>
-            <button t-else="" class="pbgs-btn pbgs-btn--pri" t-att-disabled="locked || !rows('set').length"
-                    t-on-click="() => this.load('update')"><t t-out="icon('check')"/> <t t-esc="updateLabel"/></button>
+            <button t-elif="rows('set').length and state.data.admin and !state.data.live" class="pbgs-btn pbgs-btn--pri" t-att-disabled="locked || !state.checked.length"
+                    t-on-click="() => this.load('update', false, state.checked)"><t t-out="icon('check')"/> <t t-esc="updateLabel"/></button>
           </section>
           <p t-if="state.data.live" class="pbgs-hint pbgs-hint--warn">This company is already live. Make changes in Settings.</p>
           <p t-elif="!state.data.admin" class="pbgs-hint">Only a platform administrator can update settings.</p>
@@ -28,8 +35,12 @@
                 <tr t-if="!settings.length"><td colspan="4">No settings to update yet. Answers will appear here.</td></tr>
                 <t t-foreach="settings.slice(0, state.count)" t-as="row" t-key="row.id">
                   <tr>
-                    <td><b t-esc="row.name"/><small t-esc="row.area"/></td>
-                    <td><span class="cs-sentence" t-esc="row.text"/><small>From: <t t-esc="row.source"/></small></td>
+                    <td><label t-if="row.kind === 'set' and !locked"><input type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.name"/> </label><b t-esc="row.name"/><small t-esc="row.area"/></td>
+                    <td>
+                      <t t-if="row.before"><small>Current</small><span class="cs-sentence" t-esc="row.before"/></t>
+                      <small t-if="row.kind === 'draft' || row.kind === 'set'">Proposed</small>
+                      <span class="cs-sentence" t-esc="row.text"/><small t-if="row.detail" t-esc="row.detail"/>
+                      <a t-if="row.question" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Review answer</a><small>From: <t t-esc="row.source"/></small></td>
                     <td><button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)"><t t-esc="row.link.label"/> <t t-out="icon('arrow', 14)"/></button>
                       <span t-else="" t-esc="row.link.label"/></td>
                     <td>
@@ -87,7 +98,9 @@
           <p t-if="state.data.skipped.length">Marked not relevant by the client, so no setting is made: <t t-esc="state.data.skipped.join(', ')"/>.</p>
           <p t-if="!state.data.live" class="pbgs-sub">Nothing reaches your people until you go live.</p>
           <details t-if="rows('ask').length"><summary>Waiting on the client</summary>
-            <p t-foreach="rows('ask')" t-as="row" t-key="row.id"><b t-esc="row.name"/> · <t t-esc="row.source"/></p>
+            <p t-foreach="rows('ask')" t-as="row" t-key="row.id"><b t-esc="row.name"/> · <t t-esc="row.source"/>
+              <a t-if="row.question" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Open question</a>
+              <a t-else="" class="cs-link" href="/client-setup/requirements?view=document">Review requirements</a></p>
           </details>
           <div class="cs-controls"><h2>To-do list: asked for, but we can't do it yet</h2><div class="pbgs-sp"/>
             <a class="pbgs-btn pbgs-btn--sm" href="/client-setup/to-do.xlsx" download="to-do.xlsx"><t t-out="icon('download')"/> Download as Excel</a>

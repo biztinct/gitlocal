@@ -19,6 +19,22 @@ class SetupAnswer(models.Model):
     state = fields.Selection([('open', 'Not answered'), ('answered', 'Answered'), ('talk', 'To talk through'),
                               ('passed', 'With a colleague'), ('skipped', 'Not relevant')], default='open', required=True)
     value = fields.Json()
+    clarification = fields.Text()
+    clarification_revision = fields.Integer()
+
+    def _explanation(self):
+        self.ensure_one()
+        value = self.value or {}
+        q = self.question_id
+        words = value.get('words') if q.shape == 'words' or value.get('choice') == 'other' else (
+            '\n'.join(q._summary({'rows': [row]}) for row in value.get('rows', [])) or q._summary(value))
+        if q.editor in ('late', 'shifts') and value.get('rows'):
+            from .setting_adapters import adapter_for
+            adapter = adapter_for(self.env, q)
+            if adapter:
+                words = adapter.preview(value)
+        return '\n'.join(filter(None, (words, self.clarification if self.clarification_revision == self.revision else '')))
+
     revision = fields.Integer(default=0)
     answered_by = fields.Many2one('res.users', ondelete='restrict')
     delegated_to = fields.Many2one('pb.cs.contact', ondelete='restrict')
@@ -102,9 +118,17 @@ class SetupAnswers(models.Model):
         if answer.state == 'skipped' and action not in ('skip', 'restore'):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         vals = {'revision': answer.revision + 1, 'answered_by': self.env.uid}
+        if answer.clarification and answer.clarification_revision == answer.revision:
+            vals['clarification_revision'] = vals['revision']
         if action == 'save':
             value = question._clean_answer(payload or {})
             vals.update(value=value, state='answered' if value or answer.file_ids else 'open')
+        elif action == 'clarify':
+            words = payload.get('words') if isinstance(payload, dict) else None
+            if not isinstance(words, str) or (not words.strip() and not answer.clarification) or len(words) > 12000 or '\x00' in words:
+                raise UserError(self.env._('Enter up to 12,000 characters.'))
+            vals.update(clarification=words.strip(), clarification_revision=vals['revision'],
+                        state='answered' if answer.value or answer.file_ids else ('talk' if words.strip() else 'open'))
         elif action == 'talk':
             vals['state'] = 'talk'
         elif action == 'skip':
@@ -207,7 +231,10 @@ class SetupAnswers(models.Model):
                                                         'datas': base64.b64encode(content)})
         plan.env['pb.cs.answer.file'].create({'answer_id': answer.id, 'attachment_id': attachment.id,
                                               'name': attachment.name, 'added_by': self.env.uid})
-        answer.write({'state': 'answered', 'revision': answer.revision + 1, 'answered_by': self.env.uid})
+        changes = {'state': 'answered', 'revision': answer.revision + 1, 'answered_by': self.env.uid}
+        if answer.clarification and answer.clarification_revision == answer.revision:
+            changes['clarification_revision'] = changes['revision']
+        answer.write(changes)
         return answer
 
 

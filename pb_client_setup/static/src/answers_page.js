@@ -42,6 +42,10 @@
         });
     }
     showHelp();
+    if (location.hash === "#cs-guide") {
+        window.addEventListener("pageshow", () => requestAnimationFrame(() =>
+            find("#cs-guide")?.scrollIntoView({block: "center"})), {once: true});
+    }
     const questionList = find(".cs-all-questions");
     find("[data-view-all]").addEventListener("click", () => questionList.showModal());
     find("[data-close-all]").addEventListener("click", () => questionList.close());
@@ -87,6 +91,11 @@
             const result = await response.json();
             if (!response.ok || result.error) throw new Error(result.error || networkMessage);
             revision = result.revision;
+            if (result.gap && find("[data-gap]")) {
+                find("[data-gap]").hidden = !result.gap.text;
+                find("[data-gap-text]").textContent = result.gap.text || "";
+                Object.assign(find("[data-focus-gap]").dataset, result.gap);
+            }
             notice("");
             const status = find('[data-status-id="' + question + '"]');
             if (status && result.status) {
@@ -118,7 +127,7 @@
     }
     function save(action = "save") {
         clearTimeout(timer);
-        const snapshot = editor ? value() : {};
+        const snapshot = action === "clarify" ? {words: find("[data-clarification]").value} : editor ? value() : {};
         const version = changed;
         pending = pending.then(async () => {
             if (!dirty && action === "save") return true;
@@ -134,6 +143,7 @@
         return pending;
     }
     function mark() {
+        for (const card of all("[data-found]")) card.hidden = true;
         dirty = true;
         changed++;
         saving(true);
@@ -150,12 +160,15 @@
     find("[data-retry]")?.addEventListener("click", () => retry?.());
     editor?.addEventListener("input", event => {
         const field = event.target;
-        if (field.closest("[data-pass-panel], [data-found]") || field.matches("[data-edit-statement], [data-upload]")) return;
+        if (field.closest("[data-pass-panel], [data-found], [data-assist], [data-workbook]") || field.matches("[data-edit-statement], [data-upload]")) return;
         if (field.matches('[name="words"]') && editor.dataset.shape === "words") {
             find('[name="confirmed"]').value = "0";
             find("[data-proposal]").hidden = true;
         }
-        if (field.name === "choice") find("[data-other]").hidden = field.value !== "other";
+        if (field.name === "choice") {
+            find("[data-other]").hidden = field.value !== "other";
+            if (field.value === "other" && find("[data-assist]")) find("[data-assist]").open = true;
+        }
         if (field.dataset.key === "kind") stepFields(field.closest(".cs-answer-row"));
         mark();
     });
@@ -179,30 +192,94 @@
     find("[data-add-row]")?.addEventListener("click", () => appendRow());
     for (const step of all("[data-step-kind]")) step.addEventListener("click", () => appendRow(step));
     find("[data-use-rows]")?.addEventListener("click", () => { mark(); save(); });
-    async function readWords(button, row) {
+    const note = find("[data-clarification]");
+    function noteChanged() {
+        return note && note.value !== note.defaultValue;
+    }
+    async function saveDetails() {
+        if (!(await save())) return false;
+        if (!noteChanged()) return true;
+        const words = note.value;
+        if (!(await save("clarify"))) return false;
+        note.defaultValue = words;
+        return true;
+    }
+    find("[data-save-note]")?.addEventListener("click", async () => {
+        if (await saveDetails()) location.reload();
+    });
+    for (const button of all("[data-reply]")) button.addEventListener("click", () => {
+        find("[data-assist]").open = true;
+        note.focus();
+        note.setSelectionRange(note.value.length, note.value.length);
+    });
+    find("[data-focus-gap]")?.addEventListener("click", event => {
+        const {field, row} = event.currentTarget.dataset;
+        if (field === "words") return find('[name="words"]').focus();
+        const rows = all("[data-rows] .cs-answer-row").filter(el =>
+            Array.from(el.querySelectorAll("[data-key]")).some(input => input.value.trim()));
+        rows[Number(row)]?.querySelector('[data-key="' + field + '"]')?.focus();
+    });
+    let names = [];
+    find("[data-workbook]")?.addEventListener("change", () => find("[data-detected]").hidden = true);
+    find("[data-departments]")?.addEventListener("click", async event => {
+        const button = event.currentTarget;
         if (!(await save())) return;
+        const data = new FormData();
+        const select = find("[data-workbook]");
+        data.set("source", select.value);
+        button.disabled = select.disabled = true;
+        find("[data-detected]").hidden = true;
+        const result = await request("/client-setup/answers/departments", data);
+        button.disabled = select.disabled = false;
+        if (result) {
+            names = result.names;
+            find("[data-names]").textContent = names.join(" · ");
+            find("[data-detected]").hidden = false;
+        }
+    });
+    find("[data-use-names]")?.addEventListener("click", async () => {
+        const inputs = all('[data-rows] [data-key="0"]');
+        const present = new Set(inputs.map(el => el.value.trim().toLowerCase()));
+        const extra = names.filter(name => !present.has(name.toLowerCase()));
+        const empty = inputs.filter(el => !el.value.trim() && !el.closest(".cs-answer-row").querySelector('[data-key="1"]').value.trim());
+        if (inputs.length + extra.length - empty.length > 600) return notice(find("[data-too-many]").textContent);
+        for (const name of extra) {
+            if (empty.length) empty.shift().value = name;
+            else {
+                const row = find("#cs-new-row").content.cloneNode(true);
+                row.querySelector('[data-key="0"]').value = name;
+                find("[data-rows]").append(row);
+            }
+        }
+        find("[data-detected]").hidden = true;
+        if (extra.length) { mark(); await save(); }
+    });
+    async function readWords(button, row) {
+        if (!(await saveDetails())) return;
         const data = new FormData();
         data.set("csrf_token", csrf);
         if (row) {
             data.set("item", row.dataset.found);
             data.set("revision", row.dataset.version);
             data.set("action", button.dataset.decision);
-            data.set("statement", row.querySelector("textarea").value);
+            data.set("statement", row.querySelector("[data-reword]").value);
         } else {
             data.set("revision", revision);
             data.set("question", question);
         }
-        button.disabled = true;
+        editor.disabled = true;
+        find("[data-assist]").open = true;
         find("[data-working]").hidden = false;
         try {
             const response = await fetch(row ? "/client-setup/proposal" : "/client-setup/read", {method: "POST", body: data});
             const result = await response.json();
-            if (!result.ok || result.warning) return notice(result.error || result.warning || networkMessage);
+            if (!result.ok || (result.warning && !result.ids?.length)) return notice(result.error || result.warning || networkMessage);
+            history.replaceState(null, "", location.pathname + location.search + "#cs-guide");
             location.reload();
         } catch {
             notice(networkMessage);
         } finally {
-            button.disabled = false;
+            editor.disabled = false;
             find("[data-working]").hidden = true;
         }
     }
@@ -269,7 +346,7 @@
         if (!recipient && !email.reportValidity()) return;
         button.disabled = true;
         try {
-            if (!(await save())) return;
+            if (!(await saveDetails())) return;
             const data = new FormData();
             data.set("recipient", recipient);
             data.set("name", find("[data-pass-name]").value);
@@ -278,20 +355,20 @@
         } finally { button.disabled = false; }
     });
     for (const button of all("[data-action]")) button.addEventListener("click", async () => {
-        if (await save() && await save(button.dataset.action)) location.reload();
+        if (await saveDetails() && await save(button.dataset.action)) location.reload();
     });
     for (const link of all("[data-question-link], a[href*='logout']")) link.addEventListener("click", async event => {
-        if (!dirty && !find("[data-saving]").offsetWidth) return;
+        if (!noteChanged() && !dirty && !find("[data-saving]").offsetWidth) return;
         event.preventDefault();
-        if (await save()) location.assign(link.href);
+        if (await saveDetails()) location.assign(link.href);
     });
     find("[data-language]").addEventListener("submit", async event => {
         event.preventDefault();
-        if (await save()) HTMLFormElement.prototype.submit.call(event.target);
+        if (await saveDetails()) HTMLFormElement.prototype.submit.call(event.target);
     });
     find("[data-upload]")?.addEventListener("change", async event => {
         const file = event.target.files[0];
-        if (!file || !(await save())) return;
+        if (!file || !(await saveDetails())) return;
         const upload = async () => {
             saving(true);
             const data = new FormData();
@@ -299,6 +376,7 @@
             const result = await request("/client-setup/answers/file", data, upload);
             if (result) {
                 const line = document.createElement("li");
+                if (find("[data-too-many]")) return location.reload();
                 line.textContent = result.name;
                 find("[data-files]").append(line);
                 event.target.value = "";

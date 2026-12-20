@@ -57,7 +57,7 @@ class ClientAnswers(http.Controller):
                          'entries': entries, 'counts': counts})
         languages = plan.env['res.lang'].search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
         own_words = questions.filtered(lambda q: q.bank_key == 'IN-16')
-        data = {'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'current': current, 'answer': answer,
+        data = {'journey': plan._journey('answers', person), 'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'current': current, 'answer': answer,
                 'lang': request.env.lang, 'languages': languages, 'live': plan._is_live(),
                 'admin': not person and request.env.user.has_group('base.group_system'),
                 'locked': plan._is_live() or bool(person and plan.mode == 'analyst' and answer.delegated_to != person) or bool(answer.delegated_to and answer.delegated_to != person),
@@ -72,12 +72,20 @@ class ClientAnswers(http.Controller):
         prior = answer.prior_answer_id if answer and answer.passed_by.id == request.env.uid else None
         data['prior_text'] = current._summary(prior.value or {}) if prior else ''
         data['prior_files'] = prior.file_ids if prior else []
-        if current and current.shape == 'words':
+        if current and not data['live']:
             data.update(plan._read_status(person))
+            data['gap'] = current._next_detail(answer.value or {})
+            data['clarification'] = answer.clarification if answer and answer.clarification_revision == answer.revision else ''
+            data['workbooks'] = plan._department_files(person) if current.bank_key == 'PE-01' else {}
+            data['can_add'] = current.area_id in plan._line_scope(person)
+            destination = adapter_for(plan.env, current)
+            data['destination'] = destination.label if destination else plan._manual_link(current)['label']
             data['found'] = []
-            for line in plan._written(person).filtered(lambda r: r.from_question_id == current and not r.confirmed):
+            for line in plan._written(person).filtered(lambda r: not r.confirmed and (
+                    r.from_question_id == current or (not r.from_question_id and r.target_id == current))):
                 adapter = adapter_for(plan.env, line.target_id) if line.target_id else None
-                data['found'].append({'row': line, 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
+                data['found'].append({'row': line, 'existing': bool(line.target_id == current and
+                                      (answer.value or answer.file_ids)), 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
                     if line.target_id else {'todo': request.env._("We can't do this yet: on the to-do list"),
                     'ask': request.env._('Question for the client'),
                     'manual': request.env._('We can do this: draft ready for checking')}[line.kind]})
@@ -161,9 +169,18 @@ class ClientAnswers(http.Controller):
                 row = service._save_answer(self._integer(question), self._integer(revision), action, value)
                 plan, person, questions, q, current = service._answer_for(row.question_id.id)
                 visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
-                return self._response({'revision': row.revision, 'status': self._status(q, row), 'state': row.state,
+                return self._response({'revision': row.revision, 'gap': q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
                                        'summary': (q._summary(row.value or {}) or q.name) if row.state in ('answered', 'talk') else '',
                                        'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
+        except AccessError:
+            raise Forbidden() from None
+        except UserError as error:
+            return self._response({'error': str(error)}, 409)
+
+    @http.route('/client-setup/answers/departments', type='http', auth='user', methods=['POST'], sitemap=False)
+    def departments(self, question, revision, source):
+        try:
+            return self._response(self._start()._departments(self._integer(question), self._integer(revision), source))
         except AccessError:
             raise Forbidden() from None
         except UserError as error:

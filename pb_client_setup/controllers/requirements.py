@@ -83,7 +83,8 @@ class Requirements(http.Controller):
         languages = plan.env['res.lang'].search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
         data = dict(plan=plan, person=person, live=plan._is_live(), lang=lang, languages=languages,
                     document=view == 'document', title=translate('Requirements'),
-                    can_answer=bool(person or (plan.mode == 'analyst' and plan.analyst_id.id == request.env.uid)),
+                    journey=plan._journey('document' if person and view == 'document' else 'files', person),
+                    can_answer=True,
                     date_label=lambda d: format_date(plan.env, d, date_format='d MMM'))
         data.update(plan._read_status(person))
         if data['has_read']:

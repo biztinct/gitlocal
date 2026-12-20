@@ -143,7 +143,12 @@ class Review(models.Model):
     def _review_lines(self, plan):
         if not plan:
             return [], []
-        return self._form_lines(plan, plan._question_scope(plan.main_contact_id))
+        rows, skipped = self._form_lines(plan, plan._question_scope(plan.main_contact_id))
+        known = plan._known_values()
+        for row, answer, _, adapter in rows:
+            if adapter and row['kind'] in ('draft', 'set'):
+                row['before'] = known.get(answer.question_id.bank_key) or ''
+        return rows, skipped
 
     @api.model
     def _form_lines(self, plan, questions):
@@ -176,6 +181,10 @@ class Review(models.Model):
             if answer.id in proposed and status == 'set' and not requirement.decision:
                 status = 'draft'
             sentence = adapter.preview(payload) if adapter else q._summary(payload)
+            if answer.clarification and answer.clarification_revision == answer.revision:
+                sentence = '\n'.join(filter(None, [sentence, answer.clarification]))
+                if status == 'set' and not requirement.decision:
+                    status = 'draft'
             if answer.file_ids:
                 sentence = '\n'.join(filter(None, [sentence, ', '.join(answer.file_ids.mapped('name'))]))
             link = adapter.link() if adapter else self._manual_link(q)
@@ -188,6 +197,7 @@ class Review(models.Model):
                       'name': q.name if status in ('todo', 'ask') else labels.get(q.process_key or q.bank_key) or q.name,
                       'area': q.area_id.name, 'text': sentence or q.name, 'link': link,
                       'source': self.env._('Set-up form, %(person)s', person=answer.answered_by.name or plan.company_id.name),
+                      'question': q.id, 'detail': q._next_detail(payload).get('text', '') if status == 'draft' else '',
                       'issue': requirement.problem or '', 'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
             if answer.sheet_revision and answer.sheet_revision == answer.revision:
@@ -237,14 +247,14 @@ class Review(models.Model):
 
     @api.model
     def _review_token(self, plan, lines):
-        data = [(r['id'], r['revision'], r['kind'], r['todo'], req.id) for r, _, req, _ in lines]
+        data = [(r['id'], r['revision'], r['kind'], r['todo'], req.id, r.get('before')) for r, _, req, _ in lines]
         return hashlib.sha256(json.dumps([self.env.company.id, plan.id, data]).encode()).hexdigest()
 
     @api.model
     def review_settings(self):
         plan = self._review_plan()
         lines, skipped = self._review_lines(plan)
-        return {'company': self.env.company.name, 'live': self._is_live(),
+        return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
                 'rows': [line[0] for line in lines], 'token': self._review_token(plan, lines)}
 
@@ -259,12 +269,18 @@ class Review(models.Model):
         if token != self._review_token(plan, lines):
             raise UserError(self.env._('These answers have changed. Open the review again.'))
         if action == 'update':
+            ready = {row['id'] for row, *_ in lines if row['kind'] == 'set'}
+            if value is not None:
+                if (not isinstance(value, list) or not value or any(type(i) is not int for i in value)
+                        or not set(value) <= ready):
+                    raise UserError(self.env._('Select settings that are ready to update.'))
+                ready = set(value)
             # Breaks and rates amend the shift policy. The late bands are
             # required when confirming the very first policy.
             priority = {'WF-07': 1, 'WF-06': 2, 'WF-08': 3, 'WF-09': 3, 'WF-10': 3, 'WF-11': 3}
             for row, answer, requirement, adapter in sorted(
                     lines, key=lambda line: priority.get(line[1].question_id.bank_key, 0)):
-                if row['kind'] == 'set':
+                if row['kind'] == 'set' and row['id'] in ready:
                     self._apply_answer(answer, requirement, adapter)
             return self.review_settings()
         for row, answer, requirement, adapter in lines:

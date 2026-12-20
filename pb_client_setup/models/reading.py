@@ -10,7 +10,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.addons.pb_payroll_ai_insights.ai_providers.provider_factory import get_provider
 
-from .reader import WorkbookLimit, file_text, prepare, private_provider, validated
+from .reader import WorkbookLimit, file_text, prepare, private_provider, validated, workbook_text
 from .setting_adapters import adapter_for
 
 
@@ -80,7 +80,19 @@ For late arrivals use rows of from, to, outcome (none, minutes, half_hour, hour,
 and who (all, worker, manager). For an approval, use rows of kind (manager, manager2, role, person,
 amount), name, amount and currency. For other lists use numbered keys starting at 0 in column
 order. Full blocks of overtime are supported as a draft. Do not propose account or access changes.
-Ignore unrelated material. If nothing fits return an empty requirements list."""
+Ignore unrelated material. If nothing fits return an empty requirements list.
+For a focused question, use its wording as context only, never as evidence. Read the whole answer
+and any clarifications together. A later explicit correction replaces an earlier value. If two
+sources still disagree, ask which applies. Ask ONE short, concrete question about the first
+missing value needed for configuration. Use kind ask, statement as the actual question, a stable
+topic and no payload. If the answer is sufficient, never ask for extra detail. Prefer the focused
+target if available. If no automatic target exists for a normal manual task use draft without a
+target. Keep genuinely new requests separate as todo, never squeeze them into a similar setting.
+For shifts require name, start and end in HH:MM, and unpaid minutes (break). For WF-15 use group,
+exact minutes or full blocks, block minutes and grace minutes (blocks only), start date YYYY-MM-DD.
+Do not treat an overtime pay rate as a rounding rule. Use choice keys in {"choice":"key"}, lists in
+{"rows":[...]}. Quote all supporting details together where possible. Do not ask for a detail
+already supplied. If all that is missing is an administrator decision leave it as a draft."""
 
 
 class ReadService(models.Model):
@@ -111,12 +123,32 @@ class ReadService(models.Model):
             if not question or item.answer_id.question_id == question:
                 records['f%s' % item.id] = (item, 'files', item.answer_id.revision)
         questions = question or self._question_scope(person)
-        words = questions.filtered(lambda q: q.shape == 'words' and (question or lookup or q.bank_key == 'IN-16'))
+        words = questions if question or lookup else questions.filtered(lambda q: q.bank_key == 'IN-16')
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', 'in', words.ids),
-                                                       ('state', '=', 'answered')]):
-            if (answer.value or {}).get('words'):
+                                                       ('state', 'in', ['answered', 'talk'] if question or lookup else ['answered'])]):
+            if answer._explanation():
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
         return records
+
+    def _department_files(self, person):
+        return {key: record.attachment_id for key, (record, kind, _) in self._inventory(person).items()
+                if kind == 'files' and record.attachment_id and record.attachment_id.name.lower().endswith('.xlsx')}
+
+    @api.model
+    def _departments(self, question, revision, source):
+        plan, person, _, current, answer = self._answer_for(question, changing=True)
+        if current.bank_key != 'PE-01' or (answer.revision or 0) != revision or answer.state == 'skipped':
+            raise UserError(self.env._('Open the department question again.'))
+        file = plan._department_files(person).get(source)
+        if not file:
+            raise AccessError(self.env._('Choose an available workbook.'))
+        try:
+            names = workbook_text(file.raw, departments=True) if file.file_size <= 10 * 1024 * 1024 else []
+        except Exception:
+            raise UserError(self.env._('Try a smaller workbook with just the Department column.')) from None
+        if not names:
+            raise UserError(self.env._('No department names found. Use a column headed Department or add names by hand.'))
+        return dict(revision=revision, names=names)
 
     def _read_status(self, person):
         history = self.env['pb.cs.read']
@@ -159,7 +191,7 @@ class ReadService(models.Model):
 
     def _source_text(self, person, key, entry):
         if key.startswith('w'):
-            return entry.value['words']
+            return entry._explanation()
         if key.startswith('f'):
             return file_text(entry.attachment_id)
         body = entry.body or ''
@@ -211,7 +243,7 @@ class ReadService(models.Model):
         current = None
         if question:
             _, _, _, current, answer = self._answer_for(question, changing=True)
-            if current.shape != 'words' or revision != answer.revision or answer.state != 'answered':
+            if not answer or revision != answer.revision or answer.state not in ('answered', 'talk'):
                 raise UserError(self.env._('Save your words before reading them.'))
         config = plan._connection()
         if not config:
@@ -252,6 +284,9 @@ class ReadService(models.Model):
             raise AccessError(self.env._('Open the question that was sent to you.'))
         body = {'language': self.env.lang, 'areas': {a.id: a.name for a in areas},
                 'targets': plan._target_info(targets), 'sources': {key: e['safe'] for key, e in evidence.items()}}
+        if current:
+            body['focus'] = {'question': current.name, 'target': current.bank_key if current.bank_key in targets else '',
+                             'fields': plan._edit_fields(current) if current.shape in ('list', 'path', 'rules') else []}
         messages = [{'role': 'system', 'content': PROMPT}, {'role': 'user', 'content': json.dumps(body, ensure_ascii=False)}]
         reading = plan.env['pb.cs.read'].create({'plan_id': plan.id, 'requested_by': self.env.uid,
             'day': fields.Date.today(), 'single_question': bool(current), 'chars_in': sum(len(m['content']) for m in messages),
@@ -296,12 +331,16 @@ class ReadService(models.Model):
             topic = proposal['topic']
             if not isinstance(target, str) or target not in targets:
                 target = ''
+            if proposal['kind'] == 'todo':
+                # A new request must not be merged into a supported setting.
+                target = ''
+                topic = 'todo-' + topic
             if target and target not in ('WF-07', 'WF-01', 'WF-15'):
                 topic = target
             if current:
                 topic = 'words-%s-%s' % (current.id, topic)
             matches = previous_topics.get((source, proposal['quote']))
-            if topic not in old and matches and len(matches) == 1:
+            if topic not in old and matches and len(matches) == 1 and (old[next(iter(matches))].kind == 'todo') == (proposal['kind'] == 'todo'):
                 topic = next(iter(matches))
             groups[topic].append((proposal, target, source))
         result = library
@@ -342,6 +381,9 @@ class ReadService(models.Model):
             if target and kind in ('set', 'draft'):
                 try:
                     payload = target._clean_answer(first.get('payload'))
+                    if target.editor == 'shifts':
+                        for row in payload.get('rows', []):
+                            row.setdefault('break', '')
                     values = [v for row in payload.get('rows', []) for v in row.values()]
                     if payload.get('choice'):
                         values.append(next((c['label'] for c in target._choices()
@@ -354,6 +396,11 @@ class ReadService(models.Model):
                         payload = {}
                 except (UserError, ValueError, KeyError, TypeError):
                     payload = {}
+            if payload and (missing_detail := target._next_detail(payload)):
+                # Do not suggest a partial setting even when the model claims it is ready.
+                statement = missing_detail['text']
+                kind = 'ask'
+                payload = {}
             if not payload:
                 target = None
                 if kind == 'set':
@@ -422,7 +469,9 @@ class ReadService(models.Model):
         answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', '=', q.id)])
         if answer.delegated_to and answer.delegated_to != person:
             raise UserError(self.env._('Your colleague is answering this question.'))
-        if answer.state in ('talk', 'skipped') or answer.file_ids:
+        clarification_only = (entry.from_question_id == q and answer.clarification_revision == answer.revision
+                              and answer.clarification and not answer.value)
+        if (answer.state == 'talk' and not clarification_only) or answer.state == 'skipped' or answer.file_ids:
             raise UserError(self.env._('Check the existing answer in the form first.'))
         value = q._clean_answer(entry.proposal)
         if answer.value:
@@ -437,6 +486,16 @@ class ReadService(models.Model):
         if not value or not adapter_for(self.env, q):
             raise UserError(self.env._('Check this requirement in the form.'))
         values = dict(value=value, answered_by=self.env.uid, revision=(answer.revision or 0) + 1, state='answered')
+        if clarification_only:
+            # Accepting one of several findings keeps the exact note as evidence
+            # for the others. A subsequent human edit still invalidates the note.
+            values['clarification_revision'] = values['revision']
+            siblings = self._written(person).filtered(lambda r: r.from_question_id == q and r.evidence)
+            for sibling in siblings:
+                refs = [dict(ref, revision=values['revision']) if ref['key'] == 'w%s' % answer.id else ref
+                        for ref in sibling.evidence]
+                if refs != sibling.evidence:
+                    sibling.write({'evidence': refs, 'revision': sibling.revision + 1})
         if answer:
             answer.write(values)
         else:
