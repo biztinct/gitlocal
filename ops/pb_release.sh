@@ -9,7 +9,7 @@
 #          risky   anything that rewrites stored data / new module / pay / access
 #    upgrade_csv: modules for -u; prefix a name with + to -i (install) instead.
 #
-#  env: WHO (note author), COMMIT (git hash), DBS (default: all five)
+#  env: WHO (note author), COMMIT (git hash), DBS (default: all active databases)
 #       BACKUP=nightly (default) | fresh | none
 #         nightly: each DB must have a nightly backup < 30h old with an OK file,
 #                  else THAT DB gets a fresh dump (never a silent no-backup).
@@ -28,7 +28,8 @@ TIER="$1"; STAGE="$2"; SYNC_CSV="$3"; UP_CSV="$4"; D="$5"
 . "$STAGE/.release/release_window.sh" || exit 2
 payobook_release_window_open || exit 2
 WHO="${WHO:-Claude}"; COMMIT="${COMMIT:-unknown}"
-DBS="${DBS:-payobook payobook_template p0clone rize sudima}"
+ALL_DBS=$(python3 "$STAGE/.release/release_plan.py" active) || exit 2
+DBS="${DBS-$ALL_DBS}"
 BACKUP="${BACKUP:-nightly}"; FRESH_DBS="${FRESH_DBS:-}"
 ADDONS=/odoo/odoo-server/addons
 NOTES=/opt/deploy-notes.md
@@ -71,7 +72,6 @@ notes_clear() {
     } END { for (who in open) if (open[who]>0 && (who!=own || open[who]>1)) busy=1; exit (held || busy) }'
 }
 if ! notes_clear; then echo NOTES_BUSY > "$D/result"; touch "$D/done"; exit 1; fi
-ALL_DBS="payobook payobook_template p0clone rize sudima"
 python3 "$STAGE/.release/release_plan.py" verify "$STAGE" "$COMMIT" "$TIER" "$SYNC_CSV" "$UP_CSV" "$DBS" "${CLONE_SECONDS:-}" "${RELEASE_PLAN:-}" >> "$D/run.log" 2>&1 || {
   echo PLAN_CHANGED > "$D/result"; touch "$D/done"; exit 2
 }
@@ -167,8 +167,8 @@ if [[ ",$UP_CSV," == *",+pb_joining,"* ]]; then
     check_before_live_changes
     notes_clear " $WHO " || finish NOTES_BUSY 1
     idle=1
-    for db in payobook rize sudima; do
-      [[ " $DBS " == *" $db "* ]] || continue
+    for db in $DBS; do
+      case "$db" in payobook_template|p0clone) continue ;; esac
       present=$(sudo -u odoo psql -v ON_ERROR_STOP=1 -d "$db" -Atc "select count(*) from mail_presence where user_id is not null and last_presence > (now() at time zone 'UTC') - interval '15 minutes'") || finish "PRESENCE_FAILED_$db" 1
       [ "$present" = 0 ] || idle=0
     done

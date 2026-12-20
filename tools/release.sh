@@ -4,7 +4,6 @@
 set -euo pipefail
 PREVIEW=0
 if [[ ${1:-} == --preview ]]; then PREVIEW=1; shift; fi
-DBS=${DBS-"payobook payobook_template p0clone rize sudima"}
 CLONE_SECONDS=${CLONE_SECONDS:-}
 TIER=${1:?release tier required}; MODS=${2:?module list required}; UP=${3:-$MODS}; HOST=${HOST:-Payobook19v2}
 REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
@@ -27,6 +26,7 @@ for name in ${MODS//,/ }; do
     echo "Owner hold: $name (preview only)"
   fi
 done
+DBS=${DBS-$(python3 ops/release_plan.py active)}
 python3 ops/release_plan.py targets "$DBS"
 if [[ $PREVIEW == 0 ]]; then payobook_release_window_open || exit 2; fi
 # Owner rule 2026-12-02: what goes live must already be on GitHub's main branch (19.1).

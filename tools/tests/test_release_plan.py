@@ -1,4 +1,5 @@
 import io
+import json
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -26,6 +27,20 @@ class ReleasePlanTests(unittest.TestCase):
         for scope in ['', 'abm', 'rize rize', 'rize sudim', 'all']:
             with self.assertRaises(ValueError):
                 targets(scope)
+
+    def test_backup_coverage_matches_release_targets(self):
+        ops = Path(__file__).resolve().parents[2] / 'ops'
+        nightly = json.loads((ops / 'nightly-backup.json').read_text())
+        maintenance = json.loads((ops / 'storage-maintenance.json').read_text())
+        self.assertCountEqual(nightly['databases'], ACTIVE)
+        self.assertCountEqual(maintenance['production_databases'] +
+                              maintenance['nonproduction_databases'], ACTIVE)
+
+    def test_boustead_shared_module_requires_inclusion(self):
+        self.live['dbs']['boustead']['demo'] = ['installed', '19.0.1.0.0']
+        (self.module / 'controller.py').write_text('new')
+        self.assertIsNone(self.run_plan('payobook payobook_template p0clone rize sudima'))
+        self.assertTrue(self.run_plan(' '.join(ACTIVE)))
 
     def test_scope_and_timing_bound(self):
         token = self.run_plan()

@@ -181,7 +181,7 @@ server {
             (bindir / 'ssh').write_text("""#!/bin/bash
 set -eu
 case "$2" in
-  *inventory*) cat >/dev/null; echo '{"dbs":{"payobook":{},"payobook_template":{},"p0clone":{},"rize":{"demo_nested":["installed","19.0.1.0.0"]},"sudima":{}},"files":{"demo_nested":{},"demo_top":{}}}';;
+  *inventory*) cat >/dev/null; echo '{"dbs":{"payobook":{},"payobook_template":{},"p0clone":{},"rize":{"demo_nested":["installed","19.0.1.0.0"]},"sudima":{},"boustead":{}},"files":{"demo_nested":{},"demo_top":{}}}';;
   *ls-tree*) printf 'web\nbase\n';;
   *systemd-run*) printf '%s' "$2" > "$TEST_ROOT/launch";;
 esac
@@ -210,6 +210,8 @@ touch "$TEST_ROOT/staged"
             preview = command('bash', 'tools/release.sh', '--preview', 'risky',
                               'demo_top,demo_nested', '+demo_top,demo_nested', env=env)
             self.assertEqual(preview.returncode, 0, preview.stderr)
+            self.assertIn('database targets payobook, payobook_template, p0clone, rize, sudima, boustead', preview.stdout)
+            self.assertRegex(preview.stdout, r'boustead absent +→ skip')
             self.assertFalse((root / 'staged').exists())
             env['RELEASE_PLAN'] = preview.stdout.split('RELEASE_PLAN=')[-1].strip()
 

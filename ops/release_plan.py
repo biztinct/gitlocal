@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-ACTIVE = 'payobook payobook_template p0clone rize sudima'.split()
+ACTIVE = 'payobook payobook_template p0clone rize sudima boustead'.split()
 LIVE = Path('/odoo/odoo-server/addons')
 
 
@@ -61,11 +61,11 @@ def plan(stage, live, commit, tier, sync, up, scope, seconds):
         problems.append('Asset refresh uses shared files. Preview all databases.')
     staged = {}
     print('Revision', commit, '| tier', tier, '| database targets', ', '.join(selected))
-    print('Shared files on all five databases. Upgrade list:', up)
+    print(f'Shared files on all {len(ACTIVE)} databases. Upgrade list:', up)
     if tier == 'looks':
         print('Asset refresh, no planned stop. Check existing browser sessions.')
     else:
-        print('Single service restart affects ALL five databases.')
+        print(f'Single service restart affects ALL {len(ACTIVE)} databases.')
         if seconds.isdigit() and 0 < int(seconds) <= 86400:
             duration = int(seconds) * len(selected) if actions else 0
             print('Estimated interruption for all sites: %d–%d seconds (clone per target + transition allowance, not a limit)'
@@ -138,6 +138,8 @@ if __name__ == '__main__':
         selected = targets(args[0])
         print(json.dumps({db: data for db, data in live['dbs'].items()
                           if db not in selected}, sort_keys=True))
+    elif mode == 'active':
+        print(' '.join(ACTIVE))
     elif mode == 'targets':
         targets(args[0])
     elif mode in ('preview', 'verify'):

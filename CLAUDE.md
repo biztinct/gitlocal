@@ -29,7 +29,7 @@ databases. The screens simply showed old behaviour.
 
 First follow [the mandatory preview](docs/deploy/REVIEW.md). Use the matching RELEASE_PLAN with `tools/release.sh <looks|normal|risky> <modules> [upgrade]` — it runs
 `ops/pb_release.sh` on the server and does every step below (lock, notes START/DONE,
-backup check, stop, per-module copy, upgrade all five DBs, cron restore, asset
+backup check, stop, per-module copy, upgrade all active DBs, cron restore, asset
 refresh, start, warm, hash + version check, per-step timings). Backups: last
 night's nightly (must be <30h old with an OK file) replaces the per-release dump;
 a fresh dump only for a truly dangerous change and only of the one DB changing
@@ -52,7 +52,7 @@ a fresh dump only for a truly dangerous change and only of the one DB changing
    `git -C /odoo/odoo-server ls-files addons | cut -d/ -f2 | sort -u` — that is
    the standard set; everything else is ours.
 5. **Check every active database**, not just one: `payobook`, `payobook_template`,
-   `p0clone`, `rize`, `sudima` — these five. Upgrade modules where already
+   `p0clone`, `rize`, `sudima`, `boustead`. Upgrade modules where already
    installed. **Never deploy to `abm` / abm.payobook.com (owner rule, 2026-10-22):
    it is archived and its database is gone from the server.** Do not restore,
    recreate or upgrade it unless the owner explicitly asks. Preserve
