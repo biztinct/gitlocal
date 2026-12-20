@@ -6,8 +6,8 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Boustead Projects staff portal and sign-in | Building tenant-only pages. Check on private clone, then preview install and ask before shared restart. | Draft | +boustead_website on boustead only | 20 Dec 2026, 11:38 Sydney |
-| Administrators can start and edit the client questionnaire | Build, clone permissions and Chrome checks pending. Combine with Boustead via a tenant-specific install. | Draft | pb_client_setup on all six where installed | 20 Dec 2026, 11:40 Sydney |
+| Boustead Projects staff portal and sign-in | Ready. Clone install 19s, Chrome sign-in, error and reset screens at 1517/1280/768/390. Combined release with scoped install support e6cca0caa. | a38091990 | +boustead_website@boustead only | Owner approved both changes now, 20 Dec 2026, 11:51 Sydney |
+| Administrators can start and edit the client questionnaire | Ready. 71 tests passed. Chrome demo plan, 257 questions, Start, save, reopen, Next, shortcut and empty state. Combined with Boustead. | 9dba859dc | pb_client_setup on all six | Owner approved both changes now, 20 Dec 2026, 11:51 Sydney |
 
 ## Released
 
