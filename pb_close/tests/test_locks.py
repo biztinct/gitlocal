@@ -136,7 +136,13 @@ class TestWfLock(CloseCase):
         # the message must name the DAY that stopped it, not just say "locked"
         with self.assertRaises(ValidationError) as caught:
             self._punch()
-        self.assertIn(self.day.strftime('%d %b'), str(caught.exception.args[0]))
+        # TIMESHEETS S4 fix round 1: in the one date format ("Tue 15 Sep"),
+        # never the old "15 Sep 2026"
+        from odoo.addons.pb_close.models.wf_lock import closed_day_words
+        msg = str(caught.exception.args[0])
+        words = closed_day_words(self.env, self.day)
+        self.assertIn(words, msg)
+        self.assertTrue(words.startswith(self.day.strftime('%a')), words)
 
     def test_punch_create_is_fine_on_an_unlocked_day(self):
         self._lock()

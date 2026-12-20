@@ -113,6 +113,9 @@
     .pbew-low { color: var(--pbim-amber); }
     .pbew-fixlink { font-size: 12.5px; font-weight: 700; color: var(--pbim-primary-strong); text-decoration: none;
         &:hover { text-decoration: underline; } }
+    // TIMESHEETS S4 fix round 1: the times a fix asks for, under its badge
+    .pbew-fixtimes { display: block; margin-top: 3px; font-size: 12px; white-space: nowrap;
+        color: color-mix(in srgb, var(--pbim-muted) 75%, var(--pbim-ink)); }
     .pbew-fixform { margin-top: 18px; .pbme-card-title { display: flex; align-items: center; gap: 8px; } }
     .pbew-fixform select, .pbew-fixform textarea, .pbew-fixform input {
         border: 1px solid var(--pbim-line); border-radius: 9px; padding: 9px 11px;

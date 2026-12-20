@@ -295,6 +295,7 @@
                     <td>
                       <t t-if="d['fix']">
                         <span t-attf-class="pbme-badge pbme-badge--#{d['fix']['state']}"><t t-esc="d['fix'].get('state_label') or d['fix']['state']"/></span>
+                        <small t-if="d['fix'].get('times')" class="pbme-muted pbew-fixtimes"><t t-esc="d['fix']['times']"/></small>
                       </t>
                       <t t-elif="d['can_fix']">
                         <a class="pbew-fixlink" t-attf-href="#fix-#{d['date']}">Request a fix</a>

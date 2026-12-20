@@ -21,6 +21,7 @@ import { _t } from "@web/core/l10n/translation";
 import { WfDrawer } from "@pb_wf_kit/js/wf_drawer";
 import { clockLabel, dayLabel } from "@pb_wf_kit/js/wf_time_picker";
 import { ic } from "@pb_import_kit/js/import_icons";
+import { hoursText, minutesText } from "./hours_format";
 
 const MODEL = "pb.time.review";
 const PAGE = 200;
@@ -40,6 +41,8 @@ export class DaySheet extends Component {
         // open straight on one person's period (the Hours grid name / cell)
         personId: { optional: true },
         expandDay: { optional: true },
+        // S4: "8.5" or "8 h 30 min", the person's choice above the grid
+        hoursStyle: { type: String, optional: true },
         onClose: Function,
         onOpenExceptions: { type: Function, optional: true },
     };
@@ -234,24 +237,44 @@ export class DaySheet extends Component {
         ];
     }
 
-    fmt(n) {
-        const v = Math.round((Number(n) || 0) * 100) / 100;
-        return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v);
+    /** every hours figure goes through the one helper (S4) */
+    fmt(n) { return hoursText(n, this.props.hoursStyle || "decimal"); }
+    /** "2.5 h" or "2 h 30 min": an amount on its own, with its unit */
+    fmtUnit(n) {
+        return (this.props.hoursStyle || "decimal") === "hm" ? this.fmt(n) : _t("%s h", this.fmt(n));
     }
     hoursCell(row, key) {
         if (!row.hours) { return "—"; }
         if (row.kind !== "work") { return "—"; }
         const v = row.hours[key] || 0;
-        if (key === "overtime") { return v ? `+${this.fmt(v)}` : "0"; }
         return this.fmt(v);
+    }
+    /** Overtime as the Hours grid's Overall tag, "OT 5 h" — no plus sign
+     *  that reads as "add this" (fix round 2). '' when there is none. */
+    otTag(row) {
+        if (row.pending_update || !row.hours || row.kind !== "work" || !row.hours.overtime) { return ""; }
+        return _t("OT %s", this.fmt(row.hours.overtime));
+    }
+    otTitle(row) {
+        return `${_t("Overtime worked")} ${this.fmt(row.hours.overtime)}`;
+    }
+    /** A total: in the "8 h 30 min" style, the sum of the whole minutes each
+     *  row shows (fix round 1, C4), so it adds up to what the user sees. */
+    fmtTotal(key) {
+        const d = this.state.data || {};
+        const style = this.props.hoursStyle || "decimal";
+        if (style === "hm" && d.totals_minutes && key in d.totals_minutes) {
+            return minutesText(d.totals_minutes[key], style);
+        }
+        return this.fmt((d.totals || {})[key]);
     }
     get totalsLine() {
         const t = this.state.data && this.state.data.totals;
         if (!t) { return []; }
         return [
-            { key: "normal", label: _t("Normal hours"), v: this.fmt(t.normal) },
-            { key: "overtime", label: _t("Overtime worked"), v: this.fmt(t.overtime) },
-            { key: "excess", label: _t("Over the limit (estimate)"), v: this.fmt(t.excess) },
+            { key: "normal", label: _t("Normal hours"), v: this.fmtTotal("normal") },
+            { key: "overtime", label: _t("Overtime worked"), v: this.fmtTotal("overtime") },
+            { key: "excess", label: _t("Over the limit (estimate)"), v: this.fmtTotal("excess") },
         ];
     }
 

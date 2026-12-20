@@ -83,7 +83,7 @@ MANIFESTS = {
                           "dòng để xem mọi lượt chấm và nguồn của nó. Các mũi tên, hoặc phím "
                           "trái và phải, chuyển sang ngày trước hoặc ngày sau. Sửa ở Ngoại lệ "
                           "đưa bạn đến ngày của người đó để sửa.\n\nDòng phía trên lịch cộng "
-                          "tổng cả kỳ, và nút Download Excel tải các con số đó về dưới dạng "
+                          "tổng cả kỳ, và nút Tải Excel tải các con số đó về dưới dạng "
                           "bảng tính.",
                 },
                 'example': {
@@ -117,55 +117,68 @@ MANIFESTS = {
                 'column': {'en': 'Hours grid', 'vi': 'Bảng giờ làm'},
                 'from': _JS + ':lenses',
                 'how': {
-                    'en': 'Each row belongs to an employee. Choose which hours to show in each date column, then read across to Period total to see the sum for that person over the selected dates.',
-                    'vi': 'Mỗi dòng là một nhân viên. Bạn chọn loại giờ cần xem trong từng cột ngày, rồi đọc sang cột tổng cuối kỳ để biết tổng số giờ loại đó của người này trong khoảng ngày đã chọn.',
+                    'en': 'Each row belongs to an employee. Use the buttons above the table to choose what each day shows: Overall, or one or more kinds of hours. Read across to Period total for the sum over the selected dates.',
+                    'vi': 'Mỗi dòng là một nhân viên. Dùng các nút phía trên bảng để chọn mỗi ngày hiện gì: Tổng quan, hoặc một hay nhiều loại giờ. Đọc sang cột tổng cuối kỳ để biết tổng trong khoảng ngày đã chọn.',
                 },
                 'if_changed': {
-                    'en': 'Choose a day in someone’s row to see the hours and records behind it. To enter or correct hours in the weekly entry screen, choose Edit weekly entries above the table.',
-                    'vi': 'Bạn chọn một ngày trên dòng nhân viên để xem số giờ cùng các bản ghi liên quan. Muốn nhập hoặc sửa giờ trên màn hình nhập liệu theo tuần, hãy chọn Edit weekly entries phía trên bảng.',
+                    'en': 'Choose a day in someone’s row to open that person’s days, with every clock record. To enter or correct hours in the weekly entry screen, choose Edit weekly entries above the table.',
+                    'vi': 'Bạn chọn một ngày trên dòng nhân viên để mở các ngày của người đó, kèm mọi lượt chấm công. Muốn nhập hoặc sửa giờ trên màn hình nhập liệu theo tuần, hãy chọn Nhập giờ theo tuần phía trên bảng.',
                 },
                 'anchor': 'wf-time',
-                # PLAINWORDS P2a — plain help (tone B).
+                # PLAINWORDS P2a — plain help (tone B). TIMESHEETS S4: buttons,
+                # Overall, clock times, 8.5 or 8 h 30 min, Excel like the screen.
                 'plain': {
                     'en': "On the screen this tab is called Hours grid. It is a table of "
                           "everyone's hours: one line per person, one column per day, and the "
                           "Period total at the end. The bottom line adds up all the people that "
-                          "match your filters.\n\nShow in each day chooses which number the table "
-                          "shows. For example Normal hours are the hours between clock in and "
-                          "clock out, and Overtime worked is the extra time on top of a normal "
-                          "day. A small dot in a cell means that day needs a look. Press a cell "
-                          "to see that person's days, with clock times and the clock records "
-                          "behind them.\n\nThis table only shows hours. To type hours in or "
-                          "change them, press Edit weekly entries.",
+                          "match your filters.\n\nThe buttons above the table choose what each "
+                          "day shows. Overall shows the whole day in one small cell: clock in and "
+                          "clock out, normal hours with overtime as a \"+\", a thin bar for normal, "
+                          "overtime and night hours, and a coloured dot (all good, needs a look, "
+                          "leave, day off, absent or public holiday). Or switch on one or more kinds "
+                          "of hours: Normal hours, Overtime worked, Overtime approved, Over the "
+                          "limit (estimate), Bonus hours approved and Night hours. Clock times adds "
+                          "the first clock-in and last clock-out. A purple corner means a time was "
+                          "typed in by hand. The 8.5 / 8 h 30 min switch sets how hours are written. "
+                          "Payobook remembers your choices.\n\nPress a cell to see that person's "
+                          "days and every clock record. Download Excel gives you what is on the "
+                          "screen; Full report gives every sheet for payroll checks. To type hours "
+                          "in or change them, press Edit weekly entries.",
                     'vi': "Trên màn hình, tab này có tên Bảng giờ làm. Đó là bảng giờ "
                           "làm của mọi người: mỗi người một dòng, mỗi ngày một cột, và cột "
-                          "Period total (tổng cả kỳ) ở cuối. Dòng dưới cùng cộng tất cả những "
-                          "người khớp với bộ lọc của bạn.\n\nÔ Show in each day chọn con số bảng "
-                          "sẽ hiện. Ví dụ Normal hours là giờ làm từ lúc chấm vào đến lúc chấm "
-                          "ra, còn Overtime worked (làm thêm đã làm) là giờ làm thêm ngoài ngày "
-                          "làm bình thường. Một chấm nhỏ trong ô nghĩa là ngày đó cần xem lại. "
-                          "Bấm vào một ô để xem các ngày của người đó, kèm giờ chấm công và các "
-                          "lượt chấm.\n\nBảng này chỉ để xem giờ. Muốn nhập hoặc sửa giờ, hãy "
-                          "bấm Edit weekly entries (nhập giờ theo tuần).",
+                          "tổng cả kỳ ở cuối. Dòng dưới cùng cộng tất cả những người khớp với "
+                          "bộ lọc của bạn.\n\nCác nút phía trên bảng chọn mỗi ngày hiện gì. "
+                          "Tổng quan hiện cả ngày trong một ô nhỏ: giờ vào và giờ ra, giờ thường "
+                          "kèm giờ làm thêm dạng \"+\", một thanh mảnh cho giờ thường, làm thêm và "
+                          "giờ làm đêm, và một chấm màu (ổn cả, cần xem lại, nghỉ phép, ngày nghỉ, "
+                          "vắng mặt hoặc ngày lễ). Hoặc bật một hay nhiều loại giờ: Giờ thường, "
+                          "Làm thêm đã làm, Làm thêm đã duyệt, Vượt mức (ước tính), Giờ thưởng đã "
+                          "duyệt và Giờ làm đêm. Giờ chấm công thêm giờ vào đầu tiên và giờ ra "
+                          "cuối cùng. Góc màu tím nghĩa là giờ được nhập tay. Nút 8.5 / 8 g 30 ph "
+                          "chọn cách viết số giờ. Payobook nhớ lựa chọn của bạn.\n\nBấm vào một ô "
+                          "để xem các ngày của người đó và mọi lượt chấm. Tải Excel cho bạn đúng "
+                          "những gì trên màn hình; Báo cáo đầy đủ có mọi trang để kiểm tra lương. "
+                          "Muốn nhập hoặc sửa giờ, hãy bấm Nhập giờ theo tuần.",
                 },
                 'example': {
-                    'en': "You choose Month for December 2026, and Show in each day: Overtime "
-                          "worked. Minh's line shows 2 on 3 December and 3 on 10 December, and a "
-                          "Period total of 5. Minh's cell for 15 December has a dot. You press "
-                          "it and read \"No clock-out\".",
-                    'vi': "Bạn chọn Month cho tháng 12/2026, và ở Show in each day chọn Overtime "
-                          "worked. Dòng của Minh hiện 2 vào ngày 3/12 và 3 vào ngày 10/12, và Period "
-                          "total là 5. Ô ngày 15/12 của Minh có một chấm. Bạn bấm vào và đọc "
-                          "dòng \"No clock-out\" (không có giờ ra).",
+                    'en': "You choose Month for December 2026 and press Overtime worked and "
+                          "Overtime approved. Minh's cell for 3 December shows 2 and 2; his cell "
+                          "for 10 December shows 3 and 0, because nobody has approved it yet. You "
+                          "switch to 8 h 30 min and a 2.5 reads 2 h 30 min. You press Download "
+                          "Excel: the file has the same two kinds of hours, written the same way.",
+                    'vi': "Bạn chọn Month cho tháng 12/2026 và bấm Làm thêm đã làm và Làm thêm "
+                          "đã duyệt. Ô ngày 3/12 của Minh hiện 2 và 2; ô ngày 10/12 hiện 3 và 0, "
+                          "vì chưa ai duyệt. Bạn chuyển sang 8 g 30 ph và số 2,5 thành 2 g 30 ph. "
+                          "Bạn bấm Tải Excel: tệp có đúng hai loại giờ đó, viết cùng một cách.",
                 },
                 'note_kind': 'mistake',
                 'note': {
                     'en': "Trying to type hours into this table. Its cells only open a panel to "
-                          "read. Press Edit weekly entries to enter hours, or send a correction "
-                          "from the person's week to change a day that came from a time clock.",
-                    'vi': "Cố gõ giờ vào bảng này. Các ô chỉ mở một khung để xem. Hãy bấm Edit "
-                          "weekly entries để nhập giờ, hoặc gửi đề nghị chỉnh sửa từ tuần của "
-                          "người đó để sửa một ngày lấy từ máy chấm công.",
+                          "read. Press Edit weekly entries to enter hours, or use Fix on "
+                          "Exceptions to change a day that came from a time clock.",
+                    'vi': "Cố gõ giờ vào bảng này. Các ô chỉ mở một khung để xem. Hãy bấm Nhập "
+                          "giờ theo tuần để nhập giờ, hoặc dùng Sửa ở Ngoại lệ để sửa một ngày "
+                          "lấy từ máy chấm công.",
                 },
             },
             {

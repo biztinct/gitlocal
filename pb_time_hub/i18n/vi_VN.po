@@ -214,6 +214,8 @@ msgstr "Xem ngoại lệ →"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
 #: code:addons/pb_time_hub/static/src/js/time_hub.js:0
 msgid "Hours grid"
 msgstr "Bảng giờ làm"
@@ -261,8 +263,11 @@ msgid "%s · to approve"
 msgstr "%s · chờ duyệt"
 
 #. module: pb_time_hub
+#. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "Absent"
 msgstr "Vắng mặt"
 
@@ -273,8 +278,11 @@ msgid "All"
 msgstr "Tất cả"
 
 #. module: pb_time_hub
+#. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "All good"
 msgstr "Ổn cả"
 
@@ -292,6 +300,9 @@ msgstr "Quay lại %s"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
 #: code:addons/pb_time_hub/static/src/js/time_review.js:0
 #: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
@@ -299,8 +310,12 @@ msgid "Bonus hours approved"
 msgstr "Giờ thưởng đã duyệt"
 
 #. module: pb_time_hub
+#. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "By hand"
 msgstr "Nhập tay"
 
@@ -324,6 +339,8 @@ msgstr "Bấm vào một ô để xem giờ chấm công của ngày đó"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
 #: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
 msgid "Clock in"
 msgstr "Giờ vào"
@@ -336,6 +353,8 @@ msgstr "Giờ vào %s"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
 #: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
 msgid "Clock out"
 msgstr "Giờ ra"
@@ -383,8 +402,11 @@ msgid "Day before: %s"
 msgstr "Ngày trước: %s"
 
 #. module: pb_time_hub
+#. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "Day off"
 msgstr "Ngày nghỉ"
 
@@ -469,8 +491,11 @@ msgid "Late or left early"
 msgstr "Đi muộn hoặc về sớm"
 
 #. module: pb_time_hub
+#. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "Leave"
 msgstr "Nghỉ phép"
 
@@ -497,8 +522,10 @@ msgstr "Thiếu"
 #. module: pb_time_hub
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
 #: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 #: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
 msgid "Needs a look"
 msgstr "Cần xem lại"
@@ -512,6 +539,8 @@ msgstr "Ngày hôm sau"
 #. module: pb_time_hub
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
 #: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
 #: code:addons/pb_time_hub/static/src/js/time_review.js:0
@@ -539,9 +568,11 @@ msgid "No clock-in or clock-out"
 msgstr "Không có giờ vào và giờ ra"
 
 #. module: pb_time_hub
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_time_hub/models/time_hub.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "No clock-out"
 msgstr "Không có giờ ra"
 
@@ -579,12 +610,18 @@ msgstr "Không có ai có ca hoặc chấm công vào ngày"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 #: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
 msgid "Normal"
 msgstr "Giờ thường"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
 #: code:addons/pb_time_hub/static/src/js/time_review.js:0
 #: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
@@ -617,6 +654,9 @@ msgstr "Ra"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
 #: code:addons/pb_time_hub/static/src/js/time_review.js:0
 #: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
@@ -626,13 +666,18 @@ msgstr "Vượt mức (ước tính)"
 #. module: pb_time_hub
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 #: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
 msgid "Overtime"
 msgstr "Làm thêm giờ"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
 #: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "Overtime approved"
@@ -640,12 +685,16 @@ msgstr "Làm thêm đã duyệt"
 
 #. module: pb_time_hub
 #. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
 msgid "Overtime to approve"
 msgstr "Làm thêm chờ duyệt"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
 #: code:addons/pb_time_hub/static/src/js/time_review.js:0
 #: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
@@ -677,8 +726,11 @@ msgid "Pick another chip or clear the search."
 msgstr "Hãy chọn mục lọc khác hoặc xóa ô tìm kiếm."
 
 #. module: pb_time_hub
+#. odoo-javascript
 #. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
 msgid "Public holiday"
 msgstr "Ngày lễ"
 
@@ -746,6 +798,8 @@ msgstr "Hiện giờ chấm công của %s"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
 #: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
 msgid "Status"
 msgstr "Trạng thái"
@@ -798,6 +852,7 @@ msgstr ""
 
 #. module: pb_time_hub
 #. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
 #: code:addons/pb_time_hub/models/time_review_day.py:0
 msgid "Times follow each person's work zone: %s"
 msgstr "Giờ theo múi giờ nơi làm việc của từng người: %s"
@@ -805,6 +860,7 @@ msgstr "Giờ theo múi giờ nơi làm việc của từng người: %s"
 #. module: pb_time_hub
 #. odoo-javascript
 #: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
 msgid "Try again"
 msgstr "Thử lại"
 
@@ -900,6 +956,530 @@ msgstr "Ngày"
 
 #. module: pb_time_hub
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
 #: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
 msgid "Person"
 msgstr "Người"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/day_sheet.js:0
+msgid "%s h"
+msgstr "%s giờ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "%s people"
+msgstr "%s người"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "employees"
+msgstr "nhân viên"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "All employees"
+msgstr "Tất cả nhân viên"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "All matching employees"
+msgstr "Tất cả nhân viên khớp bộ lọc"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Attendance view"
+msgstr "Chế độ xem chấm công"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Change the period or the filters above."
+msgstr "Hãy đổi kỳ hoặc bộ lọc phía trên."
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Choose a period of between 1 and 31 days."
+msgstr "Hãy chọn một kỳ từ 1 đến 31 ngày."
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Choose period date"
+msgstr "Chọn ngày của kỳ"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Clock times"
+msgstr "Giờ chấm công"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Could not load attendance. Please try again."
+msgstr "Không tải được chấm công. Vui lòng thử lại."
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Date"
+msgstr "Ngày"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Download Excel"
+msgstr "Tải Excel"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Edit weekly entries"
+msgstr "Nhập giờ theo tuần"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Employee code"
+msgstr "Mã nhân viên"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Employee hours grid; scroll horizontally for all dates"
+msgstr "Bảng giờ làm của nhân viên; cuộn ngang để xem mọi ngày"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Every sheet for payroll checks"
+msgstr "Mọi trang để kiểm tra lương"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Everyone"
+msgstr "Mọi người"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Fortnight"
+msgstr "Hai tuần"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Full report"
+msgstr "Báo cáo đầy đủ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Hours as %s"
+msgstr "Số giờ viết dạng %s"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Hours by day"
+msgstr "Giờ theo ngày"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "How hours are written"
+msgstr "Cách viết số giờ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Job"
+msgstr "Chức danh"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Loading attendance"
+msgstr "Đang tải chấm công"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Month"
+msgstr "Tháng"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Name, A to Z"
+msgstr "Tên, A đến Z"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Name, Z to A"
+msgstr "Tên, Z đến A"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Needs review"
+msgstr "Cần xem lại"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Next"
+msgstr "Tiếp"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Next period"
+msgstr "Kỳ sau"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "No clock-in"
+msgstr "Không có giờ vào"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "No in"
+msgstr "Không vào"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "No out"
+msgstr "Không ra"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Nobody to show"
+msgstr "Không có ai để hiện"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Nothing to show for this period."
+msgstr "Kỳ này không có gì để hiện."
+
+#. module: pb_time_hub
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Overall"
+msgstr "Tổng quan"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Period"
+msgstr "Kỳ"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Period total"
+msgstr "Tổng cả kỳ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Period totals"
+msgstr "Tổng theo kỳ"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Preparing Excel…"
+msgstr "Đang tạo Excel…"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Preparing…"
+msgstr "Đang tạo…"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Previous"
+msgstr "Trước"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Previous hours need review after a rule change. They are not included in these totals."
+msgstr "Số giờ trước đây cần xem lại sau khi đổi quy tắc. Chúng chưa được tính vào các tổng này."
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Previous overtime needs review after a rule change. It is not included in these totals; saved approvals are unchanged."
+msgstr "Giờ làm thêm trước đây cần xem lại sau khi đổi quy tắc. Chưa được tính vào các tổng này; các phê duyệt đã lưu không đổi."
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Previous period"
+msgstr "Kỳ trước"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Punch received without a published shift. Check this date and the previous night."
+msgstr "Có lượt chấm nhưng không có ca đã công bố. Hãy kiểm tra ngày này và đêm hôm trước."
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Scroll dates left"
+msgstr "Cuộn ngày sang trái"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Scroll dates right"
+msgstr "Cuộn ngày sang phải"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Scroll through dates"
+msgstr "Cuộn qua các ngày"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Show first clock-in and last clock-out"
+msgstr "Hiện giờ vào đầu tiên và giờ ra cuối cùng"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Show in each day"
+msgstr "Hiện trong mỗi ngày"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Showing: %s"
+msgstr "Đang hiện: %s"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "The day must be inside the selected period."
+msgstr "Ngày phải nằm trong kỳ đã chọn."
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "The file could not be made. Please try again."
+msgstr "Không tạo được tệp. Vui lòng thử lại."
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "The hours could not be loaded"
+msgstr "Không tải được số giờ"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "Time zone"
+msgstr "Múi giờ"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Week"
+msgstr "Tuần"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "With entries"
+msgstr "Có dữ liệu"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "employees · Totals and export include all matches"
+msgstr "nhân viên · Tổng và tệp tải về gồm mọi người khớp bộ lọc"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_format.py:0
+#: code:addons/pb_time_hub/static/src/js/hours_format.js:0
+msgid "h"
+msgstr "g"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_format.py:0
+#: code:addons/pb_time_hub/static/src/js/hours_format.js:0
+msgid "min"
+msgstr "ph"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "next day"
+msgstr "ngày hôm sau"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "of"
+msgstr "trên"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "overtime"
+msgstr "làm thêm"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "people"
+msgstr "người"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "person"
+msgstr "người"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "%s to fix"
+msgstr "%s cần sửa"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "to fix"
+msgstr "cần sửa"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/screen_export.py:0
+msgid "To fix"
+msgstr "Cần sửa"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "OT approved"
+msgstr "Làm thêm đã duyệt"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Over limit"
+msgstr "Vượt mức"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Bonus"
+msgstr "Giờ thưởng"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Night"
+msgstr "Giờ đêm"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "OT %s"
+msgstr "Làm thêm %s"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Fix"
+msgstr "Sửa"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Fix on the Exceptions tab: %(name)s, %(day)s, %(what)s"
+msgstr "Sửa trong thẻ Ngoại lệ: %(name)s, %(day)s, %(what)s"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_grid.py:0
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "opens the Exceptions tab on that day"
+msgstr "mở thẻ Ngoại lệ đúng ngày đó"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Overall: hours clocked, overtime and the day's status"
+msgstr "Tổng quan: giờ chấm công, làm thêm và tình trạng của ngày"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "The same list as the Exceptions tab"
+msgstr "Cùng danh sách với thẻ Ngoại lệ"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "day with overtime to approve"
+msgstr "ngày có làm thêm chờ duyệt"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "days with overtime to approve"
+msgstr "ngày có làm thêm chờ duyệt"

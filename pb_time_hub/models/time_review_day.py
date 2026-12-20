@@ -19,6 +19,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 from .attendance_export import MEASURES
+from .time_review import source_kind
 from .time_format import clock_label, crosses_year, day_label, local_dt, zone_label
 
 #: the night window when no attendance policy names one (22:00 – 06:00)
@@ -43,12 +44,11 @@ class TimeReviewDay(models.AbstractModel):
 
     # ------------------------------------------------------------ words
     def _source_words(self):
+        """The word for each `source_kind` (one rule with the grid's mark)."""
         return {
-            'device': _('Time clock'), 'kiosk': _('Time clock'),
-            'portal': _('Phone'), 'systray': _('Phone'),
-            'grid': _('By hand'), 'correction': _('By hand'), 'manual': _('By hand'),
-            'import': _('From a file'), 'technical': _('By the system'),
-            'auto_check_out': _('Closed by the system'),
+            'clock': _('Time clock'), 'phone': _('Phone'), 'hand': _('By hand'),
+            'file': _('From a file'), 'system': _('By the system'),
+            'auto': _('Closed by the system'),
         }
 
     def _ot_words(self):
@@ -133,6 +133,10 @@ class TimeReviewDay(models.AbstractModel):
             'review': sum(1 for x in out if x['flags']['review']),
         }
         totals = {k: round(sum((x['hours'] or {}).get(k, 0) or 0 for x in out), 2) for k in MEASURES}
+        # fix round 1, C4: in the "8 h 30 min" style a total is the sum of
+        # the whole minutes each row shows, as on the Hours grid
+        totals_minutes = {k: sum(int(round(((x['hours'] or {}).get(k, 0) or 0) * 60)) for x in out)
+                          for k in MEASURES}
         prev_day = the_day - timedelta(days=1)
         next_day = the_day + timedelta(days=1)
         result = {
@@ -150,6 +154,7 @@ class TimeReviewDay(models.AbstractModel):
             'zone_count': len(zones),
             'summary': summary,
             'totals': totals,
+            'totals_minutes': totals_minutes,
             'rows': out,
         }
         if employee_id:
@@ -168,7 +173,42 @@ class TimeReviewDay(models.AbstractModel):
         cache = {}
         zones = {e.id: Att._pb_local_tz(e, cache) for e in employees}
         emp_ids = list(dict.fromkeys(emp_ids))
+        ctx = self._status_inputs(employees, emp_ids, lo, hi)
 
+        att_ids = [p['id'] for c in cells for p in c.get('punches', [])]
+        atts = Att.browse(att_ids)
+        names = ['employee_id', 'check_in', 'check_out', 'pb_entry_source']
+        names += [n for n in ('in_mode', 'out_mode') if n in Att._fields]
+        atts.fetch(names)
+        att_by_id = {a.id: a for a in atts}
+
+        taps = defaultdict(list)
+        if emp_ids and 'pb.clock.punch' in self.env:
+            w_lo, w_hi = Att._pb_week_window_utc(employees, lo, hi)
+            found = self.env['pb.clock.punch'].sudo().search_fetch([
+                ('employee_id', 'in', emp_ids), ('company_id', 'in', self.env.companies.ids),
+                ('attendance_id', '=', False), ('punch_utc', '>=', w_lo), ('punch_utc', '<=', w_hi),
+                ('state', 'in', ['matched', 'paired', 'middle', 'held', 'new'])],
+                ['employee_id', 'punch_utc', 'direction', 'state'], order='punch_utc')
+            for t in found:
+                tz = zones.get(t.employee_id.id) or Att._pb_local_tz(t.employee_id, cache)
+                taps[t.employee_id.id, local_dt(tz, t.punch_utc).date()].append(t)
+
+        ctx.update({'zones': zones, 'cache': cache, 'atts': att_by_id, 'taps': taps,
+                    'employees': {e.id: e for e in employees},
+                    'sources': self._source_words(), 'ot': self._ot_words()})
+        return ctx
+
+    def _status_inputs(self, employees, emp_ids, lo, hi, holidays=None):
+        """What a day's status is decided from — shifts, leave, the Exceptions
+        tab's own engine, day marks and paid holidays — read in a fixed number
+        of batched queries for every person and day at once (fix round 1, A1:
+        the Hours grid and the day sheet read the SAME inputs).
+
+        ``holidays`` (fix round 2): the paid holidays the caller already read
+        for these people and days (``_export_holidays``' answer), so they are
+        read once — the engine gets them too."""
+        emp_ids = list(dict.fromkeys(emp_ids))
         shifts = defaultdict(list)
         policy_night = {}
         if emp_ids:
@@ -187,13 +227,6 @@ class TimeReviewDay(models.AbstractModel):
                 if pol and 'night_start' in pol._fields:
                     policy_night[s.id] = (pol.night_start, pol.night_end)
 
-        att_ids = [p['id'] for c in cells for p in c.get('punches', [])]
-        atts = Att.browse(att_ids)
-        names = ['employee_id', 'check_in', 'check_out', 'pb_entry_source']
-        names += [n for n in ('in_mode', 'out_mode') if n in Att._fields]
-        atts.fetch(names)
-        att_by_id = {a.id: a for a in atts}
-
         leaves = defaultdict(list)
         if emp_ids and 'hr.leave' in self.env:
             found = self.env['hr.leave'].sudo().search([
@@ -207,23 +240,26 @@ class TimeReviewDay(models.AbstractModel):
                     leaves[lv.employee_id.id, d].append(lv)
                     d += timedelta(days=1)
 
+        # paid company holidays (the payroll reader's own scope), read once
+        found_hol = {}
+        if emp_ids:
+            if holidays is None:
+                holidays = self._export_holidays(self.env['hr.employee'].sudo().browse(emp_ids), lo, hi)
+            wanted = set(emp_ids)
+            found_hol = {emp_id: days for emp_id, days in (holidays or {}).items() if emp_id in wanted}
+
         exceptions = defaultdict(list)
         if emp_ids:
             engine = self.env['pb.attendance.exception.engine']
-            for x in engine._get_exceptions(self.env['hr.employee'].sudo().browse(emp_ids), lo, hi):
+            # the engine's own holiday map (it reads the payroll reader too),
+            # from the same reading; without that reader it has none
+            hol_map = None
+            if 'pb.clock.payroll' in self.env:
+                hol_map = {emp_id: {fields.Date.to_date(day).isoformat() for day in days}
+                           for emp_id, days in found_hol.items() if days}
+            for x in engine._get_exceptions(self.env['hr.employee'].sudo().browse(emp_ids), lo, hi,
+                                            holidays=hol_map):
                 exceptions[x['employee_id'], x['date']].append(x)
-
-        taps = defaultdict(list)
-        if emp_ids and 'pb.clock.punch' in self.env:
-            w_lo, w_hi = Att._pb_week_window_utc(employees, lo, hi)
-            found = self.env['pb.clock.punch'].sudo().search_fetch([
-                ('employee_id', 'in', emp_ids), ('company_id', 'in', self.env.companies.ids),
-                ('attendance_id', '=', False), ('punch_utc', '>=', w_lo), ('punch_utc', '<=', w_hi),
-                ('state', 'in', ['matched', 'paired', 'middle', 'held', 'new'])],
-                ['employee_id', 'punch_utc', 'direction', 'state'], order='punch_utc')
-            for t in found:
-                tz = zones.get(t.employee_id.id) or Att._pb_local_tz(t.employee_id, cache)
-                taps[t.employee_id.id, local_dt(tz, t.punch_utc).date()].append(t)
 
         marks = {}
         if emp_ids and 'pb.attendance.day.mark' in self.env:
@@ -235,10 +271,101 @@ class TimeReviewDay(models.AbstractModel):
             for m in Mark.search(domain):
                 marks[m.employee_id.id, m.date] = m.kind
 
-        return {'zones': zones, 'cache': cache, 'shifts': shifts, 'night': policy_night,
-                'atts': att_by_id, 'leaves': leaves, 'exceptions': exceptions,
-                'taps': taps, 'marks': marks, 'employees': {e.id: e for e in employees},
-                'sources': self._source_words(), 'ot': self._ot_words()}
+        by_day = {}
+        for emp_id, days in found_hol.items():
+            for day, name in days.items():
+                by_day[emp_id, fields.Date.to_date(day)] = name
+
+        return {'shifts': shifts, 'night': policy_night, 'leaves': leaves,
+                'exceptions': exceptions, 'marks': marks, 'holidays': by_day,
+                'words': self._state_words()}
+
+    def _state_words(self):
+        """``_day_state``'s words, looked up once per call rather than once
+        per person-day (fix round 2, speed). Same texts as before."""
+        return {
+            'leave': _('Leave'), 'to_approve': _('%s · to approve'),
+            'part': _('%s · part of the day'), 'absent': _('Absent'), 'day_off': _('Day off'),
+            'holiday': _('Public holiday'), 'no_shift': _('No shift'),
+            'missing_punch': _('No clock-in or clock-out'), 'missing_checkout': _('No clock-out'),
+            'late': _('Late %s min'), 'early': _('Left %s min early'), 'look': _('Needs a look'),
+            'ot': _('Overtime to approve'), 'ok': _('All good'),
+        }
+
+    def _day_state(self, emp_id, d, cell, inputs):
+        """THE status of one person-day — the day sheet's pill, the Hours
+        grid's dot / tag / Fix chip and the Excel "Status" column all come
+        from here (fix round 1, A1). Any day the Exceptions tab lists (no
+        clock-in or clock-out, late, left early) is never "All good" and never
+        a calm tag.
+
+        Returns kind (work / leave / absent / day_off / holiday / none), its
+        tag, the pill {tone, label}, the grid's key (fix / review / ok / the
+        quiet kinds / ''), the exception rows and the lateness."""
+        iso = d.isoformat()
+        cell = cell or {}
+        has_punch = bool(cell.get('punches'))
+        shift = bool(inputs['shifts'].get((emp_id, d)))
+        exc = inputs['exceptions'].get((emp_id, iso), [])
+        kinds = {x['kind']: x for x in exc}
+        late = int(kinds['late']['minutes']) if 'late' in kinds else 0
+        early = int(kinds['early_leave']['minutes']) if 'early_leave' in kinds else 0
+        missing = 'missing_punch' in kinds or 'missing_checkout' in kinds
+
+        W = inputs.get('words') or self._state_words()
+        lv_all = inputs['leaves'].get((emp_id, d), [])
+        leave_tag = ''
+        leave_full = False
+        for lv in lv_all:
+            words_lv = lv.holiday_status_id.name or W['leave']
+            part = lv.request_unit_half or lv.request_unit_hours
+            if lv.state != 'validate':
+                words_lv = W['to_approve'] % words_lv
+            elif part:
+                words_lv = W['part'] % words_lv
+            else:
+                leave_full = True
+            leave_tag = leave_tag or words_lv
+        mark = inputs['marks'].get((emp_id, d))
+        holiday = inputs['holidays'].get((emp_id, d))
+        kind, tag = 'work', ''
+        if cell.get('absent') or mark == 'absent':
+            kind, tag = 'absent', W['absent']
+        elif mark == 'day_off':
+            kind, tag = 'day_off', W['day_off']
+        elif leave_full and not has_punch:
+            kind, tag = 'leave', leave_tag
+        elif cell.get('holiday_off'):
+            kind, tag = 'holiday', cell.get('holiday') or holiday or W['holiday']
+        elif not shift and not has_punch and not cell.get('requests'):
+            # a paid company holiday on a day with nothing planned says so
+            kind, tag = ('holiday', holiday) if holiday else ('none', W['no_shift'])
+
+        waiting_ot = any(q['state'] in ('draft', 'submitted') for q in cell.get('requests', []))
+        if 'missing_punch' in kinds:
+            status, key = {'tone': 'bad', 'label': W['missing_punch']}, 'fix'
+        elif 'missing_checkout' in kinds:
+            status, key = {'tone': 'bad', 'label': W['missing_checkout']}, 'fix'
+        elif late:
+            status, key = {'tone': 'warn', 'label': W['late'] % late}, 'fix'
+        elif early:
+            status, key = {'tone': 'warn', 'label': W['early'] % early}, 'fix'
+        elif exc:
+            status, key = {'tone': 'warn', 'label': W['look']}, 'fix'
+        elif kind in ('leave', 'absent', 'day_off', 'holiday', 'none'):
+            status = {'tone': 'quiet', 'label': ''}
+            key = '' if kind == 'none' else kind
+        elif waiting_ot:
+            status, key = {'tone': 'warn', 'label': W['ot']}, 'review'
+        elif cell.get('issues'):
+            status, key = {'tone': 'warn', 'label': W['look']}, 'review'
+        elif has_punch:
+            status, key = {'tone': 'ok', 'label': W['ok']}, 'ok'
+        else:
+            status, key = {'tone': 'quiet', 'label': ''}, ''
+        return {'kind': kind, 'tag': tag, 'leave_tag': leave_tag, 'lv_all': lv_all,
+                'status': status, 'key': key, 'exc': exc, 'kinds': kinds,
+                'late': late, 'early': early, 'missing': missing, 'waiting_ot': waiting_ot}
 
     def _sheet_row(self, row, d, cell, ctx, with_year):
         Att = self.env['hr.attendance']
@@ -277,8 +404,8 @@ class TimeReviewDay(models.AbstractModel):
             ci, co = rel(a.check_in), rel(a.check_out) if a.check_out else None
             segments.append({'s': ci, 'e': co})
             src = a.pb_entry_source or ''
-            in_word = words.get(src) or words.get(getattr(a, 'in_mode', '') or '') or _('By hand')
-            out_word = words.get(src) or words.get(getattr(a, 'out_mode', '') or '') or _('By hand')
+            in_word = words[source_kind(src, getattr(a, 'in_mode', ''))]
+            out_word = words[source_kind(src, getattr(a, 'out_mode', ''))]
             events.append({'key': 'a%s-in' % a.id, 'm': ci, 'time': clock_label(ci), 'dir': 'in',
                            'source': in_word, 'next_day': ci >= 1440, 'used': True})
             if co is not None:
@@ -295,40 +422,12 @@ class TimeReviewDay(models.AbstractModel):
         last_out = segments[-1]['e'] if segments else None
         is_open = any(sg['e'] is None for sg in segments)
 
-        # ---- exceptions (the Exceptions tab's own engine)
-        exc = ctx['exceptions'].get((emp_id, iso), [])
-        kinds = {x['kind']: x for x in exc}
-        late = int(kinds['late']['minutes']) if 'late' in kinds else 0
-        early = int(kinds['early_leave']['minutes']) if 'early_leave' in kinds else 0
-        missing = 'missing_punch' in kinds or 'missing_checkout' in kinds
-
-        # ---- leave / day off / absent
-        lv_all = ctx['leaves'].get((emp_id, d), [])
-        leave_tag = ''
-        leave_full = False
-        for lv in lv_all:
-            words_lv = lv.holiday_status_id.name or _('Leave')
-            part = lv.request_unit_half or lv.request_unit_hours
-            if lv.state != 'validate':
-                words_lv = _('%s · to approve', words_lv)
-            elif part:
-                words_lv = _('%s · part of the day', words_lv)
-            else:
-                leave_full = True
-            leave_tag = leave_tag or words_lv
-        mark = ctx['marks'].get((emp_id, d))
-        kind = 'work'
-        tag = ''
-        if cell.get('absent') or mark == 'absent':
-            kind, tag = 'absent', _('Absent')
-        elif mark == 'day_off':
-            kind, tag = 'day_off', _('Day off')
-        elif leave_full and not recs:
-            kind, tag = 'leave', leave_tag
-        elif cell.get('holiday_off'):
-            kind, tag = 'holiday', cell.get('holiday') or _('Public holiday')
-        elif not shift and not recs and not cell.get('requests'):
-            kind, tag = 'none', _('No shift')
+        # ---- exceptions, leave, day off, absent and the pill: THE one rule
+        state = self._day_state(emp_id, d, cell, ctx)
+        exc, kinds = state['exc'], state['kinds']
+        late, early, missing = state['late'], state['early'], state['missing']
+        lv_all, leave_tag = state['lv_all'], state['leave_tag']
+        kind, tag = state['kind'], state['tag']
 
         # ---- hours
         hours = None
@@ -364,31 +463,12 @@ class TimeReviewDay(models.AbstractModel):
         # ---- status pill
         requests = []
         ot_words = ctx['ot']
-        waiting_ot = False
+        waiting_ot = state['waiting_ot']
         for q in cell.get('requests', []):
-            if q['state'] in ('draft', 'submitted'):
-                waiting_ot = True
             requests.append({'key': q['id'], 'kind': ot_words['kinds'].get(q['type'], _('Overtime')),
                              'hours': q['hours'], 'state': q['state'],
                              'state_label': ot_words['states'].get(q['state'], '')})
-        if 'missing_punch' in kinds:
-            status = {'tone': 'bad', 'label': _('No clock-in or clock-out')}
-        elif 'missing_checkout' in kinds:
-            status = {'tone': 'bad', 'label': _('No clock-out')}
-        elif kind in ('leave', 'absent', 'day_off', 'holiday', 'none'):
-            status = {'tone': 'quiet', 'label': ''}
-        elif late:
-            status = {'tone': 'warn', 'label': _('Late %s min', late)}
-        elif early:
-            status = {'tone': 'warn', 'label': _('Left %s min early', early)}
-        elif waiting_ot:
-            status = {'tone': 'warn', 'label': _('Overtime to approve')}
-        elif cell.get('issues'):
-            status = {'tone': 'warn', 'label': _('Needs a look')}
-        elif recs:
-            status = {'tone': 'ok', 'label': _('All good')}
-        else:
-            status = {'tone': 'quiet', 'label': ''}
+        status = state['status']
 
         exception = None
         if exc:
@@ -423,6 +503,8 @@ class TimeReviewDay(models.AbstractModel):
             'events': events,
             'requests': requests,
             'status': status,
+            # the Hours grid's key for the same day (fix round 1, A1)
+            'state_key': state['key'],
             'exception': exception,
             'flags': {
                 'late': bool(late),

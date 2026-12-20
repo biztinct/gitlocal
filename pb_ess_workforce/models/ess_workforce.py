@@ -347,10 +347,14 @@ class PbEssWorkforce(models.AbstractModel):
             ('date', '>=', first), ('date', '<=', first + timedelta(days=6)),
         ], order='id desc', limit=_LIST_CAP)
         by_day = {}
+        tz = self._tzinfo(emp)
         for c in corrs:
             by_day.setdefault(c.date.isoformat(), {
                 'id': c.id, 'state': c.state, 'reason': c.reason or '',
                 'error': c.apply_error or '',
+                # TIMESHEETS S4 fix round 1 (D): the times asked for, as the
+                # person picked them; "+1" when the clock-out is the next day
+                'times': self._fix_times(c, tz),
             })
         for d in data['days']:
             d['fix'] = by_day.get(d['date'])
@@ -393,7 +397,12 @@ class PbEssWorkforce(models.AbstractModel):
         (safety rail 2, C18.27).
         """
         emp = self._require_own_employee()
-        d = fields.Date.to_date(day)
+        # TIMESHEETS S4 fix round 1 (D): a day that is not a date (a changed
+        # form) gets one plain sentence, never the parser's own words
+        try:
+            d = fields.Date.to_date(day)
+        except (ValueError, TypeError):
+            d = False
         if not d:
             raise UserError(_("Pick the day you want corrected."))
         if d > fields.Date.context_today(self):
@@ -415,21 +424,49 @@ class PbEssWorkforce(models.AbstractModel):
         tzinfo = self._tzinfo(emp)
         ci = self._parse_wall_clock(d, check_in, tzinfo)
         co = self._parse_wall_clock(d, check_out, tzinfo)
+        # TIMESHEETS S4 fix round 1 (D): a clock-out at or before the clock-in
+        # is on the NEXT day — a night shift, 10:00 PM in and 06:00 AM out
+        if ci and co and co == ci:
+            raise UserError(_("Clock-out must be after clock-in."))
+        if ci and co and co < ci:
+            co += timedelta(days=1)
+            # a slip between AM and PM would otherwise go in as a very long
+            # night shift without a word (check 2, finding 1)
+            if co - ci > timedelta(hours=16):
+                raise UserError(_("That is more than 16 hours. Check AM and PM."))
         if ci:
             vals['new_check_in'] = ci
         if co:
             vals['new_check_out'] = co
-        if not ci:
-            # A "create" correction needs a check-in before it may be SUBMITTED
-            # (hr.attendance.correction._check_ready_to_submit). Without times
-            # the employee is reporting "this day is wrong, look at it", which
-            # is a legitimate request — it stays a DRAFT for the officer to
-            # complete, rather than being refused at the door.
+        # One savepoint for the create AND the submit: the portal page shows a
+        # refusal and the request is then committed, so a refused request must
+        # leave nothing behind (it used to leave one broken draft per try).
+        with self.env.cr.savepoint():
             corr = self.env['hr.attendance.correction'].sudo().create(vals)
-            return {'ok': True, 'id': corr.id, 'state': corr.state}
-        corr = self.env['hr.attendance.correction'].sudo().create(vals)
-        corr.action_submit()     # env.uid is still the filer — the chain's own gate
+            if ci:
+                # A "create" correction needs a check-in before it may be
+                # SUBMITTED (hr.attendance.correction._check_ready_to_submit).
+                # Without times the employee is reporting "this day is wrong,
+                # look at it", which is a legitimate request — it stays a
+                # DRAFT for the officer to complete, rather than being refused.
+                corr.action_submit()     # env.uid is still the filer — the chain's own gate
         return {'ok': True, 'id': corr.id, 'state': corr.state}
+
+    @api.model
+    def _fix_times(self, corr, tzinfo):
+        """'10:00 PM – 06:00 AM +1' for a fix request ('' without times)."""
+        def local(dt):
+            return pytz.UTC.localize(dt).astimezone(tzinfo).replace(tzinfo=None) if dt else None
+        ci = local(corr.new_check_in) if 'new_check_in' in corr._fields else None
+        co = local(corr.new_check_out) if 'new_check_out' in corr._fields else None
+        if not (ci or co):
+            return ''
+        def words(dt):
+            return clock_label(dt.hour * 60 + dt.minute) if dt else '—'
+        text = '%s – %s' % (words(ci), words(co))
+        if co and co.date() > corr.date:
+            text += ' +1'
+        return text
 
     @api.model
     def _parse_wall_clock(self, day, hhmm, tzinfo):

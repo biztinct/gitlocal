@@ -1354,8 +1354,8 @@ msgstr "nhiều nhân viên hơn không được hiển thị"
 #. module: pb_attendance_flow
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
-msgid "only"
-msgstr "chỉ"
+msgid "Only"
+msgstr "Chỉ"
 
 #. module: pb_attendance_flow
 #. odoo-javascript
@@ -3642,3 +3642,9 @@ msgstr "Hệ thống"
 #: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
 msgid "Time clock"
 msgstr "Máy chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Show the whole week"
+msgstr "Hiện cả tuần"

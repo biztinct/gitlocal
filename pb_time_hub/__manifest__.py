@@ -45,8 +45,17 @@ names, every raw clock record on demand — fed by ONE batched call
 (`pb.time.review.get_day(..., sheet=True)`). The same rows are the one-person
 view. Every clock time reads "07:30 AM" and every day "Mon 14 Dec"; the zone
 is always the one that decides the day (`hr.attendance._pb_local_tz`).
+
+1.9.0 (TIMESHEETS stage 4): the Hours grid shows its hours through buttons
+(Overall, or any of the six kinds together), first clock-in and last
+clock-out per cell with the Edited mark, and a status dot. "8.5" or
+"8 h 30 min" is the person's own choice on every Timesheets figure (one
+helper each side, `hoursText` / `hours_text`), remembered with their grid
+choices on `res.users.settings`. "Download Excel" follows the screen
+(`export_view`); the nine-sheet workbook is "Full report". Fix on Exceptions
+opens that person on that single day.
 """,
-    'version': '19.0.1.8.1',
+    'version': '19.0.1.9.3',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -70,6 +79,7 @@ is always the one that decides the day (`hr.attendance._pb_local_tz`).
             'pb_time_hub/static/src/scss/time_hub.scss',
             'pb_time_hub/static/src/js/timeline_lens.js',
             'pb_time_hub/static/src/scss/day_sheet.scss',
+            'pb_time_hub/static/src/js/hours_format.js',
             'pb_time_hub/static/src/js/day_sheet.js',
             'pb_time_hub/static/src/xml/day_sheet.xml',
             'pb_time_hub/static/src/js/time_review.js',

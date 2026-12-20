@@ -1907,3 +1907,15 @@ msgstr "Chọn giờ và AM hoặc PM cho giờ vào."
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
 msgid "Pick the hour and AM or PM for the clock-out time."
 msgstr "Chọn giờ và AM hoặc PM cho giờ ra."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Clock-out must be after clock-in."
+msgstr "Giờ ra phải sau giờ vào."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "That is more than 16 hours. Check AM and PM."
+msgstr "Như vậy là hơn 16 giờ. Hãy kiểm tra SA và CH."

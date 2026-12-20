@@ -106,9 +106,13 @@ day off. Plain sentences for every leave refusal; bulk leave lists only kinds
 someone ticked can take ("N of M can take this"); the waiting-leave hide uses
 the person's local day; Undo refused once an approver has acted; focus moves
 to the next row after an action. New field `pb.attendance.day.mark.via`.
+
+1.9.2 (TIMESHEETS stage 4): the Exceptions lens takes a single day from the
+host (`seed.only_day`, the day sheet's "Fix on Exceptions") and shows it as a
+clearable chip ("Mon 14 Dec only"); another week drops it.
 """,
     'post_init_hook': 'post_init_hook',
-    'version': '19.0.1.9.1',
+    'version': '19.0.1.9.4',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

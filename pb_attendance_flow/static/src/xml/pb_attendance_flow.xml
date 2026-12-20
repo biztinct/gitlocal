@@ -78,10 +78,23 @@
                  opposite of the truth when the pin simply matched nobody. -->
             <div class="pbaf-pfilter" t-if="personFilter">
               <span class="i" t-out="ic('user',13)"/>
+              <!-- "Only" first: the order that reads right in every language
+                   (vi "Chỉ …"; TIMESHEETS S4 fix round 2) -->
+              <span class="s">Only</span>
               <span class="n" t-esc="personFilter.name or ('#' + personFilter.id)"/>
-              <span class="s">only</span>
               <button class="x" t-on-click="() => this.clearPersonFilter()"
                       title="Show everyone" aria-label="Show everyone">
+                <span t-out="ic('x',12)"/>
+              </button>
+            </div>
+
+            <!-- TIMESHEETS S4: the single day "Fix on Exceptions" asked for -->
+            <div class="pbaf-pfilter" t-if="onlyDayLabel">
+              <span class="i" t-out="ic('calendar',13)"/>
+              <span class="s">Only</span>
+              <span class="n" t-esc="onlyDayLabel"/>
+              <button class="x" t-on-click="() => this.clearOnlyDay()"
+                      title="Show the whole week" aria-label="Show the whole week">
                 <span t-out="ic('x',12)"/>
               </button>
             </div>

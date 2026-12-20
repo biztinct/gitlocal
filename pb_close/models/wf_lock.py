@@ -54,9 +54,18 @@ import pytz
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from odoo.addons.pb_time_hub.models.time_format import day_label
+
 from .unlock_approval import propose_unlock
 
 _logger = logging.getLogger(__name__)
+
+
+def closed_day_words(env, d):
+    """'Tue 15 Sep' — the Timesheets area's one date format (TIMESHEETS S4
+    fix round 1); the year is added only for a day outside this year."""
+    today = fields.Date.context_today(env['pb.wf.lock'])
+    return day_label(env, d, d.year != today.year)
 
 # The context key, and the ONLY key this module reads for a bypass.
 BYPASS_KEY = 'wf_lock_bypass'
@@ -281,7 +290,7 @@ class PbWfLock(models.Model):
             "%(what)s is not possible: the week is closed for %(days)s. "
             "Ask an attendance or payroll manager to reopen the day first.",
             what=what,
-            days=', '.join(d.strftime('%d %b %Y') for d in hit[:5])
+            days=', '.join(closed_day_words(self.env, d) for d in hit[:5])
             + (_(' and %s more', len(hit) - 5) if len(hit) > 5 else '')))
 
     # ==================================================================

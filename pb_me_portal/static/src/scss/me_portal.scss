@@ -56,7 +56,9 @@
     // ---------- badges ----------
     .pbme-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: capitalize; }
     .pbme-badge--done, .pbme-badge--approved { background: var(--pbim-green-soft); color: var(--pbim-green); }
-    .pbme-badge--draft { background: var(--pbim-slate-soft); color: var(--pbim-slate); }
+    // TIMESHEETS S4 fix round 1: plain slate on its soft tint was 4.2:1;
+    // a darker mix of the same token reads at 4.5:1 or more
+    .pbme-badge--draft { background: var(--pbim-slate-soft); color: color-mix(in srgb, var(--pbim-slate) 70%, var(--pbim-ink)); }
     .pbme-badge--hr_review { background: var(--pbim-amber-soft); color: var(--pbim-amber); }
     .pbme-badge--refused, .pbme-badge--cancel { background: var(--pbim-rose-soft); color: var(--pbim-rose); }
 

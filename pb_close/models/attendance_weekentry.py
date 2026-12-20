@@ -19,6 +19,8 @@ The ORM guard stays the backstop: this is a message, not a wall.
 
 from odoo import _, models
 
+from .wf_lock import closed_day_words
+
 
 class AttendanceWeekEntry(models.TransientModel):
     _inherit = 'hr.attendance.weekentry'
@@ -31,7 +33,7 @@ class AttendanceWeekEntry(models.TransientModel):
 
     def _pb_locked_msg(self, d):
         return _("%s is closed for payroll — ask a manager to reopen the day.",
-                 d.strftime('%d %b'))
+                 closed_day_words(self.env, d))
 
     def _save_reg(self, emp, d, hours, token, att_map, shift_map):
         if self._pb_day_locked(emp, d):

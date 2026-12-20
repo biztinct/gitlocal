@@ -1593,8 +1593,8 @@ msgstr "Đăng ký"
 #. module: pb_hr_workforce
 #. odoo-python
 #: code:addons/pb_hr_workforce/models/attendance_weekentry.py:0
-msgid "Regular hours"
-msgstr "Giờ thông thường"
+msgid "Normal hours"
+msgstr "Giờ thường"
 
 #. module: pb_hr_workforce
 #: model_terms:ir.ui.view,arch_db:pb_hr_workforce.view_overtime_config_form

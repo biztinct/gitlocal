@@ -188,6 +188,12 @@ export class PbTimeHub extends Component {
                 this.state.drawerHidden = true;
                 this.ctxSvc.set({ personId: seed.employee_id, day: seed.date || this.wf.day });
             }
+            // TIMESHEETS S4: ... and that single day. The nonce remounts the
+            // lens so it reads the day on mount (a pure read, W21).
+            if (seed && seed.only_day) {
+                this.state.seed = { only_day: seed.only_day };
+                this.state.excNonce += 1;
+            }
             this.setLens(key);
             return;
         }
@@ -232,8 +238,26 @@ export class PbTimeHub extends Component {
         return "grid";
     }
 
+    /** A tab click: the one-day narrowing handed over by "Fix on Exceptions"
+     *  is used once — coming back by a tab shows the whole week (fix round 1). */
+    onTab(key) {
+        this._dropOnlyDay();
+        this.setLens(key);
+    }
+
+    /** The single day is used once: cleared, it stays cleared (C3). */
+    _dropOnlyDay() {
+        if (this.state.seed && this.state.seed.only_day) {
+            const { only_day, ...rest } = this.state.seed;
+            this.state.seed = rest;
+        }
+    }
+
     setLens(key) {
         if (!this.lensKeys.includes(key) || this.state.lens === key) { return; }
+        // leaving Exceptions by any door (tab, ribbon, a lens link) drops
+        // the one-day narrowing, so coming back shows the whole week
+        if (this.state.lens === "exceptions") { this._dropOnlyDay(); }
         this.state.lens = key;
         try { window.localStorage.setItem(LENS_KEY, key); } catch { /* private mode */ }
     }

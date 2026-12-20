@@ -20,6 +20,8 @@ before `_to_utc` is applied), which is the same day the lock chips show.
 
 from odoo import _, api, models
 
+from .wf_lock import closed_day_words
+
 
 class PbAttendanceImportWizard(models.TransientModel):
     _inherit = 'pb.attendance.import.wizard'
@@ -45,5 +47,5 @@ class PbAttendanceImportWizard(models.TransientModel):
             if emp and day and (emp.company_id.id, day) in locked:
                 r['errors'].append(_(
                     "That day is closed for payroll (%s) — reopen it first",
-                    day.strftime('%d %b %Y')))
+                    closed_day_words(self.env, day)))
         return prepared, truncated

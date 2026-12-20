@@ -4,58 +4,123 @@
 <div class="pbtr">
   <div class="pbtr-toolbar">
     <div class="pbtr-segment" role="group" aria-label="Period">
-      <button t-foreach="['week','fortnight','month']" t-as="p" t-key="p" class="pbim-btn" t-att-class="{'active':state.period===p}" t-on-click="() => this.setPeriod(p)" t-esc="p.charAt(0).toUpperCase()+p.slice(1)"/>
+      <button t-foreach="periods" t-as="p" t-key="p.key" class="pbim-btn" t-att-class="{'active':state.period===p.key}" t-att-aria-pressed="state.period===p.key ? 'true' : 'false'" t-on-click="() => this.setPeriod(p.key)" t-esc="p.label"/>
     </div>
     <button class="pbim-btn outline" aria-label="Previous period" t-on-click="() => this.move(-1)"><t t-out="ic('chevronLeft')"/></button>
     <label class="pbtr-date"><span t-esc="label"/><input type="date" aria-label="Choose period date" t-att-value="state.anchor" t-on-change="setDate"/></label>
     <button class="pbim-btn outline" aria-label="Next period" t-on-click="() => this.move(1)"><t t-out="ic('chevron')"/></button>
     <span class="pbtr-spacer"/>
+    <!-- TIMESHEETS S4: hours your way, remembered per person -->
+    <div class="pbtr-hm" role="group" aria-label="How hours are written">
+      <button t-att-class="{'is-on': state.style === 'decimal'}" t-att-aria-pressed="state.style === 'decimal' ? 'true' : 'false'" t-on-click="() => this.setStyle('decimal')" t-esc="styleSamples.decimal"/>
+      <button t-att-class="{'is-on': state.style === 'hm'}" t-att-aria-pressed="state.style === 'hm' ? 'true' : 'false'" t-on-click="() => this.setStyle('hm')" t-esc="styleSamples.hm"/>
+    </div>
     <button class="pbim-btn outline" t-on-click="editWeek">Edit weekly entries</button>
-    <button class="pbim-btn primary" t-att-disabled="state.exportBusy or state.busy" t-on-click="exportFile"><t t-out="ic('download')"/><t t-esc="state.exportBusy ? 'Preparing Excel…' : 'Download Excel'"/></button>
+    <button class="pbim-btn outline" t-att-disabled="state.exportBusy or state.busy" t-on-click="exportFull" title="Every sheet for payroll checks">
+      <t t-if="state.exportBusy === 'full'">Preparing…</t><t t-else="">Full report</t>
+    </button>
+    <button class="pbim-btn primary" t-att-disabled="state.exportBusy or state.busy" t-on-click="exportFile"><t t-out="ic('download')"/>
+      <t t-if="state.exportBusy === 'view'">Preparing Excel…</t><t t-else="">Download Excel</t>
+    </button>
   </div>
   <div class="pbtr-strip" t-if="state.data">
-    <span><b t-esc="state.data.count"/> employees</span>
-    <span t-foreach="measures.slice(0,4)" t-as="m" t-key="m.key"><b t-esc="fmt(state.data.totals[m.key])"/> <t t-esc="m.label"/></span>
-    <span class="pbtr-warning"><b t-esc="state.data.review"/> days to review</span>
+    <span><b t-esc="state.data.count"/> <t t-if="state.data.count === 1">person</t><t t-else="">people</t></span>
+    <span t-foreach="measures.slice(0,4)" t-as="m" t-key="m.key"><b t-esc="fmtTotal(state.data.totals, state.data.minutes, m.key)"/> <t t-esc="m.label"/></span>
+    <!-- fix round 1 (A1): one number — the Exceptions tab's list for the same days and people -->
+    <!-- fix round 2: the number arrives a moment after the grid (its own call) -->
+    <span class="pbtr-fixcount" title="The same list as the Exceptions tab" t-att-aria-busy="state.data.fix === null ? 'true' : 'false'"><b t-esc="state.data.fix === null ? '…' : (state.data.fix === false ? '–' : state.data.fix)"/> to fix</span>
+    <span t-if="state.data.ot_wait" class="pbtr-warning"><b t-esc="state.data.ot_wait"/> <t t-if="state.data.ot_wait === 1">day with overtime to approve</t><t t-else="">days with overtime to approve</t></span>
   </div>
   <PbFilterLayout kit="kit" searchPlaceholder="'Search name, employee code or department…'">
     <t t-set-slot="toolbar">
       <select class="pbtr-select" aria-label="Attendance view" t-att-value="state.focus" t-on-change="setFocus"><option value="all">All employees</option><option value="entries">With entries</option><option value="review">Needs review</option><option value="excess">Over the limit (estimate)</option></select>
     </t>
-    <div class="pbtr-error" t-if="state.error" role="alert"><t t-esc="state.error"/><button class="pbim-btn outline" t-on-click="load">Retry</button></div>
-    <div class="pbtr-loading" t-elif="state.busy" role="status"><t t-out="ic('loader')"/> Loading attendance…</div>
+    <div class="pbtr-error" t-if="state.error" role="alert"><t t-out="ic('triangleAlert', 20)"/><span><b>The hours could not be loaded</b><br/><t t-esc="state.error"/></span><button class="pbim-btn outline" t-on-click="load">Try again</button></div>
+    <div class="pbtr-skel" t-elif="state.busy and !state.data" role="status" aria-label="Loading attendance">
+      <div class="pbtr-skel__row" t-foreach="[1,2,3,4,5,6]" t-as="i" t-key="i"><i/><i/><i/><i/><i/><i/></div>
+    </div>
     <t t-elif="state.data">
-      <div class="pbtr-note">Overtime worked includes overtime not yet approved. Over the limit (estimate) is a preview, not bonus hours or pay. Night hours are part of the hours worked. Click a day to see each person.</div>
-      <div t-if="props.view === 'timeline'" class="pbtr-calendar">
-        <div class="pbtr-weekday" t-foreach="['Mon','Tue','Wed','Thu','Fri','Sat','Sun']" t-as="d" t-key="d" t-esc="d"/>
+      <div t-if="props.view === 'timeline'" class="pbtr-note">Overtime worked includes overtime not yet approved. Over the limit (estimate) is a preview, not bonus hours or pay. Night hours are part of the hours worked. Click a day to see each person.</div>
+      <div t-if="props.view === 'timeline'" class="pbtr-calendar" t-att-aria-busy="state.busy ? 'true' : 'false'">
+        <div class="pbtr-weekday" t-foreach="weekHeads" t-as="d" t-key="d" t-esc="d"/>
         <div t-foreach="blanks" t-as="b" t-key="'blank-'+b" class="pbtr-blank"/>
         <button t-foreach="days" t-as="d" t-key="d.date" class="pbtr-day" t-att-data-day="d.date"
                 t-att-aria-label="tileLabel(d)" t-on-click="() => this.openDay(d.date)">
           <strong t-esc="dayNumber(d.date)"/><small><t t-esc="d.people"/> people with clock records</small>
-          <span><b t-esc="fmt(d.totals.normal)"/> Normal hours</span>
-          <span class="pbtr-ot"><b t-esc="fmt(d.totals.overtime)"/> Overtime worked</span>
-          <span t-if="d.totals.excess" class="pbtr-warning"><b t-esc="fmt(d.totals.excess)"/> Over the limit (estimate)</span>
-          <span t-if="d.totals.bonus"><b t-esc="fmt(d.totals.bonus)"/> Bonus hours approved</span>
-          <small t-if="d.review" class="pbtr-warning"><t t-esc="d.review"/> to review</small>
+          <span><b t-esc="fmtTotal(d.totals, d.minutes, 'normal')"/> Normal hours</span>
+          <span class="pbtr-ot"><b t-esc="fmtTotal(d.totals, d.minutes, 'overtime')"/> Overtime worked</span>
+          <span t-if="d.totals.excess" class="pbtr-warning"><b t-esc="fmtTotal(d.totals, d.minutes, 'excess')"/> Over the limit (estimate)</span>
+          <span t-if="d.totals.bonus"><b t-esc="fmtTotal(d.totals, d.minutes, 'bonus')"/> Bonus hours approved</span>
+          <small t-if="d.fix" class="pbtr-fixcount"><t t-esc="d.fix"/> to fix</small>
         </button>
       </div>
       <t t-else="">
-        <div class="pbtr-gridbar"><label>Show in each day <select class="pbtr-select" t-model="state.measure"><option t-foreach="measures" t-as="m" t-key="m.key" t-att-value="m.key" t-esc="m.label"/></select></label><span>Click a cell for that day's clock records</span></div>
-        <div class="pbtr-scrolltools"><button class="pbim-btn outline" aria-label="Scroll dates left" t-on-click="() => this.scrollStep(-1)"><t t-out="ic('chevronLeft')"/></button><input type="range" min="0" max="100" t-att-value="state.scroll" t-on-input="scrollTo" aria-label="Scroll through dates"/><button class="pbim-btn outline" aria-label="Scroll dates right" t-on-click="() => this.scrollStep(1)"><t t-out="ic('chevron')"/></button></div>
-        <div class="pbtr-scroll" t-ref="scroll" t-on-scroll="onScroll" tabindex="0" aria-label="Employee hours grid; scroll horizontally for all dates">
-          <table class="pbtr-table"><thead><tr><th class="pbtr-person">Employee</th><th t-foreach="days" t-as="d" t-key="d.date"><small t-esc="d.weekday"/><b t-esc="dayNumber(d.date)"/></th><th class="pbtr-total">Period total</th></tr></thead>
-          <tbody><tr t-foreach="rows" t-as="r" t-key="r.id"><th class="pbtr-person"><span class="pbtr-avatar" t-esc="r.name.charAt(0)"/><span><button class="pbtr-name" title="See this person for the whole period" t-on-click="() => this.openEmployee(r)" t-esc="r.name"/><small><t t-esc="r.code"/> · <t t-esc="r.department"/></small></span></th>
-            <td t-foreach="days" t-as="d" t-key="d.date"><button class="pbtr-cell" t-att-class="{'has-issue':this.cell(r,d.date)?.issues.length}" t-att-title="cellTitle(r, d.date)" t-on-click="() => this.openCell(r,d.date)"><t t-esc="this.cell(r,d.date) &amp;&amp; !this.cell(r,d.date).pending_update ? fmt(this.cell(r,d.date)[state.measure]) : '—'"/><span t-if="this.cell(r,d.date)?.issues.length" aria-label="Needs review">•</span></button></td>
-            <td class="pbtr-total"><b t-esc="fmt(r.totals[state.measure])"/></td></tr></tbody>
-          <tfoot><tr><th class="pbtr-person">All matching employees</th><td t-foreach="days" t-as="d" t-key="d.date" t-esc="fmt(d.totals[state.measure])"/><td class="pbtr-total" t-esc="fmt(state.data.totals[state.measure])"/></tr></tfoot></table>
+        <!-- TIMESHEETS S4: buttons, not a drop-down. Overall, or any of the
+             six kinds of hours together; clock times on top. -->
+        <!-- fix round 1 (B2): short names on the buttons (the full name on
+             hover and to screen readers), one line at 1440 px -->
+        <div class="pbtr-meas" role="group" aria-label="Show in each day">
+          <button class="pbtr-mchip pbtr-mchip--all" t-att-class="{'is-on': isOverall}" t-att-aria-pressed="isOverall ? 'true' : 'false'" title="Overall: hours clocked, overtime and the day's status" t-on-click="setOverall"><t t-out="ic('layers', 14)"/>Overall</button>
+          <span class="pbtr-vsep" aria-hidden="true"/>
+          <button t-foreach="measures" t-as="m" t-key="m.key" class="pbtr-mchip" t-att-class="{'is-on': isOn(m.key)}" t-att-title="m.label" t-att-aria-label="m.label"
+                  t-att-aria-pressed="isOn(m.key) ? 'true' : 'false'" t-on-click="() => this.toggleMeasure(m.key)"><i t-att-class="'pbtr-key k-' + m.key" aria-hidden="true"/><t t-esc="m.short"/></button>
+          <span class="pbtr-vsep" aria-hidden="true"/>
+          <button class="pbtr-mchip" t-att-class="{'is-on': showTimes}" t-att-aria-pressed="showTimes ? 'true' : 'false'"
+                  t-att-title="clockTitle" t-on-click="toggleClock"><t t-out="ic('clock', 14)"/>Clock times</button>
         </div>
+        <div class="pbtr-empty" t-if="!rows.length">
+          <t t-out="ic('calendar', 24)"/><b>Nobody to show</b><span>Change the period or the filters above.</span>
+        </div>
+        <t t-else="">
+        <div class="pbtr-scrolltools"><button class="pbim-btn outline" aria-label="Scroll dates left" t-on-click="() => this.scrollStep(-1)"><t t-out="ic('chevronLeft')"/></button><input type="range" min="0" max="100" value="0" t-ref="slider" t-on-input="scrollTo" aria-label="Scroll through dates"/><button class="pbim-btn outline" aria-label="Scroll dates right" t-on-click="() => this.scrollStep(1)"><t t-out="ic('chevron')"/></button></div>
+        <div class="pbtr-scroll" t-ref="scroll" t-on-scroll="onScroll" tabindex="0" aria-label="Employee hours grid; scroll horizontally for all dates" t-att-aria-busy="state.busy ? 'true' : 'false'"
+             t-att-class="{'is-overall': isOverall, 'is-busy': state.busy}">
+          <table class="pbtr-table"><thead><tr><th class="pbtr-person">Person</th><th t-foreach="days" t-as="d" t-key="d.date"><small t-esc="weekdayText(d.date)"/><b t-esc="dayNumber(d.date)"/></th><th class="pbtr-total">Period total</th></tr></thead>
+          <tbody><tr t-foreach="rows" t-as="r" t-key="r.id"><th class="pbtr-person"><span class="pbtr-avatar" t-esc="r.name.charAt(0)"/><span><button class="pbtr-name" title="See this person for the whole period" t-on-click="() => this.openEmployee(r)" t-esc="r.name"/><small><t t-esc="r.code"/> · <t t-esc="r.department"/></small></span></th>
+            <td t-foreach="days" t-as="d" t-key="d.date">
+              <t t-set="v" t-value="cellView(r, d.date)"/>
+              <!-- fix round 1 (B2): a day to fix carries the mock-up's Fix
+                   chip; it opens the Exceptions tab on that person and day -->
+              <button t-if="v.fix" class="pbtr-fix" t-att-title="v.fixLabel" t-att-aria-label="v.fixLabel" t-on-click="() => this.openExceptions(r.id, d.date)"><t t-out="ic('triangleAlert', 12)"/>Fix</button>
+              <button class="pbtr-cell" t-att-class="v.cls" t-att-data-cell="r.id + '|' + d.date" t-att-title="v.title" t-att-aria-label="v.title" t-on-click="() => this.openCell(r,d.date)">
+                <span t-if="v.empty" class="pbtr-dash" aria-hidden="true">—</span>
+                <span t-elif="v.quiet" class="pbtr-tag" t-att-class="'k-' + v.status" t-esc="v.tag"/>
+                <span t-elif="v.pending" class="pbtr-dash">—</span>
+                <t t-elif="v.overall">
+                  <span class="pbtr-nums"><b t-esc="v.normal"/><em t-if="v.ot" class="pbtr-ottag" t-att-title="v.otTitle" t-esc="v.ot"/></span>
+                  <span class="pbtr-bar" t-if="v.bar" aria-hidden="true"><span class="pbtr-bar__t"><i class="b-n" t-att-style="v.bar.n"/><i class="b-o" t-att-style="v.bar.o"/></span><i t-if="v.bar.night" class="b-night" t-att-style="v.bar.night"/></span>
+                </t>
+                <span t-else="" class="pbtr-vals"><span t-foreach="v.values" t-as="x" t-key="x.key" class="pbtr-v" t-att-class="{z: x.zero}"><i t-if="v.values.length > 1" t-att-class="'pbtr-key k-' + x.key" aria-hidden="true"/><t t-esc="x.text"/></span></span>
+                <span t-if="v.times" class="pbtr-times">
+                  <span t-att-class="{miss: v.times.noIn}"><t t-if="v.times.in" t-esc="v.times.in"/><t t-else="">No in</t></span>
+                  <span t-att-class="{miss: v.times.noOut}"><t t-if="v.times.out"><t t-esc="v.times.out"/><sup t-if="v.times.next">+1</sup></t><t t-else="">No out</t></span>
+                </span>
+                <i t-if="v.dot" class="pbtr-dot" t-att-class="v.dot" aria-hidden="true"/>
+              </button>
+            </td>
+            <td class="pbtr-total"><t t-set="t" t-value="sumView(r.totals, r.minutes)"/>
+              <div t-if="t.overall" class="pbtr-big"><b t-esc="t.normal"/><em t-if="t.ot" class="pbtr-ottag" t-att-title="t.otTitle" t-esc="t.ot"/></div>
+              <div t-else="" t-foreach="t.values" t-as="x" t-key="x.key" class="pbtr-tl" t-att-class="{z: x.zero}"><span><i class="pbtr-key" t-att-class="'k-' + x.key" aria-hidden="true"/><t t-esc="x.label"/></span><b t-esc="x.text"/></div>
+            </td></tr></tbody>
+          <tfoot><tr><th class="pbtr-person">All matching employees</th>
+            <td t-foreach="days" t-as="d" t-key="d.date"><t t-set="t" t-value="sumView(d.totals, d.minutes)"/>
+              <t t-if="t.overall"><t t-esc="t.normal"/><span t-if="t.ot" class="pbtr-footot" t-att-title="t.otTitle" t-esc="t.ot"/></t>
+              <t t-else=""><span t-foreach="t.values" t-as="x" t-key="x.key" class="pbtr-v" t-att-class="{z: x.zero}"><t t-esc="x.text"/></span></t>
+            </td>
+            <td class="pbtr-total"><t t-set="t" t-value="sumView(state.data.totals, state.data.minutes)"/>
+              <div t-if="t.overall" class="pbtr-big"><b t-esc="t.normal"/><em t-if="t.ot" class="pbtr-ottag" t-att-title="t.otTitle" t-esc="t.ot"/></div>
+              <div t-else="" t-foreach="t.values" t-as="x" t-key="x.key" class="pbtr-tl"><span t-esc="x.label"/><b t-esc="x.text"/></div>
+            </td></tr></tfoot></table>
+        </div>
+        <div class="pbtr-legend" aria-hidden="true"><span t-foreach="legend" t-as="k" t-key="k_index"><t t-if="k.cls === 'fx'"><span class="pbtr-fix is-key"><t t-out="ic('triangleAlert', 12)"/>Fix</span></t><i t-else="" t-att-class="k.cls"/><t t-esc="k.label"/></span></div>
         <div class="pbtr-pagination"><span><t t-esc="state.data.count ? state.offset+1 : 0"/>–<t t-esc="pageEnd"/> of <t t-esc="state.data.count"/> employees · Totals and export include all matches</span><button class="pbim-btn outline" t-att-disabled="!state.offset" t-on-click="() => this.page(-1)">Previous</button><button class="pbim-btn outline" t-att-disabled="state.offset+100 >= state.data.count" t-on-click="() => this.page(1)">Next</button></div>
+        </t>
       </t>
     </t>
   </PbFilterLayout>
   <DaySheet t-if="state.sheet" t-key="state.sheet.key" start="range[0]" end="range[1]" day="state.sheet.day"
             filters="kit.query.filters" search="kit.query.search or ''" focus="state.focus"
-            personId="state.sheet.personId" expandDay="state.sheet.expandDay"
+            personId="state.sheet.personId" expandDay="state.sheet.expandDay" hoursStyle="state.style"
             onClose.bind="closeSheet" onOpenExceptions.bind="openExceptions"/>
 </div>
 </t>

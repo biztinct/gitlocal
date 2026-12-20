@@ -87,11 +87,23 @@ export class PbAttendanceFlow extends Component {
         // retired-but-still-live cockpit changes.
         this.ctxSvc = useService("wf_context");
         this.wf = useState(this.ctxSvc.state);
+        // TIMESHEETS S4: "Fix on Exceptions" from the day sheet narrows the
+        // queue to ONE day (and the pinned person). A clearable chip says so;
+        // moving to another week drops it.
+        // Fix round 1 (C3): a day outside the week in view is never applied.
+        const seedDay = (this.props.embedded && this.props.seed && this.props.seed.only_day) || "";
+        const inWeek = seedDay && this.wf.weekStart
+            && seedDay >= this.wf.weekStart && seedDay <= addDays(this.wf.weekStart, 6);
+        this.onlyDay = useState({ iso: inWeek ? seedDay : "" });
         if (this.props.embedded) {
             // onChange (not a render dep) because a context change must REFETCH,
             // not merely re-render; unsubscribed on unmount so a lens switch
             // cannot leave a callback writing into a dead component.
             const off = this.ctxSvc.onChange(() => {
+                const d = this.onlyDay.iso;
+                if (d && !(d >= this.wf.weekStart && d <= addDays(this.wf.weekStart, 6))) {
+                    this.onlyDay.iso = "";
+                }
                 this.load();
                 this._syncKitFromContext();
             });
@@ -205,7 +217,8 @@ export class PbAttendanceFlow extends Component {
         if (!this.props.embedded) { return [false, false, false, false]; }
         // addDays is the kit's LOCAL-date helper — never rebuild week maths with
         // toISOString(), it slips a day in every non-UTC timezone.
-        return [this.wf.weekStart, addDays(this.wf.weekStart, 6),
+        const day = this.onlyDay.iso;
+        return [day || this.wf.weekStart, day || addDays(this.wf.weekStart, 6),
                 this.wf.departmentId || false, this.wf.personId || false];
     }
 
@@ -214,7 +227,9 @@ export class PbAttendanceFlow extends Component {
     _ctxFilters() {
         if (!this.props.embedded) { return {}; }
         const f = {};
-        if (this.wf.weekStart) {
+        if (this.onlyDay.iso) {
+            f.day = { from: this.onlyDay.iso, to: this.onlyDay.iso };
+        } else if (this.wf.weekStart) {
             f.day = { from: this.wf.weekStart, to: addDays(this.wf.weekStart, 6) };
         }
         if (this.wf.departmentId) { f.department = [this.wf.departmentId]; }
@@ -290,6 +305,15 @@ export class PbAttendanceFlow extends Component {
 
     /** Clearing the chip clears the shared pin — the ONE write door (W16). */
     clearPersonFilter() { this.ctxSvc.set({ personId: false }); }
+
+    /** S4: the one day the queue is narrowed to ("Mon 14 Dec"), or "". */
+    get onlyDayLabel() { return this.onlyDay.iso ? oneDayLabel(this.onlyDay.iso) : ""; }
+    /** Back to the whole week: a READ of the same context (W21). */
+    clearOnlyDay() {
+        this.onlyDay.iso = "";
+        this.load();
+        this._syncKitFromContext();
+    }
 
     /**
      * Tell the host something CHANGED (a correction filed/applied, an import

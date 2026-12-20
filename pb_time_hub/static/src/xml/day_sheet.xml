@@ -42,7 +42,7 @@
         <t t-elif="state.data">
           <!-- person view: the six hour totals -->
           <div class="pbdy-six pbdy-six--top" t-if="isPerson">
-            <div t-foreach="measures" t-as="m" t-key="m.key"><b t-esc="fmt(state.data.totals[m.key])"/><span t-esc="m.label"/></div>
+            <div t-foreach="measures" t-as="m" t-key="m.key"><b t-esc="fmtTotal(m.key)"/><span t-esc="m.label"/></div>
           </div>
 
           <!-- day view: filter chips + search -->
@@ -120,7 +120,11 @@
                   <div class="pbdy-tagline"><span class="pbdy-tag" t-att-class="'k-' + r.kind" t-esc="r.tag"/></div>
                 </t>
                 <span class="pbdy-hn" t-att-class="{ z: !(r.hours and r.hours.normal) }" t-esc="r.pending_update ? '—' : hoursCell(r, 'normal')"/>
-                <span class="pbdy-hn o" t-att-class="{ z: !(r.hours and r.hours.overtime) }" t-esc="r.pending_update ? '—' : hoursCell(r, 'overtime')"/>
+                <!-- overtime: the Overall tag ("OT 5 h"), never "+5 h" (fix round 2) -->
+                <span class="pbdy-hn o" t-att-class="{ z: !otTag(r) }">
+                  <em t-if="otTag(r)" class="pbdy-ottag" t-att-title="otTitle(r)" t-esc="otTag(r)"/>
+                  <t t-else="" t-esc="r.pending_update ? '—' : hoursCell(r, 'overtime')"/>
+                </span>
                 <span class="pbdy-st">
                   <span t-if="r.status.label" class="pbdy-pill" t-att-class="'t-' + r.status.tone" t-esc="r.status.label"/>
                   <span t-if="r.leave_tag" class="pbdy-pill t-teal" t-esc="r.leave_tag"/>
@@ -153,7 +157,7 @@
                   <h4>Overtime</h4>
                   <p class="pbdy-muted" t-if="!r.requests.length">No overtime on this day.</p>
                   <div class="pbdy-req" t-foreach="r.requests" t-as="q" t-key="q.key">
-                    <b><t t-esc="q.kind"/> · <t t-esc="fmt(q.hours)"/> h</b>
+                    <b><t t-esc="q.kind"/> · <t t-esc="fmtUnit(q.hours)"/></b>
                     <span class="pbdy-pill" t-att-class="q.state === 'approved' ? 't-ok' : 't-warn'" t-esc="q.state_label"/>
                   </div>
                   <t t-if="r.issues.length">

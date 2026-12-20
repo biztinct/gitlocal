@@ -3,11 +3,37 @@ import json
 from collections import defaultdict
 from datetime import timedelta
 
+import pytz
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
 from .attendance_export import MEASURES, attendance_workbook, clock_columns, local_clock
 from .time_format import punch_labels, zone_words
+
+#: How a clock record came in — ONE rule for the day sheet's word and the Hours
+#: grid's "By hand" mark (stage 4 fix round 1, C7). The record's own source
+#: first, then how it was typed in (`in_mode` / `out_mode`); anything else was
+#: typed in by a person.
+SOURCE_KINDS = {
+    'device': 'clock', 'kiosk': 'clock', 'portal': 'phone', 'systray': 'phone',
+    'grid': 'hand', 'correction': 'hand', 'manual': 'hand',
+    'import': 'file', 'technical': 'system', 'auto_check_out': 'auto',
+}
+
+
+def source_kind(source, mode):
+    """'clock' / 'phone' / 'hand' / 'file' / 'system' / 'auto'."""
+    return SOURCE_KINDS.get(source or '') or SOURCE_KINDS.get(mode or '') or 'hand'
+
+
+def by_hand(att):
+    """True when the day sheet says "By hand" for the clock-in or clock-out."""
+    src = att.pb_entry_source if 'pb_entry_source' in att._fields else ''
+    if source_kind(src, att.in_mode if 'in_mode' in att._fields else '') == 'hand':
+        return True
+    return bool(att.check_out) and source_kind(
+        src, att.out_mode if 'out_mode' in att._fields else '') == 'hand'
 
 
 class TimeReview(models.AbstractModel):
@@ -160,6 +186,7 @@ class TimeReview(models.AbstractModel):
         employees = self._pbf_records().search(self.pbf_domain(filters, search), order=self.pbf_order(sort))
         dates = [(first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)]
         rows = {}
+        holidays = {}
         for e in employees:
             code = (e['vietnam_employee_id'] if 'vietnam_employee_id' in e._fields else False) or e.barcode or str(e.id)
             rows[e.id] = {'id': e.id, 'name': e.name, 'code': code,
@@ -176,10 +203,21 @@ class TimeReview(models.AbstractModel):
                       else [('check_in', '>=', lo), ('check_in', '<=', hi)])
             atts = Att.search([('employee_id', 'in', employees.ids)] + domain)
             atts.fetch(['employee_id', 'check_in', 'check_out', 'worked_hours']
-                       + [key for key in ('pb_policy_roster_id', 'pb_policy_proof') if key in atts._fields])
+                       + [key for key in ('pb_policy_roster_id', 'pb_policy_proof', 'pb_entry_source',
+                                          'in_mode', 'out_mode')
+                          if key in atts._fields])
             outdated = self._outdated_rosters(atts.pb_policy_roster_id) if 'pb_policy_roster_id' in atts._fields else set()
             cache = {}
             Week = self.env['hr.attendance.weekentry']
+            # TIMESHEETS S4 fix round 2 (speed): the zone of each person's
+            # times, looked up once per zone — the same answer as asking
+            # ``context_timestamp`` with that zone for every record
+            zone_tz = {}
+
+            def in_zone(zone, moment):
+                if zone not in zone_tz:
+                    zone_tz[zone] = a.with_context(tz=zone).env.tz
+                return str(pytz.utc.localize(moment, is_dst=False).astimezone(zone_tz[zone]))
             for a in atts:
                 day = a._pb_local_day(cache)
                 if not day or not first <= day <= last:
@@ -193,10 +231,12 @@ class TimeReview(models.AbstractModel):
                     c['normal'] += Week._att_hours(a) if a.check_out else 0
                 zone = Week._emp_tz(a.employee_id, cache)
                 c['punches'].append({'id': a.id,
-                    'in': str(fields.Datetime.context_timestamp(a.with_context(tz=zone), a.check_in)),
-                    'out': str(fields.Datetime.context_timestamp(a.with_context(tz=zone), a.check_out)) if a.check_out else '',
+                    'in': in_zone(zone, a.check_in),
+                    'out': in_zone(zone, a.check_out) if a.check_out else '',
                     # TIMESHEETS S3: the words a person reads ("07:30 AM")
-                    **punch_labels(a, zone)})
+                    **punch_labels(a, zone),
+                    # TIMESHEETS S4: the day sheet's "By hand" (one rule)
+                    'edited': by_hand(a)})
                 if not a.check_out:
                     c['issues'].append(_('Missing check-out'))
             shifts = self.env['hr.shift.planning'].sudo().search([
@@ -304,7 +344,11 @@ class TimeReview(models.AbstractModel):
                 'people': sum(bool(c.get('punches')) for c in cells),
                 'review': sum(bool(c.get('issues')) for c in cells)})
         return {'start': start, 'end': end, 'rows': result, 'calendar': calendar,
-                'totals': totals, 'count': len(result), 'review': sum(r['review'] for r in result)}
+                'totals': totals, 'count': len(result), 'review': sum(r['review'] for r in result),
+                # TIMESHEETS S4 fix round 2: the paid holidays already read
+                # here, so the day statuses do not read them again. Private:
+                # every caller that answers a remote call drops it first.
+                '_holidays': holidays}
 
     @api.model
     def get_period(self, start, end, filters=None, search='', sort=None, focus='all', offset=0):

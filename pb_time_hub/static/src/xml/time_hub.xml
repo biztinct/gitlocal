@@ -23,7 +23,7 @@
                   class="pbtimehub-lens__tab" role="tab"
                   t-att-class="{ 'is-on': state.lens === l.key }"
                   t-att-aria-selected="state.lens === l.key"
-                  t-on-click="() => this.setLens(l.key)">
+                  t-on-click="() => this.onTab(l.key)">
             <span class="pbtimehub-lens__ic" t-out="ic(l.icon, 14)"/>
             <span t-esc="l.label"/>
             <span class="pbtimehub-lens__n" t-if="lensCount(l.key)" t-esc="lensCount(l.key)"/>

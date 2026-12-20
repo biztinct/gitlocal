@@ -189,7 +189,8 @@ class AttendanceWeekEntry(models.TransientModel):
         # name and `rate` is the rate, and the grid writes them in its legend
         # and its cell editor — never in a cell. `label` is kept as the short
         # fallback for a consumer that reads neither.
-        measures = [{'key': 'reg', 'label': _('Reg'), 'name': _('Regular hours'),
+        # TIMESHEETS S4 fix round 1 (C9): the same name as the Hours grid
+        measures = [{'key': 'reg', 'label': _('Reg'), 'name': _('Normal hours'),
                      'min': 0, 'max': 24, 'step': 0.5}]
         for t in OT_TYPES:
             c = cfg_by_type.get(t)

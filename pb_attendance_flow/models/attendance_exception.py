@@ -163,8 +163,14 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
 
     # --------------------------------------------------------- the feed
     @api.model
-    def _get_exceptions(self, employees, date_from, date_to):
+    def _get_exceptions(self, employees, date_from, date_to, holidays=None):
         """Exception rows for `employees` over [date_from, date_to].
+
+        ``holidays`` (optional, TIMESHEETS S4 fix round 2): a caller that has
+        just read the paid holidays for these people and days through the same
+        payroll reader passes them as ``{employee_id: set(iso)}`` (the shape of
+        ``_holiday_map``), so they are not read twice. Omitted, they are read
+        here as always.
 
         Row = {employee_id, name, avatar_url, date, kind, shift_id, shift_code,
         detail, minutes}. Read-only.
@@ -195,7 +201,8 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
         wait_map, wait_parts = self._leave_maps(
             emp_ids, df, dt, states=('confirm', 'validate1'))
         absent_map = self.env['pb.attendance.day.mark']._absent_map(emp_ids, df, dt)
-        holiday_map = self._holiday_map(employees, df, dt)
+        holiday_map = (holidays if holidays is not None
+                       else self._holiday_map(employees, df, dt))
         first_contract = self._first_contract_day(emp_ids)
         Rule = self.env['pb.attendance.rule']
         threshold_cache = {}  # company_id -> open_checkout_hours
