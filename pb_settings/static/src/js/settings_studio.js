@@ -71,7 +71,7 @@ export function stepWords() {
             [_t("Sign-in page"), _t("Every company")]),
         company: W(_t("What is your company called?"), _t("Heads every payslip, letter and the sign-in page."),
             [_t("Payslips"), _t("Letters"), _t("Sign-in page")]),
-        payai_providers: W(_t("Which AI service does PayAI use?"), _t("The account PayAI thinks with."),
+        payai_providers: W(_t("Which AI service does PayAI use?"), _t("Set the API key, model and limits for OpenAI or another provider."),
             [_t("PayAI"), _t("Field help")]),
         group: W(_t("How do your companies add up?"), _t("Only needed when you run more than one company."),
             [_t("Insights"), _t("Group totals")]),

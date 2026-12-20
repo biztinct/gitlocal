@@ -24,3 +24,30 @@
         flex: 0 0 40px;
     }
 }
+
+.payai-provider-settings {
+    .payai-provider-body { color: #1e1b2e; line-height: 1.5; }
+    .payai-add, .payai-provider-help { margin: 12px 0 0; }
+    .payai-provider-actions button:disabled {
+        background: #f1f5f9; color: #475569; border-color: #cbd5e1; cursor: default; opacity: 1;
+    }
+    .payai-edit {
+        display: grid;
+        gap: 14px;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 14px;
+        label { display: grid; gap: 4px; margin: 0; min-width: 0; font-weight: 600; }
+        small { font-size: 13px; color: #475569; font-weight: 400; }
+        input {
+            width: 100%; min-width: 0; border: 1px solid #94a3b8; border-radius: 8px;
+            background: #fff; color: #1e1b2e; padding: 8px 10px; font: 400 14px/1.5 Inter, system-ui, sans-serif;
+        }
+        summary { color: #4a3d96; cursor: pointer; font-weight: 600; }
+        input:focus, summary:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
+        .payai-limits {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 12px; margin-top: 10px; align-items: start;
+        }
+        [role="alert"] { margin: 0; color: #9f1239; }
+    }
+}

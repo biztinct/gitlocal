@@ -8,23 +8,22 @@ import { useService } from "@web/core/utils/hooks";
 
 const purposes = [
     { id: "insights", label: _t("AI Insights"), icon: "sparkles",
-      sub: _t("Manage the AI connection for PayAI chat and payroll questions.") },
+      sub: _t("PayAI uses this connection to answer payroll questions.") },
     { id: "doc_ocr", label: _t("Document OCR"), icon: "fileText",
-      sub: _t("Manage the providers that read text from uploaded documents.") },
+      sub: _t("Read text from uploaded documents.") },
 ];
 
-/**
- * The connections of one purpose: enable / disable / test. SETTINGSFLOW P7b split it out of the dialog so the
- * Settings page can show it in place (registered below as `pb_settings_embed` "payai_providers"); the dialog
- * keeps drawing exactly the same body. Never reads a provider key into the browser (`settings_connections`).
- */
+// Shared by premium Settings and the standalone connection dialog.
 export class ProviderConnections extends Component {
     static template = "pb_payroll_ai_insights.ProviderConnections";
     static props = { purpose: String, "*": true };
 
     setup() {
         this.orm = useService("orm");
-        this.state = useState({ rows: [], loading: true, error: "", busy: null, feedback: {} });
+        this.state = useState({
+            rows: [], available: [], company: "", loading: true, error: "",
+            busy: null, feedback: {}, edit: null, saveError: "",
+        });
         onMounted(() => this.load());
     }
 
@@ -32,11 +31,53 @@ export class ProviderConnections extends Component {
         this.state.error = "";
         this.state.loading = true;
         try {
-            this.state.rows = await this.orm.call("payroll.ai.config", "settings_connections", [this.props.purpose]);
+            const panel = await this.orm.call("payroll.ai.config", "settings_provider_panel", [this.props.purpose]);
+            Object.assign(this.state, panel);
         } catch {
             this.state.error = _t("The connections could not be loaded. Check your access and try again.");
         } finally {
             this.state.loading = false;
+        }
+    }
+
+    providerName(provider) {
+        return provider === "openai" ? _t("OpenAI") : _t("Anthropic");
+    }
+
+    edit(row) {
+        this.state.edit = row;
+        this.state.saveError = "";
+        if (row) this.state.feedback[row.id] = "";
+    }
+
+    add(provider) {
+        this.edit({
+            id: 0, provider, name: this.providerName(provider), company: this.state.company,
+            model: provider === "openai" ? "gpt-4o-mini" : "",
+            timeout: 120, max_tokens: 2000, temperature: 0.7,
+        });
+    }
+
+    async save(ev) {
+        if (this.state.busy !== null) return;
+        const row = this.state.edit;
+        const data = new FormData(ev.currentTarget);
+        this.state.busy = row.id;
+        this.state.saveError = "";
+        try {
+            const id = await this.orm.call("payroll.ai.config", "settings_save_provider", [
+                this.props.purpose, row.id, row.revision || "", row.provider, data.get("model"),
+                Number(data.get("timeout")), Number(data.get("tokens")), Number(data.get("temperature")),
+                (data.get("key") || "").trim(),
+            ]);
+            this.edit(null);
+            this.state.feedback[id] = row.enabled ? _t("Settings saved.") : _t("Saved. Enable this connection when you are ready.");
+            await this.load();
+        } catch (error) {
+            this.state.saveError = error.data?.name === "odoo.exceptions.UserError"
+                ? error.data.message : _t("Could not save. Check your access and try again.");
+        } finally {
+            this.state.busy = null;
         }
     }
 
@@ -51,7 +92,8 @@ export class ProviderConnections extends Component {
                 this.state.feedback[row.id] = ok ? _t("Connection successful.")
                     : _t("Connection failed. Check the provider credentials and availability.");
             } else {
-                this.state.rows = await this.orm.call("payroll.ai.config", "settings_change_connection", [...args, !row.enabled]);
+                await this.orm.call("payroll.ai.config", "settings_change_connection", [...args, !row.enabled]);
+                await this.load();
                 this.state.feedback[row.id] = _t("Change saved.");
             }
         } catch {
@@ -76,7 +118,7 @@ for (const purpose of purposes) {
 
 registry.category("pb_settings_category").add("payai_providers", {
     key: "payai_providers", group: "company", label: _t("AI providers"), icon: "sparkles",
-    blurb: _t("Enable, pause and test the saved connections used across this workspace."),
+    blurb: _t("Manage the API key, model and limits for PayAI."),
     groups: ["base.group_system", "pb_payroll_ai_insights.group_payai_admin"],
     cards: purposes.map(p => ({ ...p, tag: "payai_settings_" + p.id })),
 }, { sequence: 5 });

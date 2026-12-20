@@ -11,6 +11,14 @@
         <field name="tag">pb_settings_hub</field>
     </record>
 
+    <!-- Deep link into the same permission-filtered premium Settings rail. -->
+    <record id="action_pb_settings_ai_providers" model="ir.actions.client">
+        <field name="name">AI providers</field>
+        <field name="tag">pb_settings_hub</field>
+        <field name="path">ai-providers</field>
+        <field name="context">{'pb_lens': 'payai_providers'}</field>
+    </record>
+
     <!-- ACCESS P9. "Your company" is a surface of its own rather than a card
          inside the platform's Companies screen, because it edits ONE record —
          the caller's own — and the platform screen edits every company on the

@@ -5,32 +5,99 @@
             <ProviderConnections purpose="props.purpose"/>
         </Dialog>
     </t>
-    <!-- SETTINGSFLOW P7b: the dialog's body, also shown in place on the Settings page -->
+
     <t t-name="pb_payroll_ai_insights.ProviderConnections">
         <div class="payai-provider-body">
-            <p class="payai-provider-help">To pause external AI, disable every external connection in both AI Insights and Document OCR. Chat can use a document provider as a fallback.</p>
             <p t-if="state.loading" role="status">Loading connections…</p>
             <div t-elif="state.error" role="alert">
                 <p t-esc="state.error"/>
                 <button class="btn btn-secondary" t-on-click="load">Try again</button>
             </div>
-            <p t-elif="!state.rows.length" role="status">There are no configured connections for this purpose.</p>
-            <section t-foreach="state.rows" t-as="row" t-key="row.id" class="payai-provider-card">
-                <div class="payai-provider-heading">
-                    <strong t-esc="row.name"/>
-                    <span class="payai-provider-state" t-att-class="{'enabled': row.enabled}">
-                        <t t-if="row.enabled">Enabled</t><t t-else="">Disabled</t>
-                    </span>
+            <t t-else="">
+                <p t-if="!state.rows.length and !state.edit" role="status">No connections set up yet.</p>
+                <section t-foreach="state.rows" t-as="row" t-key="row.id" class="payai-provider-card">
+                    <div class="payai-provider-heading">
+                        <strong t-esc="row.name"/>
+                        <span class="payai-provider-state" t-att-class="{'enabled': row.enabled}">
+                            <t t-if="row.enabled">Enabled</t><t t-else="">Disabled</t>
+                        </span>
+                    </div>
+                    <p><t t-esc="row.company"/><t t-if="row.model and row.name !== 'Tesseract'"> · <t t-esc="row.model"/></t></p>
+                    <t t-if="state.edit?.id === row.id" t-call="pb_payroll_ai_insights.ProviderEditor"/>
+                    <t t-else="">
+                        <p t-if="row.provider and row.provider !== 'ollama'">
+                            <t t-if="row.ready">API key saved</t><t t-else="">API key needed</t>
+                        </p>
+                        <div class="payai-provider-actions">
+                            <button t-if="row.provider" class="payai-provider-toggle" t-att-disabled="state.busy !== null or state.edit"
+                                    t-on-click="() => this.edit(row)">
+                                <t t-if="row.ready">Edit settings</t><t t-else="">Set up</t>
+                            </button>
+                            <button t-if="row.enabled or row.ready" t-att-disabled="state.busy !== null or state.edit" t-on-click="() => this.update(row, false)">
+                                <t t-if="row.enabled">Disable</t><t t-else="">Enable</t>
+                            </button>
+                            <button t-if="row.enabled and row.ready" t-att-disabled="state.busy !== null or state.edit" t-on-click="() => this.update(row, true)">Test connection</button>
+                        </div>
+                        <div role="status" aria-live="polite"><span t-if="state.busy === row.id">Working…</span><span t-else="" t-esc="state.feedback[row.id]"/></div>
+                    </t>
+                </section>
+                <section t-if="state.edit?.id === 0" class="payai-provider-card">
+                    <strong t-esc="state.edit.name"/>
+                    <p t-esc="state.company"/>
+                    <t t-set="row" t-value="state.edit"/>
+                    <t t-call="pb_payroll_ai_insights.ProviderEditor"/>
+                </section>
+                <div t-if="!state.edit and state.available.length" class="payai-provider-actions payai-add">
+                    <button t-foreach="state.available" t-as="provider" t-key="provider" t-att-disabled="state.busy !== null"
+                            t-on-click="() => this.add(provider)">Add <t t-esc="providerName(provider)"/></button>
                 </div>
-                <p><t t-esc="row.company"/><t t-if="row.model"> · <t t-esc="row.model"/></t></p>
-                <div class="payai-provider-actions">
-                    <button class="payai-provider-toggle" t-att-disabled="state.busy !== null or (!row.enabled and !row.ready)" t-on-click="() => this.update(row, false)">
-                        <t t-if="row.enabled">Disable</t><t t-else="">Enable</t>
-                    </button>
-                    <button t-if="row.enabled and row.ready" t-att-disabled="state.busy !== null" t-on-click="() => this.update(row, true)">Test connection</button>
-                </div>
-                <div role="status" aria-live="polite"><span t-if="state.busy === row.id">Working…</span><span t-else="" t-esc="state.feedback[row.id]"/></div>
-            </section>
+                <p class="payai-provider-help">Chat can also use a document provider. To pause external AI, disable all external connections in both sections.</p>
+            </t>
         </div>
+    </t>
+
+    <t t-name="pb_payroll_ai_insights.ProviderEditor">
+        <form class="payai-edit" t-on-submit.prevent="save" autocomplete="off">
+            <p t-if="row.custom">This connection uses a custom address. You can change the model and limits here.</p>
+            <label t-elif="row.provider !== 'ollama'">
+                <span>API key</span>
+                <input type="password" name="key" aria-label="API key" autocomplete="new-password" maxlength="4096"
+                       t-att-required="!row.ready" pattern="[!-~]+" title="Paste the key without spaces."/>
+                <small t-if="row.ready">Leave blank to keep the saved key. Enter a new key to replace it.</small>
+                <small t-else="">Paste your provider’s key. It stays hidden after saving.</small>
+            </label>
+            <label>
+                <span>Model name</span>
+                <input name="model" aria-label="Model name" t-att-value="row.model" required="required" maxlength="200" spellcheck="false"/>
+                <small>Use the exact name from your provider.</small>
+            </label>
+            <details>
+                <summary>Limits and response style</summary>
+                <div class="payai-limits">
+                    <label>
+                        <span>Max tokens</span>
+                        <input type="number" name="tokens" aria-label="Max tokens" t-att-value="row.max_tokens" min="1" max="1000000" required="required"/>
+                        <small>Reply length</small>
+                    </label>
+                    <label>
+                        <span>Timeout (seconds)</span>
+                        <input type="number" name="timeout" aria-label="Timeout (seconds)" t-att-value="row.timeout" min="1" max="3600" required="required"/>
+                        <small>How long to wait</small>
+                    </label>
+                    <label>
+                        <span>Temperature</span>
+                        <input type="number" name="temperature" aria-label="Temperature" t-att-value="row.temperature" min="0" max="1" step="any" required="required"/>
+                        <small>0 for steady replies, 1 for more variety</small>
+                    </label>
+                </div>
+            </details>
+            <p t-if="state.saveError" role="alert" t-esc="state.saveError"/>
+            <div class="payai-provider-actions">
+                <button type="submit" class="payai-provider-toggle" t-att-disabled="state.busy !== null">
+                    <t t-if="state.busy !== null">Saving…</t><t t-else="">Save settings</t>
+                </button>
+                <button type="button" t-on-click="() => this.edit(null)" t-att-disabled="state.busy !== null">Cancel</button>
+            </div>
+        </form>
     </t>
 </templates>

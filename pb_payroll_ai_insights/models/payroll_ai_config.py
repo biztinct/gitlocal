@@ -159,16 +159,85 @@ class PayrollAIConfig(models.Model):
         self.ensure_one()
         return self.provider_type in ('ollama', 'tesseract') or bool((self.api_key or '').strip())
 
-    @api.model
-    def settings_connections(self, purpose):
-        providers = self._settings_providers(purpose)
+    def _connection_summary(self):
+        self.ensure_one()
         names = {'openai': 'OpenAI', 'anthropic': 'Anthropic', 'ollama': 'Ollama',
                  'tesseract': 'Tesseract'}
-        return [{
-            'id': row.id, 'name': names.get(row.provider_type, row.provider_type),
-            'company': row.company_id.display_name, 'model': row.model_name or '',
-            'enabled': row.is_active, 'ready': row._settings_ready(),
-        } for row in providers if row.is_active or row._settings_ready()]
+        return {
+            'id': self.id, 'name': names[self.provider_type],
+            'company': self.company_id.display_name, 'model': self.model_name or '',
+            'enabled': self.is_active, 'ready': self._settings_ready(),
+        }
+
+    @api.model
+    def settings_connections(self, purpose):
+        return [row._connection_summary() for row in self._settings_providers(purpose)
+                if row.is_active or row._settings_ready()]
+
+    @api.model
+    def settings_provider_panel(self, purpose):
+        """Only return safe fields. Include unused starter records for initial setup."""
+        providers = self._settings_providers(purpose)
+        admin = self.env.user.has_group('pb_payroll_ai_insights.group_payai_admin')
+        company = self.env.company
+        rows = []
+        available = ['openai', 'anthropic'] if admin else []
+        for row in providers:
+            own = row.company_id == company
+            if own and row.provider_type in available:
+                available.remove(row.provider_type)
+            editable = admin and own and row.provider_type != 'tesseract'
+            if not (editable or row.is_active or row._settings_ready()):
+                continue
+            item = row._connection_summary()
+            if editable:
+                item.update(provider=row.provider_type, timeout=row.timeout,
+                            max_tokens=row.max_tokens, temperature=row.temperature,
+                            custom=bool(row.base_url), revision=row.write_date.isoformat())
+            rows.append(item)
+        return {'rows': rows, 'available': available, 'company': company.display_name}
+
+    @api.model
+    def settings_save_provider(self, purpose, provider_id, revision, provider, model,
+                               timeout, max_tokens, temperature, key=''):
+        """Edit with the caller's rights. Never move a key to another endpoint."""
+        providers = self._settings_providers(purpose)
+        if not self.env.user.has_group('pb_payroll_ai_insights.group_payai_admin'):
+            raise AccessError(_('Only a PayAI administrator can edit provider settings.'))
+        if (type(provider_id) is not int or provider not in ('openai', 'anthropic', 'ollama')
+                or not isinstance(model, str) or not model.strip() or len(model) > 200
+                or not model.isprintable()):
+            raise UserError(_('Check the provider and model name.'))
+        if (type(timeout) is not int or not 1 <= timeout <= 3600
+                or type(max_tokens) is not int or not 1 <= max_tokens <= 1000000
+                or type(temperature) not in (int, float) or not 0 <= temperature <= 1):
+            raise UserError(_('Check the time limit, token limit and temperature.'))
+        if (not isinstance(key, str) or len(key) > 4096
+                or (key and not all(33 <= ord(c) <= 126 for c in key))):
+            raise UserError(_('Paste the key without spaces or line breaks.'))
+
+        company = self.env.company
+        matching = providers.filtered(lambda r: r.company_id == company and r.provider_type == provider)
+        vals = dict(model_name=model.strip(), timeout=timeout, max_tokens=max_tokens,
+                    temperature=temperature)
+        if key:
+            vals['api_key'] = key
+        if provider_id:
+            row = matching.filtered(lambda r: r.id == provider_id)
+            if not row or row.write_date.isoformat() != revision:
+                raise UserError(_('The connection changed. Reload Settings before saving.'))
+            if key and (row.base_url or provider == 'ollama'):
+                raise UserError(_('This connection cannot take a new key here.'))
+            if not key and not row._settings_ready():
+                raise UserError(_('Add the API key first.'))
+            self.browse(row.id).write(vals)
+            return row.id
+
+        if matching or provider == 'ollama' or not key:
+            raise UserError(_('Choose an unused provider and add its API key.'))
+        # New connections stay off until the administrator explicitly enables them.
+        return self.create(dict(vals, purpose=purpose, company_id=company.id,
+                                provider_type=provider, base_url=False, is_active=False)).id
 
     @api.model
     def settings_change_connection(self, purpose, provider_id, enabled):
@@ -208,7 +277,7 @@ class PayrollAIConfig(models.Model):
             'base_url': self.base_url or None,
             'timeout': self.timeout or 120,
             'max_tokens': self.max_tokens or 2000,
-            'temperature': self.temperature or 0.7,
+            'temperature': self.temperature,
         }
 
     def get_provider(self):

@@ -117,3 +117,40 @@ class TestP0Gates(TransactionCase):
         configs.settings_change_connection('insights', row.id, False)
         self.assertFalse(row.is_active)
         self.assertEqual(row.api_key, 'test-value')
+
+    def test_provider_panel_setup_and_edit(self):
+        from odoo.exceptions import AccessError, UserError
+
+        configs = self.env['payroll.ai.config'].with_user(self.env.ref('base.user_admin'))
+        configs.search([('purpose', '=', 'doc_ocr')]).unlink()
+        panel = configs.settings_provider_panel('doc_ocr')
+        self.assertIn('openai', panel['available'])
+        args = ['doc_ocr', 0, '', 'openai', 'demo', 60, 500, 0]
+        with self.assertRaises(AccessError):
+            configs.with_user(self.env.ref('base.public_user')).settings_save_provider(*args)
+        with self.assertRaises(UserError):
+            configs.settings_save_provider(*args)
+        row = configs.browse(configs.settings_save_provider(*args, 'example-only'))
+        self.assertFalse(row.is_active)
+        self.assertEqual(row.get_provider_config_dict()['temperature'], 0)
+        panel = configs.settings_provider_panel('doc_ocr')
+        self.assertNotIn('example-only', str(panel))
+        self.assertNotIn('openai', panel['available'])
+        with self.assertRaises(UserError):
+            configs.settings_save_provider(*args, 'duplicate')
+        args[1:3] = [row.id, panel['rows'][0]['revision']]
+        for index, bad in [(0, 'insights'), (2, 'old'), (3, 'anthropic'), (4, '  '),
+                           (5, -1), (6, 0), (6, 1.1), (7, 1.5)]:
+            with self.assertRaises(UserError):
+                configs.settings_save_provider(*(args[:index] + [bad] + args[index+1:]))
+        args[4:] = ['updated', 90, 850, 0.3]
+        configs.settings_save_provider(*args)
+        self.assertEqual(row.api_key, 'example-only')
+        self.assertEqual((row.model_name, row.timeout, row.max_tokens), ('updated', 90, 850))
+        args[2] = row.write_date.isoformat()
+        configs.settings_save_provider(*args, 'replacement')
+        self.assertEqual(row.api_key, 'replacement')
+        row.base_url = 'https://example.invalid'
+        args[2] = row.write_date.isoformat()
+        with self.assertRaises(UserError):
+            configs.settings_save_provider(*args, 'do-not-send')
