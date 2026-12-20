@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Agent worktrees and test environments | Building Mac cleanup and server clone registry. Separate operations jobs only, no app upgrades. Will wait for ongoing shared release to finish before server install. | Draft | Mac and Payobook19v2 maintenance | 20 Dec 2026, 14:22 Sydney |
+| Agent worktrees and test environments | Mac approved for seven quiet days on eight existing scratch trees. Server tested separately, awaiting go-ahead. 10 unit tests, launchd audit and disposable PostgreSQL teardown passed. | 457343105 | Mac agents and standalone Payobook19v2 cron, no app restart | 20 Dec 2026, 14:33 Sydney |
 
 ## Released
 
