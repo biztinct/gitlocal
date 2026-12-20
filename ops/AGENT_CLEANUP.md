@@ -38,7 +38,13 @@ sudo "$tool" finish codex_example
 sudo "$tool" finish codex_example --apply
 ```
 
-Leave off --disposable for a review-only registration. At 48 idle hours the report flags the environment. After seven quiet days only an explicitly disposable and unchanged clone may be removed. A running service, open port, database clients, scheduled jobs, outgoing mail, changed identity, changed inventory, symlinks, mount points, unexpected files or live references block removal. The job never stops a service or forces a database drop. Database activity and lease renewals restart the wait. Unregistered test names are reported separately with no inferred permission.
+**Owner decision, 21 December 2026: no test copy is kept once its test is over.** Finish your own clone the moment its test ends and check it is gone. The daily job removes any registered clone 24 hours after its last use, disposable or not. A running service, open port, database clients, scheduled jobs, outgoing mail, changed identity, changed inventory, symlinks, mount points, unexpected files or live references block removal. The job never stops a service or forces a database drop. Database activity and lease renewals restart the wait. Unregistered leftovers are removed too, by name, after 24 quiet hours (files directly under /tmp after seven days):
+
+- databases named `codex_`, `claude_`, `cdx_`, `cs_`, `pw_` or `_test_` followed by more text. A customer site's name can never contain an underscore, and the six live sites are refused by name. A leftover owned by the `odoo` user is first handed to `postgres`, so the live service stops running its scheduled jobs that night. Idle live-service connections older than an hour do not block the drop;
+- folders and files under /tmp named `codex-`, `claude-`, `cdx-`, `cs-` or `pw-`/`pw_`, unless a process uses them, they are a mount, or they hold a backup file (`.dump`, `.sql`, `.zip`, `.gz`, `.tar`, `.bak`), which stays for a person to look at;
+- live file store folders whose test database is gone. Other file store folders with no database are only reported.
+
+Every daily run writes one line to `/opt/deploy-notes.md`: `clone-cleanup | DAILY | removed N … | 0 test copies left`, or the names left and why. Make every test database owned by `postgres` and named with an underscore and your prefix.
 
 If generated assets changed the inventory, inspect the files first. Only after verifying the content is disposable, the creating operator may run `sudo /odoo/ops/clone_cleanup.py renew codex_example --accept-reviewed-files` for that stopped clone. This renews its lease and records the reviewed inventory. Preserve any uploads, customer files and unknown material. Investigate any partial removal recorded in the report before reusing a name. Never apply a blanket cleanup to /tmp.
 

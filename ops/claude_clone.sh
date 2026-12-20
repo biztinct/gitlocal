@@ -125,7 +125,7 @@ if [ -d "\$SRC_FS" ] && [ ! -e "\$ROOT/data/filestore/\$DB" ]; then
   sudo chown -R odoo:odoo "\$ROOT/data/filestore/\$DB" 2>/dev/null || true
 fi
 # neutralise FIRST: outgoing mail, integrations and scheduled jobs off
-sudo -u odoo python3 "\$ODOO" neutralize -c "\$CONF" -d "\$DB" --addons-path="\$ROOT/addons,\$SERVER_ADDONS" 2>&1 | sudo tee "\$ROOT/neutralize.log" > /dev/null
+sudo -u odoo python3 "\$ODOO" neutralize -c "\$CONF" -d "\$DB" --addons-path="\$ROOT/addons,\$SERVER_ADDONS" --data-dir="\$ROOT/data" 2>&1 | sudo tee "\$ROOT/neutralize.log" > /dev/null
 sudo -u postgres psql -q -d "\$DB" -c "update ir_cron set active=false; update ir_mail_server set active=false; delete from ir_attachment where url like '/web/assets/%';"
 # upgrade under the same caps as the service
 sudo systemd-run --unit="\$UNIT-upgrade" --collect --wait -p MemoryMax=1500M -p CPUQuota=100% -p User=odoo \

@@ -57,7 +57,7 @@ Work from Claude and Codex must end up on `origin/19.1`, not only on a local or 
 
 ## Agent workspace cleanup
 
-Codex and Claude must follow [agent cleanup](ops/AGENT_CLEANUP.md). On the owner's Mac use the installed worktrees command for new sparse task checkouts, or register your own new linked tree, renew during long tasks and finish it after merging and closing all files. Never register another session's tree. On Payobook19v2 register each new neutralised test clone with its own unit, database and port, marking only disposable test environments disposable. Stop and finish only your own clone at task completion. Leave blocked or unrecognised files for review.
+Codex and Claude must follow [agent cleanup](ops/AGENT_CLEANUP.md). On the owner's Mac use the installed worktrees command for new sparse task checkouts, or register your own new linked tree, renew during long tasks and finish it after merging and closing all files. Never register another session's tree. On Payobook19v2 register each new neutralised test clone with its own unit, database and port, marking only disposable test environments disposable. Stop and finish your own clone the moment its test ends and check it is gone (owner, 21 December 2026: no test copy is kept once its test is over; the daily job removes registered and unregistered test copies after 24 quiet hours). Test databases must be owned by `postgres`, never `odoo`, so the live service never runs their jobs. At session start also read the last `clone-cleanup | DAILY` line in `/opt/deploy-notes.md` on Payobook19v2 and tell the owner in plain words if any test copy is left.
 
 ## Payobook UI standard
 

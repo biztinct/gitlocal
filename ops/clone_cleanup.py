@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Private test environments only. Never infer permission to drop a database from its name."""
+"""Private test environments only.
+
+Owner decision, 21 December 2026: no test copy is kept once its test is over.
+A registered clone goes 24 hours after its last use. An unregistered leftover
+goes too, but ONLY when its name has an underscore and a test prefix
+(codex_, claude_, cdx_, cs_, pw_, _test_): a customer site's name can never
+contain an underscore (pb_tenants SLUG_RE), and the six live sites are refused
+by name as well. Every run writes one line to /opt/deploy-notes.md saying what
+was removed and what is left, so sessions can tell the owner.
+"""
 import argparse
 import contextlib
 import fcntl
@@ -19,6 +28,14 @@ LIVE = Path('/odoo/odoo-server/addons')
 DAY = 86400
 PROTECTED = {'payobook', 'payobook_template', 'p0clone', 'rize', 'sudima', 'boustead', 'abm'}
 LOCKS = [Path('/tmp/payobook-studio-deploy.lock'), Path('/run/payobook-maintenance.lock')]
+NOTES = Path('/opt/deploy-notes.md')
+FILESTORE = Path('/odoo/.local/share/Odoo/filestore')
+#: leftover test databases: an underscore name with a test prefix, never a tenant
+TEST_DB = re.compile(r'(codex|claude|cdx|cs|pw|_test)_[a-z0-9_]{2,60}')
+#: leftover test folders and files directly under /tmp
+TEST_PATH = re.compile(r'(codex|claude|cdx|cs|pw)[-_][A-Za-z0-9._-]{1,80}')
+#: a backup in a test folder is kept for a person to look at
+BACKUP_SUFFIXES = ('.dump', '.sql', '.zip', '.gz', '.tar', '.bak')
 
 
 def run(*args):
@@ -96,7 +113,12 @@ def files(root, db):
                 if rel.parts[1] == 'filestore' and len(rel.parts) >= 3 and rel.parts[2] != db:
                     raise ValueError('other filestore')
                 if stat.S_ISREG(info.st_mode) and rel.parts[1] == 'filestore':
-                    if len(rel.parts) != 5 or not re.fullmatch('[0-9a-f]{40}', name) or rel.parts[3] != name[:2]:
+                    # <db>/ab/<sha1>, or <db>/checklist/ab/<sha1> (the marks the
+                    # standard attachment clean-up leaves)
+                    blob = rel.parts[3:]
+                    if blob and blob[0] == 'checklist':
+                        blob = blob[1:]
+                    if len(blob) != 2 or not re.fullmatch('[0-9a-f]{40}', name) or blob[0] != name[:2]:
                         raise ValueError('unrecognised filestore content')
                 if path.suffix.lower() in ('.xls', '.xlsx', '.csv', '.pdf', '.dump', '.zip', '.sql'):
                     raise ValueError('unexpected user file')
@@ -167,11 +189,8 @@ def check(record, now, finish=False):
         return 'eligible'
     if activity(db) != record['writes']:
         return 'recent database activity'
-    if age < 2 * DAY:
-        return 'leased'
-    if age < 7 * DAY:
-        return 'idle 48h, review'
-    return 'eligible' if record['disposable'] else 'idle 7d, review'
+    # owner, 21 Dec 2026: 24 hours after its last use, whatever its registration said
+    return 'leased' if age < DAY else 'eligible'
 
 
 def enroll(db, port, task, disposable):
@@ -237,21 +256,144 @@ def sweep(records, apply, finish=None):
         if not report or report[0]['status'] != ('removed' if apply else 'eligible'):
             raise ValueError('review this environment first')
         return
-    # Discovery is report-only. No inferred database/path pair is ever registered.
-    orphans = sql("""SELECT datname,pg_database_size(datname),
-        (SELECT count(*) FROM pg_stat_activity s WHERE s.datname=d.datname)
-        FROM pg_database d WHERE datname ~ '^(codex_|claude_|cdx_|cs_|pw_|_test_)'""")
-    for line in orphans.splitlines():
-        name, size, clients = line.split('|')
-        if name not in records:
-            report.append(dict(db=name, status='unregistered, review', clients=int(clients), bytes=int(size)))
-    registered = {r['root'] for r in records.values()}
-    paths = [str(p) for p in TMP.iterdir() if re.match('^(codex-|claude-|cs-|pw_|cdx-)', p.name)
-             and str(p) not in registered and not p.is_symlink() and p.is_dir()]
-    save(STATE / 'latest.json', dict(at=time.time(), databases=report, unregistered_directories=paths))
-    print(time.strftime('%Y-%m-%d %H:%M'), 'registered', len(records), 'database checks', len(report),
-          'review directories', len(paths))
+    leftovers(records, report, apply)
+    removed = [r['db'] for r in report if r['status'] == 'removed']
+    left = [f"{r['db']} ({r['status']})" for r in report if r['status'] != 'removed']
+    print(time.strftime('%Y-%m-%d %H:%M'), 'registered', len(records), 'removed', len(removed), 'left', len(left))
+    if apply:
+        note(removed, left)
 
+
+def note(removed, left):
+    """One line a session reads at start and passes to the owner."""
+    line = '%s | clone-cleanup | DAILY | removed %d%s | %s\n' % (
+        time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), len(removed),
+        (': ' + ', '.join(removed)) if removed else '',
+        ('test copies left %d: ' % len(left) + '; '.join(left)) if left else '0 test copies left')
+    with NOTES.open('a') as f:
+        f.write(line)
+
+
+def in_cmdline(word):
+    """A running process names this database or path (a service, a test run)."""
+    pattern = re.compile(rb'(^|[^A-Za-z0-9_])' + re.escape(os.fsencode(word)) + rb'([^A-Za-z0-9_]|$)')
+    for task in Path('/proc').iterdir():
+        if not task.name.isdigit() or task.name == str(os.getpid()):
+            continue
+        try:
+            if any(pattern.search(arg) for arg in (task / 'cmdline').read_bytes().split(b'\0')):
+                return True
+        except (FileNotFoundError, ProcessLookupError, PermissionError):
+            continue
+    return False
+
+
+def newest(path):
+    """Latest change anywhere in a folder, without following links."""
+    last = path.lstat().st_mtime
+    for base, dirs, entries in os.walk(path):
+        for name in dirs + entries:
+            try:
+                last = max(last, (Path(base) / name).lstat().st_mtime)
+            except FileNotFoundError:
+                continue
+    return last
+
+
+def has_backup(path):
+    for base, _dirs, entries in os.walk(path):
+        if any(e.lower().endswith(BACKUP_SUFFIXES) for e in entries):
+            return True
+    return False
+
+
+def leftovers(records, report, apply):
+    """Owner, 21 Dec 2026: an unregistered test copy is removed after 24 quiet hours.
+    Databases: only test names (TEST_DB), never PROTECTED. Folders and files under
+    /tmp: only test names (TEST_PATH), never a registered root, never in use."""
+    now = time.time()
+    state_file = STATE / 'leftovers.json'
+    state = json.loads(state_file.read_text()) if state_file.exists() else {}
+    seen = {}
+    rows = sql("""SELECT datname, pg_get_userbyid(datdba) FROM pg_database
+                  WHERE NOT datistemplate ORDER BY 1""")
+    for line in rows.splitlines():
+        db, owner = line.split('|')
+        if db in records or db in PROTECTED or not TEST_DB.fullmatch(db):
+            continue
+        try:
+            if owner != 'postgres' and apply:
+                # the live service runs the scheduled jobs of every database the
+                # odoo user owns: hand it to postgres so that stops tonight
+                sql(f'ALTER DATABASE "{db}" OWNER TO postgres')
+            writes = sql(f"""SELECT tup_inserted+tup_updated+tup_deleted FROM pg_stat_database
+                             WHERE datname='{db}'""")
+            mark = state.get('db:' + db)
+            if not mark or mark['writes'] != writes:
+                mark = dict(writes=writes, since=now)
+            seen['db:' + db] = mark
+            busy = sql(f"""SELECT count(*) FROM pg_stat_activity WHERE datname='{db}'
+                           AND (usename <> 'odoo' OR state <> 'idle'
+                                OR state_change > now() - interval '1 hour')""")
+            if busy != '0' or in_cmdline(db):
+                status = 'in use'
+            elif now - mark['since'] < DAY:
+                status = 'used in the last 24 hours'
+            elif apply:
+                sql(f'DROP DATABASE "{db}" WITH (FORCE)')
+                store = FILESTORE / db
+                if store.is_dir() and not store.is_symlink():
+                    shutil.rmtree(store)
+                del seen['db:' + db]
+                status = 'removed'
+            else:
+                status = 'would be removed'
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            status = 'review: ' + type(error).__name__
+        report.append(dict(db=db, status=status))
+    registered = {r['root'] for r in records.values()}
+    mounts = [m.split()[4] for m in mountinfo()]
+    for path in sorted(TMP.iterdir()):
+        if not TEST_PATH.fullmatch(path.name) or str(path) in registered or path.is_symlink():
+            continue
+        is_dir = False
+        try:
+            is_dir = path.is_dir()
+            if not is_dir and not path.is_file():
+                continue
+            wait = DAY if is_dir else 7 * DAY
+            if any(m == str(path) or m.startswith(str(path) + '/') for m in mounts):
+                status = 'review: mount'
+            elif references(path) or in_cmdline(str(path)):
+                status = 'in use'
+            elif (has_backup(path) if is_dir else path.name.lower().endswith(BACKUP_SUFFIXES)):
+                status = 'review: holds a backup file'
+            elif now - (newest(path) if is_dir else path.lstat().st_mtime) < wait:
+                continue                      # still fresh: not worth a line
+            elif apply:
+                shutil.rmtree(path) if is_dir else path.unlink()
+                status = 'removed'
+            else:
+                status = 'would be removed'
+        except OSError as error:
+            status = 'review: ' + type(error).__name__
+        if is_dir or status != 'removed':
+            report.append(dict(db=str(path), status=status))
+    # folders of the live file store whose test database is gone
+    for store in sorted(FILESTORE.iterdir()) if FILESTORE.is_dir() else []:
+        name = store.name
+        if name in PROTECTED or store.is_symlink() or not store.is_dir():
+            continue
+        if sql(f"SELECT count(*) FROM pg_database WHERE datname='{name}'") != '0':
+            continue
+        if TEST_DB.fullmatch(name) and apply:
+            shutil.rmtree(store)
+            report.append(dict(db=str(store), status='removed'))
+        else:
+            report.append(dict(db=str(store), status='review: file store with no database'))
+    if apply:
+        save(state_file, seen)
+    save(STATE / 'latest.json', dict(at=now, databases=report))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
