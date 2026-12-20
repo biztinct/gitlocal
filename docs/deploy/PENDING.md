@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Add Boustead to regular deployments and backups | Checking release defaults, tenant coverage and backup settings. No application restart or module upgrade required. | Operations draft | Payobook19v2 operator tools and backup configuration only | 20 Dec 2026, 11:34 Sydney |
 
 ## Released
 
