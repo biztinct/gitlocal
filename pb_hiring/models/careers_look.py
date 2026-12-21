@@ -88,12 +88,17 @@ def upgrade(content, starting=None):
     if content and set(content) == OLD_KEYS:
         return {**(starting or defaults()), **content}
     if content and 'blocks' in content:
-        blocks = content['blocks']
-        stats, gallery = blocks['stats'], blocks['gallery']
-        if 'title' not in stats or any(isinstance(p, str) for p in gallery['photos']):
+        # Older snapshots can lack optional titles or store plain photo URLs.
+        blocks = dict(content['blocks'])
+        for key, fields_ in BLOCK_FIELDS.items():
+            if 'title' in fields_ and 'title' not in blocks[key]:
+                blocks[key] = dict(blocks[key], title={})
+        gallery = blocks['gallery']
+        if any(isinstance(p, str) for p in gallery['photos']):
             photos = [dict(image=p, alt={}) if isinstance(p, str) else p for p in gallery['photos']]
-            return dict(content, blocks=dict(blocks, stats={'title': {}, **stats},
-                                             gallery=dict(gallery, photos=photos)))
+            blocks['gallery'] = dict(gallery, photos=photos)
+        return dict(content, blocks=blocks, heading=content.get('heading', {}),
+                    about_title=content.get('about_title', {}), roles_title=content.get('roles_title', {}))
     return content
 
 
@@ -146,7 +151,7 @@ def _image(value, size):
         raise ValueError from exc
 
 
-def _texts(values, limit, required=False, previous=None):
+def _texts(values, limit, required=False, previous=None, hidden=False):
     if not isinstance(values, dict) or set(values) - set(LANGS):
         raise ValueError
     for value in values.values():
@@ -156,7 +161,7 @@ def _texts(values, limit, required=False, previous=None):
     words = {lang: values.get(lang, '').strip() for lang in LANGS}
     # A P5 heading, line or biography could have a translation alone.
     # Keep that exact text on restore and require English for edits.
-    if (required or any(words.values())) and not words['en'] and words != previous:
+    if not hidden and (required or any(words.values())) and not words['en'] and words != previous:
         raise ValidationError(_("Add the English words too."))
     return words
 
@@ -248,11 +253,12 @@ def _blocks(values, previous, publish):
     result = {}
     for key, block in raw.items():
         _exact(block, shape[key])
-        shown = publish and key in values['order']
+        hidden = key not in values['order']
+        shown = publish and not hidden
         out = result[key] = {}
         for name, limit in BLOCK_FIELDS.get(key, {}).items():
-            required = shown and (key, name) not in (('stats', 'title'), ('pool', 'text'))
-            out[name] = _texts(block[name], limit, required=required)
+            required = shown and (key, name) in (('notice', 'text'), ('pool', 'button'))
+            out[name] = _texts(block[name], limit, required=required, hidden=hidden)
         if key in ITEM_FIELDS:
             out['items'] = []
             for item in _list(block['items'], ITEM_LIMITS[key]):
@@ -262,8 +268,8 @@ def _blocks(values, previous, publish):
                     if name == 'number':
                         row[name] = _texts({'en': item[name]}, limit)['en']
                     else:
-                        row[name] = _texts(item[name], limit)
-                filled = [v if k == 'number' else v['en'] for k, v in row.items()]
+                        row[name] = _texts(item[name], limit, hidden=hidden)
+                filled = [v if k == 'number' else any(v.values()) for k, v in row.items()]
                 if not any(filled):
                     continue
                 if shown and not all(filled):
@@ -284,7 +290,7 @@ def _blocks(values, previous, publish):
                     image = _picture(image, (1280, 1280), None)
                 if not image:
                     raise ValueError
-                out['photos'].append(dict(image=image, alt=_texts(photo['alt'], PHOTO_ALT_LIMIT)))
+                out['photos'].append(dict(image=image, alt=_texts(photo['alt'], PHOTO_ALT_LIMIT, hidden=hidden)))
             if shown and not photos:
                 raise ValidationError(_("Add a photo or hide the photo section."))
         elif key == 'video':
@@ -318,8 +324,11 @@ def checked(values, previous=None, publish=False):
         if ('roles' not in order or order[-1] != 'footer' or 'notice' in order[1:]):
             raise ValueError
         for key, limit in TEXT_LIMITS.items():
-            prior = previous.get(key) if previous and key in OLD_KEYS else None
-            result[key] = _texts(values[key], limit, previous=prior)
+            section = 'about' if key.startswith('about') else 'roles' if key in ('roles_title', 'empty') else 'banner'
+            # Only grandfather visible P5 words. Showing a hidden translation
+            # must still require English, even if its text hasn't changed.
+            prior = previous.get(key) if previous and key in OLD_KEYS and section in previous['order'] else None
+            result[key] = _texts(values[key], limit, previous=prior, hidden=section not in order)
         result['links'] = [link for row in _list(values['links'], 3) if (link := _link(row))]
         _exact(values['social'], SOCIAL)
         result['social'] = {}
@@ -421,7 +430,7 @@ def present(values, lang):
         if key == 'video':
             out['player'], out['code'] = video_id(block['url']) if block['url'] else ('', '')
     result['show_about'] = 'about' in values['order'] and bool(
-        result['about'] or (values['photo'] and values['about_side'] != 'none'))
+        result['about_title'] or result['about'] or (values['photo'] and values['about_side'] != 'none'))
     tokens = dict(colour_tokens(values), radius=CORNERS[values['corners']], font='PBC' + values['font'])
     tokens['button-radius'] = '999px' if values['buttons'] == 'pill' else tokens['radius']
     result['style'] = _css(tokens)

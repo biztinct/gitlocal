@@ -114,6 +114,7 @@ msgstr "Pilih salah satu"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_feedback__recommendation__yes
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_request_page
 #: code:addons/pb_hiring/views/request_pages.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Yes"
 msgstr "Ya"
 
@@ -129,6 +130,7 @@ msgstr "Ya"
 #: model:ir.model.fields.selection,name:pb_hiring.selection__hr_applicant__pb_relocation__no
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_feedback__decision__no
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_feedback__recommendation__no
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "No"
 msgstr "Tidak"
 
@@ -833,6 +835,7 @@ msgstr "“%(name)s” dihapus. %(free)s dari %(total)s tahap perusahaan masih t
 #: model:ir.module.category,name:pb_hiring.module_category_hiring
 #: model:res.groups.privilege,name:pb_hiring.res_groups_privilege_hiring
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_users_preferences_scheduling_link
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Hiring"
 msgstr "Rekrutmen"
 
@@ -1132,7 +1135,7 @@ msgstr "Tambahkan"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_board_review
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_users_scheduling_link
 #: code:addons/pb_hiring/static/src/xml/candidate_applications.xml:0
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Cancel"
 msgstr "Batal"
 
@@ -2561,7 +2564,7 @@ msgstr "%(who)s di %(stage)s: tergantung yang Anda bagikan"
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 #: model:ir.actions.client,name:pb_hiring.action_pb_hiring_setup
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Hiring set-up"
 msgstr "Pengaturan rekrutmen"
 
@@ -4700,6 +4703,7 @@ msgstr "Hanya untuk pengganti — posisi baru perlu persetujuan"
 #: model:ir.actions.client,name:pb_hiring.action_pb_hiring_role_studio
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: model:ir.model,name:pb_hiring.model_pb_hiring_role_studio
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Open a role"
 msgstr "Buka posisi"
 
@@ -7237,6 +7241,7 @@ msgstr "karyawan baru"
 #: code:addons/pb_hiring/models/careers_look.py:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Careers page"
 msgstr "Halaman karier"
 
@@ -10314,7 +10319,6 @@ msgstr "Menunggu tanda tangan"
 
 #. module: pb_hiring
 #. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_none
 msgid "Back"
@@ -26471,10 +26475,8 @@ msgid "Who runs it"
 msgstr "Siapa yang menangani"
 
 #. module: pb_hiring
-#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
-#: code:addons/pb_hiring/controllers/application.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_why
 msgid "Why join us"
 msgstr "Alasan bergabung"
@@ -43150,7 +43152,7 @@ msgstr "Warna"
 
 #. module: pb_hiring
 #. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Confirm"
 msgstr "Konfirmasi"
 
@@ -43430,6 +43432,7 @@ msgstr "Bahasa pratinjau"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Put it live"
 msgstr "Terbitkan"
 
@@ -43441,13 +43444,13 @@ msgstr "Hapus tautan"
 
 #. module: pb_hiring
 #. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Replace the public page and draft with the chosen version?"
 msgstr "Ganti halaman publik dan draf dengan versi yang dipilih?"
 
 #. module: pb_hiring
 #. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Replace the public page with these choices?"
 msgstr "Ganti halaman publik sesuai pilihan ini?"
 
@@ -43598,6 +43601,7 @@ msgstr "Gunakan warna terdekat yang mudah dibaca"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Use this version"
 msgstr "Gunakan versi ini"
 
@@ -43880,52 +43884,26 @@ msgid "The hiring team has your CV. They can contact you when a role fits."
 msgstr "Tim rekrutmen sudah menerima CV Anda. Mereka dapat menghubungi Anda jika ada posisi yang cocok."
 
 #. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "We are hiring."
-msgstr "Kami sedang membuka lowongan."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Life here"
-msgstr "Kehidupan di sini"
-
-#. module: pb_hiring
-#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
-#: code:addons/pb_hiring/controllers/application.py:0
 msgid "What our people say"
 msgstr "Kata tim kami"
 
 #. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "A day with our team"
-msgstr "Sehari bersama tim kami"
-
-#. module: pb_hiring
-#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
-#: code:addons/pb_hiring/controllers/application.py:0
 msgid "How we hire"
 msgstr "Cara kami merekrut"
 
 #. module: pb_hiring
-#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
-#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Where we work"
 msgstr "Tempat kami bekerja"
 
 #. module: pb_hiring
-#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
-#: code:addons/pb_hiring/controllers/application.py:0
 msgid "Questions and answers"
 msgstr "Tanya jawab"
 
@@ -43940,72 +43918,6 @@ msgstr "Periksa nama dan detail kontak Anda."
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Choose one CV file."
 msgstr "Pilih satu berkas CV."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Teams"
-msgstr "Tim"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Offices"
-msgstr "Kantor"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Time to learn"
-msgstr "Waktu untuk belajar"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Choose a course each year."
-msgstr "Pilih satu kursus setiap tahun."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "I learn something new every day."
-msgstr "Saya belajar hal baru setiap hari."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "A team member"
-msgstr "Seorang anggota tim"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Apply"
-msgstr "Lamar"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Send us your CV."
-msgstr "Kirim CV Anda kepada kami."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Head office"
-msgstr "Kantor pusat"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Can I apply for two roles?"
-msgstr "Bolehkah saya melamar dua posisi?"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Yes. Send an application for each role."
-msgstr "Boleh. Kirim lamaran untuk setiap posisi."
 
 #. module: pb_hiring
 #. odoo-python
@@ -44672,12 +44584,6 @@ msgstr "Pindahkan butir ke bawah"
 
 #. module: pb_hiring
 #. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
-msgid "Change photo"
-msgstr "Ganti foto"
-
-#. module: pb_hiring
-#. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
 msgid "Design the page"
 msgstr "Desain halaman"
@@ -44702,18 +44608,6 @@ msgstr "Edit halaman ini"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
 msgid "Change the whole page. For example, add a photo of your team."
 msgstr "Ubah seluruh halaman. Misalnya, tambahkan foto tim."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Meet our team."
-msgstr "Kenali tim kami."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Our website"
-msgstr "Situs kami"
 
 #. module: pb_hiring
 #. odoo-python
@@ -44841,3 +44735,39 @@ msgstr "Deskripsi foto (opsional)"
 #: code:addons/pb_hiring/models/careers_look.py:0
 msgid "Finish the row or remove it before putting the page live."
 msgstr "Lengkapi atau hapus baris itu sebelum menerbitkan halaman."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Change undone."
+msgstr "Perubahan dibatalkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Announcement bar — add your announcement in English or hide the bar."
+msgstr "Bilah pengumuman — tulis pengumuman dalam bahasa Inggris atau sembunyikan bilah ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Choose a picture"
+msgstr "Pilih gambar"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Change the picture"
+msgstr "Ganti gambar"
+
+#. module: pb_hiring
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_notice
+msgid "Add your announcement"
+msgstr "Tambahkan pengumuman Anda"
+
+#. module: pb_hiring
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_video
+msgid "Play video"
+msgstr "Putar video"

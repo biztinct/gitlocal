@@ -162,7 +162,6 @@ class HiringApplications(WebsiteHrRecruitment):
         for row in rows:
             row['is_new'] = pc['mark_new'] and 'date' in pc['facts']
         self._sort_rows(pc, rows)
-        self._sample_blocks(pc)
         self._prepare_pool(pc)
         return self._render_sample(pc, rows)
 
@@ -175,38 +174,6 @@ class HiringApplications(WebsiteHrRecruitment):
             rows.sort(key=lambda r: r[pc['sort']].casefold())
         if pc['layout'] == 'teams':
             rows.sort(key=lambda r: r['team'].casefold())
-
-    @staticmethod
-    def _sample_blocks(pc):
-        # Populate only empty, enabled sections in the inert sample, after validation.
-        _t = request.env._
-        examples = {
-            'notice': dict(text=_t('We are hiring.')),
-            'stats': dict(items=[dict(number='12', label=_t('Teams')), dict(number='3', label=_t('Offices'))]),
-            'benefits': dict(title=_t('Why join us'), items=[
-                dict(title=_t('Time to learn'), text=_t('Choose a course each year.'))]),
-            'gallery': dict(title=_t('Life here'), photos=[
-                dict(image='/website_hr_recruitment/static/src/img/job_image_%s.jpg' % i, alt='')
-                for i in range(1, 6)]),
-            'quotes': dict(title=_t('What our people say'), items=[
-                dict(quote=_t('I learn something new every day.'), who=_t('A team member'))]),
-            'video': dict(title=_t('A day with our team')),
-            'steps': dict(title=_t('How we hire'), items=[
-                dict(title=_t('Apply'), text=_t('Send us your CV.'))]),
-            'places': dict(title=_t('Where we work'), items=[
-                dict(title=_t('Head office'), text=_t('City centre'))]),
-            'faq': dict(title=_t('Questions and answers'), items=[
-                dict(q=_t('Can I apply for two roles?'), a=_t('Yes. Send an application for each role.'))]),
-        }
-        # Empty optional sections still need a clickable target in the sample.
-        if 'about' in pc['order'] and not pc['show_about']:
-            pc.update(show_about=True, about=_t('Meet our team.'))
-        if not pc['links'] and not pc['networks']:
-            pc['links'] = [dict(label=_t('Our website'), url='#')]
-        for key in pc['order']:
-            for field, sample in examples.get(key, {}).items():
-                if not pc['blocks'][key][field]:
-                    pc['blocks'][key][field] = sample
 
     def _render_sample(self, pc, rows):
         env = request.env

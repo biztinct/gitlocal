@@ -1468,7 +1468,10 @@ function placeHint() {
     // Above the label first: below it sits the label's own box or value,
     // which the hint must never cover (walk: it hid the scheme picker).
     const above = r.top - h - 8;
-    const top = above >= HINT_TOP_MIN ? above : r.bottom + 8;
+    // Some editors have a sticky action bar below the app navigation.
+    const bar = document.querySelector("[data-learn-sticky-header]");
+    const minimum = bar ? Math.max(HINT_TOP_MIN, bar.getBoundingClientRect().bottom + 8) : HINT_TOP_MIN;
+    const top = above >= minimum ? above : Math.max(minimum, r.bottom + 8);
     const left = Math.max(EDGE, Math.min(r.left, (window.innerWidth || 0) - w - EDGE));
     hintEl.style.left = `${Math.round(left)}px`;
     hintEl.style.top = `${Math.round(top)}px`;

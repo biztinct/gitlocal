@@ -1028,6 +1028,13 @@ async function t12() {
     lay.run();
     check(hint.style.top === "328px", "… and ABOVE it when there is room, so it never covers the label's box", hint.style.top);
     lay.run();
+    const bar = doc.createElement("header");
+    bar.setAttribute("data-learn-sticky-header", "");
+    bar.rect = { left: 0, top: 280, width: 390, height: 100 };
+    doc.body.appendChild(bar);
+    lay.run();
+    check(hint.style.top === "426px", "the hint stays below the sticky actions", hint.style.top);
+    bar.remove();
     check(doc.querySelectorAll(".lrn-fh-hint").length === 1, "a re-run never makes a second one");
     doc.fire("click", hint.querySelector("[data-fhhint]"));
     check(!info.fieldHint() && store[`${info.HINT_STORE}.5`] === "1", "Got it: gone, and remembered for this person");

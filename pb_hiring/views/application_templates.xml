@@ -28,7 +28,7 @@
 
         <div class="pb-apply-heading">
           <span class="pb-apply-eyebrow" t-esc="brand"/>
-          <h1 t-esc="job.name"/>
+          <h1 t-if="job.name" t-esc="job.name"/>
           <p t-esc="intro"/>
         </div>
 

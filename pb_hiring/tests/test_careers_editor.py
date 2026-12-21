@@ -183,6 +183,33 @@ class TestCareersEditorStatic(TransactionCase):
         self.assertTrue(xml.xpath('//*[@t-if="row_first" and .="Live"]/following-sibling::button'
                                   '[@t-else and .="Use this version"]'))
 
+    def test_choice_buttons_and_safe_dialog_focus(self):
+        root = Path(__file__).resolve().parents[1] / 'static/src'
+        xml = etree.parse(str(root / 'xml/careers_editor.xml'))
+        self.assertFalse(xml.xpath('//select'))
+        for template in ('CareersSetting', 'CareersSectionStyle', 'CareersEditor'):
+            groups = xml.xpath('//*[@t-name=$template]//*[@role="group"]',
+                               template='pb_hiring.' + template)
+            self.assertTrue(groups)
+            for group in groups:
+                self.assertTrue(group.xpath('@aria-label | @t-att-aria-label'))
+                self.assertTrue(group.xpath('button[@t-att-aria-pressed and @t-on-click]'))
+        self.assertTrue(xml.xpath('//Dialog//*[@t-set-slot="footer"]/button[1]'
+                                  '[@t-ref="safe" and @t-on-click="_cancel" and contains(@class,"btn-primary")]'))
+        self.assertTrue(xml.xpath('//*[@t-ref="addButton" and @t-att-aria-expanded]'))
+        self.assertTrue(xml.xpath('//section[@t-on-keydown]//button[@t-ref="closeChooser"]'))
+        self.assertTrue(xml.xpath('//header[@data-learn-sticky-header]//*[@role="alert"]'))
+
+    def test_only_the_editor_prompts_for_a_missing_announcement(self):
+        root = Path(__file__).resolve().parents[1]
+        xml = etree.parse(str(root / 'views/careers_templates.xml'))
+        notice = xml.xpath('//section[@id="notice"]')[0]
+        self.assertIn("pc.get('sample')", notice.get('t-if'))
+        self.assertTrue(notice.xpath('h2[@t-else and @class="pc-sample-notice"]'))
+        for heading in xml.xpath('//h2[@t-esc]'):
+            if heading.get('t-esc') == "block['title']":
+                self.assertEqual(heading.get('t-if'), heading.get('t-esc'))
+
     def test_sections_and_safe_preview(self):
         root = Path(__file__).resolve().parents[1] / 'static/src'
         js = (root / 'js/careers_editor.js').read_text()

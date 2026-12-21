@@ -107,6 +107,18 @@ function validAddress(value, kind) {
     return codes.length === 1 && /^[\w-]{11}$/.test(codes[0]);
 }
 
+// The app dialog owns Escape and the focus trap. Put the safe action first
+// for both initial focus and the dialog's keyboard shortcut.
+class CareersConfirmation extends ConfirmationDialog {
+    static template = "pb_hiring.CareersConfirmation";
+
+    setup() {
+        super.setup();
+        const safe = useRef("safe");
+        useEffect(() => { safe.el.focus(); }, () => []);
+    }
+}
+
 export class CareersEditor extends Component {
     static template = "pb_hiring.CareersEditor";
     static props = ["*"];
@@ -116,13 +128,15 @@ export class CareersEditor extends Component {
         this.action = useService("action");
         this.dialog = useService("dialog");
         this.state = useState({ data: null, busy: false, error: "", notice: "", phone: false,
-            language: "en", sample: "", sampleError: "", scale: 1, dirty: false, confirm: null, tab: "sections", open: "", style: false,
+            language: "en", sample: "", sampleError: "", scale: 1, dirty: false, tab: "sections", open: "", style: false,
             chooser: false, flash: "", over: "", canUndo: false, invalid: {links: []},
             height: 1, hits: [], issues: {}, announcement: "", fileError: "" });
         this.languages = [["en", "English"], ["vi", "Tiếng Việt"], ["id", "Bahasa Indonesia"]];
         this.colours = [["main", _t("Main colour")], ["button", _t("Button colour")],
             ["background", _t("Background colour")]];
         this.icons = new Map();
+        this.pictureNames = new Map();
+        this.booleans = {true: _t("Yes"), false: _t("No")};
         this.forms = contentForms();
         this.tabs = {sections: _t("Sections"), style: _t("Style"), history: _t("History")};
         this.labels = {
@@ -151,6 +165,13 @@ export class CareersEditor extends Component {
             tint: _t("Light tint"), main: _t("Main colour"), dark: _t("Dark"), own: _t("Own colour"),
         };
         this.panel = useRef("fields");
+        this.addButton = useRef("addButton");
+        const closeChooser = useRef("closeChooser");
+        useEffect((close) => {
+            if (!close) return;
+            close.focus();
+            return () => this.addButton.el?.focus();
+        }, () => [closeChooser.el]);
         this.iframe = useRef("iframe");
         this.origin = this.props.action?.params || {};
         // Scope all calls to the originating website or role. The ORM checks
@@ -168,6 +189,7 @@ export class CareersEditor extends Component {
         this.frame = useRef("sample");
         this.generation = 0;
         onPatched(() => {
+            if (this.returnFocus && !this.state.busy) this.focusTrigger();
             if (this.focusField) {
                 const input = this.panel.el.querySelector(`[data-field="${this.focusField}"]`);
                 this.focusField = "";
@@ -210,6 +232,13 @@ export class CareersEditor extends Component {
     icon(name) {
         if (!this.icons.has(name)) this.icons.set(name, ic(name, 16));
         return this.icons.get(name);
+    }
+    get backLabel() {
+        const {from} = this.origin;
+        if (from === "public") return _t("Careers page");
+        if (from === "studio") return _t("Open a role");
+        if (from === "home" || from === "publish") return _t("Hiring");
+        return _t("Hiring set-up");
     }
     get values() { return this.state.data.values; }
     get hidden() { return this.state.data.sections.filter(key => !this.values.order.includes(key)); }
@@ -345,7 +374,7 @@ export class CareersEditor extends Component {
         this.lastInput = now;
         change();
         this.reviewFields();
-        Object.assign(this.state, {canUndo: true, dirty: true, notice: "", error: "", fileError: "", confirm: null});
+        Object.assign(this.state, {canUndo: true, dirty: true, notice: "", error: "", fileError: ""});
         if (key) { this.pendingSection = key; this.reveal(key); }
         this.preview();
     }
@@ -355,9 +384,10 @@ export class CareersEditor extends Component {
         const {values, invalid, dirty, key} = this.previous;
         this.state.invalid = invalid;
         this.state.data.values = values;
+        this.state.announcement = _t("Change undone.");
         this.reviewFields();
         this.previous = null;
-        Object.assign(this.state, {canUndo: false, dirty, notice: "", error: "", fileError: "", confirm: null});
+        Object.assign(this.state, {canUndo: false, dirty, notice: "", error: "", fileError: ""});
         if (!values.order.includes(this.state.open)) this.state.open = "";
         this.pendingSection = values.order.includes(key) ? key : "";
         if (this.pendingSection) this.reveal(key);
@@ -395,6 +425,11 @@ export class CareersEditor extends Component {
             issues[id] = {part, id, message, blocking};
         };
         const filled = words => Object.values(words).some(value => value.trim());
+        if (this.values.order.includes("notice") && !this.values.blocks.notice.text.en?.trim()) {
+            const translated = filled(this.values.blocks.notice.text);
+            add("notice", "notice-text", _t("Announcement bar — add your announcement in English or hide the bar."),
+                mode === "publish" || translated);
+        }
         if (invalid.video != null) {
             add("video", "video", _t("Video — enter a full YouTube or Vimeo link."));
         }
@@ -420,11 +455,12 @@ export class CareersEditor extends Component {
                 for (const field of this.forms[part][2]) {
                     const inBlock = data.limits.blocks[part]?.[field];
                     if (!inBlock && !data.limits.texts[field]) continue;
-                    const optional = !inBlock || part === "stats" || (part === "pool" && field === "text");
+                    if (part === "notice") continue;  // Always checked, even before the first save.
+                    const required = part === "pool" && field === "button";
                     const words = block[field];
                     // Unedited translations from an earlier page may predate the English requirement.
-                    if (!inBlock && this.originalText[field] === JSON.stringify(words)) continue;
-                    if (!words.en?.trim() && (filled(words) || (publish && !optional))) {
+                    if (!inBlock && this.originalOrder.includes(part) && this.originalText[field] === JSON.stringify(words)) continue;
+                    if (!words.en?.trim() && (filled(words) || (publish && required))) {
                         add(part, part + "-" + field, _t("%s — add the English words for %s.", title, this.labels[field]));
                     }
                 }
@@ -475,12 +511,31 @@ export class CareersEditor extends Component {
         this.endTyping();
         this.reviewFields(action);
         if (!this.firstIssue?.blocking) return true;
-        this.state.confirm = null;
         this.showIssue();
         return false;
     }
-    askPublish() {
-        if (this.ready("publish")) this.state.confirm = "publish";
+    confirmLive(event, version = null) {
+        if (!version && !this.ready("publish")) return;
+        const trigger = event.currentTarget;
+        this.dialog.add(CareersConfirmation, {
+            title: version ? _t("Use this version") : _t("Put it live"),
+            body: version ? _t("Replace the public page and draft with the chosen version?")
+                : _t("Replace the public page with these choices?"),
+            cancelLabel: _t("Cancel"), confirmLabel: _t("Confirm"),
+            cancel: () => {},
+            confirm: () => this.save(version ? "restore" : "publish", version),
+        }, {onClose: () => {
+            this.returnFocus = trigger;
+            this.focusTrigger();
+        }});
+    }
+    focusTrigger() {
+        // A restore can evict the oldest version from a full history.
+        const target = this.returnFocus.isConnected ? this.returnFocus : this.panel.el?.querySelector(".pbce-version");
+        // The save may have finished before Owl re-enables the controls.
+        if (target?.matches(":disabled")) return;
+        this.returnFocus = null;
+        target?.focus();
     }
     choose(palette) {
         this.edit(() => this.colours.forEach(([key], i) => this.values[key] = palette[i]));
@@ -500,6 +555,12 @@ export class CareersEditor extends Component {
         }, "", input);
     }
     resetStyle(key) { this.edit(() => delete this.values.styles[key]); }
+    chooserKey(event) {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        this.state.chooser = false;
+    }
     show(key) {
         if (!this.hidden.includes(key)) return;
         const {order} = this.values;
@@ -620,6 +681,13 @@ export class CareersEditor extends Component {
                 reader.readAsDataURL(file);
             });
             this.state.busy = false;
+            // Keep file names local and out of the snapshot sent to the server.
+            const retained = [this.values.logo, this.values.banner, this.values.photo,
+                ...this.values.blocks.gallery.photos.map(photo => photo.image)];
+            for (const key of this.pictureNames.keys()) {
+                if (!retained.includes(key)) this.pictureNames.delete(key);
+            }
+            this.pictureNames.set(url, file.name);
             if (!Array.isArray(obj)) {
                 this.set(obj, key, url);
             } else if (key < this.state.data.limits.items.gallery) {
@@ -633,14 +701,21 @@ export class CareersEditor extends Component {
     }
     setData(data) {
         this.state.data = data;
+        this.pictureNames.clear();
+        this.originalOrder = [...data.values.order];
         this.originalText = Object.fromEntries(Object.keys(data.limits.texts)
             .map(key => [key, JSON.stringify(data.values[key])]));
         this.state.fileError = "";
     }
     async load() {
         this.state.error = "";
-        try { this.setData(await this.orm.call("pb.hiring", "careers_editor", [], this.callOptions)); this.preview(); }
-        catch (e) { this.state.error = e.data?.message || _t("The page could not be opened."); }
+        try {
+            this.setData(await this.orm.call("pb.hiring", "careers_editor", [], this.callOptions));
+            this.reviewFields();
+            this.preview();
+        } catch (e) {
+            this.state.error = e.data?.message || _t("The page could not be opened.");
+        }
     }
     async save(action, version = null) {
         if (this.state.busy || (action !== "restore" && !this.ready(action))) return;
@@ -648,7 +723,6 @@ export class CareersEditor extends Component {
         const data = this.state.data;
         this.state.busy = true;
         this.state.error = this.state.notice = "";
-        this.state.confirm = null;
         try {
             this.setData(await this.orm.call("pb.hiring", "careers_save", [
                 data.company_id, data.revision, action, action === "restore" ? null : this.values, version,
@@ -670,10 +744,11 @@ export class CareersEditor extends Component {
         if (!this.state.dirty) return true;
         if (!this.leaving) {
             this.leaving = new Promise(resolve => {
-                this.dialog.add(ConfirmationDialog, {
+                this.dialog.add(CareersConfirmation, {
                     title: _t("Unsaved changes"), body: _t("Leave without saving your changes?"),
                     confirmLabel: _t("Leave without saving"), cancelLabel: _t("Stay"),
                     confirm: () => resolve(true),
+                    cancel: () => resolve(false),
                 }, {onClose: () => resolve(false)});
             }).finally(() => { this.leaving = null; });
         }

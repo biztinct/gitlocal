@@ -116,6 +116,45 @@ class TestSectionValues(TransactionCase):
             with self.assertRaises(ValidationError):
                 look.checked(page, stored)
 
+    def test_section_titles_optional_on_new_and_saved_pages(self):
+        page = full_page()
+        titled = [key for key, fields_ in look.BLOCK_FIELDS.items() if 'title' in fields_]
+        for key in titled:
+            page['blocks'][key]['title'] = {}
+        page.update(about_title={}, heading={}, roles_title={})
+        saved = look.checked(page, publish=True)
+        old = deepcopy(saved)
+        for key in titled:
+            del old['blocks'][key]['title']
+        del old['heading'], old['about_title'], old['roles_title']
+        self.assertEqual(look.checked(look.upgrade(old), old, publish=True), saved)
+        with self.assertRaises(ValidationError):
+            look.checked(old)  # incoming values must still have the complete shape
+        for key in titled:
+            self.assertEqual(look.present(saved, 'en')['blocks'][key]['title'], '')
+        for key, field in [('notice', 'text'), ('pool', 'button')]:
+            incomplete = deepcopy(saved)
+            incomplete['blocks'][key][field] = {}
+            with self.assertRaises(ValidationError):
+                look.checked(incomplete, saved, publish=True)
+
+    def test_hidden_translations_survive_until_section_is_shown(self):
+        page = full_page()
+        page['order'] = ['roles', 'footer']
+        page.update(heading={'vi': 'DEMO'}, about={'id': 'DEMO'})
+        page['blocks']['faq']['items'] = [dict(q={'vi': 'DEMO'}, a={})]
+        page['blocks']['gallery']['photos'][0]['alt'] = {'id': 'DEMO'}
+        page['blocks']['steps']['title'] = {'vi': 'DEMO'}
+        for publish in (False, True):
+            stored = look.checked(page, publish=publish)
+            self.assertEqual(stored['blocks']['faq']['items'][0]['q']['vi'], 'DEMO')
+            for part in ('banner', 'about', 'faq', 'gallery', 'steps'):
+                with self.subTest(section=part, publish=publish), self.assertRaises(ValidationError):
+                    look.checked(dict(stored, order=[part, 'roles', 'footer']), stored, publish=publish)
+        page['blocks']['steps']['title'] = {'vi': '<script>'}
+        with self.assertRaises(ValidationError):
+            look.checked(page)
+
     def test_blank_rows_drop_only_after_shape_and_text_checks(self):
         page = full_page()
         page['links'] = [dict(url='', label={'en': '  '})]
@@ -376,11 +415,17 @@ class TestCareersSections(HttpCase):
         self.assertTrue(tree.xpath('//details/summary'))
         self.assertEqual(tree.xpath('//*[@id="stats"]/h2/text()'), ['DEMO stats title'])
         self.assertEqual(tree.xpath('//*[@id="gallery"]//img/@alt'), ['DEMO Team'])
-        page['blocks']['stats']['title'] = {}
+        for block in page['blocks'].values():
+            if 'title' in block:
+                block['title'] = {}
+        page.update(heading={}, roles_title={}, about_title={})
         page['blocks']['gallery']['photos'][0]['alt'] = {}
         self.save(page)
         decorative = self.get_page()
-        self.assertFalse(decorative.xpath('//*[@id="stats"]/h2'))
+        self.assertFalse(decorative.xpath('//*[@data-pc-section and @id!="notice" and @id!="footer-links"]'
+                                          '/*[self::h1 or self::h2][not(@class="visually-hidden")]'))
+        self.assertFalse(decorative.xpath('//*[@id="banner"]//h1 | //*[@id="about"]//h2'))
+        self.assertNotIn('Add your announcement', decorative.text_content())
         self.assertEqual(decorative.xpath('//*[@id="gallery"]//img/@alt'), [''])
         self.assertEqual(tree.xpath('//button[@data-pc-player]/@data-pc-code'), ['Abc_123-456'])
         self.assertFalse(tree.xpath('//*[@id="video"]//iframe'))
@@ -418,6 +463,15 @@ class TestCareersSections(HttpCase):
         tree = html.fromstring(sample)
         self.assertEqual(tree.xpath('//*[@data-pc-section]/@data-pc-section'), list(look.SECTIONS))
         self.assertFalse(tree.xpath('//*[@name="pool_token"] | //*[@id="video"]//iframe'))
+        page['blocks']['notice']['text'] = {}
+        page['blocks']['gallery']['title'] = {}
+        sample = self.make_jsonrpc_request('/hiring/careers/sample', {
+            'company_id': self.company.id, 'values': page, 'language': 'en'})
+        tree = html.fromstring(sample)
+        self.assertTrue(tree.xpath('//*[@id="notice"]//*[@class="pc-sample-notice"]'))
+        self.assertFalse(tree.xpath('//*[@id="gallery"]/h2'))
+        self.save(page, 'draft')
+        self.assertFalse(self.get_page('/jobs?careers_preview=1').xpath('//*[@id="notice"]'))
         self.assertFalse(self.applicants())
 
     def test_pool_validation_and_destination(self):

@@ -75,9 +75,9 @@
           <div class="rz-cx-hero__inner">
             <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span>Real work, real impact</span>
             <h1 t-if="pc and pc['heading'] and not pc.get('default_heading')" class="rz-cx-hero__title" t-esc="pc['heading']"/>
-            <h1 t-else="" class="rz-cx-hero__title">Modernizing the world's most <span class="rz-gold-text">essential crop.</span></h1>
+            <h1 t-elif="not pc or pc.get('default_heading')" class="rz-cx-hero__title">Modernizing the world's most <span class="rz-gold-text">essential crop.</span></h1>
             <p t-if="pc and pc['line'] and not pc.get('default_line')" class="rz-cx-hero__sub" t-esc="pc['line']"/>
-            <p t-else="" class="rz-cx-hero__sub">We're building the infrastructure for future-proof farming — affordable finance, AI-driven agronomy and market access that boost farmer incomes while preserving our planet's water and soil.</p>
+            <p t-elif="not pc or pc.get('default_line')" class="rz-cx-hero__sub">We're building the infrastructure for future-proof farming — affordable finance, AI-driven agronomy and market access that boost farmer incomes while preserving our planet's water and soil.</p>
             <a t-if="pc and pc['banner_button']" class="rz-btn rz-btn--gold" href="#roles" t-esc="pc['banner_button']"/>
             <ul t-if="rz_stats['roles']" class="rz-cx-stats">
               <li><strong t-esc="rz_stats['roles']"/> open <t t-if="rz_stats['roles'] == 1">role</t><t t-else="">roles</t></li>
@@ -93,7 +93,7 @@
         <section t-if="part == 'roles'" id="roles" t-att-data-pc-section="'roles' if pc else None" aria-label="Open roles"
                  t-att-class="'rz-cx-board' + (' ' + pc['section_class']['roles'] if pc else '') + ('' if adjacent else ' rz-detached')"
                  t-att-style="pc and pc['section_css']['roles'] or None">
-          <h1 t-if="'banner' not in parts" t-esc="pc['roles_title'] or additional_title"/>
+          <h1 t-if="pc and pc['roles_title'] and ('banner' not in parts or not pc['heading'])" t-esc="pc['roles_title']"/>
           <h2 t-elif="pc and pc['roles_title']" t-esc="pc['roles_title']"/>
           <t t-if="pc and not adjacent" t-call="rize_website.rz_careers_search"/>
           <t t-if="rz_any_roles">
@@ -302,7 +302,7 @@
         </section>
 
         <!-- ~~~ Closing call ~~~ -->
-        <section t-if="not pc or parts == ['banner', 'roles', 'about', 'footer']" class="rz-cx-close">
+        <section t-if="'pool' not in parts" class="rz-cx-close">
           <div class="rz-cx-close__photo" aria-hidden="true"></div>
           <div class="rz-cx-close__inner">
             <h2>Don't see your role yet?</h2>

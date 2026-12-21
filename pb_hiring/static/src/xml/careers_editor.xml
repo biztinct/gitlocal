@@ -1,33 +1,50 @@
 <templates xml:space="preserve">
+  <t t-name="pb_hiring.CareersConfirmation">
+    <Dialog size="'md'" technical="false" title="props.title" modalRef="modalRef" contentClass="'pbce-confirm'">
+      <p t-esc="props.body"/>
+      <t t-set-slot="footer">
+        <button class="btn btn-primary" t-ref="safe" t-on-click="_cancel" t-esc="props.cancelLabel"/>
+        <button class="btn btn-secondary" t-on-click="_confirm" t-esc="props.confirmLabel"/>
+      </t>
+    </Dialog>
+  </t>
+
   <t t-name="pb_hiring.CareersEditor">
     <div class="pbim pbgs pbce">
       <t t-set="data" t-value="state.data"/>
       <div class="pbgs-sr" aria-live="polite" aria-atomic="true" t-esc="state.announcement"/>
-      <header class="pbce-bar">
-        <button class="pbgs-btn pbgs-btn--out" t-on-click="back"><t t-out="icon('back')"/> <t t-if="origin.from">Back</t><t t-else="">Hiring set-up</t></button>
+      <header class="pbce-bar" data-learn-sticky-header="">
+        <button class="pbgs-btn pbgs-btn--out pbce-back" t-on-click="back"><t t-out="icon('back')"/> <t t-esc="backLabel"/></button>
         <div class="pbce-title"><h1>Careers page</h1><small t-if="data" t-esc="data.company"/></div>
         <t t-if="data">
-          <span class="pbgs-chip"><t t-if="state.dirty">Unsaved changes</t><t t-elif="data.unpublished">Draft saved, not live</t><t t-elif="data.live">Live page</t><t t-else="">Original page</t></span>
-          <button class="pbgs-btn" t-att-disabled="state.busy or !state.canUndo" t-on-click="undo"><t t-out="icon('undo')"/> Undo</button>
-          <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.save('draft')">Save draft</button>
-          <a t-if="data.revision[0] and !state.dirty" class="pbgs-btn pbgs-btn--out" target="_blank" rel="noopener noreferrer"
-             t-att-href="data.preview_url">See it as a visitor</a>
-          <button t-else="" disabled="disabled" class="pbgs-btn" title="Save the draft to see it as a visitor.">See it as a visitor</button>
-          <button class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy or weak" t-on-click="askPublish">Put it live</button>
+          <span class="pbgs-chip pbce-status"><t t-if="state.dirty">Unsaved changes</t><t t-elif="data.unpublished">Draft saved, not live</t><t t-elif="data.live">Live page</t><t t-else="">Original page</t></span>
+          <div class="pbce-actions">
+            <button class="pbgs-btn" t-att-disabled="state.busy or !state.canUndo" t-on-click="undo"><t t-out="icon('undo')"/> Undo</button>
+            <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.save('draft')">Save draft</button>
+            <a t-if="data.revision[0] and !state.dirty" class="pbgs-btn pbgs-btn--out pbce-visitor" target="_blank" rel="noopener noreferrer"
+               t-att-href="data.preview_url"><t t-out="icon('eye')"/><span>See it as a visitor</span></a>
+            <button t-else="" disabled="disabled" class="pbgs-btn pbce-visitor" title="Save the draft to see it as a visitor."><t t-out="icon('eye')"/><span>See it as a visitor</span></button>
+            <button class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy or weak" t-on-click="confirmLive">Put it live</button>
+          </div>
         </t>
-        <p t-if="firstIssue" class="pbce-message" role="status">
-          <button type="button" class="pbce-issue" t-att-class="{'pbce-error': firstIssue.blocking}"
-                  t-on-click="showIssue" t-esc="firstIssue.message"/>
-        </p>
-        <p t-if="state.error" class="pbce-message pbce-error" role="alert"><t t-esc="state.error"/>
-          <button t-if="!data" class="pbgs-btn" t-on-click="load">Try again</button>
-        </p>
-        <p t-if="state.notice or state.busy" class="pbce-message" role="status"><t t-if="state.busy">Saving…</t><t t-else="" t-esc="state.notice"/></p>
-        <div t-if="state.confirm" class="pbce-message pbce-row" role="alert">
-          <span t-if="state.confirm === 'publish'">Replace the public page with these choices?</span>
-          <span t-else="">Replace the public page and draft with the chosen version?</span>
-          <button class="pbgs-btn" t-on-click="() => state.confirm = null">Cancel</button>
-          <button class="pbgs-btn pbgs-btn--pri" t-on-click="() => state.confirm === 'publish' ? this.save('publish') : this.save('restore', state.confirm)">Confirm</button>
+        <div class="pbce-message">
+          <p t-if="state.error" class="pbce-error" role="alert"><t t-esc="state.error"/>
+            <button t-if="!data" class="pbce-issue" t-on-click="load">Try again</button>
+          </p>
+          <p t-elif="state.busy" role="status">Saving…</p>
+          <p t-elif="data and weak" class="pbce-error" role="alert">
+            <span>This text will be hard to read</span>
+            <button type="button" class="pbce-issue" t-on-click="fix">Use the nearest readable colour</button>
+          </p>
+          <p t-elif="firstIssue" role="status">
+            <button type="button" class="pbce-issue" t-att-class="{'pbce-error': firstIssue.blocking}"
+                    t-on-click="showIssue" t-esc="firstIssue.message"/>
+          </p>
+          <p t-elif="state.sampleError" class="pbce-error" role="alert">
+            <t t-esc="state.sampleError"/> <button class="pbce-issue" t-on-click="preview">Try again</button>
+          </p>
+          <p t-elif="state.notice" role="status" t-esc="state.notice"/>
+          <p t-elif="data">These are example roles. Save a draft to see the full page. Only the hiring team can see the draft.</p>
         </div>
       </header>
       <p t-if="!data and !state.error" class="pbgs-pad" role="status">Loading the careers page…</p>
@@ -38,22 +55,19 @@
           <t t-set="limits" t-value="data.limits"/>
           <div class="pbce-tabs">
             <button t-foreach="tabs" t-as="tab" t-key="tab" class="pbce-tab" t-att-data-career="tab"
-                    t-att-aria-pressed="state.tab === tab ? 'true' : 'false'" t-on-click="() => state.tab = tab" t-esc="tabs[tab]"/>
-          </div>
-          <div t-if="weak" class="pbgs-hint pbgs-hint--warn pbce-row" role="alert">
-            <span>This text will be hard to read</span>
-            <button class="pbgs-btn" type="button" t-on-click="fix">Use the nearest readable colour</button>
+                    t-att-aria-pressed="state.tab === tab ? 'true' : 'false'" t-on-click="() => { state.chooser = false; state.tab = tab; }" t-esc="tabs[tab]"/>
           </div>
           <t t-if="state.tab === 'sections'">
             <p class="pbgs-sub">Drag a section by its handle, or use the arrows. Open a section to change its words or give it its own style.</p>
             <div class="pbce-row">
               <h2>On the page</h2>
-              <button class="pbgs-btn pbgs-btn--out" t-att-aria-expanded="state.chooser ? 'true' : 'false'" t-on-click="() => state.chooser = !state.chooser">
+              <button class="pbgs-btn pbgs-btn--out" t-ref="addButton" t-att-aria-expanded="state.chooser ? 'true' : 'false'" t-on-click="() => state.chooser = !state.chooser">
                 <t t-out="icon('plus')"/> Add a section
               </button>
             </div>
-            <section t-if="state.chooser" class="pbgs-card pbgs-pad pbgs-col">
-              <div class="pbce-row"><h3>Add a section</h3><button class="pbgs-btn pbgs-btn--sm" t-on-click="() => state.chooser = false">Close</button></div>
+            <section t-if="state.chooser" class="pbgs-card pbgs-pad pbgs-col pbce-chooser" aria-label="Add a section"
+                     t-on-keydown="ev => this.chooserKey(ev)">
+              <div class="pbce-row"><h3>Add a section</h3><button class="pbgs-btn pbgs-btn--sm" t-ref="closeChooser" t-on-click="() => state.chooser = false">Close</button></div>
               <button t-foreach="data.sections" t-as="choice" t-key="choice" class="pbce-choice"
                       t-att-disabled="v.order.includes(choice)" t-on-click="() => this.show(choice)">
                 <b t-esc="forms[choice][0]"/><span t-esc="forms[choice][1]"/>
@@ -123,7 +137,7 @@
             <div t-foreach="data.versions" t-as="row" t-key="row.id" class="pbce-row">
               <div><b t-esc="row.who"/> · <t t-esc="row.when"/><small t-if="row.original"> · Original page</small></div>
               <span t-if="row_first" class="pbgs-chip">Live</span>
-              <button t-else="" class="pbgs-btn pbgs-btn--sm" t-on-click="() => state.confirm = row.id">Use this version</button>
+              <button t-else="" class="pbgs-btn pbgs-btn--sm pbce-version" t-on-click="ev => this.confirmLive(ev, row.id)">Use this version</button>
             </div>
           </section>
         </div>
@@ -132,15 +146,14 @@
           <div class="pbce-tools pbce-row">
             <h2>Preview</h2>
             <p>Click any part of the page to change it.</p>
-            <select t-att-value="state.language" t-on-change="ev => this.changeLanguage(ev.target.value)" aria-label="Preview language"><option t-foreach="languages" t-as="lang" t-key="lang[0]" t-att-value="lang[0]" t-esc="lang[1]"/></select>
+            <div class="pbce-options" role="group" aria-label="Preview language">
+              <button type="button" class="pbce-option" t-foreach="languages" t-as="lang" t-key="lang[0]"
+                      t-att-aria-pressed="state.language === lang[0] ? 'true' : 'false'" t-on-click="() => this.changeLanguage(lang[0])" t-esc="lang[1]"/>
+            </div>
             <button class="pbce-tab" t-att-aria-pressed="!state.phone ? 'true' : 'false'" t-on-click="() => state.phone = false"><t t-out="icon('monitor')"/> Desktop</button>
             <button class="pbce-tab" t-att-aria-pressed="state.phone ? 'true' : 'false'" t-on-click="() => state.phone = true"><t t-out="icon('smartphone')"/> Phone</button>
-            <p class="pbgs-sub">These are example roles. Save a draft to see the full page. Only the hiring team can see the draft.</p>
           </div>
-          <p t-if="state.sampleError" class="pbce-error" role="alert">
-            <t t-esc="state.sampleError"/> <button class="pbgs-btn" t-on-click="preview">Try again</button>
-          </p>
-          <p t-elif="!state.sample" role="status">Loading the careers page…</p>
+          <p t-if="!state.sample and !state.sampleError" role="status">Loading the careers page…</p>
           <div class="pbce-frame" t-ref="sample" t-on-scroll="measureSoon" t-att-class="{'pbce-phone': state.phone}">
             <div t-if="state.sample" class="pbce-sheet" t-att-style="'height:' + state.height * state.scale + 'px'">
               <iframe t-ref="iframe" t-on-load="sampleReady" sandbox="allow-same-origin" tabindex="-1" title="Careers page" t-att-style="frameStyle" t-att-srcdoc="state.sample"/>
@@ -157,12 +170,16 @@
   <t t-name="pb_hiring.CareersSectionStyle">
     <t t-set="style" t-value="v.styles[part] || data.style_defaults"/>
     <t t-foreach="data.options.styles" t-as="prop" t-key="prop">
-      <label class="pbgs-f">
-        <span t-if="prop === 'gap'">Space above and below</span><span t-else="" t-esc="labels[prop]"/>
-        <select t-on-change="ev => this.setStyle(part, prop, ev.target.value)">
-          <option t-foreach="data.options.styles[prop]" t-as="opt" t-key="opt" t-att-selected="style[prop] === opt" t-att-value="opt" t-esc="options[opt]"/>
-        </select>
-      </label>
+      <div class="pbce-setting">
+        <t t-set="caption" t-value="labels[prop]"/>
+        <t t-if="prop === 'gap'" t-set="caption">Space above and below</t>
+        <b t-esc="caption"/>
+        <div class="pbce-options" role="group" t-att-aria-label="caption">
+          <button type="button" class="pbce-option" t-foreach="data.options.styles[prop]" t-as="opt" t-key="opt"
+                  t-att-aria-pressed="style[prop] === opt ? 'true' : 'false'"
+                  t-on-click="() => this.setStyle(part, prop, opt)" t-esc="options[opt]"/>
+        </div>
+      </div>
       <label t-if="prop === 'bg' and style.bg === 'own'" class="pbce-colour">
         <span>Pick the colour. The words turn dark or light by themselves so they stay easy to read.</span>
         <input type="color" t-att-value="style.colour" t-on-input="ev => this.setStyle(part, 'colour', ev.target.value, ev.target)"/>
@@ -210,25 +227,35 @@
   </t>
 
   <t t-name="pb_hiring.CareersSetting">
-    <label t-if="['mark_new','menu','bands'].includes(field)" class="pbce-tick">
-      <input type="checkbox" t-att-checked="obj[field]" t-on-change="ev => this.set(obj, field, ev.target.checked)"/>
-      <span t-esc="labels[field]"/>
-    </label>
-    <div t-elif="['logo','banner','photo'].includes(field)" class="pbce-image">
+    <div t-if="['logo','banner','photo'].includes(field)" class="pbce-image">
+      <b t-esc="labels[field]"/>
       <img t-if="obj[field]" t-att-src="obj[field]" alt=""/>
-      <label><b t-esc="labels[field]"/>
-        <input type="file" accept="image/jpeg,image/png,image/webp" t-att-data-field="field"
-               t-att-aria-invalid="state.fileError === field ? 'true' : 'false'" t-on-change="ev => this.image(obj, field, ev)"/>
-      </label>
+      <t t-call="pb_hiring.CareersPicture">
+        <t t-set="picture" t-value="obj[field]"/><t t-set="fieldId" t-value="field"/>
+        <t t-set="owner" t-value="obj"/><t t-set="pictureKey" t-value="field"/>
+      </t>
       <button t-if="obj[field]" class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.set(obj, field, '')">Remove</button>
     </div>
-    <label t-else="" class="pbgs-f">
-      <t t-set="choices" t-value="data.options[field === 'look' ? 'gallery' : field]"/>
-      <span t-esc="labels[field]"/>
-      <select t-on-change="ev => this.set(obj, field, choices[ev.target.selectedIndex])">
-        <option t-foreach="choices" t-as="opt" t-key="opt" t-att-value="opt" t-att-selected="obj[field] === opt" t-esc="data.sort_labels[opt] || options[opt] || opt"/>
-      </select>
+    <div t-else="" class="pbce-setting">
+      <t t-set="boolean" t-value="['mark_new','menu','bands'].includes(field)"/>
+      <t t-set="choices" t-value="boolean ? [true, false] : data.options[field === 'look' ? 'gallery' : field]"/>
+      <b t-esc="labels[field]"/>
+      <div class="pbce-options" role="group" t-att-aria-label="labels[field]">
+        <button type="button" class="pbce-option" t-foreach="choices" t-as="opt" t-key="opt"
+                t-att-aria-pressed="obj[field] === opt ? 'true' : 'false'" t-on-click="() => this.set(obj, field, opt)"
+                t-esc="boolean ? booleans[opt] : data.sort_labels[opt] || options[opt] || opt"/>
+      </div>
+    </div>
+  </t>
+
+  <t t-name="pb_hiring.CareersPicture">
+    <label class="pbce-picker">
+      <span t-if="picture">Change the picture</span><span t-else="">Choose a picture</span>
+      <input type="file" accept="image/jpeg,image/png,image/webp" t-att-data-field="fieldId"
+             t-att-aria-invalid="state.issues[fieldId] or state.fileError === fieldId ? 'true' : 'false'"
+             t-on-change="ev => this.image(owner, pictureKey, ev)"/>
     </label>
+    <span t-if="picture and pictureNames.has(picture)" class="pbce-filename" t-esc="pictureNames.get(picture)"/>
   </t>
 
   <t t-name="pb_hiring.CareersWords">
@@ -262,10 +289,10 @@
       <t t-if="field === 'photos'">
         <div class="pbce-image">
           <img t-att-src="item.image" t-att-alt="item.alt.en || ''"/>
-          <label><span>Change photo</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" t-att-data-field="'photo-' + item_index"
-                   t-att-aria-invalid="state.fileError === 'photo-' + item_index ? 'true' : 'false'" t-on-change="ev => this.image(item, 'image', ev)"/>
-          </label>
+          <t t-call="pb_hiring.CareersPicture">
+            <t t-set="picture" t-value="item.image"/><t t-set="fieldId" t-value="'photo-' + item_index"/>
+            <t t-set="owner" t-value="item"/><t t-set="pictureKey" t-value="'image'"/>
+          </t>
         </div>
         <t t-call="pb_hiring.CareersWords">
           <t t-set="fieldId" t-value="'alt-' + item_index"/>
@@ -296,10 +323,12 @@
     </div>
     <div class="pbce-row">
       <span t-esc="list.length + ' / ' + limit"/>
-      <label t-if="field === 'photos' and list.length &lt; limit" class="pbce-image"><b t-esc="forms[part][3]"/>
-        <input type="file" data-field="photos" t-att-aria-invalid="state.issues.photos or state.fileError === 'photos' ? 'true' : 'false'"
-               accept="image/jpeg,image/png,image/webp" t-on-change="ev => this.image(list, list.length, ev)"/>
-      </label>
+      <div t-if="field === 'photos' and list.length &lt; limit" class="pbce-image">
+        <t t-call="pb_hiring.CareersPicture">
+          <t t-set="picture" t-value="''"/><t t-set="fieldId" t-value="'photos'"/>
+          <t t-set="owner" t-value="list"/><t t-set="pictureKey" t-value="list.length"/>
+        </t>
+      </div>
       <button t-elif="list.length &lt; limit" t-att-data-field="part + '-items'" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.addItem(part, list)"><t t-out="icon('plus')"/> <t t-esc="forms[part][3]"/></button>
     </div>
   </t>
