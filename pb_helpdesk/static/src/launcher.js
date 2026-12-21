@@ -21,7 +21,7 @@ function screenPath(action, app) {
     const screen = location || lens || route?.parent || action?.name;
     // Only screen tabs. Ignore chart measures, filters and count badges.
     const tab = document.querySelector([
-        ".pbtimehub-lens__tab[aria-selected=true] > span:nth-child(2)",
+        ".pbtimehub-lens__tab.is-on > span:nth-child(2)",
         ".pbto-tabs [aria-selected=true] > span:nth-child(2)",
         ".pay-tab.is-on > span", ".pbhr-tab[aria-selected=true]",
         ".pbsf-tabs [aria-selected=true]", ".o_notebook_headers .nav-link.active",
