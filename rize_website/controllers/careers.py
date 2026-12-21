@@ -63,7 +63,7 @@ class RizeCareers(HiringApplications):
         jobs = [SimpleNamespace(id=i, name=row['title'], department_id=SimpleNamespace(name=row['team']),
                                 contract_type_id=SimpleNamespace(name=row['type']), no_of_recruitment=1,
                                 website_published=True) for i, row in enumerate(rows)]
-        cards = {i: dict(where=r['place'], posted_label=r['date'], is_new=True, summary='')
+        cards = {i: dict(where=r['place'], posted_label=r['date'], is_new=r['is_new'], summary='')
                  for i, r in enumerate(rows)}
         facets = []
         for field, key, title in [('team', 'team', env._('Team')), ('place', 'where', env._('Location')),
@@ -73,7 +73,7 @@ class RizeCareers(HiringApplications):
                 facets.append(dict(key=key, title=title, options=[
                     dict(label=label, value=str(i), count=1) for i, label in enumerate(labels)]))
         return str(env['ir.ui.view']._render_template('website_hr_recruitment.index', {
-            'pc': pc, 'jobs': jobs, 'pager': {}, 'search': '', 'search_count': len(jobs),
+            'pc': pc, 'legacy': {}, 'jobs': jobs, 'pager': {}, 'search': '', 'search_count': len(jobs),
             'rz_search_hint': env._('Role, team or skill'),
             'rz_cards': cards, 'rz_facets': facets, 'rz_picked': dict.fromkeys(FACETS, ''),
             'rz_chips': [], 'rz_sort': '', 'rz_url': lambda *args, **kw: '', 'rz_total': len(jobs),
@@ -137,6 +137,7 @@ class RizeCareers(HiringApplications):
     def jobs(self, search=None, page=1, **kwargs):
         self._pb_hiring_touch(kwargs)
         pc = self._careers()
+        self._prepare_pool(pc)
         filters = pc['filters'] if pc else ('search', 'place', 'team', 'type', 'date')
         enabled = {f for f in FACETS if {'where': 'place', 'posted': 'date'}.get(f, f) in filters}
         if 'search' not in filters:
@@ -147,7 +148,7 @@ class RizeCareers(HiringApplications):
         today = fields.Date.context_today(request.env.user) if request.env.user else date.today()
 
         _total, details, fuzzy = website._search_with_fuzzy(
-            'jobs', search, limit=1000,
+            'jobs', search, limit=None if pc else 1000,
             order='is_published desc, sequence, no_of_recruitment desc',
             options={'displayDescription': True, 'allowFuzzy': not kwargs.get('noFuzzy')})
         found = details[0].get('results', env['hr.job']).sudo()
@@ -155,12 +156,15 @@ class RizeCareers(HiringApplications):
         # words: a search that matches nothing must say "no match", not "no roles".
         if search:
             _t, every, _f = website._search_with_fuzzy(
-                'jobs', None, limit=1000, order='is_published desc, sequence',
+                'jobs', None, limit=None if pc else 1000, order='is_published desc, sequence',
                 options={'displayDescription': False, 'allowFuzzy': False})
             every = every[0].get('results', env['hr.job']).sudo()
         else:
             every = found
 
+        legacy = self._legacy_filters(kwargs) if pc else {}
+        found = self._legacy_jobs(found, legacy)
+        private.update(legacy)
         pool = found | every
         if pc:
             visible_jobs, reqs = pool._pb_public_roles(website)
@@ -170,6 +174,10 @@ class RizeCareers(HiringApplications):
         # Fetch the place names for all eligible roles in a single group.
         places = env['pb.hiring.requisition'].sudo().browse([r.id for r in reqs.values()])._pb_public_places()
         cards = {j.id: self._rz_card(j, reqs.get(j.id), today, places) for j in found}
+        if pc and not pc.get('legacy'):
+            for job in found:
+                cards[job.id]['is_new'] = bool(pc['mark_new'] and job.published_date
+                                              and 0 <= (today - job.published_date).days < 7)
         keys = {j.id: self._rz_keys(j, cards[j.id], today) for j in found}
 
         picked = {f: (kwargs.get(f) or '').strip() if f in enabled else '' for f in FACETS}
@@ -221,6 +229,13 @@ class RizeCareers(HiringApplications):
             shown.sort(key=lambda j: cards[j.id]['posted'] or date.min, reverse=True)
         elif sort == 'az':
             shown.sort(key=lambda j: (j.name or '').lower())
+        elif pc and pc['sort'] != 'usual':
+            if pc['sort'] == 'newest':
+                shown.sort(key=lambda j: j.published_date or date.min, reverse=True)
+            elif pc['sort'] == 'place':
+                shown.sort(key=lambda j: cards[j.id]['where'].casefold())
+            else:
+                shown.sort(key=lambda j: (j.department_id.name or '').casefold())
 
         if pc and pc['layout'] == 'teams':
             shown.sort(key=lambda j: ((j.department_id.name or '').casefold(), j.department_id.id or 0))
@@ -242,10 +257,11 @@ class RizeCareers(HiringApplications):
         if search:
             chips.insert(0, {'label': '“%s”' % search, 'url': url(search='')})
 
+        step = (pc['per_page'] or max(1, len(shown))) if pc else PER_PAGE
         pager = website.pager(
             url='/jobs', url_args={k: v for k, v in {'search': search, **picked, **private, 'sort': sort}.items() if v},
-            total=len(shown), page=int(page or 1), step=PER_PAGE)
-        visible = env['hr.job'].sudo().browse([j.id for j in shown[pager['offset']:pager['offset'] + PER_PAGE]])
+            total=len(shown), page=int(page or 1), step=step)
+        visible = env['hr.job'].sudo().browse([j.id for j in shown[pager['offset']:pager['offset'] + step]])
 
         public = every.filtered('is_published')
         teams = {j.department_id.id for j in public if j.department_id}
@@ -256,7 +272,7 @@ class RizeCareers(HiringApplications):
 
         empty = env['hr.job']
         response = request.render('website_hr_recruitment.index', {
-            'pc': pc,
+            'pc': pc, 'legacy': legacy,
             # stock keys, kept so any other inherit of the stock template still renders
             'jobs': visible, 'pager': pager, 'search': fuzzy or search, 'search_count': len(shown),
             'country_id': False, 'department_id': empty.department_id, 'office_id': False,

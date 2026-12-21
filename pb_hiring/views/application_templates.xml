@@ -38,8 +38,8 @@
           <span class="pb-apply-eyebrow" t-esc="tx['done_eyebrow']"/>
           <h2 t-esc="done_title"/>
           <p class="pba-done-line" t-esc="done_line"/>
-          <h3 class="pba-next-h" t-esc="tx['next_title']"/>
-          <ol class="pba-next">
+          <h3 t-if="next_3" class="pba-next-h" t-esc="tx['next_title']"/>
+          <ol t-if="next_3" class="pba-next">
             <li><span>1</span><p t-esc="tx['next_1']"/></li>
             <li><span>2</span><p t-esc="tx['next_2']"/></li>
             <li><span>3</span><p t-esc="next_3"/></li>

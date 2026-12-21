@@ -34,7 +34,10 @@
 
   <template id="rz_footer" name="Rize footer">
     <footer class="rz-foot">
-      <t t-if="pc" t-call="pb_hiring.careers_links"/>
+      <t t-if="pc and rz_list" t-call="pb_hiring.careers_footer"/>
+      <t t-elif="pc and pc['links']" t-call="pb_hiring.careers_links">
+        <t t-set="pc" t-value="dict(pc, networks=[])"/>
+      </t>
       <span class="rz-foot__tag">Modernizing the world's most essential crop.</span>
       <a class="rz-foot__social" href="https://www.linkedin.com/company/rizefarm/" target="_blank" rel="noopener" aria-label="Rize on LinkedIn">
         <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'linkedin'"/></t>

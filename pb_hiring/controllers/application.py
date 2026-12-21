@@ -5,23 +5,28 @@ answer the page sends — files included — before a candidate exists.
 The page keeps a root `<main class="pb-apply">` because the Rize site frame
 (`rize_website.rz_application`) replaces exactly that node with its shell.
 """
-from datetime import timedelta
+import base64
+from datetime import date, timedelta
 import functools
 import re
+import secrets
 import time
+from types import SimpleNamespace
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 from markupsafe import Markup
 
 from odoo import fields, http
 from odoo.http import request
+from odoo.tools import email_normalize
 from odoo.tools.misc import format_date
 from odoo.modules.module import get_module_path
 from odoo.exceptions import UserError, ValidationError
 from ..models.careers_look import checked, present
 from odoo.addons.website_hr_recruitment.controllers.main import WebsiteHrRecruitment
-from ..models.forms_p2 import (COUNTRY_LANG, FILE_KINDS, FORM_LANGS, LANG_WORDS,
-                               _raw, lang_word)
+from ..models.form_seed_i18n import FORM_I18N
+from ..models.forms_p2 import (CONSENT_EN, COUNTRY_LANG, FILE_KINDS, FORM_LANGS, HARD_MAX_MB,
+                               LANG_WORDS, _check_file, _phone, _raw, lang_word)
 from ..models.channels_p7 import utm_record
 
 
@@ -138,7 +143,8 @@ class HiringApplications(WebsiteHrRecruitment):
         request.update_context(lang=lang)
         env = request.env
         draft = env['pb.hiring']._careers_rows(env.company, draft=True)
-        pc = self._prepare_look(present(checked(values, draft.content), lang))
+        previous = draft.content or env['pb.hiring']._careers_rows(env.company, latest=True).content
+        pc = self._prepare_look(present(checked(values, previous), lang))
         pc.update(preview=True, sample=True)
         rows = [
             dict(title=env._("Shop assistant"), team=env._("Sales"), type=env._("Full time"),
@@ -146,9 +152,48 @@ class HiringApplications(WebsiteHrRecruitment):
             dict(title=env._("Designer"), team=env._("Design"), type=env._("Part time"),
                  place=env._("Anywhere"), date=env._("Yesterday"), url='#'),
         ]
-        if pc['layout'] == 'teams':
-            rows.sort(key=lambda row: row['team'].casefold())
+        for row in rows:
+            row['is_new'] = pc['mark_new']
+        self._sort_rows(pc, rows)
+        self._sample_blocks(pc)
+        self._prepare_pool(pc)
         return self._render_sample(pc, rows)
+
+    @staticmethod
+    def _sort_rows(pc, rows):
+        # 'usual' preserves the website search result, including relevance.
+        if pc['sort'] == 'newest':
+            rows.sort(key=lambda r: r.get('posted') or date.min, reverse=True)
+        elif pc['sort'] in ('team', 'place'):
+            rows.sort(key=lambda r: r[pc['sort']].casefold())
+        if pc['layout'] == 'teams':
+            rows.sort(key=lambda r: r['team'].casefold())
+
+    @staticmethod
+    def _sample_blocks(pc):
+        # Populate only empty, enabled sections in the inert sample, after validation.
+        _t = request.env._
+        examples = {
+            'notice': dict(text=_t('We are hiring.')),
+            'stats': dict(items=[dict(number='12', label=_t('Teams')), dict(number='3', label=_t('Offices'))]),
+            'benefits': dict(title=_t('Why join us'), items=[
+                dict(title=_t('Time to learn'), text=_t('Choose a course each year.'))]),
+            'gallery': dict(title=_t('Life here'), photos=[
+                '/website_hr_recruitment/static/src/img/job_image_%s.jpg' % i for i in range(1, 6)]),
+            'quotes': dict(title=_t('What our people say'), items=[
+                dict(quote=_t('I learn something new every day.'), who=_t('A team member'))]),
+            'video': dict(title=_t('A day with our team')),
+            'steps': dict(title=_t('How we hire'), items=[
+                dict(title=_t('Apply'), text=_t('Send us your CV.'))]),
+            'places': dict(title=_t('Where we work'), items=[
+                dict(title=_t('Head office'), text=_t('City centre'))]),
+            'faq': dict(title=_t('Questions and answers'), items=[
+                dict(q=_t('Can I apply for two roles?'), a=_t('Yes. Send an application for each role.'))]),
+        }
+        for key in pc['order']:
+            for field, sample in examples.get(key, {}).items():
+                if not pc['blocks'][key][field]:
+                    pc['blocks'][key][field] = sample
 
     def _render_sample(self, pc, rows):
         env = request.env
@@ -166,10 +211,27 @@ class HiringApplications(WebsiteHrRecruitment):
         return self._prepare_look(page) if page else False
 
     def _careers_response(self, response, page):
-        if page and page['preview']:
+        if page and (page['preview'] or 'pool_token' in page):
             response.headers['Cache-Control'] = 'private, no-store'
+        if page and page['preview']:
             response.headers['X-Robots-Tag'] = 'noindex, nofollow'
         return response
+
+    @staticmethod
+    def _legacy_filters(kwargs):
+        legacy = {}
+        for key in ('country_id', 'office_id', 'department_id', 'contract_type_id'):
+            raw = str(kwargs.get(key, ''))
+            if raw.isascii() and raw.isdigit() and len(raw) <= 10:
+                legacy[key] = int(raw)
+        return legacy
+
+    @staticmethod
+    def _legacy_jobs(jobs, legacy):
+        for key, value in legacy.items():
+            field = {'country_id': 'address_id.country_id', 'office_id': 'address_id'}.get(key, key)
+            jobs = jobs.filtered_domain([(field, '=', value)])
+        return jobs
 
     @http.route()
     def jobs(self, **kwargs):
@@ -177,24 +239,19 @@ class HiringApplications(WebsiteHrRecruitment):
         pc = self._careers()
         if not pc:
             return super().jobs(**kwargs)
+        self._prepare_pool(pc)
         site = request.website
         picked = {k: str(kwargs.get(k) or '').strip()[:150] for k in pc['filters']}
         search = picked.get('search')
         # Start with the website's own search and only read public details of
         # published roles that accept applications on this website.
         _count, details, _fuzzy = site._search_with_fuzzy(
-            'jobs', search, limit=None, order='sequence, id desc',
-            options={'displayDescription': True, 'allowFuzzy': False})
+            'jobs', search, limit=None, order='is_published desc, sequence, no_of_recruitment desc',
+            options={'displayDescription': True, 'allowFuzzy': not kwargs.get('noFuzzy')})
         jobs, by_job = details[0].get('results', request.env['hr.job'])._pb_public_roles(site)
         # Old links use numeric keys. Keep them through search and paging.
-        legacy = {}
-        for key in ('country_id', 'office_id', 'department_id', 'contract_type_id'):
-            raw = str(kwargs.get(key, ''))
-            if raw.isascii() and raw.isdigit() and len(raw) <= 10:
-                legacy[key] = int(raw)
-        for key, value in legacy.items():
-            field = {'country_id': 'address_id.country_id', 'office_id': 'address_id'}.get(key, key)
-            jobs = jobs.filtered_domain([(field, '=', value)])
+        legacy = self._legacy_filters(kwargs)
+        jobs = self._legacy_jobs(jobs, legacy)
         # Public place names only. Never pass requests to the template.
         places = request.env['pb.hiring.requisition'].sudo().browse([r.id for r in by_job.values()])._pb_public_places()
         rows = []
@@ -212,15 +269,19 @@ class HiringApplications(WebsiteHrRecruitment):
         for key in choices:
             if picked.get(key):
                 rows = [r for r in rows if r[key] == picked[key]]
-        if pc['layout'] == 'teams':
-            rows.sort(key=lambda r: r['team'].casefold())
+        for row in rows:
+            row['is_new'] = bool(pc['mark_new'] and row['posted'] and 0 <= (today - row['posted']).days < 7)
+        self._sort_rows(pc, rows)
+        if kwargs.get('noFuzzy'):
+            legacy['noFuzzy'] = '1'
         args = {**picked, **legacy}
         if pc['preview']:
             args['careers_preview'] = '1'
-        pager = site.pager(url='/jobs', url_args=args, total=len(rows), page=kwargs.get('page', 1), step=20)
+        step = pc['per_page'] or max(1, len(rows))
+        pager = site.pager(url='/jobs', url_args=args, total=len(rows), page=kwargs.get('page', 1), step=step)
         start = pager['offset']
         response = request.render('pb_hiring.careers_list', {
-            'pc': pc, 'rows': rows[start:start + 20], 'pager': pager,
+            'pc': pc, 'rows': rows[start:start + step], 'pager': pager,
             'choices': choices, 'picked': picked, 'legacy': legacy,
             'labels': {'team': request.env._('Team'), 'place': request.env._('Place'),
                        'type': request.env._('Job type')},
@@ -444,10 +505,7 @@ class HiringApplications(WebsiteHrRecruitment):
                 values[fld.key + '[]'] = httpreq.form.getlist(fld.key)
         lang = request.env.lang if request.env.lang in FORM_LANGS else 'en_US'
         try:
-            if post.get('company_website') or not request.session.get('pb_application_opened'):
-                raise UserError(request.env._('Please open the application form and try again.'))
-            if time.time() - request.session.get('pb_application_last', 0) < 30:
-                raise UserError(request.env._('Your application is being processed. Please wait a moment before trying again.'))
+            self._check_submission(post, request.session.get('pb_application_opened'))
         except UserError as err:
             return self._pb_hiring_render(job, req, form, values, top_error=str(err))
         currency = (req._pb_application_currency() if req else job.company_id.currency_id).name or ''
@@ -478,6 +536,153 @@ class HiringApplications(WebsiteHrRecruitment):
             applicant = form._pb_make_applicant(job, req, clean, answers, uploads, lang, extra)
         request.session['pb_application_last'] = time.time()
         return self._pb_hiring_render(job, req, form, done=True, applicant=applicant)
+
+    def _pool_fields(self):
+        # Read just this site's default consent and CV policy. A preview must
+        # never seed templates or write anything in the visitor's company.
+        company = request.website.company_id
+        forms = request.env['pb.hiring.form'].sudo()
+        form = forms.search([('company_id', '=', company.id), ('is_template', '=', True),
+                             ('is_default', '=', True)], limit=1)
+        if not form or not form.consent_text:
+            sentence = FORM_I18N.get(CONSENT_EN, {}).get(request.env.lang, CONSENT_EN)
+            consent = forms.new({'company_id': company.id, 'consent_text': sentence})
+        else:
+            consent = form
+        cv = form.field_ids.filtered(lambda f: f.kind == 'cv')[:1]
+        if not cv:
+            cv = forms.env['pb.hiring.form.field'].new({'kind': 'cv', 'file_kinds': 'pdf,doc', 'max_mb': 5})
+        return consent, cv
+
+    def _prepare_pool(self, pc):
+        if not pc or 'pool' not in pc['order']:
+            return
+        form, cv = self._pool_fields()
+        kinds, suffixes = cv._pb_accept()
+        pc['consent'] = form._pb_consent_sentence(form.company_id)
+        pc['accept'] = ','.join('.' + s for s in suffixes)
+        pc['hint'] = request.env._('%(kinds)s · up to %(mb)s MB',
+                                   kinds=', '.join(FILE_KINDS[k][1] for k in kinds),
+                                   mb=min(cv.max_mb or 5, HARD_MAX_MB))
+        pc['pool_action'] = '#'
+        if not pc['preview']:
+            site = request.website
+            scope = [site.id, site.company_id.id]
+            opened = request.session.get('pb_pool_opened') or {}
+            if request.httprequest.method == 'GET':
+                opened = dict(scope=scope, time=time.time(), token=(
+                    opened.get('token') if opened.get('scope') == scope else secrets.token_urlsafe(24)))
+                request.session['pb_pool_opened'] = opened
+            pc['pool_token'] = opened.get('token', '') if opened.get('scope') == scope else ''
+            pc['pool_action'] = self._pb_lang_url(request.env.lang, '/hiring/pool') + '#pool'
+
+    def _check_submission(self, post, opened, pool=False):
+        if post.get('company_website') or not opened:
+            if pool:
+                raise UserError(request.env._('Please open the careers page again and send your CV once more.'))
+            raise UserError(request.env._('Please open the application form and try again.'))
+        if time.time() - request.session.get('pb_application_last', 0) < 30:
+            if pool:
+                raise UserError(request.env._('Please wait before sending your CV again.'))
+            raise UserError(request.env._('Your application is being processed. Please wait a moment before trying again.'))
+
+    @http.route('/hiring/pool', type='http', auth='public', website=True, methods=['POST'], csrf=True)
+    def pb_hiring_pool_submit(self, **post):
+        site = request.website
+        env = request.env
+        pc = self._careers()
+        if (not pc or pc['preview'] or 'pool' not in pc['order'] or post.get('careers_preview')
+                or request.httprequest.args.get('careers_preview')):
+            return request.not_found()
+        opened = request.session.get('pb_pool_opened') or {}
+        data = request.httprequest.form
+        valid = (opened.get('scope') == [site.id, site.company_id.id] and opened.get('token')
+                 and data.get('pool_token') == opened['token'] and opened.get('time'))
+        clean = {}
+        try:
+            self._check_submission(data, valid, pool=True)
+            form, cv = self._pool_fields()
+            company = form.company_id
+            clean = {k: data.get(k, '').strip() for k in ('name', 'email', 'phone', 'message')}
+            if (not clean['name'] or any(len(clean[k]) > limit or '\x00' in clean[k]
+                    for k, limit in [('name', 150), ('email', 254), ('phone', 50), ('message', 2000)])):
+                raise UserError(env._('Check your name and contact details.'))
+            email = email_normalize(clean['email'])
+            if not email:
+                raise UserError(env._('Enter an email address like name@example.com.'))
+            if clean['phone'] and _phone(clean['phone'], False) is False:
+                raise UserError(env._('This does not look like a phone number.'))
+            if data.get('consent') != '1' or not form._pb_consent_sentence(company):
+                raise UserError(env._('Tick the box to agree before you send.'))
+            files = request.httprequest.files.getlist('cv')
+            if len(files) != 1 or not files[0].filename:
+                raise UserError(env._('Choose one CV file.'))
+            problem, blob, mime = _check_file(env, cv, files[0])
+            if problem:
+                raise UserError(problem)
+            with env.cr.savepoint():
+                env['pb.hiring.pool.limit']._claim(site.company_id.id, request.httprequest.remote_addr, email)
+                self._save_pool_cv(company, form, clean, files[0].filename[:200], blob, mime)
+        except UserError as error:
+            response = self.jobs()
+            response.qcontext['pc'].update(pool_error=str(error), entered=clean)
+            if not valid:
+                response.status_code = 400
+            response.headers['Cache-Control'] = 'private, no-store'
+            return response
+        request.session['pb_application_last'] = time.time()
+        request.session.pop('pb_pool_opened', None)
+        # The receipt holds no applicant data and cannot cross website boundaries.
+        request.session['pb_pool_received'] = [site.id, company.id]
+        return request.redirect(self._pb_lang_url(env.lang, '/hiring/pool/thanks'), code=303, local=True)
+
+    @http.route('/hiring/pool/thanks', type='http', auth='public', website=True, methods=['GET'], sitemap=False)
+    def pb_hiring_pool_thanks(self, **kw):
+        site = request.website
+        company = site.company_id
+        if request.session.get('pb_pool_received') != [site.id, company.id]:
+            return request.redirect('/jobs', local=True)
+        env = request.env
+        pc = self._careers()
+        if not pc or pc['preview'] or 'pool' not in pc['order']:
+            return request.redirect('/jobs', local=True)
+        response = request.render('pb_hiring.application_journey', {
+            'pc': pc, 'job': SimpleNamespace(name=pc['blocks']['pool']['title']),
+            'brand': company._hiring_brand(), 'intro': '', 'done': True, 'preview': False,
+            'pills': [], 'lang': env.lang, 'draft_key': '', 'tx': chrome(env), 'ic': ic,
+            'done_title': env._('Thank you.'),
+            'done_line': env._('The hiring team has your CV. They can contact you when a role fits.'),
+            'next_3': '',
+        })
+        response.headers['Cache-Control'] = 'private, no-store'
+        return response
+
+    def _save_pool_cv(self, company, form, clean, filename, blob, mime):
+        env = request.env
+        attribution = request.session.get('pb_hiring_attribution') or {}
+        # Only the validated public fields and website company can enter the
+        # role-free applicant and its private attachment. No receipt email.
+        applicants = env['hr.applicant'].sudo().with_context(
+            {}, lang=env.lang, tracking_disable=True, mail_create_nosubscribe=True,
+            mail_notify_force_send=False).with_company(company)
+        source = utm_record(env, 'utm.source', 'Careers page')
+        channel = env['pb.hiring.channel']._for_source(company, source)
+        applicant = applicants.create({
+            'company_id': company.id, 'job_id': False, 'department_id': False, 'user_id': False,
+            'partner_name': clean['name'], 'email_from': clean['email'], 'partner_phone': clean['phone'],
+            'pb_motivation': clean['message'], 'source_id': source.id, 'pb_channel_id': channel.id,
+            'pb_first_touch': attribution.get('first', {}), 'pb_application_touch': attribution.get('latest', {}),
+            'pb_lang': env.lang if env.lang in FORM_LANGS else 'en_US',
+            'pb_consent_on': fields.Datetime.now(), 'pb_consent_text': form._pb_consent_sentence(company),
+            'pb_form_answers': dict(clean, cv={'files': [filename]}),
+        })
+        applicant.env['ir.attachment'].create({
+            'name': filename, 'datas': base64.b64encode(blob), 'mimetype': mime, 'public': False,
+            'res_model': 'hr.applicant', 'res_id': applicant.id, 'pb_form_key': 'cv'})
+        duplicate = applicant._pb_find_duplicate()
+        if duplicate:
+            applicant.write({'pb_possible_duplicate_id': duplicate.id})
+        applicant._pb_keep_in_touch()
 
     # ------------------------------------------------------------ preview
     @http.route('/hiring/preview/<int:form_id>', type='http', auth='user', website=True,

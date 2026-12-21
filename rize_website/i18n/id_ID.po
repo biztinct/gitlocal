@@ -7,16 +7,25 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_careers_search
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "<option value=\"\">All locations</option>"
 msgstr "<option value=\"\">Semua lokasi</option>"
 
 #. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_careers_search
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "<span class=\"rz-cx-search__label\">What</span>"
 msgstr "<span class=\"rz-cx-search__label\">Cari apa</span>"
 
 #. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_careers_search
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "<span class=\"rz-cx-search__label\">Where</span>"
 msgstr "<span class=\"rz-cx-search__label\">Di mana</span>"
@@ -103,6 +112,7 @@ msgstr "Jenis pekerjaan"
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "Location"
 msgstr "Lokasi"
 
@@ -223,6 +233,9 @@ msgid "Role, team or skill"
 msgstr "Posisi, tim, atau keterampilan"
 
 #. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_careers_search
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "Search"
 msgstr "Cari"
@@ -276,6 +289,7 @@ msgstr "Sekitar lima menit. Tidak perlu akun."
 #. odoo-python
 #: code:addons/rize_website/controllers/careers.py:0
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_job_detail
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "Team"
 msgstr "Tim"
 
@@ -520,3 +534,24 @@ msgstr "Air dan tanah"
 #: model_terms:ir.ui.view,arch_db:rize_website.rz_jobs_index
 msgid "Farming that saves water and protects the land for the next generation."
 msgstr "Pertanian yang menghemat air dan menjaga lahan untuk generasi berikutnya."
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_careers_search
+msgid "What"
+msgstr "Pekerjaan"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_careers_search
+msgid "Where"
+msgstr "Lokasi"
+
+#. module: rize_website
+#. odoo-python
+#: code:addons/rize_website/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:rize_website.rz_careers_search
+msgid "All locations"
+msgstr "Semua lokasi"

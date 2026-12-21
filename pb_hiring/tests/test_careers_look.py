@@ -1,6 +1,7 @@
 """RIZECALL P5. Publication boundaries, safe choices and Open a role coverage."""
 import base64
 import io
+from datetime import timedelta
 import random
 import re
 from pathlib import Path
@@ -9,6 +10,7 @@ from unittest.mock import patch
 from lxml import etree
 from PIL import Image
 
+from odoo import fields
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.exceptions import AccessError, ValidationError
 from odoo.http import Response
@@ -268,6 +270,22 @@ class TestCareersLook(TransactionCase):
                 self.assertEqual(data['legacy'], {key: value})
                 self.assertTrue(data['rows'])
                 self.assertFalse(run(controllers[0], 8, **{key: '99999999'})[1]['rows'])
+
+            # The same numeric links survive custom page sizes on either site.
+            today = fields.Date.context_today(site)
+            jobs.write({'published_date': today - timedelta(days=7)})
+            jobs[0].write({'published_date': today - timedelta(days=6)})
+            for size, page, count in [(10, 7, 4), (0, 1, 64)]:
+                ui = self.lead.careers_editor()
+                self.lead.careers_save(self.co.id, ui['revision'], 'publish',
+                                       dict(ui['values'], per_page=size, mark_new=True))
+                for controller in controllers:
+                    data = run(controller, 64, department_id=str(dept.id), page=page)[1]
+                    self.assertEqual(data['legacy'], {'department_id': dept.id})
+                    self.assertEqual(len(data['rows'] if 'rows' in data else data['jobs']), count)
+                    if not size:
+                        cards = data['rows'] if 'rows' in data else list(data['rz_cards'].values())
+                        self.assertEqual(sum(r['is_new'] for r in cards), 1)
 
     def test_rize_filters_and_preview_links(self):
         index = self.env.ref('rize_website.rz_jobs_index', raise_if_not_found=False)

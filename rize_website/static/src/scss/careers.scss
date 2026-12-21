@@ -1134,3 +1134,44 @@ $rz-gutter: clamp(1.1rem, 5vw, 4rem);
         .rz-cx-job__side { align-items: start; }
     }
 }
+
+// The search bar floats over the board only while those two sections touch.
+#wrap.rz-site[data-careers] {
+    &:has(.rz-main > :first-child:not(.rz-cx-hero)) > .rz-nav { position: relative; }
+    .rz-main > .pc-menu { padding-inline: $rz-gutter; }
+    .rz-cx-board.rz-detached {
+        padding-top: 2rem;
+        .rz-cx-search { margin-bottom: 2rem; }
+    }
+    .rz-cx-board > h2 { margin: 0 auto 1.5rem; max-width: 1180px; }
+    .rz-cx-board.pc-gap-tight { padding-bottom: 1rem; }
+    .rz-cx-board.pc-align-centre {
+        .rz-cx-job { flex-direction: column; align-items: center; }
+        .rz-cx-job__top, .rz-cx-meta { justify-content: center; }
+    }
+    .rz-cx-board.pc-gap-airy { padding-bottom: 6rem; }
+    .rz-cx-hero[data-align=centre] {
+        .rz-cx-hero__inner { text-align: center; }
+        .rz-cx-hero__title, .rz-cx-hero__sub { margin-inline: auto; }
+        .rz-cx-stats { justify-content: center; }
+    }
+    .rz-cx-hero[data-height=short] { min-height: 0; }
+    .rz-cx-hero[data-height=tall] { min-height: 100vh; }
+    .rz-cx-hero[data-head=large] .rz-cx-hero__title { font-size: clamp(2.6rem, 7vw, 6rem); }
+    .rz-cx-hero[data-look=colour] .rz-cx-hero__photo {
+        background: var(--pc-main);
+        &::before { display: none; }
+    }
+    @media (min-width: 761px) {
+        .rz-cx-hero[data-look=side] {
+            background: var(--pc-dark);
+            .rz-cx-hero__photo { left: 58%; }
+            .rz-cx-hero__photo::after { display: none; }
+            .rz-cx-hero__inner { padding-right: 45%; }
+        }
+    }
+    .rz-btn, .rz-btn.rz-btn--gold, .rz-cx-search button.rz-btn.rz-cx-search__go {
+        border-radius: var(--pc-button-radius);
+    }
+    .rz-cx-hero__inner .rz-btn.rz-btn--gold { margin-top: 1rem; color: var(--pc-on-button) !important; }
+}

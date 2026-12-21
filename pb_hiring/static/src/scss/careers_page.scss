@@ -113,3 +113,113 @@
     }
     :focus-visible { outline: 2px solid var(--pc-main); outline-offset: 3px; }
 }
+
+// List-page sections inherit checked page tokens or override them locally.
+#wrap[data-careers] {
+    .pc-button, .pc-job .pc-button { border-radius: var(--pc-button-radius); max-width: 100%; white-space: normal; }
+    .pc-menu {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 0;
+        > :first-child { margin: 0 auto 0 0; }
+        a { color: var(--pc-main); font-weight: 600; text-decoration: underline; }
+    }
+    #notice.pc-notice {
+        padding: .9rem 5%; text-align: center; background: var(--pc-main);
+        h2 { margin: 0; font-size: 1rem; color: var(--pc-on-main) !important; }
+    }
+    .pc-align-centre { text-align: center; }
+    .pc-photo-left img { order: -1; }
+    .pc-hero {
+        position: relative; isolation: isolate; border-radius: var(--pc-radius);
+        &.pc-height-short { padding-block: .5rem; }
+        &.pc-height-tall { padding-block: 5rem; }
+        &.pc-head-large h1 { font-size: clamp(30px, 5cqw, 64px); }
+        &.pc-hero-photo, &.pc-hero-colour {
+            padding-inline: 5%; background: var(--pc-main); overflow: hidden;
+            h1, p { color: var(--pc-on-main) !important; }
+            .pc-button { border-color: var(--pc-on-main) !important; outline-color: var(--pc-on-main); }
+        }
+        &.pc-hero-photo {
+            background: var(--pc-dark);
+            .pc-banner, &::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+            &::before { content: ""; background: rgba(0, 0, 0, .76); z-index: -1; }
+            h1, p { color: var(--pc-on-dark) !important; }
+            .pc-button { border-color: var(--pc-on-dark) !important; outline-color: var(--pc-on-dark); }
+        }
+    }
+    .pc-section {
+        background: var(--pc-bg); color: var(--pc-ink); min-width: 0;
+        &:where(:not(.pc-about):not(.pc-roles)) { padding: 2.5rem 5%; }
+        &.pc-gap-tight:not(.rz-cx-board) { padding-block: 1rem; }
+        &.pc-gap-airy:not(.rz-cx-board) { padding-block: 4.5rem; }
+        &.pc-head-large > h2, &.pc-head-large > div > h2 { font-size: clamp(26px, 3vw, 38px); }
+        &:where(:not(.pc-roles):not(.pc-about)) {
+            h2, h3, summary, figcaption { color: var(--pc-main); font-weight: 700; }
+            h2 { margin: 0 0 1rem; font-size: 1.5rem; }
+            h3 { margin: 0; font-size: 1.1rem; }
+            p, blockquote, figure, figcaption { margin: 0; white-space: pre-line; }
+            p, figcaption { margin-top: .6rem; }
+        }
+        :focus-visible { outline: 2px solid var(--pc-main); outline-offset: 3px; }
+    }
+    .pc-grid, .pc-pictures {
+        display: grid; gap: 1rem; padding: 0; margin: 0; list-style: none;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        li { min-width: 0; }
+    }
+    .pc-grid li {
+        padding: 1.25rem; border-radius: var(--pc-radius);
+        border: 1px solid color-mix(in srgb, var(--pc-ink) 25%, transparent);
+    }
+    .pc-stats .pc-grid, .pc-steps .pc-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .pc-stats strong { display: block; font-size: 2rem; line-height: 1.25; }
+    .pc-pictures {
+        grid-auto-rows: clamp(110px, 14vw, 205px);
+        li { border-radius: var(--pc-radius); overflow: hidden; background: color-mix(in srgb, var(--pc-main) 12%, transparent); }
+        img { width: 100%; height: 100%; object-fit: cover; }
+        &.pc-pictures-row { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
+        &.pc-pictures-mosaic li:first-child { grid-column: span 2; grid-row: span 2; }
+    }
+    .pc-faq details {
+        padding-block: 1rem; border-bottom: 1px solid color-mix(in srgb, var(--pc-ink) 25%, transparent);
+        summary { cursor: pointer; }
+    }
+    .pc-video {
+        iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; border-radius: var(--pc-radius); }
+        button.pc-button span { margin-right: .6em; color: inherit !important; }
+    }
+    .pc-pool {
+        form {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem;
+            max-width: 720px; text-align: left; margin: 1.5rem auto 0;
+        }
+        label { display: grid; min-width: 0; gap: .4rem; align-content: start; font-weight: 600; }
+        input, textarea {
+            background: var(--pc-bg); color: var(--pc-ink); padding: .65rem; min-width: 0; width: 100%;
+            border: 1px solid var(--pc-main); border-radius: var(--pc-radius);
+        }
+        .pc-wide { grid-column: 1 / -1; }
+        .pc-consent { display: flex; align-items: start; gap: .75rem; font-weight: 400; }
+        input[type=checkbox] { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--pc-main); }
+        button { justify-self: start; }
+        &.pc-align-centre button { justify-self: center; }
+        [role=alert] { font-weight: 700; }
+    }
+    .pc-section.pc-roles:not(.rz-cx-board) {
+        &.pc-gap-tight { padding-block: 0; }
+        &.pc-gap-tight .pc-filters { margin-block: .5rem; }
+        &.pc-align-centre .pc-job { flex-direction: column; align-items: center; }
+        &.pc-align-centre .pc-facts { justify-content: center; }
+    }
+    .pc-list { list-style: none; margin: 0; padding: 0; }
+    .pc-list > li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+    .pc-job .pc-new { display: inline-block; font-size: .8rem; border: 1px solid currentColor; border-radius: 2em; padding: .2em .6em; }
+    @media (max-width: 760px) {
+        .pc-grid, .pc-pictures, .pc-stats .pc-grid, .pc-steps .pc-grid, .pc-pictures.pc-pictures-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .pc-pool form, .pc-benefits .pc-grid, .pc-quotes .pc-grid, .pc-steps .pc-grid { grid-template-columns: minmax(0, 1fr); }
+        .pc-hero, .pc-about { flex-direction: column; align-items: stretch; gap: 1rem; }
+        .pc-banner, .pc-about img { width: 100%; }
+        .pc-job { flex-wrap: wrap; }
+    }
+}

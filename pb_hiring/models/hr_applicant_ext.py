@@ -18,10 +18,47 @@ import logging
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.translate import get_translation
 
 from .hiring_common import P_CANDIDATE_MAIL, SCREEN_TAGS, as_id, flag, leg
 
 _logger = logging.getLogger(__name__)
+
+
+class HrTalentPool(models.Model):
+    _inherit = 'hr.talent.pool'
+
+    pb_keep_in_touch = fields.Boolean('Company contact pool', copy=False, groups='base.group_system')
+    _one_contact_pool = models.UniqueIndex('(company_id) WHERE pb_keep_in_touch')
+
+    @api.model
+    def _pb_company_pool(self, company):
+        """The company and marker identify the pool even after a rename."""
+        pools = self.with_context(active_test=False)
+        domain = [('company_id', '=', company.id)]
+        pool = pools.search(domain + [('pb_keep_in_touch', '=', True)], limit=1)
+        if pool:
+            return pool
+
+        # One-time adoption: before the marker existed, the only identifier
+        # was the generated title. Inspect all stored language variants for
+        # this company, independent of the current visitor's language.
+        from .forms_p2 import _raw
+        candidates = pools.search(domain, order='active desc, id')
+        if candidates:
+            source = 'Worth keeping in touch with — %s'
+            languages = {'en_US', 'vi_VN', 'id_ID'} | {code for code, _name in self.env['res.lang'].get_installed()}
+            names = {get_translation('pb_hiring', lang, source, (company.name or '',)) for lang in languages}
+            titles = _raw(candidates, 'name')
+            for candidate in candidates:
+                if names.intersection((titles.get(candidate.id) or {}).values()):
+                    candidate.pb_keep_in_touch = True
+                    return candidate
+        return self.create({
+            'name': _('Worth keeping in touch with — %s', company.name or ''),
+            'company_id': company.id, 'pb_keep_in_touch': True,
+            'pool_manager': self.env.user.id if self.env.user._is_internal() else False,
+        })
 
 
 class HrApplicant(models.Model):
@@ -141,15 +178,10 @@ class HrApplicant(models.Model):
     def _pb_keep_in_touch(self):
         """Into the company's own talent pool, made once and named plainly."""
         self.ensure_one()
-        Pool = self.env['hr.talent.pool'].sudo()
+        # Only use the applicant's own company. The public CV route has no
+        # general access to pools, candidate membership or the activity log.
         company = self.company_id or self.env.company
-        name = _('Worth keeping in touch with — %s', company.name or '')
-        # RECRUIT P4: by company as well as by name — two companies whose
-        # names render the same sentence must never share one pool.
-        pool = Pool.search([('name', '=', name), ('company_id', '=', company.id)],
-                           limit=1)
-        if not pool:
-            pool = Pool.create({'name': name, 'company_id': company.id})
+        pool = self.env['hr.talent.pool'].sudo()._pb_company_pool(company)
         self.sudo().write({'talent_pool_ids': [(4, pool.id)]})
         self.sudo().message_post(body=_(
             "Added to “%s” so they are not lost.", pool.name))

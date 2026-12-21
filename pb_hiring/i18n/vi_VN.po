@@ -278,6 +278,9 @@ msgstr "Người trực thay"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_menu
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_banner
 #: code:addons/pb_hiring/models/filters_w3.py:0
 #: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
 #. odoo-javascript
@@ -2376,6 +2379,8 @@ msgstr "Chỉ đội tuyển dụng của vị trí này xem được hồ sơ c
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Preview — nothing is sent from this page."
 msgstr "Bản xem trước — trang này không gửi gì cả."
@@ -2647,6 +2652,7 @@ msgstr "Số này không giống số điện thoại ở %s. Hãy ghi kèm mã 
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 #: code:addons/pb_hiring/models/forms_p2.py:0
 msgid "This does not look like a phone number."
 msgstr "Số này không giống số điện thoại."
@@ -7969,6 +7975,7 @@ msgstr "nên đường dẫn này chưa mở ra gì. Hãy đăng vị trí lên 
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
 #: code:addons/pb_hiring/models/channels_p7.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_role_channel__state__posted
@@ -11545,6 +11552,8 @@ msgstr "Hồ sơ"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 #: code:addons/pb_hiring/static/src/js/hiring_privacy_p4.js:0
 #: code:addons/pb_hiring/models/facade_p4.py:0
 #: code:addons/pb_hiring/models/forms_p2.py:0
@@ -16569,6 +16578,8 @@ msgstr "Còn thiếu %(n)s %(word)s: %(names)s. Vẫn gửi lời mời nếu b�
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/models/offer.py:0
 #: code:addons/pb_hiring/models/requisition.py:0
 msgid "New"
@@ -20071,6 +20082,8 @@ msgstr "Một vị trí cho đơn vị tuyển dụng"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 #: code:addons/pb_hiring/models/forms_p2.py:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate_quick
 msgid "Full name"
@@ -20078,6 +20091,8 @@ msgstr "Họ và tên"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 #: code:addons/pb_hiring/models/forms_p2.py:0
 #: code:addons/pb_hiring/models/role_studio.py:0
 msgid "Email address"
@@ -21228,6 +21243,7 @@ msgstr "Cần chú ý"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/filters_w3.py:0
+#: code:addons/pb_hiring/models/careers_look.py:0
 msgid "Newest first"
 msgstr "Mới nhất trước"
 
@@ -36793,6 +36809,8 @@ msgid "Who was asked"
 msgstr "Người được hỏi"
 
 #. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_why
 msgid "Why join us"
 msgstr "Lý do gia nhập"
@@ -43064,6 +43082,7 @@ msgstr "Dừng gửi khi gộp đơn"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "<option value=\"\">All</option>"
@@ -43071,6 +43090,7 @@ msgstr "<option value=\"\">Tất cả</option>"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "<option value=\"\">Any time</option>"
@@ -43078,6 +43098,7 @@ msgstr "<option value=\"\">Mọi lúc</option>"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "<span class=\"pc-button\">View role</span>"
@@ -43092,6 +43113,7 @@ msgstr "Chỉ cần vài dòng hoặc đính kèm bản mô tả công việc c�
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_menu
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/views/careers_templates.xml:0
@@ -43416,6 +43438,7 @@ msgstr "Chưa đăng thay đổi nào."
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "No open roles match. Try again later or change your search."
@@ -43454,6 +43477,7 @@ msgstr "Trang ban đầu"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "Other teams"
@@ -43467,6 +43491,7 @@ msgstr "Lịch sử trang"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "Past 30 days"
@@ -43474,6 +43499,7 @@ msgstr "30 ngày qua"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "Past 7 days"
@@ -43547,6 +43573,7 @@ msgstr "Lưu bản nháp để xem như khách truy cập."
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
@@ -43575,6 +43602,7 @@ msgstr "Hiện trên mỗi vị trí"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "Show roles"
@@ -43655,7 +43683,10 @@ msgid "Use this version"
 msgstr "Dùng phiên bản này"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "View role"
 msgstr "Xem vị trí"
@@ -43891,3 +43922,268 @@ msgstr "Đây là các vị trí mẫu. Lưu bản nháp để xem toàn bộ tr
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Open the website for this company to see the preview."
 msgstr "Mở trang web của công ty này để xem trước."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Add the English words too."
+msgstr "Hãy thêm cả nội dung tiếng Anh."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Use smaller pictures. Together they must be under 6 MB."
+msgstr "Hãy dùng ảnh nhỏ hơn. Tổng dung lượng phải dưới 6 MB."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Add an item to each section you show, or hide it."
+msgstr "Thêm một mục vào mỗi phần bạn hiển thị hoặc ẩn phần đó."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Please wait before sending your CV again."
+msgstr "Vui lòng đợi trước khi gửi lại CV."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Add a photo or hide the photo section."
+msgstr "Thêm ảnh hoặc ẩn phần ảnh."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Add a YouTube or Vimeo link or hide the video."
+msgstr "Thêm liên kết YouTube hoặc Vimeo hoặc ẩn video."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "The hiring team has your CV. They can contact you when a role fits."
+msgstr "Nhóm tuyển dụng đã nhận được CV của bạn. Họ có thể liên hệ khi có vị trí phù hợp."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "We are hiring."
+msgstr "Chúng tôi đang tuyển dụng."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Life here"
+msgstr "Cuộc sống tại đây"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "What our people say"
+msgstr "Nhân viên nói gì"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "A day with our team"
+msgstr "Một ngày cùng nhóm chúng tôi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "How we hire"
+msgstr "Cách chúng tôi tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Where we work"
+msgstr "Nơi chúng tôi làm việc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Questions and answers"
+msgstr "Câu hỏi và trả lời"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Check your name and contact details."
+msgstr "Kiểm tra tên và thông tin liên hệ của bạn."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Choose one CV file."
+msgstr "Chọn một tệp CV."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Teams"
+msgstr "Các nhóm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Offices"
+msgstr "Văn phòng"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Time to learn"
+msgstr "Thời gian học tập"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Choose a course each year."
+msgstr "Chọn một khóa học mỗi năm."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "I learn something new every day."
+msgstr "Mỗi ngày tôi đều học được điều mới."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "A team member"
+msgstr "Một thành viên trong nhóm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Apply"
+msgstr "Ứng tuyển"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Send us your CV."
+msgstr "Gửi CV cho chúng tôi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Head office"
+msgstr "Trụ sở chính"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Can I apply for two roles?"
+msgstr "Tôi có thể ứng tuyển hai vị trí không?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Yes. Send an application for each role."
+msgstr "Có. Hãy gửi đơn riêng cho từng vị trí."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Send my CV"
+msgstr "Gửi CV của tôi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "No role for you yet?"
+msgstr "Chưa có vị trí phù hợp?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_stats
+msgid "Our company in numbers"
+msgstr "Công ty chúng tôi qua các con số"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
+msgid "Phone number (optional)"
+msgstr "Số điện thoại (không bắt buộc)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
+msgid "Message (optional)"
+msgstr "Lời nhắn (không bắt buộc)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_footer
+msgid "Links"
+msgstr "Liên kết"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
+msgid "All"
+msgstr "Tất cả"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
+msgid "Any time"
+msgstr "Mọi lúc"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Usual order"
+msgstr "Thứ tự thông thường"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "By team"
+msgstr "Theo nhóm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "By place"
+msgstr "Theo địa điểm"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Please open the careers page again and send your CV once more."
+msgstr "Vui lòng mở lại trang tuyển dụng và gửi lại CV."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "We cannot take more CVs today. Please try again tomorrow."
+msgstr "Hôm nay chúng tôi không thể nhận thêm CV. Vui lòng thử lại vào ngày mai."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Too many CVs were sent from here. Please try again in an hour."
+msgstr "Đã có quá nhiều CV được gửi từ đây. Vui lòng thử lại sau một giờ."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "You have sent three CVs today. Please try again tomorrow."
+msgstr "Hôm nay bạn đã gửi ba CV. Vui lòng thử lại vào ngày mai."
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_talent_pool__pb_keep_in_touch
+msgid "Company contact pool"
+msgstr "Nhóm ứng viên cần giữ liên lạc của công ty"

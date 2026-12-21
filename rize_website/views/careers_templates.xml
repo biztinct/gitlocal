@@ -18,6 +18,38 @@
     Priority 90 so these replacements apply after every stock inherit.
   -->
 
+  <template id="rz_careers_search">
+    <form t-if="rz_any_roles and (not pc or 'search' in pc['filters'] or rz_where_opts)" action="/jobs#find" method="get" class="rz-cx-search" role="search">
+      <input t-foreach="legacy or {}" t-as="key" type="hidden" t-att-name="key" t-att-value="legacy[key]"/>
+      <input t-if="pc and pc['preview']" type="hidden" name="careers_preview" value="1"/>
+      <label t-if="not pc or 'search' in pc['filters']" class="rz-cx-search__field rz-cx-search__field--what">
+        <span class="rz-cx-search__label">What</span>
+        <span class="rz-cx-search__control">
+          <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'search'"/></t>
+          <input type="search" name="search" t-att-value="search or ''" t-att-placeholder="rz_search_hint" autocomplete="off"/>
+        </span>
+      </label>
+      <label t-if="rz_where_opts" class="rz-cx-search__field">
+        <span class="rz-cx-search__label">Where</span>
+        <span class="rz-cx-search__control">
+          <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t>
+          <select name="where">
+            <option value="">All locations</option>
+            <option t-foreach="rz_where_opts" t-as="o" t-att-value="o['value']"
+                    t-att-selected="'selected' if rz_picked['where'] == o['value'] else None">
+              <t t-esc="o['label']"/> (<t t-esc="o['count']"/>)
+            </option>
+          </select>
+        </span>
+      </label>
+      <t t-foreach="['team', 'type', 'posted']" t-as="keep">
+        <input t-if="rz_picked[keep]" type="hidden" t-att-name="keep" t-att-value="rz_picked[keep]"/>
+      </t>
+      <input t-if="rz_sort" type="hidden" name="sort" t-att-value="rz_sort"/>
+      <button type="submit" class="rz-btn rz-btn--gold rz-cx-search__go">Search</button>
+    </form>
+  </template>
+
   <!-- ============================ JOBS LIST ============================ -->
   <template id="rz_jobs_index" inherit_id="website_hr_recruitment.index" priority="90" name="Rize open roles">
     <xpath expr="//div[@id='wrap']" position="before">
@@ -28,15 +60,25 @@
         <t t-set="rz_active" t-value="'jobs'"/>
         <t t-set="rz_variant" t-value="'photo'"/>
 
+        <t t-set="rz_list" t-value="True"/>
+        <t t-set="parts" t-value="pc['order'] if pc else ['banner', 'roles', 'footer']"/>
+        <t t-set="adjacent" t-value="'banner' in parts and parts.index('roles') == parts.index('banner') + 1"/>
+        <t t-foreach="parts" t-as="part">
+          <t t-if="pc and part_index == (1 if 'notice' in parts else 0)" t-call="pb_hiring.careers_menu"/>
+          <t t-if="pc and part not in ('banner', 'roles', 'footer')" t-call="pb_hiring.careers_section"/>
+
         <!-- ~~~ Hero: the photograph, Rize's own words, the search bar ~~~ -->
-        <section t-attf-class="rz-cx-hero #{'' if rz_where_opts else 'rz-cx-hero--solo'}">
-          <div class="rz-cx-hero__photo" aria-hidden="true"><img t-if="pc and pc['banner']" t-att-src="pc['banner']" alt=""/></div>
+        <section t-if="part == 'banner'" t-att-id="'banner' if pc else None" t-att-data-pc-section="'banner' if pc else None" t-attf-class="rz-cx-hero #{'' if rz_where_opts else 'rz-cx-hero--solo'}"
+                 t-att-data-look="pc and pc['banner_look'] or None" t-att-data-align="pc and pc['banner_align'] or None"
+                 t-att-data-height="pc and pc['banner_height'] or None" t-att-data-head="pc and pc['head'] or None">
+          <div class="rz-cx-hero__photo" aria-hidden="true"><img t-if="pc and pc['banner'] and pc['banner_look'] != 'colour'" t-att-src="pc['banner']" alt=""/></div>
           <div class="rz-cx-hero__inner">
             <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span>Real work, real impact</span>
             <h1 t-if="pc and pc['heading'] and not pc.get('default_heading')" class="rz-cx-hero__title" t-esc="pc['heading']"/>
             <h1 t-else="" class="rz-cx-hero__title">Modernizing the world's most <span class="rz-gold-text">essential crop.</span></h1>
             <p t-if="pc and pc['line'] and not pc.get('default_line')" class="rz-cx-hero__sub" t-esc="pc['line']"/>
             <p t-else="" class="rz-cx-hero__sub">We're building the infrastructure for future-proof farming — affordable finance, AI-driven agronomy and market access that boost farmer incomes while preserving our planet's water and soil.</p>
+            <a t-if="pc and pc['banner_button']" class="rz-btn rz-btn--gold" href="#roles" t-esc="pc['banner_button']"/>
             <ul t-if="rz_stats['roles']" class="rz-cx-stats">
               <li><strong t-esc="rz_stats['roles']"/> open <t t-if="rz_stats['roles'] == 1">role</t><t t-else="">roles</t></li>
               <li t-if="rz_stats['teams'] &gt; 1 and (not pc or 'team' in pc['facts'])"><strong t-esc="rz_stats['teams']"/> teams</li>
@@ -44,38 +86,16 @@
             </ul>
           </div>
 
-          <form t-if="rz_any_roles and (not pc or 'search' in pc['filters'] or rz_where_opts)" action="/jobs#find" method="get" class="rz-cx-search" role="search">
-            <input t-if="pc and pc['preview']" type="hidden" name="careers_preview" value="1"/>
-            <label t-if="not pc or 'search' in pc['filters']" class="rz-cx-search__field rz-cx-search__field--what">
-              <span class="rz-cx-search__label">What</span>
-              <span class="rz-cx-search__control">
-                <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'search'"/></t>
-                <input type="search" name="search" t-att-value="search or ''" t-att-placeholder="rz_search_hint" autocomplete="off"/>
-              </span>
-            </label>
-            <label t-if="rz_where_opts" class="rz-cx-search__field">
-              <span class="rz-cx-search__label">Where</span>
-              <span class="rz-cx-search__control">
-                <t t-call="rize_website.rz_icon"><t t-set="i" t-value="'pin'"/></t>
-                <select name="where">
-                  <option value="">All locations</option>
-                  <option t-foreach="rz_where_opts" t-as="o" t-att-value="o['value']"
-                          t-att-selected="'selected' if rz_picked['where'] == o['value'] else None">
-                    <t t-esc="o['label']"/> (<t t-esc="o['count']"/>)
-                  </option>
-                </select>
-              </span>
-            </label>
-            <t t-foreach="['team', 'type', 'posted']" t-as="keep">
-              <input t-if="rz_picked[keep]" type="hidden" t-att-name="keep" t-att-value="rz_picked[keep]"/>
-            </t>
-            <input t-if="rz_sort" type="hidden" name="sort" t-att-value="rz_sort"/>
-            <button type="submit" class="rz-btn rz-btn--gold rz-cx-search__go">Search</button>
-          </form>
+          <t t-if="not pc or adjacent" t-call="rize_website.rz_careers_search"/>
         </section>
 
         <!-- ~~~ The board: filters on the left, roles on the right ~~~ -->
-        <section class="rz-cx-board" id="roles" aria-label="Open roles">
+        <section t-if="part == 'roles'" id="roles" t-att-data-pc-section="'roles' if pc else None" aria-label="Open roles"
+                 t-att-class="'rz-cx-board' + (' ' + pc['section_class']['roles'] if pc else '') + ('' if adjacent else ' rz-detached')"
+                 t-att-style="pc and pc['section_css']['roles'] or None">
+          <h1 t-if="'banner' not in parts" t-esc="pc['roles_title'] or additional_title"/>
+          <h2 t-elif="pc and pc['roles_title']" t-esc="pc['roles_title']"/>
+          <t t-if="pc and not adjacent" t-call="rize_website.rz_careers_search"/>
           <t t-if="rz_any_roles">
             <div t-attf-class="rz-cx-board__grid #{'' if rz_facets else 'rz-cx-board__grid--solo'}">
 
@@ -121,8 +141,13 @@
                   </p>
                   <nav t-if="rz_total &gt; 1" class="rz-cx-sort" aria-label="Sort roles">
                     <span>Sort</span>
-                    <a t-att-href="rz_url(sort='') + '#find'" t-attf-class="#{'is-on' if not rz_sort else ''}" rel="nofollow">Best match</a>
-                    <a t-att-href="rz_url(sort='new') + '#find'" t-attf-class="#{'is-on' if rz_sort == 'new' else ''}" rel="nofollow">Newest</a>
+                    <t t-set="configured_sort" t-value="pc['sort'] if pc else 'usual'"/>
+                    <a t-if="configured_sort == 'usual'" t-att-href="rz_url(sort='') + '#find'" t-attf-class="#{'is-on' if not rz_sort else ''}" rel="nofollow">Best match</a>
+                    <a t-elif="configured_sort != 'newest'" t-att-href="rz_url(sort='') + '#find'" t-attf-class="#{'is-on' if not rz_sort else ''}" rel="nofollow">
+                      <t t-if="configured_sort == 'team'">Team</t>
+                      <t t-else="">Location</t>
+                    </a>
+                    <a t-att-href="rz_url(sort='new') + '#find'" t-attf-class="#{'is-on' if rz_sort == 'new' or (not rz_sort and configured_sort == 'newest') else ''}" rel="nofollow">Newest</a>
                     <a t-att-href="rz_url(sort='az') + '#find'" t-attf-class="#{'is-on' if rz_sort == 'az' else ''}" rel="nofollow">A–Z</a>
                   </nav>
                 </div>
@@ -147,7 +172,7 @@
                       <div class="rz-cx-job__main">
                         <div class="rz-cx-job__top">
                           <span t-if="not pc or 'team' in pc['facts']" class="rz-cx-job__team" t-esc="j.department_id.name or 'Rize'"/>
-                          <span t-if="c['is_new'] and j.website_published and (not pc or 'date' in pc['facts'])" class="rz-cx-badge">New</span>
+                          <span t-if="c['is_new'] and j.website_published and (not pc or not pc.get('legacy') or 'date' in pc['facts'])" class="rz-cx-badge">New</span>
                           <span t-if="not j.website_published" class="rz-cx-badge rz-cx-badge--muted">Not public yet</span>
                         </div>
                         <h2 class="rz-cx-job__title" t-esc="j.name"/>
@@ -180,6 +205,7 @@
             </div>
           </t>
 
+          <div t-elif="pc and pc['empty']" class="rz-cx-empty rz-cx-empty--none"><p t-esc="pc['empty']"/></div>
           <div t-else="" class="rz-cx-empty rz-cx-empty--none">
             <span class="rz-cx-empty__icon"><t t-call="rize_website.rz_icon"><t t-set="i" t-value="'sprout'"/></t></span>
             <h2>No open roles right now</h2>
@@ -191,6 +217,7 @@
           </div>
         </section>
 
+        </t>
         <!-- After a search, filter or sort (links end in #find) land on the
              search bar + results. #find names no element on purpose: the
              browser's and the website's own anchor jumps both land wrong here
@@ -208,15 +235,14 @@
             var board = document.getElementById('roles');
             setTimeout(function () {
               var top = board.getBoundingClientRect().top + window.scrollY;
-              if (bar) { if (hero) { top = hero.getBoundingClientRect().top + window.scrollY + bar.offsetTop; } }
+              if (bar &amp;&amp; hero &amp;&amp; hero.contains(bar)) { top = hero.getBoundingClientRect().top + window.scrollY + bar.offsetTop; }
               window.scrollTo({top: top - 16, behavior: 'instant'});
             }, 60);
           });
         </script>
 
         <!-- ~~~ How hiring works ~~~ -->
-        <t t-if="pc" t-call="pb_hiring.careers_about"/>
-        <section class="rz-cx-band rz-cx-how" aria-labelledby="rz-how">
+        <section t-if="'steps' not in parts" class="rz-cx-band rz-cx-how" aria-labelledby="rz-how">
           <div class="rz-cx-band__head">
             <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span>No surprises</span>
             <h2 id="rz-how">How hiring works at Rize</h2>
@@ -245,6 +271,7 @@
           </ol>
         </section>
 
+        <t t-if="not pc or parts == ['banner', 'roles', 'about', 'footer']">
         <!-- ~~~ What you would help build (Rize's own mission, in their words) ~~~ -->
         <section class="rz-cx-band rz-cx-why" aria-labelledby="rz-why">
           <div class="rz-cx-band__head">
@@ -289,6 +316,7 @@
             </div>
           </div>
         </section>
+        </t>
       </t>
     </xpath>
   </template>

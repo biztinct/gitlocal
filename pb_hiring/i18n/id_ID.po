@@ -155,6 +155,8 @@ msgstr "Hanya tim rekrutmen untuk peran ini yang melihat lamaran Anda."
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Preview — nothing is sent from this page."
 msgstr "Pratinjau — tidak ada yang dikirim dari halaman ini."
@@ -426,6 +428,7 @@ msgstr "Ini tidak terlihat seperti nomor telepon di %s. Sertakan kode negara, mi
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 #: code:addons/pb_hiring/models/forms_p2.py:0
 msgid "This does not look like a phone number."
 msgstr "Ini tidak terlihat seperti nomor telepon."
@@ -2441,6 +2444,8 @@ msgstr "Profil"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 #: code:addons/pb_hiring/models/facade_f2.py:0
 #. odoo-javascript
 #: code:addons/pb_hiring/models/facade_p4.py:0
@@ -6598,6 +6603,8 @@ msgstr "Jawaban panjang"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 #: code:addons/pb_hiring/models/role_studio.py:0
 #: code:addons/pb_hiring/models/forms_p2.py:0
 msgid "Email address"
@@ -9051,6 +9058,9 @@ msgstr "Buka untuk kandidat kapan pun Anda siap"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_menu
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_banner
 #: code:addons/pb_hiring/models/filters_w3.py:0
 #: code:addons/pb_hiring/static/src/js/hiring_board.js:0
 #: code:addons/pb_hiring/static/src/js/hiring_hub.js:0
@@ -11441,6 +11451,8 @@ msgstr "Dari email seminggu sebelum mulai kerja"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 #: code:addons/pb_hiring/models/forms_p2.py:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.premium_candidate_quick
 msgid "Full name"
@@ -12179,6 +12191,8 @@ msgstr "Kewarganegaraan"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/models/offer.py:0
 #: code:addons/pb_hiring/models/requisition.py:0
 msgid "New"
@@ -12187,6 +12201,7 @@ msgstr "Baru"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/filters_w3.py:0
+#: code:addons/pb_hiring/models/careers_look.py:0
 msgid "Newest first"
 msgstr "Terbaru dulu"
 
@@ -12716,6 +12731,7 @@ msgstr "Setelah tawaran"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/models/channels_p7.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_role_channel__state__posted
@@ -26429,6 +26445,8 @@ msgid "Who runs it"
 msgstr "Siapa yang menangani"
 
 #. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_why
 msgid "Why join us"
 msgstr "Alasan bergabung"
@@ -42941,6 +42959,7 @@ msgstr "Dihentikan saat lamaran digabung"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "<option value=\"\">All</option>"
@@ -42948,6 +42967,7 @@ msgstr "<option value=\"\">Semua</option>"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "<option value=\"\">Any time</option>"
@@ -42955,6 +42975,7 @@ msgstr "<option value=\"\">Kapan saja</option>"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "<span class=\"pc-button\">View role</span>"
@@ -42969,6 +42990,7 @@ msgstr "Cukup tulis beberapa baris atau lampirkan deskripsi pekerjaan yang sudah
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_menu
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/views/careers_templates.xml:0
@@ -43293,6 +43315,7 @@ msgstr "Belum ada perubahan yang diterbitkan."
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "No open roles match. Try again later or change your search."
@@ -43331,6 +43354,7 @@ msgstr "Halaman asli"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "Other teams"
@@ -43344,6 +43368,7 @@ msgstr "Riwayat halaman"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "Past 30 days"
@@ -43351,6 +43376,7 @@ msgstr "30 hari terakhir"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "Past 7 days"
@@ -43424,6 +43450,7 @@ msgstr "Simpan draf untuk melihatnya sebagai pengunjung."
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
@@ -43452,6 +43479,7 @@ msgstr "Tampilkan di tiap posisi"
 
 #. module: pb_hiring
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_list
 msgid "Show roles"
@@ -43539,7 +43567,10 @@ msgid "Use this version"
 msgstr "Gunakan versi ini"
 
 #. module: pb_hiring
+#. odoo-python
 #. odoo-javascript
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "View role"
 msgstr "Lihat posisi"
@@ -43775,3 +43806,268 @@ msgstr "Ini contoh lowongan. Simpan draf untuk melihat halaman lengkap. Hanya ti
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Open the website for this company to see the preview."
 msgstr "Buka situs perusahaan ini untuk melihat pratinjau."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Add the English words too."
+msgstr "Tambahkan juga teks bahasa Inggris."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Use smaller pictures. Together they must be under 6 MB."
+msgstr "Gunakan gambar yang lebih kecil. Ukuran total harus di bawah 6 MB."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Add an item to each section you show, or hide it."
+msgstr "Tambahkan satu item ke setiap bagian yang ditampilkan atau sembunyikan bagian itu."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Please wait before sending your CV again."
+msgstr "Harap tunggu sebelum mengirim CV lagi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Add a photo or hide the photo section."
+msgstr "Tambahkan foto atau sembunyikan bagian foto."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Add a YouTube or Vimeo link or hide the video."
+msgstr "Tambahkan tautan YouTube atau Vimeo atau sembunyikan video."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "The hiring team has your CV. They can contact you when a role fits."
+msgstr "Tim rekrutmen sudah menerima CV Anda. Mereka dapat menghubungi Anda jika ada posisi yang cocok."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "We are hiring."
+msgstr "Kami sedang membuka lowongan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Life here"
+msgstr "Kehidupan di sini"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "What our people say"
+msgstr "Kata tim kami"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "A day with our team"
+msgstr "Sehari bersama tim kami"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "How we hire"
+msgstr "Cara kami merekrut"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Where we work"
+msgstr "Tempat kami bekerja"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Questions and answers"
+msgstr "Tanya jawab"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Check your name and contact details."
+msgstr "Periksa nama dan detail kontak Anda."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Choose one CV file."
+msgstr "Pilih satu berkas CV."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Teams"
+msgstr "Tim"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Offices"
+msgstr "Kantor"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Time to learn"
+msgstr "Waktu untuk belajar"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Choose a course each year."
+msgstr "Pilih satu kursus setiap tahun."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "I learn something new every day."
+msgstr "Saya belajar hal baru setiap hari."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "A team member"
+msgstr "Seorang anggota tim"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Apply"
+msgstr "Lamar"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Send us your CV."
+msgstr "Kirim CV Anda kepada kami."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Head office"
+msgstr "Kantor pusat"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Can I apply for two roles?"
+msgstr "Bolehkah saya melamar dua posisi?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Yes. Send an application for each role."
+msgstr "Boleh. Kirim lamaran untuk setiap posisi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Send my CV"
+msgstr "Kirim CV saya"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "No role for you yet?"
+msgstr "Belum ada posisi yang cocok?"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_stats
+msgid "Our company in numbers"
+msgstr "Perusahaan kami dalam angka"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
+msgid "Phone number (optional)"
+msgstr "Nomor telepon (opsional)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
+msgid "Message (optional)"
+msgstr "Pesan (opsional)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_footer
+msgid "Links"
+msgstr "Tautan"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
+msgid "All"
+msgstr "Semua"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/views/careers_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
+msgid "Any time"
+msgstr "Kapan saja"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Usual order"
+msgstr "Urutan biasa"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "By team"
+msgstr "Menurut tim"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "By place"
+msgstr "Menurut lokasi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Please open the careers page again and send your CV once more."
+msgstr "Silakan buka kembali halaman karier dan kirim ulang CV Anda."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "We cannot take more CVs today. Please try again tomorrow."
+msgstr "Kami tidak dapat menerima CV lagi hari ini. Silakan coba lagi besok."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Too many CVs were sent from here. Please try again in an hour."
+msgstr "Terlalu banyak CV yang dikirim dari sini. Silakan coba lagi dalam satu jam."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "You have sent three CVs today. Please try again tomorrow."
+msgstr "Anda sudah mengirim tiga CV hari ini. Silakan coba lagi besok."
+
+#. module: pb_hiring
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_hiring.field_hr_talent_pool__pb_keep_in_touch
+msgid "Company contact pool"
+msgstr "Kelompok kandidat yang ingin dihubungi perusahaan"
