@@ -2391,7 +2391,16 @@ function calendarView(group) {
         weekday: wide ? "short" : "narrow",
         timeZone: "UTC",
       });
-  let h = `<div class="gridwrap"><table class="cgrid" style="min-width:${240 + ds.length * (wide ? 84 : 36)}px"><thead><tr><th class="nm" scope="col">${t("Employee", "Nhân viên")}</th>${ds.map((k) => `<th scope="col" class="${k === today() ? "tod" : ""}"><button type="button" onclick="setDay('${k}')" aria-label="${t("Show", "Xem")} ${date(k, true)}" title="${date(k, true)}">${wd(k)}<b>${Number(k.slice(-2))}</b></button></th>`).join("")}</tr></thead><tbody>`;
+  const legend = `<div class="glegend">${[
+    ["yes", t("Confirmed ✓", "Đã xác nhận ✓")],
+    ["ready", t("Ready to confirm", "Sẵn sàng xác nhận")],
+    ["check", t("Needs review !", "Cần xem !")],
+    ["wait", t("Waiting …", "Đang chờ …")],
+    ["none", t("No shift", "Không có ca")],
+  ]
+    .map(([k, l]) => `<span><i class="cell c-${k}"></i>${l}</span>`)
+    .join("")}<span class="gnote">${t("Click a square to open the day. Click a date to see that day as a list.", "Chọn một ô để mở ngày đó. Chọn một ngày để xem dạng danh sách.")}</span></div>`;
+  let h = `${legend}<div class="gridwrap"><table class="cgrid" style="min-width:${240 + ds.length * (wide ? 84 : 36)}px"><thead><tr><th class="nm" scope="col">${t("Employee", "Nhân viên")}</th>${ds.map((k) => `<th scope="col" class="${k === today() ? "tod" : ""}"><button type="button" onclick="setDay('${k}')" aria-label="${t("Show", "Xem")} ${date(k, true)}" title="${date(k, true)}">${wd(k)}<b>${Number(k.slice(-2))}</b></button></th>`).join("")}</tr></thead><tbody>`;
   for (const p of all.slice(0, sheetLimit)) {
     const name = esc(p.r.name);
     h += `<tr><th class="nm" scope="row"><span class="emp">${avatar(p.r.name)}<span><b>${name}</b><small>${esc([p.r.code, p.r.dep].filter(Boolean).join(" · "))}</small></span></span></th>`;
@@ -2411,15 +2420,7 @@ function calendarView(group) {
     }
     h += "</tr>";
   }
-  h += `</tbody></table></div><div class="glegend">${[
-    ["yes", t("Confirmed ✓", "Đã xác nhận ✓")],
-    ["ready", t("Ready to confirm", "Sẵn sàng xác nhận")],
-    ["check", t("Needs review !", "Cần xem !")],
-    ["wait", t("Waiting …", "Đang chờ …")],
-    ["none", t("No shift", "Không có ca")],
-  ]
-    .map(([k, l]) => `<span><i class="cell c-${k}"></i>${l}</span>`)
-    .join("")}<span class="gnote">${t("Click a square to open the day. Click a date to see that day as a list.", "Chọn một ô để mở ngày đó. Chọn một ngày để xem dạng danh sách.")}</span></div>${all.length > sheetLimit ? `<div class="dayfoot">${sheetLimit} / ${all.length} ${t("people", "người")}${btn(t("Show 50 more", "Xem thêm 50"), "sheetLimit+=50;drawBoard()", "btn sm")}</div>` : ""}`;
+  h += `</tbody></table></div>${all.length > sheetLimit ? `<div class="dayfoot">${sheetLimit} / ${all.length} ${t("people", "người")}${btn(t("Show 50 more", "Xem thêm 50"), "sheetLimit+=50;drawBoard()", "btn sm")}</div>` : ""}`;
   return h;
 }
 function recurring() {

@@ -65,6 +65,11 @@
           </div>
 
           <!-- empty day -->
+          <div class="pbdy-legend pbdy-legend--top" aria-hidden="true" t-if="state.data.rows.length">
+            <span><i class="lg-sh"/>Shift</span><span><i class="lg-w"/>Worked</span><span><i class="lg-ot"/>Overtime</span>
+            <span><i class="lg-night"/>Night hours</span><span><i class="lg-late"/>Late or left early</span>
+          </div>
+
           <div class="pbdy-state" t-if="!state.data.rows.length">
             <t t-out="ic('calendar', 24)"/>
             <b>Nobody on this day</b>
@@ -176,10 +181,8 @@
             </div>
           </div>
 
-          <div class="pbdy-legend" aria-hidden="true">
-            <span><i class="lg-sh"/>Shift</span><span><i class="lg-w"/>Worked</span><span><i class="lg-ot"/>Overtime</span>
-            <span><i class="lg-night"/>Night hours</span><span><i class="lg-late"/>Late or left early</span>
-            <span class="pbdy-keys" t-if="!isPerson"><kbd>←</kbd> <kbd>→</kbd> day before / after · <kbd>/</kbd> find · <kbd>Esc</kbd> close</span>
+          <div class="pbdy-legend" aria-hidden="true" t-if="!isPerson">
+            <span class="pbdy-keys"><kbd>←</kbd> <kbd>→</kbd> day before / after · <kbd>/</kbd> find · <kbd>Esc</kbd> close</span>
           </div>
         </t>
       </div>

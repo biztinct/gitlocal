@@ -225,3 +225,6 @@ $pbdy-cols: minmax(150px, 1.25fr) 136px 72px 76px minmax(140px, 2fr) 50px 58px 1
 @media (prefers-reduced-motion: reduce) {
     .pbdy .pbdy-skel__row i, .pbdy .pbdy-more { animation: none; }
 }
+
+// Colour key sits above the rows (owner, 21 Dec 2026).
+.pbdy-legend.pbdy-legend--top { margin: 0 2px 10px; }

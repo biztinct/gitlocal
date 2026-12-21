@@ -75,6 +75,7 @@
           <t t-out="ic('calendar', 24)"/><b>Nobody to show</b><span>Change the period or the filters above.</span>
         </div>
         <t t-else="">
+        <div class="pbtr-legend" aria-hidden="true"><span t-foreach="legend" t-as="k" t-key="k_index"><t t-if="k.cls === 'fx'"><span class="pbtr-fix is-key"><t t-out="ic('triangleAlert', 12)"/>Fix</span></t><i t-else="" t-att-class="k.cls"/><t t-esc="k.label"/></span></div>
         <div class="pbtr-scrolltools"><button class="pbim-btn outline" aria-label="Scroll dates left" t-on-click="() => this.scrollStep(-1)"><t t-out="ic('chevronLeft')"/></button><input type="range" min="0" max="100" value="0" t-ref="slider" t-on-input="scrollTo" aria-label="Scroll through dates"/><button class="pbim-btn outline" aria-label="Scroll dates right" t-on-click="() => this.scrollStep(1)"><t t-out="ic('chevron')"/></button></div>
         <div class="pbtr-scroll" t-ref="scroll" t-on-scroll="onScroll" tabindex="0" aria-label="Employee hours grid; scroll horizontally for all dates" t-att-aria-busy="state.busy ? 'true' : 'false'"
              t-att-class="{'is-overall': isOverall, 'is-busy': state.busy}">
@@ -115,7 +116,6 @@
               <div t-else="" t-foreach="t.values" t-as="x" t-key="x.key" class="pbtr-tl"><span t-esc="x.label"/><b t-esc="x.text"/></div>
             </td></tr></tfoot></table>
         </div>
-        <div class="pbtr-legend" aria-hidden="true"><span t-foreach="legend" t-as="k" t-key="k_index"><t t-if="k.cls === 'fx'"><span class="pbtr-fix is-key"><t t-out="ic('triangleAlert', 12)"/>Fix</span></t><i t-else="" t-att-class="k.cls"/><t t-esc="k.label"/></span></div>
         <div class="pbtr-pagination"><span><t t-esc="state.data.count ? state.offset+1 : 0"/>–<t t-esc="pageEnd"/> of <t t-esc="state.data.count"/> employees · Totals and export include all matches</span><button class="pbim-btn outline" t-att-disabled="!state.offset" t-on-click="() => this.page(-1)">Previous</button><button class="pbim-btn outline" t-att-disabled="state.offset+100 >= state.data.count" t-on-click="() => this.page(1)">Next</button></div>
         </t>
       </t>
