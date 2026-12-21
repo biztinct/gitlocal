@@ -56,8 +56,9 @@ ITEM_LIMITS = dict(stats=4, benefits=6, gallery=6, quotes=3, steps=5, places=6, 
 ITEM_FIELDS = dict(stats=dict(number=12, label=40), quotes=dict(quote=240, who=80),
                    faq=dict(q=160, a=600), **{k: dict(title=60, text=140)
                                               for k in ('benefits', 'steps', 'places')})
-BLOCK_FIELDS = {k: dict(title=80) for k in ('benefits', 'quotes', 'steps', 'places', 'faq', 'gallery', 'video')}
+BLOCK_FIELDS = {k: dict(title=80) for k in ('stats', 'benefits', 'quotes', 'steps', 'places', 'faq', 'gallery', 'video')}
 BLOCK_FIELDS.update(notice=dict(text=160), pool=dict(title=80, text=300, button=40))
+PHOTO_ALT_LIMIT = 120
 TOTAL_BYTES = 6 * 1024 * 1024
 OLD_KEYS = frozenset('main button background font corners layout facts filters logo banner photo heading line about links'.split())
 
@@ -83,9 +84,16 @@ def defaults():
 
 
 def upgrade(content, starting=None):
-    """Only persisted P5 snapshots may omit the new keys. Never repair an incoming save."""
+    """Adapt trusted snapshots without mutating the stored draft or history."""
     if content and set(content) == OLD_KEYS:
         return {**(starting or defaults()), **content}
+    if content and 'blocks' in content:
+        blocks = content['blocks']
+        stats, gallery = blocks['stats'], blocks['gallery']
+        if 'title' not in stats or any(isinstance(p, str) for p in gallery['photos']):
+            photos = [dict(image=p, alt={}) if isinstance(p, str) else p for p in gallery['photos']]
+            return dict(content, blocks=dict(blocks, stats={'title': {}, **stats},
+                                             gallery=dict(gallery, photos=photos)))
     return content
 
 
@@ -95,7 +103,7 @@ def editor_choices():
                 options=dict(OPTIONS, facts=FACTS, filters=FILTERS, gallery=GALLERY, social=SOCIAL,
                              styles=STYLE_OPTIONS, languages=LANGS),
                 limits=dict(items=ITEM_LIMITS, texts=TEXT_LIMITS, blocks=BLOCK_FIELDS, fields=ITEM_FIELDS,
-                            links=3, label=60, url=500, image_bytes=LIMIT, total_bytes=TOTAL_BYTES,
+                            links=3, label=60, alt=PHOTO_ALT_LIMIT, url=500, image_bytes=LIMIT, total_bytes=TOTAL_BYTES,
                             sizes=dict(IMAGES, gallery=(1280, 1280))))
 
 
@@ -159,11 +167,13 @@ def _link(row):
     url = row['url']
     if not isinstance(url, str) or len(url) > 500 or re.search(r'[\s\x00-\x1f<>"\\]', url):
         raise ValueError
+    label = _texts(row['label'], 60)
+    if not url and not any(label.values()):
+        return None
     parsed = urlsplit(url)
     if (parsed.scheme != 'https' or not parsed.hostname or parsed.username is not None
             or not re.fullmatch(r'[a-zA-Z0-9.-]+', parsed.hostname) or parsed.port == 0):
         raise ValueError
-    label = _texts(row['label'], 60)
     if not label['en']:
         raise ValueError
     return dict(url=url, label=label)
@@ -241,7 +251,8 @@ def _blocks(values, previous, publish):
         shown = publish and key in values['order']
         out = result[key] = {}
         for name, limit in BLOCK_FIELDS.get(key, {}).items():
-            out[name] = _texts(block[name], limit, required=shown and (key != 'pool' or name != 'text'))
+            required = shown and (key, name) not in (('stats', 'title'), ('pool', 'text'))
+            out[name] = _texts(block[name], limit, required=required)
         if key in ITEM_FIELDS:
             out['items'] = []
             for item in _list(block['items'], ITEM_LIMITS[key]):
@@ -249,20 +260,32 @@ def _blocks(values, previous, publish):
                 row = {}
                 for name, limit in ITEM_FIELDS[key].items():
                     if name == 'number':
-                        row[name] = _texts({'en': item[name]}, limit, required=shown)['en']
+                        row[name] = _texts({'en': item[name]}, limit)['en']
                     else:
-                        row[name] = _texts(item[name], limit, required=shown)
+                        row[name] = _texts(item[name], limit)
+                filled = [v if k == 'number' else v['en'] for k, v in row.items()]
+                if not any(filled):
+                    continue
+                if shown and not all(filled):
+                    raise ValidationError(_("Finish the row or remove it before putting the page live."))
                 out['items'].append(row)
             if shown and not out['items']:
                 raise ValidationError(_("Add an item to each section you show, or hide it."))
         elif key == 'gallery':
             out.update(_options(block, {'look': GALLERY}))
-            old = previous['blocks'][key]['photos'] if previous else []
+            old = {p['image'] for p in previous['blocks'][key]['photos']} if previous else set()
             photos = _list(block['photos'], ITEM_LIMITS[key])
-            # Only exact matches in the trusted snapshot may skip the encoder.
-            out['photos'] = [value if isinstance(value, str) and value in old
-                             else _picture(value, (1280, 1280), None) for value in photos]
-            if (shown and not photos) or not all(out['photos']):
+            out['photos'] = []
+            for photo in photos:
+                _exact(photo, {'image', 'alt'})
+                image = photo['image']
+                # Reordering or changing a description does not require re-encoding.
+                if not isinstance(image, str) or image not in old:
+                    image = _picture(image, (1280, 1280), None)
+                if not image:
+                    raise ValueError
+                out['photos'].append(dict(image=image, alt=_texts(photo['alt'], PHOTO_ALT_LIMIT)))
+            if shown and not photos:
                 raise ValidationError(_("Add a photo or hide the photo section."))
         elif key == 'video':
             out['url'] = ''
@@ -297,7 +320,7 @@ def checked(values, previous=None, publish=False):
         for key, limit in TEXT_LIMITS.items():
             prior = previous.get(key) if previous and key in OLD_KEYS else None
             result[key] = _texts(values[key], limit, previous=prior)
-        result['links'] = [_link(row) for row in _list(values['links'], 3)]
+        result['links'] = [link for row in _list(values['links'], 3) if (link := _link(row))]
         _exact(values['social'], SOCIAL)
         result['social'] = {}
         for key, url in values['social'].items():
@@ -314,7 +337,7 @@ def checked(values, previous=None, publish=False):
         result['blocks'] = _blocks(values, previous, publish)
         for key, size in IMAGES.items():
             result[key] = _picture(values[key], size, previous and previous[key])
-        pictures = [result[k] for k in IMAGES] + result['blocks']['gallery']['photos']
+        pictures = [result[k] for k in IMAGES] + [p['image'] for p in result['blocks']['gallery']['photos']]
         # Canonical WebP data URLs. Count raw bytes without decoding each image again.
         payloads = (p.partition(',')[2] for p in pictures if p)
         if sum(len(p) // 4 * 3 - p.count('=') for p in payloads) >= TOTAL_BYTES:
@@ -393,6 +416,8 @@ def present(values, lang):
         if key in ITEM_FIELDS:
             out['items'] = [{k: v if k == 'number' else local(v) for k, v in item.items()}
                             for item in block['items']]
+        if key == 'gallery':
+            out['photos'] = [dict(image=p['image'], alt=local(p['alt'])) for p in block['photos']]
         if key == 'video':
             out['player'], out['code'] = video_id(block['url']) if block['url'] else ('', '')
     result['show_about'] = 'about' in values['order'] and bool(
@@ -421,30 +446,35 @@ class PoolLimit(models.TransientModel):
     _transient_max_hours = 25  # keep a full rolling day between vacuum runs
     fingerprint = fields.Char(required=True)
     hits = fields.Json()
-    _address = models.Constraint('unique(fingerprint)', 'Please wait before sending your CV again.')
+    _address = models.Constraint('unique(fingerprint)', 'We could not take your CV just now. Please try again later.')
 
     @api.model
     def _next_hits(self, kind, hits, now):
         seconds, maximum = {'company': (86400, 200), 'ip': (3600, 5), 'email': (86400, 3)}[kind]
         recent = [stamp for stamp in hits if stamp > now - seconds]
-        if kind != 'company' and recent and now - recent[-1] < 30:
-            raise ValidationError(_("Please wait before sending your CV again."))
-        if len(recent) >= maximum:
+        waiting = kind != 'company' and recent and now - recent[-1] < 30
+        if waiting or len(recent) >= maximum:
             if kind == 'company':
                 raise ValidationError(_("We cannot take more CVs today. Please try again tomorrow."))
-            if kind == 'ip':
-                raise ValidationError(_("Too many CVs were sent from here. Please try again in an hour."))
-            raise ValidationError(_("You have sent three CVs today. Please try again tomorrow."))
+            raise ValidationError(_("We could not take your CV just now. Please try again later."))
         return recent + [now]
 
     @api.model
-    def _claim(self, company_id, address, email):
+    def _claim(self, company_id, address, email, receipt=None):
+        # Count tagged aliases together without changing the applicant's email.
+        local, _separator, domain = email.lower().rpartition('@')
+        mailbox = local.partition('+')[0] + '@' + domain
+        keys = [('company', ''), ('ip', address), ('email', mailbox)]
+        if receipt:
+            # Two concurrent requests may both have read the pre-submit session.
+            # The second must see the first receipt before it uses any quota.
+            keys.insert(0, ('receipt', receipt))
         # Lock in a consistent order across workers. If any quota is full,
-        # undo all three reservations. The caller also rolls them back if
+        # undo the receipt and all quotas. The caller also rolls them back if
         # creating the applicant or storing the file fails.
         with self.env.cr.savepoint(flush=False):
             now = unix_time()
-            for kind, value in [('company', ''), ('ip', address), ('email', email.casefold())]:
+            for kind, value in keys:
                 key = hashlib.sha256(f'{company_id}:{kind}:{value}'.encode()).hexdigest()
                 self.env.cr.execute("""
                     INSERT INTO pb_hiring_pool_limit (fingerprint, create_date, write_date)
@@ -453,9 +483,15 @@ class PoolLimit(models.TransientModel):
                     RETURNING id, hits
                 """, [key])
                 row_id, hits = self.env.cr.fetchone()
-                updated = self._next_hits(kind, hits or [], now)
+                if kind == 'receipt':
+                    if hits and now - hits[-1] < 30:
+                        return False
+                    updated = [now]
+                else:
+                    updated = self._next_hits(kind, hits or [], now)
                 self.env.cr.execute("UPDATE pb_hiring_pool_limit SET hits = %s::jsonb WHERE id = %s",
                                     [json.dumps(updated), row_id])
+        return True
 
 
 class CareersVersion(models.Model):
@@ -493,6 +529,10 @@ class HiringCareers(models.AbstractModel):
     def _careers_defaults(self):
         return defaults()
 
+    def _careers_menu_available(self):
+        """Sites with their own header can opt out of the extra menu."""
+        return True
+
     def _careers_rows(self, company, draft=False, latest=False):
         # Private snapshots, always restricted to the current company or website.
         return self.env['pb.hiring.careers.version'].sudo().search(
@@ -513,7 +553,7 @@ class HiringCareers(models.AbstractModel):
             return False
         # Only a real draft disables sending and carries the flag to other pages.
         content = upgrade(row.content, self._careers_defaults())
-        return dict(present(content, lang), preview=preview, legacy=set(row.content) == OLD_KEYS)
+        return dict(present(content, lang), preview=preview)
 
     @api.model
     def careers_editor(self):
@@ -526,7 +566,7 @@ class HiringCareers(models.AbstractModel):
         saved = upgrade(draft.content, starting)
         live = upgrade(current.content, starting)
         return {
-            **editor_choices(),
+            **editor_choices(), 'menu_available': self._careers_menu_available(),
             'sort_labels': {'usual': _('Usual order'), 'newest': _('Newest first'),
                             'team': _('By team'), 'place': _('By place')},
             # Relative to the signed-in origin, including private clone ports.

@@ -29969,6 +29969,7 @@ msgstr "Loại của ngoại lệ hoạt động trên bản ghi."
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Unsaved changes"
 msgstr "Thay đổi chưa lưu"
 
@@ -36703,7 +36704,9 @@ msgid "Started on"
 msgstr "Ngày bắt đầu"
 
 #. module: pb_hiring
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_run__stay_key
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Stay"
 msgstr "Ở lại"
 
@@ -43359,12 +43362,6 @@ msgstr "Ví dụ, ngày bắt đầu không thể thay đổi."
 
 #. module: pb_hiring
 #. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
-msgid "Go back to the version before"
-msgstr "Quay lại phiên bản liền trước"
-
-#. module: pb_hiring
-#. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Group by team"
@@ -43983,13 +43980,6 @@ msgstr "Thêm một mục vào mỗi phần bạn hiển thị hoặc ẩn phầ
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/careers_look.py:0
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Please wait before sending your CV again."
-msgstr "Vui lòng đợi trước khi gửi lại CV."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/careers_look.py:0
 msgid "Add a photo or hide the photo section."
 msgstr "Thêm ảnh hoặc ẩn phần ảnh."
 
@@ -44150,13 +44140,6 @@ msgstr "Chưa có vị trí phù hợp?"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/views/careers_templates.xml:0
-#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_stats
-msgid "Our company in numbers"
-msgstr "Công ty chúng tôi qua các con số"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 msgid "Phone number (optional)"
 msgstr "Số điện thoại (không bắt buộc)"
@@ -44220,18 +44203,6 @@ msgstr "Vui lòng mở lại trang tuyển dụng và gửi lại CV."
 #: code:addons/pb_hiring/models/careers_look.py:0
 msgid "We cannot take more CVs today. Please try again tomorrow."
 msgstr "Hôm nay chúng tôi không thể nhận thêm CV. Vui lòng thử lại vào ngày mai."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/careers_look.py:0
-msgid "Too many CVs were sent from here. Please try again in an hour."
-msgstr "Đã có quá nhiều CV được gửi từ đây. Vui lòng thử lại sau một giờ."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/careers_look.py:0
-msgid "You have sent three CVs today. Please try again tomorrow."
-msgstr "Hôm nay bạn đã gửi ba CV. Vui lòng thử lại vào ngày mai."
 
 #. module: pb_hiring
 #. odoo-python
@@ -44764,12 +44735,6 @@ msgstr "Bấm vào phần nào trên trang để sửa phần đó."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
-msgid "This section takes its colours from the page style and from Background, Words sit and Height on the Content tab."
-msgstr "Phần này dùng màu của trang và các lựa chọn Nền, Căn chữ và Chiều cao ở thẻ Nội dung."
-
-#. module: pb_hiring
-#. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "This section takes its colours from the page style."
 msgstr "Phần này dùng màu của trang."
 
@@ -44865,3 +44830,130 @@ msgstr "Gặp gỡ đội ngũ của chúng tôi."
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Our website"
 msgstr "Trang web của chúng tôi"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "We could not take your CV just now. Please try again later."
+msgstr "Hiện chúng tôi chưa thể nhận CV của bạn. Vui lòng thử lại sau."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Video — enter a full YouTube or Vimeo link."
+msgstr "Video — nhập liên kết đầy đủ đến video trên YouTube hoặc Vimeo."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Footer — enter the full https:// link to your %s page."
+msgstr "Chân trang — nhập liên kết đầy đủ bắt đầu bằng https:// đến trang %s của bạn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Footer — enter a web address like https://example.com in row %s."
+msgstr "Chân trang — nhập địa chỉ web như https://example.com ở dòng %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Footer — add the English link text in row %s, or remove the row."
+msgstr "Chân trang — nhập tên liên kết bằng tiếng Anh ở dòng %s hoặc xóa dòng này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add the English words for %s."
+msgstr "%s — nhập nội dung tiếng Anh cho mục %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add the English description for photo %s."
+msgstr "%s — thêm mô tả bằng tiếng Anh cho ảnh %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add a photo or hide this section."
+msgstr "%s — thêm ảnh hoặc ẩn phần này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add a number in row %s, or remove the row."
+msgstr "%s — nhập số ở dòng %s hoặc xóa dòng này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add the English words for %s in row %s, or remove the row."
+msgstr "%s — nhập nội dung tiếng Anh cho mục %s ở dòng %s hoặc xóa dòng này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — fill in one row or hide this section."
+msgstr "%s — điền một dòng hoặc ẩn phần này."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s added. Now %s of %s."
+msgstr "Đã thêm %s. Hiện ở vị trí %s trong số %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s hidden."
+msgstr "Đã ẩn %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s moved up. Now %s of %s."
+msgstr "Đã chuyển %s lên. Hiện ở vị trí %s trong số %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s moved down. Now %s of %s."
+msgstr "Đã chuyển %s xuống. Hiện ở vị trí %s trong số %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — row %s added."
+msgstr "%s — đã thêm dòng %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Row moved. Now %s of %s."
+msgstr "Đã chuyển dòng. Hiện ở vị trí %s trong số %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Row %s removed."
+msgstr "Đã xóa dòng %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Leave without saving"
+msgstr "Rời trang mà không lưu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Photo description (optional)"
+msgstr "Mô tả ảnh (không bắt buộc)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Finish the row or remove it before putting the page live."
+msgstr "Điền đủ hoặc xóa dòng này trước khi đăng trang."

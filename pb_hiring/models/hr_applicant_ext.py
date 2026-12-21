@@ -37,14 +37,19 @@ class HrTalentPool(models.Model):
         pools = self.with_context(active_test=False)
         domain = [('company_id', '=', company.id)]
         pool = pools.search(domain + [('pb_keep_in_touch', '=', True)], limit=1)
-        if pool:
+        if pool and pool.active:
             return pool
+        if pool:
+            # Leave archived membership untouched. Release the unique marker
+            # before inserting the new active pool.
+            pool.pb_keep_in_touch = False
+            pool.flush_recordset(['pb_keep_in_touch'])
 
         # One-time adoption: before the marker existed, the only identifier
         # was the generated title. Inspect all stored language variants for
         # this company, independent of the current visitor's language.
         from .forms_p2 import _raw
-        candidates = pools.search(domain, order='active desc, id')
+        candidates = pools.browse() if pool else pools.search(domain + [('active', '=', True)], order='id')
         if candidates:
             source = 'Worth keeping in touch with — %s'
             languages = {'en_US', 'vi_VN', 'id_ID'} | {code for code, _name in self.env['res.lang'].get_installed()}
@@ -55,6 +60,7 @@ class HrTalentPool(models.Model):
                     candidate.pb_keep_in_touch = True
                     return candidate
         return self.create({
+            'active': True,
             'name': _('Worth keeping in touch with — %s', company.name or ''),
             'company_id': company.id, 'pb_keep_in_touch': True,
             'pool_manager': self.env.user.id if self.env.user._is_internal() else False,
@@ -178,8 +184,8 @@ class HrApplicant(models.Model):
     def _pb_keep_in_touch(self):
         """Into the company's own talent pool, made once and named plainly."""
         self.ensure_one()
-        # Only use the applicant's own company. The public CV route has no
-        # general access to pools, candidate membership or the activity log.
+        # Only link the screened applicant to their own company's pool and
+        # log the recruiter's decision on that applicant's timeline.
         company = self.company_id or self.env.company
         pool = self.env['hr.talent.pool'].sudo()._pb_company_pool(company)
         self.sudo().write({'talent_pool_ids': [(4, pool.id)]})

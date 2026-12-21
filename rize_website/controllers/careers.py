@@ -27,7 +27,7 @@ from odoo.http import request
 from odoo.tools import html2plaintext
 from odoo.tools.misc import format_date
 
-from odoo.addons.pb_hiring.controllers.application import HiringApplications
+from odoo.addons.pb_hiring.controllers.application import HiringApplications, _new_badge
 
 PER_PAGE = 20
 FACETS = ('team', 'where', 'type', 'posted')
@@ -91,7 +91,7 @@ class RizeCareers(HiringApplications):
         return out
 
     @staticmethod
-    def _rz_card(job, req, today, places=None):
+    def _rz_card(job, req, today, places=None, pc=False):
         country = (req.country_id if req else False) \
             or job.address_id.country_id or job.company_id.country_id
         summary = (req.jd_current_id.summary if req and req.jd_current_id else '') or ''
@@ -109,7 +109,7 @@ class RizeCareers(HiringApplications):
             'posted': posted,
             'posted_label': _posted_label(posted, today),
             'date_label': format_date(request.env, posted, date_format='d MMM yyyy') if posted else '',
-            'is_new': bool(posted) and (today - posted).days <= 7,
+            'is_new': _new_badge(posted, today, pc),
         }
 
     @staticmethod
@@ -173,11 +173,7 @@ class RizeCareers(HiringApplications):
             reqs = self._rz_latest_requests(pool)
         # Fetch the place names for all eligible roles in a single group.
         places = env['pb.hiring.requisition'].sudo().browse([r.id for r in reqs.values()])._pb_public_places()
-        cards = {j.id: self._rz_card(j, reqs.get(j.id), today, places) for j in found}
-        if pc and not pc.get('legacy'):
-            for job in found:
-                cards[job.id]['is_new'] = bool(pc['mark_new'] and job.published_date
-                                              and 0 <= (today - job.published_date).days < 7)
+        cards = {j.id: self._rz_card(j, reqs.get(j.id), today, places, pc) for j in found}
         keys = {j.id: self._rz_keys(j, cards[j.id], today) for j in found}
 
         picked = {f: (kwargs.get(f) or '').strip() if f in enabled else '' for f in FACETS}

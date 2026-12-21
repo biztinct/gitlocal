@@ -196,3 +196,4 @@ access_payroll_calendar_user,Payroll calendar user,model_pb_payroll_calendar_dat
 access_payroll_calendar_date_comp,Payroll dates pay team,model_pb_payroll_calendar_date,pb_comp_ben.group_comp_user,1,1,1,1
 access_pb_hiring_rate_user,Hiring rate reader,model_pb_hiring_rate,pb_hiring.group_hiring_user,1,0,0,0
 access_pb_hiring_rate_set_user,Hiring rate_set reader,model_pb_hiring_rate_set,pb_hiring.group_hiring_user,1,0,0,0
+access_pb_hiring_pool_limit_admin,Careers submission limit reader,model_pb_hiring_pool_limit,base.group_system,1,0,0,0

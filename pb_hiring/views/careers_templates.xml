@@ -33,7 +33,7 @@
   </template>
   <template id="careers_stats">
     <section id="stats" data-pc-section="stats" t-att-class="pc['section_class']['stats']" t-att-style="pc['section_css']['stats']">
-      <h2 class="visually-hidden">Our company in numbers</h2>
+      <h2 t-if="block['title']" t-esc="block['title']"/>
       <ul class="pc-grid">
         <li t-foreach="block['items']" t-as="item"><strong t-esc="item['number']"/><span t-esc="item['label']"/></li>
       </ul>
@@ -54,7 +54,7 @@
     <section id="gallery" data-pc-section="gallery" t-att-class="pc['section_class']['gallery']" t-att-style="pc['section_css']['gallery']">
       <h2 t-esc="block['title']"/>
       <ul t-attf-class="pc-pictures pc-pictures-#{block['look']}">
-        <li t-foreach="block['photos']" t-as="photo"><img t-if="photo" t-att-src="photo" alt=""/></li>
+        <li t-foreach="block['photos']" t-as="photo"><img t-att-src="photo['image']" t-att-alt="photo['alt']"/></li>
       </ul>
     </section>
   </template>

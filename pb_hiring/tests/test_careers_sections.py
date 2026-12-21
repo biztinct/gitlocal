@@ -1,7 +1,7 @@
 """RIZECALL P6A. Closed snapshots, both public lists and role-free CVs."""
 import base64
 from copy import deepcopy
-from datetime import date
+from datetime import date, timedelta
 import io
 import secrets
 from unittest.mock import patch
@@ -9,11 +9,15 @@ from unittest.mock import patch
 from lxml import html
 from PIL import Image
 
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
 from ..controllers.application import HiringApplications
 from ..models import careers_look as look
+
+
+LIMIT_MESSAGE = 'We could not take your CV just now. Please try again later.'
 
 
 def picture(colour='#432189'):
@@ -33,7 +37,7 @@ def full_page():
         if key in look.ITEM_FIELDS:
             block['items'] = [{k: '42' if k == 'number' else {'en': 'DEMO ' + k, 'vi': 'DEMO vi', 'id': 'DEMO id'}
                                for k in look.ITEM_FIELDS[key]}]
-    values['blocks']['gallery']['photos'] = [picture()]
+    values['blocks']['gallery']['photos'] = [dict(image=picture(), alt={'en': 'DEMO Team', 'vi': 'DEMO Nhóm'})]
     values['blocks']['video']['url'] = 'https://www.youtube.com/watch?v=Abc_123-456&feature=share'
     values['social']['linkedin'] = 'https://www.linkedin.com/company/demo/'
     return values
@@ -79,6 +83,58 @@ class TestSectionValues(TransactionCase):
             with self.subTest(change=change), self.assertRaises(ValidationError):
                 look.checked(dict(look.defaults(), **change))
 
+    def test_upgrade_numbers_and_photo_descriptions(self):
+        page = full_page()
+        stored = look.checked(page, publish=True)
+        old = deepcopy(stored)
+        del old['blocks']['stats']['title']
+        image = stored['blocks']['gallery']['photos'][0]['image']
+        old['blocks']['gallery']['photos'] = [image]
+        upgraded = look.upgrade(old)
+        self.assertEqual(look.upgrade(upgraded), upgraded)
+        self.assertNotIn('title', old['blocks']['stats'])
+        self.assertEqual(old['blocks']['gallery']['photos'], [image])
+        self.assertEqual(upgraded['blocks']['stats']['title'], {})
+        self.assertEqual(upgraded['blocks']['gallery']['photos'], [dict(image=image, alt={})])
+        with patch.object(look, '_image', side_effect=AssertionError('re-encoded')):
+            restored = look.checked(upgraded, old, publish=True)
+        for values in (old, restored):
+            rendered = look.present(values, 'vi_VN')['blocks']
+            self.assertEqual(rendered['stats']['title'], '')
+            self.assertEqual(rendered['gallery']['photos'][0]['alt'], '')
+        self.assertEqual(look.present(stored, 'vi_VN')['blocks']['gallery']['photos'][0]['alt'], 'DEMO Nhóm')
+        self.assertEqual(look.present(stored, 'id_ID')['blocks']['gallery']['photos'][0]['alt'], 'DEMO Team')
+        with self.assertRaises(ValidationError):
+            look.checked(old)
+        page['blocks']['stats']['title'] = {'en': 'x' * 80}
+        page['blocks']['gallery']['photos'][0]['alt'] = {'en': 'x' * 120}
+        look.checked(page, publish=True)
+        for bad in [image, {'image': image}, {'image': image, 'alt': {'en': 'x' * 121}},
+                    {'image': image, 'alt': {'en': '<img>'}}, {'image': image, 'alt': {'fr': 'DEMO'}},
+                    {'image': image, 'alt': {}, 'extra': 1}]:
+            page['blocks']['gallery']['photos'] = [bad]
+            with self.assertRaises(ValidationError):
+                look.checked(page, stored)
+
+    def test_blank_rows_drop_only_after_shape_and_text_checks(self):
+        page = full_page()
+        page['links'] = [dict(url='', label={'en': '  '})]
+        for key, fields_ in look.ITEM_FIELDS.items():
+            page['blocks'][key]['items'].append({k: '  ' if k == 'number' else {'en': ' '} for k in fields_})
+        for publish in (False, True):
+            saved = look.checked(page, publish=publish)
+            self.assertFalse(saved['links'])
+            for key in look.ITEM_FIELDS:
+                self.assertEqual(len(saved['blocks'][key]['items']), 1)
+        row = page['blocks']['faq']['items'][-1]
+        row['q'] = {'en': 'DEMO Question'}
+        self.assertEqual(len(look.checked(page)['blocks']['faq']['items']), 2)
+        with self.assertRaises(ValidationError):
+            look.checked(page, publish=True)
+        row['q'] = {'vi': 'DEMO'}
+        with self.assertRaises(ValidationError):
+            look.checked(page)
+
     def test_block_limits_and_hidden_content(self):
         page = full_page()
         for key, block in page['blocks'].items():
@@ -102,7 +158,7 @@ class TestSectionValues(TransactionCase):
                     reject({'items': [{**item, name: bad if name == 'number' else {'en': bad}}]})
             if key == 'gallery':
                 reject({'look': 'wide'})
-                reject({'photos': ['data:image/svg+xml;base64,PHN2Zy8+']})
+                reject({'photos': [dict(image='data:image/svg+xml;base64,PHN2Zy8+', alt={})]})
         page['order'] = ['roles', 'footer']
         stored = look.checked(page, publish=True)
         self.assertTrue(stored['blocks']['benefits']['items'])
@@ -136,7 +192,7 @@ class TestSectionValues(TransactionCase):
         page = full_page()
         page['photo'] = picture()
         stored = look.checked(page)
-        data = stored['blocks']['gallery']['photos'][0].split(',')[1]
+        data = stored['blocks']['gallery']['photos'][0]['image'].split(',')[1]
         with Image.open(io.BytesIO(base64.b64decode(data))) as image:
             self.assertEqual(image.size, (1280, 640))
             self.assertEqual(image.format, 'WEBP')
@@ -147,7 +203,7 @@ class TestSectionValues(TransactionCase):
 
     def test_gallery_reuses_only_saved_photos_in_any_position(self):
         page = full_page()
-        page['blocks']['gallery']['photos'].append(picture('#123456'))
+        page['blocks']['gallery']['photos'].append(dict(image=picture('#123456'), alt={}))
         stored = look.checked(page)
         first, second = stored['blocks']['gallery']['photos']
         self.assertNotEqual(first, second)
@@ -156,7 +212,7 @@ class TestSectionValues(TransactionCase):
             for photos in ([second, first], [second]):
                 edited['blocks']['gallery']['photos'] = photos
                 self.assertEqual(look.checked(edited, stored), edited)
-        edited['blocks']['gallery']['photos'] = [second, first + '!']
+        edited['blocks']['gallery']['photos'] = [second, dict(first, image=first['image'] + '!')]
         with self.assertRaises(ValidationError):
             look.checked(edited, stored)
 
@@ -269,6 +325,38 @@ class TestCareersSections(HttpCase):
                 for tree in (previous, current):
                     self.assertTrue(tree.xpath('//a[@class="is-on" and normalize-space()="Best match"]'))
 
+    def test_new_badges_on_public_lists(self):
+        names = ['DEMO P6Badge %s' % key for key in ('Today', 'Seven', 'Eight', 'Future', 'Created')]
+        jobs = self.env['hr.job'].sudo().create([
+            dict(name=name, company_id=self.company.id, website_id=self.site.id, is_published=True)
+            for name in names])
+        jobs.flush_recordset(['published_date'])
+        today = jobs[0].create_date.date()
+        for job, age in zip(jobs, (0, 7, 8, -1, None)):
+            job.write({'published_date': today - timedelta(days=age) if age is not None else False})
+
+        def badges():
+            with patch.object(fields.Date, 'context_today', return_value=today):
+                tree = self.get_page('/jobs?search=P6Badge')
+            cards = tree.xpath('//a[@class="pc-job" or @class="rz-cx-job"]')
+            self.assertEqual(len(cards), len(names))
+            return {name for name in names for card in cards if name in card.text_content()
+                    and card.xpath('.//span[@class="pc-new" or @class="rz-cx-badge"]')}
+
+        values = self.hiring.careers_editor()['values']
+        expected = {names[0], names[1], names[4]}
+        if self.env.ref('rize_website.rz_jobs_index', raise_if_not_found=False):
+            self.assertEqual(badges(), expected)
+            self.assertTrue(values['mark_new'])
+        self.save(values)
+        self.assertEqual(badges(), expected if values['mark_new'] else set())
+        self.save(dict(values, mark_new=True))
+        self.assertEqual(badges(), expected)
+        self.save(dict(values, mark_new=True, facts=['team', 'place']))
+        self.assertFalse(badges())
+        self.save(dict(values, mark_new=False))
+        self.assertFalse(badges())
+
     def test_live_templates_and_old_snapshot(self):
         versions = self.env['pb.hiring.careers.version'].sudo()
         old = {k: look.defaults()[k] for k in look.OLD_KEYS}
@@ -286,16 +374,26 @@ class TestCareersSections(HttpCase):
         self.assertNotIn('DEMO Outside', tree.text_content())
         self.assertEqual(tree.xpath('//*[@data-pc-section]/@data-pc-section'), list(look.SECTIONS))
         self.assertTrue(tree.xpath('//details/summary'))
+        self.assertEqual(tree.xpath('//*[@id="stats"]/h2/text()'), ['DEMO stats title'])
+        self.assertEqual(tree.xpath('//*[@id="gallery"]//img/@alt'), ['DEMO Team'])
+        page['blocks']['stats']['title'] = {}
+        page['blocks']['gallery']['photos'][0]['alt'] = {}
+        self.save(page)
+        decorative = self.get_page()
+        self.assertFalse(decorative.xpath('//*[@id="stats"]/h2'))
+        self.assertEqual(decorative.xpath('//*[@id="gallery"]//img/@alt'), [''])
         self.assertEqual(tree.xpath('//button[@data-pc-player]/@data-pc-code'), ['Abc_123-456'])
         self.assertFalse(tree.xpath('//*[@id="video"]//iframe'))
         self.assertTrue(tree.xpath('//a[@href="#about"]'))
         self.assertTrue(tree.xpath('//a[@href="https://www.linkedin.com/company/demo/"]'))
         self.assertFalse(tree.xpath('//*[@id="rz-how"]'))
         if tree.xpath('//section[contains(@class, "rz-cx-hero")]'):
+            self.assertEqual(len(tree.xpath('//*[@id="rz-why"]')), 1)
             page['order'].remove('steps')
             self.save(page)
             changed = self.get_page()
             self.assertTrue(changed.xpath('//*[@id="rz-how"]'))
+            self.assertEqual(len(changed.xpath('//*[@id="rz-why"]')), 1)
             self.assertFalse(changed.xpath('//*[@data-pc-section="steps"]'))
         self.assertFalse(self.applicants())
         ui = self.hiring.careers_editor()
@@ -344,7 +442,16 @@ class TestCareersSections(HttpCase):
         self.assertEqual(len(app), 1)
         self.assertEqual(app.company_id, self.company)
         self.assertFalse(app.job_id)
+        self.assertTrue(app.active)
+        self.assertFalse(app.stage_id or app.pb_screen or app.refuse_reason_id)
+        self.assertFalse(self.env['pb.hiring.stage.log'].search_count([
+            ('applicant_id', '=', app.id), ('to_stage_id.pb_key', 'in', ['cv_reject', 'interview_reject'])]))
+        self.assertFalse(self.env['mail.mail'].search_count([('model', '=', 'hr.applicant'), ('res_id', '=', app.id)]))
+        # Use the register's real report over this person, even without a job filter.
+        columns = self.hiring._pbf_app_columns(app, [('id', '=', app.id)])
+        self.assertEqual(sum(c['count'] for c in columns if c['key'] in ('cv_reject', 'interview_reject')), 0)
         self.assertEqual(app.talent_pool_ids.company_id, self.company)
+        self.assertEqual(app.pool_applicant_id, app)
         self.assertEqual(app.source_id.name, 'Careers page')
         self.assertTrue(app.pb_consent_text and app.pb_consent_on)
         self.assertEqual(app.pb_motivation, 'DEMO Message')
@@ -357,6 +464,49 @@ class TestCareersSections(HttpCase):
         self.authenticate(None, None)
         self.send(self.open_pool())
         self.assertEqual(len(self.applicants()), 1)
+
+    def test_double_submit_keeps_one_receipt(self):
+        self.save(full_page())
+        tokens = self.open_pool()
+        for _press in range(2):
+            result = self.send(tokens)
+            self.assertIn(303, [r.status_code for r in result.history])
+            self.assertIn('data-pba-done="1"', result.text)
+        for changes in (dict(blob=b'%PDF-1.4\nDEMO different'), dict(message='DEMO different')):
+            self.assertIn(LIMIT_MESSAGE, self.send(tokens, **changes).text)
+        self.assertTrue(self.get_page('/hiring/pool/thanks').xpath('//*[@data-pba-done="1"]'))
+        self.assertEqual(len(self.applicants()), 1)
+
+    def test_conflicting_requests_share_one_reservation(self):
+        claim = self.env['pb.hiring.pool.limit'].sudo()._claim
+        with patch.object(look, 'unix_time', return_value=1_800_000_000) as clock:
+            args = (self.company.id, '192.0.2.1', self.email)
+            self.assertTrue(claim(*args, receipt='DEMO same request'))
+            self.assertFalse(claim(*args, receipt='DEMO same request'))
+            with self.assertRaisesRegex(ValidationError, LIMIT_MESSAGE):
+                claim(*args, receipt='DEMO another request')
+            clock.return_value += 30
+            self.assertTrue(claim(*args, receipt='DEMO another request'))
+
+    def test_archived_pool_replaced_and_tag_preserved(self):
+        pools = self.env['hr.talent.pool'].sudo().with_context(active_test=False)
+        old = pools._pb_company_pool(self.company)
+        old.active = False
+        self.save(full_page())
+        self.email = 'Demo.Careers+Pool@example.test'
+        self.assertIn('data-pba-done="1"', self.send(self.open_pool()).text)
+        app = self.applicants()
+        self.assertEqual(app.email_from, self.email)
+        self.assertTrue(app.talent_pool_ids.active and app.talent_pool_ids.pb_keep_in_touch)
+        old.invalidate_recordset(['active', 'pb_keep_in_touch'])
+        self.assertFalse(old.active or old.pb_keep_in_touch)
+        self.assertNotIn(old, app.talent_pool_ids)
+        # An archived pre-marker pool is also ineligible for adoption.
+        archived = pools.create({'company_id': self.other.id, 'active': False,
+                                 'name': 'Worth keeping in touch with — ' + self.other.name})
+        fresh = pools._pb_company_pool(self.other)
+        self.assertTrue(fresh.active and fresh.pb_keep_in_touch)
+        self.assertNotEqual(archived, fresh)
 
     def test_repeat_sender_flagged(self):
         self.save(full_page())
@@ -428,22 +578,24 @@ class TestCareersSections(HttpCase):
             self.assertEqual(app.talent_pool_ids.company_id, app.company_id)
 
     def test_claim_by_address_and_email(self):
-        claim = self.env['pb.hiring.pool.limit']._claim
+        claim = self.env['pb.hiring.pool.limit'].sudo()._claim
         claim(self.company.id, '192.0.2.1', self.email)
-        for ip, email in [('192.0.2.1', 'demo@example.test'), ('192.0.2.2', self.email.upper())]:
-            with self.assertRaises(ValidationError), self.env.cr.savepoint():
+        tagged = self.email.replace('@', '+tag@').upper()
+        for ip, email in [('192.0.2.1', 'demo@example.test'), ('192.0.2.2', tagged)]:
+            with self.assertRaisesRegex(ValidationError, LIMIT_MESSAGE), self.env.cr.savepoint():
                 claim(self.company.id, ip, email)
+        claim(self.company.id, '192.0.2.2', self.email.replace('demo.', 'demo'))
         claim(self.other.id, '192.0.2.1', self.email)
 
     def test_rolling_limits_expire(self):
-        claim = self.env['pb.hiring.pool.limit']._claim
+        claim = self.env['pb.hiring.pool.limit'].sudo()._claim
         start = 1_800_000_000
         with patch.object(look, 'unix_time', return_value=start) as clock:
             for i in range(5):
                 clock.return_value = start + 30 * i
                 claim(self.company.id, '192.0.2.1', 'demo%d@example.test' % i)
             clock.return_value = start + 3599
-            with self.assertRaisesRegex(ValidationError, 'in an hour'):
+            with self.assertRaisesRegex(ValidationError, LIMIT_MESSAGE):
                 claim(self.company.id, '192.0.2.1', self.email)
             clock.return_value += 1
             claim(self.company.id, '192.0.2.1', self.email)
@@ -451,13 +603,13 @@ class TestCareersSections(HttpCase):
                 clock.return_value += 30
                 claim(self.company.id, '192.0.2.%d' % i, self.email)
             clock.return_value = start + 3600 + 86399
-            with self.assertRaisesRegex(ValidationError, 'three CVs'):
-                claim(self.company.id, '192.0.2.4', self.email.upper())
+            with self.assertRaisesRegex(ValidationError, LIMIT_MESSAGE):
+                claim(self.company.id, '192.0.2.4', self.email.replace('@', '+fourth@').upper())
             clock.return_value += 1
             claim(self.company.id, '192.0.2.4', self.email.upper())
 
     def test_company_limit_expires(self):
-        claim = self.env['pb.hiring.pool.limit']._claim
+        claim = self.env['pb.hiring.pool.limit'].sudo()._claim
         with patch.object(look, 'unix_time', return_value=1_800_000_000) as clock:
             for i in range(200):
                 claim(self.company.id, '192.0.2.%d' % (i + 1), 'demo%d@example.test' % i)

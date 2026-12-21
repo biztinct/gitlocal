@@ -13781,6 +13781,7 @@ msgstr "Satuan"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/premium_records.xml:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Unsaved changes"
 msgstr "Perubahan belum disimpan"
 
@@ -25305,7 +25306,9 @@ msgid "Started on"
 msgstr "Mulai pada"
 
 #. module: pb_hiring
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_automation_run__stay_key
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 msgid "Stay"
 msgstr "Tetap di sini"
 
@@ -43236,12 +43239,6 @@ msgstr "Misalnya, tanggal mulai tidak bisa diubah."
 
 #. module: pb_hiring
 #. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
-msgid "Go back to the version before"
-msgstr "Kembali ke versi sebelumnya"
-
-#. module: pb_hiring
-#. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Group by team"
@@ -43867,13 +43864,6 @@ msgstr "Tambahkan satu item ke setiap bagian yang ditampilkan atau sembunyikan b
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/models/careers_look.py:0
-#: code:addons/pb_hiring/controllers/application.py:0
-msgid "Please wait before sending your CV again."
-msgstr "Harap tunggu sebelum mengirim CV lagi."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/careers_look.py:0
 msgid "Add a photo or hide the photo section."
 msgstr "Tambahkan foto atau sembunyikan bagian foto."
 
@@ -44034,13 +44024,6 @@ msgstr "Belum ada posisi yang cocok?"
 #. module: pb_hiring
 #. odoo-python
 #: code:addons/pb_hiring/views/careers_templates.xml:0
-#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_stats
-msgid "Our company in numbers"
-msgstr "Perusahaan kami dalam angka"
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_pool
 msgid "Phone number (optional)"
 msgstr "Nomor telepon (opsional)"
@@ -44104,18 +44087,6 @@ msgstr "Silakan buka kembali halaman karier dan kirim ulang CV Anda."
 #: code:addons/pb_hiring/models/careers_look.py:0
 msgid "We cannot take more CVs today. Please try again tomorrow."
 msgstr "Kami tidak dapat menerima CV lagi hari ini. Silakan coba lagi besok."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/careers_look.py:0
-msgid "Too many CVs were sent from here. Please try again in an hour."
-msgstr "Terlalu banyak CV yang dikirim dari sini. Silakan coba lagi dalam satu jam."
-
-#. module: pb_hiring
-#. odoo-python
-#: code:addons/pb_hiring/models/careers_look.py:0
-msgid "You have sent three CVs today. Please try again tomorrow."
-msgstr "Anda sudah mengirim tiga CV hari ini. Silakan coba lagi besok."
 
 #. module: pb_hiring
 #. odoo-python
@@ -44648,12 +44619,6 @@ msgstr "Klik bagian mana pun untuk mengubahnya."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
-msgid "This section takes its colours from the page style and from Background, Words sit and Height on the Content tab."
-msgstr "Bagian ini mengikuti gaya halaman serta Latar belakang, Posisi teks dan Tinggi di tab Konten."
-
-#. module: pb_hiring
-#. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "This section takes its colours from the page style."
 msgstr "Bagian ini memakai warna dari gaya halaman."
 
@@ -44749,3 +44714,130 @@ msgstr "Kenali tim kami."
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Our website"
 msgstr "Situs kami"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "We could not take your CV just now. Please try again later."
+msgstr "Kami belum dapat menerima CV Anda saat ini. Silakan coba lagi nanti."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Video — enter a full YouTube or Vimeo link."
+msgstr "Video — masukkan tautan lengkap video YouTube atau Vimeo."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Footer — enter the full https:// link to your %s page."
+msgstr "Kaki halaman — masukkan tautan lengkap ke halaman %s Anda yang diawali dengan https://."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Footer — enter a web address like https://example.com in row %s."
+msgstr "Kaki halaman — masukkan alamat web seperti https://example.com di baris %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Footer — add the English link text in row %s, or remove the row."
+msgstr "Kaki halaman — isi teks tautan dalam bahasa Inggris di baris %s atau hapus baris itu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add the English words for %s."
+msgstr "%s — isi bagian %s dalam bahasa Inggris."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add the English description for photo %s."
+msgstr "%s — tambahkan deskripsi dalam bahasa Inggris untuk foto %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add a photo or hide this section."
+msgstr "%s — tambahkan foto atau sembunyikan bagian ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add a number in row %s, or remove the row."
+msgstr "%s — masukkan angka di baris %s atau hapus baris itu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — add the English words for %s in row %s, or remove the row."
+msgstr "%s — isi bagian %s dalam bahasa Inggris di baris %s atau hapus baris itu."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — fill in one row or hide this section."
+msgstr "%s — isi satu baris atau sembunyikan bagian ini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s added. Now %s of %s."
+msgstr "%s ditambahkan. Sekarang di posisi %s dari %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s hidden."
+msgstr "%s disembunyikan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s moved up. Now %s of %s."
+msgstr "%s dipindahkan ke atas. Sekarang di posisi %s dari %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s moved down. Now %s of %s."
+msgstr "%s dipindahkan ke bawah. Sekarang di posisi %s dari %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "%s — row %s added."
+msgstr "%s — baris %s ditambahkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Row moved. Now %s of %s."
+msgstr "Baris dipindahkan. Sekarang di posisi %s dari %s."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Row %s removed."
+msgstr "Baris %s dihapus."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Leave without saving"
+msgstr "Keluar tanpa menyimpan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Photo description (optional)"
+msgstr "Deskripsi foto (opsional)"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/careers_look.py:0
+msgid "Finish the row or remove it before putting the page live."
+msgstr "Lengkapi atau hapus baris itu sebelum menerbitkan halaman."

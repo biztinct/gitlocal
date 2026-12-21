@@ -37,6 +37,7 @@ import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { useSortable } from "@web/core/utils/sortable_owl";
 import { setPlaceSub } from "@pb_hub/js/hub_place";
+import { useNavigationState } from "@pb_hub/js/navigation_state";
 import { useFilterKit } from "@pb_filter_kit/js/filter_kit";
 import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
 
@@ -448,17 +449,19 @@ export class PbHiringBoard extends Component {
         useExternalListener(window, "keydown", (ev) => this.onKey(ev), { capture: true });
         onWillUnmount(() => { clearTimeout(this._toastTimer); clearTimeout(this._landTimer); if (this.props.embedded) { setPlaceSub("pb_hiring_hub", this.props.placeLens || "overview", ""); } });
 
+        const saved = useNavigationState(this, "hiringPublish:" + (this.props.placeLens || "board"),
+            () => ({role: this.state.p7Open && this.state.p7?.id}));
         onWillStart(async () => {
             await this.load();
             const ctx = (this.props.action && this.props.action.context) || {};
-            const roleId = this.props.roleId || ctx.pb_role_id;
+            const roleId = saved?.role || this.props.roleId || ctx.pb_role_id;
             if (roleId && this.state.allowed) {
                 // OPENROLE P6: a door may name the role's tab ("Go to the request")
                 const roleTab = this.props.roleTab || ctx.pb_role_tab;
                 await this.openRole(Number(roleId), roleTab
                     ? { tab: roleTab, section: this.props.roleSection || ctx.pb_role_section || "" } : {});
                 // OPENROLE P5: "Open the role's publishing" lands on the role's publish panel
-                if ((this.props.openPublish || ctx.pb_publish) && this.state.canRecruit
+                if ((saved?.role || this.props.openPublish || ctx.pb_publish) && this.state.canRecruit
                         && this.state.drawer && this.p7OpenSheet) { await this.p7OpenSheet(); }
             }
             const startTab = this.props.startTab || (ctx.pb_focus === "bank" ? "bank" : "");

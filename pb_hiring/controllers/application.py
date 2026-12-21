@@ -8,6 +8,8 @@ The page keeps a root `<main class="pb-apply">` because the Rize site frame
 import base64
 from datetime import date, timedelta
 import functools
+import hashlib
+import json
 import re
 import secrets
 import time
@@ -28,6 +30,11 @@ from ..models.form_seed_i18n import FORM_I18N
 from ..models.forms_p2 import (CONSENT_EN, COUNTRY_LANG, FILE_KINDS, FORM_LANGS, HARD_MAX_MB,
                                LANG_WORDS, _check_file, _phone, _raw, lang_word)
 from ..models.channels_p7 import utm_record
+
+
+def _new_badge(posted, today, pc):
+    return bool(posted and 0 <= (today - posted).days <= 7
+                and (not pc or (pc['mark_new'] and 'date' in pc['facts'])))
 
 
 def clean_url(value):
@@ -153,7 +160,7 @@ class HiringApplications(WebsiteHrRecruitment):
                  place=env._("Anywhere"), date=env._("Yesterday"), url='#'),
         ]
         for row in rows:
-            row['is_new'] = pc['mark_new']
+            row['is_new'] = pc['mark_new'] and 'date' in pc['facts']
         self._sort_rows(pc, rows)
         self._sample_blocks(pc)
         self._prepare_pool(pc)
@@ -179,7 +186,8 @@ class HiringApplications(WebsiteHrRecruitment):
             'benefits': dict(title=_t('Why join us'), items=[
                 dict(title=_t('Time to learn'), text=_t('Choose a course each year.'))]),
             'gallery': dict(title=_t('Life here'), photos=[
-                '/website_hr_recruitment/static/src/img/job_image_%s.jpg' % i for i in range(1, 6)]),
+                dict(image='/website_hr_recruitment/static/src/img/job_image_%s.jpg' % i, alt='')
+                for i in range(1, 6)]),
             'quotes': dict(title=_t('What our people say'), items=[
                 dict(quote=_t('I learn something new every day.'), who=_t('A team member'))]),
             'video': dict(title=_t('A day with our team')),
@@ -266,22 +274,22 @@ class HiringApplications(WebsiteHrRecruitment):
         # Public place names only. Never pass requests to the template.
         places = request.env['pb.hiring.requisition'].sudo().browse([r.id for r in by_job.values()])._pb_public_places()
         rows = []
+        today = fields.Date.context_today(site)
         for job in jobs:
             place = places.get(job.id) or job.address_id.city
+            posted = job.published_date or (job.create_date and job.create_date.date())
             rows.append(dict(title=job.name, team=job.department_id.name or '',
                              type=job.contract_type_id.name or '', place=place or '',
+                             is_new=_new_badge(posted, today, pc),
                              posted=job.published_date, date=format_date(request.env, job.published_date, date_format='d MMM yyyy')
                              if job.published_date else '', url=job.website_url))
         choices = {k: sorted({r[k] for r in rows if r[k]}) for k in ('place', 'team', 'type')}
-        today = fields.Date.context_today(site)
         if picked.get('date') in ('7', '30'):
             since = today - timedelta(days=int(picked['date']))
             rows = [r for r in rows if r['posted'] and r['posted'] >= since]
         for key in choices:
             if picked.get(key):
                 rows = [r for r in rows if r[key] == picked[key]]
-        for row in rows:
-            row['is_new'] = bool(pc['mark_new'] and row['posted'] and 0 <= (today - row['posted']).days < 7)
         self._sort_rows(pc, rows)
         if kwargs.get('noFuzzy'):
             legacy['noFuzzy'] = '1'
@@ -587,14 +595,14 @@ class HiringApplications(WebsiteHrRecruitment):
             pc['pool_token'] = opened.get('token', '') if opened.get('scope') == scope else ''
             pc['pool_action'] = self._pb_lang_url(request.env.lang, '/hiring/pool') + '#pool'
 
-    def _check_submission(self, post, opened, pool=False):
+    def _check_submission(self, post, opened, pool=False, retry=False):
         if post.get('company_website') or not opened:
             if pool:
                 raise UserError(request.env._('Please open the careers page again and send your CV once more.'))
             raise UserError(request.env._('Please open the application form and try again.'))
-        if time.time() - request.session.get('pb_application_last', 0) < 30:
+        if not retry and time.time() - request.session.get('pb_application_last', 0) < 30:
             if pool:
-                raise UserError(request.env._('Please wait before sending your CV again.'))
+                raise UserError(request.env._('We could not take your CV just now. Please try again later.'))
             raise UserError(request.env._('Your application is being processed. Please wait a moment before trying again.'))
 
     @http.route('/hiring/pool', type='http', auth='public', website=True, methods=['POST'], csrf=True)
@@ -607,11 +615,15 @@ class HiringApplications(WebsiteHrRecruitment):
             return request.not_found()
         opened = request.session.get('pb_pool_opened') or {}
         data = request.httprequest.form
-        valid = (opened.get('scope') == [site.id, site.company_id.id] and opened.get('token')
-                 and data.get('pool_token') == opened['token'] and opened.get('time'))
+        scope = [site.id, site.company_id.id]
+        token = data.get('pool_token')
+        last = request.session.get('pb_pool_retry') or {}
+        retry = last.get('scope') == scope and 0 <= time.time() - last['time'] < 30
+        valid = token and ((opened.get('scope') == scope and token == opened.get('token') and opened.get('time'))
+                           or (retry and token == last['token']))
         clean = {}
         try:
-            self._check_submission(data, valid, pool=True)
+            self._check_submission(data, valid, pool=True, retry=retry)
             form, cv = self._pool_fields()
             company = form.company_id
             clean = {k: data.get(k, '').strip() for k in ('name', 'email', 'phone', 'message')}
@@ -631,9 +643,22 @@ class HiringApplications(WebsiteHrRecruitment):
             problem, blob, mime = _check_file(env, cv, files[0])
             if problem:
                 raise UserError(problem)
+            # Match the submitted fields and actual file, not just the email.
+            # The random form token scopes this digest to one browser session.
+            nonce = last['token'] if retry else token
+            signature = hashlib.sha256(json.dumps([nonce, clean, files[0].filename]).encode())
+            signature.update(blob)
+            receipt = signature.hexdigest()
+            thanks = self._pb_lang_url(env.lang, '/hiring/pool/thanks')
+            if retry:
+                if receipt == last['receipt']:
+                    return request.redirect(thanks, code=303, local=True)
+                raise UserError(env._('We could not take your CV just now. Please try again later.'))
             with env.cr.savepoint():
-                env['pb.hiring.pool.limit']._claim(site.company_id.id, request.httprequest.remote_addr, email)
-                self._save_pool_cv(company, form, clean, files[0].filename[:200], blob, mime)
+                # Only reserve this validated submission for the current website.
+                limits = env['pb.hiring.pool.limit'].sudo()
+                if limits._claim(company.id, request.httprequest.remote_addr, email, receipt):
+                    self._save_pool_cv(company, form, clean, files[0].filename[:200], blob, mime)
         except UserError as error:
             response = self.jobs()
             response.qcontext['pc'].update(pool_error=str(error), entered=clean)
@@ -641,11 +666,13 @@ class HiringApplications(WebsiteHrRecruitment):
                 response.status_code = 400
             response.headers['Cache-Control'] = 'private, no-store'
             return response
-        request.session['pb_application_last'] = time.time()
+        now = time.time()
+        request.session['pb_application_last'] = now
         request.session.pop('pb_pool_opened', None)
         # The receipt holds no applicant data and cannot cross website boundaries.
-        request.session['pb_pool_received'] = [site.id, company.id]
-        return request.redirect(self._pb_lang_url(env.lang, '/hiring/pool/thanks'), code=303, local=True)
+        request.session['pb_pool_received'] = scope
+        request.session['pb_pool_retry'] = dict(scope=scope, token=token, receipt=receipt, time=now)
+        return request.redirect(thanks, code=303, local=True)
 
     @http.route('/hiring/pool/thanks', type='http', auth='public', website=True, methods=['GET'], sitemap=False)
     def pb_hiring_pool_thanks(self, **kw):
@@ -678,8 +705,12 @@ class HiringApplications(WebsiteHrRecruitment):
             mail_notify_force_send=False).with_company(company)
         source = utm_record(env, 'utm.source', 'Careers page')
         channel = env['pb.hiring.channel']._for_source(company, source)
+        # Link the website company's active pool on creation so the standard
+        # talent link is set without running a recruiter's screening decision.
+        pool = applicants.env['hr.talent.pool']._pb_company_pool(company)
         applicant = applicants.create({
             'company_id': company.id, 'job_id': False, 'department_id': False, 'user_id': False,
+            'talent_pool_ids': [(4, pool.id)],
             'partner_name': clean['name'], 'email_from': clean['email'], 'partner_phone': clean['phone'],
             'pb_motivation': clean['message'], 'source_id': source.id, 'pb_channel_id': channel.id,
             'pb_first_touch': attribution.get('first', {}), 'pb_application_touch': attribution.get('latest', {}),
@@ -693,7 +724,6 @@ class HiringApplications(WebsiteHrRecruitment):
         duplicate = applicant._pb_find_duplicate()
         if duplicate:
             applicant.write({'pb_possible_duplicate_id': duplicate.id})
-        applicant._pb_keep_in_touch()
 
     # ------------------------------------------------------------ preview
     @http.route('/hiring/preview/<int:form_id>', type='http', auth='user', website=True,

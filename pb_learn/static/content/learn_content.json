@@ -117,6 +117,10 @@
       "en": "Show the card again",
       "vi": "Mở lại thẻ"
     },
+    "careersPage": {
+      "en": "Careers page",
+      "vi": "Trang tuyển dụng"
+    },
     "ch1Lead": {
       "en": "Where things live, what is waiting, and who signs what.",
       "vi": "Mọi thứ nằm ở đâu, việc gì đang chờ, và ai ký duyệt việc gì."
@@ -280,6 +284,14 @@
     "debriefTitle": {
       "en": "Debrief",
       "vi": "Tổng kết"
+    },
+    "designCareersPage": {
+      "en": "Design the careers page",
+      "vi": "Thiết kế trang tuyển dụng"
+    },
+    "designPage": {
+      "en": "Design the page",
+      "vi": "Thiết kế trang"
     },
     "doItForMe": {
       "en": "Do it for me",
@@ -466,8 +478,8 @@
       "vi": "Ẩn trợ giúp các trường"
     },
     "fhHint": {
-      "en": "Labels with a dotted line have help. Point at one.",
-      "vi": "Nhãn nào có gạch chấm bên dưới là có trợ giúp. Hãy trỏ vào một nhãn."
+      "en": "Point to ⓘ or a dotted label for help. Click to keep it open.",
+      "vi": "Trỏ vào ⓘ hoặc nhãn có gạch chấm để xem trợ giúp. Bấm để giữ phần trợ giúp mở."
     },
     "fhKeepOpen": {
       "en": "Keep open",
@@ -8311,7 +8323,7 @@
         "Làm sao để sửa trang tuyển dụng?"
       ],
       "practice_key": "",
-      "screens": "hiringsetup,hiring,hiringrole,hiring_request",
+      "screens": "hiringcareers,hiringsetup,hiring,hiringrole,hiring_request",
       "show_me": [],
       "simpler": "",
       "try": "",
@@ -8322,7 +8334,7 @@
         {
           "body": {
             "en": "Open a section such as About us. Choose Style of this section, then Background and Own colour. Pick a colour and check the preview. Press Save draft. Use the page style again removes the choice.",
-            "vi": "Mở một phần như Giới thiệu. Chọn Kiểu của phần này, rồi Nền và Màu riêng. Chọn màu, xem thử và lưu nháp. Bấm Dùng lại kiểu của trang để bỏ màu riêng."
+            "vi": "Mở một phần như Về chúng tôi. Chọn Kiểu của phần này, rồi Nền và Màu riêng. Chọn màu, xem thử và lưu nháp. Bấm Dùng lại kiểu của trang để bỏ màu riêng."
           },
           "capability": "any",
           "kind": "p",
@@ -8356,7 +8368,7 @@
         "Làm sao chọn màu riêng cho một phần?"
       ],
       "practice_key": "",
-      "screens": "hiringsetup,hiring,hiringrole,hiring_request",
+      "screens": "hiringcareers,hiringsetup,hiring,hiringrole,hiring_request",
       "show_me": [],
       "simpler": "",
       "try": "",
@@ -8534,7 +8546,7 @@
         "Làm sao thêm một phần vào trang tuyển dụng?"
       ],
       "practice_key": "",
-      "screens": "hiringsetup,hiring,hiringrole,hiring_request",
+      "screens": "hiringcareers,hiringsetup,hiring,hiringrole,hiring_request",
       "show_me": [],
       "simpler": "",
       "try": "",
@@ -21231,14 +21243,14 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Pick the right clock-in and clock-out on the row and press Save times. If you work in HR or payroll, a fix to someone else's day applies at once and the row leaves the list. A team manager's fix for their team goes to HR, unless it moves the time by less than 15 minutes. A fix to your own day always waits for approval, however small: it goes to your manager, or to HR when you have no manager. The row then says who must approve it, for example Waiting for approval · HR, and the recorded hours stay as they were until then. Your own fixes from the last 10 minutes are listed at the top of the tab, each with Undo.",
-            "vi": "Chọn đúng giờ vào và giờ ra ngay trên dòng rồi bấm Lưu giờ. Nếu bạn làm nhân sự hoặc tiền lương, bản sửa cho ngày của người khác có hiệu lực ngay và dòng đó rời khỏi danh sách. Bản sửa của quản lý nhóm cho người trong nhóm sẽ được gửi cho nhân sự duyệt, trừ khi nó chỉ dời giờ chưa tới 15 phút. Bản sửa cho ngày của chính bạn luôn phải chờ duyệt, dù nhỏ đến đâu: nó được gửi cho quản lý của bạn, hoặc cho nhân sự nếu bạn không có quản lý. Khi đó dòng ghi rõ ai cần duyệt, ví dụ Đang chờ duyệt · Nhân sự, và giờ đã ghi nhận giữ nguyên cho đến lúc ấy. Các bản sửa của bạn trong 10 phút qua được liệt kê ở đầu tab, mỗi bản có nút Hoàn tác."
+            "en": "Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.",
+            "vi": "Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý."
           },
           "anchor": "wf-time",
           "body": "",
           "eg": {
-            "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 AM and Giang punches in at 08:40 AM. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card. On his row you press Use shift times, which fills 08:00 AM and 05:00 PM, pick Forgot to clock and press Save times. If you work in HR, the row leaves and the number goes down to 1 straight away. If you are his manager, the row says Waiting for approval · HR until someone in HR approves it.",
-            "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 AM và Giang chấm vào lúc 08:40 AM. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ. Trên dòng của Dũng, bạn bấm Dùng giờ của ca để điền 08:00 AM và 05:00 PM, chọn Quên chấm công rồi bấm Lưu giờ. Nếu bạn làm nhân sự, dòng đó rời đi và con số giảm xuống 1 ngay. Nếu bạn là quản lý của Dũng, dòng ghi Đang chờ duyệt · Nhân sự cho đến khi nhân sự duyệt."
+            "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 and Giang punches in at 08:40. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card, so you press File correction on his row and ask for 08:00 to 17:00. When the correction is approved, the number goes down to 1.",
+            "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 và Giang chấm vào lúc 08:40. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ, nên bạn bấm nút \"Chỉnh sửa tập tin\" (gửi đề nghị chỉnh sửa) trên dòng của Dũng và xin 08:00 đến 17:00. Khi đề nghị được duyệt, con số giảm xuống 1."
           },
           "field": "wftime.exceptions",
           "guard": false,
@@ -21252,8 +21264,8 @@
             "vi": "Tab Ngoại lệ, bên cạnh Dòng thời gian, Bảng giờ làm, Nhập và Máy chấm công."
           },
           "means": {
-            "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 AM to 05:00 PM. A punch is a tap on the time clock when someone arrives or leaves.",
-            "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 AM đến 05:00 PM. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
+            "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 to 17:00. A punch is a tap on the time clock when someone arrives or leaves.",
+            "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 đến 17:00. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
           },
           "modes": [
             "watch"
@@ -25014,7 +25026,7 @@
       ]
     },
     {
-      "action_tags": "pb_hiring_setup,pb_hiring_careers",
+      "action_tags": "pb_hiring_setup",
       "blurb": {
         "en": "Set hiring rates and prepare your careers page. Save a draft before putting the page live.",
         "vi": "Đặt tỷ giá tuyển dụng và soạn trang tuyển dụng. Lưu nháp trước khi đăng."
@@ -28110,6 +28122,60 @@
           "label": {
             "en": "Why don't my figures add up?",
             "vi": "Vì sao số liệu của tôi không khớp?"
+          }
+        },
+        {
+          "key": "whatpage",
+          "label": {
+            "en": "What is this screen for?",
+            "vi": "Màn hình này để làm gì?"
+          }
+        }
+      ]
+    },
+    {
+      "action_tags": "pb_hiring_careers",
+      "blurb": {
+        "en": "Choose what visitors see on the careers page for all your roles.",
+        "vi": "Chọn nội dung khách xem trên trang tuyển dụng chung cho mọi vị trí."
+      },
+      "hub": null,
+      "key": "hiringcareers",
+      "live_fallback": "",
+      "models": [],
+      "name": {
+        "en": "Careers page",
+        "vi": "Trang tuyển dụng"
+      },
+      "navs": [],
+      "next_step": {
+        "en": "Open a section to edit it. Check the preview on Desktop and Phone, then press Save draft.",
+        "vi": "Mở một phần để chỉnh sửa. Xem thử trên máy tính và điện thoại rồi bấm Lưu bản nháp."
+      },
+      "open": "",
+      "places": [],
+      "sequence": 840,
+      "sidebar_key": "",
+      "suggest": [
+        {
+          "key": "hirecareers",
+          "label": {
+            "en": "How do I change the careers page?",
+            "vi": "Làm sao để sửa trang tuyển dụng?"
+          }
+        },
+        {
+          "key": "hiresection",
+          "label": {
+            "en": "How do I add a section to the careers page?",
+            "vi": "Làm sao thêm một phần vào trang tuyển dụng?"
+          }
+        },
+        {
+          "key": "hirecolour",
+          "label": {
+            "en": "How do I give one section its own colour?",
+            "vi": "Làm sao chọn màu riêng cho một phần?"
           }
         },
         {
@@ -46406,15 +46472,15 @@
             },
             {
               "affects": {
-                "en": "Pick the right clock-in and clock-out on the row and press Save times. If you work in HR or payroll, a fix to someone else's day applies at once and the row leaves the list. A team manager's fix for their team goes to HR, unless it moves the time by less than 15 minutes. A fix to your own day always waits for approval, however small: it goes to your manager, or to HR when you have no manager. The row then says who must approve it, for example Waiting for approval · HR, and the recorded hours stay as they were until then. Your own fixes from the last 10 minutes are listed at the top of the tab, each with Undo.",
-                "vi": "Chọn đúng giờ vào và giờ ra ngay trên dòng rồi bấm Lưu giờ. Nếu bạn làm nhân sự hoặc tiền lương, bản sửa cho ngày của người khác có hiệu lực ngay và dòng đó rời khỏi danh sách. Bản sửa của quản lý nhóm cho người trong nhóm sẽ được gửi cho nhân sự duyệt, trừ khi nó chỉ dời giờ chưa tới 15 phút. Bản sửa cho ngày của chính bạn luôn phải chờ duyệt, dù nhỏ đến đâu: nó được gửi cho quản lý của bạn, hoặc cho nhân sự nếu bạn không có quản lý. Khi đó dòng ghi rõ ai cần duyệt, ví dụ Đang chờ duyệt · Nhân sự, và giờ đã ghi nhận giữ nguyên cho đến lúc ấy. Các bản sửa của bạn trong 10 phút qua được liệt kê ở đầu tab, mỗi bản có nút Hoàn tác."
+                "en": "Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.",
+                "vi": "Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý."
               },
               "anchor": "rep-wf-exc",
               "body": "",
               "consequence": "",
               "eg": {
-                "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 AM and Giang punches in at 08:40 AM. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card. On his row you press Use shift times, which fills 08:00 AM and 05:00 PM, pick Forgot to clock and press Save times. If you work in HR, the row leaves and the number goes down to 1 straight away. If you are his manager, the row says Waiting for approval · HR until someone in HR approves it.",
-                "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 AM và Giang chấm vào lúc 08:40 AM. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ. Trên dòng của Dũng, bạn bấm Dùng giờ của ca để điền 08:00 AM và 05:00 PM, chọn Quên chấm công rồi bấm Lưu giờ. Nếu bạn làm nhân sự, dòng đó rời đi và con số giảm xuống 1 ngay. Nếu bạn là quản lý của Dũng, dòng ghi Đang chờ duyệt · Nhân sự cho đến khi nhân sự duyệt."
+                "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 and Giang punches in at 08:40. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card, so you press File correction on his row and ask for 08:00 to 17:00. When the correction is approved, the number goes down to 1.",
+                "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 và Giang chấm vào lúc 08:40. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ, nên bạn bấm nút \"Chỉnh sửa tập tin\" (gửi đề nghị chỉnh sửa) trên dòng của Dũng và xin 08:00 đến 17:00. Khi đề nghị được duyệt, con số giảm xuống 1."
               },
               "field": "wftime.exceptions",
               "kicker": {
@@ -46427,8 +46493,8 @@
                 "vi": "Bạn mở Ngoại lệ và đọc tên nhân viên, ngày cùng lý do. Số bên cạnh mục này cho biết trong tuần có bao nhiêu trường hợp cần kiểm tra."
               },
               "means": {
-                "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 AM to 05:00 PM. A punch is a tap on the time clock when someone arrives or leaves.",
-                "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 AM đến 05:00 PM. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
+                "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 to 17:00. A punch is a tap on the time clock when someone arrives or leaves.",
+                "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 đến 17:00. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -46999,5 +47065,5 @@
       }
     }
   ],
-  "version": "1430eb5e38d3"
+  "version": "0dbbcfc99c7d"
 }

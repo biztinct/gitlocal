@@ -1,6 +1,7 @@
 /** @odoo-module **/
-import { Component, onWillStart, onWillDestroy, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, onPatched, onWillStart, onWillDestroy, useEffect, useRef, useState } from "@odoo/owl";
 import { useSetupAction } from "@web/search/action_hook";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { router } from "@web/core/browser/router";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
@@ -47,7 +48,7 @@ function contentForms() {
         notice: [_t("Announcement bar"), _t("One short line at the very top, for news or an event."), ["text"]],
         banner: [_t("Banner"), _t("The big heading visitors see first."),
             ["heading", "line", "banner_look", "banner", "banner_align", "banner_height", "banner_button"]],
-        stats: [_t("Numbers"), _t("Three or four big numbers about your company."), ["items"], _t("Add a number")],
+        stats: [_t("Numbers"), _t("Three or four big numbers about your company."), ["title", "items"], _t("Add a number")],
         about: [_t("About us"), _t("A short text about the company with a photo."), ["about_title", "about", "about_side", "photo"]],
         benefits: [_t("Why join us"), _t("Tiles for benefits such as health cover, learning and flexible work."),
             ["title", "items"], _t("Add a benefit")],
@@ -78,6 +79,34 @@ function snapshot(value) {
     return value;
 }
 
+// Match careers_look's address checks before sending the sample. Keep the raw
+// path: URL normalisation could turn a rejected video path into a valid one.
+function validAddress(value, kind) {
+    if (!value) return kind !== "link";
+    if (/[\s\x00-\x1f<>"\\]/.test(value)) return false;
+    const match = /^https:\/\/([^/?#]+)([^?#]*)(?:\?([^#]*))?/i.exec(value);
+    if (!match) return false;
+    const host = match[1].toLowerCase();
+    if (kind === "link") {
+        if (!/^[a-z0-9.-]+(?::\d+)?$/.test(host)) return false;
+        try {
+            const url = new URL(value);
+            return url.port !== "0" && /\.[a-z0-9-]+$/i.test(url.hostname);
+        } catch { return false; }
+    }
+    if (!/^(?:[a-z0-9-]+\.)+[a-z]+$/.test(host)) return false;
+    if (kind !== "video") return ("." + host).endsWith("." + kind + ".com");
+    const path = match[2];
+    if (["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(host)) {
+        return /^\/(?:video\/)?[1-9]\d{0,11}\/?$/.test(path);
+    }
+    if (["youtu.be", "www.youtu.be"].includes(host)) return /^\/[\w-]{11}\/?$/.test(path);
+    if (!["youtube.com", "www.youtube.com", "m.youtube.com"].includes(host)) return false;
+    if (path !== "/watch") return /^\/(?:embed|shorts|live)\/[\w-]{11}\/?$/.test(path);
+    const codes = new URLSearchParams("?" + (match[3] || "")).getAll("v").filter(Boolean);
+    return codes.length === 1 && /^[\w-]{11}$/.test(codes[0]);
+}
+
 export class CareersEditor extends Component {
     static template = "pb_hiring.CareersEditor";
     static props = ["*"];
@@ -85,9 +114,11 @@ export class CareersEditor extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.dialog = useService("dialog");
         this.state = useState({ data: null, busy: false, error: "", notice: "", phone: false,
             language: "en", sample: "", sampleError: "", scale: 1, dirty: false, confirm: null, tab: "sections", open: "", style: false,
-            chooser: false, flash: "", over: "", canUndo: false });
+            chooser: false, flash: "", over: "", canUndo: false, invalid: {links: []},
+            height: 1, hits: [], issues: {}, announcement: "", fileError: "" });
         this.languages = [["en", "English"], ["vi", "Tiếng Việt"], ["id", "Bahasa Indonesia"]];
         this.colours = [["main", _t("Main colour")], ["button", _t("Button colour")],
             ["background", _t("Background colour")]];
@@ -122,7 +153,7 @@ export class CareersEditor extends Component {
         this.panel = useRef("fields");
         this.iframe = useRef("iframe");
         this.origin = this.props.action?.params || {};
-        // Scope both calls to the originating website or role. The ORM checks
+        // Scope all calls to the originating website or role. The ORM checks
         // membership for allowed_company_ids and the facade checks write access.
         const company = this.origin.from === "public" ? Number(router.current.careers_company) : this.origin.company;
         this.callOptions = company ? {context: {allowed_company_ids: [company]}} : {};
@@ -136,6 +167,25 @@ export class CareersEditor extends Component {
         this.sets = [_t("Iris"), _t("Ocean"), _t("Harvest"), _t("Berry"), _t("Clay"), _t("Midnight")];
         this.frame = useRef("sample");
         this.generation = 0;
+        onPatched(() => {
+            if (this.focusField) {
+                const input = this.panel.el.querySelector(`[data-field="${this.focusField}"]`);
+                this.focusField = "";
+                input?.scrollIntoView({block: "center"});
+                input?.focus({preventScroll: true});
+            }
+            if (this.focusMove) {
+                const {selector, direction} = this.focusMove;
+                this.focusMove = null;
+                const row = this.panel.el.querySelector(selector);
+                (row?.querySelector('[data-move="' + direction + '"]:enabled') ||
+                    row?.querySelector("[data-move]:enabled"))?.focus();
+            }
+            if (this.pendingHighlight) {
+                this.highlight(this.pendingHighlight);
+                this.pendingHighlight = "";
+            }
+        });
         useEffect((el, phone) => {
             if (!el) return;
             const size = new ResizeObserver(([entry]) => {
@@ -144,10 +194,14 @@ export class CareersEditor extends Component {
             size.observe(el);
             return () => size.disconnect();
         }, () => [this.frame.el, this.state.phone]);
+        useEffect(() => this.measureSoon(), () => [this.state.scale, this.state.phone]);
         onWillDestroy(() => {
             clearTimeout(this.timer);
             clearTimeout(this.flashTimer);
             cancelAnimationFrame(this.scrollFrame);
+            cancelAnimationFrame(this.dragFrame);
+            cancelAnimationFrame(this.measureFrame);
+            this.sampleObserver?.disconnect();
             this.generation++;
             this.queued = false;
         });
@@ -163,7 +217,7 @@ export class CareersEditor extends Component {
     get weak() { return contrast(this.values.main, this.values.background) < 4.5; }
     get frameStyle() {
         const scale = this.state.scale;
-        return `width:${this.state.phone ? 390 : 1280}px;zoom:${scale};height:${100 / scale}%`;
+        return `width:${this.state.phone ? 390 : 1280}px;height:${this.state.height}px;transform:scale(${scale})`;
     }
     changeLanguage(language) { this.state.language = language; this.preview(); }
     preview() {
@@ -177,8 +231,9 @@ export class CareersEditor extends Component {
         this.loading = true;
         const language = this.state.language;
         try {
-            const links = this.values.links.filter(l => l.label.en && l.url.startsWith("https://"));
+            const links = this.values.links.filter(l => l.label.en?.trim() && l.url);
             const html = await rpc("/hiring/careers/sample", {
+                context: this.callOptions.context || {allowed_company_ids: [this.state.data.company_id]},
                 company_id: this.state.data.company_id, language, values: {...this.values, links},
             });
             if (generation !== this.generation) return;
@@ -188,16 +243,14 @@ export class CareersEditor extends Component {
             const css = [...doc.querySelectorAll('link[rel="stylesheet"]')]
                 .filter(el => new URL(el.getAttribute("href"), location.href).origin === location.origin)
                 .map(el => el.outerHTML).join("");
-            // No scripts or active controls. The parent can listen for a section
-            // click through allow-same-origin without allowing scripts in the frame.
+            // The parent owns scrolling and all interaction, including the hit areas.
             root.querySelectorAll("script,iframe,object,embed").forEach(el => el.remove());
             root.querySelectorAll("a,button,input,select,textarea,summary,[tabindex]").forEach(el => {
                 el.removeAttribute("href");
                 el.setAttribute("inert", "");
             });
-            const style = "<style>[data-pc-section]{cursor:pointer}[data-pc-section] *{pointer-events:none!important}" +
-                "[data-pc-section]:hover{outline:3px solid #5a4bb0;outline-offset:-3px}</style>";
-            this.scrollY = this.iframe.el?.contentWindow.scrollY || 0;
+            const style = "<style>html,body,#wrap[data-careers]{height:auto!important;min-height:0!important}" +
+                "html,body{margin:0;overflow:hidden}</style>";
             const sample = `<!doctype html><html lang="${language}"><head>${css}${style}</head><body>${root.outerHTML}</body></html>`;
             if (sample === this.state.sample && this.pendingSection) {
                 this.highlight(this.pendingSection);
@@ -215,23 +268,45 @@ export class CareersEditor extends Component {
         }
     }
     sampleReady(ev) {
-        const doc = ev.target.contentDocument;
-        if (!doc?.querySelector("[data-careers]")) return;
-        doc.addEventListener("click", event => {
-            event.preventDefault();
-            const key = event.target.closest("[data-pc-section]")?.dataset.pcSection;
-            if (!this.state.busy && this.values.order.includes(key)) this.openRow(key, true);
-        }, true);
-        if (this.pendingSection) this.highlight(this.pendingSection);
-        else doc.defaultView.scrollTo(0, this.scrollY);
+        this.sampleObserver?.disconnect();
+        const root = ev.target.contentDocument?.querySelector("[data-careers]");
+        if (!root) return;
+        this.sampleObserver = new ResizeObserver(() => this.measureSoon());
+        this.sampleObserver.observe(root);
+        for (const section of root.querySelectorAll("[data-pc-section]")) this.sampleObserver.observe(section);
+        this.loadedSection = this.pendingSection;
         this.pendingSection = "";
+        this.measureSoon();
+    }
+    measureSoon() {
+        if (this.measureFrame) return;
+        this.measureFrame = requestAnimationFrame(() => {
+            this.measureFrame = null;
+            const root = this.iframe.el?.contentDocument?.querySelector("[data-careers]");
+            if (!root) return;
+            const scale = this.state.scale;
+            const hits = [];
+            for (const section of root.querySelectorAll("[data-pc-section]")) {
+                const key = section.dataset.pcSection;
+                if (!this.values.order.includes(key)) continue;
+                const {top, left, width, height} = section.getBoundingClientRect();
+                hits.push({key, style: `top:${top * scale}px;left:${left * scale}px;` +
+                    `width:${width * scale}px;height:${height * scale}px`});
+            }
+            this.state.height = Math.max(1, Math.ceil(root.getBoundingClientRect().bottom));
+            if (this.loadedSection || hits.length !== this.state.hits.length ||
+                    hits.some((hit, i) => hit.key !== this.state.hits[i].key || hit.style !== this.state.hits[i].style)) {
+                this.state.hits = hits;
+                this.pendingHighlight = this.loadedSection;
+                this.loadedSection = "";
+            }
+        });
     }
     highlight(key) {
-        const section = this.iframe.el?.contentDocument?.querySelector(`[data-pc-section="${key}"]`);
-        if (!section) return;
-        const win = section.ownerDocument.defaultView;
-        win.scrollBy(0, section.getBoundingClientRect().top - 12);
-        section.animate([{outline: "5px solid #5a4bb0", outlineOffset: "-5px"},
+        const hit = this.frame.el?.querySelector(`[data-hit="${key}"]`);
+        if (!hit) return;
+        this.frame.el.scrollTop = hit.offsetTop - 12;
+        hit.animate([{outline: "5px solid #5a4bb0", outlineOffset: "-5px"},
             {outline: "5px solid transparent", outlineOffset: "-5px"}], 1500);
     }
     reveal(key) {
@@ -244,6 +319,7 @@ export class CareersEditor extends Component {
         });
     }
     openRow(key, fromSample = false) {
+        if (!this.values.order.includes(key)) return;
         const close = !fromSample && this.state.open === key;
         Object.assign(this.state, {tab: "sections", open: close ? "" : key, style: false, chooser: false});
         if (!close) {
@@ -251,27 +327,160 @@ export class CareersEditor extends Component {
             else this.highlight(key);
         }
     }
-    edit(change, key = "") {
+    endTyping() {
+        this.typing = null;
+        if (this.writingAddress) {
+            this.writingAddress = "";
+            this.reviewFields();
+        }
+    }
+    edit(change, key = "", input = null) {
         if (this.state.busy) return;
-        this.previous = {values: snapshot(this.values), dirty: this.state.dirty, key};
+        const now = Date.now();
+        if (!input || input !== this.typing || now - this.lastInput >= 1000) {
+            this.previous = {values: snapshot(this.values), invalid: snapshot(this.state.invalid),
+                dirty: this.state.dirty, key};
+        }
+        this.typing = input;
+        this.lastInput = now;
         change();
-        Object.assign(this.state, {canUndo: true, dirty: true, notice: "", error: "", confirm: null});
+        this.reviewFields();
+        Object.assign(this.state, {canUndo: true, dirty: true, notice: "", error: "", fileError: "", confirm: null});
         if (key) { this.pendingSection = key; this.reveal(key); }
         this.preview();
     }
     undo() {
         if (!this.previous || this.state.busy) return;
-        const {values, dirty, key} = this.previous;
+        this.endTyping();
+        const {values, invalid, dirty, key} = this.previous;
+        this.state.invalid = invalid;
         this.state.data.values = values;
+        this.reviewFields();
         this.previous = null;
-        Object.assign(this.state, {canUndo: false, dirty, notice: "", error: "", confirm: null});
+        Object.assign(this.state, {canUndo: false, dirty, notice: "", error: "", fileError: "", confirm: null});
         if (!values.order.includes(this.state.open)) this.state.open = "";
         this.pendingSection = values.order.includes(key) ? key : "";
         if (this.pendingSection) this.reveal(key);
         this.preview();
     }
-    set(obj, field, value) {
-        if (obj[field] !== value) this.edit(() => obj[field] = value);
+    set(obj, field, value, input = null) {
+        if (obj[field] !== value) this.edit(() => obj[field] = value, "", input);
+    }
+    // Incomplete input belongs to the control, never to the preview or save payload.
+    address(obj, kind, input, index = null) {
+        const isLink = kind === "link";
+        const errors = isLink ? this.state.invalid.links : this.state.invalid;
+        const key = isLink ? index : kind;
+        const field = isLink || kind === "video" ? "url" : kind;
+        this.writingAddress = isLink ? "link-" + index : kind === "video" ? "" : kind;
+        this.edit(() => {
+            if (!input.value || validAddress(input.value, kind)) {
+                obj[field] = input.value;
+                delete errors[key];
+            } else {
+                errors[key] = input.value;
+            }
+        }, "", input);
+    }
+    get firstIssue() {
+        const issues = Object.values(this.state.issues);
+        return issues.find(issue => issue.blocking) || issues[0];
+    }
+    // Check addresses on blur. Check the rest when saving, then keep any
+    // marks in sync as the person edits, reorders or removes a row.
+    reviewFields(mode = this.reviewMode) {
+        const {invalid, data} = this.state;
+        const issues = {};
+        const add = (part, id, message, blocking = true) => {
+            issues[id] = {part, id, message, blocking};
+        };
+        const filled = words => Object.values(words).some(value => value.trim());
+        if (invalid.video != null) {
+            add("video", "video", _t("Video — enter a full YouTube or Vimeo link."));
+        }
+        for (const [network, label] of Object.entries(data.options.social)) {
+            if (invalid[network] != null && this.writingAddress !== network) {
+                add("footer", network, _t("Footer — enter the full https:// link to your %s page.", label));
+            }
+        }
+        this.values.links.forEach((link, i) => {
+            const id = "link-" + i;
+            if (this.writingAddress !== id && (invalid.links[i] != null || (mode && !link.url && filled(link.label)))) {
+                add("footer", id, _t("Footer — enter a web address like https://example.com in row %s.", i + 1));
+            }
+            if (mode && (link.url || filled(link.label)) && !link.label.en?.trim()) {
+                add("footer", "label-" + i, _t("Footer — add the English link text in row %s, or remove the row.", i + 1));
+            }
+        });
+        if (mode) {
+            for (const part of this.values.order) {
+                const block = this.values.blocks[part] || this.values;
+                const title = this.forms[part][0];
+                const publish = mode === "publish";
+                for (const field of this.forms[part][2]) {
+                    const inBlock = data.limits.blocks[part]?.[field];
+                    if (!inBlock && !data.limits.texts[field]) continue;
+                    const optional = !inBlock || part === "stats" || (part === "pool" && field === "text");
+                    const words = block[field];
+                    // Unedited translations from an earlier page may predate the English requirement.
+                    if (!inBlock && this.originalText[field] === JSON.stringify(words)) continue;
+                    if (!words.en?.trim() && (filled(words) || (publish && !optional))) {
+                        add(part, part + "-" + field, _t("%s — add the English words for %s.", title, this.labels[field]));
+                    }
+                }
+                if (part === "video" && publish && !block.url && !issues.video) {
+                    add(part, "video", _t("Video — enter a full YouTube or Vimeo link."));
+                }
+                if (part === "gallery") {
+                    block.photos.forEach(({alt}, i) => {
+                        if (filled(alt) && !alt.en?.trim()) {
+                            add(part, "alt-" + i, _t("%s — add the English description for photo %s.", title, i + 1));
+                        }
+                    });
+                    if (publish && !block.photos.length) {
+                        add(part, "photos", _t("%s — add a photo or hide this section.", title));
+                    }
+                }
+                if (!block.items) continue;
+                let count = 0;
+                block.items.forEach((row, i) => {
+                    if (!Object.values(row).some(v => typeof v === "string" ? v.trim() : filled(v))) return;
+                    count++;
+                    for (const [name, value] of Object.entries(row)) {
+                        if (name === "number" ? value.trim() : value.en?.trim()) continue;
+                        const message = name === "number"
+                            ? _t("%s — add a number in row %s, or remove the row.", title, i + 1)
+                            : _t("%s — add the English words for %s in row %s, or remove the row.", title, this.labels[name], i + 1);
+                        add(part, part + "-" + name + "-" + i, message, publish || (name !== "number" && filled(value)));
+                    }
+                });
+                if (publish && !count) {
+                    const field = Object.keys(data.limits.fields[part])[0];
+                    add(part, block.items.length ? part + "-" + field + "-0" : part + "-items",
+                        _t("%s — fill in one row or hide this section.", title));
+                }
+            }
+        }
+        this.state.issues = issues;
+        this.reviewMode = Object.keys(issues).length ? mode : "";
+    }
+    showIssue() {
+        const issue = this.firstIssue;
+        if (!issue) return;
+        this.openRow(issue.part, true);
+        cancelAnimationFrame(this.scrollFrame);
+        this.focusField = issue.id;
+    }
+    ready(action) {
+        this.endTyping();
+        this.reviewFields(action);
+        if (!this.firstIssue?.blocking) return true;
+        this.state.confirm = null;
+        this.showIssue();
+        return false;
+    }
+    askPublish() {
+        if (this.ready("publish")) this.state.confirm = "publish";
     }
     choose(palette) {
         this.edit(() => this.colours.forEach(([key], i) => this.values[key] = palette[i]));
@@ -281,14 +490,14 @@ export class CareersEditor extends Component {
         const list = this.values[key];
         this.set(this.values, key, list.includes(option) ? list.filter(v => v !== option) : [...list, option]);
     }
-    setStyle(key, field, value) {
+    setStyle(key, field, value, input = null) {
         const data = this.state.data;
         const style = {...(this.values.styles[key] || data.style_defaults), [field]: value};
         const own = Object.keys(style).some(k => (k !== "colour" || style.bg === "own") && style[k] !== data.style_defaults[k]);
         this.edit(() => {
             if (own) this.values.styles[key] = style;
             else delete this.values.styles[key];
-        });
+        }, "", input);
     }
     resetStyle(key) { this.edit(() => delete this.values.styles[key]); }
     show(key) {
@@ -296,41 +505,68 @@ export class CareersEditor extends Component {
         const {order} = this.values;
         this.edit(() => order.splice(key === this.state.data.first ? 0 : order.length - 1, 0, key), key);
         this.openRow(key);
+        this.state.announcement = _t("%s added. Now %s of %s.", this.forms[key][0], order.indexOf(key) + 1, order.length);
     }
     hide(key) {
         if (this.state.data.fixed.includes(key)) return;
         if (this.pendingSection === key) this.pendingSection = "";
-        this.set(this.values, "order", this.values.order.filter(k => k !== key));
+        this.edit(() => {
+            this.values.order = this.values.order.filter(k => k !== key);
+            // Hidden sections keep their last valid content. Undo also recovers unfinished input.
+            if (key === "video") delete this.state.invalid.video;
+        });
         if (this.state.open === key) this.state.open = "";
+        this.state.announcement = _t("%s hidden.", this.forms[key][0]);
     }
     movable(key) { return key && key !== this.state.data.first && key !== this.state.data.last; }
     moveLabel(key, up) {
         return up ? _t("Move %s up", this.forms[key][0]) : _t("Move %s down", this.forms[key][0]);
     }
     hideLabel(key) { return _t("Hide %s", this.forms[key][0]); }
-    move(key, index) {
+    move(key, index, direction = "") {
         const {order} = this.values;
         const from = order.indexOf(key);
         if (from < 0 || from === index || !this.movable(key) || !this.movable(order[index])) return;
+        if (direction) this.focusMove = {selector: `[data-row="${key}"] .pbce-head`, direction};
         this.edit(() => order.splice(index, 0, order.splice(from, 1)[0]), key);
+        this.state.announcement = index < from
+            ? _t("%s moved up. Now %s of %s.", this.forms[key][0], index + 1, order.length)
+            : _t("%s moved down. Now %s of %s.", this.forms[key][0], index + 1, order.length);
     }
     startDrag(key, ev) {
         if (ev.button !== 0 || !ev.isPrimary || this.state.busy) return;
         ev.currentTarget.setPointerCapture(ev.pointerId);
-        this.drag = {key, id: ev.pointerId};
+        let box = this.panel.el;
+        while (box && !(box.scrollHeight > box.clientHeight && /^(auto|scroll)$/.test(getComputedStyle(box).overflowY))) {
+            box = box.parentElement;
+        }
+        this.drag = {key, id: ev.pointerId, box: box || document.scrollingElement};
     }
     dragOver(ev) {
         if (this.drag?.id !== ev.pointerId) return;
-        const row = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-row]");
+        this.drag.x = ev.clientX;
+        this.drag.y = ev.clientY;
+        cancelAnimationFrame(this.dragFrame);
+        this.scrollDrag();
+    }
+    scrollDrag() {
+        const {x, y, box} = this.drag;
+        const row = document.elementFromPoint(x, y)?.closest("[data-row]");
         const key = row?.dataset.row;
         this.state.over = this.movable(key) && this.panel.el.contains(row) ? key : "";
-        const shell = this.panel.el.closest(".pbce");
-        const bounds = shell.getBoundingClientRect();
-        if (ev.clientY < bounds.top + 120) shell.scrollBy(0, -18);
-        if (ev.clientY > bounds.bottom - 50) shell.scrollBy(0, 18);
+        const bounds = box === document.scrollingElement
+            ? {top: 0, bottom: window.innerHeight} : box.getBoundingClientRect();
+        const top = Math.max(0, bounds.top);
+        const bottom = Math.min(window.innerHeight, bounds.bottom);
+        const delta = y < top + 48 ? -12 : y > bottom - 48 ? 12 : 0;
+        if (delta && (delta < 0 ? box.scrollTop > 0 : box.scrollTop + box.clientHeight < box.scrollHeight)) {
+            box.scrollBy(0, delta);
+            this.dragFrame = requestAnimationFrame(() => this.scrollDrag());
+        }
     }
     endDrag(ev) {
         if (this.drag?.id !== ev.pointerId) return;
+        cancelAnimationFrame(this.dragFrame);
         if (ev.type === "pointerup") this.move(this.drag.key, this.values.order.indexOf(this.state.over));
         this.drag = null;
         this.state.over = "";
@@ -341,18 +577,37 @@ export class CareersEditor extends Component {
         const item = key === "footer" ? {url: "", label: {}} :
             Object.fromEntries(Object.keys(limits.fields[key]).map(k => [k, k === "number" ? "" : {}]));
         this.edit(() => list.push(item));
+        this.state.announcement = _t("%s — row %s added.", this.forms[key][0], list.length);
     }
     shift(list, i, delta) {
         if (i + delta < 0 || i + delta >= list.length) return;
-        this.edit(() => list.splice(i + delta, 0, list.splice(i, 1)[0]));
+        this.focusMove = {selector: `[data-item="${i + delta}"]`, direction: delta < 0 ? "up" : "down"};
+        this.edit(() => {
+            const move = rows => rows.splice(i + delta, 0, rows.splice(i, 1)[0]);
+            if (list === this.values.links) {
+                this.state.invalid.links.length = list.length;
+                move(this.state.invalid.links);
+            }
+            move(list);
+        });
+        this.state.announcement = _t("Row moved. Now %s of %s.", i + delta + 1, list.length);
     }
-    remove(list, i) { this.edit(() => list.splice(i, 1)); }
+    remove(list, i) {
+        this.edit(() => {
+            if (list === this.values.links) this.state.invalid.links.splice(i, 1);
+            list.splice(i, 1);
+        });
+        this.state.announcement = _t("Row %s removed.", i + 1);
+    }
     async image(obj, key, event) {
         const file = event.target.files[0];
+        const fieldId = event.target.dataset.field;
         event.target.value = "";
         if (!file || this.state.busy) return;
         this.state.error = "";
+        this.state.fileError = "";
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > this.state.data.limits.image_bytes) {
+            this.state.fileError = fieldId;
             this.state.error = _t("Choose a PNG, JPG or WebP image up to 5 MB.");
             return;
         }
@@ -365,27 +620,42 @@ export class CareersEditor extends Component {
                 reader.readAsDataURL(file);
             });
             this.state.busy = false;
-            if (!Array.isArray(obj) || key < this.state.data.limits.items.gallery) this.set(obj, key, url);
+            if (!Array.isArray(obj)) {
+                this.set(obj, key, url);
+            } else if (key < this.state.data.limits.items.gallery) {
+                this.edit(() => obj.push({image: url, alt: {}}));
+                this.state.announcement = _t("%s — row %s added.", this.forms.gallery[0], obj.length);
+            }
         } catch {
+            this.state.fileError = fieldId;
             this.state.error = _t("This picture could not be read. Use a PNG, JPG or WebP file up to 5 MB.");
         } finally { this.state.busy = false; }
     }
+    setData(data) {
+        this.state.data = data;
+        this.originalText = Object.fromEntries(Object.keys(data.limits.texts)
+            .map(key => [key, JSON.stringify(data.values[key])]));
+        this.state.fileError = "";
+    }
     async load() {
         this.state.error = "";
-        try { this.state.data = await this.orm.call("pb.hiring", "careers_editor", [], this.callOptions); this.preview(); }
+        try { this.setData(await this.orm.call("pb.hiring", "careers_editor", [], this.callOptions)); this.preview(); }
         catch (e) { this.state.error = e.data?.message || _t("The page could not be opened."); }
     }
     async save(action, version = null) {
-        if (this.state.busy) return;
+        if (this.state.busy || (action !== "restore" && !this.ready(action))) return;
+        this.endTyping();
         const data = this.state.data;
         this.state.busy = true;
         this.state.error = this.state.notice = "";
         this.state.confirm = null;
         try {
-            this.state.data = await this.orm.call("pb.hiring", "careers_save", [
+            this.setData(await this.orm.call("pb.hiring", "careers_save", [
                 data.company_id, data.revision, action, action === "restore" ? null : this.values, version,
-            ], this.callOptions);
+            ], this.callOptions));
             this.previous = null;
+            this.state.invalid = {links: []};
+            this.reviewFields(action === "draft" ? "draft" : "");
             this.state.canUndo = this.state.dirty = false;
             if (!this.values.order.includes(this.state.open)) this.state.open = "";
             this.state.error = this.state.sampleError = "";
@@ -395,20 +665,34 @@ export class CareersEditor extends Component {
             this.state.error = e.data?.message || _t("The page could not be saved. Try again.");
         } finally { this.state.busy = false; }
     }
-    canLeave() {
-        return !this.state.busy && (!this.state.dirty || window.confirm(_t("Leave without saving your changes?")));
+    async canLeave() {
+        if (this.state.busy) return false;
+        if (!this.state.dirty) return true;
+        if (!this.leaving) {
+            this.leaving = new Promise(resolve => {
+                this.dialog.add(ConfirmationDialog, {
+                    title: _t("Unsaved changes"), body: _t("Leave without saving your changes?"),
+                    confirmLabel: _t("Leave without saving"), cancelLabel: _t("Stay"),
+                    confirm: () => resolve(true),
+                }, {onClose: () => resolve(false)});
+            }).finally(() => { this.leaving = null; });
+        }
+        return this.leaving;
     }
-    back() {
+    async back() {
         const {from, role} = this.origin;
         if (from === "public") {
-            if (this.canLeave()) { this.state.dirty = false; window.location.assign("/jobs"); }
+            if (await this.canLeave()) { this.state.dirty = false; window.location.assign("/jobs"); }
             return;
         }
+        const previous = this.env.config?.breadcrumbs?.at(-2);
+        if (previous?.jsId && this.action.restore) return this.action.restore(previous.jsId);
+        const stackPosition = "replaceCurrentAction";
         if (from === "studio") return this.action.doAction("pb_hiring.action_pb_hiring_role_studio",
-            {additionalContext: {pb_role_id: role, pb_role_step: "places"}});
+            {stackPosition, additionalContext: {pb_role_id: role, pb_role_step: "places"}});
         if (from === "home" || from === "publish") return this.action.doAction("pb_hiring.action_pb_hiring_hub",
-            {additionalContext: from === "publish" ? {pb_role_id: role, pb_publish: true} : {}});
-        return this.action.doAction("pb_hiring.action_pb_hiring_setup");
+            {stackPosition, additionalContext: from === "publish" ? {pb_role_id: role, pb_publish: true} : {}});
+        return this.action.doAction("pb_hiring.action_pb_hiring_setup", {stackPosition});
     }
 }
 registry.category("actions").add("pb_hiring_careers", CareersEditor);

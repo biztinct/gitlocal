@@ -579,6 +579,9 @@ const I18N = {
     journals: "Journals",
     startImport: "Load pay data",
     commitImport: "Commit import",
+    careersPage: "Careers page",
+    designPage: "Design the page",
+    designCareersPage: "Design the careers page",
     confidenceScore: "confidence score",
     match: "Match…",
     retry: "Retry",
@@ -683,7 +686,7 @@ const I18N = {
     fhFilled: "Filled in: {v}",
     fhShowAll: "Show field help",
     fhHideAll: "Hide field help",
-    fhHint: "Labels with a dotted line have help. Point at one.",
+    fhHint: "Point to ⓘ or a dotted label for help. Click to keep it open.",
     fhGotIt: "Got it",
     /* -- LEARNREV P3: the Library (the Learning page), Settings' motion
        switch. (The drawer's "Guide · <screen>" header and its fold were
@@ -1191,6 +1194,9 @@ const I18N = {
     journals: "Bút toán",
     startImport: "Tải dữ liệu lương",
     commitImport: "Ghi vào hệ thống",
+    careersPage: "Trang tuyển dụng",
+    designPage: "Thiết kế trang",
+    designCareersPage: "Thiết kế trang tuyển dụng",
     confidenceScore: "điểm tin cậy",
     match: "Khớp…",
     retry: "Thử lại",
@@ -1287,7 +1293,7 @@ const I18N = {
     fhFilled: "Đã điền: {v}",
     fhShowAll: "Hiện trợ giúp các trường",
     fhHideAll: "Ẩn trợ giúp các trường",
-    fhHint: "Nhãn nào có gạch chấm bên dưới là có trợ giúp. Hãy trỏ vào một nhãn.",
+    fhHint: "Trỏ vào ⓘ hoặc nhãn có gạch chấm để xem trợ giúp. Bấm để giữ phần trợ giúp mở.",
     fhGotIt: "Đã hiểu",
     /* -- LEARNREV P3: the Library (the Learning page), Settings' motion
        switch. (The drawer's "Guide · <screen>" header and its fold were
@@ -11911,6 +11917,15 @@ const SCREEN_CTX = {
             "Hãy bắt đầu ở Hành trình để thấy cả chặng đường. Ô chọn chương trình lương ở bên phải phần đầu quyết định mọi tab hiện chương trình nào."),
     chips: ["wherefrom", "notaddup", "whatpage"],
   },
+  // Separate client action. The Hiring set-up replica stops at its Careers page card.
+  hiringcareers: {
+    name: B("Careers page", "Trang tuyển dụng"),
+    blurb: B("Choose what visitors see on the careers page for all your roles.",
+             "Chọn nội dung khách xem trên trang tuyển dụng chung cho mọi vị trí."),
+    next: B("Open a section to edit it. Check the preview on Desktop and Phone, then press Save draft.",
+            "Mở một phần để chỉnh sửa. Xem thử trên máy tính và điện thoại rồi bấm Lưu bản nháp."),
+    chips: ["hirecareers", "hiresection", "hirecolour", "whatpage"],
+  },
 };
 
 /* =============================================================================
@@ -13422,7 +13437,7 @@ const QA = [
     ],
   },
   {
-    id: "hirecareers", screens: ["hiringsetup", "hiring", "hiringrole", "hiring_request"],
+    id: "hirecareers", screens: ["hiringcareers", "hiringsetup", "hiring", "hiringrole", "hiring_request"],
     label: B("How do I change the careers page?", "Làm sao để sửa trang tuyển dụng?"),
     match: ["change the careers page", "design the page", "careers page editor", "sửa trang tuyển dụng"],
     blocks: [
@@ -13432,7 +13447,7 @@ const QA = [
     ],
   },
   {
-    id: "hiresection", screens: ["hiringsetup", "hiring", "hiringrole", "hiring_request"],
+    id: "hiresection", screens: ["hiringcareers", "hiringsetup", "hiring", "hiringrole", "hiring_request"],
     label: B("How do I add a section to the careers page?", "Làm sao thêm một phần vào trang tuyển dụng?"),
     match: ["add a section", "move a section", "careers page sections", "thêm một phần"],
     blocks: [
@@ -13442,12 +13457,12 @@ const QA = [
     ],
   },
   {
-    id: "hirecolour", screens: ["hiringsetup", "hiring", "hiringrole", "hiring_request"],
+    id: "hirecolour", screens: ["hiringcareers", "hiringsetup", "hiring", "hiringrole", "hiring_request"],
     label: B("How do I give one section its own colour?", "Làm sao chọn màu riêng cho một phần?"),
     match: ["own colour", "section colour", "section background", "màu riêng"],
     blocks: [
       { k: "p", v: B("Open a section such as About us. Choose Style of this section, then Background and Own colour. Pick a colour and check the preview. Press Save draft. Use the page style again removes the choice.",
-                     "Mở một phần như Giới thiệu. Chọn Kiểu của phần này, rồi Nền và Màu riêng. Chọn màu, xem thử và lưu nháp. Bấm Dùng lại kiểu của trang để bỏ màu riêng.") },
+                     "Mở một phần như Về chúng tôi. Chọn Kiểu của phần này, rồi Nền và Màu riêng. Chọn màu, xem thử và lưu nháp. Bấm Dùng lại kiểu của trang để bỏ màu riêng.") },
       { k: "src", v: B("Careers page › Sections › Style of this section.", "Trang tuyển dụng › Các phần › Kiểu của phần này.") },
     ],
   },

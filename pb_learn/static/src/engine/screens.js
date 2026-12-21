@@ -3503,6 +3503,7 @@ export const SCREENS = {
                 <button class="lrn-btn sm ghost" data-coach="hi-tools">${ic("settings")}${esc(tx(B("Hiring tools", "Công cụ tuyển dụng")))}</button>
                 <button class="lrn-btn sm ghost" data-coach="hi-setup" ${navAttr("hiringsetup")}>${ic("sliders")}${esc(tx(B("Set up hiring", "Thiết lập tuyển dụng")))}</button>
                 <button class="lrn-btn sm ghost" data-coach="hi-ask">${ic("send")}${esc(tx(B("Ask a manager for a request", "Nhờ quản lý gửi đề xuất")))}</button>
+                <button class="lrn-btn sm ghost" ${quietAttr(T("careersPage"))}>${esc(T("careersPage"))}</button>
                 <button class="lrn-btn sm pri" data-coach="hi-raise" ${navAttr("hiring_request")}>${ic("plus")}${esc(tx(B("Open a role", "Mở một vị trí")))}</button>
             </div>
             ${quietNums(h.numbers, ATTR_HI_NUMS)}
@@ -3592,6 +3593,10 @@ export const SCREENS = {
             </div>
             <details class="lrn-panel">
                 <summary>${esc(tx(B("Field examples", "Ví dụ cho từng mục")))}</summary>
+                <div class="lrn-kv2">
+                    <span>${esc(tx(B("Step 8 · Where it goes", "Bước 8 · Đăng ở đâu")))}${DOT}${esc(T("careersPage"))}</span>
+                    <button class="lrn-btn sm ghost" ${quietAttr(T("careersPage"))}>${esc(T("designPage"))}</button>
+                </div>
                 ${[
                     [B("Stages", "Giai đoạn"), B("Skip a second interview.", "Bỏ vòng phỏng vấn thứ hai.")],
                     [B("Required", "Bắt buộc"), B("Ask everyone for a phone number.", "Yêu cầu số điện thoại.")],
@@ -3730,6 +3735,10 @@ export const SCREENS = {
             </div>
             <details class="lrn-panel">
                 <summary>${esc(tx(B("Field examples", "Ví dụ cho từng mục")))}</summary>
+                <div class="lrn-kv2">
+                    <span>${esc(tx(B("Publish to…", "Đăng lên…")))}${DOT}${esc(T("careersPage"))}</span>
+                    <button class="lrn-btn sm ghost" ${quietAttr(T("careersPage"))}>${esc(T("designCareersPage"))}</button>
+                </div>
                 ${[
                     [B("Numbers at a glance", "Số liệu tổng quan"), B("Show only people waiting for an interview.", "Chỉ hiện người đang chờ phỏng vấn.")],
                     [B("First look", "Xem lần đầu"), B("First look means nobody has reviewed the application yet.", "Xem lần đầu nghĩa là chưa ai xem xét đơn.")],

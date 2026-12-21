@@ -172,7 +172,7 @@
                       <div class="rz-cx-job__main">
                         <div class="rz-cx-job__top">
                           <span t-if="not pc or 'team' in pc['facts']" class="rz-cx-job__team" t-esc="j.department_id.name or 'Rize'"/>
-                          <span t-if="c['is_new'] and j.website_published and (not pc or not pc.get('legacy') or 'date' in pc['facts'])" class="rz-cx-badge">New</span>
+                          <span t-if="c['is_new'] and j.website_published" class="rz-cx-badge">New</span>
                           <span t-if="not j.website_published" class="rz-cx-badge rz-cx-badge--muted">Not public yet</span>
                         </div>
                         <h2 class="rz-cx-job__title" t-esc="j.name"/>
@@ -271,7 +271,6 @@
           </ol>
         </section>
 
-        <t t-if="not pc or parts == ['banner', 'roles', 'about', 'footer']">
         <!-- ~~~ What you would help build (Rize's own mission, in their words) ~~~ -->
         <section class="rz-cx-band rz-cx-why" aria-labelledby="rz-why">
           <div class="rz-cx-band__head">
@@ -303,7 +302,7 @@
         </section>
 
         <!-- ~~~ Closing call ~~~ -->
-        <section class="rz-cx-close">
+        <section t-if="not pc or parts == ['banner', 'roles', 'about', 'footer']" class="rz-cx-close">
           <div class="rz-cx-close__photo" aria-hidden="true"></div>
           <div class="rz-cx-close__inner">
             <h2>Don't see your role yet?</h2>
@@ -316,7 +315,6 @@
             </div>
           </div>
         </section>
-        </t>
       </t>
     </xpath>
   </template>

@@ -24,6 +24,7 @@
  * request through the old wizard's own verb.
  */
 import { Component, markup, onMounted, useState } from "@odoo/owl";
+import { useSetupAction } from "@web/search/action_hook";
 import { registry } from "@web/core/registry";
 import { router } from "@web/core/browser/router";
 import { _t } from "@web/core/l10n/translation";
@@ -122,6 +123,7 @@ export class PbRoleStudio extends Component {
             dirty: () => !this.state.request && this.state.dirty,
             inactive: () => !this.state.data || Boolean(this.state.done) || this.state.busy || this.state.closing,
         });
+        useSetupAction({getLocalState: () => ({role: this.id, step: this.studio.state.step})});
         // the shell already honoured `?step=` for this action (D5): a reopened draft keeps it
         const urlStep = router.current.step;
         if (!this.startStep && urlStep && this.studio.state.step === urlStep) this.startStep = urlStep;

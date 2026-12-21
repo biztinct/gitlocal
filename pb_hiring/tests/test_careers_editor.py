@@ -27,6 +27,10 @@ class TestCareersDoors(P3Case):
         self.assertEqual(data['limits']['items'], look.ITEM_LIMITS)
         self.assertEqual(data['limits']['fields'], look.ITEM_FIELDS)
         self.assertEqual(data['limits']['blocks'], look.BLOCK_FIELDS)
+        self.assertEqual(data['limits']['blocks']['stats']['title'], 80)
+        self.assertEqual(data['limits']['alt'], 120)
+        tenant_frame = self.env.ref('rize_website.rz_jobs_index', raise_if_not_found=False)
+        self.assertIs(data['menu_available'], not tenant_frame)
         self.assertEqual(data['limits']['texts'], look.TEXT_LIMITS)
         self.assertEqual(data['options']['styles'], look.STYLE_OPTIONS)
         self.assertEqual(data['options']['languages'], ('en', 'vi', 'id'))
@@ -69,6 +73,26 @@ class TestCareersDoors(P3Case):
 
 @tagged('post_install', '-at_install', 'rizecall_p6')
 class TestCareersEditBar(HttpCase):
+    def test_sample_for_second_company(self):
+        site = self.env['website'].search([], order='id', limit=1)
+        other = self.env['res.company'].create({'name': 'DEMO Primary company'})
+        password = secrets.token_urlsafe(18)
+        writer = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'DEMO Two companies', 'login': 'demo.editor.two@example.test',
+            'password': password, 'company_id': other.id,
+            'company_ids': [(6, 0, [other.id, site.company_id.id])],
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('pb_hiring.group_hiring_manager').id])],
+        })
+        self.authenticate(writer.login, password)
+        self.assertNotEqual(writer.company_id, site.company_id)
+        sample = self.make_jsonrpc_request('/hiring/careers/sample', {
+            'context': {'allowed_company_ids': [site.company_id.id]},
+            'company_id': site.company_id.id, 'language': 'en',
+            'values': dict(look.defaults(), heading={'en': 'DEMO Secondary company careers'}),
+        })
+        self.assertIn('DEMO Secondary company careers', html.fromstring(sample).text_content())
+
     def test_list_bar_only_for_company_writers(self):
         site = self.env['website'].search([], order='id', limit=1)
         company = site.company_id
@@ -113,13 +137,64 @@ class TestCareersEditBar(HttpCase):
 
 @tagged('post_install', '-at_install', 'rizecall_p6')
 class TestCareersEditorStatic(TransactionCase):
+    STYLES = tuple(Path(__file__).resolve().parents[1] / 'static/src/scss' / name
+                   for name in ('careers_editor.scss', 'careers_page.scss'))
+
+    def test_careers_scss_compiles(self):
+        try:
+            import sass
+        except ImportError:
+            self.skipTest('Python sass is unavailable')
+        for path in self.STYLES:
+            with self.subTest(file=path.name):
+                self.assertTrue(sass.compile(filename=str(path)).strip())
+
+    def test_no_bare_mixed_unit_min_max(self):
+        def unsafe(source):
+            # Ignore quoted CSS (including interpolation) and both comment forms.
+            source = re.sub(r"""/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""",
+                            '', source, flags=re.S)
+            for match in re.finditer(r'\b(?:min|max)\s*\(', source, re.I):
+                depth = 1
+                for i in range(match.end(), len(source)):
+                    depth += (source[i] == '(') - (source[i] == ')')
+                    if not depth:
+                        call = source[match.start():i + 1]
+                        if len(set(re.findall(r'[\d.]([a-zA-Z]+|%)', call))) > 1:
+                            yield call
+                        break
+
+        self.assertEqual(len(list(unsafe('max(340px, calc(100vh - 210px)); min(20%, 4rem)'))), 2)
+        self.assertFalse(list(unsafe('#{"max(340px, calc(100vh - 210px))"}; min(1px, 2px)')))
+        for path in self.STYLES:
+            with self.subTest(file=path.name):
+                self.assertFalse(list(unsafe(path.read_text())))
+
+    def test_editor_feedback_and_controls(self):
+        root = Path(__file__).resolve().parents[1] / 'static/src'
+        xml = etree.parse(str(root / 'xml/careers_editor.xml'))
+        self.assertTrue(xml.xpath('//*[@aria-live="polite" and @t-esc="state.announcement"]'))
+        addresses = xml.xpath('//input[contains(@t-on-input, "this.address(")]')
+        self.assertEqual(len(addresses), 3)
+        for field in addresses:
+            self.assertIn('true', field.attrib['t-att-aria-invalid'])
+        self.assertTrue(xml.xpath('//*[@t-if="data.stylable.includes(part)"]/button[.="Content"]'))
+        self.assertTrue(xml.xpath('//*[contains(@t-if, "data.menu_available")]'))
+        self.assertTrue(xml.xpath('//*[@t-if="row_first" and .="Live"]/following-sibling::button'
+                                  '[@t-else and .="Use this version"]'))
+
     def test_sections_and_safe_preview(self):
         root = Path(__file__).resolve().parents[1] / 'static/src'
         js = (root / 'js/careers_editor.js').read_text()
         xml = etree.parse(str(root / 'xml/careers_editor.xml'))
         forms = re.findall(r'^        (\w+): \[_t\("([^"]+)"\), _t\("([^"]+)"\),\s*(\[[^\]]+\])', js, re.M)
         self.assertEqual([row[0] for row in forms], list(look.SECTIONS))
-        cards = {f['key'] for f in MANIFESTS['hiringsetup']['fields']}
+        setup = {f['key'] for f in MANIFESTS['hiringsetup']['fields']}
+        cards = {f['key'] for f in MANIFESTS['hiringcareers']['fields']}
+        self.assertIn('careers', setup)
+        self.assertTrue(cards.isdisjoint(setup))
+        self.assertEqual(MANIFESTS['hiringcareers']['path']['xmlid'], 'pb_hiring.action_pb_hiring_careers')
+        self.assertNotIn('careers_public', cards)
         self.assertTrue(xml.xpath('//*[@t-name="pb_hiring.CareersContent"]//*[@t-foreach="forms[part][2]"]'))
         for key, name, explanation, fields in forms:
             self.assertTrue(name and explanation and json.loads(fields), key)
@@ -131,6 +206,8 @@ class TestCareersEditorStatic(TransactionCase):
         self.assertIn('this.icons.has(name)', js)
         self.assertEqual(xml.xpath('//iframe/@sandbox'), ['allow-same-origin'])
         self.assertNotIn('allow-scripts', js)
+        self.assertTrue(xml.xpath('//iframe/following-sibling::button[@t-att-data-hit]'))
+        self.assertIn('context: this.callOptions.context', js.split('rpc("/hiring/careers/sample"', 1)[1].split('});', 1)[0])
         self.assertTrue(xml.xpath('//*[@data-row or @t-att-data-row]//button[@t-att-aria-label]'))
 
     def test_link_flags_and_return_paths(self):
@@ -148,3 +225,4 @@ class TestCareersEditorStatic(TransactionCase):
         js = (root / 'js/careers_editor.js').read_text()
         self.assertIn('pb_role_step: "places"', js)
         self.assertIn('pb_publish: true', js)
+        self.assertIn('this.action.restore(previous.jsId)', js)

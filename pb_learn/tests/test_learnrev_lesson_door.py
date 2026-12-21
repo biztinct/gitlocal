@@ -31,12 +31,16 @@ NO_OWN_STATION = {
     'importwizard': 'import', 'blueprint_rules': 'blueprint',
     'mapping_sheet': 'mapping', 'matrix_builder': 'matrix',
     'hiring_request': 'hiring', 'hiringnumbers': 'hiringsetup',
+    'results': 'afterrun',  # L32 walks the Results screen.
     'filing_flow': 'govreports',
     # DOCSTUDIO (2026-11-26): the Document studio's designer is a step of
     # the Design a letter lesson (L45), whose station is the gallery's.
     'docdesigner': 'docstudio',
     # no lesson yet: the drawer says so and opens the lesson map
     'wftimeoff': '', 'wfovertime': '', 'joining': '', 'payrun_detail': '',
+    'newhire': '',
+    # The editor has its own field help and answers. L40 visits the set-up card only.
+    'hiringcareers': '',
     # CLOCK-3: a lens inside Time — its step is in Time's lesson (L21) and it
     # has its own walkthrough (sc_wfclocks), no lesson of its own yet
     'wfclocks': '',
@@ -82,7 +86,8 @@ class TestLearnrevLessonDoor(TransactionCase):
         # 64: DOCSTUDIO (2026-11-26) added seven: six with a station of their
         # own (reportbuilder, excellayout, reportpdf, docstudio, offerletters,
         # contractdocs) and the designer, listed above (docdesigner).
-        self.assertEqual(len(content), 66, 'the content screen count moved: review the list')
+        # The careers editor is the 70th screen. It has no practice replica.
+        self.assertEqual(len(content), 70, 'the content screen count moved: review the list')
         missing = sorted(k for k in content if k not in stations)
         self.assertEqual(missing, sorted(NO_OWN_STATION))
 

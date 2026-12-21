@@ -95,8 +95,12 @@ class TestCareersLook(TransactionCase):
         self.assertEqual(history[1]['id'], first['versions'][0]['id'])
         with self.assertRaises(ValidationError):
             self.outside.careers_save(self.other.id, [0, 0], 'restore', version_id=history[1]['id'])
-        self.save('restore', version=history[1]['id'])
+        restored = self.save('restore', version=history[1]['id'])
         self.assertEqual(self.visitor._careers_page(self.co, 'en_US')['heading'], 'DEMO first')
+        self.assertEqual(restored['versions'][1]['id'], history[0]['id'])
+        self.assertNotEqual(restored['versions'][0]['id'], history[1]['id'])
+        self.save('restore', version=restored['versions'][1]['id'])
+        self.assertEqual(self.visitor._careers_page(self.co, 'en_US')['heading'], 'DEMO second')
         self.save('restore', version=history[-1]['id'])
         self.assertFalse(self.visitor._careers_page(self.co, 'en_US'))
         for i in range(11):
@@ -273,8 +277,8 @@ class TestCareersLook(TransactionCase):
 
             # The same numeric links survive custom page sizes on either site.
             today = fields.Date.context_today(site)
-            jobs.write({'published_date': today - timedelta(days=7)})
-            jobs[0].write({'published_date': today - timedelta(days=6)})
+            jobs.write({'published_date': today - timedelta(days=8)})
+            jobs[0].write({'published_date': today - timedelta(days=7)})
             for size, page, count in [(10, 7, 4), (0, 1, 64)]:
                 ui = self.lead.careers_editor()
                 self.lead.careers_save(self.co.id, ui['revision'], 'publish',

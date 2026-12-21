@@ -1,5 +1,26 @@
 /** @odoo-module **/
 
+// The submit event follows native validation and also covers the Enter key.
+document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || !form.matches('[data-pc-section="pool"] form')) return;
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) {
+        event.preventDefault();
+        return;
+    }
+    button.disabled = true;
+    button.dataset.pcSending = "1";
+});
+
+// Browsers can restore the submitted form, including its disabled button, on Back.
+window.addEventListener("pageshow", () => {
+    for (const button of document.querySelectorAll("button[data-pc-sending]")) {
+        button.disabled = false;
+        delete button.dataset.pcSending;
+    }
+});
+
 // No player, external thumbnail or connection until the visitor asks to play.
 document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-careers] button[data-pc-player]");

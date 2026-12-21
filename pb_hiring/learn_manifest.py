@@ -767,11 +767,6 @@ CAREERS = [
           ('See who put each version live. Restoring one replaces the page and draft.',
            'Xem ai đã đăng từng bản. Khôi phục sẽ thay cả trang và bản nháp.'),
           ('Bring back last week’s page.', 'Dùng lại trang tuần trước.')),
-    _card('careers_public', '[data-career="public"]',
-          ('Edit this page', 'Sửa trang này'),
-          ('Open the editor from the public page. Only the hiring team can see this link.',
-           'Mở trang chỉnh sửa từ trang công khai. Chỉ nhóm tuyển dụng thấy liên kết này.'),
-          ('Change the banner photo.', 'Đổi ảnh bìa.')),
     _card('careers_notice', '[data-career="notice"]',
           ('Announcement bar', 'Thanh thông báo'),
           ('One short line at the very top, for news or an event.',
@@ -850,13 +845,15 @@ def _screen(fields, files, en, vi, action=None):
         'role_studio': 'role_studio.py:PbHiringRoleStudio',
         'hiring_board': 'board_p1.py:get_board' if fields is BOARD else 'board_p1.py:get_requisition',
         'hiring_setup': 'board_p1.py:get_setup',
+        'careers_editor': 'careers_look.py:careers_editor',
     }[files[0]]
     sources = {
         'role_studio': ['models/board_p1.py', 'models/facade_p7.py', 'static/src/js/role_studio_words.js', 'static/src/js/role_studio_steps.js'],
         'hiring_board': ['static/src/js/hiring_board.js', 'models/board_p1.py', 'models/filters_w3.py', 'models/offer.py',
                          'models/offer_cost.py', 'models/esign.py', 'static/src/js/role_studio_words.js',
                          'static/src/js/premium_records.js', 'views/premium_views.xml', 'views/offer_views.xml'],
-        'hiring_setup': ['static/src/js/careers_editor.js', 'views/careers_templates.xml'] + ['models/' + name + '.py' for name in (
+        'careers_editor': ['static/src/js/careers_editor.js', 'models/careers_look.py'],
+        'hiring_setup': ['models/' + name + '.py' for name in (
             'board_p1', 'connections', 'facade_f2', 'facade_p4', 'facade_p6', 'facade_p7',
             'hiring_money', 'careers_look')],
     }
@@ -883,6 +880,9 @@ MANIFESTS = {
                                  'hiring_requests_p3', 'hiring_privacy_p4', 'hiring_p5', 'hiring_p7'],
                           'Review applications and offers for this role.',
                           'Xem hồ sơ và lời mời cho vị trí này.'),
-    'hiringsetup': _screen(SETUP + RATES + CAREERS, ['hiring_setup', 'hiring_money', 'careers_editor'],
+    'hiringsetup': _screen(SETUP + RATES, ['hiring_setup', 'hiring_money'],
                            'Choose how your company hires.', 'Chọn cách công ty tuyển người.', 'setup'),
+    'hiringcareers': _screen(CAREERS, ['careers_editor'],
+                             'Design the careers page for all roles.',
+                             'Thiết kế trang tuyển dụng chung cho mọi vị trí.', 'careers'),
 }
