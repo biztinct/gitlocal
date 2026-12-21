@@ -139,6 +139,10 @@ class TestCareersEditBar(HttpCase):
 class TestCareersEditorStatic(TransactionCase):
     STYLES = tuple(Path(__file__).resolve().parents[1] / 'static/src/scss' / name
                    for name in ('careers_editor.scss', 'careers_page.scss'))
+    # The tenant theme is optional on shared-only installations.
+    THEME = Path(__file__).resolve().parents[2] / 'rize_website/static/src/scss/careers.scss'
+    if THEME.is_file():
+        STYLES += (THEME,)
 
     def test_careers_scss_compiles(self):
         try:
@@ -200,12 +204,24 @@ class TestCareersEditorStatic(TransactionCase):
         self.assertTrue(xml.xpath('//section[@t-on-keydown]//button[@t-ref="closeChooser"]'))
         self.assertTrue(xml.xpath('//header[@data-learn-sticky-header]//*[@role="alert"]'))
 
+    def test_editor_phone_header_and_preview_feedback(self):
+        root = Path(__file__).resolve().parents[1] / 'static/src'
+        xml = etree.parse(str(root / 'xml/careers_editor.xml'))
+        # The default dialog header replaces Close with a back arrow on phones.
+        header, = xml.xpath('//Dialog/*[@t-set-slot="header"]')
+        self.assertEqual(header[0].get('t-esc'), 'props.title')
+        self.assertEqual(header.xpath('button[@aria-label="Close"]/@t-on-click'), ['_cancel'])
+        self.assertTrue(xml.xpath('//*[@role="status"]/*[@t-if="state.updating"]'))
+        self.assertTrue(xml.xpath('//button[@t-ref="addButton" and contains(@class,"pbce-add")]'))
+        for field in xml.xpath('//textarea | //input[@type="text" or @type="url" or @type="color"]'):
+            self.assertIn('pbce-input', field.get('class', '').split())
+
     def test_only_the_editor_prompts_for_a_missing_announcement(self):
         root = Path(__file__).resolve().parents[1]
         xml = etree.parse(str(root / 'views/careers_templates.xml'))
         notice = xml.xpath('//section[@id="notice"]')[0]
         self.assertIn("pc.get('sample')", notice.get('t-if'))
-        self.assertTrue(notice.xpath('h2[@t-else and @class="pc-sample-notice"]'))
+        self.assertTrue(notice.xpath('div[@class="pc-inner"]/h2[@t-else and @class="pc-sample-notice"]'))
         for heading in xml.xpath('//h2[@t-esc]'):
             if heading.get('t-esc') == "block['title']":
                 self.assertEqual(heading.get('t-if'), heading.get('t-esc'))

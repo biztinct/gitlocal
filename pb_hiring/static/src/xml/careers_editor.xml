@@ -1,6 +1,10 @@
 <templates xml:space="preserve">
   <t t-name="pb_hiring.CareersConfirmation">
     <Dialog size="'md'" technical="false" title="props.title" modalRef="modalRef" contentClass="'pbce-confirm'">
+      <t t-set-slot="header">
+        <h4 class="modal-title pbce-dialog-title" t-esc="props.title"/>
+        <button type="button" class="btn-close pbce-dialog-close" aria-label="Close" t-on-click="_cancel"/>
+      </t>
       <p t-esc="props.body"/>
       <t t-set-slot="footer">
         <button class="btn btn-primary" t-ref="safe" t-on-click="_cancel" t-esc="props.cancelLabel"/>
@@ -61,7 +65,7 @@
             <p class="pbgs-sub">Drag a section by its handle, or use the arrows. Open a section to change its words or give it its own style.</p>
             <div class="pbce-row">
               <h2>On the page</h2>
-              <button class="pbgs-btn pbgs-btn--out" t-ref="addButton" t-att-aria-expanded="state.chooser ? 'true' : 'false'" t-on-click="() => state.chooser = !state.chooser">
+              <button class="pbgs-btn pbgs-btn--out pbce-add" t-ref="addButton" t-att-aria-expanded="state.chooser ? 'true' : 'false'" t-on-click="() => state.chooser = !state.chooser">
                 <t t-out="icon('plus')"/> Add a section
               </button>
             </div>
@@ -122,7 +126,7 @@
             </div>
             <div class="pbce-sets">
               <label t-foreach="colours" t-as="colour" t-key="colour[0]" class="pbce-colour">
-                <t t-set="key" t-value="colour[0]"/><span t-esc="colour[1]"/><input type="color" t-att-value="v[key]" t-on-input="ev => this.set(v, key, ev.target.value, ev.target)"/><small t-esc="v[colour[0]]"/>
+                <t t-set="key" t-value="colour[0]"/><span t-esc="colour[1]"/><input class="pbce-input" type="color" t-att-value="v[key]" t-on-input="ev => this.set(v, key, ev.target.value, ev.target)"/><small t-esc="v[colour[0]]"/>
               </label>
             </div>
             <h3>Words and shapes</h3>
@@ -145,7 +149,10 @@
         <aside class="pbce-sample pbgs-card">
           <div class="pbce-tools pbce-row">
             <h2>Preview</h2>
-            <p>Click any part of the page to change it.</p>
+            <div class="pbce-preview-hint">
+              <p t-att-class="{'is-hidden': state.updating}">Click any part of the page to change it.</p>
+              <p role="status"><t t-if="state.updating">Updating the preview…</t></p>
+            </div>
             <div class="pbce-options" role="group" aria-label="Preview language">
               <button type="button" class="pbce-option" t-foreach="languages" t-as="lang" t-key="lang[0]"
                       t-att-aria-pressed="state.language === lang[0] ? 'true' : 'false'" t-on-click="() => this.changeLanguage(lang[0])" t-esc="lang[1]"/>
@@ -182,7 +189,7 @@
       </div>
       <label t-if="prop === 'bg' and style.bg === 'own'" class="pbce-colour">
         <span>Pick the colour. The words turn dark or light by themselves so they stay easy to read.</span>
-        <input type="color" t-att-value="style.colour" t-on-input="ev => this.setStyle(part, 'colour', ev.target.value, ev.target)"/>
+        <input class="pbce-input" type="color" t-att-value="style.colour" t-on-input="ev => this.setStyle(part, 'colour', ev.target.value, ev.target)"/>
       </label>
     </t>
     <button class="pbgs-btn" t-att-disabled="!v.styles[part]" t-on-click="() => this.resetStyle(part)">Use the page style again</button>
@@ -203,13 +210,13 @@
         <h3>Social pages</h3>
         <label class="pbgs-f" t-foreach="data.options.social" t-as="network" t-key="network">
           <span t-esc="data.options.social[network]"/>
-          <input type="url" t-att-value="state.invalid[network] ?? v.social[network]" t-att-maxlength="limits.url" placeholder="https://"
+          <input class="pbce-input" type="url" t-att-value="state.invalid[network] ?? v.social[network]" t-att-maxlength="limits.url" placeholder="https://"
                  t-att-data-field="network" t-att-aria-invalid="state.issues[network] ? 'true' : 'false'" t-on-input="ev => this.address(v.social, network, ev.target)"/>
           <small t-if="state.issues[network]" class="pbce-error" t-esc="state.issues[network].message"/>
         </label>
       </div>
       <label t-elif="field === 'url'" class="pbgs-f"><span>Video link</span>
-        <input type="url" placeholder="https://" t-att-maxlength="limits.url" t-att-value="state.invalid.video ?? obj.url"
+        <input class="pbce-input" type="url" placeholder="https://" t-att-maxlength="limits.url" t-att-value="state.invalid.video ?? obj.url"
                data-field="video" t-att-aria-invalid="state.issues.video ? 'true' : 'false'" t-on-input="ev => this.address(obj, 'video', ev.target)"/>
         <small t-if="state.issues.video" class="pbce-error" t-esc="state.issues.video.message"/>
       </label>
@@ -261,16 +268,16 @@
   <t t-name="pb_hiring.CareersWords">
     <div class="pbce-words">
       <label class="pbgs-f"><span><t t-esc="caption"/> · <t t-esc="languages[0][1]"/></span>
-        <textarea class="pbgs-in" t-if="cap > 120" rows="3" t-att-maxlength="cap" t-att-data-field="fieldId" t-att-aria-invalid="state.issues[fieldId] ? 'true' : 'false'" t-att-value="words.en || ''" t-on-input="ev => this.set(words, 'en', ev.target.value, ev.target)"/>
-        <input t-else="" type="text" t-att-maxlength="cap" t-att-data-field="fieldId" t-att-aria-invalid="state.issues[fieldId] ? 'true' : 'false'" t-att-value="words.en || ''" t-on-input="ev => this.set(words, 'en', ev.target.value, ev.target)"/>
+        <textarea class="pbgs-in pbce-input" t-if="cap > 120" rows="3" t-att-maxlength="cap" t-att-data-field="fieldId" t-att-aria-invalid="state.issues[fieldId] ? 'true' : 'false'" t-att-value="words.en || ''" t-on-input="ev => this.set(words, 'en', ev.target.value, ev.target)"/>
+        <input t-else="" class="pbce-input" type="text" t-att-maxlength="cap" t-att-data-field="fieldId" t-att-aria-invalid="state.issues[fieldId] ? 'true' : 'false'" t-att-value="words.en || ''" t-on-input="ev => this.set(words, 'en', ev.target.value, ev.target)"/>
         <small t-if="state.issues[fieldId]" t-att-class="{'pbce-error': state.issues[fieldId].blocking}" t-esc="state.issues[fieldId].message"/>
       </label>
       <details>
         <summary>Other languages</summary>
         <label class="pbgs-f" t-foreach="languages.slice(1)" t-as="lang" t-key="lang[0]">
           <span><t t-esc="caption"/> · <t t-esc="lang[1]"/></span>
-          <textarea class="pbgs-in" t-if="cap > 120" rows="3" t-att-maxlength="cap" t-att-value="words[lang[0]] || ''" t-on-input="ev => this.set(words, lang[0], ev.target.value, ev.target)"/>
-          <input t-else="" type="text" t-att-maxlength="cap" t-att-value="words[lang[0]] || ''" t-on-input="ev => this.set(words, lang[0], ev.target.value, ev.target)"/>
+          <textarea class="pbgs-in pbce-input" t-if="cap > 120" rows="3" t-att-maxlength="cap" t-att-value="words[lang[0]] || ''" t-on-input="ev => this.set(words, lang[0], ev.target.value, ev.target)"/>
+          <input t-else="" class="pbce-input" type="text" t-att-maxlength="cap" t-att-value="words[lang[0]] || ''" t-on-input="ev => this.set(words, lang[0], ev.target.value, ev.target)"/>
         </label>
       </details>
     </div>
@@ -301,7 +308,7 @@
       </t>
       <t t-elif="field === 'links'">
         <label class="pbgs-f"><span>Web address starting with https://</span>
-          <input type="url" t-att-maxlength="limits.url" t-att-value="state.invalid.links[item_index] ?? item.url"
+          <input class="pbce-input" type="url" t-att-maxlength="limits.url" t-att-value="state.invalid.links[item_index] ?? item.url"
                  t-att-data-field="'link-' + item_index" t-att-aria-invalid="state.issues['link-' + item_index] ? 'true' : 'false'" t-on-input="ev => this.address(item, 'link', ev.target, item_index)"/>
           <small t-if="state.issues['link-' + item_index]" class="pbce-error" t-esc="state.issues['link-' + item_index].message"/>
         </label>
@@ -313,7 +320,7 @@
       <t t-else="" t-foreach="limits.fields[part]" t-as="name" t-key="name">
         <t t-set="fieldId" t-value="part + '-' + name + '-' + item_index"/>
         <label t-if="name === 'number'" class="pbgs-f"><span>Number</span>
-          <input type="text" t-att-data-field="fieldId" t-att-aria-invalid="state.issues[fieldId] ? 'true' : 'false'" t-att-maxlength="limits.fields[part][name]" t-att-value="item.number" t-on-input="ev => this.set(item, 'number', ev.target.value, ev.target)"/>
+          <input class="pbce-input" type="text" t-att-data-field="fieldId" t-att-aria-invalid="state.issues[fieldId] ? 'true' : 'false'" t-att-maxlength="limits.fields[part][name]" t-att-value="item.number" t-on-input="ev => this.set(item, 'number', ev.target.value, ev.target)"/>
           <small t-if="state.issues[fieldId]" t-att-class="{'pbce-error': state.issues[fieldId].blocking}" t-esc="state.issues[fieldId].message"/>
         </label>
         <t t-else="" t-call="pb_hiring.CareersWords">

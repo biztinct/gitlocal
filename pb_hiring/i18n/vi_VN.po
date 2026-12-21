@@ -44647,6 +44647,12 @@ msgstr "Bấm vào phần nào trên trang để sửa phần đó."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Updating the preview…"
+msgstr "Đang cập nhật bản xem trước…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "This section takes its colours from the page style."
 msgstr "Phần này dùng màu của trang."
 
@@ -44877,12 +44883,14 @@ msgid "Change the picture"
 msgstr "Đổi ảnh"
 
 #. module: pb_hiring
+#. odoo-python
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_notice
 msgid "Add your announcement"
 msgstr "Thêm thông báo của bạn"
 
 #. module: pb_hiring
+#. odoo-python
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_video
 msgid "Play video"

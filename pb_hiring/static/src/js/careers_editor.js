@@ -12,6 +12,19 @@ import { ic } from "@pb_import_kit/js/import_icons";
 function channels(hex) {
     return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 }
+// Match careers_look.section_tokens using the current edits, even when the
+// preview is still rendering a previous palette or section order.
+function sectionBackground(values, key, style) {
+    const {main, background, bands, order} = values;
+    let kind = style.bg;
+    if (kind === "page" && bands && order.indexOf(key) % 2) kind = "tint";
+    if (kind === "tint") {
+        // Clamped bytes round half-way values to even, as Python round() does.
+        const rgb = new Uint8ClampedArray(channels(main).map(c => .09 * c + .91 * 255));
+        return "#" + Array.from(rgb, c => c.toString(16).padStart(2, "0")).join("");
+    }
+    return {page: background, white: "#ffffff", main, dark: "#152033", own: style.colour}[kind];
+}
 function light(hex) {
     return channels(hex).reduce((sum, value, i) => {
         const c = value / 255;
@@ -128,7 +141,7 @@ export class CareersEditor extends Component {
         this.action = useService("action");
         this.dialog = useService("dialog");
         this.state = useState({ data: null, busy: false, error: "", notice: "", phone: false,
-            language: "en", sample: "", sampleError: "", scale: 1, dirty: false, tab: "sections", open: "", style: false,
+            language: "en", sample: "", sampleError: "", updating: false, scale: 1, dirty: false, tab: "sections", open: "", style: false,
             chooser: false, flash: "", over: "", canUndo: false, invalid: {links: []},
             height: 1, hits: [], issues: {}, announcement: "", fileError: "" });
         this.languages = [["en", "English"], ["vi", "Tiếng Việt"], ["id", "Bahasa Indonesia"]];
@@ -219,6 +232,7 @@ export class CareersEditor extends Component {
         useEffect(() => this.measureSoon(), () => [this.state.scale, this.state.phone]);
         onWillDestroy(() => {
             clearTimeout(this.timer);
+            clearTimeout(this.updateTimer);
             clearTimeout(this.flashTimer);
             cancelAnimationFrame(this.scrollFrame);
             cancelAnimationFrame(this.dragFrame);
@@ -253,11 +267,30 @@ export class CareersEditor extends Component {
         clearTimeout(this.timer);
         this.queued = false;
         const generation = ++this.generation;
+        // The sample endpoint requires English for visible translations too.
+        // Keep the last good page until the named field is fixed or hidden.
+        if (Object.values(this.state.issues).some(issue => issue.needsEnglish)) {
+            this.state.sampleError = "";
+            this.finishPreview();
+            return;
+        }
         this.timer = setTimeout(() => this.refresh(generation), 280);
+    }
+    finishPreview() {
+        clearTimeout(this.updateTimer);
+        this.awaitingFrame = false;
+        this.state.updating = false;
     }
     async refresh(generation) {
         if (this.loading) { this.queued = true; return; }
         this.loading = true;
+        clearTimeout(this.updateTimer);
+        this.awaitingFrame = false;
+        if (this.state.sample) {
+            this.updateTimer = setTimeout(() => {
+                if (generation === this.generation) this.state.updating = true;
+            }, 400);
+        }
         const language = this.state.language;
         try {
             const links = this.values.links.filter(l => l.label.en?.trim() && l.url);
@@ -285,6 +318,7 @@ export class CareersEditor extends Component {
                 this.highlight(this.pendingSection);
                 this.pendingSection = "";
             }
+            this.awaitingFrame = sample !== this.state.sample;
             this.state.sample = sample;
             this.state.sampleError = "";
         } catch (e) {
@@ -293,10 +327,12 @@ export class CareersEditor extends Component {
             }
         } finally {
             this.loading = false;
+            if (generation === this.generation && !this.awaitingFrame) this.finishPreview();
             if (this.queued) { this.queued = false; this.refresh(this.generation); }
         }
     }
     sampleReady(ev) {
+        if (this.awaitingFrame) this.finishPreview();
         this.sampleObserver?.disconnect();
         const root = ev.target.contentDocument?.querySelector("[data-careers]");
         if (!root) return;
@@ -414,21 +450,22 @@ export class CareersEditor extends Component {
     }
     get firstIssue() {
         const issues = Object.values(this.state.issues);
-        return issues.find(issue => issue.blocking) || issues[0];
+        return issues.find(issue => issue.needsEnglish && issue.part === this.state.open)
+            || issues.find(issue => issue.blocking) || issues[0];
     }
-    // Check addresses on blur. Check the rest when saving, then keep any
-    // marks in sync as the person edits, reorders or removes a row.
+    // Check translated fields as soon as their section is shown. Addresses
+    // wait for blur and unfinished rows wait for a save or publish attempt.
     reviewFields(mode = this.reviewMode) {
         const {invalid, data} = this.state;
         const issues = {};
-        const add = (part, id, message, blocking = true) => {
-            issues[id] = {part, id, message, blocking};
+        const add = (part, id, message, {blocking = true, needsEnglish = false} = {}) => {
+            issues[id] = {part, id, message, blocking, needsEnglish};
         };
         const filled = words => Object.values(words).some(value => value.trim());
         if (this.values.order.includes("notice") && !this.values.blocks.notice.text.en?.trim()) {
             const translated = filled(this.values.blocks.notice.text);
             add("notice", "notice-text", _t("Announcement bar — add your announcement in English or hide the bar."),
-                mode === "publish" || translated);
+                {blocking: mode === "publish" || translated, needsEnglish: translated});
         }
         if (invalid.video != null) {
             add("video", "video", _t("Video — enter a full YouTube or Vimeo link."));
@@ -447,54 +484,58 @@ export class CareersEditor extends Component {
                 add("footer", "label-" + i, _t("Footer — add the English link text in row %s, or remove the row.", i + 1));
             }
         });
-        if (mode) {
-            for (const part of this.values.order) {
-                const block = this.values.blocks[part] || this.values;
-                const title = this.forms[part][0];
-                const publish = mode === "publish";
-                for (const field of this.forms[part][2]) {
-                    const inBlock = data.limits.blocks[part]?.[field];
-                    if (!inBlock && !data.limits.texts[field]) continue;
-                    if (part === "notice") continue;  // Always checked, even before the first save.
-                    const required = part === "pool" && field === "button";
-                    const words = block[field];
-                    // Unedited translations from an earlier page may predate the English requirement.
-                    if (!inBlock && this.originalOrder.includes(part) && this.originalText[field] === JSON.stringify(words)) continue;
-                    if (!words.en?.trim() && (filled(words) || (publish && required))) {
-                        add(part, part + "-" + field, _t("%s — add the English words for %s.", title, this.labels[field]));
-                    }
+        for (const part of this.values.order) {
+            const block = this.values.blocks[part] || this.values;
+            const title = this.forms[part][0];
+            const publish = mode === "publish";
+            for (const field of this.forms[part][2]) {
+                const inBlock = data.limits.blocks[part]?.[field];
+                if (!inBlock && !data.limits.texts[field]) continue;
+                if (part === "notice") continue;  // Always checked, even before the first save.
+                const required = part === "pool" && field === "button";
+                const words = block[field];
+                // Unedited translations from an earlier page may predate the English requirement.
+                if (!inBlock && this.originalOrder.includes(part) && this.originalText[field] === JSON.stringify(words)) continue;
+                if (words.en?.trim()) continue;
+                const needsEnglish = filled(words);
+                if (needsEnglish || (publish && required)) {
+                    add(part, part + "-" + field, _t("%s — add the English words for %s.", title, this.labels[field]),
+                        {needsEnglish});
                 }
-                if (part === "video" && publish && !block.url && !issues.video) {
-                    add(part, "video", _t("Video — enter a full YouTube or Vimeo link."));
-                }
-                if (part === "gallery") {
-                    block.photos.forEach(({alt}, i) => {
-                        if (filled(alt) && !alt.en?.trim()) {
-                            add(part, "alt-" + i, _t("%s — add the English description for photo %s.", title, i + 1));
-                        }
-                    });
-                    if (publish && !block.photos.length) {
-                        add(part, "photos", _t("%s — add a photo or hide this section.", title));
-                    }
-                }
-                if (!block.items) continue;
-                let count = 0;
-                block.items.forEach((row, i) => {
-                    if (!Object.values(row).some(v => typeof v === "string" ? v.trim() : filled(v))) return;
-                    count++;
-                    for (const [name, value] of Object.entries(row)) {
-                        if (name === "number" ? value.trim() : value.en?.trim()) continue;
-                        const message = name === "number"
-                            ? _t("%s — add a number in row %s, or remove the row.", title, i + 1)
-                            : _t("%s — add the English words for %s in row %s, or remove the row.", title, this.labels[name], i + 1);
-                        add(part, part + "-" + name + "-" + i, message, publish || (name !== "number" && filled(value)));
+            }
+            if (part === "video" && publish && !block.url && !issues.video) {
+                add(part, "video", _t("Video — enter a full YouTube or Vimeo link."));
+            }
+            if (part === "gallery") {
+                block.photos.forEach(({alt}, i) => {
+                    if (filled(alt) && !alt.en?.trim()) {
+                        add(part, "alt-" + i, _t("%s — add the English description for photo %s.", title, i + 1),
+                            {needsEnglish: true});
                     }
                 });
-                if (publish && !count) {
-                    const field = Object.keys(data.limits.fields[part])[0];
-                    add(part, block.items.length ? part + "-" + field + "-0" : part + "-items",
-                        _t("%s — fill in one row or hide this section.", title));
+                if (publish && !block.photos.length) {
+                    add(part, "photos", _t("%s — add a photo or hide this section.", title));
                 }
+            }
+            if (!block.items) continue;
+            let count = 0;
+            block.items.forEach((row, i) => {
+                if (!Object.values(row).some(v => typeof v === "string" ? v.trim() : filled(v))) return;
+                count++;
+                for (const [name, value] of Object.entries(row)) {
+                    if (name === "number" ? value.trim() : value.en?.trim()) continue;
+                    const needsEnglish = name !== "number" && filled(value);
+                    if (!mode && !needsEnglish) continue;
+                    const message = name === "number"
+                        ? _t("%s — add a number in row %s, or remove the row.", title, i + 1)
+                        : _t("%s — add the English words for %s in row %s, or remove the row.", title, this.labels[name], i + 1);
+                    add(part, part + "-" + name + "-" + i, message, {blocking: publish || needsEnglish, needsEnglish});
+                }
+            });
+            if (publish && !count) {
+                const field = Object.keys(data.limits.fields[part])[0];
+                add(part, block.items.length ? part + "-" + field + "-0" : part + "-items",
+                    _t("%s — fill in one row or hide this section.", title));
             }
         }
         this.state.issues = issues;
@@ -547,7 +588,9 @@ export class CareersEditor extends Component {
     }
     setStyle(key, field, value, input = null) {
         const data = this.state.data;
-        const style = {...(this.values.styles[key] || data.style_defaults), [field]: value};
+        const current = this.values.styles[key] || data.style_defaults;
+        const style = {...current, [field]: value};
+        if (field === "bg" && value === "own") style.colour = sectionBackground(this.values, key, current);
         const own = Object.keys(style).some(k => (k !== "colour" || style.bg === "own") && style[k] !== data.style_defaults[k]);
         this.edit(() => {
             if (own) this.values.styles[key] = style;
@@ -566,6 +609,7 @@ export class CareersEditor extends Component {
         const {order} = this.values;
         this.edit(() => order.splice(key === this.state.data.first ? 0 : order.length - 1, 0, key), key);
         this.openRow(key);
+        if (this.firstIssue?.part === key && this.firstIssue.needsEnglish) this.showIssue();
         this.state.announcement = _t("%s added. Now %s of %s.", this.forms[key][0], order.indexOf(key) + 1, order.length);
     }
     hide(key) {

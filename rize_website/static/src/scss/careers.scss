@@ -1077,10 +1077,10 @@ $rz-gutter: clamp(1.1rem, 5vw, 4rem);
     // Search, cards, job advert, sidebar, related roles and empty states
     // share the same checked colours, even when the chosen paper is dark.
     &, .rz-main, .rz-cx-board, .rz-cx-rail__panel, .rz-cx-search, .rz-cx-job, .rz-paper,
-    .rz-cx-rbody, .rz-cx-band, .rz-cx-side__card, .rz-cx-more, .rz-role__foot, .rz-cx-applybar, .pc-about {
+    .rz-cx-rbody, .rz-cx-band, .rz-cx-side__card, .rz-cx-more, .rz-role__foot, .rz-cx-applybar {
         background: var(--pc-bg) !important; color: var(--pc-ink) !important;
     }
-    :is(.rz-cx-board, .rz-cx-search, .rz-cx-rbody, .rz-cx-band, .rz-cx-more, .rz-role__foot, .rz-cx-applybar, .pc-about) {
+    :is(.rz-cx-board, .rz-cx-search, .rz-cx-rbody, .rz-cx-band, .rz-cx-more, .rz-role__foot, .rz-cx-applybar) {
         :is(h1,h2,h3,h4,h5,h6,p,b,span,small,li,dt,dd,strong,label,summary,a,button,input,select,option),
         .rz-advert *, .rz-cx-empty, .rz-cx-sort, .rz-cx-facts, .rz-cx-meta, .rz-cx-why__grid > * {
             background: var(--pc-bg) !important; color: var(--pc-ink) !important;
@@ -1094,10 +1094,6 @@ $rz-gutter: clamp(1.1rem, 5vw, 4rem);
             background: var(--pc-main) !important; color: var(--pc-on-main) !important;
         }
         .rz-cx-chip span { background: transparent !important; color: inherit !important; }
-    }
-    .pc-about {
-        width: 100%; max-width: none; padding: 3rem 6%; font-size: 1.125rem; line-height: 1.65;
-        p { font-size: inherit; max-width: 72ch; }
     }
     // Bound contrast even when the uploaded photograph is pure white.
     .rz-cx-hero__photo::after, .rz-cx-close__photo::after { background: rgba(0, 0, 0, .76); }
@@ -1124,10 +1120,6 @@ $rz-gutter: clamp(1.1rem, 5vw, 4rem);
         &:focus-visible { outline: 2px solid var(--pc-on-button); outline-offset: -4px; }
     }
     .rz-btn.rz-btn--gold span { color: inherit !important; background: transparent !important; }
-    @media (max-width: 650px) {
-        .pc-about { flex-direction: column; align-items: stretch; gap: 16px; }
-        .pc-about img { width: 100%; }
-    }
     &[data-careers="cards"] .rz-cx-list {
         display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 16px;
         .rz-cx-job { display: flex; flex-direction: column; align-items: stretch; height: 100%; }
@@ -1138,18 +1130,10 @@ $rz-gutter: clamp(1.1rem, 5vw, 4rem);
 // The search bar floats over the board only while those two sections touch.
 #wrap.rz-site[data-careers] {
     &:has(.rz-main > :first-child:not(.rz-cx-hero)) > .rz-nav { position: relative; }
-    .rz-main > .pc-menu { padding-inline: $rz-gutter; }
-    .rz-cx-board.rz-detached {
-        padding-top: 2rem;
-        .rz-cx-search { margin-bottom: 2rem; }
-    }
-    .rz-cx-board > h2 { margin: 0 auto 1.5rem; max-width: 1180px; }
-    .rz-cx-board.pc-gap-tight { padding-bottom: 1rem; }
     .rz-cx-board.pc-align-centre {
         .rz-cx-job { flex-direction: column; align-items: center; }
         .rz-cx-job__top, .rz-cx-meta { justify-content: center; }
     }
-    .rz-cx-board.pc-gap-airy { padding-bottom: 6rem; }
     .rz-cx-hero[data-align=centre] {
         .rz-cx-hero__inner { text-align: center; }
         .rz-cx-hero__title, .rz-cx-hero__sub { margin-inline: auto; }
@@ -1174,4 +1158,120 @@ $rz-gutter: clamp(1.1rem, 5vw, 4rem);
         border-radius: var(--pc-button-radius);
     }
     .rz-cx-hero__inner .rz-btn.rz-btn--gold { margin-top: 1rem; color: var(--pc-on-button) !important; }
+}
+
+// Published list only. A wrapped announcement takes its own row. The top
+// bar shares the next row with the photograph instead of covering the strip.
+#wrap.rz-site[data-careers] {
+    --pc-width: 1180px;
+    --pc-gutter: #{$rz-gutter};
+    &:has(> .rz-main > .rz-cx-hero:first-child) {
+        > .rz-nav {
+            z-index: 10;
+            background: linear-gradient(180deg, rgba(7,17,10,.72), transparent);
+        }
+        &:has(> .pc-notice) {
+            display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto;
+            > .pc-notice { grid-area: 1 / 1; }
+            > .rz-main, > .rz-nav { grid-area: 2 / 1; }
+            > .rz-nav { position: relative; align-self: start; }
+            > .rz-foot { grid-area: 3 / 1; }
+        }
+    }
+    .pc-notice h2 { font-size: 14px; line-height: 1.45; }
+    .rz-foot .pc-footer {
+        flex: 1 1 100%; padding-block: 0 16px; border-bottom: 1px solid rgba(255,255,255,.18);
+        .pc-inner { width: 100%; }
+    }
+
+    // Match .rz-cx-band and its heading. The per-band palette comes from
+    // the published section, including the text paired with a custom colour.
+    .rz-main > .pc-section {
+        --pc-pad: clamp(3.2rem, 9vh, 5.5rem);
+        --pc-heading: clamp(1.8rem, 3.6vw, 2.7rem);
+        --pc-heading-gap: clamp(1.8rem, 4vh, 2.6rem);
+        --pc-grid-gap: 1.2rem;
+        --pc-card-pad: 1.5rem 1.4rem 1.6rem;
+        --pc-card-radius: 18px;
+        --rz-board: var(--pc-bg);
+        --rz-ink: var(--pc-main);
+        --rz-ink-2: var(--pc-ink);
+        --rz-line: color-mix(in srgb, var(--pc-ink) 14%, transparent);
+        --pc-line: var(--rz-line);
+        &.pc-gap-tight { --pc-pad: clamp(1.6rem, 4vh, 2.6rem); }
+        &.pc-gap-airy { --pc-pad: clamp(4.5rem, 12vh, 7rem); }
+        &.pc-head-large { --pc-heading: clamp(2.25rem, 4.5vw, 3.375rem); }
+        &:not(.rz-cx-board) { border-top: 1px solid var(--rz-line); }
+        .pc-inner :is(h1, h2), &.rz-cx-board > :is(h1, h2) {
+            margin: 0 0 var(--pc-heading-gap); font-size: var(--pc-heading);
+            font-weight: 740; letter-spacing: -.03em; line-height: 1.1; color: var(--rz-ink);
+        }
+        .pc-grid h3 { font-size: clamp(16px, 1.1rem, 19px); font-weight: 690; }
+        .pc-grid p, .pc-grid figcaption { font-size: 15px; line-height: 1.55; color: var(--rz-ink-2); }
+        .pc-copy p, .pc-inner > p { font-size: 17px; line-height: 1.65; }
+        .pc-medallion { width: 44px; height: 44px; margin-bottom: 16px; border-radius: 13px; }
+        .pc-pictures li, .pc-inner > img { border-radius: 18px; }
+        // The original husk paper has a lighter sheet, olive copy and gold
+        // details. Other surfaces keep their exact checked colour pairs.
+        &[style*="--pc-bg:#f6efdf"][style*="--pc-main:#192d06"] {
+            --rz-sheet: #fffdf7;
+            --rz-ink-2: var(--rz-olive);
+            --pc-tile: var(--rz-sheet);
+            --rz-line: rgba(34,48,26,.11);
+            .pc-medallion { color: var(--rz-gold-lt); background: var(--rz-paddy); }
+        }
+    }
+    .rz-main > .pc-stats strong { font-size: clamp(32px, 3.6vw, 46px); font-weight: 740; }
+    .rz-main > .pc-steps .pc-grid {
+        grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        > li {
+            padding: var(--pc-card-pad); background: var(--pc-tile);
+            border: 1px solid var(--pc-line); border-radius: var(--pc-card-radius);
+            &::after { display: none; }
+        }
+        .pc-medallion { position: static; border-radius: 50%; }
+    }
+    .rz-main > .pc-pool {
+        form { margin-top: 1.8rem; gap: 20px; }
+        input:not([type=checkbox]), textarea { border-radius: 14px; min-height: 50px; }
+        input[type=file]::file-selector-button { min-height: 48px; }
+        .pc-button { min-height: 50px; border-radius: 14px; padding-inline: 32px; font-weight: 700; }
+        &[style*="--pc-bg:#192d06"] {
+            input:not([type=checkbox]), textarea { background: #fffdf7; color: var(--rz-paddy); }
+            input[type=file]::file-selector-button { background: var(--rz-cream); color: var(--rz-paddy); }
+        }
+    }
+    .rz-main > .rz-cx-board {
+        padding-bottom: var(--pc-pad);
+        > :is(h1,h2) { max-width: 1180px; margin-inline: auto !important; }
+        &.rz-detached {
+            padding-top: var(--pc-pad);
+            .rz-cx-search {
+                margin: 0 auto clamp(1.5rem, 4vh, 2.5rem); animation: none;
+                border: 1px solid var(--rz-line); border-radius: 18px;
+                box-shadow: 0 5px 18px rgba(7,17,10,.07);
+                &:not(:has(select)) { grid-template-columns: minmax(0, 1fr) auto; }
+            }
+            .rz-cx-board__grid--solo { max-width: 1180px; }
+        }
+    }
+    .rz-cx-hero:not(:has(.rz-cx-search)) + .rz-cx-board { padding-top: var(--pc-pad); }
+    .rz-cx-hero[data-detached] {
+        justify-content: center;
+        &:not([data-height=tall]):not([data-height=short]) { min-height: clamp(420px, 62vh, 650px); }
+        .rz-cx-hero__inner { padding-bottom: clamp(3.2rem, 9vh, 5.5rem); }
+    }
+    .rz-cx-search__field, .rz-cx-search__control { min-width: 0; }
+    .rz-cx-search__control:focus-within { outline: 2px solid var(--pc-main); outline-offset: 3px; }
+    @media (max-width: 760px) {
+        .rz-main > .pc-steps .pc-grid { grid-template-columns: minmax(0, 1fr); }
+        .rz-main > .pc-section .pc-tiles > li { padding: 20px; }
+        .rz-cx-hero[data-detached]:not([data-height=tall]) { min-height: 0; }
+        .rz-cx-search__go { min-height: 44px; }
+        &:has(> .rz-main > .rz-cx-board) {
+            .rz-nav { gap: 10px; flex-wrap: wrap; }
+            .rz-nav__brand img { max-width: 110px; height: auto; max-height: 34px; }
+            .rz-nav__right { flex-wrap: wrap; }
+        }
+    }
 }

@@ -3,10 +3,11 @@ import base64
 from copy import deepcopy
 from datetime import date, timedelta
 import io
+from pathlib import Path
 import secrets
 from unittest.mock import patch
 
-from lxml import html
+from lxml import etree, html
 from PIL import Image
 
 from odoo import fields
@@ -45,6 +46,32 @@ def full_page():
 
 @tagged('post_install', '-at_install', 'rizecall_p6')
 class TestSectionValues(TransactionCase):
+    def test_public_band_structure(self):
+        root = Path(__file__).resolve().parents[1]
+        xml = etree.parse(str(root / 'views/careers_templates.xml'))
+        for key in look.SECTIONS:
+            with self.subTest(section=key):
+                band, = xml.xpath('//template[@id=$template]/section[@data-pc-section=$key]',
+                                  template='careers_' + key, key=key)
+                self.assertEqual(len(band), 1)
+                self.assertEqual(band[0].get('class'), 'pc-inner')
+                self.assertEqual(len(band.xpath('.//*[@class="pc-inner"]')), 1)
+        self.assertFalse(xml.xpath('//template[@id="careers_list"]//*[@class="pc-inner"]'))
+        self.assertFalse(xml.xpath('//img[not(@alt or @t-att-alt)]'))
+        self.assertEqual(xml.xpath('//section[@id="gallery"]//img/@t-att-alt'), ["photo['alt']"])
+        self.assertEqual(xml.xpath('//section[@id="banner" or @id="about"]//img[not(@class="pc-logo")]/@alt'),
+                         ['', ''])
+        details, = xml.xpath('//section[@id="faq"]//details')
+        self.assertEqual([child.tag for child in details], ['summary', 'p'])
+        self.assertEqual(details[0].get('t-esc'), "item['q']")
+        self.assertEqual(details[1].get('t-esc'), "item['a']")
+        social, = xml.xpath('//div[@class="pc-social"]/a')
+        self.assertEqual(social.get('t-att-aria-label'), 'network[0]')
+        svg, = social.xpath('svg[@aria-hidden="true"]')
+        self.assertEqual({node.get('t-if') or node.get('t-elif') for node in svg},
+                         {"network[0] == '%s'" % name for name in look.SOCIAL.values()})
+        self.assertFalse(svg.xpath('.//image | .//use | .//script'))
+
     def test_old_and_default(self):
         values = look.defaults()
         old = {k: values[k] for k in look.OLD_KEYS}
@@ -349,7 +376,7 @@ class TestCareersSections(HttpCase):
                               if c.startswith('pc-') or c == 'rz-detached'])
             if branded:
                 self.assertFalse(tree.xpath('//section[contains(@class, "rz-cx-hero")]['
-                                            '@id or @data-look or @data-align or @data-height or @data-head]'))
+                                            '@id or @data-look or @data-align or @data-height or @data-head or @data-detached]'))
                 self.assertEqual(tree.xpath('//*[@id="roles"]/@class'), ['rz-cx-board'])
 
         ui = self.hiring.careers_editor()
@@ -413,7 +440,7 @@ class TestCareersSections(HttpCase):
         self.assertNotIn('DEMO Outside', tree.text_content())
         self.assertEqual(tree.xpath('//*[@data-pc-section]/@data-pc-section'), list(look.SECTIONS))
         self.assertTrue(tree.xpath('//details/summary'))
-        self.assertEqual(tree.xpath('//*[@id="stats"]/h2/text()'), ['DEMO stats title'])
+        self.assertEqual(tree.xpath('//*[@id="stats"]/div[@class="pc-inner"]/h2/text()'), ['DEMO stats title'])
         self.assertEqual(tree.xpath('//*[@id="gallery"]//img/@alt'), ['DEMO Team'])
         for block in page['blocks'].values():
             if 'title' in block:
@@ -422,8 +449,8 @@ class TestCareersSections(HttpCase):
         page['blocks']['gallery']['photos'][0]['alt'] = {}
         self.save(page)
         decorative = self.get_page()
-        self.assertFalse(decorative.xpath('//*[@data-pc-section and @id!="notice" and @id!="footer-links"]'
-                                          '/*[self::h1 or self::h2][not(@class="visually-hidden")]'))
+        for band in decorative.xpath('//*[@data-pc-section and @id!="notice" and @id!="footer-links"]'):
+            self.assertFalse(band.xpath('./*[self::h1 or self::h2] | ./div[@class="pc-inner"]/*[self::h1 or self::h2]'))
         self.assertFalse(decorative.xpath('//*[@id="banner"]//h1 | //*[@id="about"]//h2'))
         self.assertNotIn('Add your announcement', decorative.text_content())
         self.assertEqual(decorative.xpath('//*[@id="gallery"]//img/@alt'), [''])
@@ -433,6 +460,8 @@ class TestCareersSections(HttpCase):
         self.assertTrue(tree.xpath('//a[@href="https://www.linkedin.com/company/demo/"]'))
         self.assertFalse(tree.xpath('//*[@id="rz-how"]'))
         if tree.xpath('//section[contains(@class, "rz-cx-hero")]'):
+            self.assertTrue(tree.xpath('//*[@id="notice"]/following-sibling::*[1][@class="rz-nav"]'))
+            self.assertTrue(tree.xpath('//*[@id="banner" and @data-detached="1"]'))
             self.assertEqual(len(tree.xpath('//*[@id="rz-why"]')), 1)
             page['order'].remove('steps')
             self.save(page)
@@ -462,6 +491,9 @@ class TestCareersSections(HttpCase):
             'company_id': self.company.id, 'values': page, 'language': 'en'})
         tree = html.fromstring(sample)
         self.assertEqual(tree.xpath('//*[@data-pc-section]/@data-pc-section'), list(look.SECTIONS))
+        if tree.xpath('//section[contains(@class, "rz-cx-hero")]'):
+            self.assertFalse(tree.xpath('//*[@id="banner"]//form[@class="rz-cx-search"]'))
+            self.assertEqual(len(tree.xpath('//*[@id="roles"]/form[@class="rz-cx-search"]')), 1)
         self.assertFalse(tree.xpath('//*[@name="pool_token"] | //*[@id="video"]//iframe'))
         page['blocks']['notice']['text'] = {}
         page['blocks']['gallery']['title'] = {}
@@ -469,7 +501,7 @@ class TestCareersSections(HttpCase):
             'company_id': self.company.id, 'values': page, 'language': 'en'})
         tree = html.fromstring(sample)
         self.assertTrue(tree.xpath('//*[@id="notice"]//*[@class="pc-sample-notice"]'))
-        self.assertFalse(tree.xpath('//*[@id="gallery"]/h2'))
+        self.assertFalse(tree.xpath('//*[@id="gallery"]//h2'))
         self.save(page, 'draft')
         self.assertFalse(self.get_page('/jobs?careers_preview=1').xpath('//*[@id="notice"]'))
         self.assertFalse(self.applicants())

@@ -44531,6 +44531,12 @@ msgstr "Klik bagian mana pun untuk mengubahnya."
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Updating the preview…"
+msgstr "Memperbarui pratinjau…"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "This section takes its colours from the page style."
 msgstr "Bagian ini memakai warna dari gaya halaman."
 
@@ -44761,12 +44767,14 @@ msgid "Change the picture"
 msgstr "Ganti gambar"
 
 #. module: pb_hiring
+#. odoo-python
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_notice
 msgid "Add your announcement"
 msgstr "Tambahkan pengumuman Anda"
 
 #. module: pb_hiring
+#. odoo-python
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_video
 msgid "Play video"

@@ -1,6 +1,6 @@
 <odoo>
   <template id="careers_menu">
-    <nav t-if="pc['menu']" class="pc-menu">
+    <nav t-if="pc['menu']" class="pc-menu pc-inner">
       <img t-if="pc['logo']" class="pc-logo" t-att-src="pc['logo']" t-att-alt="website.company_id.name"/>
       <strong t-else="" t-esc="website.company_id.name"/>
       <a t-if="pc['show_about']" href="#about"><t t-if="pc['about_title']" t-esc="pc['about_title']"/><t t-else="">About us</t></a>
@@ -9,180 +9,227 @@
   </template>
   <template id="careers_notice">
     <section t-if="block['text'] or pc.get('sample')" id="notice" data-pc-section="notice" class="pc-notice">
-      <h2 t-if="block['text']" t-esc="block['text']"/>
-      <h2 t-else="" class="pc-sample-notice">Add your announcement</h2>
+      <div class="pc-inner">
+        <h2 t-if="block['text']" t-esc="block['text']"/>
+        <h2 t-else="" class="pc-sample-notice">Add your announcement</h2>
+      </div>
     </section>
   </template>
   <template id="careers_banner">
     <section id="banner" data-pc-section="banner" t-attf-class="pc-hero pc-align-#{pc['banner_align']} pc-height-#{pc['banner_height']} pc-hero-#{pc['banner_look']} pc-head-#{pc['head']}">
-      <div>
-        <img t-if="pc['logo'] and not pc['menu']" class="pc-logo" t-att-src="pc['logo']" t-att-alt="website.company_id.name"/>
-        <h1 t-if="pc['heading']" t-esc="pc['heading']"/>
-        <p t-if="pc['line']" t-esc="pc['line']"/>
-        <a t-if="pc['banner_button']" href="#roles" class="pc-button" t-esc="pc['banner_button']"/>
+      <div class="pc-inner">
+        <div class="pc-copy">
+          <img t-if="pc['logo'] and not pc['menu']" class="pc-logo" t-att-src="pc['logo']" t-att-alt="website.company_id.name"/>
+          <h1 t-if="pc['heading']" t-esc="pc['heading']"/>
+          <p t-if="pc['line']" t-esc="pc['line']"/>
+          <a t-if="pc['banner_button']" href="#roles" class="pc-button" t-esc="pc['banner_button']"/>
+        </div>
+        <img t-if="pc['banner'] and pc['banner_look'] != 'colour'" class="pc-banner" t-att-src="pc['banner']" alt=""/>
       </div>
-      <img t-if="pc['banner'] and pc['banner_look'] != 'colour'" class="pc-banner" t-att-src="pc['banner']" alt=""/>
     </section>
   </template>
   <template id="careers_about">
     <section t-if="pc['show_about']" id="about" data-pc-section="about" t-attf-class="#{pc['section_class']['about']} pc-photo-#{pc['about_side']}" t-att-style="pc['section_css']['about']">
-      <div>
-        <h2 t-if="pc['about_title']" t-esc="pc['about_title']"/>
-        <p t-if="pc['about']" t-esc="pc['about']"/>
+      <div class="pc-inner">
+        <div class="pc-copy">
+          <h2 t-if="pc['about_title']" t-esc="pc['about_title']"/>
+          <p t-if="pc['about']" t-esc="pc['about']"/>
+        </div>
+        <img t-if="pc['photo'] and pc['about_side'] != 'none'" t-att-src="pc['photo']" alt=""/>
       </div>
-      <img t-if="pc['photo'] and pc['about_side'] != 'none'" t-att-src="pc['photo']" alt=""/>
     </section>
   </template>
   <template id="careers_stats">
     <section id="stats" data-pc-section="stats" t-att-class="pc['section_class']['stats']" t-att-style="pc['section_css']['stats']">
-      <h2 t-if="block['title']" t-esc="block['title']"/>
-      <ul class="pc-grid">
-        <li t-foreach="block['items']" t-as="item"><strong t-esc="item['number']"/><span t-esc="item['label']"/></li>
-      </ul>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/>
+        <ul class="pc-grid">
+          <li t-foreach="block['items']" t-as="item"><strong t-esc="item['number']"/><span t-esc="item['label']"/></li>
+        </ul>
+      </div>
     </section>
   </template>
   <template id="careers_benefits">
     <section id="benefits" data-pc-section="benefits" t-att-class="pc['section_class']['benefits']" t-att-style="pc['section_css']['benefits']">
-      <h2 t-if="block['title']" t-esc="block['title']"/>
-      <ul class="pc-grid">
-        <li t-foreach="block['items']" t-as="item">
-          <h3><span aria-hidden="true">✓ </span><t t-esc="item['title']"/></h3>
-          <p t-esc="item['text']"/>
-        </li>
-      </ul>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/>
+        <ul class="pc-grid pc-tiles">
+          <li t-foreach="block['items']" t-as="item">
+            <span class="pc-medallion" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+            </span>
+            <h3 t-esc="item['title']"/>
+            <p t-esc="item['text']"/>
+          </li>
+        </ul>
+      </div>
     </section>
   </template>
   <template id="careers_gallery">
     <section id="gallery" data-pc-section="gallery" t-att-class="pc['section_class']['gallery']" t-att-style="pc['section_css']['gallery']">
-      <h2 t-if="block['title']" t-esc="block['title']"/>
-      <ul t-attf-class="pc-pictures pc-pictures-#{block['look']}">
-        <li t-foreach="block['photos']" t-as="photo"><img t-att-src="photo['image']" t-att-alt="photo['alt']"/></li>
-      </ul>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/>
+        <ul t-attf-class="pc-pictures pc-pictures-#{block['look']}">
+          <li t-foreach="block['photos']" t-as="photo"><img t-att-src="photo['image']" t-att-alt="photo['alt']"/></li>
+        </ul>
+      </div>
     </section>
   </template>
   <template id="careers_quotes">
     <section id="quotes" data-pc-section="quotes" t-att-class="pc['section_class']['quotes']" t-att-style="pc['section_css']['quotes']">
-      <h2 t-if="block['title']" t-esc="block['title']"/>
-      <ul class="pc-grid">
-        <li t-foreach="block['items']" t-as="item">
-          <figure><blockquote t-esc="item['quote']"/><figcaption t-esc="item['who']"/></figure>
-        </li>
-      </ul>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/>
+        <ul class="pc-grid pc-tiles">
+          <li t-foreach="block['items']" t-as="item">
+            <figure><span class="pc-quote-mark" aria-hidden="true">“</span><blockquote t-esc="item['quote']"/><figcaption t-esc="item['who']"/></figure>
+          </li>
+        </ul>
+      </div>
     </section>
   </template>
   <template id="careers_video">
     <section id="video" data-pc-section="video" t-att-class="pc['section_class']['video']" t-att-style="pc['section_css']['video']">
-      <h2 t-if="block['title']" t-esc="block['title']"/>
-      <button type="button" class="pc-button" t-att-data-pc-player="block['player']" t-att-data-pc-code="block['code']" t-att-disabled="pc['preview']">
-        <span aria-hidden="true">▶</span> <t t-if="block['title']" t-esc="block['title']"/><t t-else="">Play video</t>
-      </button>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/>
+        <button type="button" class="pc-button" t-att-data-pc-player="block['player']" t-att-data-pc-code="block['code']" t-att-disabled="pc['preview']">
+          <span aria-hidden="true" class="pc-play">▶</span> <t t-if="block['title']" t-esc="block['title']"/><t t-else="">Play video</t>
+        </button>
+      </div>
     </section>
   </template>
   <template id="careers_steps">
     <section id="steps" data-pc-section="steps" t-att-class="pc['section_class']['steps']" t-att-style="pc['section_css']['steps']">
-      <h2 t-if="block['title']" t-esc="block['title']"/>
-      <ol class="pc-grid">
-        <li t-foreach="block['items']" t-as="item">
-          <h3><t t-esc="item_index + 1"/>. <t t-esc="item['title']"/></h3>
-          <p t-esc="item['text']"/>
-        </li>
-      </ol>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/>
+        <ol class="pc-grid">
+          <li t-foreach="block['items']" t-as="item">
+            <span class="pc-medallion" aria-hidden="true" t-esc="item_index + 1"/>
+            <h3 t-esc="item['title']"/>
+            <p t-esc="item['text']"/>
+          </li>
+        </ol>
+      </div>
     </section>
   </template>
   <template id="careers_places">
     <section id="places" data-pc-section="places" t-att-class="pc['section_class']['places']" t-att-style="pc['section_css']['places']">
-      <h2 t-if="block['title']" t-esc="block['title']"/>
-      <ul class="pc-grid">
-        <li t-foreach="block['items']" t-as="item">
-          <h3 t-esc="item['title']"/><p t-esc="item['text']"/>
-        </li>
-      </ul>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/>
+        <ul class="pc-grid pc-tiles">
+          <li t-foreach="block['items']" t-as="item">
+            <h3 t-esc="item['title']"/><p t-esc="item['text']"/>
+          </li>
+        </ul>
+      </div>
     </section>
   </template>
   <template id="careers_faq">
     <section id="faq" data-pc-section="faq" t-att-class="pc['section_class']['faq']" t-att-style="pc['section_css']['faq']">
-      <h2 t-if="block['title']" t-esc="block['title']"/>
-      <details t-foreach="block['items']" t-as="item">
-        <summary t-esc="item['q']"/><p t-esc="item['a']"/>
-      </details>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/>
+        <details t-foreach="block['items']" t-as="item">
+          <summary t-esc="item['q']"/><p t-esc="item['a']"/>
+        </details>
+      </div>
     </section>
   </template>
   <template id="careers_pool">
     <section id="pool" data-pc-section="pool" t-att-class="pc['section_class']['pool']" t-att-style="pc['section_css']['pool']">
-      <h2 t-if="block['title']" t-esc="block['title']"/><p t-if="block['text']" t-esc="block['text']"/>
-      <p t-if="pc['preview']">Preview — nothing is sent from this page.</p>
-      <p t-if="pc.get('pool_error')" role="alert" t-esc="pc['pool_error']"/>
-      <t t-set="entered" t-value="pc.get('entered', {})"/>
-      <form method="post" t-att-action="pc['pool_action']" enctype="multipart/form-data">
-        <t t-if="not pc['preview']">
-          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-          <input type="hidden" name="pool_token" t-att-value="pc['pool_token']"/>
-          <div class="d-none" aria-hidden="true"><input name="company_website" tabindex="-1" autocomplete="off"/></div>
-        </t>
-        <label>Full name<input name="name" autocomplete="name" required="required" maxlength="150" t-att-value="entered.get('name')"/></label>
-        <label>Email address<input name="email" type="email" autocomplete="email" required="required" maxlength="254" t-att-value="entered.get('email')"/></label>
-        <label>Phone number (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="50" t-att-value="entered.get('phone')"/></label>
-        <label>CV<input name="cv" type="file" required="required" t-att-accept="pc['accept']"/><small t-esc="pc['hint']"/></label>
-        <label class="pc-wide">Message (optional)<textarea name="message" rows="3" maxlength="2000" t-esc="entered.get('message', '')"/></label>
-        <label class="pc-wide pc-consent"><input name="consent" value="1" type="checkbox" required="required"/><span t-esc="pc['consent']"/></label>
-        <button class="pc-wide pc-button" type="submit" t-att-disabled="pc['preview']" t-esc="block['button']"/>
-      </form>
+      <div class="pc-inner">
+        <h2 t-if="block['title']" t-esc="block['title']"/><p t-if="block['text']" t-esc="block['text']"/>
+        <p t-if="pc['preview']">Preview — nothing is sent from this page.</p>
+        <p t-if="pc.get('pool_error')" role="alert" t-esc="pc['pool_error']"/>
+        <t t-set="entered" t-value="pc.get('entered', {})"/>
+        <form method="post" t-att-action="pc['pool_action']" enctype="multipart/form-data">
+          <t t-if="not pc['preview']">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="pool_token" t-att-value="pc['pool_token']"/>
+            <div class="d-none" aria-hidden="true"><input name="company_website" tabindex="-1" autocomplete="off"/></div>
+          </t>
+          <label>Full name<input name="name" autocomplete="name" required="required" maxlength="150" t-att-value="entered.get('name')"/></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required="required" maxlength="254" t-att-value="entered.get('email')"/></label>
+          <label>Phone number (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="50" t-att-value="entered.get('phone')"/></label>
+          <label>CV<input name="cv" type="file" required="required" t-att-accept="pc['accept']"/><small t-esc="pc['hint']"/></label>
+          <label class="pc-wide">Message (optional)<textarea name="message" rows="3" maxlength="2000" t-esc="entered.get('message', '')"/></label>
+          <label class="pc-wide pc-consent"><input name="consent" value="1" type="checkbox" required="required"/><span t-esc="pc['consent']"/></label>
+          <button class="pc-wide pc-button" type="submit" t-att-disabled="pc['preview']" t-esc="block['button']"/>
+        </form>
+      </div>
     </section>
   </template>
   <template id="careers_links" name="Careers links">
     <nav t-if="pc['links'] or pc['networks']" class="pc-links">
       <a t-foreach="pc['links']" t-as="link" t-att-href="link['url']" rel="noopener noreferrer" t-esc="link['label']"/>
-      <a t-foreach="pc['networks']" t-as="network" t-att-href="network[1]" rel="noopener noreferrer" t-esc="network[0]"/>
+      <div t-if="pc['networks']" class="pc-social">
+        <a t-foreach="pc['networks']" t-as="network" t-att-href="network[1]" rel="noopener noreferrer" t-att-aria-label="network[0]">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">
+            <g t-if="network[0] == 'LinkedIn'">
+              <circle cx="5" cy="5" r="2"/>
+              <path d="M3 9h4v12H3zm6 0h3.8v1.7C14 9 15.4 8.6 17 8.6c3 0 4.5 1.9 4.5 5.4v7h-4v-6.6c0-1.7-.7-2.5-2-2.5-1.6 0-2.5 1.1-2.5 3V21H9z"/>
+            </g>
+            <path t-elif="network[0] == 'Facebook'" d="M14 22v-9h3.2l.5-3.6H14V7.1c0-1 .3-1.8 1.9-1.8H18V2.1A27 27 0 0 0 15 2c-3.1 0-5 1.9-5 5.1v2.3H7V13h3v9z"/>
+            <g t-elif="network[0] == 'Instagram'" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.5" cy="6.5" r=".45"/>
+            </g>
+            <path t-elif="network[0] == 'YouTube'" fill-rule="evenodd" d="M2 7Q2.4 5 5 4.8a75 75 0 0 1 14 0q2.6.2 3 2.2a29 29 0 0 1 0 10q-.4 2-3 2.2a75 75 0 0 1-14 0Q2.4 19 2 17a29 29 0 0 1 0-10zm8 1.5v7l6-3.5z"/>
+            <path t-elif="network[0] == 'TikTok'" d="M13 2h3.2A5.6 5.6 0 0 0 22 7.6V11a9 9 0 0 1-5.6-1.9v6.3a6.6 6.6 0 1 1-7.6-6.5v3.5a3.2 3.2 0 1 0 4.2 3z"/>
+          </svg>
+        </a>
+      </div>
     </nav>
   </template>
   <template id="careers_footer">
     <section t-if="pc['links'] or pc['networks']" id="footer-links" data-pc-section="footer" class="pc-footer">
-      <h2 class="visually-hidden">Links</h2>
-      <t t-call="pb_hiring.careers_links"/>
+      <div class="pc-inner">
+        <h2 class="visually-hidden">Links</h2>
+        <t t-call="pb_hiring.careers_links"/>
+      </div>
     </section>
   </template>
   <template id="careers_roles">
     <section id="roles" data-pc-section="roles" aria-label="Open roles" t-att-class="pc['section_class']['roles']" t-att-style="pc['section_css']['roles']">
-      <h1 t-if="pc['roles_title'] and ('banner' not in pc['order'] or not pc['heading'])" t-esc="pc['roles_title']"/>
-      <h2 t-elif="pc['roles_title']" t-esc="pc['roles_title']"/>
-      <form class="pc-filters" action="/jobs" method="get" t-if="pc['filters']">
-        <input t-foreach="legacy" t-as="key" type="hidden" t-att-name="key" t-att-value="legacy[key]"/>
-        <input t-if="pc['preview']" type="hidden" name="careers_preview" value="1"/>
-        <label t-if="'search' in picked">Search<input name="search" type="search" t-att-value="picked['search']"/></label>
-        <t t-foreach="choices" t-as="key">
-          <label t-if="key in picked"><t t-esc="labels[key]"/>
-            <select t-att-name="key">
-              <option value="">All</option>
-              <option t-foreach="choices[key]" t-as="value" t-att-selected="picked[key] == value" t-esc="value" t-att-value="value"/>
+      <div class="pc-inner">
+        <h1 t-if="pc['roles_title'] and ('banner' not in pc['order'] or not pc['heading'])" t-esc="pc['roles_title']"/>
+        <h2 t-elif="pc['roles_title']" t-esc="pc['roles_title']"/>
+        <form class="pc-filters" action="/jobs" method="get" t-if="pc['filters']">
+          <input t-foreach="legacy" t-as="key" type="hidden" t-att-name="key" t-att-value="legacy[key]"/>
+          <input t-if="pc['preview']" type="hidden" name="careers_preview" value="1"/>
+          <label t-if="'search' in picked">Search<input name="search" type="search" t-att-value="picked['search']"/></label>
+          <t t-foreach="choices" t-as="key">
+            <label t-if="key in picked"><t t-esc="labels[key]"/>
+              <select t-att-name="key">
+                <option value="">All</option>
+                <option t-foreach="choices[key]" t-as="value" t-att-selected="picked[key] == value" t-esc="value" t-att-value="value"/>
+              </select>
+            </label>
+          </t>
+          <label t-if="'date' in picked">Posted
+            <select name="date">
+              <option value="">Any time</option>
+              <option value="7" t-att-selected="picked['date'] == '7'">Past 7 days</option>
+              <option value="30" t-att-selected="picked['date'] == '30'">Past 30 days</option>
             </select>
           </label>
-        </t>
-        <label t-if="'date' in picked">Posted
-          <select name="date">
-            <option value="">Any time</option>
-            <option value="7" t-att-selected="picked['date'] == '7'">Past 7 days</option>
-            <option value="30" t-att-selected="picked['date'] == '30'">Past 30 days</option>
-          </select>
-        </label>
-        <button type="submit" class="pc-button">Show roles</button>
-      </form>
-      <p t-if="not rows and pc['empty']" t-esc="pc['empty']"/>
-      <p t-elif="not rows">No open roles match. Try again later or change your search.</p>
-      <ul t-else="" class="pc-list">
-        <li t-foreach="rows" t-as="row">
-          <h2 t-if="pc['layout'] == 'teams' and 'team' in pc['facts'] and (not row_index or row['team'] != rows[row_index - 1]['team'])">
-            <t t-if="row['team']" t-esc="row['team']"/><t t-else="">Other teams</t>
-          </h2>
-          <a class="pc-job" t-att-href="row['url'] + ('?careers_preview=1' if pc['preview'] else '')">
-            <div>
-              <h3><t t-esc="row['title']"/> <span class="pc-new" t-if="row.get('is_new')">New</span></h3>
-              <div class="pc-facts"><t t-foreach="pc['facts']" t-as="fact"><span t-if="row[fact]" t-esc="row[fact]"/></t></div>
-            </div>
-            <span class="pc-button">View role</span>
-          </a>
-        </li>
-      </ul>
-      <t t-if="pager.get('page_count', 0) &gt; 1" t-call="website.pager"/>
+          <button type="submit" class="pc-button">Show roles</button>
+        </form>
+        <p t-if="not rows and pc['empty']" t-esc="pc['empty']"/>
+        <p t-elif="not rows">No open roles match. Try again later or change your search.</p>
+        <ul t-else="" class="pc-list">
+          <li t-foreach="rows" t-as="row">
+            <h2 t-if="pc['layout'] == 'teams' and 'team' in pc['facts'] and (not row_index or row['team'] != rows[row_index - 1]['team'])">
+              <t t-if="row['team']" t-esc="row['team']"/><t t-else="">Other teams</t>
+            </h2>
+            <a class="pc-job" t-att-href="row['url'] + ('?careers_preview=1' if pc['preview'] else '')">
+              <div>
+                <h3><t t-esc="row['title']"/> <span class="pc-new" t-if="row.get('is_new')">New</span></h3>
+                <div class="pc-facts"><t t-foreach="pc['facts']" t-as="fact"><span t-if="row[fact]" t-esc="row[fact]"/></t></div>
+              </div>
+              <span class="pc-button">View role</span>
+            </a>
+          </li>
+        </ul>
+        <t t-if="pager.get('page_count', 0) &gt; 1" t-call="website.pager"/>
+      </div>
     </section>
   </template>
   <template id="careers_section">
@@ -220,13 +267,11 @@
   <template id="careers_list" name="Open roles">
     <t t-call="website.layout">
       <t t-call="pb_hiring.careers_edit_bar"/>
-      <div id="wrap" t-att-data-careers="pc['layout']" t-att-style="pc['style']">
-        <div class="pc-inner">
-          <t t-foreach="pc['order']" t-as="part">
-            <t t-if="part_index == (1 if 'notice' in pc['order'] else 0)" t-call="pb_hiring.careers_menu"/>
-            <t t-call="pb_hiring.careers_section"/>
-          </t>
-        </div>
+      <div id="wrap" class="pc-page" t-att-data-careers="pc['layout']" t-att-style="pc['style']">
+        <t t-foreach="pc['order']" t-as="part">
+          <t t-if="part_index == (1 if 'notice' in pc['order'] else 0)" t-call="pb_hiring.careers_menu"/>
+          <t t-call="pb_hiring.careers_section"/>
+        </t>
       </div>
     </t>
   </template>

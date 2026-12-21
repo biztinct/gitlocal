@@ -18,6 +18,16 @@
     Priority 90 so these replacements apply after every stock inherit.
   -->
 
+  <!-- Keep the strip in normal flow above the floating navigation, including
+       when a long translated announcement wraps onto several lines. -->
+  <template id="rz_careers_announcement" inherit_id="rize_website.rz_shell">
+    <xpath expr="//t[@t-call='rize_website.rz_nav']" position="before">
+      <t t-if="pc and rz_list and 'notice' in pc['order']" t-call="pb_hiring.careers_notice">
+        <t t-set="block" t-value="pc['blocks']['notice']"/>
+      </t>
+    </xpath>
+  </template>
+
   <template id="rz_careers_search">
     <form t-if="rz_any_roles and (not pc or 'search' in pc['filters'] or rz_where_opts)" action="/jobs#find" method="get" class="rz-cx-search" role="search">
       <input t-foreach="legacy or {}" t-as="key" type="hidden" t-att-name="key" t-att-value="legacy[key]"/>
@@ -65,12 +75,13 @@
         <t t-set="adjacent" t-value="'banner' in parts and parts.index('roles') == parts.index('banner') + 1"/>
         <t t-foreach="parts" t-as="part">
           <t t-if="pc and part_index == (1 if 'notice' in parts else 0)" t-call="pb_hiring.careers_menu"/>
-          <t t-if="pc and part not in ('banner', 'roles', 'footer')" t-call="pb_hiring.careers_section"/>
+          <t t-if="pc and part not in ('notice', 'banner', 'roles', 'footer')" t-call="pb_hiring.careers_section"/>
 
         <!-- ~~~ Hero: the photograph, Rize's own words, the search bar ~~~ -->
         <section t-if="part == 'banner'" t-att-id="'banner' if pc else None" t-att-data-pc-section="'banner' if pc else None" t-attf-class="rz-cx-hero #{'' if rz_where_opts else 'rz-cx-hero--solo'}"
                  t-att-data-look="pc and pc['banner_look'] or None" t-att-data-align="pc and pc['banner_align'] or None"
-                 t-att-data-height="pc and pc['banner_height'] or None" t-att-data-head="pc and pc['head'] or None">
+                 t-att-data-height="pc and pc['banner_height'] or None" t-att-data-head="pc and pc['head'] or None"
+                 t-att-data-detached="'1' if pc and not adjacent else None">
           <div class="rz-cx-hero__photo" aria-hidden="true"><img t-if="pc and pc['banner'] and pc['banner_look'] != 'colour'" t-att-src="pc['banner']" alt=""/></div>
           <div class="rz-cx-hero__inner">
             <span class="rz-eyebrow"><span class="rz-eyebrow__dot"></span>Real work, real impact</span>

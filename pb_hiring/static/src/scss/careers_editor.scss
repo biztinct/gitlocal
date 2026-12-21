@@ -29,7 +29,9 @@
         border: 0; background: transparent; padding: 4px 0; text-align: start;
         text-decoration: underline; text-underline-offset: 3px;
     }
-    .pbce-fields [aria-invalid="true"] { border-color: var(--pbgs-err); }
+    .pbce-fields .pbce-input { border-color: var(--pbgs-muted); }
+    .pbce-fields .pbce-input:focus { border-color: var(--pbgs-p); }
+    .pbce-fields .pbce-input[aria-invalid="true"] { border-color: var(--pbgs-err); }
     .pbce-fields .pbce-error { font-size: 12px; }
     // Both panes use the actual remaining height, including when the app
     // navigation or the editor header changes size.
@@ -49,7 +51,7 @@
     .pbce-fields details label { margin-top: 8px; }
     .pbce-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .pbce-set {
-        background: var(--pbgs-card); border: 1px solid var(--pbgs-line);
+        background: var(--pbgs-card); border: 1px solid var(--pbgs-muted);
         border-radius: 10px; padding: 8px; font-size: 13px;
     }
     .pbce-set:hover { border-color: var(--pbgs-p); }
@@ -59,14 +61,17 @@
         box-shadow: inset 0 0 0 2px var(--pbgs-p); background: var(--pbgs-p-soft);
     }
     .pbce-colour { display: grid; align-content: end; gap: 4px; font-size: 13px; }
-    .pbce-colour input { width: 100%; cursor: pointer; min-height: 36px; background: transparent; border: 0; padding: 0; }
+    .pbce-colour .pbce-input {
+        width: 100%; cursor: pointer; min-height: 36px; background: transparent;
+        border: 1px solid var(--pbgs-muted); border-radius: 8px; padding: 2px;
+    }
     .pbce-tick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .pbce-tick input { width: 17px; height: 17px; accent-color: var(--pbgs-p); }
     .pbce-setting { display: grid; gap: 6px; font-size: 13px; }
     .pbce-options { gap: 6px; }
     .pbce-option, .pbce-picker {
         display: inline-flex; align-items: center; justify-content: center; padding: 7px 12px;
-        background: var(--pbgs-card); border: 1px solid var(--pbgs-line); color: var(--pbgs-ink);
+        background: var(--pbgs-card); border: 1px solid var(--pbgs-muted); color: var(--pbgs-ink);
         border-radius: 24px; font-size: 13px; line-height: 1.35; font-weight: 600; cursor: pointer;
         &:hover { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); }
     }
@@ -85,6 +90,13 @@
     .pbce-sample { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
     .pbce-tools { padding: 14px; border-bottom: 1px solid var(--pbgs-line); }
     .pbce-tools h2 { margin-right: auto; }
+    .pbce-tools .pbce-tab { border-color: var(--pbgs-muted); }
+    .pbce-preview-hint {
+        display: grid; align-items: center;
+        p { grid-area: 1 / 1; }
+        .is-hidden { visibility: hidden; }
+        [role="status"] { color: var(--pbgs-quiet); font-size: 13px; }
+    }
     .pbce-frame {
         flex: 1; min-height: 0;
         width: 100%; margin: auto; overflow: auto;
@@ -188,7 +200,7 @@
         .pbce-tabs .pbce-tab { padding-inline: 7px; }
         .pbce-control, .pbce-grip { width: 40px; height: 40px; }
         .pbce-control { padding: 8px; }
-        .pbce-name, .pbce-tab, .pbce-option, .pbce-picker, .pbce-chooser button { min-height: 40px; }
+        .pbce-name, .pbce-tab, .pbce-option, .pbce-picker, .pbce-add, .pbce-chooser button { min-height: 40px; }
         .pbce-chooser .pbgs-btn { min-width: 40px; }
         .pbce-frame { flex: none; height: 65vh; }
     }
@@ -203,8 +215,14 @@
 // Keep the editor's confirmation compact even in the phone dialog shell.
 .o_dialog .modal .modal-content.pbce-confirm {
     height: auto; max-height: 90vh;
-    .modal-header { height: auto; padding: 14px; }
-    .modal-title { white-space: normal; overflow: visible; }
+    .modal-header { display: flex; align-items: center; gap: 12px; height: auto; padding: 8px 12px; }
+    .pbce-dialog-title {
+        flex: 1 1 auto; min-width: 0; margin: 0; text-align: start;
+        white-space: normal; overflow-wrap: anywhere; overflow: visible;
+    }
+    .pbce-dialog-close {
+        flex: 0 0 40px; width: 40px; height: 40px; box-sizing: border-box; padding: 0; margin: 0;
+    }
     .modal-body { flex: none; height: auto; padding: 14px; }
     .modal-body p { margin: 0; }
     .modal-footer { padding: 12px; box-shadow: none; }
