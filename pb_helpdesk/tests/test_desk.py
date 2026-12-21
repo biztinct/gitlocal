@@ -86,6 +86,23 @@ class TestDesk(TransactionCase):
         self.assertFalse(self.employee._rights()['team'])
         self.employee._save_rules(dict(revision=0, rules=DEFAULT))
 
+    def test_screen_context_survives_new_ticket_and_followup(self):
+        data = self.request_data()
+        ctx = data['rows'][0]['context']
+        ctx.update(navigation='Workforce › Time › Shifts', company='Not here', at=1, url='private')
+        ref, = self.lead._perform(False, data)['ids']
+        self.lead._perform(False, dict(op='append', company=self.company.id, source=0,
+            items=[dict(ref=ref, rev=1)], body='Follow up', ch=1,
+            context=dict(module='Workforce', screen='Exceptions', navigation='Workforce › Time › Exceptions')))
+        ticket = next(t for t in self.other._snapshot(False)['tickets'] if t['ref'] == ref)
+        saved = ticket['context']
+        self.assertEqual(saved['navigation'], ctx['navigation'])
+        self.assertEqual(saved['company'], self.company.name)
+        self.assertEqual(saved['reporter'], self.lead.env.user.name)
+        self.assertGreater(saved['at'], 1)
+        self.assertNotIn('url', saved)
+        self.assertEqual(ticket['msgs'][-1]['context']['navigation'], 'Workforce › Time › Exceptions')
+
     def test_read_only_and_isolation(self):
         ref, = self.lead._perform(False, self.request_data())['ids']
         args = dict(company=self.company.id, source=0, items=[dict(ref=ref, rev=1)], body='Follow up')

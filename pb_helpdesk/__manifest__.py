@@ -4,7 +4,7 @@
     'version': '19.0.1.0.1',
     'license': 'LGPL-3',
     'author': 'Payobook',
-    'depends': ['pb_me_portal', 'biz_access'],
+    'depends': ['pb_me_portal', 'biz_access', 'pb_hub'],
     'data': ['portal.xml'],
     'assets': {
         'web.assets_backend': ['pb_helpdesk/static/src/report.js', 'pb_helpdesk/static/src/launcher.js', 'pb_helpdesk/static/src/launcher.css'],

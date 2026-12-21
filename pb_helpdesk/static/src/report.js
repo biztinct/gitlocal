@@ -1,11 +1,14 @@
 /** @odoo-module **/
-export function openDesk(url, module, screen, onUnavailable) {
+export function openDesk(url, path, onUnavailable) {
     if (document.querySelector(".pbd-frame")) return;
     const frame = document.createElement("iframe");
     frame.className = "pbd-frame";
     frame.title = "New support ticket";
-    frame.dataset.module = module.slice(0, 100);
-    frame.dataset.screen = screen.slice(0, 120);
+    const labels = path.filter(Boolean).map(label => String(label).trim().replace(/\s+/g, " "))
+        .filter((label, i, all) => label && label !== all[i - 1]);
+    frame.dataset.module = labels[0].slice(0, 100);
+    frame.dataset.screen = labels.at(-1).slice(0, 120);
+    frame.dataset.navigation = labels.map(label => label.slice(0, 120)).join(" › ").slice(0, 500);
     frame.setAttribute("data-html2canvas-ignore", "true");
     frame.allow = "display-capture 'self'";
     frame.src = url;

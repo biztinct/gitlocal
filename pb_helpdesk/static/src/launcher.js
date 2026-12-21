@@ -6,7 +6,29 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
+import { hubPlace } from "@pb_hub/js/hub_place";
+import { modelLocation } from "@pb_hub/js/navigation";
 import { openDesk } from "./report";
+
+// Use navigation labels, never the record name, form fields or browser history.
+function screenPath(action, app) {
+    const route = modelLocation(action?.res_model);
+    const hub = hubPlace.tag && hubPlace.tag === action?.tag ? hubPlace : null;
+    const lens = hub?.lenses.find((item) => item.key === hub.lens)?.label;
+    const location = document.querySelector(".pbhub-location__current")?.textContent;
+    const module = hub?.hubLabel || route?.label || app ||
+        document.querySelector(".pb-nav-item.active")?.title || "Payobook";
+    const screen = location || lens || route?.parent || action?.name;
+    // Only screen tabs. Ignore chart measures, filters and count badges.
+    const tab = document.querySelector([
+        ".pbtimehub-lens__tab[aria-selected=true] > span:nth-child(2)",
+        ".pbto-tabs [aria-selected=true] > span:nth-child(2)",
+        ".pay-tab.is-on > span", ".pbhr-tab[aria-selected=true]",
+        ".pbsf-tabs [aria-selected=true]", ".o_notebook_headers .nav-link.active",
+    ].join(","));
+    const selected = tab?.textContent.replace(/\s*\d[\d,.]*\s*$/, "");
+    return [module, screen, selected, hubPlace.detail === "contract" && _t("Contract")];
+}
 
 class HelpMenu extends Component {
     static components = { Dropdown, DropdownItem };
@@ -43,10 +65,8 @@ class HelpMenu extends Component {
     open(view) {
         const url = "/my/helpdesk?view=" + view + "&cid=" + this.rights.company;
         if (view === "report") {
-            const app = this.menu.getCurrentApp()?.name ||
-                document.querySelector(".pb-nav-item.active")?.title || "Payobook";
-            const current = document.querySelector(".pbhub-location__current")?.textContent?.trim();
-            openDesk(url, app, current || this.action.currentController?.action?.name || app, () => {
+            const path = screenPath(this.action.currentController?.action, this.menu.getCurrentApp()?.name);
+            openDesk(url, path, () => {
                 // A permission change in another tab must not lose unsaved work here.
                 this.refresh();
                 this.notification.add(_t("Could not open Add Ticket. Check your access or sign in again."), { type: "warning" });

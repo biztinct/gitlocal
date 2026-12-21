@@ -343,6 +343,8 @@ class Desk(models.AbstractModel):
             ctx = payload['context']
             message['context'] = dict(module=text(ctx['module'], 100), screen=text(ctx['screen'], 120),
                 reporter=self.env.user.name, company=ticket.company_id.name, at=now)
+            if ctx.get('navigation'):
+                message['context']['navigation'] = text(ctx['navigation'], 500)
         return message
 
     def _update(self, env, company, ticket, team, payload):

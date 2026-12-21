@@ -281,7 +281,8 @@ function sidebar() {
 }
 function screenContext(){
   const {module,screen}=activeScreen();
-  return {module,screen,company:data.clients[cid][0],reporter:names(cid)[uid]};
+  const navigation=embedded ? window.frameElement.dataset.navigation : module+' › '+screen;
+  return {module,screen,navigation,company:data.clients[cid][0],reporter:names(cid)[uid]};
 }
 function contextCard(context){
   const timestamp = context.at ? new Date(context.at).toLocaleString('en-AU',{
@@ -289,7 +290,8 @@ function contextCard(context){
   }) : 'Recorded when you send';
   return `<section class="contextCard">
     <h3>${i('panels-top-left')}${context.at?'Reported from Payobook':'Included automatically'}</h3>
-    <dl>${[['Module',context.module],['Screen',context.screen],['Company',context.company],
+    <dl>${[['Module',context.module],['Screen',context.screen],
+      ...(context.navigation ? [['Navigation',context.navigation]] : []),['Company',context.company],
       ['Reported by',context.reporter],['Date and time',timestamp]].map(([label,value])=>
         `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
   </section>`;
@@ -881,7 +883,8 @@ function create(ch=1,draft={}) {
  <div id="similar"></div></div>
  ${area('body','Details','What happened? What did you expect?',draft.body)}
  <div class="fields" id="newFields">${select('topic',topics,draft.topic??5,'Topic')}${select('p',priorities,draft.p??2,'Priority')}</div>
- ${client?shotControls():''}<div>${fileBox()}${safety}</div>${actions('Create ticket')}`,'create');
+ ${client?shotControls():''}<div>${fileBox()}${safety}</div>
+ ${client?contextCard(screenContext()):''}${actions('Create ticket')}`,'create');
   duplicateHint();
   syncForm();
 }
@@ -1452,7 +1455,7 @@ document.addEventListener('submit', async (e) => {
         const preview = shot;
         const files = [...await attachment(d.file), ...await shotFiles(preview)];
         if(!modal.open || !f.isConnected || preview!==shot) return;
-        const t = await submitTickets(f,[{...d,files,context:embedded?screenContext():undefined}],d.existing);
+        const t = await submitTickets(f,[{...d,files,context:client?screenContext():undefined}],d.existing);
         if(embedded){
           pop(d.existing?'Reply added':'Ticket created',`<div class="receipt">${i('circle-check')}<h3>Ticket #${t.ref}</h3><p>${esc(t.title)}</p><div class="actions">${btn('resume','Back to screen')}${btn('reviewTicket:'+t.id,'View ticket','btn primary')}</div></div>`);
         }else{

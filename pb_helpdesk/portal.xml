@@ -6,7 +6,7 @@
       <a t-if="desk['raiseTicket'] or desk['browse']" href="/my/helpdesk">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 6 4h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l2 3h4l2-3h5"/></svg>Tickets
       </a>
-      <a t-if="desk['raiseTicket']" class="pbd-primary" href="/my/helpdesk?view=new" data-pbd-report="1">
+      <a t-if="desk['raiseTicket']" class="pbd-primary" href="/my/helpdesk?view=new" data-pbd-report="1" t-att-data-pbd-page="page_name">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add Ticket
       </a>
       <a t-if="desk['configure']" href="/my/helpdesk?view=access">Ticket access</a>
