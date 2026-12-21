@@ -14,7 +14,7 @@ from PIL import Image
 from odoo import api, fields, models, SUPERUSER_ID
 from odoo.exceptions import AccessError, UserError
 
-DEFAULT = {'raise': [True, False, False], 'company': [True, True, False]}
+DEFAULT = {'raise': [True, True, False], 'company': [True, True, False]}
 STATES = ['New', 'In progress', 'Waiting on client', 'Resolved']
 PRIORITIES = ['Urgent', 'High', 'Normal', 'Low']
 MINUTES = [60, 240, 480, 1440]
@@ -121,10 +121,12 @@ class Desk(models.AbstractModel):
         if user.share:
             return 2 if self.env['hr.employee'].sudo().search_count([
                 ('user_id', '=', user.id), ('company_id', '=', company.id)], limit=1) else -1
-        # Administrators often inherit the HR manager group. Use the admin
-        # defaults first, so this does not silently grant permission to raise.
+        # Match workspace settings. The Access team ability alone is not
+        # tenant administration. Administrators may also hold the HR role.
         groups = user.sudo().all_group_ids
-        if self.env.ref('base.group_system') in groups or self.env.ref('biz_access.group_access_manager') in groups:
+        role = self.env.ref('pb_vendor_access.role_tenant_administrator', raise_if_not_found=False)
+        admin_group = role and role.sudo().active and role.sudo().membership_group_id
+        if self.env.ref('base.group_system') in groups or (admin_group and admin_group in groups):
             return 1
         return 0 if self.env.ref('hr.group_hr_manager') in groups else 2
 

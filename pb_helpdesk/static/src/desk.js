@@ -40,7 +40,7 @@ const minute = 60000,
   targets = [60, 240, 480, 1440];
 const roles = ['HR lead', 'Administrator', 'Employee'];
 function defaultAccess() {
-  return { raise: [true, false, false], company: [true, true, false] };
+  return { raise: [true, true, false], company: [true, true, false] };
 }
 const params = new URLSearchParams(location.search);
 const viewMode = params.get('view');
@@ -83,7 +83,7 @@ const canRaise = () => !client || snapshot.rights.raiseTicket;
 const canBrowse = () => client && snapshot.rights.browse;
 const canConfigure = () => client && snapshot.rights.configure;
 const activeScreen = () => {
-  const module = (embedded && window.frameElement.dataset.module) || 'Help desk';
+  const module = (embedded && window.frameElement.dataset.module) || 'Helpdesk';
   const screen = (embedded && window.frameElement.dataset.screen) || portalLabel();
   const topic = topics.findIndex(value => (module+' '+screen).toLowerCase().includes(value.toLowerCase()));
   return {module, screen, topic: topic < 0 ? 5 : topic};
@@ -577,7 +577,7 @@ modal.addEventListener('paste',e=>{
 function reportProblem(){
   if(!client||!canRaise())return;
   clearShot();
-  pop('Report a problem',`<div class="reportBody">
+  pop('Add Ticket',`<div class="reportBody">
     ${related(cid,uid)}
     ${area('body','What went wrong?','Tell us what you tried and what happened.')}
     ${shotControls()}
@@ -616,9 +616,9 @@ async function sendReport(f,d){
 }
 
 function header() {
-  if(client) return `<header class="productHeader">${btn('back',i('arrow-left')+'My Payobook','btn compact')}<strong>Help desk</strong>
- <div class="row deskIdentity"><span>${esc(snapshot.name)}</span>${canRaise()?btn('report',i('circle-help')+'Report a problem','btn switch'):''}</div></header>`;
-  return `<header>${icon('menu', 'panel-left', 'Toggle menu') + '<span class="divider"></span><strong>Help desk</strong>'}
+  if(client) return `<header class="productHeader">${btn('back',i('arrow-left')+'My Payobook','btn compact')}<strong>Helpdesk</strong>
+ <div class="row deskIdentity"><span>${esc(snapshot.name)}</span>${canRaise()?btn('report',i('circle-help')+'Add Ticket','btn switch'):''}</div></header>`;
+  return `<header>${icon('menu', 'panel-left', 'Toggle menu') + '<span class="divider"></span><strong>Helpdesk</strong>'}
  <div class="search">${i('search')}<input id="search" aria-label="Search tickets" placeholder="Search tickets..." value="${esc(query)}"><kbd>⌘ K</kbd></div>
  <div class="row">${icon('updates', 'bell', 'Recent updates', 'icon bell' + (count(needs) ? ' ping' : ''))}<span class="divider"></span>
  ${btn('back', i('arrow-left')+'Payobook', 'btn switch')}</div></header>`;
@@ -742,7 +742,7 @@ function clientStatus(t) {
   return !canReply(t) && t.s === 2 ? status(t.s).replace('Your reply needed','Waiting for reply') : status(t.s);
 }
 function portal() {
-  if (!hasDesk()) return `<section class="box empty"><h2>Help desk settings</h2>${btn('access','Ticket access','btn primary')}</section>`;
+  if (!hasDesk()) return `<section class="box empty"><h2>Helpdesk settings</h2>${btn('access','Ticket access','btn primary')}</section>`;
   const all = base().sort((a,b)=>publicTime(b)-publicTime(a)),
     ts = all.filter(t=>!tab || (tab === 1 ? t.s !== 3 : t.s === 3));
   const title = companyView ? 'Company tickets' : 'My tickets';
@@ -766,7 +766,7 @@ function accessSettings(policy=snapshot.rules) {
   const rows = roles.map((name,k)=>`<div class="ruleRow"><strong>${name}</strong>${['raise','company'].map((key,j)=>`<label><input type="checkbox" name="${key}${k}" aria-label="${name} · ${j?'View all tickets':'Raise tickets'}" ${policy[key][k]?'checked':''}></label>`).join('')}</div>`).join('');
   const choices=snapshot.people.map(person=>person.name+' · '+roles[person.role]);
   pop('Ticket access', `<div class="studio">
-    <section><h3>${esc(data.clients[cid][0])}</h3><p>Choose which roles can use Help desk.</p>
+    <section><h3>${esc(data.clients[cid][0])}</h3><p>Only administrators can change ticket access.</p>
       <small>With both boxes off, people see no tickets, including past ones.</small>
       <p>Choose a person to check access or make an exception.</p></section>
     <div><div class="ruleRow headings"><span>Role</span><span>Raise tickets</span><span>View all tickets</span></div>${rows}
@@ -1581,7 +1581,7 @@ async function start(){
     else if(viewMode==='access')accessSettings();
     else if(params.get('ticket'))detail(+params.get('ticket'));
   }catch(error){
-    pop('Could not open Help desk',`<p>${esc(error.message)}</p><div class="actions">${btn('back','My Payobook')}</div>`);
+    pop('Could not open Helpdesk',`<p>${esc(error.message)}</p><div class="actions">${btn('back','My Payobook')}</div>`);
   }
 }
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});

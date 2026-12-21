@@ -20,7 +20,8 @@ class TestDesk(TransactionCase):
             user = new_test_user(cls.env, login='desk-' + role + '@example.invalid', groups=group)
             return cls.desk.with_user(user)
         cls.employee = sample('staff', 'base.group_user')
-        cls.admin = sample('admin', 'base.group_user,biz_access.group_access_manager')
+        cls.admin = sample('admin', 'base.group_user,base.group_system')
+        cls.access_team = sample('access-team', 'base.group_user,biz_access.group_access_manager')
         cls.lead = sample('lead', 'hr.group_hr_manager')
         cls.other = sample('other', 'hr.group_hr_manager')
 
@@ -36,9 +37,11 @@ class TestDesk(TransactionCase):
 
     def test_independent_permissions_and_revocation(self):
         payload = self.request_data()
-        for desk in (self.admin, self.employee):
+        for desk in (self.access_team, self.employee):
             with self.assertRaises(AccessError):
                 desk._perform(False, payload)
+            with self.assertRaises(AccessError):
+                desk._save_rules(dict(revision=0, rules=DEFAULT))
         with self.assertRaises(AccessError):
             self.employee._snapshot(False)
         with self.assertRaises(AccessError):
@@ -58,6 +61,30 @@ class TestDesk(TransactionCase):
             self.employee._download(False, 0, self.company.id, file)
         with self.assertRaises(AccessError):
             self.employee._snapshot(False)
+
+    def test_admin_default_and_saved_restrictions(self):
+        self.assertTrue(self.admin._rights()['configure'])
+        self.assertTrue(self.admin._rights()['browse'])
+        self.assertTrue(self.admin._perform(False, self.request_data())['ids'])
+        self.assertTrue(self.lead._rights()['raiseTicket'])
+        self.assertFalse(self.lead._rights()['configure'])
+        self.assertNotIn('rules', self.lead._snapshot(False))
+        rules = dict(DEFAULT, **{'raise': [True, False, False]})
+        self.admin._save_rules(dict(revision=0, rules=rules))
+        self.assertFalse(self.admin._rights()['raiseTicket'])
+        self.assertTrue(self.admin._rights()['configure'])
+        with self.assertRaises(AccessError):
+            self.admin._perform(False, self.request_data())
+
+    def test_tenant_administrator(self):
+        profile = self.env.ref('pb_vendor_access.role_tenant_administrator', raise_if_not_found=False)
+        if not profile:
+            self.skipTest('Tenant roles are not installed')
+        self.env['pb.role.assignment'].create(dict(user_id=self.employee.env.uid, profile_id=profile.id))
+        self.assertTrue(self.employee._rights()['configure'])
+        self.assertTrue(self.employee._rights()['raiseTicket'])
+        self.assertFalse(self.employee._rights()['team'])
+        self.employee._save_rules(dict(revision=0, rules=DEFAULT))
 
     def test_read_only_and_isolation(self):
         ref, = self.lead._perform(False, self.request_data())['ids']

@@ -33,6 +33,8 @@ class HelpDesk(http.Controller):
         rights = service(cid)._rights()
         if view == 'team':
             permitted = rights['team']
+        elif view == 'access':
+            permitted = rights['configure']
         elif view in ('new', 'report'):
             permitted = rights['raiseTicket']
         else:
