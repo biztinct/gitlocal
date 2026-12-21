@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Helpdesk menu, Add Ticket with screenshot and screen navigation, administrator access | OWNER HOLD — pb_helpdesk. Do not deploy. Six server clone tests passed. Chrome checks are in progress after fixing workspace detection for direct links. | e1bfd7ccc, 1d22af4f6, 1a241cb72, f15f5d4d1, 55c8da3f9 | pb_helpdesk 19.0.1.0.1 on all six installed databases | 21 Dec 2026 Sydney. Owner paused at 11:48, superseding the 11:47 approval, and asked to complete the work without deployment at 11:49. |
+| Helpdesk menu, Add Ticket with screenshot and screen navigation, administrator access | OWNER HOLD — pb_helpdesk. Do not deploy. Work complete on 55c8da3f9. Six isolated tests passed. Chrome with Demo Studio confirmed administrator-only settings, saved permissions, HR and employee restrictions, own open tickets, screenshot masking and separate paths for the Exceptions report and Dashboard reply. Fixed the stale workspace after direct navigation. Playwright and Chrome visual review passed at 1440, 1280, 768, 560 and 390 px. Primary text contrast 6.84 to 1 at rest and 9.12 to 1 on hover. Private clone removed. No live changes. | e1bfd7ccc, 1d22af4f6, 1a241cb72, f15f5d4d1, 55c8da3f9 | pb_helpdesk 19.0.1.0.1 on all six installed databases | 21 Dec 2026 Sydney. Owner paused at 11:48, superseding the 11:47 approval, and asked to complete the work without deployment at 11:49. |
 
 ## Released
 
