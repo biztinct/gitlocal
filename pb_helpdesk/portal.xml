@@ -11,6 +11,7 @@
       </a>
       <a t-if="desk['configure']" href="/my/helpdesk?view=access">Ticket access</a>
       <a t-if="desk['team']" href="/my/helpdesk?view=team">Support inbox</a>
+      <span t-if="desk['raiseTicket']" role="alert" class="pbd-error"/>
     </div>
   </template>
   <template id="home" inherit_id="pb_me_portal.portal_my_home_ess" name="Helpdesk on My Payobook" priority="95">

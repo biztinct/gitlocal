@@ -10,3 +10,5 @@
 .pbd-frame{position:fixed;inset:0;width:100%;height:100%;z-index:2147483600;border:0;background:transparent}
 @media(max-width:800px){.pbd-trigger span{display:none}.pbd-menu .pbd-trigger{padding:5px}}
 .pbd-links{max-width:1200px;padding-inline:16px;justify-content:center}
+.pbd-error:empty{display:none}
+.pbd-error{flex-basis:100%;text-align:center;color:#962536}

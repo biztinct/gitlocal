@@ -4,6 +4,7 @@ import { registry } from "@web/core/registry";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { useService } from "@web/core/utils/hooks";
+import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { openDesk } from "./report";
 
@@ -28,15 +29,16 @@ class HelpMenu extends Component {
     setup() {
         this.action = useService("action");
         this.menu = useService("menu");
+        this.notification = useService("notification");
         this.rights = useState({});
         // Ticket access opens in another tab. Pick up changes on return.
-        const refresh = async () => {
+        this.refresh = async () => {
             const id = user.context.allowed_company_ids?.[0];
             const result = await fetch("/my/helpdesk/access" + (id ? "?cid=" + id : "")).catch(() => null);
             if (result?.ok) Object.assign(this.rights, await result.json().catch(() => ({})));
         };
-        onMounted(refresh);
-        useExternalListener(window, "focus", refresh);
+        onMounted(this.refresh);
+        useExternalListener(window, "focus", this.refresh);
     }
     open(view) {
         const url = "/my/helpdesk?view=" + view + "&cid=" + this.rights.company;
@@ -44,7 +46,11 @@ class HelpMenu extends Component {
             const app = this.menu.getCurrentApp()?.name ||
                 document.querySelector(".pb-nav-item.active")?.title || "Payobook";
             const current = document.querySelector(".pbhub-location__current")?.textContent?.trim();
-            openDesk(url, app, current || this.action.currentController?.action?.name || app);
+            openDesk(url, app, current || this.action.currentController?.action?.name || app, () => {
+                // A permission change in another tab must not lose unsaved work here.
+                this.refresh();
+                this.notification.add(_t("Could not open Add Ticket. Check your access or sign in again."), { type: "warning" });
+            });
         } else {
             window.open(url, "_blank", "noopener");
         }

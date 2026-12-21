@@ -1,5 +1,5 @@
 /** @odoo-module **/
-export function openDesk(url, module, screen) {
+export function openDesk(url, module, screen, onUnavailable) {
     if (document.querySelector(".pbd-frame")) return;
     const frame = document.createElement("iframe");
     frame.className = "pbd-frame";
@@ -22,7 +22,11 @@ export function openDesk(url, module, screen) {
     frame.addEventListener("load", () => {
         if (!frame.contentDocument?.querySelector("#desk-token")) {
             close();
-            window.location.assign(url);
+            if (onUnavailable) onUnavailable();
+            else {
+                const status = document.querySelector(".pbd-links [role=alert]");
+                if (status) status.textContent = "Could not open Add Ticket. Check your access or sign in again.";
+            }
         }
     });
     document.body.append(frame);

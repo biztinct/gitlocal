@@ -8,7 +8,9 @@
     'data': ['portal.xml'],
     'assets': {
         'web.assets_backend': ['pb_helpdesk/static/src/report.js', 'pb_helpdesk/static/src/launcher.js', 'pb_helpdesk/static/src/launcher.css'],
-        'web.assets_frontend': ['pb_helpdesk/static/src/report.js', 'pb_helpdesk/static/src/portal.js', 'pb_helpdesk/static/src/launcher.css'],
+        # Handle the first click even before the lazy portal bundle loads.
+        'web.assets_frontend_minimal': ['pb_helpdesk/static/src/report.js', 'pb_helpdesk/static/src/portal.js'],
+        'web.assets_frontend': ['pb_helpdesk/static/src/launcher.css'],
     },
     'installable': True,
 }
