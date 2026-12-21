@@ -6583,8 +6583,8 @@ const LESSONS = {
         affects: B("What you set here applies to hiring across the whole company.",
                    "Những gì bạn đặt ở đây áp dụng cho việc tuyển dụng của cả công ty."),
         press: B("A card, to go to that part.", "Một thẻ, để tới phần đó."),
-        eg: B("Open Currency and rates. Check the date, enter what one unit buys and press Save rates. In Careers page, save a draft and check both previews before publishing.",
-              "Mở Tiền tệ và tỷ giá. Kiểm tra ngày, nhập giá trị một đơn vị rồi lưu tỷ giá. Trong Trang tuyển dụng, lưu nháp và xem thử cả hai cỡ trước khi đăng."),
+        eg: B("Open Currency and rates. Check the date, enter what one unit buys and press Save rates. Open Careers page. In Sections, add Why join us. Use Style to choose colours. Save draft and check Desktop and Phone before you press Put it live.",
+              "Mở Tiền tệ và tỷ giá. Kiểm tra ngày, nhập giá trị một đơn vị rồi lưu tỷ giá. Mở Trang tuyển dụng. Trong Các phần, thêm lý do gia nhập. Chọn màu ở Kiểu trang. Lưu nháp rồi xem thử trên máy tính và điện thoại trước khi đăng."),
       },
       {
         screen: "hiringsetup", anchor: "hs-stages",
@@ -11096,7 +11096,7 @@ const SCREEN_CTX = {
              "Đặt tỷ giá tuyển dụng và soạn trang tuyển dụng. Lưu nháp trước khi đăng."),
     next: B("Read the stage names as a candidate's manager would. Rename what is unclear; it changes on every board at once.",
             "Hãy đọc tên các giai đoạn như một quản lý của ứng viên sẽ đọc. Đổi tên chỗ chưa rõ; nó thay đổi trên mọi bảng cùng lúc."),
-    chips: ["hirerates", "hiringsetup", "whatpage"],
+    chips: ["hirecareers", "hiresection", "hirecolour", "hirerates", "hiringsetup", "whatpage"],
   },
   hiringnumbers: {
     name: B("Hiring numbers", "Số liệu tuyển dụng"),
@@ -13419,6 +13419,36 @@ const QA = [
       { k: "warn", v: B("It cannot be undone from there. If they did not come, press Did not join instead.",
                         "Không hoàn tác được từ đó. Nếu họ không đến, hãy bấm <b>Không đến nhận việc</b>.") },
       { k: "src", v: B("A candidate's panel on a role's page.", "Ngăn của một ứng viên trên trang của vị trí.") },
+    ],
+  },
+  {
+    id: "hirecareers", screens: ["hiringsetup", "hiring", "hiringrole", "hiring_request"],
+    label: B("How do I change the careers page?", "Làm sao để sửa trang tuyển dụng?"),
+    match: ["change the careers page", "design the page", "careers page editor", "sửa trang tuyển dụng"],
+    blocks: [
+      { k: "p", v: B("In Hiring, press Careers page. Open a section to change its words. Style changes the whole page. Press Save draft, then See it as a visitor. When you are ready, press Put it live and confirm.",
+                     "Trong Tuyển dụng, bấm Trang tuyển dụng. Mở từng phần để sửa chữ. Kiểu trang áp dụng cho cả trang. Lưu nháp rồi xem như khách. Khi sẵn sàng, bấm đăng và xác nhận.") },
+      { k: "src", v: B("Hiring › Careers page.", "Tuyển dụng › Trang tuyển dụng.") },
+    ],
+  },
+  {
+    id: "hiresection", screens: ["hiringsetup", "hiring", "hiringrole", "hiring_request"],
+    label: B("How do I add a section to the careers page?", "Làm sao thêm một phần vào trang tuyển dụng?"),
+    match: ["add a section", "move a section", "careers page sections", "thêm một phần"],
+    blocks: [
+      { k: "p", v: B("Open Careers page and choose Sections. Press Add a section and pick one, such as Why join us. Fill in Content. Drag the handle or use the arrows to move it. Press Save draft.",
+                     "Mở Trang tuyển dụng và chọn Các phần. Bấm Thêm một phần rồi chọn, ví dụ lý do gia nhập. Điền nội dung. Kéo tay nắm hoặc dùng mũi tên để di chuyển. Bấm Lưu nháp.") },
+      { k: "src", v: B("Careers page › Sections.", "Trang tuyển dụng › Các phần.") },
+    ],
+  },
+  {
+    id: "hirecolour", screens: ["hiringsetup", "hiring", "hiringrole", "hiring_request"],
+    label: B("How do I give one section its own colour?", "Làm sao chọn màu riêng cho một phần?"),
+    match: ["own colour", "section colour", "section background", "màu riêng"],
+    blocks: [
+      { k: "p", v: B("Open a section such as About us. Choose Style of this section, then Background and Own colour. Pick a colour and check the preview. Press Save draft. Use the page style again removes the choice.",
+                     "Mở một phần như Giới thiệu. Chọn Kiểu của phần này, rồi Nền và Màu riêng. Chọn màu, xem thử và lưu nháp. Bấm Dùng lại kiểu của trang để bỏ màu riêng.") },
+      { k: "src", v: B("Careers page › Sections › Style of this section.", "Trang tuyển dụng › Các phần › Kiểu của phần này.") },
     ],
   },
   {

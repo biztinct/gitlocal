@@ -57,3 +57,4 @@ from . import test_email_log
 from . import test_same_person
 from . import test_careers_look
 from . import test_careers_sections
+from . import test_careers_editor

@@ -190,6 +190,11 @@ class HiringApplications(WebsiteHrRecruitment):
             'faq': dict(title=_t('Questions and answers'), items=[
                 dict(q=_t('Can I apply for two roles?'), a=_t('Yes. Send an application for each role.'))]),
         }
+        # Empty optional sections still need a clickable target in the sample.
+        if 'about' in pc['order'] and not pc['show_about']:
+            pc.update(show_about=True, about=_t('Meet our team.'))
+        if not pc['links'] and not pc['networks']:
+            pc['links'] = [dict(label=_t('Our website'), url='#')]
         for key in pc['order']:
             for field, sample in examples.get(key, {}).items():
                 if not pc['blocks'][key][field]:
@@ -211,6 +216,12 @@ class HiringApplications(WebsiteHrRecruitment):
         return self._prepare_look(page) if page else False
 
     def _careers_response(self, response, page):
+        # Both the original and branded lists use the recruitment index.
+        if (getattr(response, 'template', None) in ('website_hr_recruitment.index', 'pb_hiring.careers_list')
+                and request.env['pb.hiring']._careers_can_design(request.website.company_id)):
+            response.qcontext['careers_edit_url'] = '/bizapp/action-%s?careers_company=%s' % (
+                request.env.ref('pb_hiring.action_pb_hiring_careers').id, request.website.company_id.id)
+            response.headers['Cache-Control'] = 'private, no-store'
         if page and (page['preview'] or 'pool_token' in page):
             response.headers['Cache-Control'] = 'private, no-store'
         if page and page['preview']:
@@ -238,7 +249,7 @@ class HiringApplications(WebsiteHrRecruitment):
         self._pb_hiring_touch(kwargs)
         pc = self._careers()
         if not pc:
-            return super().jobs(**kwargs)
+            return self._careers_response(super().jobs(**kwargs), pc)
         self._prepare_pool(pc)
         site = request.website
         picked = {k: str(kwargs.get(k) or '').strip()[:150] for k in pc['filters']}

@@ -44,6 +44,10 @@
               <a class="pbim-btn ghost" t-att-href="r7.link" target="_blank" rel="noopener" t-on-click.stop="() =&gt; {}"><t t-out="ic('external',13)"/> Open the page</a>
               <button type="button" class="pbim-btn ghost pbhr-no" t-att-disabled="state.p7Busy" t-on-click.stop="p7Unpublish"><t t-out="ic('eyeOff',13)"/> Take it off</button>
             </t>
+            <t t-if="state.p7.can_setup">
+              <button type="button" class="pbim-btn ghost" t-att-disabled="state.p7Busy" t-on-click.stop="() => this.openSetupStep('advert')"><t t-out="ic('pencil',14)"/> Edit the advert</button>
+              <button type="button" class="pbim-btn ghost" data-career="publish" t-att-disabled="state.p7Busy" t-on-click.stop="() => this.designCareers(state.p7.id)"><t t-out="ic('palette',14)"/> Design the careers page</button>
+            </t>
           </div>
         </t>
 

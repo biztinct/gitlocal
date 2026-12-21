@@ -491,6 +491,13 @@ export class PbHiringBoard extends Component {
         return row ? row.label : tag;
     }
 
+    designCareers(role = false) {
+        return this.action.doAction({
+            type: "ir.actions.client", tag: "pb_hiring_careers", name: _t("Careers page"),
+            params: {from: role ? "publish" : "home", role, company: role && this.state.p7.company_id},
+        });
+    }
+
     budgetIcon(status) { return BUDGET_ICON[status] || "info"; }
 
     // ------------------------------------------------------------------ read

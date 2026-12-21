@@ -782,7 +782,10 @@
       <ul t-else="" class="pbor-went">
         <li data-help-region="" t-foreach="nowRows" t-as="pc" t-key="pc_index" t-attf-class="pbor-went-i {{pc.live ? 'is-done' : ''}}">
           <span class="pbor-went-ic" t-out="icon(pc.live ? 'checkCircle' : 'circle',16)"/>
-          <span class="pbor-stage-t"><b t-esc="pc.name"/><small t-esc="pc.line"/></span>
+          <span class="pbor-stage-t"><b t-esc="pc.name"/><small t-esc="pc.line"/>
+            <button t-if="pc.kind === 'careers' and pl.can_setup" class="pbgs-btn pbgs-btn--sm" type="button"
+                    data-career="studio" t-att-disabled="s.sideBusy or s.busy or s.closing" t-on-click="() => this.api.designPage()">Design the page</button>
+          </span>
         </li>
       </ul>
       <p t-if="ro and data.mode !== 'ended'" class="pbor-quiet"><t t-out="icon('lock',14)"/><span t-esc="lk.why"/></p>
@@ -801,6 +804,8 @@
             <b t-esc="row.name"/>
             <small t-if="row.locked" class="pbor-place-lock"><t t-out="icon('lock',12)"/><t t-esc="row.locked_why"/></small>
             <small t-else="" t-esc="row.does"/>
+            <button t-if="row.kind === 'careers' and pl.can_setup" class="pbgs-btn pbgs-btn--sm" type="button"
+                    data-career="studio" t-att-disabled="s.sideBusy or s.busy or s.closing" t-on-click="() => this.api.designPage()">Design the page</button>
           </span>
           <button type="button" role="switch" class="pbgs-sw-b" t-att-aria-checked="row.on ? 'true' : 'false'"
                   t-att-aria-label="switchLabel(row)" t-att-disabled="row.locked or !canEdit" t-on-click="() => this.toggle(row)"/>
@@ -815,7 +820,13 @@
     <details t-if="notReady.length" class="pbgs-card pbor-more pbor-notready">
       <summary class="pbgs-pad"><t t-out="icon('chevronDown',15)"/> <t t-esc="foldTitle"/></summary>
       <ul class="pbgs-pad pbor-nr">
-        <li data-help-region="" t-foreach="notReady" t-as="row" t-key="row.channel_id"><span class="pbor-place-ic" t-out="icon(row.icon,15)"/><span class="pbor-stage-t"><b t-esc="row.name"/><small t-esc="row.why_not"/></span></li>
+        <li data-help-region="" t-foreach="notReady" t-as="row" t-key="row.channel_id">
+          <span class="pbor-place-ic" t-out="icon(row.icon,15)"/>
+          <span class="pbor-stage-t"><b t-esc="row.name"/><small t-esc="row.why_not"/>
+            <button t-if="row.kind === 'careers' and pl.can_setup" class="pbgs-btn pbgs-btn--sm" type="button"
+                    data-career="studio" t-att-disabled="s.sideBusy or s.busy or s.closing" t-on-click="() => this.api.designPage()">Design the page</button>
+          </span>
+        </li>
       </ul>
       <p t-if="pl.can_setup" class="pbgs-pad pbor-nr-foot"><button type="button" class="pbgs-link" t-on-click="() => this.api.setUpPlaces()" t-esc="words.setUpPlaces"/></p>
     </details>

@@ -498,12 +498,16 @@ class HiringCareers(models.AbstractModel):
         return self.env['pb.hiring.careers.version'].sudo().search(
             [('company_id', '=', company.id), ('draft', '=', draft)], limit=1 if draft or latest else 12)
 
+    def _careers_staff(self, company):
+        member = self.env.user
+        return (member._is_internal() and company.id in member.company_ids.ids
+                and any(member.has_group(group) for group in ALL_GROUPS))
+
+    def _careers_can_design(self, company):
+        return self._careers_staff(company) and self._can_write()
+
     def _careers_page(self, company, lang, preview=False):
-        if preview:
-            user = self.env.user
-            if (not user._is_internal() or company.id not in user.company_ids.ids
-                    or not any(user.has_group(group) for group in ALL_GROUPS)):
-                preview = False
+        preview = preview and self._careers_staff(company)
         row = self._careers_rows(company, draft=preview, latest=True)
         if not row or row.original:
             return False

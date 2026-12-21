@@ -220,7 +220,7 @@ SCREEN_ACTION_TAGS = {
     # the board (place `pb_hiring_hub:overview/role` since NAV P2), Hiring set-up and the
     # numbers are their own screens.
     'hiringrole': 'pb_hiring_board',
-    'hiringsetup': 'pb_hiring_setup',
+    'hiringsetup': 'pb_hiring_setup,pb_hiring_careers',
     'hiringnumbers': 'pb_hiring_numbers',
     'peoplemore': 'pb_rnr_wall,pb_assignments,pb_assets,pb_hr_comm_calendar,pb_goals_home',
     'wftoday': 'pb_today',

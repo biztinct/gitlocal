@@ -201,8 +201,24 @@
     <t t-if="part == 'pool'" t-call="pb_hiring.careers_pool"/>
     <t t-if="part == 'footer'" t-call="pb_hiring.careers_footer"/>
   </template>
+  <record id="action_pb_hiring_careers" model="ir.actions.client">
+    <field name="name">Careers page</field>
+    <field name="tag">pb_hiring_careers</field>
+    <field name="params" eval="{'from': 'public'}"/>
+  </record>
+  <template id="careers_edit_bar">
+    <aside t-if="careers_edit_url" class="pc-edit-bar">
+      <span>You are signed in as the hiring team</span> ·
+      <a t-att-href="careers_edit_url" data-career="public" title="Change the whole page. For example, add a photo of your team.">Edit this page</a>
+    </aside>
+  </template>
+  <!-- Before the wrapper so a branded replacement of the wrapper keeps the bar. -->
+  <template id="careers_edit_index" inherit_id="website_hr_recruitment.index" priority="70">
+    <xpath expr="//div[@id='wrap']" position="before"><t t-call="pb_hiring.careers_edit_bar"/></xpath>
+  </template>
   <template id="careers_list" name="Open roles">
     <t t-call="website.layout">
+      <t t-call="pb_hiring.careers_edit_bar"/>
       <div id="wrap" t-att-data-careers="pc['layout']" t-att-style="pc['style']">
         <div class="pc-inner">
           <t t-foreach="pc['order']" t-as="part">

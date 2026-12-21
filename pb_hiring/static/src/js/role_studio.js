@@ -185,6 +185,7 @@ export class PbRoleStudio extends Component {
             makeFinal: () => this.sideCall("advert_make_final", [this.id], this.words.readOnlyAdvert),
             republish: () => this.sideCall("advert_republish", [this.id], this.words.readOnlyAdvert),
             goRequest: () => this.goRole(this.id, false, {pb_role_tab: "details", pb_role_section: "request"}),
+            designPage: () => this.designPage(),
             goPublishing: () => this.goRole(this.id, false, {pb_publish: true}),
             askClose: () => this.askClose(),
             closeReason: (value) => { if (this.state.closeAsk) this.state.closeAsk.reason = value; },
@@ -1080,6 +1081,17 @@ export class PbRoleStudio extends Component {
         }
         this.studio.state.saved = this.id ? "saved" : "unsaved";
         return true;
+    }
+    async designPage() {
+        if (!this.state.data?.places?.can_setup || this.state.busy || this.state.closing) return;
+        // A switch may still be saving even when the other fields are clean.
+        await this.sideQueue;
+        if (this.pendingSave.promise) await this.pendingSave.promise;
+        if (!await this.leaveStep("places") || !this.id || this.studio.state.saved === "failed") return;
+        return this.closeTo(() => this.action.doAction({
+            type: "ir.actions.client", tag: "pb_hiring_careers", name: _t("Careers page"),
+            params: {from: "studio", role: this.id, company: this.state.data.places.company_id},
+        }));
     }
     async leaveStep(from) {
         if (this.state.request) return this.checkStep(from);

@@ -223,3 +223,10 @@
         .pc-job { flex-wrap: wrap; }
     }
 }
+
+.pc-edit-bar {
+    padding: 8px 16px; text-align: center; background: #edeaf8; color: #241f52;
+    font: 500 14px/1.6 PBCInter, sans-serif;
+    a, a:hover, a:visited { color: #40338c; font-weight: 700; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+}

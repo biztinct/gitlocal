@@ -278,6 +278,7 @@ msgstr "Người trực thay"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_menu
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_banner
@@ -1990,6 +1991,7 @@ msgstr "Ghi lại buổi phỏng vấn thế nào?"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 #: code:addons/pb_hiring/models/facade_p6.py:0
@@ -3618,6 +3620,7 @@ msgstr "Người đề xuất"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_requests_p3.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
@@ -5861,6 +5864,7 @@ msgstr "Enter mở câu hỏi · Alt + ↑ ↓ để di chuyển · Esc để đ
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 msgid "Add a question"
 msgstr "Thêm câu hỏi"
@@ -6646,6 +6650,8 @@ msgstr "Nhập thay họ"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__videocall_url
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
@@ -7001,6 +7007,7 @@ msgstr "Một dòng cho người phỏng vấn ở đầu trang của họ (khô
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
 #: code:addons/pb_hiring/models/facade_p5.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__label
@@ -8837,6 +8844,7 @@ msgstr "Nội dung"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_message_template__button
 msgid "Button words"
@@ -11856,6 +11864,9 @@ msgstr "Nội dung đo"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/models/analytics.py:0
 #: code:addons/pb_hiring/models/analytics_p6.py:0
 #: code:addons/pb_hiring/models/forms_p2.py:0
@@ -19045,6 +19056,10 @@ msgstr "Giữ liên lạc"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/static/src/js/role_studio.js:0
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model:ir.actions.client,name:pb_hiring.action_pb_hiring_careers
 #: code:addons/pb_hiring/models/channels_p7.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_channel__kind__careers
 #. odoo-javascript
@@ -26105,6 +26120,7 @@ msgstr "Chưa có tin tuyển dụng — hãy chọn một mẫu ở trên."
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__title
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__title
@@ -26456,6 +26472,7 @@ msgid "Give the advert a title."
 msgstr "Hãy đặt tiêu đề cho tin tuyển dụng."
 
 #. module: pb_hiring
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
@@ -28195,6 +28212,7 @@ msgstr "Đang chờ chữ ký"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_none
 msgid "Back"
@@ -29241,6 +29259,7 @@ msgstr "Đã khoá"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/js/premium_records.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__utm_medium_id
 msgid "Medium"
@@ -29487,6 +29506,8 @@ msgid "Only for these departments"
 msgstr "Chỉ cho các phòng ban này"
 
 #. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv_item__sequence
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv_template__sequence
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_criterion__sequence
@@ -29978,6 +29999,8 @@ msgid "Versions"
 msgstr "Các bản lưu"
 
 #. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_booking__mode__video
 msgid "Video"
 msgstr "Video"
@@ -36810,6 +36833,8 @@ msgstr "Người được hỏi"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_why
 msgid "Why join us"
@@ -43129,6 +43154,7 @@ msgstr "Ảnh giới thiệu công ty"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Add a link"
 msgstr "Thêm liên kết"
@@ -43172,6 +43198,7 @@ msgstr "Cần tuyển xong trước ngày nào?"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Cards"
 msgstr "Thẻ"
@@ -43249,6 +43276,8 @@ msgstr "Xác nhận"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/models/careers_look.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_careers_version__content
 msgid "Content"
@@ -43256,6 +43285,7 @@ msgstr "Nội dung"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Corners"
 msgstr "Góc"
@@ -43302,12 +43332,14 @@ msgstr "Tỷ giá"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Filters"
 msgstr "Bộ lọc"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Font"
 msgstr "Phông chữ"
@@ -43333,6 +43365,7 @@ msgstr "Quay lại phiên bản liền trước"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Group by team"
 msgstr "Nhóm theo bộ phận"
@@ -43396,6 +43429,7 @@ msgstr "Tên liên kết"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "List layout"
 msgstr "Bố cục danh sách"
@@ -43545,6 +43579,7 @@ msgstr "Thay trang đang đăng bằng các lựa chọn này?"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Rows"
 msgstr "Hàng"
@@ -43596,6 +43631,7 @@ msgstr "Nhân viên bán hàng"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Show on each role"
 msgstr "Hiện trên mỗi vị trí"
@@ -43610,12 +43646,14 @@ msgstr "Xem các vị trí"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Soft"
 msgstr "Bo nhẹ"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Square"
 msgstr "Vuông"
@@ -43773,6 +43811,7 @@ msgstr "· Trang ban đầu"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Rounded corners"
 msgstr "Bo tròn"
@@ -43980,6 +44019,8 @@ msgstr "Cuộc sống tại đây"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "What our people say"
 msgstr "Nhân viên nói gì"
@@ -43992,18 +44033,24 @@ msgstr "Một ngày cùng nhóm chúng tôi"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "How we hire"
 msgstr "Cách chúng tôi tuyển dụng"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Where we work"
 msgstr "Nơi chúng tôi làm việc"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Questions and answers"
 msgstr "Câu hỏi và trả lời"
@@ -44094,6 +44141,8 @@ msgstr "Gửi CV của tôi"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/models/careers_look.py:0
 msgid "No role for you yet?"
 msgstr "Chưa có vị trí phù hợp?"
@@ -44128,6 +44177,8 @@ msgstr "Liên kết"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 msgid "All"
@@ -44187,3 +44238,630 @@ msgstr "Hôm nay bạn đã gửi ba CV. Vui lòng thử lại vào ngày mai."
 #: model:ir.model.fields,field_description:pb_hiring.field_hr_talent_pool__pb_keep_in_touch
 msgid "Company contact pool"
 msgstr "Nhóm ứng viên cần giữ liên lạc của công ty"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Announcement bar"
+msgstr "Thanh thông báo"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "One short line at the very top, for news or an event."
+msgstr "Một dòng ngắn ở đầu trang để báo tin hoặc giới thiệu sự kiện."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Banner"
+msgstr "Ảnh bìa"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "The big heading visitors see first."
+msgstr "Tiêu đề lớn mà khách thấy đầu tiên."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Numbers"
+msgstr "Số liệu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Three or four big numbers about your company."
+msgstr "Ba hoặc bốn số liệu nổi bật về công ty."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a number"
+msgstr "Thêm số liệu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "A short text about the company with a photo."
+msgstr "Đoạn giới thiệu ngắn về công ty kèm ảnh."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Tiles for benefits such as health cover, learning and flexible work."
+msgstr "Các ô phúc lợi như bảo hiểm y tế, học tập và làm việc linh hoạt."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a benefit"
+msgstr "Thêm phúc lợi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Photos of life here"
+msgstr "Ảnh cuộc sống nơi làm việc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "A group of photos of your offices, teams and events."
+msgstr "Bộ ảnh về văn phòng, các nhóm và sự kiện."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a photo"
+msgstr "Thêm ảnh"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Short quotes from staff with their name and job."
+msgstr "Lời chia sẻ ngắn của nhân viên kèm tên và chức danh."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a quote"
+msgstr "Thêm lời chia sẻ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "A video from YouTube or Vimeo. It only loads when the visitor presses play."
+msgstr "Video từ YouTube hoặc Vimeo. Video chỉ tải khi khách bấm phát."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "The steps a candidate goes through, so they know what to expect."
+msgstr "Các bước tuyển dụng để ứng viên biết cần chuẩn bị gì."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a step"
+msgstr "Thêm bước"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "The list of roles. It is always on the page."
+msgstr "Danh sách vị trí tuyển dụng. Luôn có trên trang."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Your offices or countries, each with a short line."
+msgstr "Các văn phòng hoặc quốc gia, mỗi nơi kèm một dòng ngắn."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a place"
+msgstr "Thêm địa điểm"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Common questions from candidates. Each one opens when pressed."
+msgstr "Câu hỏi thường gặp của ứng viên. Bấm từng câu để xem."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Lets a visitor leave their CV when no open role fits."
+msgstr "Cho phép khách gửi CV khi chưa có vị trí phù hợp."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Footer"
+msgstr "Chân trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Links and social pages at the bottom."
+msgstr "Liên kết và mạng xã hội ở cuối trang."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Sections"
+msgstr "Các phần"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Style"
+msgstr "Kiểu trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "History"
+msgstr "Lịch sử"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Line under the heading"
+msgstr "Dòng dưới tiêu đề"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Words sit"
+msgstr "Căn chữ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Height"
+msgstr "Chiều cao"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Text"
+msgstr "Nội dung"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Photo sits"
+msgstr "Vị trí ảnh"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Layout"
+msgstr "Bố cục"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Mark new roles"
+msgstr "Đánh dấu vị trí mới"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Roles on one page"
+msgstr "Số vị trí mỗi trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Words when there are no roles"
+msgstr "Lời nhắn khi không có vị trí tuyển dụng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Words"
+msgstr "Chữ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Quote"
+msgstr "Lời chia sẻ"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Name and job"
+msgstr "Tên và chức danh"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Answer"
+msgstr "Câu trả lời"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Heading size"
+msgstr "Cỡ tiêu đề"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Buttons"
+msgstr "Nút"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Space between sections"
+msgstr "Khoảng cách giữa các phần"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Tint every second section"
+msgstr "Tô màu nhạt xen kẽ các phần"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Top bar with logo and menu"
+msgstr "Thanh đầu trang có logo và trình đơn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Same as corners"
+msgstr "Theo kiểu góc"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Pill"
+msgstr "Bo tròn hai đầu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Normal"
+msgstr "Bình thường"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Large"
+msgstr "Lớn"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Tight"
+msgstr "Sát nhau"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Comfortable"
+msgstr "Vừa phải"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Airy"
+msgstr "Rộng rãi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Left"
+msgstr "Trái"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Right"
+msgstr "Phải"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Centre"
+msgstr "Giữa"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "No photo"
+msgstr "Không có ảnh"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Colour"
+msgstr "Màu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Photo"
+msgstr "Ảnh"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Photo on the right"
+msgstr "Ảnh bên phải"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Short"
+msgstr "Thấp"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Tall"
+msgstr "Cao"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Mosaic"
+msgstr "Ảnh ghép"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "One row"
+msgstr "Một hàng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Page style"
+msgstr "Kiểu của trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "White"
+msgstr "Trắng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Light tint"
+msgstr "Màu nhạt"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Dark"
+msgstr "Tối"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Own colour"
+msgstr "Màu riêng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Move %s up"
+msgstr "Đưa %s lên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Move %s down"
+msgstr "Đưa %s xuống"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Hide %s"
+msgstr "Ẩn %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Leave without saving your changes?"
+msgstr "Rời trang mà không lưu thay đổi?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Drag a section by its handle, or use the arrows. Open a section to change its words or give it its own style."
+msgstr "Kéo phần bằng tay nắm hoặc dùng mũi tên. Mở phần để sửa chữ hoặc chọn kiểu riêng."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "On the page"
+msgstr "Trên trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Add a section"
+msgstr "Thêm một phần"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Already on the page"
+msgstr "Đã có trên trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Add to the page"
+msgstr "Thêm vào trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Drag to move"
+msgstr "Kéo để di chuyển"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Own style"
+msgstr "Kiểu riêng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Style of this section"
+msgstr "Kiểu của phần này"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Not on the page"
+msgstr "Chưa có trên trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "All sections are on the page."
+msgstr "Tất cả các phần đã có trên trang."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "These choices apply to the whole page. A section with its own style keeps it."
+msgstr "Các lựa chọn này áp dụng cho cả trang. Phần có kiểu riêng vẫn giữ kiểu đó."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Use the page style everywhere"
+msgstr "Dùng kiểu của trang cho mọi phần"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Words and shapes"
+msgstr "Chữ và hình dạng"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Click any part of the page to change it."
+msgstr "Bấm vào phần nào trên trang để sửa phần đó."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "This section takes its colours from the page style and from Background, Words sit and Height on the Content tab."
+msgstr "Phần này dùng màu của trang và các lựa chọn Nền, Căn chữ và Chiều cao ở thẻ Nội dung."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "This section takes its colours from the page style."
+msgstr "Phần này dùng màu của trang."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Space above and below"
+msgstr "Khoảng cách trên và dưới"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Pick the colour. The words turn dark or light by themselves so they stay easy to read."
+msgstr "Chọn màu. Chữ tự chuyển sang màu tối hoặc sáng để dễ đọc."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Use the page style again"
+msgstr "Dùng lại kiểu của trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Social pages"
+msgstr "Mạng xã hội"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "https://"
+msgstr "https://"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Other languages"
+msgstr "Ngôn ngữ khác"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Move item up"
+msgstr "Đưa mục lên"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Move item down"
+msgstr "Đưa mục xuống"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Change photo"
+msgstr "Đổi ảnh"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Design the page"
+msgstr "Thiết kế trang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Design the careers page"
+msgstr "Thiết kế trang tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
+msgid "You are signed in as the hiring team"
+msgstr "Bạn đã đăng nhập với tư cách thành viên nhóm tuyển dụng"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
+msgid "Edit this page"
+msgstr "Sửa trang này"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
+msgid "Change the whole page. For example, add a photo of your team."
+msgstr "Sửa cả trang. Ví dụ, thêm ảnh của nhóm."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Meet our team."
+msgstr "Gặp gỡ đội ngũ của chúng tôi."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Our website"
+msgstr "Trang web của chúng tôi"

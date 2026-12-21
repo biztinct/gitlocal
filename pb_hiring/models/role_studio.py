@@ -924,7 +924,7 @@ class PbHiringRoleStudio(models.AbstractModel):
         if not panel:
             return False
         return [{'name': row.get('name') or '', 'icon': row.get('icon') or 'link',
-                 'live': bool(row.get('live')),
+                 'kind': row.get('kind'), 'live': bool(row.get('live')),
                  'line': row.get('state_label') or ''}
                 for row in panel.get('rows') or []]
 
@@ -2904,7 +2904,7 @@ class PbHiringRoleStudio(models.AbstractModel):
             'agencies': False,
             'can_edit': bool(self._hiring()._can_recruit(req)) if req else True,
             'can_setup': bool(self._hiring()._can_write()),
-            'company': company.name or '',
+            'company_id': company.id, 'company': company.name or '',
         }
 
     def _places_gate(self, role_id):

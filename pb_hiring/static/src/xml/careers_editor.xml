@@ -3,10 +3,11 @@
     <div class="pbim pbgs pbce">
       <t t-set="data" t-value="state.data"/>
       <header class="pbce-bar">
-        <button class="pbgs-btn pbgs-btn--out" t-on-click="back"><t t-out="icon('back')"/> Hiring set-up</button>
+        <button class="pbgs-btn pbgs-btn--out" t-on-click="back"><t t-out="icon('back')"/> <t t-if="origin.from">Back</t><t t-else="">Hiring set-up</t></button>
         <div class="pbce-title"><h1>Careers page</h1><small t-if="data" t-esc="data.company"/></div>
         <t t-if="data">
           <span class="pbgs-chip"><t t-if="state.dirty">Unsaved changes</t><t t-elif="data.unpublished">Draft saved, not live</t><t t-elif="data.live">Live page</t><t t-else="">Original page</t></span>
+          <button class="pbgs-btn" t-att-disabled="state.busy or !state.canUndo" t-on-click="undo"><t t-out="icon('undo')"/> Undo</button>
           <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.save('draft')">Save draft</button>
           <a t-if="data.revision[0] and !state.dirty" class="pbgs-btn pbgs-btn--out" target="_blank" rel="noopener noreferrer"
              t-att-href="data.preview_url">See it as a visitor</a>
@@ -27,8 +28,68 @@
       <p t-if="!data and !state.error" class="pbgs-pad" role="status">Loading the careers page…</p>
       <main t-if="data" class="pbce-work">
         <t t-set="v" t-value="values"/>
-        <fieldset class="pbce-fields" t-att-disabled="state.busy" t-on-input="mark" t-on-change="mark">
-          <section class="pbgs-card pbgs-pad pbgs-col">
+        <fieldset class="pbce-fields" t-ref="fields" t-att-disabled="state.busy">
+          <t t-set="limits" t-value="data.limits"/>
+          <div class="pbce-tabs">
+            <button t-foreach="tabs" t-as="tab" t-key="tab" class="pbgs-btn" t-att-data-career="tab"
+                    t-att-aria-pressed="state.tab === tab ? 'true' : 'false'" t-on-click="() => state.tab = tab" t-esc="tabs[tab]"/>
+          </div>
+          <div t-if="weak" class="pbgs-hint pbgs-hint--warn pbce-row" role="alert">
+            <span>This text will be hard to read</span>
+            <button class="pbgs-btn" type="button" t-on-click="fix">Use the nearest readable colour</button>
+          </div>
+          <t t-if="state.tab === 'sections'">
+            <p class="pbgs-sub">Drag a section by its handle, or use the arrows. Open a section to change its words or give it its own style.</p>
+            <div class="pbce-row">
+              <h2>On the page</h2>
+              <button class="pbgs-btn pbgs-btn--out" t-att-aria-expanded="state.chooser ? 'true' : 'false'" t-on-click="() => state.chooser = !state.chooser">
+                <t t-out="icon('plus')"/> Add a section
+              </button>
+            </div>
+            <section t-if="state.chooser" class="pbgs-card pbgs-pad pbgs-col">
+              <div class="pbce-row"><h3>Add a section</h3><button class="pbgs-btn pbgs-btn--sm" t-on-click="() => state.chooser = false">Close</button></div>
+              <button t-foreach="data.sections" t-as="choice" t-key="choice" class="pbce-choice"
+                      t-att-disabled="v.order.includes(choice)" t-on-click="() => this.show(choice)">
+                <b t-esc="forms[choice][0]"/><span t-esc="forms[choice][1]"/>
+                <small t-if="v.order.includes(choice)">Already on the page</small><small t-else="">Add to the page</small>
+              </button>
+            </section>
+            <section t-foreach="v.order" t-as="part" t-key="part" t-att-data-row="part"
+                     class="pbgs-card pbce-block" t-att-class="{'is-open': state.open === part, 'is-over': state.over === part, 'is-marked': state.flash === part}">
+              <div class="pbce-head">
+                <span t-if="movable(part)" class="pbce-grip" title="Drag to move" t-on-pointerdown="ev => this.startDrag(part, ev)"
+                      t-on-pointermove="dragOver" t-on-pointerup="endDrag" t-on-pointercancel="endDrag" t-on-lostpointercapture="endDrag"><t t-out="icon('grip')"/></span>
+                <button class="pbce-name" t-att-aria-expanded="state.open === part ? 'true' : 'false'" t-on-click="() => this.openRow(part)">
+                  <span t-att-data-career="part" t-esc="forms[part][0]"/>
+                  <small t-if="v.styles[part]" class="pbgs-chip">Own style</small>
+                </button>
+                <t t-if="movable(part)">
+                  <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="!movable(v.order[part_index - 1])" t-att-aria-label="moveLabel(part, true)" t-on-click="() => this.move(part, part_index - 1)"><t t-out="icon('chevronUp')"/></button>
+                  <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="!movable(v.order[part_index + 1])" t-att-aria-label="moveLabel(part, false)" t-on-click="() => this.move(part, part_index + 1)"><t t-out="icon('chevronDown')"/></button>
+                </t>
+                <button t-if="!data.fixed.includes(part)" class="pbgs-btn pbgs-btn--sm" t-att-aria-label="hideLabel(part)" t-att-title="hideLabel(part)" t-on-click="() => this.hide(part)"><t t-out="icon('eyeOff')"/></button>
+              </div>
+              <div t-if="state.open === part" class="pbce-body pbgs-col">
+                <div class="pbce-tabs">
+                  <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="!state.style ? 'true' : 'false'" t-on-click="() => state.style = false">Content</button>
+                  <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="state.style ? 'true' : 'false'" t-on-click="() => state.style = true">Style of this section</button>
+                </div>
+                <t t-if="state.style" t-call="pb_hiring.CareersSectionStyle"/>
+                <t t-else="" t-call="pb_hiring.CareersContent"/>
+              </div>
+            </section>
+            <h2>Not on the page</h2>
+            <p t-if="!hidden.length">All sections are on the page.</p>
+            <button t-foreach="hidden" t-as="part" t-key="part" class="pbce-choice" t-on-click="() => this.show(part)">
+              <b><t t-out="icon('plus')"/> <span t-att-data-career="part" t-esc="forms[part][0]"/></b><span t-esc="forms[part][1]"/>
+            </button>
+          </t>
+          <section t-elif="state.tab === 'style'" class="pbgs-card pbgs-pad pbgs-col">
+            <p>These choices apply to the whole page. A section with its own style keeps it.</p>
+            <div t-if="styled.length" class="pbce-row">
+              <b>Own style</b><span t-foreach="styled" t-as="own" t-key="own" class="pbgs-chip" t-esc="forms[own][0]"/>
+              <button class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.set(v, 'styles', {})">Use the page style everywhere</button>
+            </div>
             <h2>Colours</h2>
             <div class="pbce-sets">
               <button t-foreach="data.palettes" t-as="set" t-key="set_index" type="button" class="pbce-set"
@@ -40,66 +101,16 @@
             </div>
             <div class="pbce-sets">
               <label t-foreach="colours" t-as="colour" t-key="colour[0]" class="pbce-colour">
-                <t t-set="key" t-value="colour[0]"/><span t-esc="colour[1]"/><input type="color" t-model="v[key]"/><small t-esc="v[colour[0]]"/>
+                <t t-set="key" t-value="colour[0]"/><span t-esc="colour[1]"/><input type="color" t-att-value="v[key]" t-on-input="ev => this.set(v, key, ev.target.value)"/><small t-esc="v[colour[0]]"/>
               </label>
             </div>
-            <div t-if="weak" class="pbgs-hint pbgs-hint--warn pbce-row" role="alert">
-              <span>This text will be hard to read</span>
-              <button class="pbgs-btn" type="button" t-on-click="fix">Use the nearest readable colour</button>
-            </div>
-            <div class="pbce-pair">
-              <label class="pbgs-f"><span>Font</span><select t-model="v.font"><option t-foreach="data.fonts" t-as="font" t-key="font" t-att-value="font" t-esc="font"/></select></label>
-              <label class="pbgs-f"><span>Corners</span><select t-model="v.corners"><option value="square">Square</option><option value="soft">Soft</option><option value="round">Rounded corners</option></select></label>
-            </div>
-          </section>
-          <section class="pbgs-card pbgs-pad pbgs-col">
-            <h2>Open roles</h2>
-            <label class="pbgs-f"><span>List layout</span>
-              <select t-model="v.layout"><option value="rows">Rows</option><option value="cards">Cards</option><option value="teams">Group by team</option></select>
-            </label>
-            <t t-foreach="['facts', 'filters']" t-as="group" t-key="group">
-              <h3 t-if="group === 'facts'">Show on each role</h3><h3 t-else="">Filters</h3>
-              <div class="pbce-row">
-                <t t-set="items" t-value="group === 'facts' ? facts : filters"/>
-                <label t-foreach="items" t-as="key" t-key="key" class="pbce-tick">
-                  <input type="checkbox" t-att-checked="v[group].includes(key)" t-on-change="() => this.toggle(group, key)"/>
-                  <span t-esc="items[key]"/>
-                </label>
-              </div>
+            <h3>Words and shapes</h3>
+            <t t-foreach="['font','head','corners','buttons','gap','bands','menu','logo']" t-as="field" t-key="field">
+              <t t-set="obj" t-value="v"/>
+              <t t-call="pb_hiring.CareersSetting"/>
             </t>
           </section>
-          <section class="pbgs-card pbgs-pad pbgs-col">
-            <h2>Logo and photos</h2>
-            <p class="pbgs-sub">Choose a PNG, JPG or WebP image up to 5 MB.</p>
-            <div t-foreach="images" t-as="item" t-key="item[0]" class="pbce-image">
-              <label><b t-esc="item[1]"/><input type="file" accept="image/png,image/jpeg,image/webp" t-on-change.stop="ev => this.image(item[0], ev)"/></label>
-              <button t-if="v[item[0]]" class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.clearImage(item[0])" t-esc="removeLabels[item[0]]"/>
-            </div>
-          </section>
-          <section class="pbgs-card pbgs-pad pbgs-col">
-            <h2>Banner and About us</h2>
-            <p class="pbgs-sub">Leave a translation empty to use English.</p>
-            <details t-foreach="words" t-as="part" t-key="part[0]" t-att-open="part_first">
-              <summary t-esc="part[1]"/><t t-set="text" t-value="v[part[0]]"/>
-              <label t-foreach="languages" t-as="lang" t-key="lang[0]" class="pbgs-f">
-                <t t-set="code" t-value="lang[0]"/><span t-esc="lang[1]"/>
-                <textarea t-if="part[0] === 'about'" rows="4" maxlength="1200" t-model="text[code]"/>
-                <input t-else="" type="text" t-att-maxlength="part[2]" t-model="text[code]"/>
-              </label>
-            </details>
-          </section>
-          <section class="pbgs-card pbgs-pad pbgs-col">
-            <h2>Footer links</h2>
-            <div t-foreach="v.links" t-as="link" t-key="link_index" class="pbgs-col">
-              <label class="pbgs-f"><span>Web address starting with https://</span><input type="url" maxlength="500" t-model="link.url"/></label>
-              <label t-foreach="languages" t-as="lang" t-key="lang[0]" class="pbgs-f">
-                <t t-set="code" t-value="lang[0]"/><span><t t-esc="lang[1]"/> · <t>Link text</t></span><input type="text" maxlength="60" t-model="link.label[code]"/>
-              </label>
-              <button class="pbgs-btn" t-on-click="() => this.removeLink(link_index)">Remove link</button>
-            </div>
-            <button t-if="v.links.length &lt; 3" class="pbgs-btn pbgs-btn--out" t-on-click="addLink"><t t-out="icon('plus')"/> Add a link</button>
-          </section>
-          <section class="pbgs-card pbgs-pad pbgs-col">
+          <section t-else="" class="pbgs-card pbgs-pad pbgs-col">
             <h2>Page history</h2>
             <p t-if="!data.versions.length">No changes have gone live yet.</p>
             <div t-foreach="data.versions" t-as="row" t-key="row.id" class="pbce-row">
@@ -112,7 +123,8 @@
         <aside class="pbce-sample pbgs-card">
           <div class="pbce-tools pbce-row">
             <h2>Preview</h2>
-            <select t-model="state.language" t-on-change="preview" aria-label="Preview language"><option t-foreach="languages" t-as="lang" t-key="lang[0]" t-att-value="lang[0]" t-esc="lang[1]"/></select>
+            <p>Click any part of the page to change it.</p>
+            <select t-att-value="state.language" t-on-change="ev => this.changeLanguage(ev.target.value)" aria-label="Preview language"><option t-foreach="languages" t-as="lang" t-key="lang[0]" t-att-value="lang[0]" t-esc="lang[1]"/></select>
             <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="!state.phone ? 'true' : 'false'" t-on-click="() => state.phone = false"><t t-out="icon('monitor')"/> Desktop</button>
             <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="state.phone ? 'true' : 'false'" t-on-click="() => state.phone = true"><t t-out="icon('smartphone')"/> Phone</button>
             <p class="pbgs-sub">These are example roles. Save a draft to see the full page. Only the hiring team can see the draft.</p>
@@ -122,10 +134,136 @@
           </p>
           <p t-elif="!state.sample" role="status">Loading the careers page…</p>
           <div class="pbce-frame" t-ref="sample" t-att-class="{'pbce-phone': state.phone}">
-            <iframe t-if="state.sample" sandbox="allow-same-origin" title="Careers page" t-att-style="frameStyle" t-att-srcdoc="state.sample"/>
+            <iframe t-if="state.sample" t-ref="iframe" t-on-load="sampleReady" sandbox="allow-same-origin" title="Careers page" t-att-style="frameStyle" t-att-srcdoc="state.sample"/>
           </div>
         </aside>
       </main>
+    </div>
+  </t>
+
+  <t t-name="pb_hiring.CareersSectionStyle">
+    <p t-if="part === 'banner'">This section takes its colours from the page style and from Background, Words sit and Height on the Content tab.</p>
+    <p t-elif="!data.stylable.includes(part)">This section takes its colours from the page style.</p>
+    <t t-else="">
+      <t t-set="style" t-value="v.styles[part] || data.style_defaults"/>
+      <t t-foreach="data.options.styles" t-as="prop" t-key="prop">
+        <label class="pbgs-f">
+          <span t-if="prop === 'gap'">Space above and below</span><span t-else="" t-esc="labels[prop]"/>
+          <select t-on-change="ev => this.setStyle(part, prop, ev.target.value)">
+            <option t-foreach="data.options.styles[prop]" t-as="opt" t-key="opt" t-att-selected="style[prop] === opt" t-att-value="opt" t-esc="options[opt]"/>
+          </select>
+        </label>
+        <label t-if="prop === 'bg' and style.bg === 'own'" class="pbce-colour">
+          <span>Pick the colour. The words turn dark or light by themselves so they stay easy to read.</span>
+          <input type="color" t-att-value="style.colour" t-on-input="ev => this.setStyle(part, 'colour', ev.target.value)"/>
+        </label>
+      </t>
+      <button class="pbgs-btn" t-att-disabled="!v.styles[part]" t-on-click="() => this.resetStyle(part)">Use the page style again</button>
+    </t>
+  </t>
+
+  <t t-name="pb_hiring.CareersContent">
+    <t t-set="obj" t-value="v.blocks[part] || v"/>
+    <t t-foreach="forms[part][2]" t-as="field" t-key="field">
+      <t t-set="length" t-value="(limits.blocks[part] || {})[field] || limits.texts[field]"/>
+      <t t-if="length">
+        <t t-call="pb_hiring.CareersWords">
+          <t t-set="words" t-value="obj[field]"/><t t-set="caption" t-value="labels[field]"/><t t-set="cap" t-value="length"/>
+        </t>
+      </t>
+      <t t-elif="['items','links','photos'].includes(field)" t-call="pb_hiring.CareersList"/>
+      <div t-elif="field === 'social'" class="pbgs-col">
+        <h3>Social pages</h3>
+        <label class="pbgs-f" t-foreach="data.options.social" t-as="network" t-key="network">
+          <span t-esc="data.options.social[network]"/>
+          <input type="url" t-att-value="v.social[network]" t-att-maxlength="limits.url" placeholder="https://" t-on-input="ev => this.set(v.social, network, ev.target.value)"/>
+        </label>
+      </div>
+      <label t-elif="field === 'url'" class="pbgs-f"><span>Video link</span>
+        <input type="url" placeholder="https://" t-att-maxlength="limits.url" t-att-value="obj.url" t-on-input="ev => this.set(obj, 'url', ev.target.value)"/>
+      </label>
+      <t t-elif="field === 'facts' or field === 'filters'">
+        <h3 t-esc="labels[field]"/>
+        <div class="pbce-row">
+          <label t-foreach="data.options[field]" t-as="fact" t-key="fact" class="pbce-tick">
+            <input type="checkbox" t-att-checked="v[field].includes(fact)" t-on-change="() => this.toggle(field, fact)"/>
+            <span t-esc="filters[fact]"/>
+          </label>
+        </div>
+      </t>
+      <t t-else="" t-call="pb_hiring.CareersSetting"/>
+    </t>
+  </t>
+
+  <t t-name="pb_hiring.CareersSetting">
+    <label t-if="['mark_new','menu','bands'].includes(field)" class="pbce-tick">
+      <input type="checkbox" t-att-checked="obj[field]" t-on-change="ev => this.set(obj, field, ev.target.checked)"/>
+      <span t-esc="labels[field]"/>
+    </label>
+    <div t-elif="['logo','banner','photo'].includes(field)" class="pbce-image">
+      <img t-if="obj[field]" t-att-src="obj[field]" alt=""/>
+      <label><b t-esc="labels[field]"/><input type="file" accept="image/jpeg,image/png,image/webp" t-on-change="ev => this.image(obj, field, ev)"/></label>
+      <button t-if="obj[field]" class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.set(obj, field, '')">Remove</button>
+    </div>
+    <label t-else="" class="pbgs-f">
+      <t t-set="choices" t-value="data.options[field === 'look' ? 'gallery' : field]"/>
+      <span t-esc="labels[field]"/>
+      <select t-on-change="ev => this.set(obj, field, choices[ev.target.selectedIndex])">
+        <option t-foreach="choices" t-as="opt" t-key="opt" t-att-value="opt" t-att-selected="obj[field] === opt" t-esc="data.sort_labels[opt] || options[opt] || opt"/>
+      </select>
+    </label>
+  </t>
+
+  <t t-name="pb_hiring.CareersWords">
+    <div class="pbce-words">
+      <label class="pbgs-f"><span><t t-esc="caption"/> · <t t-esc="languages[0][1]"/></span>
+        <textarea class="pbgs-in" t-if="cap > 120" rows="3" t-att-maxlength="cap" t-att-value="words.en || ''" t-on-input="ev => this.set(words, 'en', ev.target.value)"/>
+        <input t-else="" type="text" t-att-maxlength="cap" t-att-value="words.en || ''" t-on-input="ev => this.set(words, 'en', ev.target.value)"/>
+      </label>
+      <details>
+        <summary>Other languages</summary>
+        <label class="pbgs-f" t-foreach="languages.slice(1)" t-as="lang" t-key="lang[0]">
+          <span><t t-esc="caption"/> · <t t-esc="lang[1]"/></span>
+          <textarea class="pbgs-in" t-if="cap > 120" rows="3" t-att-maxlength="cap" t-att-value="words[lang[0]] || ''" t-on-input="ev => this.set(words, lang[0], ev.target.value)"/>
+          <input t-else="" type="text" t-att-maxlength="cap" t-att-value="words[lang[0]] || ''" t-on-input="ev => this.set(words, lang[0], ev.target.value)"/>
+        </label>
+      </details>
+    </div>
+  </t>
+
+  <t t-name="pb_hiring.CareersList">
+    <t t-set="list" t-value="obj[field]"/>
+    <t t-set="limit" t-value="limits.items[part] || limits.links"/>
+    <div class="pbce-item pbgs-col" t-foreach="list" t-as="item" t-key="item_index">
+      <div class="pbce-row">
+        <b t-esc="item_index + 1"/>
+        <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="item_first" aria-label="Move item up" t-on-click="() => this.shift(list, item_index, -1)"><t t-out="icon('chevronUp')"/></button>
+        <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="item_last" aria-label="Move item down" t-on-click="() => this.shift(list, item_index, 1)"><t t-out="icon('chevronDown')"/></button>
+        <button class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.remove(list, item_index)">Remove</button>
+      </div>
+      <div t-if="field === 'photos'" class="pbce-image">
+        <img t-att-src="item" alt=""/>
+        <label><span>Change photo</span><input type="file" accept="image/jpeg,image/png,image/webp" t-on-change="ev => this.image(list, item_index, ev)"/></label>
+      </div>
+      <t t-elif="field === 'links'">
+        <label class="pbgs-f"><span>Web address starting with https://</span><input type="url" t-att-maxlength="limits.url" t-att-value="item.url" t-on-input="ev => this.set(item, 'url', ev.target.value)"/></label>
+        <t t-call="pb_hiring.CareersWords">
+          <t t-set="words" t-value="item.label"/><t t-set="caption">Link text</t><t t-set="cap" t-value="limits.label"/>
+        </t>
+      </t>
+      <t t-else="" t-foreach="limits.fields[part]" t-as="name" t-key="name">
+        <label t-if="name === 'number'" class="pbgs-f"><span>Number</span><input type="text" t-att-maxlength="limits.fields[part][name]" t-att-value="item.number" t-on-input="ev => this.set(item, 'number', ev.target.value)"/></label>
+        <t t-else="" t-call="pb_hiring.CareersWords">
+          <t t-set="words" t-value="item[name]"/><t t-set="caption" t-value="labels[name]"/><t t-set="cap" t-value="limits.fields[part][name]"/>
+        </t>
+      </t>
+    </div>
+    <div class="pbce-row">
+      <span t-esc="list.length + ' / ' + limit"/>
+      <label t-if="field === 'photos' and list.length &lt; limit" class="pbce-image"><b t-esc="forms[part][3]"/>
+        <input type="file" accept="image/jpeg,image/png,image/webp" t-on-change="ev => this.image(list, list.length, ev)"/>
+      </label>
+      <button t-elif="list.length &lt; limit" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.addItem(part, list)"><t t-out="icon('plus')"/> <t t-esc="forms[part][3]"/></button>
     </div>
   </t>
 </templates>

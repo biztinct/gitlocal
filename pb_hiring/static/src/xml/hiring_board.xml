@@ -82,6 +82,9 @@
               <button t-if="state.canRecruit" class="pbim-btn ghost" data-coach="hi-ask" t-on-click="() =&gt; this.startAsk()">
                 <t t-out="ic('send',15)"/> Ask a manager for a request
               </button>
+              <button t-if="state.canWrite" class="pbim-btn ghost" data-career="home" t-on-click="() => this.designCareers()">
+                <t t-out="ic('palette',15)"/> Careers page
+              </button>
               <!-- OPENROLE P1: "Open a role" opens the guided screen (the quick
                    five-field dialog is retired). hi-raise stays for pb_learn. -->
               <button t-if="state.canRecruit" class="pbim-btn primary" data-coach="hi-raise" t-on-click="() =&gt; this.openRoleStudio()">

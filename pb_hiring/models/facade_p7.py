@@ -178,6 +178,7 @@ class PbHiringP7(models.AbstractModel):
             'country': req._pb_where_words() or req.company_id.partner_id.country_id.name or '',
             'on_page': on_page, 'confidential': bool(req.is_confidential),
             'has_job': bool(req.job_id), 'mail_on': mail_on,
+            'company_id': req.company_id.id,
             'can_setup': self._can_write(), 'can_invite': self._p7_can_invite(),
             'rows': out_rows, 'live': self._p7_live(req), 'apps': total,
             'agencies_all': self._safe(lambda: self._agencies(), default=[]),

@@ -1438,6 +1438,7 @@ msgstr "Tutup (Esc)"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_rfit.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_f2.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
@@ -5595,6 +5596,7 @@ msgstr "Simpan sebagai templat baru"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_setup.xml:0
 #. odoo-python
@@ -6143,6 +6145,7 @@ msgstr "Belum ada iklan lowongan — pilih templat di atas."
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/js/role_studio_words.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_board_review__title
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_prejoin__title
@@ -6535,6 +6538,7 @@ msgid "Give the advert a title."
 msgstr "Beri judul pada iklan lowongan."
 
 #. module: pb_hiring
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_jd_studio_body
 #. odoo-python
 #: code:addons/pb_hiring/models/role_studio.py:0
@@ -6665,6 +6669,9 @@ msgstr "Ya atau tidak"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/models/role_studio.py:0
 #: code:addons/pb_hiring/models/analytics.py:0
 #: code:addons/pb_hiring/models/analytics_p6.py:0
@@ -7220,6 +7227,10 @@ msgstr "karyawan baru"
 
 #. module: pb_hiring
 #. odoo-python
+#: code:addons/pb_hiring/static/src/js/role_studio.js:0
+#: code:addons/pb_hiring/static/src/js/hiring_board.js:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+#: model:ir.actions.client,name:pb_hiring.action_pb_hiring_careers
 #: code:addons/pb_hiring/models/channels_p7.py:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_channel__kind__careers
 #. odoo-javascript
@@ -9058,6 +9069,7 @@ msgstr "Buka untuk kandidat kapan pun Anda siap"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_menu
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_banner
@@ -9972,6 +9984,7 @@ msgstr "Tambah baris"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_forms.xml:0
 msgid "Add a question"
 msgstr "Tambah pertanyaan"
@@ -10301,6 +10314,7 @@ msgstr "Menunggu tanda tangan"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_connections.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_none
 msgid "Back"
@@ -12566,6 +12580,8 @@ msgid "Options"
 msgstr "Opsi"
 
 #. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv_item__sequence
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv_template__sequence
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_criterion__sequence
@@ -12807,6 +12823,7 @@ msgstr "Terbitkan"
 #. module: pb_hiring
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/models/facade_p5.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_form_field__label
@@ -13813,6 +13830,8 @@ msgid "Versions"
 msgstr "Versi"
 
 #. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: model:ir.model.fields.selection,name:pb_hiring.selection__pb_hiring_booking__mode__video
 msgid "Video"
 msgstr "Video"
@@ -20715,6 +20734,8 @@ msgstr "Perbarui zona waktu"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p5.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_interview__videocall_url
 #: model_terms:ir.ui.view,arch_db:pb_hiring.hiring_feedback_page
@@ -21194,6 +21215,7 @@ msgstr "Aturan bawaan — aktif sampai Anda menonaktifkannya"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/hiring_p8.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_message_template__button
 msgid "Button words"
@@ -23005,6 +23027,7 @@ msgstr "Tandai selesai"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/js/premium_records.js:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_channel__utm_medium_id
 msgid "Medium"
@@ -26446,6 +26469,8 @@ msgstr "Siapa yang menangani"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_res_company__pb_hiring_why
 msgid "Why join us"
@@ -43006,6 +43031,7 @@ msgstr "Foto tentang kami"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Add a link"
 msgstr "Tambahkan tautan"
@@ -43049,6 +43075,7 @@ msgstr "Kapan posisi ini harus terisi?"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Cards"
 msgstr "Kartu"
@@ -43126,6 +43153,8 @@ msgstr "Konfirmasi"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 #: code:addons/pb_hiring/models/careers_look.py:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_careers_version__content
 msgid "Content"
@@ -43133,6 +43162,7 @@ msgstr "Isi"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Corners"
 msgstr "Sudut"
@@ -43179,12 +43209,14 @@ msgstr "Nilai tukar"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Filters"
 msgstr "Filter"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Font"
 msgstr "Jenis huruf"
@@ -43210,6 +43242,7 @@ msgstr "Kembali ke versi sebelumnya"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Group by team"
 msgstr "Kelompokkan menurut tim"
@@ -43273,6 +43306,7 @@ msgstr "Teks tautan"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "List layout"
 msgstr "Tata letak daftar"
@@ -43422,6 +43456,7 @@ msgstr "Ganti halaman publik sesuai pilihan ini?"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Rows"
 msgstr "Baris"
@@ -43473,6 +43508,7 @@ msgstr "Pramuniaga"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Show on each role"
 msgstr "Tampilkan di tiap posisi"
@@ -43494,12 +43530,14 @@ msgstr "Slot"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Soft"
 msgstr "Sedikit membulat"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Square"
 msgstr "Persegi"
@@ -43657,6 +43695,7 @@ msgstr "· Halaman asli"
 
 #. module: pb_hiring
 #. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
 msgid "Rounded corners"
 msgstr "Sudut membulat"
@@ -43864,6 +43903,8 @@ msgstr "Kehidupan di sini"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "What our people say"
 msgstr "Kata tim kami"
@@ -43876,18 +43917,24 @@ msgstr "Sehari bersama tim kami"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "How we hire"
 msgstr "Cara kami merekrut"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Where we work"
 msgstr "Tempat kami bekerja"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/controllers/application.py:0
 msgid "Questions and answers"
 msgstr "Tanya jawab"
@@ -43978,6 +44025,8 @@ msgstr "Kirim CV saya"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/models/careers_look.py:0
 msgid "No role for you yet?"
 msgstr "Belum ada posisi yang cocok?"
@@ -44012,6 +44061,8 @@ msgstr "Tautan"
 
 #. module: pb_hiring
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
 #: code:addons/pb_hiring/views/careers_templates.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_roles
 msgid "All"
@@ -44071,3 +44122,630 @@ msgstr "Anda sudah mengirim tiga CV hari ini. Silakan coba lagi besok."
 #: model:ir.model.fields,field_description:pb_hiring.field_hr_talent_pool__pb_keep_in_touch
 msgid "Company contact pool"
 msgstr "Kelompok kandidat yang ingin dihubungi perusahaan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Announcement bar"
+msgstr "Bilah pengumuman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "One short line at the very top, for news or an event."
+msgstr "Satu baris di bagian paling atas untuk berita atau acara."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Banner"
+msgstr "Banner"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "The big heading visitors see first."
+msgstr "Judul besar yang pertama dilihat pengunjung."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Numbers"
+msgstr "Angka"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Three or four big numbers about your company."
+msgstr "Tiga atau empat angka penting tentang perusahaan Anda."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a number"
+msgstr "Tambah angka"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "A short text about the company with a photo."
+msgstr "Perkenalan singkat perusahaan dengan foto."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Tiles for benefits such as health cover, learning and flexible work."
+msgstr "Kotak tunjangan seperti asuransi kesehatan, pelatihan dan kerja fleksibel."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a benefit"
+msgstr "Tambah tunjangan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Photos of life here"
+msgstr "Foto kehidupan di sini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "A group of photos of your offices, teams and events."
+msgstr "Kumpulan foto kantor, tim dan acara."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a photo"
+msgstr "Tambah foto"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Short quotes from staff with their name and job."
+msgstr "Kutipan singkat dari staf beserta nama dan jabatan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a quote"
+msgstr "Tambah kutipan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "A video from YouTube or Vimeo. It only loads when the visitor presses play."
+msgstr "Video dari YouTube atau Vimeo. Video hanya dimuat saat pengunjung menekan putar."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "The steps a candidate goes through, so they know what to expect."
+msgstr "Tahap yang akan dilalui pelamar agar mereka tahu apa yang perlu disiapkan."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a step"
+msgstr "Tambah tahap"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "The list of roles. It is always on the page."
+msgstr "Daftar posisi. Selalu ada di halaman."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Your offices or countries, each with a short line."
+msgstr "Kantor atau negara Anda, masing-masing dengan keterangan singkat."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Add a place"
+msgstr "Tambah tempat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Common questions from candidates. Each one opens when pressed."
+msgstr "Pertanyaan umum pelamar. Tekan pertanyaan untuk membukanya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Lets a visitor leave their CV when no open role fits."
+msgstr "Pengunjung bisa menitipkan CV bila belum ada posisi yang cocok."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Footer"
+msgstr "Kaki halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Links and social pages at the bottom."
+msgstr "Tautan dan media sosial di bagian bawah."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Sections"
+msgstr "Bagian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Style"
+msgstr "Gaya"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "History"
+msgstr "Riwayat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Line under the heading"
+msgstr "Baris di bawah judul"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Words sit"
+msgstr "Posisi teks"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Height"
+msgstr "Tinggi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Text"
+msgstr "Teks"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Photo sits"
+msgstr "Posisi foto"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Layout"
+msgstr "Tata letak"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Mark new roles"
+msgstr "Tandai posisi baru"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Roles on one page"
+msgstr "Posisi per halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Words when there are no roles"
+msgstr "Pesan saat tidak ada lowongan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Words"
+msgstr "Kata-kata"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Quote"
+msgstr "Kutipan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Name and job"
+msgstr "Nama dan jabatan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Answer"
+msgstr "Jawaban"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Heading size"
+msgstr "Ukuran judul"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Buttons"
+msgstr "Tombol"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Space between sections"
+msgstr "Jarak antarbagian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Tint every second section"
+msgstr "Beri warna tipis pada bagian berselang-seling"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Top bar with logo and menu"
+msgstr "Bilah atas dengan logo dan menu"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Same as corners"
+msgstr "Sesuai bentuk sudut"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Pill"
+msgstr "Oval"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Normal"
+msgstr "Normal"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Large"
+msgstr "Besar"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Tight"
+msgstr "Rapat"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Comfortable"
+msgstr "Sedang"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Airy"
+msgstr "Longgar"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Left"
+msgstr "Kiri"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Right"
+msgstr "Kanan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Centre"
+msgstr "Tengah"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "No photo"
+msgstr "Tanpa foto"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Colour"
+msgstr "Warna"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Photo"
+msgstr "Foto"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Photo on the right"
+msgstr "Foto di kanan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Short"
+msgstr "Pendek"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Tall"
+msgstr "Tinggi"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Mosaic"
+msgstr "Mosaik"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "One row"
+msgstr "Satu baris"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Page style"
+msgstr "Gaya halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "White"
+msgstr "Putih"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Light tint"
+msgstr "Warna tipis"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Dark"
+msgstr "Gelap"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Own colour"
+msgstr "Warna sendiri"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Move %s up"
+msgstr "Pindahkan %s ke atas"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Move %s down"
+msgstr "Pindahkan %s ke bawah"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Hide %s"
+msgstr "Sembunyikan %s"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+msgid "Leave without saving your changes?"
+msgstr "Keluar tanpa menyimpan perubahan?"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Drag a section by its handle, or use the arrows. Open a section to change its words or give it its own style."
+msgstr "Seret bagian lewat pegangannya atau gunakan panah. Buka bagian untuk mengubah teks atau memberi gaya sendiri."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "On the page"
+msgstr "Di halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Add a section"
+msgstr "Tambah bagian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Already on the page"
+msgstr "Sudah ada di halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Add to the page"
+msgstr "Tambah ke halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Drag to move"
+msgstr "Seret untuk memindahkan"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Own style"
+msgstr "Gaya sendiri"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Style of this section"
+msgstr "Gaya bagian ini"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Not on the page"
+msgstr "Tidak ada di halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "All sections are on the page."
+msgstr "Semua bagian sudah ada di halaman."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "These choices apply to the whole page. A section with its own style keeps it."
+msgstr "Pilihan ini berlaku untuk seluruh halaman. Bagian dengan gaya sendiri tetap memakai gayanya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Use the page style everywhere"
+msgstr "Gunakan gaya halaman di semua bagian"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Words and shapes"
+msgstr "Teks dan bentuk"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Click any part of the page to change it."
+msgstr "Klik bagian mana pun untuk mengubahnya."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "This section takes its colours from the page style and from Background, Words sit and Height on the Content tab."
+msgstr "Bagian ini mengikuti gaya halaman serta Latar belakang, Posisi teks dan Tinggi di tab Konten."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "This section takes its colours from the page style."
+msgstr "Bagian ini memakai warna dari gaya halaman."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Space above and below"
+msgstr "Jarak atas dan bawah"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Pick the colour. The words turn dark or light by themselves so they stay easy to read."
+msgstr "Pilih warna. Teks otomatis menjadi gelap atau terang agar mudah dibaca."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Use the page style again"
+msgstr "Pakai kembali gaya halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Social pages"
+msgstr "Media sosial"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "https://"
+msgstr "https://"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Other languages"
+msgstr "Bahasa lain"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Move item up"
+msgstr "Pindahkan butir ke atas"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Move item down"
+msgstr "Pindahkan butir ke bawah"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/careers_editor.xml:0
+msgid "Change photo"
+msgstr "Ganti foto"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/role_studio.xml:0
+msgid "Design the page"
+msgstr "Desain halaman"
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_p7.xml:0
+msgid "Design the careers page"
+msgstr "Desain halaman karier"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
+msgid "You are signed in as the hiring team"
+msgstr "Anda masuk sebagai tim rekrutmen"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
+msgid "Edit this page"
+msgstr "Edit halaman ini"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
+msgid "Change the whole page. For example, add a photo of your team."
+msgstr "Ubah seluruh halaman. Misalnya, tambahkan foto tim."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Meet our team."
+msgstr "Kenali tim kami."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/controllers/application.py:0
+msgid "Our website"
+msgstr "Situs kami"
