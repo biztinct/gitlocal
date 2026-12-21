@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Helpdesk menu, Add Ticket with screenshot and screen navigation, administrator access | Six clone tests pass. Awaiting final Chrome retest and owner release decision. | e1bfd7ccc, 1d22af4f6, 1a241cb72 | pb_helpdesk 19.0.1.0.1 on all six installed databases | 21 Dec 2026, 11:45 Sydney |
+| Helpdesk menu, Add Ticket with screenshot and screen navigation, administrator access | Six clone tests passed. Final Chrome checks underway. | e1bfd7ccc, 1d22af4f6, 1a241cb72, f15f5d4d1 | pb_helpdesk 19.0.1.0.1 on all six installed databases | Owner approved 21 Dec 2026 at 11:47 Sydney after checks pass. Normal restart, 11 files, estimated 3–6 minutes. |
 
 ## Released
 
