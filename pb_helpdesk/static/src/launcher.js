@@ -16,8 +16,10 @@ function screenPath(action, app) {
     const hub = hubPlace.tag && hubPlace.tag === action?.tag ? hubPlace : null;
     const lens = hub?.lenses.find((item) => item.key === hub.lens)?.label;
     const location = document.querySelector(".pbhub-location__current")?.textContent;
-    const module = hub?.hubLabel || route?.label || app ||
-        document.querySelector(".pb-nav-item.active")?.title || "Payobook";
+    // A direct link can leave the app menu on the previous workspace.
+    // Payobook's sidebar tracks the active action even in that case.
+    const workspace = document.querySelector(".pb-nav-item.active")?.title;
+    const module = hub?.hubLabel || route?.label || workspace || app || "Payobook";
     const screen = location || lens || route?.parent || action?.name;
     // Only screen tabs. Ignore chart measures, filters and count badges.
     const tab = document.querySelector([
