@@ -18,8 +18,8 @@
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
         <meta name="robots" content="noindex"/>
         <title>Attendance review · My Payobook</title>
-        <link rel="stylesheet" href="/pb_me_attendance_review/static/src/review.css?v=7"/>
-        <script defer="defer" src="/pb_me_attendance_review/static/src/review.js?v=12"></script>
+        <link rel="stylesheet" href="/pb_me_attendance_review/static/src/review.css?v=8"/>
+        <script defer="defer" src="/pb_me_attendance_review/static/src/review.js?v=13"></script>
       </head>
       <body t-att-data-token="request.csrf_token()">
         <header id="header"></header>
