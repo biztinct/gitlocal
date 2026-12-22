@@ -96,6 +96,21 @@ class ClockPayroll(models.AbstractModel):
             return pytz.utc
 
     @api.model
+    def _days(self, first, last):
+        return [first + timedelta(days=n) for n in range((last - first).days + 1)]
+
+    @api.model
+    def _half_day_share(self, leave, day):
+        """How much of `day` a request on a half-day kind takes: 0.5 on a first
+        day that starts in the afternoon and on a last day that ends in the
+        morning, else the whole day. `request_unit_half` only says that the
+        kind allows half days (ATTREVIEW V4-A). One day from afternoon to
+        morning is not a valid request; it is read as a half day."""
+        starts_late = day == leave.request_date_from and leave.request_date_from_period == 'pm'
+        ends_early = day == leave.request_date_to and leave.request_date_to_period == 'am'
+        return 0.5 if starts_late or ends_early else 1.0
+
+    @api.model
     def _due_by_pattern(self, employees, first, last):
         """{employee_id: {date}} — the days their working week has a shift."""
         out = defaultdict(set)
@@ -416,7 +431,7 @@ class ClockPayroll(models.AbstractModel):
                                     planned = rule.normal_hours
                                 share = (lv.number_of_hours or 0.0) / planned
                             elif lv.request_unit_half:
-                                share = 0.5
+                                share = self._half_day_share(lv, day)
                             if day in worked_dates:
                                 part_leaves[day].append((fraction, share))
                             else:
@@ -555,6 +570,18 @@ class ClockPayroll(models.AbstractModel):
                  and any(lv.request_date_from <= d <= lv.request_date_to for d in clocked)]
         if parts:
             data['leave_parts'] = parts
+        # V4-A: a whole day off on a half-day kind was paid as half a day. Added
+        # only when such a day counts in this period, so a payslip worked out
+        # before is seen as changed and every other fingerprint stays the same.
+        whole = [(lv, day) for lv in leaves if lv.state == 'validate' and lv.request_unit_half
+                 for day in self._days(max(lv.request_date_from, first), min(lv.request_date_to, last))
+                 if self._half_day_share(lv, day) != 0.5 and day not in holidays]
+        if whole:
+            due = {s.date for s in shifts if s.state == 'published'}
+            due |= self._due_by_pattern(employee, first, last).get(employee.id) or set()
+            shares = [(lv.id, str(day), self._half_day_share(lv, day)) for lv, day in whole if day in due]
+            if shares:
+                data['half_day_shares'] = shares
         # TIMESHEETS S2: days HR marked as absent answer the "absence needs HR
         # review" question. Added only when there are some, so every existing
         # fingerprint stays exactly as it was.
