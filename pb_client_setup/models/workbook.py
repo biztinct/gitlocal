@@ -136,9 +136,11 @@ class Excel(models.Model):
     def _sheet_value(self, q, text):
         if not text or q.shape == 'file':
             return {}
+        pack = q._pack()
+        clean = pack.from_answer if pack else q._clean_answer
         if q.shape == 'choice':
             options = {item['label'].casefold(): item['key'] for item in q._choices()}
-            return q._clean_answer({'choice': options.get(text.casefold())})
+            return clean({'choice': options.get(text.casefold())})
         if q.shape == 'words':
             return q._clean_answer({'words': text})
         columns = self._sheet_columns(q)
@@ -163,7 +165,7 @@ class Excel(models.Model):
                                      or (row['kind'] == 'amount' and not row['amount'])):
                 return {}
             rows.append(row)
-        return q._clean_answer({'rows': rows})
+        return clean({'rows': rows})
 
     def _open_questions(self, data):
         bad = UserError(self.env._('Use the Excel file from this plan. Keep the headings and use plain text without formulas.'))

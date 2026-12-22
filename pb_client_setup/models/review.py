@@ -7,7 +7,9 @@ from psycopg2 import OperationalError
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import format_datetime
 
+from .packs import Pack, _text
 from .question_editor import APPROVERS, LATE
 from .setting_adapters import adapter_for
 
@@ -24,10 +26,12 @@ class Requirement(models.Model):
     decision = fields.Selection([('accepted', 'Accepted'), ('rejected', 'Rejected'), ('updated', 'Setting updated'),
                                  ('pending', 'Waiting for approval')])
     reviewed = fields.Json()
+    before = fields.Json()  # The prior setting cannot be reconstructed from answer history.
     records = fields.Json()
     fingerprint = fields.Char()
     request_ref = fields.Integer(index=True)
     problem = fields.Text()
+    save_failed = fields.Boolean()
     todo = fields.Selection([('new', 'Not started'), ('planned', 'Planned'), ('done', 'Done')], default='new')
     _one = models.Constraint('unique(answer_id, revision)', 'This answer has already been reviewed.')
 
@@ -140,15 +144,117 @@ class Review(models.Model):
         return {'action': action, 'label': label, 'context': context}
 
     @api.model
-    def _review_lines(self, plan):
+    def _review_lines(self, plan, *, record_matches=True):
         if not plan:
             return [], []
         rows, skipped = self._form_lines(plan, plan._question_scope(plan.main_contact_id))
         known = plan._known_values()
-        for row, answer, _, adapter in rows:
-            if adapter and row['kind'] in ('draft', 'set'):
+        for index, (row, answer, requirement, adapter) in enumerate(rows):
+            if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected'):
+                self._pack_review(row, answer, requirement, adapter)
+                # A live blocker is the current state, not a failed attempt.
+                # Clear the old attempt on an administrator's normal review;
+                # read-only examples must never write to the decision history.
+                if row['blocked']:
+                    row.update(issue=row['blocked'], save_failed=False)
+                    if (record_matches and requirement.save_failed
+                            and self.env.user.has_group('base.group_system') and not plan._is_live()):
+                        plan._lock_for_change()
+                        self._save_review(answer, requirement, {'problem': False})
+                # A setting can start matching after confirmation, for example
+                # when the administrator finishes a missing pay scheme.
+                if (record_matches and row['already'] and not row['blocked'] and requirement.decision in (False, 'accepted')
+                        and self.env.user.has_group('base.group_system') and not plan._is_live()):
+                    plan._lock_for_change()
+                    requirement = self._record_match(answer, requirement, adapter, row['value'])
+                    rows[index] = (row, answer, requirement, adapter)
+                    self._pack_review(row, answer, requirement, adapter)
+            elif adapter and row['kind'] in ('draft', 'set'):
                 row['before'] = known.get(answer.question_id.bank_key) or ''
         return rows, skipped
+
+    @api.model
+    def _pack_review(self, row, answer, requirement, pack):
+        company = self.env.company
+        row.update(pack=pack.name, can_undo=False, already=False, blocked=False,
+                   question_name=answer.question_id.name,
+                   words=answer.clarification if answer.clarification_revision == answer.revision else '',
+                   answered_by=answer.answered_by.name or '',
+                   answered_at=format_datetime(self.env, answer.write_date))
+        row['link'] = dict(row['link'], action=False)
+        saved = requirement.decision == 'updated'
+        snapshot = requirement.before or {}
+        if saved and not snapshot:
+            # Historical saves have no safe undo snapshot. Keep their original
+            # decision even if the old choice or leave kind is no longer offered.
+            link = pack.review_link(company, None)
+            if link.get('action') and self.env.ref(link['action'], raise_if_not_found=False) and pack.can_open(company):
+                row['link'] = link
+            row.update(issue='', undo_available=False, saved_at=format_datetime(self.env, requirement.write_date))
+            return
+        try:
+            payload = pack.from_answer(answer.value or {})
+            info = pack.compare(company, payload)
+        except UserError:
+            if saved:
+                row.update(issue='', undo_available=False, saved_at=format_datetime(self.env, requirement.write_date))
+            else:
+                row.update(blocked=self.env._('Ask the client to answer this question again.'),
+                           needs_confirmation=True, issue='')
+            return
+        before = info['before']
+        link = pack.review_link(company, payload)
+        if link.get('action') and (not self.env.ref(link['action'], raise_if_not_found=False)
+                                   or not pack.can_open(company, payload)):
+            link['action'] = False
+        row['link'] = link
+        blocked = info['blocked']
+        if row.get('needs_confirmation') and not saved:
+            blocked = self.env._('Ask the client to confirm this answer first.')
+        elif not saved and not info['already'] and not blocked and self.env.user.has_group('base.group_system'):
+            blocked = pack.save_access(company, payload)
+        row.update(value=payload, before=_text(info['before_lines']), before_lines=info['before_lines'],
+                   after_lines=info['after_lines'], summary=_text(info['after_lines']), blocked=blocked,
+                   undo_available=before is not None, already=info['already'] and not saved)
+        if row.get('needs_confirmation') and not saved:
+            return
+        if saved:
+            row.update(current_lines=info['before_lines'], current_text=_text(info['before_lines']))
+        if saved and snapshot.get('already'):
+            row.update(already=info['already'], undo_available=False, issue='',
+                       saved_at=format_datetime(self.env, requirement.write_date))
+            if info['already']:
+                row['text'] = self.env._('Already set this way')
+        elif saved:
+            previous = snapshot.get('value')
+            row.update(can_undo=bool(self.env.user.has_group('base.group_system') and not self._is_live()
+                                     and previous is not None and requirement.reviewed and not info['blocked']
+                                     and pack.equal(before, requirement.reviewed)
+                                     and pack.hidden(company, payload) == snapshot.get('saved_hidden', {})
+                                     and pack.same_target(company, requirement.reviewed, requirement.records)),
+                       saved_at=format_datetime(self.env, requirement.write_date))
+            row['undo_available'] = previous is not None
+            if row['can_undo']:
+                row['undo_blocked'] = pack.save_access(company, previous, undo=True)
+                if row['undo_blocked']:
+                    row['can_undo'] = False
+            row['before_lines'] = (pack.lines(previous, company) if previous is not None
+                                   else snapshot.get('lines', []))
+            row['before'] = _text(row['before_lines'])
+            row['value'] = requirement.reviewed or payload
+            row['after_lines'] = (pack.lines(requirement.reviewed, company)
+                                  if requirement.reviewed else row['after_lines'])
+            row['read_back'] = (pack.lines(requirement.reviewed, company)
+                                if requirement.reviewed and snapshot else [])
+        elif info['already'] and not info['blocked'] and row['kind'] == 'draft':
+            row.update(kind='updated', text=self.env._('Already set this way'),
+                       current_lines=info['before_lines'], current_text=_text(info['before_lines']))
+        elif row['blocked']:
+            row['issue'] = row['blocked']
+        if row['can_undo']:
+            row['confirmations'] = pack.confirmation(snapshot['value'], company)
+        elif row['kind'] == 'draft' and not row['blocked']:
+            row['confirmations'] = pack.confirmation(payload, company)
 
     @api.model
     def _form_lines(self, plan, questions):
@@ -175,7 +281,8 @@ class Review(models.Model):
             adapter = adapter_for(self.env, q)
             payload = requirement.reviewed or answer.value or {}
             prior = latest.get(answer.id)
-            if prior and requirement.decision != 'rejected' and prior.fingerprint == self._fingerprint(answer, payload):
+            if (prior and not isinstance(adapter, Pack) and requirement.decision != 'rejected'
+                    and prior.fingerprint == self._fingerprint(answer, payload)):
                 requirement = prior
             status = self._review_kind(answer, requirement, adapter, payload)
             if answer.id in proposed and status == 'set' and not requirement.decision:
@@ -198,15 +305,19 @@ class Review(models.Model):
                       'area': q.area_id.name, 'text': sentence or q.name, 'link': link,
                       'source': self.env._('Set-up form, %(person)s', person=answer.answered_by.name or plan.company_id.name),
                       'question': q.id, 'detail': q._next_detail(payload).get('text', '') if status == 'draft' else '',
-                      'issue': requirement.problem or '', 'todo': requirement.todo or 'new',
+                      'issue': requirement.problem or '', 'save_failed': requirement.save_failed,
+                      'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
             if answer.sheet_revision and answer.sheet_revision == answer.revision:
                 review['source'] = self.env._('Excel')
             if answer.id in proposed:
                 review['source'] = plan._document_types().get(proposed[answer.id].source, self.env._('Own words'))
+            if isinstance(adapter, Pack) and (answer.id in proposed or (
+                    answer.sheet_revision and answer.sheet_revision == answer.revision)):
+                review['needs_confirmation'] = True
             if status == 'pending':
                 review['request'] = requirement.request_ref
-            if status == 'draft' or requirement.problem:
+            if not isinstance(adapter, Pack) and (status == 'draft' or requirement.problem):
                 review['fields'] = self._edit_fields(q)
                 review['choices'] = q._choices() if q.shape == 'choice' else []
                 review['single'] = q.bank_key in ('CO-01', 'CO-02', 'CO-03', 'CO-05', 'WS-19', 'PY-12', 'LE-12', 'LE-13')
@@ -239,6 +350,8 @@ class Review(models.Model):
             return 'todo'
         if not adapter:
             return 'manual'
+        if isinstance(adapter, Pack):
+            return 'draft'
         if requirement.decision == 'accepted':
             return 'set'
         if adapter.review or payload.get('choice') == 'other' or adapter.validate(payload):
@@ -247,16 +360,64 @@ class Review(models.Model):
 
     @api.model
     def _review_token(self, plan, lines):
-        data = [(r['id'], r['revision'], r['kind'], r['todo'], req.id, r.get('before')) for r, _, req, _ in lines]
-        return hashlib.sha256(json.dumps([self.env.company.id, plan.id, data]).encode()).hexdigest()
+        data = [(r['id'], r['revision'], r['kind'], r['todo'], req.id, r.get('before'),
+                 r.get('blocked'), r.get('already'), r.get('value') if r.get('pack') else None,
+                 r.get('confirmations'), r.get('save_failed'), r.get('issue'),
+                 r.get('current_lines'), r.get('can_undo'))
+                for r, _, req, _ in lines]
+        # JSONB can return object keys in a different order on the next RPC.
+        # Hash the values, not their transient in-memory order.
+        data.sort(key=lambda row: row[0])
+        encoded = json.dumps([self.env.company.id, plan.id, data], sort_keys=True).encode()
+        return hashlib.sha256(encoded).hexdigest()
 
     @api.model
-    def review_settings(self):
+    def review_settings(self, check_id=False):
         plan = self._review_plan()
         lines, skipped = self._review_lines(plan)
+        if check_id:
+            for row, answer, requirement, pack in lines:
+                if row['id'] == check_id and isinstance(pack, Pack) and row.get('value'):
+                    row['warnings'] = pack.warnings(row['value'], self.env.company)
+                    if not row['blocked'] and row['kind'] in ('draft', 'updated'):
+                        row['example_fields'] = pack.example_fields(row['value'], self.env.company)
+                    break
         return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
                 'rows': [line[0] for line in lines], 'token': self._review_token(plan, lines)}
+
+    @api.model
+    def _review_after_change(self, check_id=False):
+        # Return the same persisted state that a subsequent request will read.
+        self.env.invalidate_all()
+        return self.review_settings(check_id=check_id)
+
+    @api.model
+    def review_example(self, token, answer_id, inputs):
+        self = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang,
+                                  'tz': self.env.user.tz or 'UTC'})
+        plan = self._review_plan()
+        lines, _skipped = self._review_lines(plan, record_matches=False)
+        if token != self._review_token(plan, lines):
+            raise UserError(self.env._('These answers have changed. Open the review again.'))
+        for row, answer, requirement, pack in lines:
+            if (row['id'] == answer_id and isinstance(pack, Pack) and row.get('value')
+                    and not row['blocked'] and row['kind'] in ('draft', 'updated')):
+                if not isinstance(inputs, dict):
+                    break
+                # This review grants read access to the selected company's examples.
+                # The owning services validate the inputs and do not save anything.
+                pack = adapter_for(self.sudo().env, answer.question_id)
+                controls = pack.example_fields(row['value'], self.env.company)
+                if 'search' in inputs:
+                    term = inputs['search']
+                    if (not isinstance(term, str) or len(term) > 150
+                            or not any(field['type'] == 'person' for field in controls)):
+                        break
+                    return {'employees': pack.example_people(term)}
+                values = {field['key']: inputs[field['key']] for field in controls if field['key'] in inputs}
+                return {'text': pack.example(row['value'], self.env.company, values)}
+        raise UserError(self.env._('Choose a current row and try again.'))
 
     @api.model
     def change_review(self, token, action, answer_id=False, value=None):
@@ -269,7 +430,8 @@ class Review(models.Model):
         if token != self._review_token(plan, lines):
             raise UserError(self.env._('These answers have changed. Open the review again.'))
         if action == 'update':
-            ready = {row['id'] for row, *_ in lines if row['kind'] == 'set'}
+            ready = {row['id'] for row, *_ in lines if row['kind'] == 'set' or (
+                row.get('pack') and row['kind'] == 'draft' and value is not None)}
             if value is not None:
                 if (not isinstance(value, list) or not value or any(type(i) is not int for i in value)
                         or not set(value) <= ready):
@@ -278,19 +440,83 @@ class Review(models.Model):
             # Breaks and rates amend the shift policy. The late bands are
             # required when confirming the very first policy.
             priority = {'WF-07': 1, 'WF-06': 2, 'WF-08': 3, 'WF-09': 3, 'WF-10': 3, 'WF-11': 3}
+            skipped_reasons = {}
             for row, answer, requirement, adapter in sorted(
                     lines, key=lambda line: priority.get(line[1].question_id.bank_key, 0)):
-                if row['kind'] == 'set' and row['id'] in ready:
+                if row['id'] not in ready:
+                    continue
+                reason = row.get('blocked') or '\n'.join(w['message'] for w in row.get('confirmations', []))
+                if reason:
+                    skipped_reasons[row['id']] = reason
+                else:
                     self._apply_answer(answer, requirement, adapter)
-            return self.review_settings()
+            result = self._review_after_change()
+            skipped_rows = []
+            saved = 0
+            for row in result['rows']:
+                if row['id'] not in ready:
+                    continue
+                if row['kind'] == 'updated':
+                    saved += 1
+                else:
+                    if row['id'] in skipped_reasons:
+                        # The response may now have a different blocker, or none.
+                        # This annotation belongs to the batch, not the token or a saved decision.
+                        current = row.get('blocked') or '\n'.join(w['message'] for w in row.get('confirmations', []))
+                        if current:
+                            row['batch_reason'] = current
+                        reason = current or skipped_reasons[row['id']]
+                    else:
+                        reason = row.get('issue') or row.get('blocked') or self.env._('Waiting for approval')
+                    skipped_rows.append({'name': row['name'], 'reason': reason})
+            result['batch_skipped'] = skipped_rows
+            result['batch_summary'] = {'saved': saved, 'not_saved': len(ready) - saved}
+            return result
         for row, answer, requirement, adapter in lines:
             if row['id'] != answer_id:
                 continue
+            if isinstance(adapter, Pack) and action == 'send_back' and row['kind'] == 'draft':
+                changes = {'state': 'talk', 'revision': answer.revision + 1}
+                if answer.clarification_revision == answer.revision:
+                    changes['clarification_revision'] = changes['revision']
+                if plan.mode == 'analyst' and not answer.delegated_to:
+                    changes['delegated_to'] = plan.main_contact_id.id
+                answer.write(changes)
+                document = self._document(plan, plan.env['pb.cs.contact'])
+                number = plan._document_numbers()[answer.id]
+                recipient = answer.delegated_to or plan.contact_ids.filtered(
+                    lambda contact: contact.user_id == answer.answered_by)[:1]
+                if not recipient or answer.question_id not in plan._question_scope(recipient):
+                    recipient = plan.main_contact_id
+                self._change_document('send', document['token'], number=number, review_recipient=recipient)
+                return self._review_after_change()
+            if isinstance(adapter, Pack) and action in ('apply', 'undo'):
+                # Each adapter belongs to this review row and request only.
+                # A batch selection cannot acknowledge a publication warning.
+                warnings = row.get('confirmations') or []
+                offered = [warning['code'] for warning in warnings]
+                accepted = value.get('confirm') if isinstance(value, dict) else None
+                if isinstance(accepted, str):
+                    accepted = [accepted]
+                if (isinstance(accepted, list) and all(isinstance(code, str) for code in accepted)
+                        and sorted(accepted) == sorted(offered)):
+                    adapter.confirmations = tuple(accepted)
+                if action == 'undo':
+                    self._undo_pack(answer, requirement, adapter)
+                elif row['kind'] == 'draft' and not row.get('blocked'):
+                    self._apply_answer(answer, requirement, adapter)
+                elif row.get('blocked'):
+                    raise UserError(row['blocked'])
+                else:
+                    break
+                return self._review_after_change(check_id=answer_id)
             if row['kind'] == 'todo' and action == 'todo' and value in ('new', 'planned', 'done'):
                 changes = {'todo': value}
             elif (row['kind'] == 'draft' or row['issue']) and action == 'reject':
                 changes = {'decision': 'rejected', 'problem': False}
             elif (row['kind'] == 'draft' or row['issue']) and action == 'accept':
+                if isinstance(adapter, Pack) and (value is not None or row.get('blocked')):
+                    raise UserError(row.get('blocked') or self.env._('Ask the client to confirm this change first.'))
                 payload = answer.question_id._clean_answer(value) if value is not None else answer.value or {}
                 if adapter.needs_date:
                     payload['start'] = (value or {}).get('start')
@@ -304,11 +530,13 @@ class Review(models.Model):
             else:
                 break
             self._save_review(answer, requirement, changes)
-            return self.review_settings()
+            return self._review_after_change()
         raise UserError(self.env._('Choose a current row and try again.'))
 
     @api.model
     def _save_review(self, answer, requirement, changes):
+        if 'problem' in changes and not changes['problem']:
+            changes = dict(changes, save_failed=False)
         if not requirement:
             return answer.env['pb.cs.requirement'].create(dict(changes, answer_id=answer.id, revision=answer.revision))
         requirement.write(changes)
@@ -318,6 +546,9 @@ class Review(models.Model):
     def _apply_answer(self, answer, requirement, adapter):
         try:
             with self.env.cr.savepoint():
+                if isinstance(adapter, Pack):
+                    self._apply_pack(answer, requirement, adapter)
+                    return
                 payload = requirement.reviewed or answer.value or {}
                 if answer.question_id.bank_key == 'CO-04':
                     if len(answer.file_ids) != 1:
@@ -350,7 +581,71 @@ class Review(models.Model):
         except Exception:
             _logger.exception('Could not apply reviewed answer %s', answer.id)
             problem = self.env._('Open this setting and check the details before trying again.')
-        self._save_review(answer, requirement, {'problem': problem})
+        self._save_review(answer, requirement, {'problem': problem, 'save_failed': True})
+
+    @api.model
+    def _record_match(self, answer, requirement, pack, payload):
+        # Check uses the same target IDs as a real save. No settings write,
+        # fabricated source or undo snapshot for an existing rule.
+        return self._save_review(answer, requirement, {
+            'decision': 'updated', 'before': {'already': True}, 'reviewed': payload,
+            'records': pack.target_ids(self.env.company, payload),
+            'fingerprint': self._fingerprint(answer, payload), 'problem': False})
+
+    @api.model
+    def _apply_pack(self, answer, requirement, pack):
+        company = self.env.company
+        payload = pack.from_answer(answer.value or {})
+        reason = pack.blocked(company, payload)
+        if reason:
+            raise UserError(reason)
+        before = pack.current(company, payload)
+        if pack.equal(before, payload):
+            self._record_match(answer, requirement, pack, payload)
+            return
+        reason = pack.save_access(company, payload)
+        if reason:
+            raise UserError(reason)
+        snapshot = {'value': before, 'hidden': pack.hidden(company, payload)}
+        if before is None:
+            snapshot['lines'] = pack.unreadable(company, payload)
+            snapshot['before_not_set'] = pack.not_set_yet(company)
+        records = pack.apply(payload, company)
+        actual = pack.verify(company, payload, payload)
+        snapshot['saved_hidden'] = pack.hidden(company, payload)
+        saved = self._save_review(answer, requirement, {
+            'decision': 'updated', 'before': snapshot, 'reviewed': actual,
+            'records': records, 'fingerprint': self._fingerprint(answer, actual), 'problem': False})
+        self._review_source(saved, pack, actual)
+
+    @api.model
+    def _undo_pack(self, answer, requirement, pack):
+        company = self.env.company
+        saved = requirement.reviewed
+        snapshot = requirement.before or {}
+        before = snapshot.get('value')
+        if (requirement.decision != 'updated' or not saved or before is None
+                or requirement.revision != answer.revision or pack.blocked(company, saved)
+                or not pack.same_target(company, saved, requirement.records)
+                or not pack.equal(pack.current(company, saved), saved)
+                or pack.hidden(company, saved) != snapshot.get('saved_hidden', {})):
+            raise UserError(self.env._('This setting has been changed since. Open it in settings to change it.'))
+        reason = pack.save_access(company, before, undo=True)
+        if reason:
+            raise UserError(reason)
+        with self.env.cr.savepoint():
+            hidden = snapshot.get('hidden', {})
+            pack.restore(company, before, saved, requirement.records, hidden)
+            pack.verify(company, before, saved)
+            if pack.hidden(company, before) != hidden:
+                raise UserError(self.env._('The earlier value could not be restored. Nothing was changed.'))
+            self.env['pb.settings.source'].sudo().create({
+                'company_id': company.id, 'step_ref': pack.ref, 'origin': 'manual',
+                'sentence': self.env._('This change was undone.'), 'author_id': self.env.uid,
+                'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
+                'reader_group_id': self.env.ref('base.group_system').id})
+            requirement.write(dict(decision=False, fingerprint=False, reviewed=False, records=False,
+                                   before=False, save_failed=False, problem=self.env._('This change was undone.')))
 
     @api.model
     def _review_source(self, saved, adapter, payload):

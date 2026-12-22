@@ -6,8 +6,6 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
-from .question_editor import LATE
-
 
 class SetupAnswer(models.Model):
     _name = 'pb.cs.answer'
@@ -21,6 +19,13 @@ class SetupAnswer(models.Model):
     value = fields.Json()
     clarification = fields.Text()
     clarification_revision = fields.Integer()
+    guided_input = fields.Json()  # Unsubmitted words or the step needing clarification.
+
+    def _pack_request_sent(self):
+        self.ensure_one()
+        return bool(self.env['pb.cs.line'].search_count([
+            ('plan_id', '=', self.plan_id.id), ('subject', '=', 'guided-request-%s' % self.id),
+            ('dropped', '=', False), ('quote', '=', self.clarification or '')]))
 
     def _explanation(self):
         self.ensure_one()
@@ -43,6 +48,20 @@ class SetupAnswer(models.Model):
     prior_answer_id = fields.Many2one('pb.cs.answer', ondelete='restrict', groups='base.group_system')
     passed_by = fields.Many2one('res.users', ondelete='restrict')
     _once = models.Constraint('unique(plan_id, question_id, active)', 'There is already an answer to this question.')
+
+
+class AnswerEdit(models.Model):
+    _name = 'pb.cs.answer.edit'
+    _description = 'Unconfirmed change to a client answer'
+
+    answer_id = fields.Many2one('pb.cs.answer', required=True, ondelete='cascade', index=True)
+    user_id = fields.Many2one('res.users', required=True, ondelete='cascade')
+    base_revision = fields.Integer(required=True)
+    revision = fields.Integer(default=1)
+    value = fields.Json()
+    guided_input = fields.Json()
+    clarification = fields.Text()
+    _once = models.Constraint('unique(answer_id, user_id)', 'Only one pending change per person and answer.')
 
 
 class AnswerFile(models.Model):
@@ -120,7 +139,19 @@ class SetupAnswers(models.Model):
         vals = {'revision': answer.revision + 1, 'answered_by': self.env.uid}
         if answer.clarification and answer.clarification_revision == answer.revision:
             vals['clarification_revision'] = vals['revision']
-        if action == 'save':
+        pack = question._pack()
+        if pack and action in ('save', 'confirm'):
+            vals['guided_input'] = {}
+            # Only a confirmation promotes a partial answer to the review queue.
+            if action == 'confirm':
+                value = pack.from_answer(answer.value) if payload is None else pack.clean(payload)
+                added = pack.added_bands(payload or answer.value or {}, value, (answer.guided_input or {}).get('auto_bands'))
+                if added:
+                    vals['guided_input'] = {'auto_bands': added}
+                vals.update(value=value, state='answered')
+            else:
+                vals.update(value=pack.draft(payload), state='open')
+        elif action == 'save':
             value = question._clean_answer(payload or {})
             vals.update(value=value, state='answered' if value or answer.file_ids else 'open')
         elif action == 'clarify':
@@ -128,20 +159,260 @@ class SetupAnswers(models.Model):
             if not isinstance(words, str) or (not words.strip() and not answer.clarification) or len(words) > 12000 or '\x00' in words:
                 raise UserError(self.env._('Enter up to 12,000 characters.'))
             vals.update(clarification=words.strip(), clarification_revision=vals['revision'],
-                        state='answered' if answer.value or answer.file_ids else ('talk' if words.strip() else 'open'))
+                        state='answered' if not pack and (answer.value or answer.file_ids) else ('talk' if words.strip() else 'open'))
         elif action == 'talk':
             vals['state'] = 'talk'
         elif action == 'skip':
             vals['state'] = 'skipped'
         elif action == 'restore':
-            vals['state'] = 'answered' if answer.value or answer.file_ids else 'open'
+            vals['state'] = 'answered' if not pack and (answer.value or answer.file_ids) else 'open'
         else:
             raise UserError(self.env._('Choose an action for this question.'))
         if answer:
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id))
+        if pack and action == 'confirm' and not pack.blocked(plan.company_id, value):
+            if pack.equal(pack.current(plan.company_id, value), value):
+                plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
         return answer
+
+    def _pack_confirmed(self, answer, pack):
+        return bool(answer.state == 'answered' and not pack.validate(pack.read_answer(answer.value or {}))
+                    and not (answer.sheet_revision and answer.sheet_revision == answer.revision)
+                    and not self.env['pb.cs.line'].search_count([
+                        ('accepted_id', '=', answer.id), ('accepted_revision', '=', answer.revision)]))
+
+    def _pack_pending_edit(self, answer, current=True):
+        edits = self.env['pb.cs.answer.edit'].sudo()
+        if not answer:
+            return edits
+        domain = [('answer_id', '=', answer.id), ('user_id', '=', self.env.uid)]
+        if current:
+            domain.append(('base_revision', '=', answer.revision))
+        return edits.search(domain, limit=1)
+
+    def _pack_client_view(self, question, answer, include_edit=True):
+        self.ensure_one()
+        pack = question._pack()
+        confirmed = self._pack_confirmed(answer, pack)
+        edit = self._pack_pending_edit(answer) if include_edit and confirmed else False
+        source = edit or answer
+        value = pack.read_answer(source.value or {})
+        company = self.company_id
+        complete = not pack.validate(value)
+        steps = pack.client_steps(value)
+        next_step = pack.client_next_step(value)
+        step = next((item for item in steps if next_step and item['id'] == next_step['id']), None)
+        # Prefill the control, but require the client to submit it themselves.
+        initial = pack.prefill(company) if not source.value else {}
+        guided = source.guided_input or {}
+        added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
+        steering = guided.get('steering')
+        editing_step = steering or guided.get('step')
+        if editing_step:
+            step = next((item for item in steps if item['id'] == editing_step), step or steps[0])
+        can_steer = bool(steering and step and step['control'] in ('one', 'several', 'ordered'))
+        sent = bool(guided.get('sent') or (answer and answer.state == 'open' and answer._pack_request_sent()))
+        parts = pack.client_parts(value)
+        for part in parts:
+            part['summary_lines'] = pack.client_part_lines(part, value, added)
+        result = dict(value=value, initial=initial, step=step, steps=steps,
+                      parts=parts, words=guided.get('words', '') if can_steer else '',
+                      draft_words=guided.get('draft_words', ''), steering=can_steer,
+                      failed_read=bool(steering), sent=sent,
+                      confirmed=confirmed and not edit, editing=bool(edit),
+                      edit_id=edit.id if edit else False, edit_revision=edit.revision if edit else False,
+                      complete=complete, lines=[], example=pack.client_help()[1], status='')
+        if not complete and source.value:
+            result['lines'] = pack.client_partial_lines(value)
+        if complete:
+            payload = pack.clean(value)
+            result['lines'] = pack.client_lines(payload, company, added)
+            try:
+                result['example'] = pack.client_example(payload, company)
+            except UserError:
+                pass
+            if result['confirmed']:
+                before = pack.current(company, payload) if pack.model in self.env else None
+                matches = pack.equal(before, payload) and not pack.blocked(company, payload)
+                decision = self.env['pb.cs.requirement'].search([
+                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
+                snapshot = decision.before or {}
+                saved = decision.decision == 'updated'
+                not_set = pack.not_set_yet(company) if before is None else False
+                after = payload
+                if saved and snapshot and not snapshot.get('already'):
+                    before = snapshot.get('value')
+                    not_set = snapshot.get('before_not_set', False)
+                    after = decision.reviewed or payload
+                # The client never receives the administrator's reasons or warnings.
+                before_lines = (pack.lines(before, company) if before is not None else
+                                [('', self.env._('Not set yet'))] if not_set else [])
+                already = matches and (not saved or snapshot.get('already'))
+                result.update(status=self.env._('Already set this way') if already else (
+                    self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),
+                    saved=bool(saved or already), before_lines=before_lines,
+                    after_lines=pack.client_lines(after, company, added))
+        if not result['status'] and answer.value:
+            result['status'] = self.env._('Draft for your administrator')
+        return result
+
+    def _pack_document_suggestions(self, question, person):
+        pack = question._pack()
+        suggestions = []
+        for entry in self._written(person).filtered(lambda row: (row.target_id == question or
+                row.guided_question_id == question) and row.evidence and not row.confirmed and not row.user_edited):
+            value = pack.read_answer(entry.proposal or entry.guided_proposal or {})
+            if not value:
+                continue
+            complete = not pack.validate(value)
+            suggestions.append(dict(id=entry.id, revision=entry.revision,
+                lines=pack.lines(pack.clean(value), self.company_id) if complete else pack.client_partial_lines(value)))
+        return suggestions
+
+    @api.model
+    def _change_pack_answer(self, key, revision, action, data):
+        plan, person, questions, question, answer = self._answer_for(key, changing=True)
+        pack = question._pack()
+        if not pack or not isinstance(data, dict):
+            raise UserError(self.env._('Choose an answer and try again.'))
+        if revision != (answer.revision or 0):
+            raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
+        if answer.state == 'skipped':
+            raise UserError(self.env._('Put this question back before changing its answer.'))
+        confirmed = plan._pack_confirmed(answer, pack)
+        edit = plan._pack_pending_edit(answer) if confirmed else False
+        if confirmed and action == 'pack_change' and not edit and not data.get('edit_id'):
+            plan._pack_pending_edit(answer, current=False).unlink()
+            plan.env['pb.cs.answer.edit'].sudo().create({
+                'answer_id': answer.id, 'user_id': self.env.uid, 'base_revision': answer.revision,
+                'value': answer.value, 'guided_input': answer.guided_input,
+                'clarification': answer.clarification,
+            })
+            return answer
+        if edit:
+            if action == 'pack_change' and not data.get('edit_id'):
+                return answer
+            if data.get('edit_id') != edit.id or data.get('edit_revision') != edit.revision:
+                raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
+            if action == 'pack_keep':
+                edit.unlink()
+                return answer
+        elif data.get('edit_id'):
+            raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
+        elif confirmed:
+            if action in ('pack_keep', 'pack_confirm'):
+                return answer
+            raise UserError(self.env._('Choose Change my answer first.'))
+        source = edit or answer
+        value = pack.read_answer(source.value or {})
+        words = data.get('words', '')
+        guided = source.guided_input or {}
+        previous_added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
+        clarification = source.clarification or ''
+        if not isinstance(words, str) or len(words) > 12000 or '\x00' in words:
+            raise UserError(self.env._('Enter up to 12,000 characters.'))
+        if action == 'pack_read':
+            if not words.strip():
+                raise UserError(self.env._('Tell us in your own words first.'))
+            steps = pack.client_steps(value)
+            requested = data.get('step') or guided.get('steering')
+            active = next((step for step in steps if step['id'] == requested), None)
+            active = active or pack.client_next_step(value) or steps[0]
+            value, understood = plan._read_pack_words(question, pack, value, words, focus=active['id'])
+            clarification = words
+            guided = {} if understood else {'steering': active['id'], 'words': words}
+        elif action in ('pack_edit', 'pack_submit'):
+            changes = data.get('changes')
+            if not isinstance(changes, dict) or len(changes) != 1:
+                raise UserError(self.env._('Choose one answer at a time.'))
+            field = next(iter(changes))
+            steps = pack.client_steps(value)
+            if field not in {step['id'] for step in steps}:
+                raise UserError(self.env._('Choose an answer and try again.'))
+            value = pack.edit(value, changes)
+            if action == 'pack_submit':
+                pack.validate_client_step(changes, value)
+                if answer and answer._pack_request_sent():
+                    clarification = ''
+                guided = {}
+        elif edit and action in ('pack_edit_many', 'pack_submit_many'):
+            changes = data.get('changes')
+            steps = pack.client_steps(value)
+            if not isinstance(changes, dict) or any(key not in pack.fields for key in changes):
+                raise UserError(self.env._('Choose an answer and try again.'))
+            for step in steps:
+                field = step['id']
+                if field in changes and field in {item['id'] for item in pack.client_steps(value)}:
+                    value = pack.edit(value, {field: changes[field]})
+            if action == 'pack_submit_many':
+                errors = pack.validate(value)
+                next_step = pack.client_next_step(value)
+                if errors and (not next_step or next_step['id'] in changes or next_step.get('row') is not None):
+                    raise UserError(errors[0])
+                guided = {}
+            else:
+                guided = {key: item for key, item in guided.items() if key not in ('steering', 'words', 'draft_words', 'step')}
+        elif action == 'pack_suggestion':
+            available = plan._pack_document_suggestions(question, person)
+            suggestion = next((item for item in available if item['id'] == data.get('id')
+                               and item['revision'] == data.get('revision')), None)
+            if not suggestion:
+                raise UserError(self.env._('Open the document again before deciding.'))
+            entry = plan.env['pb.cs.line'].browse(suggestion['id'])
+            value = pack.read_answer(entry.proposal or entry.guided_proposal or {})
+            guided = {}
+            clarification = entry.quote or ''
+        elif action == 'pack_request':
+            if not words.strip():
+                raise UserError(self.env._('Tell us what should happen instead.'))
+            clarification = words
+            guided = {'sent': True} if edit else {}
+        elif action == 'pack_words':
+            requested = data.get('step')
+            steps = pack.client_steps(value)
+            active = next((step for step in steps if step['id'] == requested), None)
+            active = active or pack.client_next_step(value) or steps[0]
+            guided = {'draft_words': words, 'step': active['id']}
+        elif action == 'pack_change':
+            guided = {}
+        elif action == 'pack_confirm':
+            if guided.get('steering') or guided.get('draft_words'):
+                raise UserError(self.env._('Choose an answer and try again.'))
+            guided = {}
+        else:
+            raise UserError(self.env._('Choose an action for this question.'))
+        added = pack.added_bands(value, pack.read_answer(value), previous_added)
+        if added:
+            guided = dict(guided, auto_bands=added)
+        else:
+            guided = {key: item for key, item in guided.items() if key != 'auto_bands'}
+        if edit and action != 'pack_confirm':
+            edit.write({'value': pack.draft(value), 'clarification': clarification,
+                        'guided_input': guided, 'revision': edit.revision + 1})
+            row = answer
+        else:
+            if edit and pack.equal(pack.clean(value), pack.from_answer(answer.value)) and clarification == (answer.clarification or ''):
+                edit.unlink()
+                return answer
+            row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value)
+            row.write({'clarification': clarification, 'clarification_revision': row.revision, 'guided_input': guided})
+            if edit:
+                edit.unlink()
+            if action == 'pack_suggestion' and not pack.validate(value):
+                entry.write({'accepted_id': row.id, 'accepted_revision': row.revision})
+        if action == 'pack_request':
+            library = plan.env['pb.cs.line']
+            subject = 'guided-request-%s' % row.id
+            existing = library.search([('plan_id', '=', plan.id), ('subject', '=', subject),
+                                       ('quote', '=', words), ('dropped', '=', False)], limit=1)
+            if not existing:
+                library.create(dict(plan_id=plan.id, area_id=question.area_id.id, author_id=self.env.uid,
+                    statement=words, quote=words, source='own', kind='todo', subject=subject,
+                    from_question_id=question.id, confirmed=True,
+                    private_contact_id=person.id if person and person != plan.main_contact_id else False))
+        return row
 
     @api.model
     def _pass_question(self, key, revision, recipient_id, name, email):
@@ -200,7 +471,21 @@ class SetupAnswers(models.Model):
         leave = requests.filtered(lambda q: q.process_key == 'leave')
         answers = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', requests.ids)])
         source = answers.filtered(lambda a: a.question_id == leave and a.state == 'answered')
-        if not source or not (source.value or {}).get('rows'):
+        value = source.value or {}
+        if 'steps' in value:
+            from odoo.addons.pb_leave_setup.models.leave_path import TEAM_ROLES
+            roles = plan.env['biz.approval.role']
+            names = leave._pack().choices(plan.company_id)['steps']
+            rows = []
+            for step in value['steps']:
+                kind = step['kind']
+                if kind in ('manager', 'manager2'):
+                    rows.append({'kind': kind})
+                else:
+                    role = roles.search([('key', '=', TEAM_ROLES.get(kind, ''))], limit=1)
+                    rows.append({'kind': 'role', 'name': role.name or names[kind]})
+            value = {'rows': rows}
+        if not source or not value.get('rows'):
             raise UserError(self.env._('Answer the time off approval question first.'))
         saved = {a.question_id.id: a for a in answers}
         for question in requests - leave:
@@ -209,7 +494,7 @@ class SetupAnswers(models.Model):
                 continue
             if not answer:
                 answer = plan.env['pb.cs.answer'].create({'plan_id': plan.id, 'question_id': question.id})
-            answer.write({'value': source.value, 'state': 'answered', 'answered_by': self.env.uid,
+            answer.write({'value': value, 'state': 'answered', 'answered_by': self.env.uid,
                           'revision': answer.revision + 1})
 
     @api.model
@@ -231,7 +516,10 @@ class SetupAnswers(models.Model):
                                                         'datas': base64.b64encode(content)})
         plan.env['pb.cs.answer.file'].create({'answer_id': answer.id, 'attachment_id': attachment.id,
                                               'name': attachment.name, 'added_by': self.env.uid})
-        changes = {'state': 'answered', 'revision': answer.revision + 1, 'answered_by': self.env.uid}
+        pack = question._pack()
+        if pack and plan._pack_confirmed(answer, pack):
+            return answer
+        changes = {'state': 'talk' if pack else 'answered', 'revision': answer.revision + 1, 'answered_by': self.env.uid}
         if answer.clarification and answer.clarification_revision == answer.revision:
             changes['clarification_revision'] = changes['revision']
         answer.write(changes)
@@ -253,47 +541,68 @@ class SetupAnswers(models.Model):
             return card
         from odoo.addons.pb_attendance_policy.engine import calculate
 
-        editors = {row.question_id.editor: row.value.get('rows', []) for row in by_question.values()
+        editors = {row.question_id.editor: row for row in by_question.values()
                    if row.value and row.state not in ('skipped', 'passed') and row.question_id.editor}
         if not editors.get('shifts') or not editors.get('late'):
             return card
-        shift = editors['shifts'][0]
+        late = editors['late']
         try:
+            shifts = editors['shifts']
+            shift = shifts.value['rows'][0]
+            shift_pack = shifts.question_id._pack()
+            if shift_pack and 'break' not in shift:
+                shift = shift_pack.from_answer(shifts.value)['rows'][0]
+                length = shift['break_minutes']
+            else:
+                length = int(shift.get('break') or 0)
             start = datetime.combine(date(2000, 1, 3), time.fromisoformat(shift['start']), tzinfo=timezone.utc)
             end = datetime.combine(start.date(), time.fromisoformat(shift['end']), tzinfo=timezone.utc)
             if end <= start:
                 end += timedelta(days=1)
-            length = int(shift.get('break') or 0)
             if length < 0 or length >= (end - start).total_seconds() / 60:
                 return card
             middle = start + (end - start) / 2
             break_end = middle + timedelta(minutes=length / 2)
             break_start = break_end - timedelta(minutes=length)
-            matching = [rule for rule in editors['late'] if rule.get('who') in ('all', 'worker')
-                        and int(rule.get('from') or 0) <= 12
-                        and (not rule.get('to') or 12 <= int(rule['to']))]
-        except (ValueError, KeyError, TypeError, OverflowError):
+            if 'rows' in late.value:
+                # Incomplete, pre-upgrade drafts can contain gaps or overlaps.
+                matching = [rule for rule in late.value['rows'] if rule.get('who') in ('all', 'worker')
+                            and int(rule.get('from') or 0) <= 12
+                            and (not rule.get('to') or 12 <= int(rule['to']))]
+                if not matching:
+                    card['text'] = self.env._('No rule covers 12 minutes late, so nothing happens.')
+                    return card
+                if len(matching) != 1:
+                    card['text'] = self.env._('Two rules cover this arrival. Choose which one should apply.')
+                    return card
+                if matching[0]['outcome'] == 'bonus':
+                    card['text'] = self.env._('The rule says the attendance bonus is lost. Your administrator will check it.')
+                    return card
+                outcome = matching[0]['outcome']
+                hours = {'none': 0, 'minutes': 0, 'half_hour': .5, 'hour': 1, 'four_hours': 4}[outcome]
+                bands = [{'category': 'worker', 'minimum': 0, 'maximum': None, 'confirmed': True,
+                          'hours': hours, 'pay_late_minutes': outcome != 'minutes'}]
+            else:
+                pack = late.question_id._pack()
+                value = pack.from_answer(late.value)
+                bands = pack.calculation_bands(value, 'worker')
+        except (UserError, ValueError, KeyError, TypeError, OverflowError, IndexError):
             return card
-        if not matching:
-            card['text'] = self.env._('No rule covers 12 minutes late, so nothing happens.')
-            return card
-        if len(matching) != 1:
-            card['text'] = self.env._('Two rules cover this arrival. Choose which one should apply.')
-            return card
-        outcome = matching[0]['outcome']
-        if outcome == 'bonus':
-            card['text'] = self.env._('The rule says the attendance bonus is lost. Your administrator will check it.')
-            return card
-        hours = {'none': 0, 'minutes': 0, 'half_hour': .5, 'hour': 1, 'four_hours': 4}[outcome]
         result = calculate([start + timedelta(minutes=12), end], start, end, end,
-                           [(break_start, break_end)] if length else [],
-                           [{'category': 'worker', 'minimum': 0, 'maximum': None, 'confirmed': True,
-                             'hours': hours, 'pay_late_minutes': outcome != 'minutes'}], 'worker')
-        if 'error' not in result:
+                           [(break_start, break_end)] if length else [], bands, 'worker')
+        if 'error' not in result and 'rows' in late.value:
+            from .question_editor import LATE
             card['text'] = self.env._(
                 'Linh clocks in at %(arrival)s, 12 minutes late, and leaves at %(end)s. '
                 'The rule for this arrival is “%(rule)s”. Paid time: %(hours)s hours.',
                 arrival=(start + timedelta(minutes=12)).strftime('%H:%M'), end=end.strftime('%H:%M'),
-                rule=self.env._(dict(LATE)[outcome]),
+                rule=self.env._(dict(LATE)[matching[0]['outcome']]),
+                hours=round(result['normal_hours'] + result['overtime_hours'], 2))
+        elif 'error' not in result:
+            card['text'] = self.env._(
+                'Linh clocks in at %(arrival)s, 12 minutes late, and leaves at %(end)s. '
+                '%(rule)s Paid time is %(hours)s hours.',
+                arrival=(start + timedelta(minutes=12)).strftime('%H:%M'), end=end.strftime('%H:%M'),
+                rule=pack.effect(result),
                 hours=round(result['normal_hours'] + result['overtime_hours'], 2))
         return card

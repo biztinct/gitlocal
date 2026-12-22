@@ -962,10 +962,13 @@ class BizApprovalEngine(models.AbstractModel):
         version = self.env['biz.approval.workflow.version'].browse(
             int(version_id))
         version.check_access('read')
-        workflow = version.workflow_id
+        return self._validate_definition_for_publish(version.workflow_id, version.definition)
+
+    def _validate_definition_for_publish(self, workflow, definition):
+        """Check a proposed definition without creating or modifying a draft."""
         process = workflow.process_id
         capabilities = self._capabilities_of(process)
-        result = D.validate(version.definition, capabilities, env=self.with_company(workflow.company_id).env)
+        result = D.validate(definition, capabilities, env=self.with_company(workflow.company_id).env)
         errors = list(result['errors'])
         warnings = list(result['warnings'])
 
@@ -1009,7 +1012,7 @@ class BizApprovalEngine(models.AbstractModel):
         # it did not, with the code that has always meant exactly that.
         coverage = ({'ran': False, 'rows': []}
                     if self.env.context.get('approval_skip_coverage')
-                    else self.coverage_scan(version.id))
+                    else self._coverage_scan_definition(workflow, definition))
         if coverage.get('ran'):
             for row in coverage['rows']:
                 for issue in row['issues']:
@@ -1028,7 +1031,7 @@ class BizApprovalEngine(models.AbstractModel):
                              "there is.")})
 
         # a step with no backup is worth knowing about before it is late
-        for step in D.decision_steps(version.definition):
+        for step in D.decision_steps(definition):
             who = step.get('who') or {}
             if who.get('mode') != 'role':
                 continue
@@ -1062,7 +1065,9 @@ class BizApprovalEngine(models.AbstractModel):
         version = self.env['biz.approval.workflow.version'].browse(
             int(version_id))
         version.check_access('read')
-        workflow = version.workflow_id
+        return self._coverage_scan_definition(version.workflow_id, version.definition)
+
+    def _coverage_scan_definition(self, workflow, definition):
         process = workflow.process_id
         model = process.model_name
         if not (model and model in self.env
@@ -1070,7 +1075,7 @@ class BizApprovalEngine(models.AbstractModel):
             return {'ran': False, 'rows': []}
         scopes = self.env[model]._approval_coverage_scopes(
             workflow.company_id)
-        d = D.normalise(version.definition)
+        d = D.normalise(definition)
         on_date = fields.Date.context_today(self)
         rows = []
         # GROUPINGS P3: a grouping step does not depend on where the request

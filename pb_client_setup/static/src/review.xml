@@ -12,23 +12,41 @@
         </div>
         <p t-if="!state.data and state.busy" role="status">Opening the review…</p>
         <t t-if="state.data">
-          <div t-if="!locked and rows('set').length" class="cs-controls">
+          <div t-if="!locked and selectable.length" class="cs-controls">
             <span>Check the proposed values, then select the settings to update. Drafts need your approval first.</span>
-            <button t-if="rows('set').length" class="cs-link" t-on-click="() => state.checked = state.checked.length ? [] : rows('set').map(row => row.id)">
-              <t t-if="state.checked.length">Clear selection</t><t t-else="">Select all ready settings</t>
+            <button t-if="selectable.length" class="cs-link" t-on-click="() => state.checked = state.checked.length ? [] : selectable.map(row => row.id)">
+              <t t-if="state.checked.length">Clear selection</t><t t-elif="packDrafts.length">Select all settings and drafts</t><t t-else="">Select all ready settings</t>
             </button>
           </div>
           <section class="cs-stats">
             <div class="pbgs-card" t-foreach="stats" t-as="stat" t-key="stat.name">
               <b class="pbgs-num" t-esc="stat.count"/><small t-esc="stat.name"/>
             </div>
-            <a href="/client-setup/checks" t-if="!rows('set').length and rows('updated').length and !state.data.live"
-                class="pbgs-btn pbgs-btn--pri" >Start the checks <t t-out="icon('arrow')"/></a>
-            <button t-elif="rows('set').length and state.data.admin and !state.data.live" class="pbgs-btn pbgs-btn--pri" t-att-disabled="locked || !state.checked.length"
-                    t-on-click="() => this.load('update', false, state.checked)"><t t-out="icon('check')"/> <t t-esc="updateLabel"/></button>
+            <div class="cs-stats-actions cs-controls" t-if="canStartChecks || (selectable.length and state.data.admin and !state.data.live)">
+              <a href="/client-setup/checks" t-if="canStartChecks" class="pbgs-btn pbgs-btn--pri">Start the checks <t t-out="icon('arrow')"/></a>
+              <button t-if="selectable.length and state.data.admin and !state.data.live" t-att-class="canStartChecks ? 'pbgs-btn' : 'pbgs-btn pbgs-btn--pri'" t-att-disabled="locked || !state.checked.length"
+                      t-on-click="() => this.load('update', false, state.checked)"><t t-out="icon('check')"/> <t t-esc="updateLabel"/></button>
+            </div>
           </section>
           <p t-if="state.data.live" class="pbgs-hint pbgs-hint--warn">This company is already live. Make changes in Settings.</p>
           <p t-elif="!state.data.admin" class="pbgs-hint">Only a platform administrator can update settings.</p>
+          <div t-if="state.data.batch_summary" t-att-class="state.data.batch_summary.not_saved ? 'pbgs-hint pbgs-hint--warn' : 'pbgs-hint'" role="status">
+            <b t-esc="batchLabel"/>
+          </div>
+          <section t-if="packDrafts.length" class="pbgs-card pbgs-pad pbgs-col cs-drafts">
+            <h2>Drafts that need your check</h2>
+            <div t-foreach="packDrafts" t-as="row" t-key="row.id" class="cs-draft-item">
+              <div class="cs-draft-row">
+                <input t-if="!readOnly" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
+                <div><b t-esc="row.question_name"/><p class="cs-sentence" t-esc="row.summary || row.text"/>
+                  <p t-if="row.blocked || row.batch_reason || row.issue" class="cs-sentence" t-esc="row.blocked || row.batch_reason || row.issue"/></div>
+                <div class="pbgs-col"><span t-if="row.save_failed and !row.blocked" class="pbgs-chip pbgs-chip--warn">Could not save</span>
+                  <span t-else="" class="pbgs-chip pbgs-chip--warn">Draft · needs your check</span>
+                  <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.checkDraft(row)">Check draft</button></div>
+              </div>
+              <t t-if="state.selected === row.id" t-call="pb_client_setup.PackCheck"/>
+            </div>
+          </section>
           <div class="pbgs-card cs-table">
             <table><thead><tr><th>Setting</th><th>What we understood</th><th>Open it</th><th>Status</th></tr></thead>
               <tbody>
@@ -37,14 +55,23 @@
                   <tr>
                     <td><label t-if="row.kind === 'set' and !locked"><input type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.name"/> </label><b t-esc="row.name"/><small t-esc="row.area"/></td>
                     <td>
-                      <t t-if="row.before"><small>Current</small><span class="cs-sentence" t-esc="row.before"/></t>
-                      <small t-if="row.kind === 'draft' || row.kind === 'set'">Proposed</small>
-                      <span class="cs-sentence" t-esc="row.text"/><small t-if="row.detail" t-esc="row.detail"/>
+                      <t t-if="row.pack and row.kind === 'updated' and row.current_text !== undefined">
+                        <small>In settings now</small><span class="cs-sentence" t-esc="row.current_text"/>
+                        <t t-if="row.read_back and !row.already and row.before"><small>Before this change</small><span class="cs-sentence" t-esc="row.before"/></t>
+                      </t>
+                      <t t-else="">
+                        <t t-if="row.before"><small>Current</small><span class="cs-sentence" t-esc="row.before"/></t>
+                        <small t-if="row.kind === 'draft' || row.kind === 'set'">Proposed</small>
+                        <span class="cs-sentence" t-esc="row.text"/><small t-if="row.detail" t-esc="row.detail"/>
+                      </t>
                       <a t-if="row.question" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Review answer</a><small>From: <t t-esc="row.source"/></small></td>
                     <td><button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)"><t t-esc="row.link.label"/> <t t-out="icon('arrow', 14)"/></button>
                       <span t-else="" t-esc="row.link.label"/></td>
                     <td>
-                      <span t-if="row.issue" class="pbgs-chip pbgs-chip--warn" t-esc="row.issue"/>
+                      <span t-if="row.pack and row.already" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
+                      <span t-elif="row.blocked" class="pbgs-chip pbgs-chip--warn" t-esc="row.blocked"/>
+                      <t t-elif="row.save_failed"><span class="pbgs-chip pbgs-chip--warn">Could not save</span><p class="cs-sentence" t-esc="row.issue"/></t>
+                      <span t-elif="row.issue" class="pbgs-chip pbgs-chip--warn" t-esc="row.issue"/>
                       <button t-elif="row.kind === 'pending'" class="cs-link" t-on-click="() => this.openRequest(row.request)">Waiting for approval</button>
                       <span t-elif="row.kind === 'manual'" class="pbgs-chip pbgs-chip--warn">Needs you</span>
                       <span t-elif="row.kind === 'rejected'" class="pbgs-chip">Rejected</span>
@@ -53,11 +80,13 @@
                       <t t-elif="row.kind === 'draft'">
                         <span class="pbgs-chip">We can do this: draft ready for checking</span>
                       </t>
-                      <button t-if="row.kind === 'draft' || row.issue" class="cs-link" t-on-click="() => this.select(row)">Check the draft</button>
+                      <button t-if="row.pack and row.kind === 'updated'" class="cs-link" t-att-disabled="state.busy" t-on-click="() => this.checkDraft(row)">View saved answer</button>
+                      <button t-elif="!row.pack and (row.kind === 'draft' || row.issue)" class="cs-link" t-on-click="() => this.select(row)">Check the draft</button>
                     </td>
                   </tr>
                   <tr t-if="state.selected === row.id"><td colspan="4" class="cs-review-edit">
-                    <div class="pbgs-col">
+                    <t t-if="row.pack" t-call="pb_client_setup.PackCheck"/>
+                    <div t-else="" class="pbgs-col">
                       <b t-esc="row.name"/><p class="cs-sentence" t-esc="row.text"/>
                       <p t-if="row.amount_help">An amount applies to the approver just before it. The first approver checks every request.</p>
                       <t t-if="state.edit">
@@ -126,5 +155,78 @@
         </t>
       </main>
     </div>
+  </t>
+  <t t-name="pb_client_setup.PackCheck">
+    <section class="cs-draft-check pbgs-col" t-att-aria-label="row.question_name">
+      <div class="cs-controls"><span class="pbgs-crumb" t-esc="row.link.label"/><div class="pbgs-sp"/>
+        <button class="cs-link" t-on-click="() => this.select(null)">Close</button></div>
+      <span t-if="row.save_failed and !row.blocked" class="pbgs-chip pbgs-chip--warn">Could not save</span>
+      <span t-elif="row.kind === 'draft'" class="pbgs-chip pbgs-chip--warn">Draft · not in the settings yet</span>
+      <span t-elif="row.already" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
+      <span t-else="" class="pbgs-chip pbgs-chip--ok">Saved in settings</span>
+      <div t-if="row.before_lines and row.kind !== 'updated'" class="cs-controls" role="group" aria-label="What to show">
+        <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'false' : 'true'" t-on-click="() => state.asIs = false">With the draft</button>
+        <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'true' : 'false'" t-on-click="() => state.asIs = true">As it is now</button>
+      </div>
+      <div t-foreach="comparison(row)" t-as="line" t-key="line_index" t-att-class="'cs-draft-line' + (line.changed ? ' cs-draft-changed' : '')">
+        <b t-esc="line.label"/><span t-if="line.changed" class="pbgs-chip"><t t-if="row.kind === 'draft'">Changing</t><t t-else="">Changed</t></span>
+        <t t-if="row.kind === 'updated'">
+          <div t-if="line.after !== undefined"><small>In settings now</small><span class="cs-sentence" t-esc="line.after"/></div>
+          <div t-if="line.before !== undefined"><small>Before this change</small><span class="cs-sentence" t-esc="line.before"/></div>
+        </t>
+        <t t-else="">
+          <div t-if="line.before !== undefined"><small t-if="!state.asIs">Before</small><span class="cs-sentence" t-esc="line.before"/></div>
+          <div t-if="line.after !== undefined"><small>After</small><span class="cs-sentence" t-esc="line.after"/></div>
+        </t>
+      </div>
+      <div t-if="row.read_back" class="pbgs-hint">
+        <b>Saved and read back</b> · <t t-esc="row.saved_at"/>
+        <p t-foreach="row.read_back" t-as="line" t-key="line_index"><b t-esc="line[0]"/> <t t-esc="line[1]"/></p>
+      </div>
+      <p t-if="row.kind === 'draft' and row.undo_available === false and !row.blocked" class="pbgs-hint pbgs-hint--warn">You cannot undo this change here.</p>
+      <p t-if="row.kind === 'updated' and !row.already and !row.can_undo and state.data.admin and !state.data.live" class="pbgs-hint">
+        <t t-if="row.undo_blocked" t-esc="row.undo_blocked"/>
+        <t t-elif="row.undo_available">This setting has been changed since. Open it in settings to change it.</t>
+        <t t-else="">This change cannot be undone here. Open it in settings to make changes.</t>
+      </p>
+      <p t-foreach="row.warnings || []" t-as="warning" t-key="warning_index" class="pbgs-hint pbgs-hint--warn" t-esc="warning"/>
+      <div class="pbgs-card pbgs-pad pbgs-col">
+        <h3>What the client said</h3>
+        <p class="cs-sentence" t-esc="row.words || row.summary || row.text"/>
+        <small><t t-esc="row.answered_by"/> · <t t-esc="row.answered_at"/></small>
+      </div>
+      <div t-if="row.value and !row.blocked" class="pbgs-card pbgs-pad pbgs-col cs-example-review">
+        <h3>Try an example</h3>
+        <p>This example saves nothing.</p>
+        <t t-foreach="row.example_fields || []" t-as="field" t-key="field.key">
+          <t t-if="field.type === 'person'">
+            <label>Find a person<input type="search" t-model="state.search"/></label>
+            <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.tryExample(row, field.key)">Find people</button>
+            <p t-if="state.checkError and state.errorArea === 'search'" t-ref="searchError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>
+            <p t-if="state.searched and !state.employees.length" role="status">No people found.</p>
+            <label><t t-esc="field.label"/><select t-model="state.example[field.key]"><option value="">Choose one</option><option t-foreach="state.employees" t-as="employee" t-key="employee.id" t-att-value="employee.id" t-esc="employee.name"/></select></label>
+          </t>
+          <label t-elif="field.type === 'choice'"><t t-esc="field.label"/><select t-model="state.example[field.key]"><option value="">Choose one</option><option t-foreach="Object.entries(field.choices)" t-as="choice" t-key="choice[0]" t-att-value="choice[0]" t-esc="choice[1]"/></select></label>
+          <label t-elif="field.type === 'number'"><t t-esc="field.label"/><input type="number" t-att-min="field.min" t-att-max="field.max" t-att-step="field.step || 1" t-model.number="state.example[field.key]"/></label>
+        </t>
+        <button class="pbgs-btn" t-att-disabled="state.busy || exampleIncomplete(row)" t-on-click="() => this.tryExample(row)">Run it</button>
+        <p t-if="state.checkError and state.errorArea === 'example'" t-ref="exampleError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>
+        <p t-if="state.result" role="status" class="cs-sentence" t-esc="state.result"/>
+      </div>
+      <p t-if="state.busy" role="status">Checking…</p>
+      <p t-if="(row.blocked || row.batch_reason || row.issue) and !(state.checkError and state.errorArea === 'action')" role="status" class="pbgs-hint pbgs-hint--warn" t-esc="row.blocked || row.batch_reason || row.issue"/>
+      <t t-if="(row.kind === 'draft' and !row.blocked) || row.can_undo">
+        <label t-foreach="row.confirmations || []" t-as="warning" t-key="warning_index" class="cs-ack">
+          <input type="checkbox" t-att-disabled="locked" t-att-checked="state.acknowledged.includes(warning_index)" t-on-change="ev => this.toggleAcknowledgement(warning_index, ev.target.checked)"/><span t-esc="warning.message"/>
+        </label>
+      </t>
+      <div class="cs-controls">
+        <button t-if="row.kind === 'draft' and !row.blocked and !readOnly" class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy || confirmationsIncomplete(row)" t-on-click="() => this.saveDraft(row, 'apply')">Confirm and save to settings</button>
+        <button t-if="row.can_undo and !readOnly" class="pbgs-btn" t-att-disabled="state.busy || confirmationsIncomplete(row)" t-on-click="() => this.saveDraft(row, 'undo')">Undo this change</button>
+        <button t-if="row.kind === 'draft' and !readOnly" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id)">Send back to the client</button>
+        <button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)">Open in settings <t t-out="icon('arrow', 14)"/></button>
+      </div>
+      <p t-if="state.checkError and state.errorArea === 'action'" t-ref="actionError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>
+    </section>
   </t>
 </templates>

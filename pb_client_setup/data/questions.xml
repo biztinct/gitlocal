@@ -467,7 +467,7 @@ Units and order</field>
     <field name="detail">Give each shift a name, start time, finish time and break length. Point out any shift that ends the next day.</field>
     <field name="shape">list</field>
     <field name="editor">shifts</field>
-    <field name="adapter_key">wf_01</field>
+    <field name="adapter_key">shifts</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_wf_02" model="pb.cs.question">
@@ -552,7 +552,7 @@ Second break in minutes</field>
     <field name="detail">Explain what happens for a small delay and a larger one. Give the exact minute where the rule changes.</field>
     <field name="shape">rules</field>
     <field name="editor">late</field>
-    <field name="adapter_key">wf_07</field>
+    <field name="adapter_key">late</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_wf_08" model="pb.cs.question">
@@ -1198,7 +1198,7 @@ How lateness is counted</field>
     <field name="detail">Give the usual pay date and what happens when it falls on a weekend or holiday.</field>
     <field name="shape">choice</field>
     <field name="editor">payday</field>
-    <field name="adapter_key">py_02</field>
+    <field name="adapter_key">payday</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_py_03" model="pb.cs.question">
@@ -1946,7 +1946,7 @@ Staff number</field>
     <field name="shape">path</field>
     <field name="process_key">leave</field>
     <field name="applies_to_id" ref="area_leave" />
-    <field name="adapter_key">approval_path</field>
+    <field name="adapter_key">leave_approval</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_28" model="pb.cs.question">

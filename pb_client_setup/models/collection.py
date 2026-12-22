@@ -180,11 +180,12 @@ class Collection(models.Model):
 
     def _topic_files(self, person):
         domain = [('answer_id.plan_id', '=', self.id), ('answer_id.active', '=', True),
-                  ('answer_id.state', 'in', ['answered', 'talk']),
+                  ('answer_id.state', 'in', ['answered', 'talk', 'open']),
                   ('answer_id.question_id', 'in', self._question_scope(person).ids)]
         if person and person != self.main_contact_id:
             domain.append(('added_by', '=', person.user_id.id))
-        return self.env['pb.cs.answer.file'].search(domain)
+        return self.env['pb.cs.answer.file'].search(domain).filtered(
+            lambda file: file.answer_id.state != 'open' or file.answer_id.question_id._pack())
 
     @api.model
     def _topic_file(self, item):

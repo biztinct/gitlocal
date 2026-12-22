@@ -1,7 +1,7 @@
 {
     'name': 'Client set-up',
     'summary': 'Plan how a company gets ready and welcome the people helping with set-up',
-    'version': '19.0.10.0.1',
+    'version': '19.0.11.0.0',
     'license': 'LGPL-3',
     'depends': ['pb_settings', 'pb_guided_studio', 'auth_signup', 'pb_sidebar', 'biz_access', 'pb_doc_studio', 'pb_payroll_ai_insights'],
     'data': [
@@ -38,6 +38,7 @@
                                'pb_client_setup/static/src/review.js',
                                'pb_client_setup/static/src/review.xml',
                                'pb_client_setup/static/src/setup.scss'],
+        'web.assets_unit_tests': ['pb_client_setup/static/tests/review.test.js'],
     },
     'installable': True,
 }

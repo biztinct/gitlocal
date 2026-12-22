@@ -226,6 +226,7 @@ msgstr "Người liên hệ"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__create_uid
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__create_uid
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_file__create_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -237,6 +238,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__create_date
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__create_date
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_file__create_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -270,6 +272,7 @@ msgstr "Giải thích"
 #: model:ir.model.fields,field_description:pb_client_setup.field_res_users__display_name
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__display_name
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_file__display_name
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -384,6 +387,7 @@ msgstr "Tuyển dụng"
 #: model:ir.model.fields,field_description:pb_client_setup.field_res_users__id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_file__id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__id
 msgid "ID"
 msgstr "ID"
 
@@ -440,6 +444,7 @@ msgstr "Ngôn ngữ"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__write_uid
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__write_uid
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_file__write_uid
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__write_uid
 msgid "Last Updated by"
 msgstr "Người cập nhật gần nhất"
 
@@ -451,6 +456,7 @@ msgstr "Người cập nhật gần nhất"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__write_date
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__write_date
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_file__write_date
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__write_date
 msgid "Last Updated on"
 msgstr "Lần cập nhật gần nhất"
 
@@ -745,7 +751,9 @@ msgid "Stages, forms, offer letter"
 msgstr "Các bước tuyển dụng, biểu mẫu và thư mời làm việc"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Start"
 msgstr "Bắt đầu"
 
@@ -856,6 +864,7 @@ msgstr "Hãy mở trang thiết lập của bạn để thay đổi."
 #. module: pb_client_setup
 #: model:ir.model,name:pb_client_setup.model_res_users
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__user_id
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__user_id
 msgid "User"
 msgstr "Người dùng"
 
@@ -1081,6 +1090,7 @@ msgstr "Số tiền"
 #. odoo-python
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_file__answer_id
 #: code:addons/pb_client_setup/models/workbook.py:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__answer_id
 msgid "Answer"
 msgstr "Câu trả lời"
 
@@ -1123,6 +1133,8 @@ msgid "Applies To"
 msgstr "Áp dụng cho"
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Attach a file"
 msgstr "Đính kèm tệp"
@@ -1156,6 +1168,7 @@ msgstr "Bạn có thể đổi giờ, đổi tên và thêm đủ các ca làm."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Check the answer and try again."
 msgstr "Kiểm tra câu trả lời rồi thử lại."
 
@@ -1216,7 +1229,9 @@ msgid "Each catalogue question needs its own place."
 msgstr "Mỗi câu hỏi chỉ xuất hiện một lần trong danh sách."
 
 #. module: pb_client_setup
+#. odoo-python
 #. odoo-javascript
+#: code:addons/pb_client_setup/controllers/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
@@ -1231,6 +1246,7 @@ msgstr "Cách nhập câu trả lời"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Everyone"
 msgstr "Mọi người"
 
@@ -1419,6 +1435,7 @@ msgstr "Xóa dòng này"
 
 #. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__revision
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__revision
 msgid "Revision"
 msgstr "Lần sửa"
 
@@ -1438,6 +1455,7 @@ msgstr "Lưu"
 #. odoo-python
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__editor__shifts
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Shifts"
 msgstr "Ca làm"
 
@@ -1453,9 +1471,11 @@ msgid "Someone has changed this answer. Open it again to see their changes."
 msgstr "Đã có người sửa câu trả lời. Hãy mở lại để xem thay đổi."
 
 #. module: pb_client_setup
+#. odoo-python
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Something else"
 msgstr "Câu trả lời khác"
 
@@ -1541,6 +1561,7 @@ msgstr "Thường dùng"
 
 #. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__value
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__value
 msgid "Value"
 msgstr "Giá trị"
 
@@ -1931,6 +1952,7 @@ msgstr "Người phụ trách đang trả lời giúp bạn trong kế hoạch n
 #. odoo-javascript
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Your answer"
 msgstr "Câu trả lời của bạn"
 
@@ -2069,12 +2091,14 @@ msgstr "Ngày làm việc cuối tháng"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "5th of the next month"
 msgstr "Ngày 5 tháng sau"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "10th of the next month"
 msgstr "Ngày 10 tháng sau"
 
@@ -2123,6 +2147,7 @@ msgstr "Không ghi giờ nghỉ vào bảng giờ làm"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Nothing is taken off"
 msgstr "Không trừ gì"
 
@@ -2189,18 +2214,21 @@ msgstr "Chỉ khi vượt mức tiền"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Unpaid break in minutes"
 msgstr "Số phút nghỉ không lương"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Shift name"
 msgstr "Tên ca"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "End"
 msgstr "Kết thúc"
 
@@ -3091,7 +3119,9 @@ msgstr ""
 "nào?"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:pb.cs.question,name:pb_client_setup.q_py_02
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "When do people get paid?"
 msgstr "Mọi người được trả lương vào ngày nào?"
 
@@ -3218,6 +3248,7 @@ msgstr "Một đồng nghiệp nhờ bạn trả lời câu hỏi này cho %(com
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/document.py:0
 msgid "Open the question"
 msgstr "Mở câu hỏi"
 
@@ -3520,7 +3551,9 @@ msgid "Which rosters repeat, and where in the cycle does each team start?"
 msgstr "Lịch ca nào lặp lại và mỗi nhóm bắt đầu ở đâu trong lịch đó?"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:pb.cs.question,name:pb_client_setup.q_wf_01
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Which shifts do you run?"
 msgstr "Công ty có những ca làm nào?"
 
@@ -7642,8 +7675,10 @@ msgid "These answers have changed. Open the review again."
 msgstr "Câu trả lời đã thay đổi. Hãy mở lại trang kiểm tra."
 
 #. module: pb_client_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/static/src/review.js:0
 msgid "Ask someone who can change this setting to check it."
 msgstr "Nhờ người có quyền thay đổi mục này kiểm tra lại."
 
@@ -7664,6 +7699,7 @@ msgstr "Mở mục này và kiểm tra thông tin trước khi thử lại."
 #. odoo-javascript
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Only a platform administrator can update settings."
 msgstr "Chỉ quản trị viên nền tảng mới có thể cập nhật cài đặt."
 
@@ -7672,6 +7708,7 @@ msgstr "Chỉ quản trị viên nền tảng mới có thể cập nhật cài 
 #. odoo-javascript
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "This company is already live. Make changes in Settings."
 msgstr "Công ty này đã hoạt động. Hãy thay đổi trong phần Cài đặt."
 
@@ -7823,6 +7860,7 @@ msgstr "%(who)s · muộn từ %(first)s đến %(last)s phút · %(result)s"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Finish the current Workforce draft before confirming new rules."
 msgstr "Hoàn tất bản nháp trong phần Nhân lực trước khi xác nhận quy tắc mới."
 
@@ -7863,6 +7901,7 @@ msgstr "Kiểm tra tên trách nhiệm trong phần Phê duyệt."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Choose a company route for this request in Approvals first."
 msgstr ""
 "Trước tiên, chọn quy trình của công ty cho yêu cầu này trong phần Phê duyệt."
@@ -7870,12 +7909,14 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Finish the existing draft in Approvals first."
 msgstr "Hoàn tất bản nháp hiện có trong phần Phê duyệt trước."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "This route is shared. Check the other requests in Approvals."
 msgstr ""
 "Quy trình này được dùng chung. Kiểm tra các yêu cầu khác trong phần Phê "
@@ -7902,6 +7943,7 @@ msgstr "Nhập từng công ty một."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Give each shift a different name."
 msgstr "Đặt tên khác nhau cho từng ca."
 
@@ -7942,6 +7984,7 @@ msgstr "Kiểm tra riêng phụ cấp chuyên cần trước khi dùng quy tắc
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Leave the last end minute empty so the rule covers later arrivals."
 msgstr ""
 "Để trống phút kết thúc ở dòng cuối để áp dụng cho cả những lần đến muộn hơn."
@@ -8352,8 +8395,10 @@ msgid "Check the request in Approvals."
 msgstr "Kiểm tra yêu cầu trong mục Phê duyệt."
 
 #. module: pb_client_setup
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Waiting for approval"
 msgstr "Đang chờ phê duyệt"
 
@@ -8559,12 +8604,14 @@ msgstr "Nhân lực"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "%(first)s to %(last)s minutes late"
 msgstr "Đi muộn từ %(first)s đến %(last)s phút"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "%(first)s minutes late or more"
 msgstr "Đi muộn từ %(first)s phút"
 
@@ -9570,6 +9617,7 @@ msgstr "Trước tiên, hãy kiểm tra câu trả lời hiện tại trong bi�
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/reading.py:0
+#: code:addons/pb_client_setup/models/answers.py:0
 msgid "Open the document again before deciding."
 msgstr "Hãy mở lại tài liệu trước khi quyết định."
 
@@ -16174,6 +16222,7 @@ msgstr "Nhân viên hoặc quản lý"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "Minutes late"
 msgstr "Số phút đi trễ"
 
@@ -16288,7 +16337,11 @@ msgid "different"
 msgstr "khác nhau"
 
 #. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/controllers/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+#: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Before"
 msgstr "Trước đây"
 
@@ -16573,6 +16626,7 @@ msgstr "Yêu cầu kiểm tra chủ đề này"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Review answer"
 msgstr "Xem câu trả lời"
 
@@ -16773,3 +16827,1507 @@ msgstr "Nhờ quản trị viên mở chủ đề này để kiểm tra."
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Next question to check"
 msgstr "Câu hỏi tiếp theo cần kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(count)s people have no department head who can approve."
+msgstr "%(count)s người không có trưởng bộ phận có thể phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(count)s people have no manager who can approve."
+msgstr "%(count)s người không có quản lý có thể phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(count)s people have no manager’s manager who can approve."
+msgstr "%(count)s người không có quản lý cấp trên có thể phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(hours)s hours and %(minutes)s minutes paid"
+msgstr "Trả lương %(hours)s giờ và %(minutes)s phút"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(paid)s. Take off %(hours)s extra hours."
+msgstr "%(paid)s. Trừ thêm %(hours)s giờ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(rule)s for every kind of leave"
+msgstr "%(rule)s cho mọi loại nghỉ phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s đến %(end)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(time)s (ends the next day)"
+msgstr "%(time)s (kết thúc vào ngày hôm sau)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(time)s · %(minutes)s minutes unpaid"
+msgstr "%(time)s · %(minutes)s phút không lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "1 person has no department head who can approve."
+msgstr "1 người không có trưởng bộ phận có thể phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "1 person has no manager who can approve."
+msgstr "1 người không có quản lý có thể phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "1 person has no manager’s manager who can approve."
+msgstr "1 người không có quản lý cấp trên có thể phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "A fixed day of the month"
+msgstr "Một ngày cố định trong tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "A leave request goes to %(people)s in this order."
+msgstr "Đơn xin nghỉ được gửi đến %(people)s theo thứ tự này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "A leave request is approved at once."
+msgstr "Đơn xin nghỉ được duyệt ngay."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Add a kind of leave in Leave set-up first."
+msgstr "Trước tiên hãy thêm một loại nghỉ phép trong Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Add a late rule for each group."
+msgstr "Thêm quy định đi muộn cho từng nhóm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Add an extra HR check"
+msgstr "Thêm bước kiểm tra của nhân sự"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add another"
+msgstr "Thêm mục khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Add at least one shift."
+msgstr "Thêm ít nhất một ca làm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Add each shift once. Later questions will use these names."
+msgstr "Chỉ thêm mỗi ca một lần. Các câu hỏi sau sẽ dùng những tên này."
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "After"
+msgstr "Sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "All kinds of leave"
+msgstr "Mọi loại nghỉ phép"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Already set this way"
+msgstr "Đã được thiết lập như vậy"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Applies to"
+msgstr "Áp dụng cho"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Approval"
+msgstr "Phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "As it is now"
+msgstr "Như hiện tại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask the client to answer this question again."
+msgstr "Yêu cầu khách hàng trả lời lại câu hỏi này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask the client to confirm this answer first."
+msgstr "Yêu cầu khách hàng xác nhận câu trả lời này trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask the client to confirm this change first."
+msgstr "Yêu cầu khách hàng xác nhận thay đổi này trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Build a working week with at least one shift in Workforce first."
+msgstr "Trước tiên, hãy lập tuần làm việc có ít nhất một ca trong Nhân sự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Change my answer"
+msgstr "Thay đổi câu trả lời của tôi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Changed"
+msgstr "Đã thay đổi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Check draft"
+msgstr "Kiểm tra bản nháp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Check the company route in Approvals."
+msgstr "Kiểm tra quy trình của công ty trong Phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Check the last minute."
+msgstr "Kiểm tra phút cuối."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Check the shifts and try again."
+msgstr "Kiểm tra các ca làm rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Check the working days in the company calendar."
+msgstr "Kiểm tra ngày làm việc trong lịch công ty."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Check this kind of leave in Leave set-up first."
+msgstr "Trước tiên, kiểm tra loại nghỉ này trong Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose Everyone or enter the rules for each group."
+msgstr "Chọn Mọi người hoặc nhập quy định cho từng nhóm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose a kind of leave covered by this answer."
+msgstr "Chọn một loại nghỉ phép thuộc câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose a kind of leave."
+msgstr "Chọn một loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose a staff group."
+msgstr "Chọn một nhóm nhân viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Choose an answer and try again."
+msgstr "Chọn một câu trả lời rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose each approver only once."
+msgstr "Chỉ chọn mỗi người phê duyệt một lần."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose each step."
+msgstr "Chọn từng bước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose how much time to take off."
+msgstr "Chọn thời gian cần trừ."
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Choose one"
+msgstr "Chọn một mục"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Choose one answer at a time."
+msgstr "Chọn từng câu trả lời một."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose one or more kinds of leave for this company."
+msgstr "Chọn một hoặc nhiều loại nghỉ phép của công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose up to %(count)s approval steps."
+msgstr "Chọn tối đa %(count)s bước phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Choose what your company does."
+msgstr "Chọn cách công ty bạn thực hiện."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose when people get paid."
+msgstr "Chọn ngày trả lương cho nhân viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose whether time is taken off."
+msgstr "Chọn có trừ thời gian hay không."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose whether to pay the missed minutes."
+msgstr "Chọn có trả lương cho số phút đi muộn hay không."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose who approves each step."
+msgstr "Chọn người phê duyệt từng bước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose who approves leave or choose No approval."
+msgstr "Chọn người duyệt nghỉ phép hoặc chọn Không cần phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose who approves leave."
+msgstr "Chọn người phê duyệt nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose who is asking."
+msgstr "Chọn người xin nghỉ."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Confirm and save to settings"
+msgstr "Xác nhận và lưu vào cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Days of leave"
+msgstr "Số ngày nghỉ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Do not pay the missed minutes"
+msgstr "Không trả lương cho số phút đi muộn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Draft for your administrator"
+msgstr "Bản nháp cho quản trị viên của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Draft · needs your check"
+msgstr "Bản nháp · cần bạn kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Draft · not in the settings yet"
+msgstr "Bản nháp · chưa có trong cài đặt"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Drafts that need your check"
+msgstr "Các bản nháp cần bạn kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Enter a day from 1 to 31."
+msgstr "Nhập một ngày từ 1 đến 31."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Enter at least one day."
+msgstr "Nhập ít nhất một ngày."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Enter the first minute, starting at 1."
+msgstr "Nhập phút đầu tiên, bắt đầu từ 1."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Enter the hours taken off in quarter hours."
+msgstr "Nhập số giờ bị trừ theo đơn vị 15 phút."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Enter the number of minutes late."
+msgstr "Nhập số phút đi muộn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Enter the unpaid break in whole minutes."
+msgstr "Nhập thời gian nghỉ không lương bằng số phút nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Extra hours taken off"
+msgstr "Số giờ bị trừ thêm"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Find a person"
+msgstr "Tìm một người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Find people"
+msgstr "Tìm nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "From minutes late"
+msgstr "Từ số phút đi muộn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Give the shift a name."
+msgstr "Đặt tên cho ca làm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "HR also checks leave longer than %(days)s days"
+msgstr "Nhân sự cũng kiểm tra kỳ nghỉ dài hơn %(days)s ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "HR also checks leave longer than this many days"
+msgstr "Nhân sự cũng kiểm tra kỳ nghỉ dài hơn số ngày này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Help with this question"
+msgstr "Trợ giúp cho câu hỏi này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "How many minutes are unpaid? Enter 0 for no unpaid break."
+msgstr "Bao nhiêu phút không được trả lương? Nhập 0 nếu không có giờ nghỉ không lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "How much time is taken off?"
+msgstr "Trừ bao nhiêu thời gian?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "If that day is not a working day, pay is on the previous working day."
+msgstr "Nếu ngày đó không phải ngày làm việc, lương được trả vào ngày làm việc trước đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "In shorter months, use the last day of the month."
+msgstr "Trong tháng ngắn hơn, dùng ngày cuối tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Is any time taken off their pay when someone is late?"
+msgstr "Có trừ thời gian tính lương khi ai đó đi muộn không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Is this right?"
+msgstr "Thông tin này đúng không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Keep the current rule"
+msgstr "Giữ quy định hiện tại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Kind of leave"
+msgstr "Loại nghỉ phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Last working day"
+msgstr "Ngày làm việc cuối cùng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Late arrival"
+msgstr "Đi muộn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Leave the last end minute empty for “or more”."
+msgstr "Để trống phút kết thúc cuối cùng để áp dụng cho “hoặc hơn”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Leave will be approved at once without a check. Is that right?"
+msgstr "Nghỉ phép sẽ được duyệt ngay mà không cần kiểm tra. Có đúng không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Linh clocks in at %(arrival)s, 12 minutes late, and leaves at %(end)s. %(rule)s Paid time is %(hours)s hours."
+msgstr "Linh chấm công vào lúc %(arrival)s, muộn 12 phút, và ra lúc %(end)s. %(rule)s Thời gian được trả lương là %(hours)s giờ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Long leave"
+msgstr "Nghỉ dài ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Next three pay dates — %(dates)s"
+msgstr "Ba ngày trả lương tiếp theo — %(dates)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No approval"
+msgstr "Không cần phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No extra HR check"
+msgstr "Không cần nhân sự kiểm tra thêm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No extra HR check for long leave"
+msgstr "Không cần nhân sự kiểm tra thêm khi nghỉ dài ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No extra time is taken off."
+msgstr "Không trừ thêm thời gian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No main path"
+msgstr "Chưa có quy trình chính"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No shifts"
+msgstr "Chưa có ca làm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No. We only keep a record"
+msgstr "Không. Chúng tôi chỉ ghi nhận"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "None of these fit"
+msgstr "Không mục nào phù hợp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "None. Approved at once"
+msgstr "Không có. Duyệt ngay"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Nothing was saved. Expected %(expected)s. Found %(found)s."
+msgstr "Chưa lưu gì. Dự kiến %(expected)s. Thực tế %(found)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "One more thing"
+msgstr "Thêm một điều nữa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Only enter a day for a fixed payday."
+msgstr "Chỉ nhập ngày khi ngày trả lương cố định."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Only one person will approve leave. Is that right?"
+msgstr "Chỉ một người sẽ duyệt nghỉ phép. Có đúng không?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Open in settings"
+msgstr "Mở trong cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Or tell us in your own words"
+msgstr "Hoặc kể bằng lời của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Pay the missed minutes"
+msgstr "Trả lương cho số phút đi muộn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Pay the missed minutes and keep the late-arrival record"
+msgstr "Trả lương cho số phút đi muộn và lưu lại việc đi muộn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Payday"
+msgstr "Ngày trả lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Payroll › Set up pay › Calendar"
+msgstr "Tính lương › Thiết lập lương › Lịch"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Pick one or more."
+msgstr "Chọn một hoặc nhiều mục."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Pick the rule you use each month."
+msgstr "Chọn quy định bạn dùng mỗi tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Please answer this question again."
+msgstr "Vui lòng trả lời lại câu hỏi này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Remove"
+msgstr "Xóa"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Run it"
+msgstr "Chạy thử"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Save the ones I ticked to settings"
+msgstr "Lưu những mục tôi đã chọn vào cài đặt"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Saved and read back"
+msgstr "Đã lưu và đọc lại để kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Saved in settings"
+msgstr "Đã lưu trong cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Second last working day"
+msgstr "Ngày làm việc áp chót"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "See the draft"
+msgstr "Xem bản nháp"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Send back to the client"
+msgstr "Gửi lại cho khách hàng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Send this request to our administrator"
+msgstr "Gửi yêu cầu này cho quản trị viên của chúng tôi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Sent to your administrator"
+msgstr "Đã gửi cho quản trị viên của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Sent to your administrator. You can still answer this question."
+msgstr "Đã gửi cho quản trị viên của bạn. Bạn vẫn có thể trả lời câu hỏi này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Shifts you did not list stay as they are."
+msgstr "Các ca bạn không liệt kê vẫn giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Should HR also check longer leave?"
+msgstr "Nhân sự có cần kiểm tra thêm kỳ nghỉ dài hơn không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Some groups have their own approval steps. Check those exceptions in Leave set-up first."
+msgstr "Một số nhóm có các bước phê duyệt riêng. Trước tiên, kiểm tra các ngoại lệ đó trong Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Some shifts have the same name. Give each shift a different name in Workforce first."
+msgstr "Một số ca trùng tên. Trước tiên, đặt tên khác nhau cho từng ca trong Nhân sự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Someone arrives %(minutes)s minutes late."
+msgstr "Một người đến muộn %(minutes)s phút."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Someone arrives one minute late."
+msgstr "Một người đến muộn một phút."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Staff group"
+msgstr "Nhóm nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Start with the first person. If someone else checks it next, include them too."
+msgstr "Bắt đầu với người đầu tiên. Nếu có người khác kiểm tra tiếp, hãy thêm họ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Step %(number)s"
+msgstr "Bước %(number)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Submit"
+msgstr "Gửi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Take off %(hours)s extra hours."
+msgstr "Trừ thêm %(hours)s giờ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Tell us in your own words first."
+msgstr "Trước tiên hãy kể bằng lời của bạn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Tell us what should happen instead."
+msgstr "Cho chúng tôi biết điều gì nên xảy ra thay thế."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "That step is skipped and the HR team is asked instead."
+msgstr "Bước đó được bỏ qua và yêu cầu được gửi đến bộ phận nhân sự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "The current setting cannot be shown reliably. You cannot undo this change here."
+msgstr "Không thể hiển thị chính xác cài đặt hiện tại. Bạn không thể hoàn tác thay đổi này ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "The earlier value could not be restored. Nothing was changed."
+msgstr "Không thể khôi phục giá trị trước đó. Không có gì thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "The missed minutes are paid."
+msgstr "Số phút đi muộn được trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "The missed minutes are unpaid."
+msgstr "Số phút đi muộn không được trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "There is more than one draft pay scheme. Keep just one draft in Set up pay first."
+msgstr "Có nhiều hơn một bản nháp phương án lương. Trước tiên chỉ giữ lại một bản nháp trong Thiết lập lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "There is no draft pay scheme. Start one in Set up pay first."
+msgstr "Chưa có bản nháp phương án lương. Trước tiên hãy tạo một bản trong Thiết lập lương."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "These drafts need your attention before saving."
+msgstr "Các bản nháp này cần bạn kiểm tra trước khi lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "These leave steps cannot be used for other requests."
+msgstr "Không thể dùng các bước phê duyệt nghỉ phép này cho yêu cầu khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "These paths cannot be shown as one answer. You cannot undo this change here."
+msgstr "Không thể hiển thị các quy trình này trong một câu trả lời. Bạn không thể hoàn tác thay đổi này ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This applies to every kind of leave."
+msgstr "Điều này áp dụng cho mọi loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "This change cannot be undone here. Open it in settings to make changes."
+msgstr "Không thể hoàn tác thay đổi này ở đây. Mở trong cài đặt để thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "This change was undone."
+msgstr "Đã hoàn tác thay đổi này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This needs approval paths. Turn on Use approval paths in Leave set-up › Who approves, then come back."
+msgstr "Cần có quy trình phê duyệt. Bật Sử dụng quy trình phê duyệt trong Thiết lập nghỉ phép › Người phê duyệt, rồi quay lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "This one needs a person"
+msgstr "Mục này cần người xem xét"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This scheme already has payslips. Choose a draft without payslips in Set up pay."
+msgstr "Phương án này đã có phiếu lương. Chọn bản nháp chưa có phiếu lương trong Thiết lập lương."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "This setting has been changed since. Open it in settings to change it."
+msgstr "Cài đặt này đã được thay đổi kể từ đó. Mở trong cài đặt để thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This setting is not available. Ask your administrator to set it up first."
+msgstr "Cài đặt này chưa có. Yêu cầu quản trị viên thiết lập trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This would change approval for another company too. Review shared leave in Leave set-up."
+msgstr "Việc này cũng sẽ thay đổi phê duyệt ở công ty khác. Kiểm tra loại nghỉ dùng chung trong Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "To minutes late"
+msgstr "Đến số phút đi muộn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Try an example"
+msgstr "Thử một ví dụ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Two levels"
+msgstr "Hai cấp"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Undo this change"
+msgstr "Hoàn tác thay đổi này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "View saved answer"
+msgstr "Xem câu trả lời đã lưu"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "What the client said"
+msgstr "Lời của khách hàng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "What to show"
+msgstr "Nội dung hiển thị"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Which day"
+msgstr "Ngày nào"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Which day?"
+msgstr "Ngày nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Which kinds of leave follow this rule?"
+msgstr "Những loại nghỉ phép nào theo quy định này?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Who approves, in order?"
+msgstr "Ai phê duyệt, theo thứ tự nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Who is asking?"
+msgstr "Ai đang xin nghỉ?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Who should approve a leave request?"
+msgstr "Ai nên phê duyệt đơn xin nghỉ?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "With the draft"
+msgstr "Có bản nháp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Workforce › Settings › Leave set-up › Who approves"
+msgstr "Nhân sự › Cài đặt › Thiết lập nghỉ phép › Người phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Workforce › Settings › Workforce setup › Late and overtime rules"
+msgstr "Nhân sự › Cài đặt › Thiết lập nhân sự › Quy định đi muộn và làm thêm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Workforce › Settings › Workforce setup › Shifts"
+msgstr "Nhân sự › Cài đặt › Thiết lập nhân sự › Ca làm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Yes, take off time in steps"
+msgstr "Có, trừ thời gian theo từng mức"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Yes, that's right"
+msgstr "Vâng, đúng rồi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "You cannot undo this change here."
+msgstr "Bạn không thể hoàn tác thay đổi này ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "You confirmed"
+msgstr "Bạn đã xác nhận"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "You said “%s”. Pick the closest one."
+msgstr "Bạn nói “%s”. Hãy chọn mục gần đúng nhất."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Your answers so far"
+msgstr "Các câu trả lời của bạn đến nay"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "No people found."
+msgstr "Không tìm thấy người nào."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Changing"
+msgstr "Đang thay đổi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Checking…"
+msgstr "Đang kiểm tra…"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Select all settings and drafts"
+msgstr "Chọn tất cả cài đặt và bản nháp"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "This example saves nothing."
+msgstr "Ví dụ này không lưu gì."
+
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "From your documents"
+msgstr "Từ tài liệu của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Read attached files"
+msgstr "Đọc tệp đính kèm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Remove row %s"
+msgstr "Xóa dòng %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Use this"
+msgstr "Dùng nội dung này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "%s saved, %s not saved"
+msgstr "Đã lưu %s, chưa lưu %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Check the proposed values, then select the settings to update. Drafts need your approval first."
+msgstr "Kiểm tra các giá trị đề xuất rồi chọn cài đặt cần cập nhật. Bản nháp cần bạn phê duyệt trước."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Clear selection"
+msgstr "Bỏ chọn tất cả"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Could not save"
+msgstr "Không thể lưu"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Current"
+msgstr "Hiện tại"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "No settings selected"
+msgstr "Chưa chọn cài đặt nào"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Open question"
+msgstr "Mở câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Proposed"
+msgstr "Đề xuất"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Review requirements"
+msgstr "Kiểm tra yêu cầu"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Select all ready settings"
+msgstr "Chọn tất cả cài đặt đã sẵn sàng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Select settings that are ready to update."
+msgstr "Chọn các cài đặt đã sẵn sàng để cập nhật."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Select settings to update"
+msgstr "Chọn cài đặt cần cập nhật"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(time)s, %(minutes)s minutes unpaid break"
+msgstr "%(time)s, %(minutes)s phút nghỉ không lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Added automatically: no extra time is taken off. The missed minutes are unpaid."
+msgstr "Được thêm tự động: không trừ thêm thời gian. Số phút đi muộn không được trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose the last or second last working day, or a fixed day of the month."
+msgstr "Chọn ngày làm việc cuối cùng, áp chót hoặc ngày cố định trong tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Choose the last working day, the second last working day, or a fixed day each month."
+msgstr "Chọn ngày làm việc cuối cùng, ngày làm việc áp chót hoặc một ngày cố định mỗi tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "If a fixed payday is not a working day, pay is on the previous working day."
+msgstr "Nếu ngày trả lương cố định không phải ngày làm việc, lương được trả vào ngày làm việc trước đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No late-arrival rules have been set yet."
+msgstr "Chưa thiết lập quy định đi muộn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Not set yet"
+msgstr "Chưa thiết lập"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Pick the one that fits, or build your own."
+msgstr "Chọn mục phù hợp hoặc tự tạo quy trình của bạn."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Settings from the set-up"
+msgstr "Cài đặt từ phiếu thiết lập"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "View answer"
+msgstr "Xem câu trả lời"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "You need Attendance manager access to change Workforce settings."
+msgstr "Bạn cần quyền quản lý chấm công để thay đổi cài đặt Nhân sự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "You need Attendance manager access to save late-arrival rules."
+msgstr "Bạn cần quyền quản lý chấm công để lưu quy định đi muộn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "You need Attendance manager access to save shifts."
+msgstr "Bạn cần quyền quản lý chấm công để lưu ca làm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "You need Attendance manager access to undo shifts."
+msgstr "Bạn cần quyền quản lý chấm công để hoàn tác ca làm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "You need Payroll configuration manager access to save the pay calendar."
+msgstr "Bạn cần quyền quản lý cấu hình tính lương để lưu lịch trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "You need Time Off manager access to save leave approval paths."
+msgstr "Bạn cần quyền quản lý nghỉ phép để lưu quy trình phê duyệt nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "You need permission to set up and publish routes in Approvals."
+msgstr "Bạn cần quyền thiết lập và công bố quy trình trong Phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Before this change"
+msgstr "Trước thay đổi này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "In settings now"
+msgstr "Hiện có trong cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Keep my answer"
+msgstr "Giữ câu trả lời của tôi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Approver"
+msgstr "Người phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Question %(number)s of %(total)s in %(area)s"
+msgstr "Câu hỏi %(number)s trên %(total)s trong %(area)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Choose Change my answer first."
+msgstr "Trước tiên hãy chọn Thay đổi câu trả lời của tôi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "%(reason)s Open %(title)s to fix it."
+msgstr "%(reason)s Mở %(title)s để khắc phục."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "There is no draft pay scheme."
+msgstr "Chưa có bảng lương nháp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "There is more than one draft pay scheme. Keep just one draft."
+msgstr "Có nhiều hơn một bảng lương nháp. Chỉ giữ lại một bản nháp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This scheme already has payslips. Choose a draft without payslips."
+msgstr "Bảng lương này đã có phiếu lương. Chọn bản nháp chưa có phiếu lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Some shifts have the same name. Give each shift a different name."
+msgstr "Một số ca làm việc trùng tên. Đặt tên khác nhau cho từng ca."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "A working week with at least one shift is needed."
+msgstr "Cần có tuần làm việc với ít nhất một ca."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This company uses more than one set of rules."
+msgstr "Công ty này sử dụng nhiều bộ quy tắc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Finish the current draft before confirming new rules."
+msgstr "Hoàn tất bản nháp hiện tại trước khi xác nhận quy tắc mới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "No company route is set for this request."
+msgstr "Chưa thiết lập quy trình của công ty cho yêu cầu này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "There is an unfinished draft."
+msgstr "Có bản nháp chưa hoàn tất."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This route is shared with other requests."
+msgstr "Quy trình này được dùng chung với các yêu cầu khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This needs approval paths. Turn on Use approval paths in Who approves."
+msgstr ""
+"Cần có luồng phê duyệt. Bật Sử dụng luồng phê duyệt trong mục Ai phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Add a kind of leave."
+msgstr "Thêm một loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Some groups have their own approval steps. Check those exceptions."
+msgstr ""
+"Một số nhóm có các bước phê duyệt riêng. Kiểm tra các trường hợp ngoại lệ "
+"đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid ""
+"This would change approval for another company too. Check shared leave."
+msgstr ""
+"Thao tác này cũng sẽ thay đổi cách phê duyệt của công ty khác. Kiểm tra chế "
+"độ nghỉ phép dùng chung."
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_answer_edit
+msgid "Unconfirmed change to a client answer"
+msgstr "Thay đổi câu trả lời chưa xác nhận"
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_answer_edit_once
+msgid "Only one pending change per person and answer."
+msgstr "Mỗi người chỉ có một thay đổi chưa xác nhận cho mỗi câu trả lời."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__base_revision
+msgid "Base Revision"
+msgstr "Lần sửa gốc"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__guided_input
+msgid "Guided Input"
+msgstr "Nội dung nhập theo hướng dẫn"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__clarification
+msgid "Clarification"
+msgstr "Giải thích thêm"
+
+#. module: pb_client_setup
+#: model:ir.rule,name:pb_client_setup.answer_edit_company
+msgid "Pending answer changes in your companies"
+msgstr "Các thay đổi câu trả lời đang chờ trong công ty của bạn"

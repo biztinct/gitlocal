@@ -27,6 +27,64 @@ class ClientAnswers(http.Controller):
     def _response(self, values, status=200):
         return request.make_json_response(values, status=status, headers=[('Cache-Control', 'no-store')])
 
+    def _pack_labels(self):
+        return {
+            'words': request.env._('Or tell us in your own words'),
+            'submit': request.env._('Submit'),
+            'none': request.env._('None of these fit'),
+            'change': request.env._('Change my answer'),
+            'keep': request.env._('Keep my answer'),
+            'approver': request.env._('Approver'),
+            'follow': request.env._('One more thing'),
+            'steer': request.env._('You said “%s”. Pick the closest one.'),
+            'edit': request.env._('Edit'),
+            'add': request.env._('Add another'),
+            'remove': request.env._('Remove'),
+            'remove_row': request.env._('Remove row %s'),
+            'pick': request.env._('Choose one'),
+            'before': request.env._('Before'),
+            'after': request.env._('After'),
+            'your_answer': request.env._('Your answer'),
+            'review': request.env._('Is this right?'),
+            'confirm': request.env._("Yes, that's right"),
+            'person': request.env._('This one needs a person'),
+            'send': request.env._('Send this request to our administrator'),
+            'sent': request.env._('Sent to your administrator. You can still answer this question.'),
+            'confirmed': request.env._('You confirmed'),
+            'draft': request.env._('Draft for your administrator'),
+            'saved': request.env._('Saved in settings'),
+            'see': request.env._('See the draft'),
+            'lead': request.env._('Choose what your company does.'),
+            'answers': request.env._('Your answers so far'),
+            'help': request.env._('Help with this question'),
+            'documents': request.env._('From your documents'),
+            'use': request.env._('Use this'),
+            'attach': request.env._('Attach a file'),
+            'read_files': request.env._('Read attached files'),
+        }
+
+    def _answer_summary(self, row, plan, person):
+        if row.state not in ('answered', 'talk'):
+            return False
+        question = row.question_id
+        pack = question._pack()
+        if pack:
+            value = pack.read_answer(row.value or {})
+            added = pack.added_bands(row.value or {}, value, (row.guided_input or {}).get('auto_bands'))
+            lines = (pack.client_lines(value, plan.company_id, added) if not pack.validate(value)
+                     else pack.client_partial_lines(value) if row.value else [])
+        else:
+            lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
+        if not lines and row.clarification:
+            lines = [('', row.clarification)]
+        editable = (not plan._is_live() and not (person and plan.mode == 'analyst' and row.delegated_to != person)
+                    and not (row.delegated_to and row.delegated_to != person))
+        href = '/client-setup/answers?question=%s' % question.id
+        if editable and pack:
+            href += '#cs-edit-answer'
+        return {'id': question.id, 'name': question.name, 'lines': lines, 'state': row.state,
+                'href': href, 'edit_label': request.env._('Edit') if editable else request.env._('View answer')}
+
     @http.route('/client-setup/answers', type='http', auth='user', methods=['GET'], sitemap=False)
     def answers(self, question=None):
         return self._render_answers(question)
@@ -47,26 +105,34 @@ class ClientAnswers(http.Controller):
             entries = []
             for q in questions.filtered(lambda q: q.area_id == area).sorted('sequence'):
                 saved = by_question.get(q.id)
+                q_pack = q._pack()
+                detail, example = q_pack.client_help() if q_pack else (q.detail, q.example)
                 entries.append({'id': q.id, 'name': q.name, 'state': saved.state if saved else 'open',
-                                'status': progress[q.id]['label'] if progress else self._status(q, saved), 'example': q.example, 'detail': q.detail})
+                                'status': progress[q.id]['label'] if progress else self._status(q, saved), 'example': example, 'detail': detail})
             answered = sum(progress[e['id']]['status'] in ('done', 'answered', 'pending') if progress
                            else e['state'] == 'answered' for e in entries)
             counts = (request.env._('%(done)s of %(total)s answered', done=answered, total=len(entries))
                       if answered else request.env._('%(count)s questions', count=len(entries)))
             rail.append({'name': area.name, 'icon': theme_icons.get(area.icon, area.icon),
                          'entries': entries, 'counts': counts})
+        position = ''
+        for topic in rail:
+            for index, entry in enumerate(topic['entries'], 1):
+                if entry['id'] == current.id:
+                    position = request.env._('Question %(number)s of %(total)s in %(area)s',
+                                             number=index, total=len(topic['entries']), area=topic['name'])
         languages = plan.env['res.lang'].search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
         own_words = questions.filtered(lambda q: q.bank_key == 'IN-16')
-        data = {'journey': plan._journey('answers', person), 'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'current': current, 'answer': answer,
+        data = {'journey': plan._journey('answers', person), 'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'question_position': position, 'current': current, 'answer': answer,
                 'lang': request.env.lang, 'languages': languages, 'live': plan._is_live(),
                 'admin': not person and request.env.user.has_group('base.group_system'),
                 'locked': plan._is_live() or bool(person and plan.mode == 'analyst' and answer.delegated_to != person) or bool(answer.delegated_to and answer.delegated_to != person),
                 'with_colleague': bool(answer.delegated_to and answer.delegated_to != person),
                 'colleagues': [(p.id, p.name) for p in plan.contact_ids if p != person] if not answer.delegated_to else [],
                 'help_keys': ','.join(str(q.id) for q in questions), 'reader_id': request.env.uid,
-                'understood': [{'id': row.question_id.id, 'text': row.question_id._summary(row.value or {}) or row.question_id.name, 'state': row.state} for row in rows
+                'understood': [self._answer_summary(row, plan, person) for row in rows.sorted(lambda row: row.question_id.sequence)
                                if row.state in ('answered', 'talk')],
-                'files': answer.file_ids if answer else [], 'choices': [], 'columns': [], 'rows': [],
+                'files': answer.file_ids if answer else [], 'pack': False, 'pack_view': False, 'pack_readonly': False, 'choices': [], 'columns': [], 'rows': [],
                 'outcomes': [(k, request.env._(v)) for k, v in LATE],
                 'steps': [(k, request.env._(v)) for k, v in APPROVERS]}
         prior = answer.prior_answer_id if answer and answer.passed_by.id == request.env.uid else None
@@ -100,13 +166,28 @@ class ClientAnswers(http.Controller):
                                  for q in path_questions.sorted('sequence') if q != current]
             at = ids.index(current.id)
             value = answer.value or {} if answer else {}
+            pack = current._pack()
+            if pack and value:
+                editable = pack.read_answer(value)
+                if not editable and pack.validate(value):
+                    data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], pack.previous_text(value))))
+                value = editable
             data.update(value=value, columns=current._columns(), choices=current._choices(),
                         audiences=current._audiences(), previous=ids[at - 1] if at else False,
                         following=ids[at + 1] if at + 1 < len(ids) else False, rows=value.get('rows', []),
                         worked=plan._worked_example(current, by_question))
-            if not answer and current.editor == 'shifts':
-                data['rows'] = [{'name': request.env._('Day'), 'start': '07:30', 'end': '16:30', 'break': '60'},
-                                {'name': request.env._('Night'), 'start': '19:30', 'end': '04:30', 'break': '60'}]
+            if pack:
+                data['pack'] = pack.name
+                data['pack_help'] = pack.client_help()
+                data['pack_labels'] = self._pack_labels()
+                data['pack_labels_json'] = json.dumps(data['pack_labels'], ensure_ascii=False)
+                if answer.state != 'skipped' and not data['with_colleague']:
+                    view = plan._pack_client_view(current, answer, include_edit=not data['locked'])
+                    if data['locked']:
+                        data['pack_readonly'] = view
+                    else:
+                        view['suggestions'] = plan._pack_document_suggestions(current, person)
+                        data['pack_view'] = json.dumps(view, ensure_ascii=False)
         if progress and current:
             info = progress[current.id]
             admin = data['admin']
@@ -147,6 +228,8 @@ class ClientAnswers(http.Controller):
             return request.env._('Not answered')
         labels = {'talk': request.env._('1 to talk through'), 'passed': request.env._('With a colleague'),
                   'skipped': request.env._('Not relevant, skipped'), 'open': request.env._('Not answered')}
+        if answer.state == 'open' and question._pack() and answer._pack_request_sent():
+            return request.env._('Sent to your administrator')
         if answer.state in labels:
             return labels[answer.state]
         words = question._summary(answer.value or {})
@@ -166,12 +249,21 @@ class ClientAnswers(http.Controller):
                 if action == 'copy_leave':
                     service._copy_leave_steps(self._integer(question), self._integer(revision))
                     return self._response({'reload': True})
-                row = service._save_answer(self._integer(question), self._integer(revision), action, value)
+                row = (service._change_pack_answer(self._integer(question), self._integer(revision), action, value)
+                       if action.startswith('pack_') else
+                       service._save_answer(self._integer(question), self._integer(revision), action, value))
                 plan, person, questions, q, current = service._answer_for(row.question_id.id)
                 visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
+                if action.startswith('pack_'):
+                    view = plan._pack_client_view(q, row)
+                    view['suggestions'] = plan._pack_document_suggestions(q, person)
+                    return self._response({'revision': row.revision, 'status': self._status(q, row),
+                                           'state': row.state, 'pack_view': view,
+                                           'summary': q._summary(row.value) if row.state == 'answered' else '',
+                                           'summary_item': self._answer_summary(row, plan, person)})
                 return self._response({'revision': row.revision, 'gap': q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
                                        'summary': (q._summary(row.value or {}) or q.name) if row.state in ('answered', 'talk') else '',
-                                       'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
+                                       'summary_item': self._answer_summary(row, plan, person), 'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
         except AccessError:
             raise Forbidden() from None
         except UserError as error:
