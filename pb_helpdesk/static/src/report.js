@@ -1,5 +1,15 @@
 /** @odoo-module **/
-export function openDesk(url, path, onUnavailable) {
+/**
+ * Open Add Ticket over the current screen.
+ * `prefill` is optional. Without it the form opens empty, as always.
+ *   {text, payai: {case_id, record, found, tried: [text], conversation: [{who, text}]},
+ *    pictures: [{blob, label, note}]}
+ * After a ticket is saved the frame posts {type: "pb-desk-created", case_id, reference, reply}
+ * to this window, while the frame is still open. Before using it, check BOTH
+ *   event.origin === window.location.origin
+ *   event.source === frame.contentWindow, with frame = document.querySelector(".pbd-frame")
+ */
+export function openDesk(url, path, onUnavailable, prefill) {
     if (document.querySelector(".pbd-frame")) return;
     const frame = document.createElement("iframe");
     frame.className = "pbd-frame";
@@ -11,6 +21,8 @@ export function openDesk(url, path, onUnavailable) {
     frame.dataset.navigation = labels.map(label => label.slice(0, 120)).join(" › ").slice(0, 500);
     frame.setAttribute("data-html2canvas-ignore", "true");
     frame.allow = "display-capture 'self'";
+    // Pictures travel as Blobs in memory. The page policy blocks data: requests in the frame.
+    if (prefill) frame.prefill = prefill;
     frame.src = url;
     const restore = document.activeElement;
     const close = () => {

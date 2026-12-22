@@ -4,6 +4,7 @@ No generic model ACLs or ir.attachment download tokens. Both clients and
 platform agents go through the same explicit operation and file checks.
 """
 import base64
+import html
 import io
 import re
 import time
@@ -36,6 +37,52 @@ def text(value, limit=8000):
     if not isinstance(value, str) or not value.strip() or len(value) > limit or '\x00' in value:
         raise UserError('Enter text up to %d characters.' % limit)
     return value.strip()
+
+
+def plain(value, limit=600):
+    """One line of plain text. Cuts what is too long and never raises."""
+    if type(value) is int:
+        value = str(value)
+    if not isinstance(value, str):
+        return ''
+    # Cut first so a very long value cannot make the patterns below slow.
+    value = html.unescape(value[:limit * 10])
+    # The database refuses null characters and half characters in JSON. They go
+    # first: taken out later, they could leave a whole tag behind.
+    value = re.sub(r'[\x00-\x08\x0e-\x1f\x7f\ud800-\udfff]', '', value)
+    before = None
+    while before != value:
+        before = value
+        # Nothing after the last > can be a closed tag. Skipping it keeps this fast.
+        head, end, tail = value.rpartition('>')
+        value = re.sub(r'<[/!?a-z][^>]*>', ' ', head + end, flags=re.I) + tail
+    # What is left has no closing mark. A space stops it from being a tag.
+    value = re.sub(r'<(?=[/!?a-z])', '< ', value, flags=re.I)
+    return ' '.join(value.split())[:limit].strip()
+
+
+def lines(value, limit):
+    """The newest lines of a list, as plain text. A chat line may name its speaker."""
+    result = []
+    for item in value[-limit:] if isinstance(value, list) else []:
+        if isinstance(item, dict):
+            who, said = plain(item.get('who'), 80), plain(item.get('text'))
+            item = f'{who}: {said}' if who and said else said
+        item = plain(item)
+        if item:
+            result.append(item)
+    return result
+
+
+def payai_notes(value):
+    """What PayAI Desk found, for the ticket. Anything unexpected is dropped."""
+    if not isinstance(value, dict):
+        return {}
+    notes = {key: plain(value.get(key)) for key in ('record', 'found')}
+    notes.update(tried=lines(value.get('tried'), 20), conversation=lines(value.get('conversation'), 30))
+    notes = {key: item for key, item in notes.items() if item}
+    case = plain(value.get('case_id'), 40)
+    return dict(notes, case_id=case) if notes and case else notes
 
 
 class Policy(models.Model):
@@ -73,8 +120,8 @@ class File(models.Model):
     content = fields.Binary(required=True, attachment=False)
 
     @api.model
-    def _attach(self, ticket, files, internal):
-        require(isinstance(files, list) and len(files) <= 2)
+    def _attach(self, ticket, files, internal, limit=2):
+        require(isinstance(files, list) and len(files) <= limit)
         result = []
         for item in files:
             name = re.sub(r'[/\\\x00-\x1f]', '_', text(item['name'], 200))
@@ -306,7 +353,7 @@ class Desk(models.AbstractModel):
                                 due=now + MINUTES[p] * 60000, score=0)
                     ticket = tickets.create(dict(company_id=company.id, requester_id=person.id,
                         subject=text(row['title'], 120), receipt=key, details=dict(info, msgs=[])))
-                    message = self._message(env, ticket, row, now, False, team)
+                    message = self._message(env, ticket, row, now, False, team, 4)
                     if 'context' in message:
                         info['context'] = message.pop('context')
                     info['msgs'].append(message)
@@ -331,10 +378,10 @@ class Desk(models.AbstractModel):
         require(person and person.id != SUPERUSER_ID and env['pb.desk']._rights(person, company)['raiseTicket'])
         return person
 
-    def _message(self, env, ticket, payload, now, staff, team):
+    def _message(self, env, ticket, payload, now, staff, team, limit=2):
         internal = staff and payload.get('note') is True
         message = dict(at=now, text=text(payload['body']), by=int(staff), note=internal,
-                       files=env['pb.desk.file'].sudo()._attach(ticket, payload.get('files', []), internal))
+                       files=env['pb.desk.file'].sudo()._attach(ticket, payload.get('files', []), internal, limit))
         if team:
             message['actor'] = self.env.uid
         if staff:
@@ -345,6 +392,9 @@ class Desk(models.AbstractModel):
                 reporter=self.env.user.name, company=ticket.company_id.name, at=now)
             if ctx.get('navigation'):
                 message['context']['navigation'] = text(ctx['navigation'], 500)
+            notes = payai_notes(ctx.get('payai'))
+            if notes:
+                message['context']['payai'] = notes
         return message
 
     def _update(self, env, company, ticket, team, payload):

@@ -1,8 +1,15 @@
 """Run on a neutralised database. All test records roll back."""
+import base64
+import io
+import json
+import re
+from pathlib import Path
 from uuid import uuid4
 
+from PIL import Image
+
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import BaseCase, HttpCase, TransactionCase, tagged
 from odoo.tests.common import new_test_user
 
 from ..desk import DEFAULT
@@ -140,3 +147,126 @@ class TestDesk(TransactionCase):
         with self.assertRaises(UserError), self.env.cr.savepoint():
             self.lead._perform(False, row)
         self.assertFalse(self.env['pb.desk.ticket'].search([('requester_id', '=', self.lead.env.uid)]))
+
+    def picture(self, name='1. This screen.jpg'):
+        raw = io.BytesIO()
+        Image.new('RGB', (40, 30), 'white').save(raw, 'JPEG')
+        return dict(name=name, url='data:image/jpeg;base64,' + base64.b64encode(raw.getvalue()).decode())
+
+    def saved(self, ref):
+        return self.env['pb.desk.ticket'].browse(ref).details
+
+    def test_four_files_on_the_first_message_only(self):
+        data = self.request_data()
+        data['rows'][0]['files'] = [self.picture(f'{n}. Picture.jpg') for n in range(1, 5)]
+        ref, = self.lead._perform(False, data)['ids']
+        files = self.saved(ref)['msgs'][0]['files']
+        self.assertEqual([f['name'][0] for f in files], ['1', '2', '3', '4'])
+        self.assertTrue(all(f['image'] for f in files))
+        many = self.request_data()
+        many['rows'][0]['files'] = [self.picture()] * 5
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            self.lead._perform(False, many)
+        for op in ('reply', 'append'):
+            args = dict(op=op, company=self.company.id, source=0, body='More', ch=1)
+            rev = self.env['pb.desk.ticket'].browse(ref).revision
+            with self.assertRaises(AccessError), self.env.cr.savepoint():
+                self.lead._perform(False, dict(args, items=[dict(ref=ref, rev=rev)], files=[self.picture()] * 3))
+            self.lead._perform(False, dict(args, items=[dict(ref=ref, rev=rev)], files=[self.picture()] * 2))
+
+    def send_notes(self, notes):
+        data = self.request_data()
+        data['rows'][0]['context']['payai'] = notes
+        ref, = self.lead._perform(False, data)['ids']
+        self.env.flush_all()
+        self.env.invalidate_all()
+        return self.saved(ref)['context'].get('payai')
+
+    def test_payai_notes_are_trimmed_and_plain(self):
+        notes = self.send_notes(dict(
+            case_id=7, record='Leave · <b>4 days</b>', found='x' * 5000, secret='no', nested={'a': 1},
+            tried=['Step %d' % n for n in range(50)],
+            conversation=[dict(who='Sample Person', text='Why <script>is</script> it &lt;i&gt;stuck?')]
+            + [dict(who='PayAI Desk', text='Line %d' % n) for n in range(29)]))
+        self.assertEqual(set(notes), {'case_id', 'record', 'found', 'tried', 'conversation'})
+        self.assertEqual(notes['case_id'], '7')
+        self.assertEqual(notes['record'], 'Leave · 4 days')
+        self.assertEqual(len(notes['found']), 600)
+        self.assertEqual((len(notes['tried']), notes['tried'][-1]), (20, 'Step 49'))
+        self.assertEqual(len(notes['conversation']), 30)
+        self.assertEqual(notes['conversation'][0], 'Sample Person: Why is it stuck?')
+        self.assertEqual(len(self.send_notes(dict(found='a', conversation=['hi'] * 99))['conversation']), 30)
+        for value in ('<<b>img src=x onerror=1>', '<img src=x', '&lt;svg onload=1&gt;'):
+            self.assertNotRegex(self.send_notes(dict(found='ok ' + value))['found'], r'<[a-z/!?]')
+        # Characters that are taken out, and tags inside tags, must not leave a tag behind.
+        for value in ('<\x01img src=x onerror=alert(1)>', '<\x00img src=x onerror=alert(1)>',
+                      '<\ud800img src=x onerror=alert(1)>', '&lt;\x01img src=x&gt;',
+                      '<<b>img src=x onerror=alert(1)>', '<<\x01b>\x00img src=x>', '<i<\x02b>mg <a>src=x>',
+                      '<\x01' * 3000, '<a' * 3000, '<a' * 1500 + '>' * 1500):
+            for notes in (dict(found='ok ' + value), dict(found='ok', tried=[value + ' ok']),
+                          dict(found='ok', conversation=[dict(who=value + 'Me', text='ok ' + value)])):
+                self.assertNotRegex(str(self.send_notes(notes)), r'<[a-zA-Z/!?]')
+        self.assertEqual(self.send_notes(dict(found='5 < 6 and 7 > 6'))['found'], '5 < 6 and 7 > 6')
+
+    def test_payai_notes_never_stop_a_ticket(self):
+        for bad in ('text', 5, True, [1], {}, dict(found=None), dict(case_id=3), dict(tried='no', conversation={})):
+            self.assertIsNone(self.send_notes(bad))
+        odd = self.send_notes(dict(found='a\x00b\ud800c', record=['x'], tried=[None, 3, {}, dict(text='Fine')],
+                                   conversation=[dict(who=[], text='Hello'), 9.5, dict(who='Me')]))
+        self.assertEqual(odd, dict(found='abc', tried=['3', 'Fine'], conversation=['Hello']))
+
+    def test_payai_ticket_stays_in_its_company(self):
+        data = self.request_data()
+        data['rows'][0]['context']['payai'] = dict(found='Only for this company')
+        data['rows'][0]['files'] = [self.picture()]
+        ref, = self.lead._perform(False, data)['ids']
+        file = self.saved(ref)['msgs'][0]['files'][0]['id']
+        company = self.env['res.company'].create(dict(name='Second Sample Workshop'))
+        stranger = new_test_user(self.env, login='desk-stranger@example.invalid', groups='hr.group_hr_manager',
+                                 company_id=company.id, company_ids=[(6, 0, company.ids)])
+        desk = self.desk.with_user(stranger).with_company(company)
+        self.assertNotIn('Only for this company', str(desk._snapshot(False)))
+        for place in (self.company.id, company.id):
+            with self.assertRaises(AccessError):
+                desk._download(False, 0, place, file)
+        self.assertIn('Only for this company', str(self.other._snapshot(False)))
+
+
+@tagged('post_install', '-at_install')
+class TestDeskPage(HttpCase):
+    def test_four_full_size_pictures_fit_in_one_request(self):
+        user = new_test_user(self.env, login='desk-http@example.invalid', password='desk-http@example.invalid',
+                             groups='hr.group_hr_manager', lang='en_US')
+        self.env['pb.desk']._policy(user.company_id).unlink()
+        self.authenticate(user.login, user.login)
+        page = self.url_open('/my/helpdesk?view=report').text
+        self.assertIn('data-lang="en"', page)
+        self.assertNotIn('__LANG__', page)
+        # The browser keeps each picture at 350 KB or less. Pad a real one to that size.
+        raw = io.BytesIO()
+        Image.new('RGB', (1600, 900), 'white').save(raw, 'JPEG')
+        url = 'data:image/jpeg;base64,' + base64.b64encode(raw.getvalue().ljust(350000, b'\0')).decode()
+        payload = dict(op='create', team=False, uid=user.id, user=user.id, source=0, company=user.company_id.id,
+                       receipt=uuid4().hex, rows=[dict(title='Four pictures', body='Four pictures', p=2, topic=5, ch=1,
+                       files=[dict(name=f'{n}. Picture.jpg', url=url) for n in range(1, 5)])])
+        token = re.search(r'content="([^"]+)"\s*>\s*<link', page).group(1)
+        reply = self.url_open('/my/helpdesk/command', data=dict(
+            csrf_token=token, cid=user.company_id.id, payload=json.dumps(payload)))
+        self.assertEqual(reply.status_code, 200, reply.text)
+        details = self.env['pb.desk.ticket'].browse(reply.json()['ids']).details
+        self.assertEqual(len(details['msgs'][0]['files']), 4)
+
+
+@tagged('post_install', '-at_install')
+class TestDeskWords(BaseCase):
+    def test_words_have_a_vietnamese_twin(self):
+        source = (Path(__file__).parents[1] / 'static/src/desk.js').read_text(encoding='utf-8')
+        table, code = source.split('const VI = {', 1)[1].split('\n};\n', 1)
+        twins = dict(re.findall(r"^  '([^'\n]+)':\s*'([^'\n]+)',$", table, re.M))
+        used = set(re.findall(r"(?:\btr|\bshotError)\('([^'\n]+)'", code))
+        self.assertGreater(len(used), 30)
+        self.assertFalse(used - set(twins), 'Words without a Vietnamese twin')
+        self.assertFalse([w for w in twins if "'" + w + "'" not in code], 'Twins nobody uses')
+        self.assertFalse([w for w, vi in twins.items() if w.count('%s') != vi.count('%s')])
+        self.assertNotIn('Hide details', source)
+        self.assertNotRegex(source.replace("'/odoo'", ''), '(?i)odoo')

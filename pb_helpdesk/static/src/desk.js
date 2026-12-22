@@ -12,6 +12,120 @@ const i = (name, cls = '') => svg('i-' + name, 'ic ' + cls);
 const btn = (action, body, cls = 'btn', label = '') =>
   `<button type="button" data-act="${esc(action)}" class="${cls}" ${label ? 'aria-label="' + esc(label) + '" title="' + esc(label) + '"' : ''}>${body}</button>`;
 const icon = (a, n, t, cls = 'icon') => btn(a, i(n), cls, t);
+// Add Ticket speaks the reader's language. English is the key, and %s marks a value.
+const VI = {
+  'Add Ticket': 'Thêm yêu cầu',
+  'Close': 'Đóng',
+  'Cancel': 'Hủy',
+  'Create ticket': 'Tạo yêu cầu',
+  'Add reply': 'Thêm trả lời',
+  'Filled in by PayAI Desk': 'PayAI Desk đã điền sẵn',
+  'You can change the text and pictures before sending.': 'Bạn có thể sửa nội dung và ảnh trước khi gửi.',
+  'This part will not be sent.': 'Phần này sẽ không được gửi.',
+  'What went wrong?': 'Có gì chưa đúng?',
+  'Tell us what you tried and what happened.': 'Hãy cho biết bạn đã làm gì và điều gì đã xảy ra.',
+  'Is this about one of your open tickets?': 'Đây có phải là về một yêu cầu đang mở của bạn không?',
+  'Is this about an open ticket?': 'Đây có phải là về một yêu cầu đang mở không?',
+  'My open tickets': 'Yêu cầu đang mở của tôi',
+  'Open tickets': 'Yêu cầu đang mở',
+  'Choose an open ticket': 'Chọn một yêu cầu đang mở',
+  'Choose a ticket to add a reply instead of opening a new one.': 'Chọn một yêu cầu để thêm trả lời thay vì tạo yêu cầu mới.',
+  'What PayAI Desk found': 'PayAI Desk đã tìm thấy gì',
+  'PayAI Desk found': 'PayAI Desk đã tìm thấy',
+  'Record': 'Bản ghi',
+  'Found': 'Kết quả',
+  'Already tried': 'Đã thử',
+  'Nothing yet.': 'Chưa có gì.',
+  'No clear reason yet.': 'Chưa có lý do rõ ràng.',
+  'The whole conversation (1 message)': 'Toàn bộ cuộc trò chuyện (1 tin nhắn)',
+  'The whole conversation (%s messages)': 'Toàn bộ cuộc trò chuyện (%s tin nhắn)',
+  'Pictures': 'Hình ảnh',
+  '%s of 4': '%s trên 4',
+  'Take screenshot': 'Chụp màn hình',
+  'Upload image': 'Tải ảnh lên',
+  'You can also paste a picture.': 'Bạn cũng có thể dán ảnh.',
+  'You can add up to 4 pictures.': 'Bạn có thể thêm tối đa 4 ảnh.',
+  'Pictures are sent as you saw them, so support can find the cause faster. Black out anything you do not want to share.':
+    'Ảnh được gửi đúng như bạn đã thấy, để đội hỗ trợ tìm ra nguyên nhân nhanh hơn. Hãy bôi đen những gì bạn không muốn chia sẻ.',
+  'Blacking out an area needs a mouse or a touch screen. With a keyboard, use Remove to leave the picture out.':
+    'Bôi đen một vùng cần chuột hoặc màn hình cảm ứng. Nếu dùng bàn phím, hãy chọn Bỏ để không gửi ảnh đó.',
+  'Getting the pictures ready…': 'Đang chuẩn bị ảnh…',
+  'A picture is still loading. Please try again in a moment.': 'Một ảnh vẫn đang tải. Vui lòng thử lại sau giây lát.',
+  'Black out an area': 'Bôi đen một vùng',
+  'Remove': 'Bỏ',
+  'Put back': 'Thêm lại',
+  'This picture will not be sent.': 'Ảnh này sẽ không được gửi.',
+  'This screen': 'Màn hình này',
+  'Your picture': 'Ảnh của bạn',
+  'Picture %s': 'Ảnh %s',
+  'Added by you': 'Bạn đã thêm',
+  'Try browser capture': 'Thử chụp bằng trình duyệt',
+  'Choose this tab only. Your browser will ask for permission.': 'Chỉ chọn thẻ này. Trình duyệt sẽ hỏi quyền của bạn.',
+  'Choose a PNG, JPG or WebP picture up to 2 MB.': 'Hãy chọn ảnh PNG, JPG hoặc WebP, tối đa 2 MB.',
+  'This picture could not be opened. Please choose another one.': 'Không mở được ảnh này. Vui lòng chọn ảnh khác.',
+  'A picture could not be opened, so it was left out.': 'Có ảnh không mở được nên đã được bỏ ra.',
+  'No picture added. Only the current Payobook tab can be used.': 'Chưa thêm ảnh. Chỉ dùng được thẻ Payobook hiện tại.',
+  'This browser could not take the picture. Upload or paste one instead.': 'Trình duyệt này không chụp được. Hãy tải lên hoặc dán ảnh.',
+  'You can send up to 4 files with a new ticket. Please remove some.': 'Mỗi yêu cầu mới gửi được tối đa 4 tệp. Vui lòng bỏ bớt.',
+  'You can send up to 2 files with a reply. Please remove some.': 'Mỗi trả lời gửi được tối đa 2 tệp. Vui lòng bỏ bớt.',
+  'The pictures changed. Check them before sending again.': 'Các ảnh đã thay đổi. Hãy kiểm tra trước khi gửi lại.',
+  'Drag over anything you do not want to share.': 'Kéo qua những gì bạn không muốn chia sẻ.',
+  'Drag a box around the part to keep.': 'Kéo một khung quanh phần muốn giữ lại.',
+  'Drag across the picture to choose an area': 'Kéo trên ảnh để chọn một vùng',
+  'Crop': 'Cắt ảnh',
+  'Undo': 'Hoàn tác',
+  'Clear all': 'Xóa hết',
+  'Done': 'Xong',
+  'Nothing blacked out yet': 'Chưa bôi đen vùng nào',
+  '1 area blacked out': 'Đã bôi đen 1 vùng',
+  '%s areas blacked out': 'Đã bôi đen %s vùng',
+  'Included automatically': 'Tự động gửi kèm',
+  'Reported from Payobook': 'Gửi từ Payobook',
+  'Module': 'Phân hệ',
+  'Screen': 'Màn hình',
+  'Navigation': 'Đường dẫn',
+  'Company': 'Công ty',
+  'Reported by': 'Người gửi',
+  'Date and time': 'Ngày giờ',
+  'Recorded when you send': 'Được ghi lại khi bạn gửi',
+  'Your account cannot create tickets.': 'Tài khoản của bạn không thể tạo yêu cầu.',
+  'Please enter a message.': 'Vui lòng nhập nội dung.',
+  'Reply added': 'Đã thêm trả lời',
+  'Ticket created': 'Đã tạo yêu cầu',
+  'Ticket #%s': 'Yêu cầu #%s',
+  'Support has your question, what PayAI Desk found and what you tried.':
+    'Đội hỗ trợ đã nhận câu hỏi của bạn, điều PayAI Desk tìm thấy và những gì bạn đã thử.',
+  'Back to screen': 'Quay lại màn hình',
+  'View ticket': 'Xem yêu cầu',
+  'Open picture: %s': 'Mở ảnh: %s',
+  'New ticket': 'Yêu cầu mới',
+  'What do you need help with?': 'Bạn cần giúp về việc gì?',
+  'Example: Overtime missing from pay run': 'Ví dụ: Thiếu giờ làm thêm trong kỳ lương',
+  'Details': 'Chi tiết',
+  'What happened? What did you expect?': 'Điều gì đã xảy ra? Bạn mong đợi điều gì?',
+  'What would you like to add?': 'Bạn muốn bổ sung điều gì?',
+  'Topic': 'Chủ đề',
+  'Payroll': 'Lương',
+  'Time off': 'Nghỉ phép',
+  'Attendance': 'Chấm công',
+  'Access': 'Quyền truy cập',
+  'Reports': 'Báo cáo',
+  'Other': 'Khác',
+  'Priority': 'Mức ưu tiên',
+  'Urgent': 'Khẩn cấp',
+  'High': 'Cao',
+  'Normal': 'Bình thường',
+  'Low': 'Thấp',
+  'Attach file': 'Đính kèm tệp',
+  'JPG, PNG, PDF, TXT or CSV up to 500 KB.': 'JPG, PNG, PDF, TXT hoặc CSV, tối đa 500 KB.',
+  'Choose a JPG, PNG, PDF, TXT or CSV under 500 KB.': 'Hãy chọn tệp JPG, PNG, PDF, TXT hoặc CSV dưới 500 KB.',
+  'Already open · View #%s': 'Đang mở · Xem #%s',
+  'Previous': 'Trước',
+  'Next': 'Tiếp',
+  'Download': 'Tải xuống',
+};
+const vietnamese = $('#desk-token').dataset.lang === 'vi';
+const tr = (words, value) => ((vietnamese && VI[words]) || words).replace('%s', () => value);
 const statuses = ['New', 'In progress', 'Waiting on client', 'Resolved'],
   states = ['circle-dashed', 'clock-3', 'circle-pause', 'circle-check'];
 const channels = ['WhatsApp', 'Client portal', 'Email', 'Excel', 'Phone'];
@@ -28,7 +142,7 @@ const articles = [
   ],
   [
     'What should I include in a support ticket?',
-    'Tell us what you were doing, what happened and what you expected. Include the deadline if a pay run is blocked. Hide employee names, pay amounts, bank details and passwords in any screenshots.',
+    'Tell us what you were doing, what happened and what you expected. Include the deadline if a pay run is blocked. Pictures are sent as you saw them, so black out anything you do not want to share.',
   ],
   [
     'I can’t sign in. What can I try?',
@@ -285,15 +399,48 @@ function screenContext(){
   return {module,screen,navigation,company:data.clients[cid][0],reporter:names(cid)[uid]};
 }
 function contextCard(context){
-  const timestamp = context.at ? new Date(context.at).toLocaleString('en-AU',{
+  const timestamp = context.at ? new Date(context.at).toLocaleString(vietnamese?'vi-VN':'en-AU',{
     day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'
-  }) : 'Recorded when you send';
+  }) : tr('Recorded when you send');
   return `<section class="contextCard">
-    <h3>${i('panels-top-left')}${context.at?'Reported from Payobook':'Included automatically'}</h3>
+    <h3>${i('panels-top-left')}${tr(context.at?'Reported from Payobook':'Included automatically')}</h3>
     <dl>${[['Module',context.module],['Screen',context.screen],
       ...(context.navigation ? [['Navigation',context.navigation]] : []),['Company',context.company],
       ['Reported by',context.reporter],['Date and time',timestamp]].map(([label,value])=>
-        `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+        `<div><dt>${tr(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+  </section>`;
+}
+// The server cuts these notes the same way. Doing it here too means the
+// person sees exactly what support will receive.
+function plain(value, limit=600){
+  if(!['string','number'].includes(typeof value))return '';
+  const words=String(value).slice(0,limit*10).replace(/[\x00-\x08\x0e-\x1f\x7f]/g,'')
+    .replace(/<[/!?a-z][^>]*>/gi,' ').replace(/<(?=[/!?a-z])/gi,'< ').replace(/\s+/g,' ').trim();
+  return [...words].slice(0,limit).join('');
+}
+function payaiNotes(raw){
+  if(!raw || typeof raw!=='object')return null;
+  const list=(value,limit)=>Array.isArray(value)?value.slice(-limit):[];
+  const speaker=who=>/^(user|you|me)$/i.test(who)?names(cid)[uid]:
+    /^(payai|assistant|ai|bot)$/i.test(who)?'PayAI Desk':who;
+  const notes={case_id:plain(raw.case_id,40),record:plain(raw.record),found:plain(raw.found),
+    tried:list(raw.tried,20).map(step=>plain(step)).filter(Boolean),
+    conversation:list(raw.conversation,30).map(line=>{
+      if(typeof line==='string')return plain(line);
+      const who=plain(speaker(plain(line?.who,80)),80), said=plain(line?.text);
+      return plain(who&&said?who+': '+said:said);
+    }).filter(Boolean)};
+  return notes.record||notes.found||notes.tried.length||notes.conversation.length?notes:null;
+}
+function payaiCard(notes, heading, action=''){
+  const tried=notes.tried||[], talk=notes.conversation||[];
+  return `<section class="contextCard payaiCard">
+    <h3>${i('sparkles')}${tr(heading)}${action}</h3>
+    <dl>${notes.record?`<div><dt>${tr('Record')}</dt><dd>${esc(notes.record)}</dd></div>`:''}
+      <div class="finding"><dt>${tr('Found')}</dt><dd>${esc(notes.found||tr('No clear reason yet.'))}</dd></div>
+      <div><dt>${tr('Already tried')}</dt><dd>${tried.length?`<ol>${tried.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>`:tr('Nothing yet.')}</dd></div></dl>
+    ${talk.length?`<details><summary>${talk.length===1?tr('The whole conversation (1 message)'):tr('The whole conversation (%s messages)',talk.length)}${i('chevron-down')}</summary>
+      <ul>${talk.map(line=>`<li>${esc(line)}</li>`).join('')}</ul></details>`:''}
   </section>`;
 }
 function fileLink(f){
@@ -302,46 +449,182 @@ function fileLink(f){
     ${image?`<img src="${esc(f.url)}" alt="Attached screenshot">`:''}
     <span>${i('paperclip')} ${esc(f.name)}</span></a>`;
 }
+const pictureName = f => f.name.replace(/\.[a-z]+$/i,'');
+const pictureGrid = files => `<div class="pictures">${files.map(f=>
+  `<button type="button" data-act="picture:${f.id}" aria-label="${esc(tr('Open picture: %s',pictureName(f)))}">
+    <img src="${esc(f.url)}" alt="" loading="lazy"><span>${esc(pictureName(f))}</span></button>`).join('')}</div>`;
+// One picture looks as it always did. Several become small ones that open large.
+function messageFiles(m, shown=[]){
+  const files=(m.files||[]).filter(f=>!shown.includes(f)), images=files.filter(f=>f.image);
+  if(images.length<2)return files.map(fileLink).join('');
+  return pictureGrid(images)+files.filter(f=>!f.image).map(fileLink).join('');
+}
+function showPicture(id){
+  const t=ticket(current);
+  const files=t?(client?publicMsgs(t):t.msgs).flatMap(m=>m.files||[]).filter(f=>f.image):[];
+  const at=files.findIndex(f=>f.id===id), f=files[at];
+  if(!f)return;
+  const step=(k,words)=>files[k]?btn('picture:'+files[k].id,tr(words),'btn'):'';
+  pop(pictureName(f),`<div class="viewer"><img src="${esc(f.url)}" alt="${esc(pictureName(f))}"></div>
+    <div class="actions"><span class="muted">${at+1} / ${files.length}</span>
+      <a class="btn" href="${esc(f.url)}" download="${esc(f.name)}">${i('download')}${tr('Download')}</a>${step(at-1,'Previous')}${step(at+1,'Next')}</div>`);
+}
 // Both client forms use the same attachment and editing path.
 const editor = $('#editor');
 let capturing=false;
+// PayAI's own buttons and drawer are never part of the picture.
+const HELPERS='.lrn-coachhost,.lrn-spot-hole,.payai-floating-pill,.payai-chat-panel,[data-payai-desk]';
+const MOST=4, PICTURE_BYTES=350000, PICTURE_SIDE=1600;
+let pictures=[], pictureId=0, loading=0, draftId=0;
+const sending = () => pictures.filter(p=>!p.off);
 function shotControls(){
   return `<div class="shotBox">
+    <div class="between shotHead"><strong id="shotTitle">${tr('Pictures')}</strong><span id="shotCount" class="muted" role="status"></span></div>
+    <ul id="shotPreview" aria-labelledby="shotTitle"></ul>
     <div id="shotLabel">
-      ${btn('takeShot',i('monitor-smartphone')+'Take screenshot','btn take')}
-      <label class="uploadShot">${i('upload')}Upload image<input id="screenshot" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      ${btn('takeShot',i('monitor-smartphone')+tr('Take screenshot'),'btn take')}
+      <label class="uploadShot">${i('upload')}${tr('Upload image')}<input id="screenshot" type="file" multiple accept="image/png,image/jpeg,image/webp"></label>
+      <small>${tr('You can also paste a picture.')}</small>
     </div>
-    <div id="shotPreview"></div>
     <small id="shotError" role="alert"></small>
-    <small>Only the visible Payobook page is captured. You can also paste an image up to 2 MB.</small>
-    <div id="fallback" hidden>${btn('nativeShot','Try browser capture','link')}<small>Choose this tab only. Your browser will ask for permission.</small></div>
+    <small class="shotHelp">${tr('Pictures are sent as you saw them, so support can find the cause faster. Black out anything you do not want to share.')}</small>
+    <span id="shotKeys" class="srOnly">${tr('Blacking out an area needs a mouse or a touch screen. With a keyboard, use Remove to leave the picture out.')}</span>
+    <div id="fallback" hidden>${btn('nativeShot',tr('Try browser capture'),'link')}<small>${tr('Choose this tab only. Your browser will ask for permission.')}</small></div>
   </div>`;
 }
-async function shotFiles(file){
-  if(!file)return [];
-  try { await $('#shotPreview img').decode() }
-  catch { throw Error('Check the screenshot or remove it before sending.'); }
-  const [image]=await attachment(file,true);
-  if (!/\.(png|jpe?g|webp)$/i.test(image.name)) image.name='Screenshot.'+file.type.split('/')[1];
-  image.url=image.url.replace('application/octet-stream',file.type);
-  image.image=true;
-  return [image];
+const blackedOut = list => {
+  const n=list.filter(edit=>edit.tool==='mask').length;
+  return n?n===1?tr('1 area blacked out'):tr('%s areas blacked out',n):'';
+};
+function shotError(words){
+  if($('#shotError'))$('#shotError').textContent=words?tr(words):'';
+}
+function renderShots(){
+  if(!$('#shotPreview'))return;
+  const n=sending().length, full=n>=MOST;
+  $('#shotPreview').innerHTML=pictures.map(p=>`<li class="${p.off?'off':''}">
+    <button type="button" data-act="editShot:${p.id}" class="shotThumb" ${p.off?'disabled':''} aria-describedby="shotKeys" aria-label="${esc(tr('Black out an area')+': '+p.label)}"><img alt="" src="${p.url}"></button>
+    <div class="shotActions"><strong>${esc(p.label)}</strong><small>${p.off?tr('This picture will not be sent.'):esc([p.note,blackedOut(p.edits)].filter(Boolean).join(' · '))}</small>
+      <div>${p.off?btn('restoreShot:'+p.id,tr('Put back'),'link',tr('Put back')+': '+p.label):
+        `<button type="button" data-act="editShot:${p.id}" class="link" aria-describedby="shotKeys" aria-label="${esc(tr('Black out an area')+': '+p.label)}">${tr('Black out an area')}</button>`+
+        btn('removeShot:'+p.id,tr('Remove'),'link',tr('Remove')+': '+p.label)}</div></div></li>`).join('')+
+    (loading?`<li class="muted">${tr('Getting the pictures ready…')}</li>`:'');
+  $('#shotCount').textContent=n?tr('%s of 4',n)+(full?' · '+tr('You can add up to 4 pictures.'):''):'';
+  $('[data-act=takeShot]').disabled=$('#screenshot').disabled=full;
+  $('.uploadShot').classList.toggle('full',full);
+}
+function clearShots(){
+  draftId++;
+  loading=0;
+  pictures.forEach(p=>URL.revokeObjectURL(p.url));
+  pictures=[];
+  renderShots();
+  shotError('');
+}
+async function openImage(blob){
+  // Pictures from PayAI Desk belong to the page behind this frame. An image
+  // element reads those too, and the page policy allows blob: images.
+  const image=new Image(), url=URL.createObjectURL(blob);
+  image.src=url;
+  try{
+    await image.decode();
+    return fitted(image,image.naturalWidth,image.naturalHeight,2400);
+  }finally{URL.revokeObjectURL(url)}
+}
+function fitted(source,w,h,side){
+  if(!w||!h)throw Error('Empty image');
+  const scale=Math.min(1,side/Math.max(w,h));
+  const canvas=surface(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  return canvas;
+}
+async function jpeg(canvas){
+  // Four of these fit in one request, so every picture must stay small.
+  for(let side=PICTURE_SIDE;side>=300;side=Math.round(side*.8)){
+    const small=fitted(canvas,canvas.width,canvas.height,side);
+    for(const quality of [.88,.78,.66,.54]){
+      const blob=await new Promise(resolve=>small.toBlob(resolve,'image/jpeg',quality));
+      if(blob?.size && blob.size<=PICTURE_BYTES)return blob;
+    }
+  }
+  throw Error('Could not prepare the picture');
+}
+async function addPictures(items, unopened){
+  // `draft` stops a slow picture from landing in the next form.
+  const draft=draftId;
+  let problem='';
+  loading++;
+  renderShots();
+  for(const item of items){
+    if(sending().length>=MOST){problem='You can add up to 4 pictures.';break}
+    try{
+      const base=item.canvas||await openImage(item.blob);
+      const file=await jpeg(base);
+      if(draft!==draftId)return;
+      if(sending().length>=MOST){problem='You can add up to 4 pictures.';break}
+      pictures.push({id:++pictureId,base,file,url:URL.createObjectURL(file),edits:[],
+        label:plain(item.label,120)||tr('Picture %s',pictures.length+1),note:plain(item.note,200),kept:!!item.kept});
+    }catch{
+      if(draft!==draftId)return;
+      problem=unopened;
+    }
+  }
+  loading--;
+  renderShots();
+  shotError(problem);
+}
+async function addFiles(files){
+  const good=files.filter(f=>['image/png','image/jpeg','image/webp'].includes(f.type)&&f.size&&f.size<=2000000);
+  if(good.length)await addPictures(good.map(blob=>({blob,label:blob.name?.replace(/\.[a-z]+$/i,'')||tr('Your picture'),note:tr('Added by you')})),
+    'This picture could not be opened. Please choose another one.');
+  if(good.length<files.length)shotError('Choose a PNG, JPG or WebP picture up to 2 MB.');
+}
+function removeShot(id){
+  const at=pictures.findIndex(p=>p.id===id), p=pictures[at];
+  if(!p)return;
+  // A picture taken along the way cannot be taken again, so it can be put back.
+  if(p.kept)p.off=true;
+  else{
+    URL.revokeObjectURL(p.url);
+    pictures.splice(at,1);
+  }
+  shotError('');
+  renderShots();
+  ($(`[data-act="restoreShot:${id}"]`)||$('#shotPreview .link')||$('[data-act=takeShot]')).focus();
+}
+function restoreShot(id){
+  const p=pictures.find(p=>p.id===id);
+  if(!p)return;
+  if(sending().length>=MOST){shotError('You can add up to 4 pictures.');return}
+  p.off=false;
+  shotError('');
+  renderShots();
+  $(`[data-act="removeShot:${id}"]`).focus();
+}
+async function shotFiles(reply, others=0){
+  if(loading)throw Error(tr('A picture is still loading. Please try again in a moment.'));
+  const chosen=sending();
+  if(chosen.length+others>(reply?2:MOST))throw Error(tr(reply?
+    'You can send up to 2 files with a reply. Please remove some.':
+    'You can send up to 4 files with a new ticket. Please remove some.'));
+  const files=[];
+  for(const [k,p] of chosen.entries()){
+    const [file]=await attachment(p.file,true);
+    files.push({...file,name:`${k+1}. ${[...p.label].slice(0,100).join('')}.jpg`});
+  }
+  const now=sending();
+  if(now.length!==chosen.length||now.some((p,k)=>p!==chosen[k])||loading)
+    throw Error(tr('The pictures changed. Check them before sending again.'));
+  return files;
 }
 function surface(w,h){
   const canvas=document.createElement('canvas');
   canvas.width=w; canvas.height=h;
   return canvas;
-}
-async function imageFile(canvas){
-  // Lossless PNG first. Use WebP only when needed to fit the upload limit.
-  const encode=(type,q)=>new Promise(resolve=>canvas.toBlob(resolve,type,q));
-  let blob=await encode('image/png');
-  for(const quality of [.94,.83,.68]){
-    if(blob && blob.size<=2000000)break;
-    blob=await encode('image/webp',quality);
-  }
-  if(!blob||blob.size>2000000)throw Error('The image is too large. Try a smaller area.');
-  return new File([blob],'Payobook-'+Date.now()+'.'+blob.type.split('/')[1],{type:blob.type});
 }
 async function visiblePage(){
   // Render only the visible application. Never include the reporting frame,
@@ -360,7 +643,7 @@ async function visiblePage(){
     backgroundColor:'#ffffff', logging:false, allowTaint:false, useCORS:false,
     width:host.innerWidth, height:host.innerHeight, x:host.scrollX, y:host.scrollY,
     scale:Math.min(host.devicePixelRatio||1,2,3200/Math.max(host.innerWidth,host.innerHeight)),
-    ignoreElements: el=>el.matches('dialog,iframe,video,input[type=password],#live,[data-private]')
+    ignoreElements: el=>el.matches('dialog,iframe,video,input[type=password],#live,[data-private],'+HELPERS)
   });
   const pixels = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
   let ink=0;
@@ -377,11 +660,13 @@ async function verifiedTab(){
   // Fallback for desktop browsers that can prove this is the current tab.
   const devices=parent.navigator.mediaDevices, handle=crypto.randomUUID();
   let stream;
+  const helpers=[...parent.document.querySelectorAll(HELPERS)].map(el=>[el,el.style.opacity]);
   const video=document.createElement('video');
   try{
     devices.setCaptureHandleConfig({handle,permittedOrigins:['*']});
     stream=await devices.getDisplayMedia({audio:false,video:{displaySurface:'browser'},
       preferCurrentTab:true,selfBrowserSurface:'include',monitorTypeSurfaces:'exclude',surfaceSwitching:'exclude'});
+    helpers.forEach(([el])=>{el.style.opacity='0'});
     const [track]=stream.getVideoTracks();
     const verify=()=>track.getSettings().displaySurface==='browser' && track.getCaptureHandle()?.handle===handle;
     if(!verify())throw Error('Choose the current Payobook tab.');
@@ -400,63 +685,66 @@ async function verifiedTab(){
   }finally{
     stream?.getTracks().forEach(track=>track.stop());
     video.srcObject=null;
+    helpers.forEach(([el,opacity])=>{el.style.opacity=opacity});
     devices.setCaptureHandleConfig({});
   }
 }
 modal.addEventListener('cancel',e=>{if(capturing)e.preventDefault()});
 async function awaitCapture(native){
-  if(capturing || !client || !canRaise() || !modal.open || !$('#screenshot'))return;
+  if(capturing || !client || !canRaise() || !modal.open || !$('#screenshot') || sending().length>=MOST)return;
   capturing=true;
   const draft=modal.querySelector('form');
   const active=document.activeElement;
-  $('#shotError').textContent='';
+  shotError('');
   modal.classList.add('capturing');
   live.hidePopover?.();
   try{
     if(!native)await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const canvas=await (native?verifiedTab():visiblePage());
-    const result=await imageFile(canvas);
     if(modal.open && draft.isConnected){
-      selectShot(result);
-      $('#fallback').hidden=true;
+      const {module,screen}=activeScreen();
+      await addPictures([{canvas:fitted(canvas,canvas.width,canvas.height,2400),label:tr('This screen'),
+        note:[module,screen].filter((name,k,all)=>name!==all[k-1]).join(' › ')}],
+        'This browser could not take the picture. Upload or paste one instead.');
+      if($('#fallback'))$('#fallback').hidden=true;
     }
   }catch(error){
     if(modal.open && draft.isConnected){
-      $('#shotError').textContent=native?
-        'No image added. Only the current Payobook tab can be used.':
-        'This browser could not capture the page. Upload or paste an image instead.';
+      shotError(native?'No picture added. Only the current Payobook tab can be used.':
+        'This browser could not take the picture. Upload or paste one instead.');
       $('#fallback').hidden=!supportsVerifiedTab();
     }
   }finally{
     modal.classList.remove('capturing');
     capturing=false;
     if(modal.open && draft.isConnected){
-      const target=$('#shotPreview button')||active;
+      const target=$('#shotPreview li:last-child button.link')||active;
       target?.focus({preventScroll:true});
       $('.shotBox').scrollIntoView({block:'nearest'});
     }
   }
 }
 
-let edits=[], originalImage=null, tool='mask', drag=null, selection=null;
-function editScreenshot(){
-  if(!shot || !previewUrl || editor.open)return;
-  originalImage=$('#shotPreview img');
-  if(!originalImage?.naturalWidth)return;
-  edits=[]; drag=selection=null;
-  editor.innerHTML=`<div class="cap between"><h2>Edit screenshot</h2>${icon('closeEditor','x','Cancel editing')}</div>
+let edits=[], editing=null, tool='mask', drag=null, selection=null, saving=null;
+function editScreenshot(id){
+  const p=pictures.find(p=>p.id===id&&!p.off);
+  if(!p || editor.open || capturing)return;
+  editing=p;
+  edits=[...p.edits]; drag=selection=null;
+  editor.setAttribute('aria-label',tr('Black out an area'));
+  editor.innerHTML=`<div class="cap between"><h2>${tr('Black out an area')}<small>${esc(p.label)}</small></h2>${icon('closeEditor','x',tr('Cancel'))}</div>
     <div class="editTools">
-      ${btn('mask',i('lock-keyhole')+'Hide details','btn compact')}
-      ${btn('crop',i('crop')+'Crop','btn compact')}
-      ${btn('undoShot',i('undo-2')+'Undo','btn compact')}
+      <p id="editTip"></p>
+      ${btn('mask',i('square-pen')+tr('Black out an area'),'btn compact')}
+      ${btn('crop',i('crop')+tr('Crop'),'btn compact')}
     </div>
-    <p id="editTip" aria-live="polite"></p>
-    <div class="stage"><canvas id="work" aria-label="Drag across the screenshot to select an area"></canvas></div>
-    <div class="actions">${btn('closeEditor','Cancel')}${btn('saveShot','Save changes','btn primary')}</div>`;
+    <div class="stage"><canvas id="work" aria-label="${tr('Drag across the picture to choose an area')}"></canvas></div>
+    <div class="actions"><span id="editCount" class="muted" role="status"></span>
+      ${btn('undoShot',i('undo-2')+tr('Undo'))}${btn('clearEdits',tr('Clear all'))}${btn('saveShot',tr('Done'),'btn primary')}</div>`;
   editor.showModal();
   const work=$('#work');
   work.addEventListener('pointerdown',e=>{
-    if(drag || e.button!==0)return;
+    if(drag || saving || e.button!==0)return;
     e.preventDefault();
     drag={...position(e),id:e.pointerId};
     work.setPointerCapture(e.pointerId);
@@ -475,6 +763,7 @@ function editScreenshot(){
   });
   work.addEventListener('lostpointercapture',()=>{drag=selection=null;paintEdits()});
   setTool('mask');
+  $('[data-act=saveShot]').focus();
 }
 function position(e){
   const canvas=$('#work'), b=canvas.getBoundingClientRect();
@@ -486,18 +775,17 @@ function rect(end){
 }
 function setTool(name){
   tool=name;
-  for(const button of $$('.editTools button:not([data-act=undoShot])'))
+  for(const button of $$('.editTools button'))
     button.setAttribute('aria-pressed',String(button.dataset.act===name));
-  $('#editTip').textContent=tool==='mask'?
-    'Drag over each private detail to cover it in black. Save to remove the covered pixels.':
-    'Drag a box around the part to keep. Use Undo to try again.';
+  $('#editTip').textContent=tr(tool==='mask'?
+    'Drag over anything you do not want to share.':'Drag a box around the part to keep.');
   paintEdits();
 }
 function paintEdits(){
   const canvas=$('#work');
-  if(!canvas||!originalImage)return;
+  if(!canvas||!editing)return;
   // Coordinates are relative to the crop visible when each edit was made.
-  let x=0,y=0,w=originalImage.naturalWidth,h=originalImage.naturalHeight;
+  let x=0,y=0,w=editing.base.width,h=editing.base.height;
   const masks=[];
   for(const action of edits){
     if(action.tool==='crop'){x+=action.x;y+=action.y;w=action.w;h=action.h}
@@ -506,7 +794,7 @@ function paintEdits(){
   if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
   const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,w,h);
-  ctx.drawImage(originalImage,x,y,w,h,0,0,w,h);
+  ctx.drawImage(editing.base,x,y,w,h,0,0,w,h);
   ctx.fillStyle='#000';
   masks.forEach(m=>ctx.fillRect(m.x-x,m.y-y,m.w,m.h));
   if(selection){
@@ -517,103 +805,121 @@ function paintEdits(){
       ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(r.x,r.y,r.w,r.h);
     }else ctx.fillRect(r.x,r.y,r.w,r.h);
   }
-  $('[data-act=undoShot]').disabled=!edits.length;
-  $('[data-act=saveShot]').disabled=!edits.length || !!drag;
+  $('#editCount').textContent=blackedOut(edits)||tr('Nothing blacked out yet');
+  $('[data-act=undoShot]').disabled=$('[data-act=clearEdits]').disabled=!!saving||!edits.length;
+  $('[data-act=mask]').disabled=$('[data-act=crop]').disabled=!!saving;
+  $('[data-act=saveShot]').disabled=!!saving||!!drag;
+  if(document.activeElement===document.body)$('[data-act=saveShot]').focus();
 }
 async function saveEdits(){
-  if(!editor.open||drag||!edits.length)return;
-  const work=$('#work');
+  if(!editor.open||drag||saving||!editing)return;
+  const p=editing, work=$('#work'), done=[...edits];
+  if(done.length===p.edits.length && done.every((edit,k)=>edit===p.edits[k])){editor.close();return}
+  // The black areas are part of the pixels here. Only this flattened copy is
+  // ever sent, and nothing can change it while it is being saved. The first
+  // capture stays in this tab until the form closes.
+  const still=fitted(work,work.width,work.height,Infinity);
+  saving=work;
+  paintEdits();
   try{
-    // Only the flattened result is attached. Never persist the raw capture or edit history.
-    const result=await imageFile(work);
-    if(!editor.open||!work.isConnected)return;
-    selectShot(result);
+    const file=await jpeg(still);
+    if(!editor.open||!work.isConnected||!pictures.includes(p))return;
+    URL.revokeObjectURL(p.url);
+    Object.assign(p,{file,edits:done,url:URL.createObjectURL(file)});
+    renderShots();
     editor.close();
-  }catch(e){$('#editTip').textContent=e.message}
+  }catch{
+    if(saving===work)$('#editTip').textContent=tr('This picture could not be opened. Please choose another one.');
+  }finally{
+    // The person may have closed this editor and opened another one meanwhile.
+    if(saving===work){
+      saving=null;
+      paintEdits();
+    }
+  }
 }
 editor.addEventListener('close',()=>{
-  originalImage=drag=selection=null;
+  const id=editing?.id;
+  editing=drag=selection=saving=null;
   edits=[];
   editor.replaceChildren();
-  $('#shotPreview button')?.focus({preventScroll:true});
+  $(`#shotPreview .link[data-act="editShot:${id}"]`)?.focus({preventScroll:true});
 });
-
-let shot=null, previewUrl='';
-function clearShot(){
-  shot=null;
-  if(previewUrl)URL.revokeObjectURL(previewUrl);
-  previewUrl='';
-  if($('#screenshot')) {
-    $('#screenshot').value='';
-    $('#shotPreview').replaceChildren();
-    $('#shotError').textContent='';
-    $('#shotLabel').hidden=false;
-  }
-}
-function selectShot(file){
-  if(!file)return;
-  clearShot();
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2000000||!file.size){
-    $('#shotError').textContent='Choose a PNG, JPG or WebP image up to 2 MB.';
-    return;
-  }
-  shot=file;
-  previewUrl=URL.createObjectURL(file);
-  $('#shotPreview').innerHTML=`<div>
-    <button type="button" data-act="editShot" class="shotThumb" aria-label="Review screenshot"><img alt="Screenshot preview" src="${previewUrl}"></button>
-    <div class="shotActions"><strong>${esc(file.name)}</strong><div>${btn('editShot','Edit','link')}${btn('takeShot','Retake','link')}${btn('removeShot','Remove','link')}</div></div></div>`;
-  $('#shotLabel').hidden=true;
-  $('#shotPreview').scrollIntoView({block:'nearest'});
-  $('#shotPreview img').onerror=()=>{
-    if(shot!==file)return;
-    clearShot();
-    $('#shotError').textContent='This image could not be opened. Please choose another screenshot.';
-  };
-}
-modal.addEventListener('close',()=>{if(!modal.open)clearShot()});
+modal.addEventListener('close',()=>{if(!modal.open){clearShots();handover=null}});
 modal.addEventListener('paste',e=>{
   if(!modal.open||!$('#screenshot')||editor.open||capturing)return;
-  const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
-  if(file){e.preventDefault();selectShot(file)}
+  const files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));
+  if(files.length){e.preventDefault();addFiles(files)}
 });
-function reportProblem(){
+// What PayAI Desk passed in, or null for a ticket the person starts alone.
+let handover=null;
+function renderNotes(){
+  const part=$('#handover');
+  if(!part||!handover?.notes)return;
+  const heading='What PayAI Desk found', off=handover.off;
+  const action=btn(off?'restoreNotes':'removeNotes',tr(off?'Put back':'Remove'),'link',tr(off?'Put back':'Remove')+': '+tr(heading));
+  part.innerHTML=off?`<section class="contextCard payaiCard off"><h3>${i('sparkles')}${tr(heading)}${action}</h3>
+    <small>${tr('This part will not be sent.')}</small></section>`:payaiCard(handover.notes,heading,action);
+}
+function sendNotes(yes){
+  if(!handover)return;
+  handover.off=!yes;
+  renderNotes();
+  $('#handover .link').focus({preventScroll:true});
+}
+function reportProblem(prefill=null){
   if(!client||!canRaise())return;
-  clearShot();
-  pop('Add Ticket',`<div class="reportBody">
-    ${related(cid,uid)}
-    ${area('body','What went wrong?','Tell us what you tried and what happened.')}
-    ${shotControls()}
-    ${contextCard(screenContext())}
-    <small class="privacy">${i('shield-check')}Screenshots are optional. Check for private details before sending.</small>
-  </div>${actions('Create ticket')}`,'screenReport');
+  clearShots();
+  const notes=payaiNotes(prefill?.payai);
+  handover=prefill?{notes,case_id:prefill.payai?.case_id??null}:null;
+  const text=typeof prefill?.text==='string'?prefill.text.slice(0,8000):'';
+  const words=related(cid,uid)+area('body',tr('What went wrong?'),tr('Tell us what you tried and what happened.'),text);
+  pop(tr('Add Ticket'),`<div class="reportBody${prefill?' filledIn':''}">
+    ${prefill?`<div>${words}${notes?'<div id="handover"></div>':''}${contextCard(screenContext())}</div>
+      <div>${shotControls()}</div>`:words+shotControls()+contextCard(screenContext())}
+  </div>${actions(tr('Create ticket'))}`,'screenReport');
+  renderShots();
+  renderNotes();
+  if(prefill){
+    modal.querySelector('.cap h2').insertAdjacentHTML('afterend',`<span class="filledTag">${tr('Filled in by PayAI Desk')}</span>`);
+    $('#screenReport .actions').insertAdjacentHTML('afterbegin',`<small>${tr('You can change the text and pictures before sending.')}</small>`);
+    const taken=(Array.isArray(prefill.pictures)?prefill.pictures:[]).filter(p=>p?.blob);
+    if(taken.length)addPictures(taken.map(({blob,label,note})=>({blob,label,note,kept:true})),
+      'A picture could not be opened, so it was left out.');
+  }
   $('#screenReport textarea').focus({preventScroll:true});
   const existing=$('#screenReport [name=existing]');
   if(existing){
     const button=$('#screenReport .primary');
-    existing.onchange=()=>button.textContent=existing.value?'Add reply':'Create ticket';
+    existing.onchange=()=>button.textContent=tr(existing.value?'Add reply':'Create ticket');
     existing.closest('details').ontoggle=e=>{
       if(!e.target.open){existing.value='';existing.onchange()}
     };
   }
 }
 async function sendReport(f,d){
-  if(!client||!canRaise())throw Error('Your account cannot create tickets.');
-  const c=cid,u=uid,context=screenContext(),topic=activeScreen().topic;
-  const file=shot;
-  const files=await shotFiles(file);
+  if(!client||!canRaise())throw Error(tr('Your account cannot create tickets.'));
+  const c=cid,u=uid,context=screenContext(),topic=activeScreen().topic,given=handover;
+  const notes=given?.off?null:given?.notes;
+  if(notes)context.payai=notes;
+  const files=await shotFiles(d.existing);
   if(!modal.open||!f.isConnected||c!==cid||u!==uid||!canRaise())return;
-  if(file!==shot)throw Error('The screenshot changed. Check it before sending again.');
   const body=d.body.trim();
   const summary=body.split(/\r?\n/)[0].trim();
   const title=summary.length>86?summary.slice(0,85).trimEnd()+'…':summary;
   let t;
   t = await submitTickets(f,[{body,title,context,topic,p:2,ch:1,files}],d.existing);
-  clearShot();
-  if(!embedded) render();
-  pop(d.existing?'Reply added':'Ticket created',`<div class="receipt">
-    ${i('circle-check')}<h3>Ticket #${t.ref}</h3><p>${esc(t.title)}</p>
+  clearShots();
+  handover=null;
+  // Lets the chat that opened this form close its case.
+  if(embedded)parent.postMessage({type:'pb-desk-created',case_id:given?.case_id??null,
+    reference:String(t.ref),reply:!!d.existing},location.origin);
+  else render();
+  pop(tr(d.existing?'Reply added':'Ticket created'),`<div class="receipt">
+    ${i('circle-check')}<h3>${tr('Ticket #%s',t.ref)}</h3><p>${esc(t.title)}</p>
+    ${notes?`<p class="muted">${tr('Support has your question, what PayAI Desk found and what you tried.')}</p>`:''}
     <small>${esc(context.module)} · ${esc(context.screen)}</small>
-    <div class="actions">${btn('resume','Back to screen')}${btn('reviewTicket:'+t.id,'View ticket','btn primary')}</div>
+    <div class="actions">${btn('resume',tr('Back to screen'))}${btn('reviewTicket:'+t.id,tr('View ticket'),'btn primary')}</div>
   </div>`);
 }
 
@@ -846,9 +1152,9 @@ const input = (name, title, hint = '', value = '', req = true, max = 120) =>
 const area = (name, title, hint = '', value = '', req = true) =>
   `<label>${title}<textarea name="${name}" placeholder="${esc(hint)}" maxlength="8000" ${req ? 'required' : ''}>${esc(value)}</textarea></label>`;
 const actions = (txt, back = 'close') =>
-  `<div class="actions">${btn(back, 'Cancel')}<button class="btn primary">${txt}</button></div>`;
+  `<div class="actions">${btn(back, tr('Cancel'))}<button class="btn primary">${txt}</button></div>`;
 function pop(title, content, form = '') {
-  modal.innerHTML = `<div class="between cap"><h2>${esc(title)}</h2>${icon('close', 'x', 'Close')}</div><div class="inner">${form ? '<form id="' + form + '">' : ''}${content}${form ? '</form>' : ''}</div>`;
+  modal.innerHTML = `<div class="between cap"><h2>${esc(title)}</h2>${icon('close', 'x', tr('Close'))}</div><div class="inner">${form ? '<form id="' + form + '">' : ''}${content}${form ? '</form>' : ''}</div>`;
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   const start = modal.querySelector('summary, input:not([type=file]),textarea,select') || modal.querySelector('button');
@@ -864,27 +1170,29 @@ const userField = (c,u=0)=>snapshot.clients[c].people.length?select('u',snapshot
 const clientSelect = (c=Math.max(0,snapshot.clients.findIndex(x=>x.people.length)),u=0) =>
   select('c',data.clients.map(x=>x[0]),c,'Company') + '<div id="requester">'+userField(c,u)+'</div>';
 const fileBox = () =>
-  `<label class="attach">${i('paperclip')}<span>Attach file</span><input type="file" name="file" accept=".jpg,.jpeg,.png,.pdf,.txt,.csv"></label>`;
-const safety = '<small>JPG, PNG, PDF, TXT or CSV up to 500 KB.</small>';
+  `<label class="attach">${i('paperclip')}<span>${tr('Attach file')}</span><input type="file" name="file" accept=".jpg,.jpeg,.png,.pdf,.txt,.csv"></label>`;
+const safety = '<small>'+tr('JPG, PNG, PDF, TXT or CSV up to 500 KB.')+'</small>';
 function related(c,u) {
   const items = data.tickets.filter(t=>canAppend(t,c,u));
   if (!items.length) return '';
-  return `<details class="thread"><summary>${client?'Is this about one of your open tickets?':'Is this about an open ticket?'} (${items.length})</summary>
-  <label>${client?'My open tickets':'Open tickets'}<select name="existing"><option value="">Choose an open ticket</option>${items.map(t=>`<option value="${t.id}">#${t.ref} · ${esc(t.title)}</option>`).join('')}</select></label>
-  <p>Choose a ticket to add a reply instead of opening a new one.</p></details>`;
+  return `<details class="thread"><summary>${tr(client?'Is this about one of your open tickets?':'Is this about an open ticket?')} (${items.length})</summary>
+  <label>${tr(client?'My open tickets':'Open tickets')}<select name="existing"><option value="">${tr('Choose an open ticket')}</option>${items.map(t=>`<option value="${t.id}">#${t.ref} · ${esc(t.title)}</option>`).join('')}</select></label>
+  <p>${tr('Choose a ticket to add a reply instead of opening a new one.')}</p></details>`;
 }
 function create(ch=1,draft={}) {
   if(!canRaise())return;
-  clearShot();
+  clearShots();
+  handover=null;
   const c=client?cid:+(draft.c??filters.c??Math.max(0,snapshot.clients.findIndex(x=>x.people.length))), u=client?uid:+(draft.u??0);
-  pop('New ticket', `${client?company(cid,uid):`<div class="fields">${clientSelect(c,u)}</div>${select('ch',channels,draft.ch??ch,'Source')}`}
+  pop(tr('New ticket'), `${client?company(cid,uid):`<div class="fields">${clientSelect(c,u)}</div>${select('ch',channels,draft.ch??ch,'Source')}`}
  <div id="related">${related(c,u)}</div>
- <div id="newSubject">${input('title','What do you need help with?','Example: Overtime missing from pay run',draft.title)}
+ <div id="newSubject">${input('title',tr('What do you need help with?'),tr('Example: Overtime missing from pay run'),draft.title)}
  <div id="similar"></div></div>
- ${area('body','Details','What happened? What did you expect?',draft.body)}
- <div class="fields" id="newFields">${select('topic',topics,draft.topic??5,'Topic')}${select('p',priorities,draft.p??2,'Priority')}</div>
+ ${area('body',tr('Details'),tr('What happened? What did you expect?'),draft.body)}
+ <div class="fields" id="newFields">${select('topic',topics.map(name=>tr(name)),draft.topic??5,tr('Topic'))}${select('p',priorities.map(name=>tr(name)),draft.p??2,tr('Priority'))}</div>
  ${client?shotControls():''}<div>${fileBox()}${safety}</div>
- ${client?contextCard(screenContext()):''}${actions('Create ticket')}`,'create');
+ ${client?contextCard(screenContext()):''}${actions(tr('Create ticket'))}`,'create');
+  renderShots();
   duplicateHint();
   syncForm();
 }
@@ -903,8 +1211,8 @@ function syncForm() {
   }
   $('#newSubject').hidden=$('#newFields').hidden=append;
   f.elements.namedItem('title').required=!append;
-  f.querySelector('.primary').textContent=append?'Add reply':'Create ticket';
-  f.elements.body.placeholder=append?'What would you like to add?':'What happened? What did you expect?';
+  f.querySelector('.primary').textContent=tr(append?'Add reply':'Create ticket');
+  f.elements.body.placeholder=tr(append?'What would you like to add?':'What happened? What did you expect?');
   f.elements.existing?.closest('details').querySelector('summary')?.setAttribute('aria-label',append?'Selected ticket #'+f.elements.existing.value:'Choose an open ticket');
 }
 function match(c,u,title) {
@@ -915,14 +1223,14 @@ function duplicateHint() {
   const f=$('#create');
   if(!f)return;
   const d=formData(f),dupe=match(d.c??cid,d.u??uid,d.title);
-  $('#similar').innerHTML=dupe?btn('existing:'+dupe.id,'Already open · View #'+dupe.ref,'link'):'';
+  $('#similar').innerHTML=dupe?btn('existing:'+dupe.id,tr('Already open · View #%s',dupe.ref),'link'):'';
 }
 async function attachment(f, screenshot=false) {
   if (!f?.size) return [];
   if (screenshot && (f.size > 2000000 || !['image/png','image/jpeg','image/webp'].includes(f.type)))
-    throw Error('Choose a PNG, JPG or WebP image up to 2 MB.');
+    throw Error(tr('Choose a PNG, JPG or WebP picture up to 2 MB.'));
   if (!screenshot && (f.size > 500000 || !/\.(jpg|jpeg|png|pdf|txt|csv)$/i.test(f.name)))
-    throw Error('Choose a JPG, PNG, PDF, TXT or CSV under 500 KB.');
+    throw Error(tr('Choose a JPG, PNG, PDF, TXT or CSV under 500 KB.'));
   return [
     {
       name: f.name,
@@ -1034,12 +1342,12 @@ async function saveMove(ts,s,a,body){
   finish(s===3?'Resolution shared':s===2?'Waiting on client':'Tickets updated');
 }
 
-function timeline(t) {
+function timeline(t, shown=[]) {
   return (client ? publicMsgs(t) : t.msgs)
     .map((m) =>
       m.event
         ? `<div class="event">${i('circle-dot', 'small')}${esc(m.state != null ? 'Status changed to ' + label(m.state) : m.text)} · ${date(m.at)}</div>`
-        : `<article class="${m.note ? 'note' : ''}">${m.by ? avatar(m.by) : logo(t.c)}<div><strong>${esc(m.by ? m.author || 'Support' : requester(t))}</strong> ${m.note ? '<b>Private note</b>' : ''}<small>${date(m.at)}${m.source != null ? ' · ' + channels[m.source] : ''}</small><p>${esc(m.text)}</p>${m.context?contextCard(m.context):''}${(m.files || []).map(fileLink).join('')}</div></article>`,
+        : `<article class="${m.note ? 'note' : ''}">${m.by ? avatar(m.by) : logo(t.c)}<div><strong>${esc(m.by ? m.author || 'Support' : requester(t))}</strong> ${m.note ? '<b>Private note</b>' : ''}<small>${date(m.at)}${m.source != null ? ' · ' + channels[m.source] : ''}</small><p>${esc(m.text)}</p>${m.context?contextCard(m.context):''}${m.context?.payai?payaiCard(m.context.payai,'PayAI Desk found'):''}${messageFiles(m,shown)}</div></article>`,
     )
     .join('');
 }
@@ -1049,6 +1357,8 @@ function detail(id, keep = false) {
   const readOnly = !canReply(t);
   current = t.id;
   note = false;
+  // A ticket from PayAI Desk shows the finding and the pictures first.
+  const notes = t.context?.payai, shown = notes ? (t.msgs[0].files || []).filter(f=>f.image) : [];
   const done = t.s === 3,
     waiting = t.s === 2;
   panel.innerHTML = `<div class="cap between"><div class="row">${icon('dismiss', 'arrow-left', 'Back to tickets')}<strong>#${t.ref}</strong>${channel(t.ch)}</div><div class="row">${client ? '' : icon('star:' + id, 'star', t.star ? 'Remove star' : 'Star ticket', t.star ? 'icon gold' : 'icon')}${icon('dismiss', 'x', 'Close ticket')}</div></div>
@@ -1061,8 +1371,8 @@ function detail(id, keep = false) {
      : `<div class="fields three">${select('s', statuses, t.s, 'Status')}${select('a', agents, t.a, 'Assignee')}${select('p', priorities, t.p, 'Priority')}</div>
  <div class="deadline ${late(t) ? 'red' : ''}">${i('clock-3')}${done ? 'Resolved' : waiting ? 'Waiting for a reply' : (late(t) ? 'Update overdue' : 'Next update due') + ' · ' + date(t.due)} · ${topics[t.topic]}</div>`
  }
- ${t.context?contextCard(t.context):''}
- <h3>Conversation</h3>${timeline(t)}
+ ${notes?payaiCard(notes,'PayAI Desk found')+(shown.length?pictureGrid(shown):''):''}${t.context?contextCard(t.context):''}
+ <h3>Conversation</h3>${timeline(t,shown)}
  ${client && !readOnly && done ? `<div class="hint">${t.score ? 'Thanks for your feedback.' : 'Was this helpful? ' + btn('rate:1', i('thumbs-up') + 'Yes', 'btn compact') + ' ' + btn('rate:-1', i('thumbs-down') + 'No', 'btn compact')}</div>` : ''}</div>
  <div class="compose"><form id="reply"><div class="between">${client ? '<strong>' + (done ? 'Reopen this ticket' : 'Your reply') + '</strong>' : `<div class="tabs">${btn('public', i('reply') + 'Reply', 'active')}${btn('private', i('lock-keyhole') + 'Private note', '')}</div>${icon('saved', 'zap', 'Saved replies')}`}</div>
  <textarea name="text" aria-label="Reply" maxlength="8000" placeholder="${client ? 'Write to support…' : 'Write to ' + esc(requester(t)) + '…'}" required></textarea>
@@ -1123,14 +1433,17 @@ async function act(action) {
       break;
     case 'takeShot': awaitCapture(false); break;
     case 'nativeShot': awaitCapture(true); break;
-    case 'editShot': editScreenshot(); break;
+    case 'editShot': editScreenshot(n); break;
     case 'closeEditor': editor.close(); break;
     case 'mask': case 'crop': setTool(a); break;
     case 'undoShot': edits.pop(); paintEdits(); break;
-    case 'saveShot': saveEdits(); break;
-    case 'removeShot':
-      clearShot();
-      break;
+    case 'clearEdits': edits=[]; paintEdits(); break;
+    case 'saveShot': await saveEdits(); break;
+    case 'removeShot': removeShot(n); break;
+    case 'restoreShot': restoreShot(n); break;
+    case 'removeNotes': sendNotes(false); break;
+    case 'restoreNotes': sendNotes(true); break;
+    case 'picture': showPicture(n); break;
     case 'back': location.assign(client?'/my':'/odoo');break;
     case 'reviewTicket':
       if(embedded){parent.location.assign('/my/helpdesk?cid='+meta.dataset.company+'&ticket='+ticket(n).ref);return;}
@@ -1329,7 +1642,7 @@ async function act(action) {
       $('#reply .primary').innerHTML = note ? 'Save note' : i('send') + 'Send reply';
       for (const b of $$('#reply [data-act=resolve],#reply [data-act=saved]')) b.hidden = note;
       $('#reply input').value = '';
-      $('#reply .attach span').textContent = 'Attach file';
+      $('#reply .attach span').textContent = tr('Attach file');
       field.focus();
       break;
     }
@@ -1401,11 +1714,13 @@ document.addEventListener('change', async (e) => {
     render();
   }
   if (b.id === 'screenshot') {
-    selectShot(b.files[0]);
+    const files=[...b.files];
+    b.value='';
+    addFiles(files);
     return;
   }
   if (b.type === 'file')
-    b.closest('label').querySelector('span').textContent = b.files[0]?.name || 'Attach file';
+    b.closest('label').querySelector('span').textContent = b.files[0]?.name || tr('Attach file');
   if (b.matches('#panel select')) {
     const t = ticket(current),
       v = +b.value,
@@ -1439,7 +1754,7 @@ document.addEventListener('submit', async (e) => {
   if (err) err.remove();
   try {
     if (f.querySelector('textarea[required]') && !f.querySelector('textarea').value.trim())
-      throw Error('Please enter a message.');
+      throw Error(tr('Please enter a message.'));
     if(capturing || editor.open) return;
     if (submit) submit.disabled = true;
     switch (f.id) {
@@ -1452,12 +1767,12 @@ document.addEventListener('submit', async (e) => {
         finish('Ticket access saved for '+data.clients[cid][0]);
         break;
       case 'create': {
-        const preview = shot;
-        const files = [...await attachment(d.file), ...await shotFiles(preview)];
-        if(!modal.open || !f.isConnected || preview!==shot) return;
+        const file = await attachment(d.file);
+        const files = [...file, ...await shotFiles(d.existing, file.length)];
+        if(!modal.open || !f.isConnected) return;
         const t = await submitTickets(f,[{...d,files,context:client?screenContext():undefined}],d.existing);
         if(embedded){
-          pop(d.existing?'Reply added':'Ticket created',`<div class="receipt">${i('circle-check')}<h3>Ticket #${t.ref}</h3><p>${esc(t.title)}</p><div class="actions">${btn('resume','Back to screen')}${btn('reviewTicket:'+t.id,'View ticket','btn primary')}</div></div>`);
+          pop(tr(d.existing?'Reply added':'Ticket created'),`<div class="receipt">${i('circle-check')}<h3>${tr('Ticket #%s',t.ref)}</h3><p>${esc(t.title)}</p><div class="actions">${btn('resume',tr('Back to screen'))}${btn('reviewTicket:'+t.id,tr('View ticket'),'btn primary')}</div></div>`);
         }else{
           modal.close();
           navigate();
@@ -1580,7 +1895,7 @@ async function start(){
     if(embedded) app.replaceChildren();
     else draw();
     if(viewMode==='new')create();
-    else if(viewMode==='report')reportProblem();
+    else if(viewMode==='report')reportProblem((embedded && window.frameElement.prefill) || null);
     else if(viewMode==='access')accessSettings();
     else if(params.get('ticket'))detail(+params.get('ticket'));
   }catch(error){
