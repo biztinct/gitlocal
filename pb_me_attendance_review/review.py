@@ -23,6 +23,14 @@ QUIET = dict(mail_create_nolog=True, mail_create_nosubscribe=True, mail_notrack=
              tracking_disable=True, mail_activity_automation_skip=True, mail_notify_force_send=False)
 
 
+#: What the checks read from a roster row, so one query brings it for any
+#: number of rows (the ORM's own prefetch asks again for every 1,000).
+CLOSER = ['employee_id', 'company_id', 'date', 'state', 'shift_template_id', 'start_datetime', 'end_datetime',
+          'pb_policy_id', 'pb_attendance_id', 'pb_corrected_in', 'pb_corrected_out', 'pb_calculation_status']
+
+HISTORY = ['roster_id', 'employee_id', 'day', 'action', 'correction_id', 'leave_id']
+
+
 class Said(str):
     """A plain sentence for the screen with a stable key (ATTREVIEW-V2 P2),
     so the page can show it in the reader's language. The text stays the
@@ -147,20 +155,21 @@ class DayReview(models.Model):
         bound = [('roster_id', 'in', within.ids)] if within is not None else []
         rules = self.env['pb.work.rules'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'active')])
-        history = self.sudo().search([('company_id', '=', company.id)] +
+        history = self.sudo().search_fetch(field_names=HISTORY, domain=[('company_id', '=', company.id)] +
             ([('employee_id', 'in', team)] if team else []) + bound)
         latest = {(h.roster_id.id, h.employee_id.id, h.day): h for h in reversed(history)}
         queue = self.env['pb.work.recalculation'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'review')] +
             ([('roster_id.employee_id', 'in', team)] if team else []) + bound)
+        queue.fetch(['roster_id', 'rule_id', 'note'])
         notes = {(j.roster_id.id, j.rule_id.id): j.note for j in queue}
         ids = history.roster_id.ids + queue.roster_id.ids
-        rows = self.env['hr.shift.planning'].sudo().search(self._domain(team) + (
+        rows = self.env['hr.shift.planning'].sudo().search_fetch(self._domain(team) + (
             [('id', 'in', within.ids)] if within is not None else []) + [
             '|', ('id', 'in', ids), '&', ('pb_calculation_status', '!=', False),
             ('pb_calculation_status', 'not in', ['Paid holiday without punches',
              'In timesheets; attendance and overtime approval required',
-             'This shift capture window has not finished yet.'])], order='date desc,employee_id,id')
+             'This shift capture window has not finished yet.'])], CLOSER, order='date desc,employee_id,id')
         days = []
         if excused is None:
             excused = rows._pb_excused_dates()

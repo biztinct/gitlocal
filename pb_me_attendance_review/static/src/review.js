@@ -102,12 +102,22 @@ const pad = (x) => ("0" + x).slice(-2),
       (Math.floor(n / 60) || !n ? Math.floor(n / 60) + t(" h", " giờ") : "") +
       (n % 60 ? " " + (n % 60) + t(" min", " phút") : "")
     ).trim();
-const date = (d, full = false) =>
-    new Date(d + "T12:00:00").toLocaleDateString(vi ? "vi-VN" : "en-GB", {
-      day: "numeric",
-      month: "short",
-      ...(full ? { weekday: "short", year: "numeric" } : {}),
-    }),
+// Writing a date in words is slow and a month's calendar asks for the same 31
+// dates thousands of times, so each one is kept.
+const dateKept = new Map();
+const date = (d, full = false) => {
+    const key = (vi ? "vi" : "en") + full + d;
+    if (!dateKept.has(key))
+      dateKept.set(
+        key,
+        new Date(d + "T12:00:00").toLocaleDateString(vi ? "vi-VN" : "en-GB", {
+          day: "numeric",
+          month: "short",
+          ...(full ? { weekday: "short", year: "numeric" } : {}),
+        }),
+      );
+    return dateKept.get(key);
+  },
   period = () =>
     modeOf(from, to) === "month" ? fullMonth(from) : interval(from, to);
 const tabName = () => tabs()[tab === 3 ? 0 : tab],
@@ -2115,20 +2125,46 @@ const pill = (r) =>
   `<span class="pill p-${r.state}">${ico(r.state === "wait" && r.leave === "wait" ? "leave" : { yes: "done", check: "alert", wait: "clock", ready: "check" }[r.state], 13)}${pillText(r)}</span>`;
 let repeatKey = "";
 const issueGroup = (r) => r.person + "-" + r.k;
-const matchQ = (r) =>
-  norm([r.name, r.code, r.dep].join(" ")).includes(norm(q.trim()));
+// Worked out once per person when a period arrives (a month can hold 13,000
+// days): the text the search looks in, and the person's place in name order.
+let peopleIndex = new Map();
+function indexPeople() {
+  peopleIndex = new Map();
+  for (const r of sheetAll)
+    if (!peopleIndex.has(r.person))
+      peopleIndex.set(r.person, { name: r.name, text: norm([r.name, r.code, r.dep].join(" ")) });
+  let place = 0,
+    last = null;
+  for (const p of [...peopleIndex.values()].sort((a, b) => a.name.localeCompare(b.name))) {
+    if (last && last.name.localeCompare(p.name)) place++;
+    p.place = place;
+    last = p;
+  }
+}
+function searchRows(rows) {
+  const want = norm(q.trim());
+  return want ? rows.filter((r) => peopleIndex.get(r.person).text.includes(want)) : rows;
+}
 const matchState = (r) =>
   (!repeatKey || issueGroup(r) === repeatKey) &&
   (sheetMode === "all" || r.state === sheetMode);
-const shownDays = () =>
-  sheetDays
-    .filter((r) => matchState(r) && matchQ(r))
-    .sort(
-      (x, y) =>
-        (x.date < y.date ? -1 : x.date > y.date ? 1 : 0) ||
-        rank[x.state] - rank[y.state] ||
-        x.name.localeCompare(y.name),
-    );
+// The rows on screen, in order. One redraw asks for them several times, so
+// they are kept until a filter, the period or a day's status changes.
+let shownKept = null;
+const forgetShown = () => (shownKept = null);
+function shownDays() {
+  const key = JSON.stringify([sheetMode, q, repeatKey]);
+  if (shownKept && shownKept.from === sheetDays && shownKept.key === key) return shownKept.rows;
+  const place = (r) => peopleIndex.get(r.person).place;
+  const rows = searchRows(sheetDays.filter(matchState)).sort(
+    (x, y) =>
+      (x.date < y.date ? -1 : x.date > y.date ? 1 : 0) ||
+      rank[x.state] - rank[y.state] ||
+      place(x) - place(y),
+  );
+  shownKept = { from: sheetDays, key, rows };
+  return rows;
+}
 const readyDays = () => shownDays().filter((r) => r.state === "ready");
 const sheetSum = (rows, k) => dur(rows.reduce((s, r) => s + (r[k] || 0), 0));
 const rowName = (key) => sheetAll.find((x) => x.id === key);
@@ -2185,6 +2221,7 @@ async function loadSheet() {
     const res = await api("timesheets", { from, to });
     if (seq !== sheetSeq) return;
     sheetAll = res.rows;
+    indexPeople();
     Object.assign(ruleBook, res.rules || {});
     sheetKey = key;
     sheetDirty = false;
@@ -2202,7 +2239,9 @@ async function loadSheet() {
   }
 }
 function tiles(group) {
-  const count = (k) => group.filter((r) => r.state === k).length,
+  const counts = {};
+  for (const r of group) counts[r.state] = (counts[r.state] || 0) + 1;
+  const count = (k) => counts[k] || 0,
     total = group.length,
     done = count("yes"),
     pc = total ? Math.round((done * 100) / total) : 0;
@@ -2218,10 +2257,9 @@ function tiles(group) {
 function drawBoard() {
   const w = $("#boardwrap");
   if (!w) return;
-  sheetDays = sheetAll.filter(
-    (r) => team === -1 || esc(r.dep) === teams()[team],
-  );
-  const group = sheetDays.filter(matchQ),
+  forgetShown();
+  sheetDays = team === -1 ? sheetAll : sheetAll.filter((r) => esc(r.dep) === teams()[team]);
+  const group = searchRows(sheetDays),
     days = shownDays(),
     multi = from !== to,
     cal = multi && sheetView === "cal",
@@ -2522,8 +2560,9 @@ function updateSelection() {
 /* Rows change in place after a confirm or an undo. The evidence (version) is
    unchanged, so no reload is needed. */
 function markDays(ids, state) {
+  const changed = new Set(ids);
   for (const r of sheetAll)
-    if (ids.includes(r.id)) {
+    if (changed.has(r.id)) {
       r.state = state;
       r.by = state === "yes" ? session.user : "";
       r.mine = state === "yes";
@@ -2755,6 +2794,7 @@ async function afterDrawerSave(message, next, plain = false) {
   const row = rowName(id);
   toast(plain ? message : (row ? dayText(row) + " · " : "") + message);
   if (row) row.state = "wait";
+  forgetShown();
   // The list tabs count their own period. A period the user chose there
   // (or the "Show them all" range) is never replaced; only when the lists
   // have no period yet do they start on the month of the day just saved.

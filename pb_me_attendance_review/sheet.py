@@ -4,15 +4,32 @@ from datetime import timedelta, datetime, time
 import hashlib
 import json
 import logging
+import re
 
 import pytz
 
 from odoo import fields, models, _
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import SQL
 
-from .review import local
+from .review import CLOSER, local
 
 _logger = logging.getLogger(__name__)
+
+#: What the sheet reads from a roster row and from its attendance.
+ROW = ['employee_id', 'date', 'state', 'shift_template_id', 'start_datetime', 'end_datetime', 'pb_policy_id',
+       'pb_day_kind', 'pb_category', 'pb_calculation_status', 'pb_calculation_json', 'pb_normal_hours',
+       'pb_overtime_hours', 'pb_attendance_id']
+CLOCK = ['employee_id', 'check_in', 'check_out', 'write_date']
+CLEAR = 'In timesheets; attendance and overtime approval required'
+
+#: Same text as json.dumps(value, default=str, sort_keys=True).
+_ENCODER = json.JSONEncoder(default=str, sort_keys=True)
+_NON_ASCII = re.compile(r'[^\x00-\x7f]+')
+#: What one stored calculation says, by the hash of its exact text (so it can
+#: never be stale). A month holds thousands of them and they rarely change.
+_PROOFS = {}
+_PROOFS_MAX = 40000
 
 
 class Confirmation(models.Model):
@@ -37,6 +54,76 @@ def minutes(value):
 def clock(hour):
     m = minutes(hour) % 1440
     return f'{m//60:02d}:{m%60:02d}'
+
+
+def _escaped(text):
+    return _NON_ASCII.sub(lambda m: json.dumps(m[0])[1:-1], text)
+
+
+def read_proof(text):
+    """(canonical text for the signature, the few values the sheet shows)."""
+    if not text:
+        return '{}', {}
+    key = hashlib.sha256(text.encode()).digest()
+    hit = _PROOFS.get(key)
+    if hit is None:
+        try:
+            proof = json.loads(text)
+        except (ValueError, TypeError):
+            proof = {}
+        if not isinstance(proof, dict):
+            proof = {}
+        plain = _ENCODER.encode(proof)
+        # Stored calculations are nearly always canonical already: keep only
+        # how to get there, not a second copy of the text.
+        how = 'same' if plain == text else 'escape' if plain == _escaped(text) else plain
+        if len(_PROOFS) >= _PROOFS_MAX:
+            _PROOFS.clear()
+        hit = _PROOFS[key] = (how, {k: proof[k] for k in (
+            'work_rules_id', 'break_hours', 'late_minutes', 'penalty_hours', 'category') if k in proof})
+    how, values = hit
+    return text if how == 'same' else _escaped(text) if how == 'escape' else how, values
+
+
+def hm(value):
+    return f'{value.hour:02d}:{value.minute:02d}'
+
+
+def stamp(value):
+    """A date or time the way json.dumps(default=str) writes it in the facts."""
+    return f'"{value}"' if value else 'null' if value is None else 'false'
+
+
+def plain(model, domain, names, order=None, link=None, linked=()):
+    """(id, *names) for every record in ONE query, as the database holds them
+    (a link is its id, an empty value is None). For lists of thousands, where
+    building records costs more than reading them. `linked` are fields of the
+    record behind `link`, read in the same query. `model` must be sudo."""
+    query = model._search(domain, order=order)
+    columns = [SQL.identifier(query.table, 'id')]
+    columns += [model._field_to_sql(query.table, name, query) for name in names]
+    if linked:
+        other = model[link]
+        alias = query.left_join(query.table, link, other._table, 'id', link)
+        columns += [other._field_to_sql(alias, name, query) for name in linked]
+    return model.env.execute_query(query.select(*columns))
+
+
+class LocalTimes:
+    """`local()` for many times in one zone: the zone is asked once per UTC
+    day, and every time on a day when the clocks change."""
+    def __init__(self, zone):
+        self.zone, self.days = zone, {}
+
+    def __call__(self, value):
+        day = value.date()
+        if day not in self.days:
+            start = datetime.combine(day, time.min)
+            stop = start + timedelta(days=1)
+            before, after = local(start, self.zone) - start, local(stop, self.zone) - stop
+            self.days[day] = before if before == after else None
+        gap = self.days[day]
+        return local(value, self.zone) if gap is None else value + gap
 
 
 def proposal(taps, row, rules):
@@ -65,152 +152,215 @@ def proposal(taps, row, rules):
 class TeamTimesheets(models.Model):
     _inherit = 'pb.team.day.review'
 
-    def _team_sheet(self, team, rows):
+    @staticmethod
+    def _sheet_lines(rows, domain, order=None):
+        """Every roster row's own values and its attendance, in one query."""
+        return plain(rows, domain, ROW, order=order, link='pb_attendance_id', linked=CLOCK)
+
+    def _team_sheet(self, team, rows, lines=None):
+        """One dict per roster row. Every lookup is one query for the whole
+        range and everything shared by many rows (person, shift, policy, day)
+        is worked out once, so the number of queries does not depend on the
+        number of rows (test_sheet_speed). `lines` are the rows' own values
+        when the caller has just read them."""
         if not rows:
             return []
         company = self.env.company
-        days = set(rows.mapped('date'))
-        people = rows.employee_id.ids
-        pairs = {(r.employee_id.id, r.date) for r in rows}
-        frozen = self.env['pb.timesheet.freeze'].sudo().frozen_map(pairs)
+        found = {line[0]: line for line in lines or self._sheet_lines(rows, [('id', 'in', rows.ids)])}
+        lines = [found[number] for number in rows.ids]
+        staff_days = {(line[1], line[2]) for line in lines}
+        days = {day for _person, day in staff_days}
+        people = list({person for person, _day in staff_days})
+        frozen = self.env['pb.timesheet.freeze'].sudo().frozen_map(staff_days)
         closed = set(self.env['pb.wf.lock'].sudo()._locked_dates(company, list(days))) if 'pb.wf.lock' in self.env else set()
-        pending = {(c.employee_id.id, c.date) for c in self.env['hr.attendance.correction'].sudo().search([
-            ('employee_id', 'in', people), ('date', 'in', list(days)), ('state', 'in', ['draft', 'submitted'])])}
+        pending = {(c.employee_id.id, c.date) for c in self.env['hr.attendance.correction'].sudo().search_fetch([
+            ('employee_id', 'in', people), ('date', 'in', list(days)), ('state', 'in', ['draft', 'submitted'])],
+            ['employee_id', 'date'])}
         approved = defaultdict(float)
         requests = defaultdict(list)
-        for ot in self.env['hr.overtime.request'].sudo().search([
-                ('company_id', '=', company.id), ('pb_policy_roster_id', 'in', rows.ids)], order='id'):
-            requests[ot.pb_policy_roster_id.id].append((ot.id, ot.state, ot.write_date, ot.approved_hours, ot.bonus_hours))
-            if ot.state == 'approved':
-                approved[ot.pb_policy_roster_id.id] += ot.approved_hours
-        checked = {(c.roster_id.id, c.signature): c for c in self.env['pb.team.day.confirmation'].sudo().search([
-            ('company_id', '=', company.id), ('roster_id', 'in', rows.ids)])}
+        for number, roster, status, written, hours, bonus in plain(self.env['hr.overtime.request'].sudo(), [
+                ('company_id', '=', company.id), ('pb_policy_roster_id', 'in', rows.ids)],
+                ['pb_policy_roster_id', 'state', 'write_date', 'approved_hours', 'bonus_hours'], order='id'):
+            requests[roster].append((number, status or False, written or False, hours or 0.0, bonus or 0.0))
+            if status == 'approved':
+                approved[roster] += hours or 0.0
+        checked = {(roster, signature): by for _id, roster, signature, by in plain(
+            self.env['pb.team.day.confirmation'].sudo(), [
+                ('company_id', '=', company.id), ('roster_id', 'in', rows.ids)],
+            ['roster_id', 'signature', 'create_uid'])}
         # Evidence once for the whole range; flags bounded to these rows only
         # (never the whole review history).
-        points = rows._pb_day_punches()
-        excused = rows._pb_excused_dates(points)
+        zones, policies = {}, {}
+        for policy in rows.env['pb.attendance.policy'].browse({line[7] for line in lines}):
+            if policy.tz not in zones:
+                tz = pytz.timezone(policy.tz)
+                zones[policy.tz] = LocalTimes(tz), datetime.now(tz).date()
+            policies[policy.id] = (policy.tz, policy.state, *zones[policy.tz])
+        groups = {}
+        for line in lines:
+            seen, who = groups.setdefault((company.id, policies[line[7]][0]), (set(), set()))
+            seen.add(line[2])
+            who.add(line[1])
+        points = rows._pb_day_punches(groups)
+        # Only a day without attendance can be excused or have a time to suggest;
+        # so can one on a different shift.
+        closer = rows.browse([line[0] for line in lines
+                              if not line[14] or (line[10] or '').startswith('Different shift')])
+        closer.fetch(CLOSER)
+        excused = closer._pb_excused_dates(points)
         issues = {r['id']: r for r in self._flags(team, rows, excused)}
         versions = self.env['pb.work.rules'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'active')], order='date_from desc,id desc')
         rules = {day: versions.filtered(lambda x: x.date_from <= day)[:1] for day in days}
-        queued = {q.roster_id.id for q in self.env['pb.work.recalculation'].sudo().search([
-            ('company_id', '=', company.id), ('roster_id', 'in', rows.ids), ('state', '=', 'queued')])
-            if rules[q.roster_id.date] == q.rule_id}
-        prior_times = defaultdict(list)
-        earlier = self.env['hr.shift.planning'].sudo().search([
-            ('employee_id', 'in', list({r.employee_id.id for r in rows if r.id in issues})),
-            ('company_id', '=', company.id), ('date', '>=', min(days)-timedelta(days=30)),
-            ('date', '<=', max(days)), ('state', 'in', ['published','completed']),
-            ('pb_calculation_status', '=', 'In timesheets; attendance and overtime approval required'),
-            ('pb_corrected_in', '=', False), ('pb_attendance_id', '!=', False)])
-        for old in earlier:
-            a = old.pb_attendance_id
-            if a.check_in and a.check_out:
-                prior_times[old.employee_id.id,old.shift_template_id.id].append((old.date, a.check_in, a.check_out))
+        # Shared by many rows: worked out once each.
+        day_rule = {day: rule.id for day, rule in rules.items()}
+        queued = {roster for _id, roster, rule in plain(self.env['pb.work.recalculation'].sudo(), [
+            ('company_id', '=', company.id), ('roster_id', 'in', rows.ids), ('state', '=', 'queued')],
+            ['roster_id', 'rule_id']) if day_rule[found[roster][2]] == rule}
+        day_values = {}
+        staff = {e.id: (e.name, e.barcode or e.pb_clock_code or '', e.department_id.name or '—',
+                        e.pb_attendance_category or '') for e in rows.env['hr.employee'].browse(people)}
+        shifts = {t.id: (t.start_hour, t.end_hour, clock(t.start_hour)+' – '+clock(t.end_hour))
+                  for t in rows.env['hr.shift.template'].browse({line[4] for line in lines})}
+        names = {user.id: user.name for user in self.env['res.users'].sudo().browse(set(checked.values()) - {None})}
+        ordered = {key: sorted(stamps) for key, stamps in points.items()}
+        calendar = {day: (str(day), day+timedelta(days=1), datetime.combine(day+timedelta(days=1), time(9,30)),
+                          datetime.combine(day+timedelta(days=1), time(5))) for day in days}
         output = []
-        for r in rows:
-            emp, day, template = r.employee_id, r.date, r.shift_template_id
-            key = emp.id, day
-            policy, att = r.pb_policy_id, r.pb_attendance_id
-            tz = pytz.timezone(policy.tz)
-            first = local(att.check_in, tz) if att.check_in else None
-            last = local(att.check_out, tz) if att.check_out else None
-            night = template.end_hour < template.start_hour
-            taps = sorted(points.get((emp.id, policy.tz, day), ()))
-            tomorrow = sorted(points.get((emp.id, policy.tz, day+timedelta(days=1)), ()))
-            end = last or datetime.combine(day+timedelta(days=1), time(9,30))
-            if not last and taps and taps[0].hour < 12 and not night:
-                end = datetime.combine(day+timedelta(days=1), time(5))
-            taps += [p for p in tomorrow if p <= end]
-            try:
-                proof = json.loads(r.pb_calculation_json or '{}')
-            except (ValueError, TypeError):
-                proof = {}
-            if not isinstance(proof, dict):
-                proof = {}
-            flag = issues.get(r.id, {})
-            kind = flag.get('k', 'shift')
-            clear = r.pb_calculation_status == 'In timesheets; attendance and overtime approval required'
-            current = bool(clear and first and last and att.employee_id == emp and
-                           (not rules[day] or proof.get('work_rules_id') == rules[day].id))
-            if r.id in excused or (not att and r.pb_calculation_status == 'Paid holiday without punches' and not flag):
+        guesses = []
+        for (number, emp, day, progress, template, starts, ends, policy, day_kind, group, status, stored,
+             normal, overtime, att, owner, check_in, check_out, written) in lines:
+            key = emp, day
+            normal, overtime = normal or 0.0, overtime or 0.0
+            flag = issues.get(number, {})
+            if number in excused or (not att and status == 'Paid holiday without punches' and not flag):
                 continue
+            name, code, dep, category = staff[emp]
+            start_hour, end_hour, label = shifts[template]
+            zone, policy_state, here, now = policies[policy]
+            day_text, next_day, morning, early = calendar[day]
+            first = here(check_in) if check_in else None
+            last = here(check_out) if check_out else None
+            night = end_hour < start_hour
+            taps = ordered.get((emp, zone, day), [])
+            tomorrow = ordered.get((emp, zone, next_day))
+            if tomorrow:
+                end = last or morning
+                if not last and taps and taps[0].hour < 12 and not night:
+                    end = early
+                taps = taps + [p for p in tomorrow if p <= end]
+            evidence, proof = read_proof(stored)
+            kind = flag.get('k', 'shift')
+            current = bool(status == CLEAR and first and last and owner == emp and
+                           (not day_rule[day] or proof.get('work_rules_id') == day_rule[day]))
             # live: waiting only because today's shift is not counted yet (not
             # an approval or a recalculation). The screen says "At work" for it.
             live = False
-            if r.state == 'completed' or key in frozen or day in closed or policy.state != 'active':
+            if progress == 'completed' or key in frozen or day in closed or policy_state != 'active':
                 state, kind = 'check', 'locked'
-            elif key in pending or flag.get('status') == 1 or r.id in queued:
+            elif key in pending or flag.get('status') == 1 or number in queued:
                 state = 'wait'
-            elif r.state == 'draft':
+            elif progress == 'draft':
                 state, kind = 'check', 'draft'
             elif flag.get('status') == 0:
                 state = 'check'
             elif not current:
                 state = 'wait' if not flag else 'check'
-                live = state == 'wait' and day == datetime.now(tz).date()
+                live = state == 'wait' and day == now
             else:
                 state = 'ready'
             # Hash the evidence again on submission. A new swipe, shift,
             # calculation or OT decision invalidates a previous confirmation.
-            facts = [company.id, emp.id, day, r.id, r.pb_day_kind, template.id, r.start_datetime,
-                     r.end_datetime, policy.id, rules[day].id, first, last, att.id, att.write_date,
-                     proof, r.pb_normal_hours, r.pb_overtime_hours, requests[r.id], taps]
+            # The text is exactly json.dumps(facts, default=str, sort_keys=True)
+            # and must stay so: saved confirmations carry its hash. Written out
+            # because a month needs it thousands of times.
+            asked = requests.get(number)
+            facts = (f'[{company.id}, {emp}, "{day_text}", {number}, "{day_kind}", {template}, '
+                     f'{stamp(starts)}, {stamp(ends)}, {policy}, {day_rule[day] or "false"}, '
+                     f'{stamp(first)}, {stamp(last)}, {att or "false"}, {stamp(written or False)}, {evidence}, '
+                     f'{normal!r}, {overtime!r}, {_ENCODER.encode(asked) if asked else "[]"}, '
+                     f'[{", ".join(map(stamp, taps))}]')
             if flag.get('lv'):
                 # Only when a leave request exists, so older confirmations keep
                 # their signature.
-                facts.append(flag['lv'])
-            signature = hashlib.sha256(json.dumps(facts, default=str, sort_keys=True).encode()).hexdigest()
-            prior = checked.get((r.id, signature))
-            if state == 'ready' and prior:
+                facts += f', "{flag["lv"]}"'
+            facts += ']'
+            signature = hashlib.sha256(facts.encode()).hexdigest()
+            prior = checked.get((number, signature))
+            if state == 'ready' and (number, signature) in checked:
                 state = 'yes'
-            suggested = None
+            suggested = guess = None
             if state == 'check' and not taps and kind in ('missing','shift'):
                 kind = 'absent'
             if state == 'check' and kind in ('shift', 'missing') and (not att or
-                    (r.pb_calculation_status or '').startswith('Different shift')) and taps:
-                suggested = proposal(taps, r, rules[day].values or {})
+                    (status or '').startswith('Different shift')) and taps:
+                if day not in day_values:
+                    day_values[day] = rules[day].values or {}
+                suggested = proposal(taps, rows.browse(number), day_values[day])
                 if suggested:
                     first, last = (fields.Datetime.to_datetime(suggested[k]) for k in ('first', 'last'))
                     kind = 'night' if last.date() > day else 'shift'
                 elif len(taps) == 1:
                     kind = 'missing'
                     tap = taps[0]
-                    opening = datetime.combine(day, time.min)+timedelta(hours=template.start_hour)
-                    closing = opening+timedelta(hours=(template.end_hour-template.start_hour)%24)
+                    opening = datetime.combine(day, time.min)+timedelta(hours=start_hour)
+                    closing = opening+timedelta(hours=(end_hour-start_hour)%24)
                     if abs(tap-opening) <= timedelta(hours=1) or abs(tap-closing) <= timedelta(hours=1):
                         entry = abs(tap-opening) <= timedelta(hours=1)
                         first, last = (tap, None) if entry else (None, tap)
-                        target = closing if entry else opening
-                        history = Counter(local(v[2 if entry else 1], tz).strftime('%H:%M')
-                            for v in prior_times[emp.id, template.id] if 0 < (day-v[0]).days <= 30)
-                        common = history.most_common(1)
-                        if common and common[0][1] >= 3 and common[0][1]*2 > sum(history.values()):
-                            h, m = map(int,common[0][0].split(':'))
-                            guess = target.replace(hour=h,minute=m,second=0)
-                            if abs(guess-target) <= timedelta(minutes=30):
-                                a, b = (tap, guess) if entry else (guess, tap)
-                                suggested = dict(shift=template.id, first=str(a), last=str(b),
-                                                 examples=common[0][1], total=sum(history.values()))
+                        guess = tap, entry, closing if entry else opening
                 else:
                     kind = 'unclear'
-            output.append(dict(id=r.id, person=emp.id, version=signature, name=emp.name,
-                code=emp.barcode or emp.pb_clock_code or '', dep=emp.department_id.name or '—',
-                date=str(day), state=state, k=kind, night=night, suggest=suggested,
-                shift=clock(template.start_hour)+' – '+clock(template.end_hour),
-                taps=[p.strftime('%H:%M:%S') + (' +1' if p.date() > day else '') for p in taps],
-                first=first.strftime('%H:%M') if first else '', last=last.strftime('%H:%M') if last else '',
-                next=bool(last and last.date() > day), normal=minutes(r.pb_normal_hours) if current else None,
-                ot=minutes(r.pb_overtime_hours) if current else None, approved=minutes(approved[r.id]),
+            line = dict(id=number, person=emp, version=signature, name=name,
+                code=code, dep=dep,
+                date=day_text, state=state, k=kind, night=night, suggest=suggested,
+                shift=label,
+                taps=[p.isoformat()[11:19] + (' +1' if p.date() > day else '') for p in taps],
+                first=hm(first) if first else '', last=hm(last) if last else '',
+                next=bool(last and last.date() > day), normal=minutes(normal) if current else None,
+                ot=minutes(overtime) if current else None, approved=minutes(approved.get(number)),
                 breaks=minutes(proof.get('break_hours')) if current else None,
                 late=int(proof.get('late_minutes') or 0) if current else None,
                 ded=minutes(proof.get('penalty_hours')) if current else None,
-                pol=policy.id, cat=proof.get('category') or r.pb_category or emp.pb_attendance_category or '',
-                by=prior.create_uid.name if state == 'yes' else '',
+                pol=policy, cat=proof.get('category') or group or category,
+                by=names.get(prior, False) if state == 'yes' else '',
                 # A team manager may only reopen their own confirmations.
-                mine=bool(state == 'yes' and prior.create_uid == self.env.user),
-                live=live and state == 'wait', leave=flag.get('lv', '')))
+                mine=bool(state == 'yes' and prior == self.env.uid),
+                live=live and state == 'wait', leave=flag.get('lv', ''))
+            output.append(line)
+            if guess:
+                guesses.append((line, day, template, here, *guess))
+        if guesses:
+            self._usual_times(guesses)
         return output
+
+    def _usual_times(self, guesses):
+        """Suggest the missing half of a day with one clock record, from the
+        person's own usual time on the same shift in the 30 days before."""
+        dates = [g[1] for g in guesses]
+        earlier = plain(self.env['hr.shift.planning'].sudo(), [
+            ('employee_id', 'in', list({g[0]['person'] for g in guesses})),
+            ('shift_template_id', 'in', list({g[2] for g in guesses})),
+            ('company_id', '=', self.env.company.id), ('date', '>=', min(dates)-timedelta(days=30)),
+            ('date', '<', max(dates)), ('state', 'in', ['published','completed']),
+            ('pb_calculation_status', '=', CLEAR),
+            ('pb_corrected_in', '=', False), ('pb_attendance_id', '!=', False)],
+            ['employee_id', 'shift_template_id', 'date'], link='pb_attendance_id', linked=['check_in', 'check_out'])
+        prior_times = defaultdict(list)
+        for _id, emp, template, day, came, left in earlier:
+            if came and left:
+                prior_times[emp, template].append((day, came, left))
+        for line, day, template, here, tap, entry, target in guesses:
+            history = Counter(hm(here(v[2 if entry else 1]))
+                for v in prior_times[line['person'], template] if 0 < (day-v[0]).days <= 30)
+            common = history.most_common(1)
+            if common and common[0][1] >= 3 and common[0][1]*2 > sum(history.values()):
+                h, m = map(int,common[0][0].split(':'))
+                guess = target.replace(hour=h,minute=m,second=0)
+                if abs(guess-target) <= timedelta(minutes=30):
+                    a, b = (tap, guess) if entry else (guess, tap)
+                    line['suggest'] = dict(shift=template, first=str(a), last=str(b),
+                                           examples=common[0][1], total=sum(history.values()))
 
     def _rule_book(self, policy_ids):
         """Plain rules for the policies on screen: lateness steps per group
@@ -240,9 +390,9 @@ class TeamTimesheets(models.Model):
             start, end = (fields.Date.to_date(data[k]) for k in ('from', 'to'))
             if not start or not end or not 0 <= (end-start).days < 62:
                 raise UserError('Choose a period of up to 62 days.')
-            rows = Shift.search(domain + [('date', '>=', start), ('date', '<=', end)],
-                                order='employee_id,date,id')
-            output = self._team_sheet(team, rows)
+            lines = self._sheet_lines(Shift, domain + [('date', '>=', start), ('date', '<=', end)],
+                                      order='employee_id,date,id')
+            output = self._team_sheet(team, Shift.browse([line[0] for line in lines]), lines)
             return {'rows': output, 'rules': self._rule_book({r['pol'] for r in output if r['pol']})}
         items = data['items']
         undo = data['op'] == 'unconfirm_days'
@@ -252,7 +402,7 @@ class TeamTimesheets(models.Model):
                 for i in items):
             raise AccessError('Select ready days and try again.')
         versions = {i['id']: i.get('version') for i in items}
-        rows = Shift.search(domain + [('id', 'in', list(versions))], order='id')
+        rows = Shift.search_fetch(domain + [('id', 'in', list(versions))], ['date', 'employee_id'], order='id')
         if len(rows) != len(items) or (max(rows.mapped('date'))-min(rows.mapped('date'))).days >= 62:
             raise AccessError('Refresh your team and select the days again.')
         self.env.cr.execute('SELECT id FROM hr_shift_planning WHERE id IN %s ORDER BY id FOR UPDATE', [tuple(rows.ids)])

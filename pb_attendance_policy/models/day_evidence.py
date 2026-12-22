@@ -11,33 +11,45 @@ from odoo.addons.pb_clock.models import clock_code
 class DayEvidence(models.Model):
     _inherit = 'hr.shift.planning'
 
-    def _pb_day_punches(self):
+    def _pb_day_punches(self, groups=None):
+        """{(employee id, zone, day): {clock times}}. `groups` may be passed by
+        a caller that has already read its rows, as {(company id, zone):
+        (days, employee ids)}; it must describe exactly these rows."""
         points = defaultdict(set)
-        for company in self.company_id:
-            shifts = self.filtered(lambda r: r.company_id == company and r.pb_policy_id)
-            for zone in set(shifts.pb_policy_id.mapped('tz')):
-                rows = shifts.filtered(lambda r: r.pb_policy_id.tz == zone)
-                people = rows.employee_id
+        if groups is None:
+            groups = {}
+            zones = {p.id: p.tz for p in self.pb_policy_id}
+            for row in self:
+                company, zone = row.company_id.id, zones.get(row.pb_policy_id.id)
+                if company and zone:
+                    days, ids = groups.setdefault((company, zone), (set(), set()))
+                    days.add(row.date)
+                    ids.add(row.employee_id.id)
+        for company in self.env['res.company'].browse(dict.fromkeys(c for c, _zone in groups)):
+            for zone, (days, ids) in [(z, g) for (c, z), g in groups.items() if c == company.id]:
+                people = self.env['hr.employee'].browse(ids)
                 tz = pytz.timezone(zone)
-                start = datetime.combine(min(rows.mapped('date')), time.min) - timedelta(days=1)
-                stop = datetime.combine(max(rows.mapped('date')), time.min) + timedelta(days=2)
+                start = datetime.combine(min(days), time.min) - timedelta(days=1)
+                stop = datetime.combine(max(days), time.min) + timedelta(days=2)
                 codes = set()
                 for person in people:
                     code = (person.pb_clock_code or person.barcode or '').strip()
                     if code:
                         codes.update(clock_code.variants(code) if code.isdigit() else [code])
                 index = self.env['pb.clock.pairing'].sudo()._code_index(company, codes)
-                ids = set(people.ids)
                 if index:
-                    events = self.env['pb.clock.connector.event'].sudo().search_read([
+                    # Plain values in one query: a month holds two or more
+                    # records per person per day.
+                    Event = self.env['pb.clock.connector.event'].sudo()
+                    query = Event._search([
                         ('company_id', '=', company.id), ('connector_id.tz', '=', zone),
                         ('user_code', 'in', list(index)), ('state', 'in', ['ready', 'posted', 'duplicate']),
-                        ('punch_local', '>=', start), ('punch_local', '<', stop)],
-                        ['user_code', 'punch_local'])
-                    for event in events:
-                        emp = index[event['user_code']].id
+                        ('punch_local', '>=', start), ('punch_local', '<', stop)])
+                    owner = {code: person.id for code, person in index.items()}
+                    for code, stamp in self.env.execute_query(query.select(*(
+                            Event._field_to_sql(query.table, name, query) for name in ('user_code', 'punch_local')))):
+                        emp = owner[code]
                         if emp in ids:
-                            stamp = event['punch_local']
                             points[emp, zone, stamp.date()].add(stamp)
                 ledger = self.env['pb.clock.punch'].sudo().search([
                     ('company_id', '=', company.id), ('employee_id', 'in', people.ids),
