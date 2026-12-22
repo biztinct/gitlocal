@@ -49,3 +49,16 @@
         position: absolute;
     }
 }
+
+.o_pbme_topbar .o_pbme_bell {
+    display: grid; place-items: center; position: relative;
+    width: 44px; height: 44px; border-radius: 50%; color: $pbim-ink;
+    &:hover { background: $pbim-soft; }
+    &:focus-visible { outline: 3px solid $pbim-ink; }
+    span:not(.visually-hidden) {
+        position: absolute; right: 0; top: 0; min-width: 19px; text-align: center;
+        padding: 0 4px; border-radius: $pbim-pill; font: 700 11px/19px "Inter", sans-serif;
+        background: $pbim-primary; color: $pbim-surface;
+    }
+}
+.pbme-more .pbme-app-links [data-alert-status] > svg { margin-left: 0; }

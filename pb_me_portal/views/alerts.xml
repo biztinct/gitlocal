@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="employee_alerts" name="Alerts">
+        <t t-call="portal.portal_layout">
+            <div class="pbme-alerts">
+                <h1>Alerts</h1>
+                <p t-if="not alert_groups" class="pbme-alert-box">Alerts are off.</p>
+                <t t-else="">
+                    <section class="pbme-alert-box pbme-push" hidden="hidden" aria-live="polite">
+                        <div data-mode="offer" hidden="hidden">
+                            <h2 data-phone="">Get alerts on this phone</h2>
+                            <h2 data-computer="">Get alerts on this computer</h2>
+                            <p>Know straight away when your payslip is ready or your leave is answered, even when the app is closed.</p>
+                            <div class="pbme-actions">
+                                <button type="button" data-later-push="">Not now</button>
+                                <button type="button" data-enable="" class="pbme-cta">Turn on</button>
+                            </div>
+                        </div>
+                        <div data-mode="apple" hidden="hidden">
+                            <p>On iPhone, alerts work once this app is on your home screen.</p>
+                            <button type="button" class="pbme-install-link pbme-cta d-none">Show me how</button>
+                        </div>
+                        <div data-mode="on" hidden="hidden">
+                            <strong><t>Alerts are on for this phone</t></strong>
+                            <button type="button" data-disable="">Turn off</button>
+                        </div>
+                        <div data-mode="blocked" hidden="hidden">Alerts are blocked for this app in your phone's settings. You can change that there.</div>
+                        <div data-mode="error" hidden="hidden">
+                            <p>We could not change your alerts. Please try again.</p>
+                            <button type="button" data-retry="">Try again</button>
+                        </div>
+                    </section>
+                    <p t-if="not alert_groups['new'] and not alert_groups['earlier']" class="pbme-alert-box">
+                        Nothing new. We will tell you here when something happens.
+                    </p>
+                    <t t-foreach="('new', 'earlier')" t-as="group">
+                        <section t-if="alert_groups[group]" class="pbme-alert-group">
+                            <h2 t-if="group == 'new'">New</h2>
+                            <h2 t-else="">Earlier</h2>
+                            <div class="pbme-alert-box">
+                                <a t-foreach="alert_groups[group]" t-as="row" t-att-href="row['url']">
+                                    <span class="pbme-alert-icon" t-att-data-icon="row['icon']">
+                                        <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="row['icon']"/><t t-set="isz" t-value="20"/></t>
+                                    </span>
+                                    <span><t t-out="row['text']"/><small t-out="row['ago']"/></span>
+                                    <span t-if="group == 'new'" class="pbme-unread" aria-hidden="true"/>
+                                </a>
+                            </div>
+                        </section>
+                    </t>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

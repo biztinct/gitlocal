@@ -683,6 +683,9 @@ class PbMePortal(CustomerPortal):
         try:
             payslip_sudo = self._document_check_access('hr.payslip', payslip_id, access_token)
         except (AccessError, MissingError):
+            if request.env.user._is_public():
+                # A tapped phone alert while signed out: sign in, then come back here.
+                return request.redirect('/web/login?redirect=%%2Fmy%%2Fpayslips%%2F%d' % payslip_id)
             return request.redirect('/my')
         if report_type in ('html', 'pdf', 'text'):
             report_ref = self._ess_payslip_report_ref()

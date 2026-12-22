@@ -461,6 +461,7 @@ msgstr "Lương thực nhận"
 #. module: pb_me_portal
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
 msgid "New"
 msgstr "Mới"
 
@@ -654,6 +655,7 @@ msgstr "Đã từ chối"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.view_profile_change_request_form
+#: code:addons/pb_me_portal/models/alerts.py:0
 msgid "Request"
 msgstr "Yêu cầu"
 
@@ -2067,3 +2069,234 @@ msgstr "Bạn đã ra ca rồi."
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
 msgid "The wall"
 msgstr "Bảng tin"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Alerts"
+msgstr "Thông báo"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Alerts are blocked for this app in your phone's settings. You can change that there."
+msgstr "Điện thoại đang chặn thông báo của ứng dụng này. Bạn có thể thay đổi trong phần cài đặt của điện thoại."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Alerts are off."
+msgstr "Thông báo đang tắt."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Alerts are on for this phone"
+msgstr "Đã bật thông báo trên điện thoại này"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Earlier"
+msgstr "Trước đó"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Get alerts on this computer"
+msgstr "Nhận thông báo trên máy tính này"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Get alerts on this phone"
+msgstr "Nhận thông báo trên điện thoại này"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Know straight away when your payslip is ready or your leave is answered, even when the app is closed."
+msgstr "Biết ngay khi có phiếu lương hoặc khi đơn nghỉ phép được trả lời, ngay cả khi đã đóng ứng dụng."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Not now"
+msgstr "Để sau"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Nothing new. We will tell you here when something happens."
+msgstr "Chưa có gì mới. Khi có tin, bạn sẽ nhận được thông báo ở đây."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "On iPhone, alerts work once this app is on your home screen."
+msgstr "Trên iPhone, bạn cần thêm ứng dụng này vào màn hình chính để nhận thông báo."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Show me how"
+msgstr "Xem hướng dẫn"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Turn off"
+msgstr "Tắt"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Turn on"
+msgstr "Bật"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "We could not change your alerts. Please try again."
+msgstr "Chưa thay đổi được cài đặt thông báo. Vui lòng thử lại."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "This page is unavailable."
+msgstr "Trang này không khả dụng."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Alerts are on. This is how they will look."
+msgstr "Đã bật thông báo. Thông báo sẽ hiện như thế này."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your payslip for %s is ready"
+msgstr "Đã có phiếu lương của bạn cho %s"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your leave was approved (%s)"
+msgstr "Đơn nghỉ phép của bạn đã được duyệt (%s)"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your leave was not approved (%s)"
+msgstr "Đơn nghỉ phép của bạn không được duyệt (%s)"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your request was approved: %s"
+msgstr "Yêu cầu của bạn đã được duyệt: %s"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your request was not approved: %s"
+msgstr "Yêu cầu của bạn không được duyệt: %s"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "%s is waiting for your OK"
+msgstr "%s đang chờ bạn duyệt"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "You have a new shift on %s"
+msgstr "Bạn có ca làm mới vào %s"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your shift on %s changed"
+msgstr "Ca làm của bạn vào %s đã thay đổi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Notice: %s"
+msgstr "Thông báo: %s"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Company announcement"
+msgstr "Tin từ công ty"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Just now"
+msgstr "Vừa xong"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "%s min ago"
+msgstr "%s phút trước"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "%s h ago"
+msgstr "%s giờ trước"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alert_push.py:0
+msgid "This limit already exists."
+msgstr "Đã có giới hạn này."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alert_push.py:0
+msgid "This device is already registered."
+msgstr "Thiết bị này đã được đăng ký."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "This alert already exists."
+msgstr "Đã có thông báo này."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alert_scan.py:0
+msgid "This status already exists."
+msgstr "Đã có trạng thái này."
+
+#. module: pb_me_portal
+#: model:ir.model.fields,field_description:pb_me_portal.field_res_company__pbme_alerts_on
+msgid "Alerts for employees"
+msgstr "Thông báo cho nhân viên"
+
+#. module: pb_me_portal
+#: model:ir.model.fields,help:pb_me_portal.field_res_company__pbme_alerts_on
+msgid "Show a bell on the employee pages and let employees get alerts on their phone."
+msgstr "Hiện biểu tượng chuông trên các trang của nhân viên và cho phép nhân viên nhận thông báo trên điện thoại."
+
+#. module: pb_me_portal
+#: model:ir.actions.server,name:pb_me_portal.cron_scan_alerts_ir_actions_server
+msgid "Employee alerts"
+msgstr "Thông báo cho nhân viên"
+
+#. module: pb_me_portal
+#: model:ir.actions.server,name:pb_me_portal.cron_send_alerts_ir_actions_server
+msgid "Send employee alerts"
+msgstr "Gửi thông báo cho nhân viên"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your leave request was sent back (%s)"
+msgstr "Đơn nghỉ phép của bạn đã được gửi lại để bạn chỉnh sửa (%s)"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alert_push.py:0
+msgid "You have a new alert."
+msgstr "Bạn có thông báo mới."
+
+#. module: pb_me_portal
+#: model:ir.model.fields,field_description:pb_me_portal.field_res_company__pbme_alerts_since
+msgid "Alerts turned on"
+msgstr "Thời điểm bật thông báo"

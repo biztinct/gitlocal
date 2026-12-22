@@ -63,6 +63,17 @@ for (const root of ["/my", "/vi/my"]) {
         for (const path of [root, root + "/home?source=app", root + "/training"]) {
             assert.equal(await navigate(path), "offline");
         }
+        // The browser owns the login redirect, including its fresh security token.
+        for (const path of ["/web/login", "/vi/web/login", "/web/login?redirect=" + root + "/home"]) {
+            assert.equal(navigate(path), undefined);
+            assert.equal(navigate(path, "POST"), undefined);
+        }
+        network = { status: 302, location: "/web/login" };
+        assert.strictEqual(await navigate(root + "/home"), network);
+        network = undefined;
+        assert.equal(await navigate(root + "/home"), "offline");
+        assert.equal(stored.length, 5);
+        assert.ok(stored.every(item => !item.url.includes("login") && item.redirect === "error"));
         for (const status of [200, 302, 401, 403, 500]) {
             network = { status };
             assert.equal(await navigate(root + "/home"), network);
@@ -70,7 +81,7 @@ for (const root of ["/my", "/vi/my"]) {
     });
 }
 
-function browser({ root = "/my", ua = "iPhone", platform, touch, standalone, home = true, stored, blocked, busy } = {}) {
+function browser({ sessionStorage, rpc = async () => {}, root = "/my", ua = "iPhone", platform, touch, standalone, home = true, stored, blocked, busy } = {}) {
     const events = new Map();
     const listen = (target, type, handler) => {
         if (!events.has(target)) events.set(target, {});
@@ -93,7 +104,7 @@ function browser({ root = "/my", ua = "iPhone", platform, touch, standalone, hom
     };
     let timer, app, registration;
     const context = {
-        document, window, navigator: { userAgent: ua, platform, maxTouchPoints: touch,
+        document, window, sessionStorage, rpc, navigator: { userAgent: ua, platform, maxTouchPoints: touch,
             serviceWorker: { async register(url, options) { registration = { url, ...options }; } } },
         localStorage: {
             getItem() { if (blocked) throw new Error(); return JSON.stringify(stored); },
@@ -110,6 +121,21 @@ function browser({ root = "/my", ua = "iPhone", platform, touch, standalone, hom
     return { node, sheet, registration, tick: () => timer?.(), choice: () => stored,
         click: key => fire(node(key), "click"), dispatch: (key, event) => fire(window, key, event) };
 }
+
+test("page activity is posted once a minute per tab, even outside the guide", () => {
+    const calls = [];
+    const rpc = async url => calls.push(url);
+    const tab = new Map();
+    const sessionStorage = { getItem: k => tab.get(k), setItem: (k, v) => tab.set(k, v) };
+    browser({ sessionStorage, rpc, ua: "Desktop", home: false });
+    browser({ sessionStorage, rpc });
+    assert.deepEqual(calls, ["/web/session/alive"]);
+    tab.set("pb.me.alive", String(Date.now() - 60000));
+    browser({ sessionStorage, rpc });
+    tab.clear();
+    browser({ sessionStorage, rpc });
+    assert.equal(calls.length, 3);
+});
 
 test("Home registers the worker inside its language and opens the guide", () => {
     for (const root of ["/my", "/vi/my"]) {

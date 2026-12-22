@@ -270,10 +270,16 @@ class PbMeHome(models.AbstractModel):
                         ('/my/team/approvals',), waiting)
             add('more', _('More'), '/my/more', 'grid')
             root = path in ('/my', '/my/wall') or any(path == tab['url'] for tab in tabs)
-            return {'tabs': tabs, 'back': False if root else '/my/more'}
+            # The bell opens a detail page even when reached from a root tab.
+            back = '/my/more' if path == '/my/alerts' or not root else False
+            return {'tabs': tabs, 'back': back}
         except Exception:
             _logger.warning('Employee navigation unavailable', exc_info=True)
             return {'tabs': [], 'back': False}
+
+    @api.model
+    def alert_state(self):
+        return self.optional('pb.me.alert', lambda alerts: alerts._state()) or {'off': True, 'unread': 0}
 
     # ================================================================ tiles
     @api.model
@@ -971,8 +977,11 @@ class PbMeHome(models.AbstractModel):
         """One source's rows for ``emp`` — read under sudo keyed on the
         employee (T-R11). Raises on any failure; the caller isolates it."""
         Model = self.env[src['model']].sudo()
-        recs = Model.search([(src['employee_field'], '=', emp.id)],
-                            order='id desc', limit=MY_REQUESTS_PER_SOURCE)
+        domain = [(src['employee_field'], '=', emp.id)]
+        # A decision may arrive after the request left the recent list.
+        if self.env.context.get('pbme_alert_row'):
+            domain.append(('id', '=', self.env.context['pbme_alert_row']))
+        recs = Model.search(domain, order='id desc', limit=MY_REQUESTS_PER_SOURCE)
         rows = []
         for rec in recs:
             state = rec[src['state_field']]

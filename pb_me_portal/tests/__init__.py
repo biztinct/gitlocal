@@ -8,3 +8,4 @@ from . import test_portal_only
 from . import test_portal_accounts
 from . import test_my_requests
 from . import test_t3b_photos
+from . import test_alerts

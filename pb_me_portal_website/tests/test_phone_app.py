@@ -3,14 +3,17 @@ import ast
 import base64
 import io
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import polib
 from lxml import etree, html
 from PIL import Image
 from werkzeug.exceptions import NotFound
+from werkzeug.wrappers import Response
 
+from odoo.addons.pb_me_portal.tests.test_alerts import subscription
 from odoo.addons.pb_me_portal.tests.test_portal_accounts import _make_share, _pin_dbfilter
 from odoo.addons.pb_me_portal.tests.test_portal_only import PASSWORD, _make_people
 from odoo.exceptions import AccessError, UserError
@@ -18,6 +21,7 @@ from odoo.modules.module import get_module_path
 from odoo.tests import BaseCase, HttpCase, new_test_user, tagged
 from odoo.tools.translate import PoFileReader, xml_translate
 
+from ..controllers import app
 from ..controllers.app import BUILD, _icon_png, _short_name
 from ..models.ir_http import _PUBLIC_ASSETS
 from ..models.website import _scan_picture
@@ -33,6 +37,28 @@ def _picture(colour, size=(32, 32)):
 
 @tagged('post_install', '-at_install')
 class TestAppAssets(BaseCase):
+
+    def test_start_ignores_language_guess_and_return_url(self):
+        default = SimpleNamespace(code='en_US', url_code='en')
+        other = SimpleNamespace(code='vi_VN', url_code='vi')
+        site = SimpleNamespace(default_lang_id=default, language_ids=[default, other])
+        for root, expected in [('/my', default.code), ('/vi/my', other.code), ('/made-up/my', None)]:
+            future = Response()
+            future.set_cookie('frontend_lang', default.code if root != '/my' else other.code)
+            req = SimpleNamespace(httprequest=SimpleNamespace(path=root + '/app-start'),
+                                  website=SimpleNamespace(sudo=lambda: site), future_response=future,
+                                  make_response=Response)
+            with patch.object(app, 'request', req):
+                start = app.EmployeeApp.start.__wrapped__
+                if not expected:
+                    with self.assertRaises(NotFound):
+                        start(app.EmployeeApp())
+                    continue
+                response = start(app.EmployeeApp(), next='https://example.org', code='made-up')
+                self.assertEqual(response.status_code, 303)
+                self.assertEqual(response.headers['Location'], root + '/home?source=app')
+                cookie, = future.headers.getlist('Set-Cookie')
+                self.assertEqual(cookie.split(';')[0], 'frontend_lang=' + expected)
 
     def test_short_names(self):
         for name, expected in [('Sample', 'Sample'), ('Sample Works North', 'Sample Works'),
@@ -54,6 +80,19 @@ class TestAppAssets(BaseCase):
         for size in (64, 5000):
             with self.assertRaises(NotFound):
                 _icon_png([], size)
+
+    def test_default_icons_fill_the_square(self):
+        brand = (90, 75, 176)
+        for size, maskable in ((512, True), (180, False)):
+            image = Image.open(io.BytesIO(_icon_png([], size, maskable)))
+            self.assertEqual(image.size, (size, size))
+            foreground = 0
+            for y in range(size):
+                for x in range(size):
+                    if image.getpixel((x, y)) != brand:
+                        foreground += 1
+                        self.assertLessEqual((x - size / 2) ** 2 + (y - size / 2) ** 2, (size * .4) ** 2)
+            self.assertGreater(foreground, size * size * .05)
 
     def test_bad_picture_falls_back(self):
         bad = (None, base64.b64encode(b'broken'))
@@ -89,7 +128,8 @@ class TestAppAssets(BaseCase):
             self.assertTrue(any(r['src'] == note and r['value'].count('%s') == 1 for r in rows))
 
     def test_words(self):
-        terms = set()
+        switch = etree.parse(str(ROOT / 'static/src/xml/alerts_setting.xml'))
+        terms = set(switch.xpath('//@label.translate | //@line.translate'))
         xml = etree.parse(str(ROOT / 'views/phone_app.xml'))
         for node in xml.xpath('/odoo/template'):
             xml_translate(lambda s: terms.add(s) or s, etree.tostring(node, encoding='unicode'))
@@ -153,14 +193,14 @@ class TestEmployeeApp(HttpCase):
             self.assertEqual(doc.xpath('//img[@data-home-url]/@src'), [_scan_picture(url)])
             data = self._get(manifest).json()
             self.assertEqual((data['id'], data['scope'], data['start_url'], data['lang']),
-                             (scope, scope, scope + '/home?source=app', lang.code.replace('_', '-')))
+                             (scope, scope, scope + '/app-start', lang.code.replace('_', '-')))
             for item in data['shortcuts']:
                 self.assertTrue(item['url'].startswith(scope + '/'))
             for icon in data['icons']:
                 self.assertTrue(icon['src'].startswith('/my/app-icon/'))
             self.assertEqual(self._get(scope + '/app-sw.js').headers['Service-Worker-Allowed'], scope)
         self.assertEqual(self._get('/my/app.webmanifest?code=made-up').json()['scope'], '/my')
-        for asset in ('app.webmanifest', 'app-sw.js'):
+        for asset in ('app.webmanifest', 'app-sw.js', 'app-start'):
             response = self.url_open('/made-up/my/' + asset, allow_redirects=False)
             self.assertEqual(response.status_code, 404)
         icon = f'/{second.url_code}/my/app-icon/180.png'
@@ -175,7 +215,7 @@ class TestEmployeeApp(HttpCase):
         data = response.json()
         self.assertEqual(set(data), {'id', 'scope', 'start_url', 'display', 'orientation', 'name',
                                     'short_name', 'theme_color', 'background_color', 'lang', 'icons', 'shortcuts'})
-        self.assertEqual((data['id'], data['scope'], data['start_url']), ('/my', '/my', '/my/home?source=app'))
+        self.assertEqual((data['id'], data['scope'], data['start_url']), ('/my', '/my', '/my/app-start'))
         self.assertEqual((data['name'], data['short_name']), ('Sample Works North', 'Sample Works'))
         self.assertEqual(data['lang'], self.site.default_lang_id.code.replace('_', '-'))
         self.assertEqual(data['display'], 'standalone')
@@ -231,7 +271,31 @@ class TestEmployeeApp(HttpCase):
 
     def _asset_paths(self):
         lang = self._second_language()
-        return _PUBLIC_ASSETS | {f'/{lang.url_code}/my/app.webmanifest', f'/{lang.url_code}/my/app-sw.js'}
+        return _PUBLIC_ASSETS | {f'/{lang.url_code}/my/{asset}'
+                                 for asset in ('app.webmanifest', 'app-sw.js', 'app-start')}
+
+    def _check_asset(self, path):
+        if path.endswith('/app-start'):
+            response = self.url_open(path, allow_redirects=False)
+            self.assertEqual(response.status_code, 303)
+            self.assertEqual(urlsplit(response.headers['Location']).path, path.removesuffix('app-start') + 'home')
+        else:
+            self._get(path)
+
+    def test_start_pins_language(self):
+        second = self._second_language()
+        self.authenticate(self.employee.login, PASSWORD)
+        for lang, scope in [(second, f'/{second.url_code}/my'), (self.site.default_lang_id, '/my')]:
+            response = self.url_open(scope + '/app-start?next=https://example.org', timeout=60)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.url, self.base_url() + scope + '/home?source=app')
+            self.assertEqual(response.history[0].cookies.get('frontend_lang'), lang.code)
+            self.assertEqual(len(response.history), 1)
+        self.authenticate(None, None)
+        response = self.url_open('/my/app-start')
+        login = urlsplit(response.url)
+        self.assertTrue(login.path.endswith('/web/login'))
+        self.assertEqual(parse_qs(login.query)['redirect'], ['/my/home?source=app'])
 
     def test_access_doors(self):
         if 'biz_access' not in self.env['ir.module.module']._installed():
@@ -241,15 +305,15 @@ class TestEmployeeApp(HttpCase):
         paths = self._asset_paths()
         self.authenticate(self.employee.login, PASSWORD)
         self.employee.sudo().pb_must_change_password = True
-        for path in paths:
-            self._get(path)
+        for path in sorted(paths, key=lambda path: path.startswith('/my/')):
+            self._check_asset(path)
         self.assertEqual(urlsplit(self.url_open('/my/home', allow_redirects=False).headers['Location']).path,
                          '/biz_access/first-password')
         self.employee.sudo().pb_must_change_password = False
         with patch.object(two_step_rule, 'read_rule', return_value=True), \
                 patch.object(two_step_rule, 'needs_setup', return_value=True):
-            for path in paths:
-                self._get(path)
+            for path in sorted(paths, key=lambda path: path.startswith('/my/')):
+                self._check_asset(path)
             self.assertEqual(urlsplit(self.url_open('/my/home', allow_redirects=False).headers['Location']).path,
                              '/web/two-step')
 
@@ -259,13 +323,63 @@ class TestEmployeeApp(HttpCase):
         paths = self._asset_paths()
         self.authenticate(self.employee.login, PASSWORD)
         with patch.object(type(self.env['pb.privacy.consent']), '_pb_pending', return_value=(True, None)):
-            for path in paths:
-                self._get(path)
+            for path in sorted(paths, key=lambda path: path.startswith('/my/')):
+                self._check_asset(path)
             for path in ('/my/home', '/my/account', '/my/more'):
                 response = self.url_open(path, allow_redirects=False)
                 self.assertEqual(urlsplit(response.headers['Location']).path, '/my/privacy/notice')
             for path in ('/my/app.webmanifest/extra', '/my/app-sw.js2', '/my/app-icon/64.png'):
                 self.assertFalse(self.env['ir.http']._pbme_public_asset(path))
+
+    def test_signed_out_alert_tap_keeps_destination(self):
+        self.authenticate(None, None)
+        for path in ('/my/alerts', '/my/payslips/999999999'):
+            login = urlsplit(self.url_open(path).url)
+            self.assertTrue(login.path.endswith('/web/login'))
+            self.assertEqual(urlsplit(parse_qs(login.query)['redirect'][0]).path, path)
+        self.authenticate(self.employee.login, PASSWORD)
+        self.assertEqual(self._get('/my/alerts').status_code, 200)
+
+    def test_alerts_page_and_privacy(self):
+        other, emp = _make_share(self.env, 'test_alert_peer', 'Another Person')
+        self.env.company.sudo().pbme_alerts_on = True
+        alerts = self.env['pb.me.alert'].sudo()
+        self.authenticate(self.employee.login, PASSWORD)
+        self.assertIn('Nothing new. We will tell you here when something happens.', self._get('/my/alerts').text)
+        values = dict(company_id=emp.company_id.id, kind='notice', key='notice:sample')
+        mine, theirs = alerts.create([dict(values, user_id=user.id, url='/my/notices/' + str(user.id))
+                                     for user in (self.employee, other)])
+        args = subscription()
+        devices = self.env['pb.me.push.device'].with_user(other)
+        self.assertTrue(devices._operation('subscribe', **args)['ok'])
+        forged = {'user_id': other.id, 'endpoint': args['endpoint']}
+        state = self.make_jsonrpc_request('/my/alerts/state', forged)
+        self.assertEqual(state, {'unread': 1, 'subscribed': False})
+        page = html.fromstring(self._get('/my/home').text)
+        self.assertEqual(page.xpath('//a[@class="o_pbme_bell"]/span[last()]/text()'), ['1'])
+        self.assertEqual(page.xpath('//*[@id="wrapwrap"]/@data-pbme-unread'), ['1'])
+        page = html.fromstring(self._get('/my/alerts?user_id=' + str(other.id)).text)
+        self.assertTrue(page.xpath('//h2[normalize-space()="New"]'))
+        self.assertTrue(page.xpath('//*[@class="pbme-unread"]'))
+        self.assertEqual(page.xpath('//a[@class="o_pbme_back"]/@href'), ['/my/more'])
+        self.assertEqual(page.xpath('//section[@class="pbme-alert-group"]//a/@href'), [mine.url])
+        self.assertEqual(self.make_jsonrpc_request('/my/alerts/state'), {'unread': 0})
+        self.assertIn('Earlier', self._get('/my/alerts').text)
+        self.assertFalse(theirs.read_at)
+        self.assertTrue(mine.read_at)
+        for op in ('subscribe', 'test', 'unsubscribe'):
+            result = self.make_jsonrpc_request('/my/alerts/push', {**args, 'op': op, 'user_id': other.id})
+            self.assertEqual(result['ok'], op == 'unsubscribe')
+        self.assertTrue(devices._own(emp))
+        self.assertFalse(alerts.search_count([('user_id', '=', other.id), ('kind', '=', 'test')]))
+        self.env.company.sudo().pbme_alerts_on = False
+        for url in ('/my/home', '/my/more', '/my/alerts'):
+            page = html.fromstring(self._get(url).text)
+            self.assertFalse(page.xpath('//a[@class="o_pbme_bell" or @data-alert-status]'))
+        self.assertIn('Alerts are off.', page.text_content())
+        self.assertTrue(self.make_jsonrpc_request('/my/alerts/state')['off'])
+        for op in ('key', 'subscribe', 'test', 'unsubscribe'):
+            self.assertTrue(self.make_jsonrpc_request('/my/alerts/push', {'op': op})['off'])
 
     def test_employee_pages(self):
         self.company.pbme_app_name = 'Sample & Co'
@@ -276,13 +390,15 @@ class TestEmployeeApp(HttpCase):
                               ('apple-mobile-web-app-capable', 'yes'), ('apple-mobile-web-app-title', 'Sample & Co'),
                               ('apple-mobile-web-app-status-bar-style', 'default')]:
             self.assertEqual(doc.xpath(f'//head/meta[@name="{key}"]/@content'), [expected])
-        self.assertTrue(doc.xpath('//head/link[starts-with(@href,"/my/app-icon/180.png?v=")]'))
+        touch, = doc.xpath('//head/link[@rel="apple-touch-icon"]/@href')
+        self.assertTrue(touch.startswith('/my/app-icon/180.png?v='))
         self.assertTrue(doc.xpath('//*[@data-auto="1"]//*[@id="pbme-guide"]'))
         picture, = doc.xpath('//img[@data-home-url]')
         url = (self.site.domain or self.base_url()).rstrip('/') + '/my/home'
         self.assertEqual(picture.get('data-home-url'), url)
         self.assertEqual(picture.get('src'), _scan_picture(url))
         more = html.fromstring(self._get('/my/more').text)
+        self.assertEqual(more.xpath('//head/link[@rel="apple-touch-icon"]/@href'), [touch])
         self.assertTrue(more.xpath('//section[@class="pbme-app-links"]//a[@aria-controls="pbme-guide"]'))
         self.assertTrue(more.xpath('//*[@id="pbme-guide"]'))
         self.assertFalse(more.xpath('//*[@data-auto="1"]'))
@@ -344,6 +460,11 @@ class TestEmployeeApp(HttpCase):
             allowed_company_ids=[other.id], website_id=-1)
         profile = self.env['pb.company.profile'].with_user(admin)
         self.assertIn(self.company.name, profile.profile()['phone_app']['note'])
+        settings.save_phone_app('alerts', False)
+        self.assertFalse(profile.profile()['phone_app']['alerts'])
+        self.assertTrue(other.pbme_alerts_on)
+        settings.save_phone_app('alerts', True)
+        self.assertTrue(profile.profile()['phone_app']['alerts'])
         settings.save_phone_app('name', ' Sample Works ')
         settings.save_phone_app('icon', _picture('red', (512, 512)).decode())
         reopened = profile.profile()['phone_app']

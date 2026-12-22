@@ -37,3 +37,83 @@ self.addEventListener("fetch", event => {
         return (await cache.match(offline)) || Response.error();
     }));
 });
+
+function alertPath(value) {
+    if (typeof value === "string" && /^\/my(\/|$|\?)/.test(value) && !/[\\\x00-\x1f]|%2f|%5c/i.test(value)) {
+        const url = new URL(value, self.location.origin);
+        if (url.origin === self.location.origin && (url.pathname === "/my" || url.pathname.startsWith("/my/"))) {
+            return url.pathname + url.search + url.hash;
+        }
+    }
+    return "/my/alerts";
+}
+
+self.addEventListener("push", event => {
+    if (!event.data) return;
+    let data;
+    try { data = event.data.json(); } catch { return; }
+    if (!data || typeof data.title !== "string" || typeof data.body !== "string") return;
+    event.waitUntil(showAlert(data));
+});
+
+async function showAlert(data) {
+    // A session can expire while the push service holds a notification.
+    // A missing session or a failed lookup says nothing about who has the phone.
+    let current;
+    try {
+        const response = await fetch("/my/alerts/state", {
+            method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
+            signal: globalThis.AbortSignal?.timeout?.(4000),
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", method: "call", id: null,
+                params: { device: data.device } }),
+        });
+        current = (await response.json()).result?.recipient;
+    } catch {
+        // The payload contains only the app title and a generic line.
+    }
+    if (current && data.recipient && current !== data.recipient) return;
+    await self.registration.showNotification(data.title, {
+        body: data.body, icon: icons[1], tag: data.tag, data: { url: alertPath(data.url) },
+    });
+    if (Number.isSafeInteger(data.unread) && data.unread >= 0 && self.navigator.setAppBadge) {
+        await self.navigator.setAppBadge(data.unread).catch(() => {});
+    }
+}
+
+self.addEventListener("notificationclick", event => {
+    event.notification.close();
+    event.waitUntil((async () => {
+        const path = alertPath(event.notification.data?.url);
+        const target = new URL(scope + path.slice(3), self.location.origin).href;
+        const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const client of windows) {
+            const url = new URL(client.url);
+            if (url.origin === self.location.origin && (url.pathname === scope || url.pathname.startsWith(scope + "/"))) {
+                try {
+                    await client.focus();
+                    if (await client.navigate(target)) return;
+                } catch {
+                    // An uncontrolled or closing tab cannot navigate.
+                }
+                break;
+            }
+        }
+        await self.clients.openWindow(target);
+    })());
+});
+
+self.addEventListener("pushsubscriptionchange", event => {
+    const old = event.oldSubscription;
+    if (!old) return;
+    event.waitUntil((async () => {
+        const subscription = event.newSubscription || await self.registration.pushManager.subscribe(old.options);
+        const { endpoint, keys } = subscription.toJSON();
+        await fetch("/my/alerts/push", {
+            method: "POST", credentials: "same-origin", redirect: "error",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", method: "call", id: null,
+                params: { op: "subscribe", endpoint, ...keys, previous: old.endpoint } }),
+        });
+    })());
+});

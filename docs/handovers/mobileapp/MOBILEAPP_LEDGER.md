@@ -44,3 +44,8 @@
 - T9 A session restart kills background Codex runs: after a restart check `pgrep -fl codex` and the log size before waiting.
 - T10 Role membership groups are created on first use (`biz_access/models/role_assignments.py:260-264`): tests that need a role call `role._ensure_membership_group()` first.
 - T11 pb_settings has five translation tests that already fail on the base; pb_me_portal/pb_ess_workforce/pb_me_portal_website have 21 old failures on `ts_s5_walk` copies (wall installed). Compare against the lists in the CHECK files, not against zero.
+| 23 Dec 00:40 | P3 build (+ two P2 follow-ups) | Codex session 01a29da4… | gpt-6.3-astra high | P3_CHECK: send back | M1 old decisions alerted, M2 late commits skipped, M3 test |
+| 23 Dec 03:56 | P3 fix round 1 (14 items incl. icon fixes W1–W4) | same | same | P3_CHECK2: all 14 fixed; new A1 burst of old alerts, A2 alerts lost when signed out | A2 decided by orchestrator: hide only when a different person is signed in |
+| 23 Dec 07:01 | P3 fix round 2 | same | same | P3_CHECK3: A1, A3, A5 fixed; B1–B3 small | B1–B3 patched by orchestrator from the checker's tested diffs; final run 151 tests, 14 old failures, 0 phone/alert failures |
+- T12 Alerts: "old" means before max(database baseline, company switch-on, the person's login date). Never loosen this or a switch-on floods phones.
+- T13 Push text is generic on purpose ("You have a new alert"); the worker hides a push only when a different person is signed in.

@@ -1,0 +1,13 @@
+<templates xml:space="preserve">
+    <t t-inherit="pb_settings.SettingsInPlace" t-inherit-mode="extension">
+        <xpath expr="//section[hasclass('pbsf-phone-app')]" position="inside">
+            <div class="pbme-alert-switch">
+                <GsSwitchRow label.translate="Alerts for employees"
+                    line.translate="Show a bell on the employee pages and let employees get alerts on their phone."
+                    value="state.data.phoneApp.alerts" disabled="state.busy === 'phone_alerts'"
+                    saved="saved('phone_alerts')" onChange="(on) => this.savePhoneApp('alerts', on)"/>
+                <span t-if="error('phone_alerts')" role="alert" t-esc="error('phone_alerts')"/>
+            </div>
+        </xpath>
+    </t>
+</templates>

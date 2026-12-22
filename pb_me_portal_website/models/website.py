@@ -71,7 +71,7 @@ class Website(models.Model):
 
     def _pbme_app_brand(self):
         # Include image bytes so a second save in the same second also changes the URL.
-        stamp, image = next(self._pbme_app_images(), ('person', b''))
+        stamp, image = next(self._pbme_app_images(), ('person-full-bleed', b''))
         version = hashlib.sha256(str(stamp).encode() + image).hexdigest()[:16]
         return {'name': self._pbme_app_name(), 'version': version,
                 'touch': '/my/app-icon/180.png?v=' + version}

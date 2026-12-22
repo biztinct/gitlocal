@@ -24,6 +24,15 @@
 
     <template id="app_more" inherit_id="pb_me_portal.pbme_more_rows" name="Employee phone app">
         <xpath expr="//section[hasclass('pbme-app-links')]//a[@href='/my/security']" position="before">
+            <a t-if="not env['pb.me.home'].alert_state().get('off')" href="/my/alerts" data-alert-status="">
+                <span class="pbme-badge pbme-badge--indigo">
+                    <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'bell'"/></t>
+                </span>
+                <span><t>Alerts on this phone</t></span>
+                <span class="ms-auto" data-on="" hidden="hidden"><t>On</t></span>
+                <span class="ms-auto" data-off=""><t>Off</t></span>
+                <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
+            </a>
             <!-- Stay in the existing More search. Its filter owns the hidden attribute. -->
             <a role="button" tabindex="0" aria-haspopup="dialog" aria-controls="pbme-guide"
                class="pbme-install-link d-none">

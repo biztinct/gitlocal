@@ -1,4 +1,5 @@
 import { Interaction } from "@web/public/interaction";
+import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 
 const installKey = "pb.me.install";
@@ -24,10 +25,23 @@ function standalone() {
     return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
 }
 
+function pageActivity() {
+    const now = Date.now();
+    try {
+        const last = Number(sessionStorage.getItem("pb.me.alive"));
+        if (last && now >= last && now - last < 60000) return;
+        sessionStorage.setItem("pb.me.alive", String(now));
+    } catch {
+        // Storage may be unavailable. Still count this page as activity.
+    }
+    rpc("/web/session/alive", {}, { silent: true }).catch(() => {});
+}
+
 export class EmployeePhoneApp extends Interaction {
     static selector = "#wrapwrap[data-pbme-shell]";
 
     start() {
+        pageActivity();
         const scope = this.el.dataset.pbmeScope;
         if (!scope) return;
         try {

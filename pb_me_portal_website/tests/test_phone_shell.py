@@ -99,7 +99,7 @@ class TestPhoneShell(HttpCase):
         self.assertTrue(more.xpath('//h2[normalize-space()="This app"]'))
         tiles = '//div[contains(@class,"o_portal_index_card") and not(@data-pbme-hidden)]/a/@href'
         apps = more.xpath('//section[@class="pbme-app-links"]//a/@href')
-        self.assertEqual(apps, ['/my/security', '/my/account', '/web/session/logout?redirect=/'])
+        self.assertEqual(apps, ['/my/alerts', '/my/security', '/my/account', '/web/session/logout?redirect=/'])
         excluded = {urlsplit(a.get('href')).path for a in self._tabs(home)} | set(apps)
         self.assertTrue(home.xpath(tiles))
         expected = [url for url in home.xpath(tiles) if urlsplit(url).path not in excluded]

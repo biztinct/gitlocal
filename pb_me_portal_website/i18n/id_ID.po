@@ -159,3 +159,35 @@ msgstr "Periksa sinyal Anda dan coba lagi."
 #: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
 msgid "Try again"
 msgstr "Coba lagi"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "On"
+msgstr "Aktif"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Off"
+msgstr "Nonaktif"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Alerts on this phone"
+msgstr "Pemberitahuan di ponsel ini"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "Alerts"
+msgstr "Pemberitahuan"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Alerts for employees"
+msgstr "Pemberitahuan untuk karyawan"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Show a bell on the employee pages and let employees get alerts on their phone."
+msgstr "Tampilkan lonceng di halaman karyawan dan izinkan karyawan menerima pemberitahuan di ponsel."

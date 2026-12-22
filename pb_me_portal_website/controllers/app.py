@@ -32,6 +32,7 @@ def _icon_png(images, size, maskable=False):
         raise NotFound()
     # The maskable safe zone is a circle of diameter 80%, including the corners.
     side = int(size * (0.8 / 2 ** 0.5 if maskable else 0.9))
+    background = 'white'
     for _, encoded in images:
         try:
             source = base64.b64decode(encoded)
@@ -45,12 +46,17 @@ def _icon_png(images, size, maskable=False):
             continue
     else:
         with Image.open(STATIC / 'img/person.png') as image:
-            logo = image.convert('RGBA')
+            # The bundled artwork has white outside its rounded corners.
+            # Keep the central drawing at its original scale on full-bleed indigo.
+            background = image.convert('RGB').getpixel((image.width // 2, 0))
+            inset = image.width // 10
+            logo = image.crop((inset, inset, image.width - inset, image.height - inset)).convert('RGBA')
+            side = round(size * logo.width / image.width)
     # An unusually thin banner must still have at least one pixel on each axis.
     scale = side / max(logo.size)
     dimensions = tuple(max(1, round(axis * scale)) for axis in logo.size)
     logo = logo.resize(dimensions, Image.Resampling.LANCZOS)
-    canvas = Image.new('RGB', (size, size), 'white')
+    canvas = Image.new('RGB', (size, size), background)
     canvas.paste(logo, ((size - logo.width) // 2, (size - logo.height) // 2), logo)
     stream = io.BytesIO()
     canvas.save(stream, 'PNG')
@@ -88,7 +94,7 @@ class EmployeeApp(http.Controller):
         # Permanent install identity. Never change the scope or start URL: doing
         # so can orphan the app already installed on employees' phones.
         manifest = {
-            'id': scope, 'scope': scope, 'start_url': scope + '/home?source=app',
+            'id': scope, 'scope': scope, 'start_url': scope + '/app-start',
             'name': brand['name'], 'short_name': _short_name(brand['name']),
             'display': 'standalone', 'orientation': 'portrait',
             'theme_color': '#5A4BB0', 'background_color': '#F5F6FA',
@@ -99,6 +105,18 @@ class EmployeeApp(http.Controller):
         }
         return request.make_response(json.dumps(manifest), headers=[
             ('Content-Type', 'application/manifest+json'), ('Cache-Control', 'public, max-age=3600')])
+
+    @http.route(['/my/app-start', '/<string:code>/my/app-start'], **PUBLIC)
+    def start(self, **kw):
+        scope, lang = _app_language(request.website.sudo())
+        # Replace any language guessed during website dispatch, even on a
+        # first launch with no cookies. Never take a return URL from the client.
+        headers = request.future_response.headers
+        headers.setlist('Set-Cookie', [cookie for cookie in headers.getlist('Set-Cookie')
+                                       if not cookie.startswith('frontend_lang=')])
+        request.future_response.set_cookie('frontend_lang', lang)
+        return request.make_response('', status=303, headers=[
+            ('Location', scope + '/home?source=app'), ('Cache-Control', 'no-store')])
 
     @http.route('/my/app-icon/<int:size>.png', **PUBLIC)
     def icon(self, size, **kw):

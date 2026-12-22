@@ -3,7 +3,7 @@ from odoo.http import request
 
 
 _PUBLIC_ASSETS = frozenset({
-    '/my/app.webmanifest', '/my/app-sw.js', '/my/app-icon/180.png',
+    '/my/app-start', '/my/app.webmanifest', '/my/app-sw.js', '/my/app-icon/180.png',
     '/my/app-icon/192.png', '/my/app-icon/512.png', '/my/app-icon/maskable-512.png',
 })
 
@@ -15,9 +15,9 @@ class IrHttp(models.AbstractModel):
     def _pbme_public_asset(cls, path):
         if path in _PUBLIC_ASSETS:
             return True
-        # Only the manifest and the worker have translated addresses.
+        # Icons have a single, unprefixed address.
         code, _, tail = path.removeprefix('/').partition('/')
-        if tail not in ('my/app.webmanifest', 'my/app-sw.js'):
+        if tail not in ('my/app.webmanifest', 'my/app-sw.js', 'my/app-start'):
             return False
         site = request.env['website'].get_current_website().sudo()
         return code in site.language_ids.mapped('url_code')

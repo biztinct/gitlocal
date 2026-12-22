@@ -159,3 +159,35 @@ msgstr "Kiểm tra tín hiệu rồi thử lại."
 #: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
 msgid "Try again"
 msgstr "Thử lại"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "On"
+msgstr "Bật"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Off"
+msgstr "Tắt"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Alerts on this phone"
+msgstr "Thông báo trên điện thoại này"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "Alerts"
+msgstr "Thông báo"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Alerts for employees"
+msgstr "Thông báo cho nhân viên"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Show a bell on the employee pages and let employees get alerts on their phone."
+msgstr "Hiện biểu tượng chuông trên các trang của nhân viên và cho phép nhân viên nhận thông báo trên điện thoại."

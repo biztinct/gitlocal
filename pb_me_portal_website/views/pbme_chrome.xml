@@ -16,6 +16,9 @@
 <odoo>
     <template id="pbme_chrome" inherit_id="website.layout" priority="60"
               name="Employee pages: own top bar, no website header or footer">
+        <xpath expr="//link[@rel='apple-touch-icon' and @t-att-href='x_icon']" position="attributes">
+            <attribute name="t-if">not (website and website._pbme_bare_page())</attribute>
+        </xpath>
         <xpath expr="//meta[@name='viewport']" position="before">
             <t t-set="pbme_bare" t-value="website and website._pbme_bare_page()"/>
         </xpath>
@@ -24,10 +27,12 @@
             <attribute name="t-attf-content">width=device-width, initial-scale=1#{', viewport-fit=cover' if pbme_bare else ''}</attribute>
         </xpath>
         <xpath expr="//meta[@name='viewport']" position="after">
+            <t t-set="pbme_alerts" t-value="pbme_bare and env['pb.me.home'].alert_state()"/>
             <t t-set="pbme_app" t-value="pbme_bare and website._pbme_app_page()"/>
             <t t-if="pbme_app" t-call="pb_me_portal_website.app_head"/>
         </xpath>
         <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-att-data-pbme-unread">pbme_alerts and str(pbme_alerts['unread'])</attribute>
             <attribute name="t-att-data-pbme-scope">pbme_app and pbme_app['scope']</attribute>
             <attribute name="t-att-data-pbme-shell">pbme_bare and '1'</attribute>
         </xpath>
@@ -39,7 +44,7 @@
         </xpath>
         <xpath expr="//div[@id='wrapwrap']" position="inside">
             <t t-if="pbme_bare and pbme_shell and pbme_shell['tabs']" t-call="pb_me_portal_website.pbme_appbar"/>
-            <t t-if="pbme_app and (pbme_app['home'] or pbme_more)" t-call="pb_me_portal_website.install_guide"/>
+            <t t-if="pbme_app and (pbme_app['home'] or pbme_more or pbme_alert_page)" t-call="pb_me_portal_website.install_guide"/>
         </xpath>
     </template>
 
@@ -72,6 +77,13 @@
                     <span t-else="" class="o_pbme_brand_name" t-esc="pbme_company.name"/>
                 </a>
                 <ul class="navbar-nav flex-row align-items-center gap-2">
+                    <li t-if="pbme_alerts and not pbme_alerts.get('off')">
+                        <a href="/my/alerts" class="o_pbme_bell">
+                            <span class="visually-hidden"><t>Alerts</t></span>
+                            <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'bell'"/><t t-set="isz" t-value="22"/></t>
+                            <span t-if="pbme_alerts['unread']" t-out="pbme_alerts['unread']"/>
+                        </a>
+                    </li>
                     <t t-call="website.placeholder_header_language_selector"
                         _btn_class="'nav-link'"
                         _dropdown_menu_class.f="dropdown-menu-end"/>
