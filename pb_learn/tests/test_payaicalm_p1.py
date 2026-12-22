@@ -91,10 +91,14 @@ class TestPayaiCalmP1(TransactionCase):
         if not os.path.isdir(os.path.join(root, 'pb_hub')):
             self.skipTest('pb_hub is not beside pb_learn on this addons path')
         env = dict(os.environ, PB_SRC_ROOT=root)
-        out = subprocess.run([node, os.path.join(HERE, 'js', 'calm.test.mjs')],
-                             capture_output=True, text=True, timeout=180, env=env, check=False)
-        self.assertEqual(out.returncode, 0, out.stdout[-4000:] + out.stderr[-2000:])
-        self.assertRegex(out.stdout, r'\d+ passed, 0 failed')
+        suites = ['calm.test.mjs']
+        if os.path.isdir(os.path.join(root, 'pb_time_hub')):
+            suites.append('guide_tab.test.mjs')      # PAYAI DESK P1
+        for suite in suites:
+            out = subprocess.run([node, os.path.join(HERE, 'js', suite)],
+                                 capture_output=True, text=True, timeout=180, env=env, check=False)
+            self.assertEqual(out.returncode, 0, out.stdout[-4000:] + out.stderr[-2000:])
+            self.assertRegex(out.stdout, r'\d+ passed, 0 failed')
 
     # ------------------------------------------------------------------ T11
     def test_11_one_header_no_ask_bar(self):
@@ -170,7 +174,7 @@ class TestPayaiCalmP1(TransactionCase):
         chrome = load_content()['chrome']
         keys = ('screenGuide', 'screenGuideSub', 'hiName', 'youAreOn', 'howHelp', 'needsYouOne',
                 'needsYouMany', 'seeThem', 'fieldsQ', 'fieldsSub', 'commonQ', 'canDoSub', 'orAsk',
-                'moreAboutScreen', 'nowLink', 'fieldsLink', 'askQuestion', 'lessonPaused', 'language',
+                'gMore', 'gLess', 'gPlusMore', 'gCanDo', 'gShowAll', 'gLesson', 'gFieldHelp', 'gFits', 'nowLink', 'fieldsLink', 'askQuestion', 'lessonPaused', 'language',
                 'gOpenGuide')
         emoji = re.compile('[\U0001F300-\U0001FAFF☀-➿]')
         for key in keys:

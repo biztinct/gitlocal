@@ -12,8 +12,10 @@
    PAYAI CALM P1 (owner decision D1, 2026-12-05): there is no Guide panel above
    the chat any more. The helper is ONE conversation; the Guide's content
    arrives IN it, on request, as three kinds of card:
-     gcard    Screen guide — purpose, "You are here", Show me how, the lesson,
-              More about this screen, and links to the two below;
+     gcard    Screen guide — "what can I do here, right now?" (PAYAI DESK P1):
+              one line of purpose, the amber strip when something needs the
+              person, at most three tasks, then one quiet row of folds
+              (Lesson, Fields, Where this fits);
      gfields  Fields on this screen — the rows, each opening its field card;
      gnow     Right now — the numbered list with its Show / Fix / Open buttons.
    A part with nothing to say is ABSENT (an empty box is never drawn). Only the
@@ -28,7 +30,7 @@
    MINIFIER HAZARD (runtime.js): never a literal space straight after `}` in
    a template literal — SP instead.
    ========================================================================== */
-import { T, esc, ic, SP } from "../engine/runtime";
+import { T, tx, esc, ic, SP } from "../engine/runtime";
 
 /** The three guide-family turn kinds, in the order they are offered. */
 export const GUIDE_KINDS = ["gcard", "gfields", "gnow"];
@@ -113,6 +115,23 @@ export function hasProvider(guide) {
     return !missing.includes(RN_NONE) && !missing.includes(NO_MANIFEST);
 }
 
+/** PAYAI DESK P1 — a slow live list (manifest `right_now_lazy`) that has not
+ *  been asked for yet: nothing is known, so nothing is said. */
+export function nowPending(guide) {
+    const rn = (guide && guide.right_now) || {};
+    return !!rn.lazy && !rn.asked;
+}
+
+/** The Guide with its slow list filled in. `answer` is `rpc_right_now`'s, or
+ *  null when the call failed: then no items, and the reason. */
+export function withNow(guide, answer) {
+    const kept = (guide.missing || []).filter((m) => !m.startsWith("right_now:"));
+    const now = (answer && answer.right_now) || { ok: false, items: [], provider: true };
+    const why = answer ? (answer.missing || []).filter((m) => m.startsWith("right_now:")) : ["right_now: could not be read"];
+    return dropAccess(Object.assign({}, guide, {
+        right_now: Object.assign({}, now, { lazy: true, asked: true }), missing: kept.concat(why) }));
+}
+
 /** The right-now reason worth saying, or "". */
 export function rightNowReason(guide) {
     const missing = (guide && guide.missing) || [];
@@ -134,8 +153,9 @@ export function actionButton(item) {
         return a.value === "conflict" ? { label: "gFix", icon: "check" } : { label: "gShow", icon: "eye" };
     }
     if (a.kind === "open") {
-        return isAccessTarget(a) ? null
-            : { label: item.key === "recompute" ? "gOpenRun" : "gOpen", icon: "arrow-right" };
+        // "to_fix" (Time) shows the very days the sentence counted.
+        const label = { recompute: "gOpenRun", to_fix: "gShow" }[item.key] || "gOpen";
+        return isAccessTarget(a) ? null : { label, icon: "arrow-right" };
     }
     if (a.kind === "open_record") {
         return { label: "gOpen", icon: "arrow-right" };
@@ -219,11 +239,11 @@ function skeleton() {
 
 /** A card's head: icon badge · title (bold) · a small label on the right. */
 function cardHead(icon, title, aside, tone) {
-    return `<div class="lrn-gch"><span class="lrn-gchic${tone ? ` ${tone}` : ""}">${ic(icon)}</span><b>${esc(title)}</b>${aside || ""}</div>`;
+    return `<div class="lrn-gch"><span class="lrn-gchic${tone ? SP + tone : ""}">${ic(icon)}</span><b>${esc(title)}</b>${aside || ""}</div>`;
 }
 
 function card(kind, body, extra) {
-    return `<div class="lrn-gcard ${kind}${extra ? ` ${extra}` : ""}">${body}</div>`;
+    return `<div class="lrn-gcard ${kind}${extra ? SP + extra : ""}">${body}</div>`;
 }
 
 /** Not loaded yet, or the call failed: the skeleton, or the reason + Retry. */
@@ -232,7 +252,7 @@ function pendingBody(ui) {
 }
 
 // ------------------------------------------------------------- You are here
-/** The trail in one wrapped row: before (grey) › path › here (solid) › next
+/** The trail in one wrapped row: before (grey) › path › here (soft) › next
  *  (outline). Every door went through `dropAccess` when the Guide arrived. */
 function trailHTML(g) {
     const s = g.screen || {};
@@ -273,6 +293,9 @@ function nowListHTML(g, ui) {
         const fall = ui.fallbackNext ? `<p class="lrn-gfall">${esc(ui.fallbackNext)}</p>` : "";
         return `${stateLine("info", T("gNothingLive"), "mute")}${fall}`;
     }
+    if (nowPending(g)) {
+        return pendingBody({});
+    }
     const reason = rightNowReason(g);
     if (reason && !items.length) {
         const copy = RN_COPY[reason] || "gReadFailed";
@@ -297,13 +320,18 @@ function nowListHTML(g, ui) {
 }
 
 // ---------------------------------------------------------------- Fields
+/** The first sentence of a text (all of it when it has no full stop). */
+export function firstSentence(text) {
+    const t = String(text || "").trim();
+    // No look-behind: a parse-time SyntaxError on Safari before 16.4 (OC49).
+    const hit = /^[^]*?[.!?](?=\s|$)/.exec(t);
+    return hit ? hit[0] : t;
+}
+
 /** The one-line summary a Fields row shows under its column name. */
 export function fieldLine(card) {
     // PLAINWORDS P1 — the plain meaning first, where a field has one.
-    const t = String((card && (card.plain || (card.derived ? card.filled_by : (card.help || card.filled_by)))) || "");
-    // No look-behind: a parse-time SyntaxError on Safari before 16.4 (OC49).
-    const hit = /^.*?[.!?](?=\s|$)/.exec(t);
-    const first = hit ? hit[0] : t;
+    const first = firstSentence(card && (card.plain || (card.derived ? card.filled_by : (card.help || card.filled_by))));
     return first.length > 140 ? `${first.slice(0, 137)}…` : first;
 }
 
@@ -366,111 +394,166 @@ export function playingRow(p) {
         <button type="button" class="lrn-btn sm ghost" data-act="c-scstop">${ic("square")}${esc(T("gStop"))}</button></div>`;
 }
 
-/** One row per walkthrough, with the modes the engine really offers. */
-function taskRowsHTML(g, ui) {
-    const offers = ui.offers || (() => true);
-    return ((g.doors || {}).tasks || []).map((t) => {
-        const modes = (t.modes || []).filter((m) => MODE_LABEL[m] && offers(t.key, m));
-        if (!modes.length) {
-            return "";
-        }
-        const chips = modes.map((m) => `<button type="button" class="lrn-tchip${m === "watch" ? " pri" : ""}"
-            data-act="c-scenario" data-key="${esc(t.key)}" data-mode="${esc(m)}">${ic(MODE_ICON[m])}<span>${esc(T(MODE_LABEL[m]))}</span></button>`);
-        return `<div class="lrn-gtask"><b>${esc(t.name)}</b><div class="lrn-tchips">${chips.join("")}</div></div>`;
-    }).filter(Boolean);
+// ================================= PAYAI DESK P1 — the calmer Screen guide
+/** At most this many tasks before "Show all (n)". */
+export const MAX_TASKS = 3;
+
+/** A task or field tagged with a tab shows on that tab only. An untagged one
+ *  always shows, and so does everything while the tab is not known. */
+export function onTab(item, tab) {
+    return !tab || !(item && item.tab) || item.tab === tab;
 }
 
-// ---------------------------------------------------------------- the lesson
-function lessonRowHTML(g, ui) {
+/** "Time · Timeline" while the inner tab is known, else the screen's name. */
+function cardTitle(g, ui) {
+    const s = g.screen || {};
+    const tab = ui.tab && s.tabs && s.tabs[ui.tab] ? tx(s.tabs[ui.tab]) : "";
+    const path = s.path || [];
+    return tab && path.length ? `${path[path.length - 1].label}${SP}·${SP}${tab}` : (s.name || ui.screenName || "");
+}
+
+function quietLink(act, label, attrs = "") {
+    return `<button type="button" class="lrn-glink" data-act="${act}" ${attrs}><span>${esc(label)}</span></button>`;
+}
+
+/** One sentence; "More" opens the whole paragraph in its place. */
+function purposeHTML(g, ui, st) {
+    const s = g.screen || {};
+    const full = String(s.purpose || "").trim();
+    const line = firstSentence(s.line || ui.tabLine || full);
+    if (!line) {
+        return "";
+    }
+    const longer = !!full && full !== line;
+    const open = longer && !!st.purpose;
+    const link = longer
+        ? quietLink("c-gpurpose", T(open ? "gLess" : "gMore"), `aria-expanded="${open}"`) : "";
+    return `<p class="lrn-gpurpose">${esc(open ? full : line)}${SP}${link}</p>`;
+}
+
+/** The walkthroughs this person can really start here, on this tab. */
+function tasksFor(g, ui) {
+    const offers = ui.offers || (() => true);
+    const canReach = ui.canReach || (() => true);
+    return ((g.doors || {}).tasks || [])
+        .filter((t) => onTab(t, ui.tab) && canReach(t.key))
+        .map((t) => Object.assign({}, t, { modes: (t.modes || []).filter((m) => MODE_LABEL[m] && offers(t.key, m)) }))
+        .filter((t) => t.modes.length);
+}
+
+/** "What you can do here": rows that open in place, one at a time. `solid`:
+ *  no amber strip, so the open row's first button is the one solid button. */
+function tasksHTML(tasks, st, solid) {
+    if (!tasks.length) {
+        return "";
+    }
+    const many = tasks.length > MAX_TASKS;
+    const rows = (many && !st.all ? tasks.slice(0, MAX_TASKS) : tasks).map((t, i) => {
+        const open = st.task === t.key;
+        const mins = t.minutes ? `${SP}·${SP}${t.minutes}${SP}${T("min")}` : "";
+        const row = `<button type="button" class="lrn-gtrow" data-act="c-gtask" data-key="${esc(t.key)}" aria-expanded="${open}">
+            <span class="lrn-gtn" aria-hidden="true">${i + 1}</span><b>${esc(t.name)}</b><small>${esc(T(MODE_LABEL[t.modes[0]]) + mins)}</small></button>`;
+        if (!open) {
+            return `<div class="lrn-gtask">${row}</div>`;
+        }
+        const chips = t.modes.map((m, k) => `<button type="button" class="lrn-tchip${solid && !k ? " pri" : ""}"
+            data-act="c-scenario" data-key="${esc(t.key)}" data-mode="${esc(m)}">${ic(MODE_ICON[m])}<span>${esc(T(MODE_LABEL[m]))}</span></button>`);
+        const about = t.line ? `<p>${esc(t.line)}</p>` : "";
+        return `<div class="lrn-gtask open">${row}<div class="lrn-gtmore${st.last === "task" ? " in" : ""}">${about}<div class="lrn-tchips">${chips.join("")}</div></div></div>`;
+    });
+    const all = many ? quietLink("c-gall", st.all ? T("gLess") : fmt(T("gShowAll"), { n: tasks.length }),
+                                 `aria-expanded="${!!st.all}"`) : "";
+    return `<div class="lrn-gpart"><div class="lrn-glabel">${esc(T("gCanDo"))}</div>${rows.join("")}${all}</div>`;
+}
+
+/** The lesson of `doors.station`: ONE button. It plays in the drawer when it
+ *  can, otherwise it opens on the Learn page. Never both. */
+function lessonFold(g, ui) {
     const d = g.doors || {};
     if (!d.station) {
-        return "";
+        return null;
     }
-    const station = (ui.stations || []).find((s) => s.key === d.station) || null;
-    const mins = station && station.duration_min
-        ? `<small>${esc(String(station.duration_min))}${SP}${esc(T("min"))}</small>` : "";
-    // LEARNREV P4 — the lesson plays in the drawer, beside the real screen;
-    // the Learn page's outline stays one press away as the quieter door.
-    const start = d.lesson && ui.canPlay !== false
-        ? `<button type="button" class="lrn-btn sm pri" data-act="c-lpstart">${ic("play")}${esc(T("lpStart"))}</button>` : "";
-    return `<div class="lrn-glesson"><span class="lrn-glessonic">${ic("grad-cap")}</span>
-        <span class="lrn-glessontx"><b>${esc(d.station_name || "")}</b>${mins}</span>
-        ${start}<button type="button" class="lrn-btn sm${start ? " ghost" : " pri"}" data-act="c-lesson">${ic("book-open")}${esc(T("openLesson"))}</button></div>`;
+    const station = (ui.stations || []).find((s) => s.key === d.station) || {};
+    const mins = station.duration_min ? `${SP}·${SP}${station.duration_min}${SP}${T("min")}` : "";
+    const btn = d.lesson && ui.canPlay !== false
+        ? `<button type="button" class="lrn-btn sm" data-act="c-lpstart">${ic("play")}${esc(T("lpStart"))}</button>`
+        : `<button type="button" class="lrn-btn sm" data-act="c-lesson" data-station="${esc(d.station)}">${ic("book-open")}${esc(T("openLesson"))}</button>`;
+    const mistakes = (station.outline || {}).mistakes || [];
+    const wrong = mistakes.length
+        ? `<div class="lrn-glabel">${esc(T("gMistakes"))}</div><ul class="lrn-gmist">${mistakes.map((m) =>
+            `<li>${ic("alert-triangle")}<span>${esc(ui.text ? ui.text(m) : String(m))}</span></li>`).join("")}</ul>` : "";
+    return { key: "lesson", icon: "grad-cap", label: `${T("gLesson")}${mins}`,
+             body: `<div class="lrn-glesson"><b>${esc(d.station_name || "")}</b>${btn}</div>${wrong}` };
 }
 
-/** "More about this screen": the words and the mistakes, folded. */
-function moreHTML(g, ui) {
-    const d = g.doors || {};
-    const parts = [];
-    const terms = d.terms || [];
-    if (terms.length) {
-        // The glossary's own hovercard: `.lrn-gloss` is what it listens for.
-        parts.push(`<div class="lrn-glabel">${esc(T("gTerms"))}</div><div class="lrn-gterms">${terms.map((t) =>
-            `<span class="lrn-gloss lrn-gterm" data-gloss="${esc(t.key)}" tabindex="0" role="term">${esc(t.term)}</span>`).join("")}</div>`);
+function fieldsFold(g, ui) {
+    const fields = (g.fields || []).filter((f) => onTab(f, ui.tab));
+    if (!fields.length) {
+        return null;
     }
-    const station = (ui.stations || []).find((s) => s.key === d.station) || null;
-    const mistakes = ((station && station.outline) || {}).mistakes || [];
-    if (mistakes.length) {
-        parts.push(`<div class="lrn-glabel">${esc(T("gMistakes"))}</div><ul class="lrn-gmist">${mistakes.map((m) =>
-            `<li>${ic("alert-triangle")}<span>${esc(ui.text ? ui.text(m) : String(m))}</span></li>`).join("")}</ul>`);
-    }
-    if (!parts.length) {
+    const rows = fields.map((f) => `<div><dt>${esc(f.column)}</dt><dd>${esc(fieldLine(f))}</dd></div>`);
+    return { key: "fields", icon: "list-checks", label: `${T("fieldsLink")}${SP}(${fields.length})`,
+             body: `<dl class="lrn-gfl">${rows.join("")}</dl>${quietLink("c-gfields", T("gFieldHelp"))}` };
+}
+
+function fitsFold(g) {
+    const terms = (g.doors || {}).terms || [];
+    // The glossary's own hovercard: `.lrn-gloss` is what it listens for.
+    const words = terms.length ? `<div class="lrn-glabel">${esc(T("gTerms"))}</div><div class="lrn-gterms">${terms.map((t) =>
+        `<span class="lrn-gloss lrn-gterm" data-gloss="${esc(t.key)}" tabindex="0" role="term">${esc(t.term)}</span>`).join("")}</div>` : "";
+    const body = trailHTML(g) + words;
+    return body ? { key: "fits", icon: "map-pin", label: T("gFits"), body } : null;
+}
+
+/** One quiet row of three folds, one open at a time; an empty one is absent. */
+function foldsHTML(g, ui, st) {
+    const folds = [lessonFold(g, ui), fieldsFold(g, ui), fitsFold(g)].filter(Boolean);
+    if (!folds.length) {
         return "";
     }
-    return `<details class="lrn-gmore"><summary>${ic("chevron-right")}<span>${esc(T("moreAboutScreen"))}</span></summary>${parts.join("")}</details>`;
+    const tabs = folds.map((f) => `<button type="button" class="lrn-gfold${st.fold === f.key ? " on" : ""}" data-act="c-gfold"
+        data-key="${f.key}" aria-expanded="${st.fold === f.key}">${ic(f.icon)}<span>${esc(f.label)}</span></button>`);
+    const open = folds.find((f) => f.key === st.fold);
+    const body = open ? `<div class="lrn-gfoldb${st.last === "fold" ? " in" : ""}">${open.body}</div>` : "";
+    return `<div class="lrn-gfolds">${tabs.join("")}</div>${body}`;
 }
+
+/* A live list that could not answer, for a reason the person can do something
+   about (pick a scheme, try again): a quiet link to it, never a strip. */
+const RN_FIXABLE = ["right_now: no scheme selected", "right_now: could not be read"];
 
 // ============================================================ the three cards
 /**
  * The Screen guide card. `ui`:
  *   error       the call failed (the reason and a Retry show)
  *   screenName  the name to head the card with until the Guide has arrived
- *   offers(key, mode), stations, text(pair), canPlay
+ *   tab         the inner tab on show ("" when not known)
+ *   tabLine     the hub tab's own line, when the screen is that tab
+ *   offers(key, mode), canReach(key), stations, text(pair), canPlay
+ *   card        what the person opened: {purpose, task, all, fold, last}
  * Loading is simply "no Guide yet": the skeleton.
+ *
+ * ONE solid button at most: the strip's, else the open task's first one.
+ * With neither there is none, because nothing has been chosen yet.
  */
 export function guideCardHTML(guide, ui = {}) {
     // The Access ruling (ledger C8): the drawer already filtered the Guide
     // when it arrived; the card filters again, so no caller can draw a door.
     const g = guide ? dropAccess(guide) : null;
-    const name = (g && g.screen && g.screen.name) || ui.screenName || "";
+    const st = ui.card || {};
+    const name = g ? cardTitle(g, ui) : ui.screenName || "";
     const head = cardHead("book-open", name, `<span class="lrn-gaside">${esc(T("screenGuide"))}</span>`);
     if (!g) {
         return card("gcard", `${head}${pendingBody(ui)}`);
     }
-    const parts = [head];
-    const s = g.screen || {};
-    if (s.purpose) {
-        parts.push(`<p class="lrn-gpurpose">${esc(s.purpose)}</p>`);
-    }
-    const trail = trailHTML(g);
-    if (trail) {
-        parts.push(trail);
-    }
-    const tasks = taskRowsHTML(g, ui);
-    if (tasks.length) {
-        parts.push(`<div class="lrn-gpart"><div class="lrn-glabel">${esc(T("scenarios"))}</div>${tasks.join("")}</div>`);
-    }
-    const lesson = lessonRowHTML(g, ui);
-    if (lesson) {
-        parts.push(lesson);
-    }
-    const more = moreHTML(g, ui);
-    if (more) {
-        parts.push(more);
-    }
-    const links = [];
-    const n = actionable(g).length;
-    if (n || (hasProvider(g) && rightNowReason(g))) {
-        links.push(`<button type="button" class="lrn-glink" data-act="c-gnow">${ic("zap")}<span>${esc(T("nowLink"))}${n ? `${SP}(${n})` : ""}</span></button>`);
-    }
-    const nf = (g.fields || []).length;
-    if (nf) {
-        links.push(`<button type="button" class="lrn-glink" data-act="c-gfields">${ic("list-checks")}<span>${esc(T("fieldsLink"))}${SP}(${nf})</span></button>`);
-    }
-    if (links.length) {
-        parts.push(`<div class="lrn-gfoot">${links.join("")}</div>`);
-    }
-    return card("gcard", parts.join(""));
+    const strip = topStripHTML(g);
+    // A slow list that failed or is still on its way says nothing here.
+    const why = !strip && hasProvider(g) && !g.right_now.lazy && RN_FIXABLE.includes(rightNowReason(g))
+        ? `<div>${quietLink("c-gnow", T("nowLink"))}</div>` : "";
+    const parts = [head, purposeHTML(g, ui, st), strip || why, tasksHTML(tasksFor(g, ui), st, !strip),
+                   foldsHTML(g, ui, st)];
+    // Once something was opened the card itself no longer slides in again.
+    return card("gcard", parts.join(""), st.last ? "still" : "");
 }
 
 /** The Fields card: head + count, the find box above six, the rows; a row
@@ -503,6 +586,29 @@ export function isLiveGuideTurn(turn, ctx = {}) {
     return !!turn && GUIDE_KINDS.includes(turn.kind)
         && !!ctx.live && ctx.live[turn.kind] === turn.id
         && (turn.screen || "") === (ctx.screen || "");
+}
+
+const SEVERITY = ["warn", "info"];
+
+/** The Screen guide's amber strip: the most serious item in its own words,
+ *  and its button. Any others are one press away ("+2 more"). */
+function topStripHTML(g) {
+    const act = actionable(g);
+    if (!act.length) {
+        return "";
+    }
+    const rank = (i) => (SEVERITY.includes(i.severity) ? SEVERITY.indexOf(i.severity) : SEVERITY.length);
+    const top = act.reduce((best, i) => (rank(i) < rank(best) ? i : best));
+    const text = String(top.text || "");
+    // The sentence normally says its number; add it only when it does not.
+    const count = top.count > 1 && !/\d/.test(text) ? `<b>${esc(String(top.count))}</b>${SP}` : "";
+    const more = act.length > 1 ? quietLink("c-gnow", fmt(T("gPlusMore"), { n: act.length - 1 })) : "";
+    const own = actionButton(top);
+    const btn = own
+        ? `<button type="button" class="lrn-btn sm pri" data-act="c-gact" data-i="${g.right_now.items.indexOf(top)}">${ic(own.icon)}${esc(T(own.label))}</button>`
+        : `<button type="button" class="lrn-btn sm pri" data-act="c-gnow">${esc(T("seeThem"))}</button>`;
+    return `<div class="lrn-nowstrip lrn-gtop" role="status"><span class="lrn-nowic">${ic("zap")}</span>
+        <p>${count}${esc(text)}${more ? SP + more : ""}</p>${btn}</div>`;
 }
 
 // ============================================================ the opening card

@@ -98,6 +98,7 @@ number, so a filtered grid shows one number (F7).
         'pb_hr_workforce',      # hr.attendance.weekentry + the Week Grid lens
         'pb_attendance_flow',   # pb.attendance.flow + the Exceptions/Import lens
         'pb_filter_kit',
+        'pb_hub',               # setPlaceSub: which inner tab is showing
         'pb_sidebar',           # the rail entry that replaces the three retired ones
         # soft-hook (resolved via `in self.env`): pb_business_trip contributes
         # trip days to the drawer and trip bars to the Timeline read-model.

@@ -102,10 +102,10 @@ class TestLearnrevLessonDoor(TransactionCase):
                 self.assertEqual(_station_for(self.tree, key), key, key)
 
     def test_03_the_drawer_opens_the_station_and_never_lands_silently(self):
-        start = self.coach.index('    openLesson(answer) {')
+        start = self.coach.index('    openLesson(answer, station) {')
         body = self.coach[start:self.coach.index('\n    }\n', start)]
         self.assertIn('openLearn(this.action, `station:${key}`)', body)
         # The map without a key only after the drawer said so.
         self.assertLess(body.index('NO_LESSON_NOTE'), body.index('openLearn(this.action, "")'))
         self.assertIn('station_aliases: content.station_aliases', self.coach)
-        self.assertIn('this.openLesson(turn && turn.answer)', self.coach)
+        self.assertIn('this.openLesson(turn && turn.answer, el.dataset.station)', self.coach)

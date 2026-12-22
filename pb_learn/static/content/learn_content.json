@@ -581,6 +581,10 @@
       "en": "Before this",
       "vi": "Trước đó"
     },
+    "gCanDo": {
+      "en": "What you can do here",
+      "vi": "Bạn làm được gì ở đây"
+    },
     "gChoices": {
       "en": "Choices",
       "vi": "Các lựa chọn"
@@ -593,6 +597,10 @@
       "en": "The guide for this screen could not load just now.",
       "vi": "Chưa tải được hướng dẫn cho màn hình này lúc này."
     },
+    "gFieldHelp": {
+      "en": "Open field help",
+      "vi": "Mở trợ giúp các trường"
+    },
     "gFilled": {
       "en": "How it is filled",
       "vi": "Cách được điền"
@@ -604,6 +612,10 @@
     "gFirstOn": {
       "en": "First time on {screen}?",
       "vi": "Lần đầu ở {screen}?"
+    },
+    "gFits": {
+      "en": "Where this fits",
+      "vi": "Nằm ở đâu"
     },
     "gFix": {
       "en": "Fix",
@@ -633,13 +645,25 @@
       "en": "If you change it",
       "vi": "Nếu bạn thay đổi"
     },
+    "gLess": {
+      "en": "Less",
+      "vi": "Thu gọn"
+    },
+    "gLesson": {
+      "en": "Lesson",
+      "vi": "Bài học"
+    },
     "gLoading": {
       "en": "Loading the board…",
       "vi": "Đang tải bảng…"
     },
     "gMistakes": {
-      "en": "Mistakes this prevents",
-      "vi": "Những lỗi cần tránh"
+      "en": "Common mistakes",
+      "vi": "Lỗi hay gặp"
+    },
+    "gMore": {
+      "en": "More",
+      "vi": "Xem thêm"
     },
     "gNextLine": {
       "en": "Next: {path}",
@@ -689,6 +713,10 @@
       "en": "Playing · step {n} of {m}",
       "vi": "Đang chạy · bước {n} / {m}"
     },
+    "gPlusMore": {
+      "en": "+{n} more",
+      "vi": "+{n} việc nữa"
+    },
     "gReadFailed": {
       "en": "The live list could not be read just now.",
       "vi": "Chưa đọc được danh sách trực tiếp lúc này."
@@ -705,13 +733,17 @@
       "en": "Show",
       "vi": "Hiện"
     },
+    "gShowAll": {
+      "en": "Show all ({n})",
+      "vi": "Xem tất cả ({n})"
+    },
     "gStop": {
       "en": "Stop",
       "vi": "Dừng"
     },
     "gTerms": {
-      "en": "Words on this screen",
-      "vi": "Thuật ngữ trên màn hình này"
+      "en": "Words used here",
+      "vi": "Từ dùng ở đây"
     },
     "gThanks": {
       "en": "Thanks, noted.",
@@ -1372,10 +1404,6 @@
     "more": {
       "en": "More",
       "vi": "Thêm"
-    },
-    "moreAboutScreen": {
-      "en": "More about this screen",
-      "vi": "Thêm về màn hình này"
     },
     "motionOn": {
       "en": "Motion on",
@@ -21243,14 +21271,14 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.",
-            "vi": "Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý."
+            "en": "Pick the right clock-in and clock-out on the row and press Save times. If you work in HR or payroll, a fix to someone else's day applies at once and the row leaves the list. A team manager's fix for their team goes to HR, unless it moves the time by less than 15 minutes. A fix to your own day always waits for approval, however small: it goes to your manager, or to HR when you have no manager. The row then says who must approve it, for example Waiting for approval · HR, and the recorded hours stay as they were until then. Your own fixes from the last 10 minutes are listed at the top of the tab, each with Undo.",
+            "vi": "Chọn đúng giờ vào và giờ ra ngay trên dòng rồi bấm Lưu giờ. Nếu bạn làm nhân sự hoặc tiền lương, bản sửa cho ngày của người khác có hiệu lực ngay và dòng đó rời khỏi danh sách. Bản sửa của quản lý nhóm cho người trong nhóm sẽ được gửi cho nhân sự duyệt, trừ khi nó chỉ dời giờ chưa tới 15 phút. Bản sửa cho ngày của chính bạn luôn phải chờ duyệt, dù nhỏ đến đâu: nó được gửi cho quản lý của bạn, hoặc cho nhân sự nếu bạn không có quản lý. Khi đó dòng ghi rõ ai cần duyệt, ví dụ Đang chờ duyệt · Nhân sự, và giờ đã ghi nhận giữ nguyên cho đến lúc ấy. Các bản sửa của bạn trong 10 phút qua được liệt kê ở đầu tab, mỗi bản có nút Hoàn tác."
           },
           "anchor": "wf-time",
           "body": "",
           "eg": {
-            "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 and Giang punches in at 08:40. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card, so you press File correction on his row and ask for 08:00 to 17:00. When the correction is approved, the number goes down to 1.",
-            "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 và Giang chấm vào lúc 08:40. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ, nên bạn bấm nút \"Chỉnh sửa tập tin\" (gửi đề nghị chỉnh sửa) trên dòng của Dũng và xin 08:00 đến 17:00. Khi đề nghị được duyệt, con số giảm xuống 1."
+            "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 AM and Giang punches in at 08:40 AM. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card. On his row you press Use shift times, which fills 08:00 AM and 05:00 PM, pick Forgot to clock and press Save times. If you work in HR, the row leaves and the number goes down to 1 straight away. If you are his manager, the row says Waiting for approval · HR until someone in HR approves it.",
+            "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 AM và Giang chấm vào lúc 08:40 AM. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ. Trên dòng của Dũng, bạn bấm Dùng giờ của ca để điền 08:00 AM và 05:00 PM, chọn Quên chấm công rồi bấm Lưu giờ. Nếu bạn làm nhân sự, dòng đó rời đi và con số giảm xuống 1 ngay. Nếu bạn là quản lý của Dũng, dòng ghi Đang chờ duyệt · Nhân sự cho đến khi nhân sự duyệt."
           },
           "field": "wftime.exceptions",
           "guard": false,
@@ -21264,8 +21292,8 @@
             "vi": "Tab Ngoại lệ, bên cạnh Dòng thời gian, Bảng giờ làm, Nhập và Máy chấm công."
           },
           "means": {
-            "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 to 17:00. A punch is a tap on the time clock when someone arrives or leaves.",
-            "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 đến 17:00. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
+            "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 AM to 05:00 PM. A punch is a tap on the time clock when someone arrives or leaves.",
+            "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 AM đến 05:00 PM. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
           },
           "modes": [
             "watch"
@@ -46472,15 +46500,15 @@
             },
             {
               "affects": {
-                "en": "Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.",
-                "vi": "Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý."
+                "en": "Pick the right clock-in and clock-out on the row and press Save times. If you work in HR or payroll, a fix to someone else's day applies at once and the row leaves the list. A team manager's fix for their team goes to HR, unless it moves the time by less than 15 minutes. A fix to your own day always waits for approval, however small: it goes to your manager, or to HR when you have no manager. The row then says who must approve it, for example Waiting for approval · HR, and the recorded hours stay as they were until then. Your own fixes from the last 10 minutes are listed at the top of the tab, each with Undo.",
+                "vi": "Chọn đúng giờ vào và giờ ra ngay trên dòng rồi bấm Lưu giờ. Nếu bạn làm nhân sự hoặc tiền lương, bản sửa cho ngày của người khác có hiệu lực ngay và dòng đó rời khỏi danh sách. Bản sửa của quản lý nhóm cho người trong nhóm sẽ được gửi cho nhân sự duyệt, trừ khi nó chỉ dời giờ chưa tới 15 phút. Bản sửa cho ngày của chính bạn luôn phải chờ duyệt, dù nhỏ đến đâu: nó được gửi cho quản lý của bạn, hoặc cho nhân sự nếu bạn không có quản lý. Khi đó dòng ghi rõ ai cần duyệt, ví dụ Đang chờ duyệt · Nhân sự, và giờ đã ghi nhận giữ nguyên cho đến lúc ấy. Các bản sửa của bạn trong 10 phút qua được liệt kê ở đầu tab, mỗi bản có nút Hoàn tác."
               },
               "anchor": "rep-wf-exc",
               "body": "",
               "consequence": "",
               "eg": {
-                "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 and Giang punches in at 08:40. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card, so you press File correction on his row and ask for 08:00 to 17:00. When the correction is approved, the number goes down to 1.",
-                "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 và Giang chấm vào lúc 08:40. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ, nên bạn bấm nút \"Chỉnh sửa tập tin\" (gửi đề nghị chỉnh sửa) trên dòng của Dũng và xin 08:00 đến 17:00. Khi đề nghị được duyệt, con số giảm xuống 1."
+                "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 AM and Giang punches in at 08:40 AM. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card. On his row you press Use shift times, which fills 08:00 AM and 05:00 PM, pick Forgot to clock and press Save times. If you work in HR, the row leaves and the number goes down to 1 straight away. If you are his manager, the row says Waiting for approval · HR until someone in HR approves it.",
+                "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 AM và Giang chấm vào lúc 08:40 AM. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ. Trên dòng của Dũng, bạn bấm Dùng giờ của ca để điền 08:00 AM và 05:00 PM, chọn Quên chấm công rồi bấm Lưu giờ. Nếu bạn làm nhân sự, dòng đó rời đi và con số giảm xuống 1 ngay. Nếu bạn là quản lý của Dũng, dòng ghi Đang chờ duyệt · Nhân sự cho đến khi nhân sự duyệt."
               },
               "field": "wftime.exceptions",
               "kicker": {
@@ -46493,8 +46521,8 @@
                 "vi": "Bạn mở Ngoại lệ và đọc tên nhân viên, ngày cùng lý do. Số bên cạnh mục này cho biết trong tuần có bao nhiêu trường hợp cần kiểm tra."
               },
               "means": {
-                "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 to 17:00. A punch is a tap on the time clock when someone arrives or leaves.",
-                "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 đến 17:00. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
+                "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 AM to 05:00 PM. A punch is a tap on the time clock when someone arrives or leaves.",
+                "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 AM đến 05:00 PM. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -47065,5 +47093,5 @@
       }
     }
   ],
-  "version": "0dbbcfc99c7d"
+  "version": "9310dcd2795f"
 }

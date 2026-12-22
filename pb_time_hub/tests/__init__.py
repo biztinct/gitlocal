@@ -11,3 +11,5 @@ from . import test_fix_round1
 from . import test_fix_round2
 # TIMESHEETS stage 5: the path-to-payroll strip
 from . import test_payroll_path
+# PAYAI DESK P1: "Right now" on the Screen guide, and the open tab's name
+from . import test_learn_right_now

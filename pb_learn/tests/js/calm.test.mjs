@@ -1,9 +1,10 @@
 /**
  * PAYAI CALM P1 — one calm chat, run in node (handover §4, T1–T10 and T12).
  *
- *   T1  guideCardHTML, full data: purpose; trail order before → path → here →
- *       next; one row per walkthrough with its three mode chips; the lesson
- *       row; both footer links with counts.
+ *   T1  guideCardHTML, full data (PAYAI DESK P1, the calmer card): one line
+ *       and "More"; the amber strip; one row per walkthrough, its three mode
+ *       chips when it is open; the three folds (Lesson, Fields, Where this
+ *       fits — with the trail in order) and what each one holds.
  *   T2  guideCardHTML, nothing but a purpose: no walkthrough / lesson / more /
  *       footer parts, and none of the old empty-state sentences.
  *   T3  loading → skeleton; failed → Retry.
@@ -22,6 +23,11 @@
  *       kind, is the one quiet line with no buttons; the drawer draws it so.
  *   T10 words: every new chrome key in EN and VI, non-empty, VI ≠ EN, no
  *       brand word.
+ *   T13 PAYAI DESK P1: never two solid buttons, in every state; one lesson
+ *       button, for the `doors.station` lesson; one fold open at a time; an
+ *       empty fold is absent; only this tab, only what this person may open;
+ *       three tasks, then "Show all"; the drawer wires it (tab name, reach,
+ *       focus state, station).
  *   T12 the More menu offers both languages and Dock / Float (≥ 1280 px).
  *
  * Run: node pb_learn/tests/js/calm.test.mjs   (exit 1 on failure)
@@ -72,30 +78,66 @@ function fullGuide() {
 }
 
 // ============================================================ T1
+const FULL_UI = { stations, offers: () => true, text: (p) => runtime.tx(p), canPlay: true };
+/** The card with something open: {purpose, task, all, fold, last}. */
+const draw = (g, open = {}, ui = {}) => panel.guideCardHTML(g, Object.assign({}, FULL_UI, ui, { card: open }));
+const words = (html) => String(html).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+/** The solid buttons on show (`.pri`). */
+const solids = (html) => Array.from(String(html).matchAll(/class="lrn-(?:btn sm|tchip) pri"\s+data-act="([a-z-]+)"/g), (m) => m[1]);
+/** The Guide with nothing live to do: no strip. */
+function quiet(g = fullGuide()) {
+    g.right_now.items = [];
+    return g;
+}
+
 function t1() {
     console.log("T1 the Screen guide card, full data");
-    const html = panel.guideCardHTML(fullGuide(), { stations, offers: () => true, text: (p) => runtime.tx(p), canPlay: true });
+    const g = fullGuide();
+    check(!draw(g).includes('data-act="c-gpurpose"'), "a purpose of one sentence: no More");
+    g.screen.purpose += " Start with the amber rows.";
+    const html = draw(g);
     check(html.includes(">Component treatment</b>") && html.includes(E("screenGuide")),
           "head: the screen's name, and the small Screen guide label");
-    check(html.includes("Tell the pay scheme what each component is"), "the purpose");
-    const order = ["lrn-gchip before", "lrn-gchip path", "lrn-gchip here", "lrn-gchip after"].map((c) => html.indexOf(c));
-    check(order.every((i) => i > 0) && order.every((i, k) => !k || i > order[k - 1]),
-          "the trail in order: before → path → here → next", order.join(","));
-    check(count(html, /class="lrn-gtask"/g) === 2, "one row per walkthrough (2)");
+    const line = panel.firstSentence(g.screen.purpose);
+    check(g.screen.purpose.length > line.length && html.includes(runtime.esc(line))
+          && !html.includes(runtime.esc(g.screen.purpose)) && html.includes(`<span>${E("gMore")}</span>`),
+          "one sentence of the purpose, and More");
+    const more = draw(g, { purpose: true, last: "purpose" });
+    check(more.includes(runtime.esc(g.screen.purpose)) && more.includes(`<span>${E("gLess")}</span>`),
+          "More: the whole paragraph, and Less");
+    check(draw(g, {}, { tabLine: "The tab's own line." }).includes("The tab's own line."), "the tab's line comes before the purpose");
+    const lined = clone(g);
+    lined.screen.line = "Its one line.";
+    check(draw(lined, {}, { tabLine: "The tab's own line." }).includes("Its one line."), "… and the manifest's own line before both");
+    check(count(html, /class="lrn-gtask"/g) === 2 && count(html, /data-act="c-scenario"/g) === 0,
+          "one closed row per walkthrough (2), no mode buttons yet");
+    check(html.includes(E("gCanDo")) && html.includes(`<small>${E("scWatch")}</small>`), "… under \"What you can do here\", with the first way to do it");
     for (const key of ["sc_a", "sc_b"]) {
-        const modes = Array.from(html.matchAll(new RegExp(`data-key="${key}" data-mode="([a-z]+)"`, "g")), (m) => m[1]);
-        check(modes.join() === "watch,try,do", `${key}: Watch · Practise · Do it live`, modes.join());
+        const open = draw(g, { task: key, last: "task" });
+        const modes = Array.from(open.matchAll(/data-act="c-scenario" data-key="([a-z_]+)" data-mode="([a-z]+)"/g), (m) => `${m[1]}:${m[2]}`);
+        check(modes.join() === `${key}:watch,${key}:try,${key}:do`, `${key} open: Watch · Practise · Do it live, and only its own`, modes.join());
+        check(count(open, /aria-expanded="true"/g) === 1, "… the one open control says so");
     }
-    check(/lrn-tchip pri"\s+data-act="c-scenario" data-key="sc_a" data-mode="watch"/.test(html), "… Watch is the primary chip");
-    check(html.includes(E("scenarios")), "the walkthroughs sit under \"Show me how\"");
-    check(html.includes("lrn-glesson") && html.includes('data-act="c-lpstart"') && /6\s*min/.test(html.replace(/<[^>]+>/g, " ")),
-          "the lesson row: station · 6 min · Start the lesson");
-    check(html.includes('data-act="c-gnow"') && html.includes(`${E("nowLink")} (1)`), "footer: What needs doing now (1)");
-    check(html.includes('data-act="c-gfields"') && html.includes(`${E("fieldsLink")} (6)`), "footer: Fields (6)");
-    check(html.indexOf("lrn-gpurpose") < html.indexOf("lrn-gstrip") && html.indexOf("lrn-gstrip") < html.indexOf("lrn-gtask")
-          && html.indexOf("lrn-gtask") < html.indexOf("lrn-glesson") && html.indexOf("lrn-glesson") < html.indexOf("lrn-gmore")
-          && html.indexOf("lrn-gmore") < html.indexOf("lrn-gfoot"),
-          "top → bottom: purpose · trail · Show me how · lesson · More · links");
+    const told = clone(g);
+    Object.assign(told.doors.tasks[0], { line: "What it shows.", minutes: 2 });
+    check(draw(told).includes(`${E("scWatch")} · 2 ${E("min")}`) && !draw(told).includes("What it shows."), "minutes on the row when known");
+    check(draw(told, { task: "sc_a" }).includes("What it shows."), "… its one line when open");
+    const folds = Array.from(html.matchAll(/data-act="c-gfold"\s+data-key="([a-z]+)"/g), (m) => m[1]);
+    check(folds.join() === "lesson,fields,fits" && words(html).includes(`${T("gLesson")} · 6 ${T("min")}`)
+          && html.includes(`${E("fieldsLink")} (6)`) && html.includes(E("gFits")), "one row of folds: Lesson · 6 min, Fields (6), Where this fits", folds.join());
+    const lesson = draw(g, { fold: "lesson" });
+    check(lesson.includes('data-act="c-lpstart"') && lesson.includes(E("gMistakes")) && lesson.includes("Setting hours or days to add to net pay"),
+          "Lesson: Start the lesson, and the common mistakes");
+    const fields = draw(g, { fold: "fields" });
+    check(count(fields, /<dt>/g) === 6 && fields.includes('data-act="c-gfields"') && fields.includes(E("gFieldHelp")),
+          "Fields: six names with their line, and Open field help");
+    const fits = draw(g, { fold: "fits" });
+    const order = ["lrn-gchip before", "lrn-gchip path", "lrn-gchip here", "lrn-gchip after"].map((c) => fits.indexOf(c));
+    check(order.every((i) => i > 0) && order.every((i, k) => !k || i > order[k - 1]),
+          "Where this fits: the trail in order, before → path → here → next", order.join(","));
+    check(fits.includes('data-gloss="payRole"') && fits.includes(E("gTerms")), "… and the words used here");
+    const at = ["lrn-gpurpose", "lrn-gtop", "lrn-gtask", "lrn-gfolds"].map((c) => html.indexOf(c));
+    check(at.every((i, k) => i > 0 && (!k || i > at[k - 1])), "top → bottom: one line · what needs you · what you can do · the folds", at.join());
 }
 
 // ============================================================ T2
@@ -111,7 +153,7 @@ function t2() {
     };
     const html = panel.guideCardHTML(bare, { stations, offers: () => true });
     check(html.includes("What this system is."), "the purpose is drawn");
-    for (const part of ["lrn-gtask", "lrn-glesson", "lrn-gmore", "lrn-gfoot", "lrn-gstrip", "lrn-glink"]) {
+    for (const part of ["lrn-gtask", "lrn-gfold", "lrn-nowstrip", "lrn-gstrip", "lrn-glink", "lrn-glabel"]) {
         check(!html.includes(part), `no ${part}`);
     }
     for (const sentence of OLD_EMPTY) {
@@ -142,13 +184,13 @@ function t4() {
     g.screen.after = [{ screen: "x", name: "Menu editor", why: "y",
                         open: { xmlid: "pb_settings.action_pb_settings_hub", lens: "nav" } },
                       { screen: "runpayroll", name: "Run", why: "z" }];
-    const raw = panel.guideCardHTML(g, {});
+    const raw = draw(g, { fold: "fits" });
     check(!raw.includes("Access and delegations") && !raw.includes("Menu editor") && raw.includes(">Run</button>"),
           "a before / next chip into Access or the menu editor is dropped; Run stays");
     const p = clone(GUIDE);
     p.screen.path = [{ label: "Settings", open: { xmlid: "pb_settings.action_pb_settings_hub" } },
                      { label: "Access and delegations", open: { xmlid: "pb_settings.action_pb_settings_hub", lens: "access" } }];
-    const ph = panel.guideCardHTML(p, {});
+    const ph = draw(p, { fold: "fits" });
     check(!ph.includes("Access and delegations") && !ph.includes('data-act="c-gpath"'), "a path into Access is dropped");
     const n = clone(GUIDE);
     n.right_now.items[0].action = { kind: "open", xmlid: "pb_settings.action_pb_settings_hub", lens: "access" };
@@ -242,7 +284,11 @@ function t7() {
     g.fields[0].help = evil;
     g.right_now.items[0].text = evil;
     g.doors.terms[0].term = evil;
-    const html = panel.guideCardHTML(g, { stations, offers: () => true, text: (p) => runtime.tx(p) })
+    g.screen.line = evil;
+    g.screen.tabs = { x: { en: evil, vi: evil } };
+    g.doors.tasks[0].line = evil;
+    g.doors.tasks[0].minutes = evil;
+    const html = ["lesson", "fields", "fits"].map((fold) => draw(g, { fold, task: "sc_a", purpose: true }, { tab: "x" })).join("")
         + panel.fieldsCardHTML(g, { expanded: g.fields[0].key })
         + panel.nowCardHTML(g, {})
         + panel.openingCardHTML(g, { first: evil, screen: evil, suggest: [{ key: "q", label: evil }], canAct: true })
@@ -346,10 +392,10 @@ async function t9() {
 
 // ============================================================ T10
 const NEW_KEYS = ["screenGuide", "screenGuideSub", "hiName", "youAreOn", "howHelp", "needsYouOne", "needsYouMany",
-                  "seeThem", "fieldsQ", "fieldsSub", "commonQ", "canDoSub", "orAsk", "moreAboutScreen", "nowLink",
-                  "fieldsLink", "askQuestion", "lessonPaused", "language"];
+                  "seeThem", "fieldsQ", "fieldsSub", "commonQ", "canDoSub", "orAsk", "nowLink",
+                  "fieldsLink", "gMore", "gLess", "gPlusMore", "gCanDo", "gShowAll", "gLesson", "gFieldHelp", "gFits", "askQuestion", "lessonPaused", "language"];
 const RETIRED = ["gSecScreen", "gSecTasks", "gSecUnderstand", "gSecAsk", "gNoTask", "gLessonMap", "gNoLessonMap",
-                 "gHead", "gShowGuide"];
+                 "gHead", "gShowGuide", "moreAboutScreen"];
 function t10() {
     console.log("T10 words");
     const ch = CONTENT.chrome;
@@ -365,6 +411,138 @@ function t10() {
         fs.readFileSync(path.join(ROOT, "pb_learn", "static", "src", f), "utf-8")).join("\n");
     const unused = NEW_KEYS.filter((k) => !src.includes(`"${k}"`));
     check(!unused.length, "every new key is used", unused.join(","));
+}
+
+// ============================================================ T13
+/** The Time screen's own Guide, in the shape learn_guide.py gives it. */
+function timeGuide() {
+    const task = (key, tab) => Object.assign({ key, name: `Task ${key}`, line: "", modes: ["watch", "try"] }, tab ? { tab } : {});
+    const field = (key, tab) => Object.assign({ key, column: `Field ${key}`, filled_by: "How. More.", derived: true, used_by: [] }, tab ? { tab } : {});
+    return {
+        screen: { key: "wftime", name: "Time, time off and overtime", line: "Check everyone's hours before payroll.",
+                  purpose: "Choose a week. Then read it. Then close it.",
+                  tabs: { timeline: { en: "Timeline", vi: "Dòng thời gian" }, import: { en: "Import", vi: "Nhập" } },
+                  path: [{ label: "Workforce", open: { xmlid: "a.b" } }, { label: "Time", open: { xmlid: "a.b", lens: "time" } }],
+                  before: [], after: [] },
+        right_now: { ok: true, provider: true, items: [{ key: "to_fix", count: 4, severity: "warn", text: "4 entries need fixing this week",
+            action: { kind: "open", xmlid: "pb_mission.action_pb_workforce", lens: "time", lens_key: "pb_shell_lens",
+                      focus: "this_week", context: { pb_lens: "exceptions" } } }] },
+        fields: [field("timeline", "timeline"), field("exceptions"), field("import", "import"), field("clocks", "clocks")],
+        doors: { station: "wftime", station_name: "Time", lesson: "L21", terms: [],
+                 tasks: [task("t_all"), task("t_line", "timeline"), task("t_import", "import"), task("t_4"), task("t_5"), task("t_6")] },
+        lang: "en_US", missing: [],
+    };
+}
+async function t13() {
+    console.log("T13 PAYAI DESK P1: the calmer card");
+    const g = timeGuide();
+    const zero = timeGuide();
+    zero.right_now.items = [{ key: "ok", count: 0, severity: "ok", text: "No entries need fixing this week.", action: null }];
+    // Check 2: the solid buttons, in every state the card has.
+    const folds = ["", "lesson", "fields", "fits"];
+    const strip = folds.flatMap((fold) => ["", "t_all"].map((task) => solids(draw(g, { fold, task })).join()));
+    check(strip.every((x) => x === "c-gact"), "strip showing: the strip's button is the only solid one, whatever is open", strip.join("|"));
+    const row = folds.map((fold) => solids(draw(zero, { fold, task: "t_all" })).join());
+    check(row.every((x) => x === "c-scenario"), "no strip, a row open: its first button is the only solid one", row.join("|"));
+    check(folds.every((fold) => !solids(draw(zero, { fold })).length), "no strip, no row open: none (nothing is chosen yet)");
+    check(!draw(zero).includes("lrn-nowstrip"), "zero days to fix: no strip, no empty box");
+    check(draw(g).includes("4 entries need fixing this week") && draw(g).includes(`${E("gShow")}</button>`), "the strip: the sentence and Show");
+    // The most serious item, its count when the words have none, and the rest.
+    const many = timeGuide();
+    many.right_now.items = [{ key: "a", severity: "info", count: 1, text: "Small." },
+                            { key: "b", severity: "warn", count: 7, text: "Rows to check.", action: { kind: "filter", value: "x" } },
+                            { key: "c", severity: "warn", count: 1, text: "Later." }];
+    const m = draw(many);
+    check(m.includes("Rows to check.") && !m.includes("Small.") && !m.includes("Later.") && m.includes("<b>7</b>")
+          && m.includes('data-act="c-gact" data-i="1"'), "several: the most serious one, with its count and its own button");
+    check(m.includes(`data-act="c-gnow" ><span>${runtime.esc(panel.fmt(T("gPlusMore"), { n: 2 }))}</span>`) && solids(m).length === 1,
+          "… and +2 more opens the Right now card");
+    many.right_now.items = [{ key: "a", severity: "warn", count: 1, text: "No door." }];
+    check(solids(draw(many)).join() === "c-gnow", "an item with no button of its own: See them");
+    // Check 3: one lesson button, for doors.station.
+    const start = draw(g, { fold: "lesson" });
+    check(start.includes('data-act="c-lpstart"') && !start.includes('data-act="c-lesson"'), "a lesson that plays here: Start the lesson only");
+    const door = timeGuide();
+    door.doors.lesson = null;
+    const open = draw(door, { fold: "lesson" });
+    check(open.includes('data-act="c-lesson" data-station="wftime"') && !open.includes('data-act="c-lpstart"'),
+          "otherwise: Open the lesson only, and it names its station");
+    // Check 4: one fold open; an empty one is absent.
+    for (const fold of folds.slice(1)) {
+        const h = draw(g, { fold });
+        check(count(h, /class="lrn-gfoldb/g) === 1 && count(h, /class="lrn-gfold on"/g) === 1, `${fold}: the one fold open`);
+    }
+    check(!draw(g).includes("lrn-gfoldb"), "none open: no fold body");
+    const none = timeGuide();
+    Object.assign(none.doors, { station: null, lesson: null });
+    none.fields = [];
+    check(!draw(none).includes('data-key="lesson"') && !draw(none).includes('data-key="fields"') && draw(none).includes('data-key="fits"'),
+          "no lesson and no fields: only Where this fits");
+    none.screen.path = [];
+    check(!draw(none).includes("lrn-gfolds"), "nothing in any of them: no row at all");
+    // Checks 5 and 6: only what I may open, only my tab.
+    const noReach = draw(g, { all: true }, { canReach: (k) => k !== "t_4" });
+    check(!noReach.includes("Task t_4") && noReach.includes("Task t_5"), "a task this person cannot open is not drawn");
+    check(!draw(g, {}, { canReach: () => false }).includes(E("gCanDo")), "… none left: the section goes too");
+    const tl = draw(g, { all: true, fold: "fields" }, { tab: "timeline" });
+    check(tl.includes(">Time · Timeline</b>"), "the head names the tab: Time · Timeline");
+    check(tl.includes("Task t_line") && !tl.includes("Task t_import") && tl.includes("Field timeline") && tl.includes("Field exceptions")
+          && !tl.includes("Field import") && !tl.includes("Field clocks") && tl.includes(`${E("fieldsLink")} (2)`),
+          "on Timeline: its own and the untagged ones, nothing of Import or Time clocks");
+    check(draw(g).includes("Time, time off and overtime") && draw(g).includes(`${E("fieldsLink")} (4)`), "tab not known: the screen's name, and everything");
+    RT.lang = "vi";
+    check(draw(g, {}, { tab: "timeline" }).includes("Dòng thời gian"), "the tab's name in Vietnamese");
+    RT.lang = "en";
+    // Three tasks, then Show all.
+    check(count(draw(g), /class="lrn-gtask"/g) === 3 && draw(g).includes("Show all (6)"), "three tasks at most, and Show all (6)");
+    check(count(draw(g, { all: true }), /class="lrn-gtask"/g) === 6, "… which shows them all in place");
+    check(!/<(b|p|dd)>[^<]*undefined/.test(draw(g, { all: true, task: "t_all", fold: "fields" })), "nothing prints undefined");
+
+    // The shipped bundle drops a space at the start of a nested template
+    // ("gcardstill"): SP, never "` ${x}`".
+    const src = fs.readFileSync(path.join(ROOT, "pb_learn/static/src/coach/guide_panel.js"), "utf-8");
+    check(!/\? ` \$\{/.test(src) && draw(g, { last: "fold" }).includes('class="lrn-gcard gcard still"'), "no class name glued to the next one once minified");
+
+    // The drawer.
+    const host = globalThis.__t9host;
+    host.bundle.guide = true;
+    host.sc = { get: (k) => (CONTENT.scenarios || []).find((x) => x.key === k) || null };
+    host.state.screen = "wftime";
+    host.state.guide = g;
+    host.state.turns = [];
+    const act = (name, data) => host.onClick({ preventDefault: noop, target: { closest: (sel) => (sel === "[data-act]"
+        ? { dataset: Object.assign({ act: name }, data), isConnected: true, closest: () => null } : null) } });
+    const seen = host.chatPlace;
+    act("c-gtask", { key: "sc_wftime" });
+    check(host.state.gCard.task === "sc_wftime" && host.chatPlace !== seen, "a row pressed opens it, and the chat hears of it (C9)");
+    act("c-gtask", { key: "sc_wftime" });
+    check(host.state.gCard.task === "", "… pressed again closes it");
+    act("c-gfold", { key: "fields" });
+    act("c-gfold", { key: "fits" });
+    check(host.state.gCard.fold === "fits", "another fold pressed replaces the open one");
+    act("c-gfold", { key: "fits" });
+    check(host.state.gCard.fold === "", "… pressed again closes it");
+    act("c-gpurpose", {});
+    act("c-gall", {});
+    check(host.state.gCard.purpose && host.state.gCard.all, "More and Show all");
+    host._loadGuide = async () => {};
+    host._pushCard("gcard");
+    check(!host.state.gCard.purpose && !host.state.gCard.all, "a new card starts closed");
+    const close = host.close;
+    const guess = host._lessonStationFor;
+    let guessed = 0;
+    host.close = noop;
+    host._lessonStationFor = () => { guessed += 1; return "treatment"; };
+    act("c-lesson", { station: "wftime" });
+    check(guessed === 0, "Open the lesson goes to the station the card named");
+    act("c-lesson", {});
+    check(guessed === 1, "… a lesson button without one finds the screen's, as before");
+    host.close = close;
+    host._lessonStationFor = guess;
+    // The place: the tab's own name once, not the screen's again.
+    host.state.guide = g;
+    host.state.screen = "wftime";
+    check(host._canReachTask("no_such_task") === true, "a walkthrough nobody knows is never hidden by a guess");
 }
 
 // ============================================================ T12
@@ -398,6 +576,7 @@ t6();
 t7();
 t8();
 await t9();
+await t13();
 t10();
 t12();
 summary();

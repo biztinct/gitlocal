@@ -267,3 +267,51 @@ class TestGuide(TransactionCase):
         out = self._guide('vi_VN', key='no_such_screen')
         self.assertEqual(out['missing'], ['no manifest for this screen yet'])
         self.assertEqual(out['screen']['name'], 'no_such_screen')
+
+    # ------------------------------------------------------------ PAYAI DESK P1
+    def test_08_line_tabs_and_tab_keys(self):
+        if 'pb.time.hub' not in self.env:
+            self.skipTest('the Time screen is not installed')
+        for lang, i in (('en_US', 'en'), ('vi_VN', 'vi')):
+            out = self._guide(lang, key='wftime')
+            self.assertTrue(out['screen']['line'])
+            self.assertNotEqual(out['screen']['line'], out['screen']['purpose'])
+            self.assertEqual(set(out['screen']['tabs']),
+                             {'timeline', 'grid', 'exceptions', 'import', 'clocks'})
+            self.assertTrue(all(t[i] for t in out['screen']['tabs'].values()))
+            tabs = {f['key']: f.get('tab') for f in out['fields']}
+            self.assertTrue(set(filter(None, tabs.values())) <= set(out['screen']['tabs']))
+            self.assertTrue(any(tabs.values()))
+            self.assertFalse(all(tabs.values()), 'the number on every tab stays untagged')
+            task = next(t for t in out['doors']['tasks'] if t['key'] == 'sc_wftime')
+            self.assertTrue(task['line'])
+            self.assertFalse(task.get('tab'))
+        en = self._guide('en_US', key='wftime')['screen']['line']
+        self.assertNotEqual(en, self._guide('vi_VN', key='wftime')['screen']['line'])
+
+    def test_09_a_screen_without_the_new_keys_is_unchanged(self):
+        out = self._guide('en_US')
+        self.assertFalse(out['screen'].get('line'))
+        self.assertFalse(out['screen'].get('tabs'))
+        self.assertFalse([f['key'] for f in out['fields'] if f.get('tab')])
+
+    def test_10_the_truth_gate_reads_the_new_keys(self):
+        from .guide_truth import card_key_errors, task_keys
+        tabs = {'a': {'en': 'A', 'vi': 'B'}}
+        good = {'line': {'en': 'One line.', 'vi': 'Mot dong.'}, 'tabs': tabs,
+                'fields': [{'key': 'f', 'tab': 'a'}], 'tasks': ['x', {'key': 'y', 'tab': 'a'}]}
+        self.assertEqual(card_key_errors(good), [])
+        self.assertEqual(task_keys(good), ['x', 'y'])
+        for bad in (dict(good, line={'en': 'One line.'}),
+                    dict(good, line={'en': 'Two. Lines.', 'vi': 'Mot dong.'}),
+                    dict(good, line={'en': 'word ' * 20 + 'end.', 'vi': 'Mot dong.'}),
+                    dict(good, tabs={'a': {'en': 'A', 'vi': ''}}),
+                    dict(good, tasks=[{'key': 'y', 'tab': 'zz'}])):
+            self.assertTrue(card_key_errors(bad), bad)
+
+    def test_11_only_a_lazy_screen_answers_later(self):
+        lazy = {k for k, m in self.Guide._manifests().items() if m.get('right_now_lazy')}
+        self.assertLessEqual(lazy, {'wftime'})
+        self.assertNotIn('lazy', self._guide('en_US')['right_now'])
+        out = self.Guide.rpc_right_now('no_such_screen')
+        self.assertEqual((out['right_now']['items'], out['missing']), ([], ['no manifest for this screen yet']))
