@@ -669,7 +669,7 @@ header .shell {
   color: var(--muted);
   font-size: 12px;
   font-weight: 520;
-  padding-top: 3px;
+  padding-bottom: 6px;
 }
 .legend span {
   display: flex;

@@ -218,18 +218,18 @@
           <t t-set="hero_title">People you put forward</t>
           <t t-set="hero_sub">Everyone, newest first, with where they are now.</t>
         </t>
-        <div t-if="not people" class="pbme-card pbag-empty pbag-empty--small">
-          <p class="pbme-muted">Nobody yet. Open a role and put someone forward.</p>
-        </div>
-        <div t-else="" class="pbme-card pbag-people">
-          <t t-foreach="people" t-as="p"><t t-call="pb_hiring.agency_person"><t t-set="show_role" t-value="True"/></t></t>
-        </div>
-        <div class="pbag-legend">
+        <div t-if="people" class="pbag-legend">
           <span><b>In review</b> the recruiter is reading their CV</span>
           <span><b>Interviewing</b> they are talking to us</span>
           <span><b>Offer</b> an offer is being made or was made</span>
           <span><b>Joined</b> they started</span>
           <span><b>Not selected</b> not taken forward this time</span>
+        </div>
+        <div t-if="not people" class="pbme-card pbag-empty pbag-empty--small">
+          <p class="pbme-muted">Nobody yet. Open a role and put someone forward.</p>
+        </div>
+        <div t-else="" class="pbme-card pbag-people">
+          <t t-foreach="people" t-as="p"><t t-call="pb_hiring.agency_person"><t t-set="show_role" t-value="True"/></t></t>
         </div>
       </div>
     </t>

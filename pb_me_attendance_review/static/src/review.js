@@ -1782,7 +1782,7 @@ function bar(c) {
     html += `<div class="segment ${kind === "normal" ? "" : "ot"}" style="flex:${y - x}"></div>`;
     prev = y;
   }
-  return `<div class="timeline" aria-hidden="true">${html}</div><div class="legend"><span><i class="segment"></i>${t("Normal time", "Giờ thường")}</span><span><i class="segment free"></i>${t("Break", "Giờ nghỉ")}</span><span><i class="segment ot"></i>${t("Extra time", "Giờ thêm")}</span></div>`;
+  return `<div class="legend"><span><i class="segment"></i>${t("Normal time", "Giờ thường")}</span><span><i class="segment free"></i>${t("Break", "Giờ nghỉ")}</span><span><i class="segment ot"></i>${t("Extra time", "Giờ thêm")}</span></div><div class="timeline" aria-hidden="true">${html}</div>`;
 }
 // Drawer timeline: the planned shift (dashed) with the counted pieces on a
 // real clock scale, so late starts and long days are visible at a glance.
@@ -1815,7 +1815,7 @@ function bigBar(c) {
     ticks = [];
   for (let m = Math.ceil(lo / step) * step; m <= hi; m += step)
     if (p(m) > 5 && p(m) < 95) ticks.push(`<span style="left:${p(m)}%">${time((m + 1440) % 1440)}</span>`);
-  return `<div class="tl big" aria-hidden="true">${h}</div><div class="ticks" aria-hidden="true">${ticks.join("")}</div><div class="legend"><span><i class="lw"></i>${t("Normal time", "Giờ thường")}</span><span><i class="lb"></i>${t("Break", "Giờ nghỉ")}</span><span><i class="lo"></i>${t("Overtime", "Tăng ca")}</span><span><i class="ls"></i>${t("Planned shift", "Ca đã xếp")}</span></div>`;
+  return `<div class="legend"><span><i class="lw"></i>${t("Normal time", "Giờ thường")}</span><span><i class="lb"></i>${t("Break", "Giờ nghỉ")}</span><span><i class="lo"></i>${t("Overtime", "Tăng ca")}</span><span><i class="ls"></i>${t("Planned shift", "Ca đã xếp")}</span></div><div class="tl big" aria-hidden="true">${h}</div><div class="ticks" aria-hidden="true">${ticks.join("")}</div>`;
 }
 function sumTiles(c) {
   return `<div class="sum"><div><small>${t("Normal", "Giờ thường")}</small><b class="v">${dur(c.normal)}</b></div><div><small>${t("Unpaid break", "Nghỉ không lương")}</small><b>${dur(c.breaks)}</b></div><div><small>${t("Overtime to request", "Đề nghị tăng ca")}</small><b class="green">${dur(c.overtime)}</b></div></div>`;
