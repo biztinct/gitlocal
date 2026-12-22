@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client onboarding revamp</title>
+<meta name="claude:search" content="Clickable mock-up of a redesigned client onboarding for a payroll and HR product. A client answers plain questions whose choices come from the real settings, and an administrator checks and applies each answer on the settings screen. Four tabs: audit of today's flow, client view, administrator view, and how questions are made. Indigo and white, three-column guided layout.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--p:#5A4BB0;--ph:#4A3D96;--soft:#EDEAF8;--line:#E2E8F0;--ink:#1E1B2E;--mut:#565B6E;--bg:#F4F5FB;--dark:#241F52;--ok:#2E7D4F;--oksoft:#E6F3EB;--warn:#9A5B06;--warnsoft:#FCF1DF;--blue:#1D4ED8;--bluesoft:#E6EEFE}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #9C8FE0;outline-offset:2px}
+svg{flex:none}
+#qtitle:focus{outline:none}
+.top{background:var(--dark);color:#fff;display:flex;align-items:center;gap:18px;padding:10px 22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--p);display:grid;place-items:center;font-weight:700}
+.tenant{font-size:13px;color:#D9D5F2;border-left:1px solid #4A4585;padding-left:16px}
+.tabs{display:flex;gap:4px;background:#332C6B;border-radius:11px;padding:4px;margin-left:auto;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:#E4E1F6;padding:7px 13px;border-radius:8px;font-weight:600;font-size:13px}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--dark)}
+.ghost{border:1px solid #5A5499;background:transparent;color:#fff;border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+main{max-width:1240px;margin:26px auto 60px;padding:0 22px}
+.crumb{color:var(--mut);font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+h1{font-size:28px;line-height:1.2;margin:4px 0 20px;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.25;margin:12px 0 6px;letter-spacing:-.01em}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0 0 8px}
+.sub{color:var(--mut)}
+.fine{color:var(--mut);font-size:13px}
+.cols{display:grid;grid-template-columns:236px minmax(0,1fr) 300px;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px}
+.pad{padding:18px}
+#panel{padding:26px}
+.dark{background:var(--dark);color:#fff;border-radius:16px;padding:18px}
+.dark .fine{color:#CFCBEA}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--ph)}
+.pill.ok{background:var(--oksoft);color:#1F6B3F}.pill.wait{background:var(--warnsoft);color:var(--warn)}.pill.blue{background:var(--bluesoft);color:var(--blue)}.pill.grey{background:#EEF0F5;color:#454A5C}
+.primary{background:var(--p);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600;display:inline-flex;gap:7px;align-items:center;min-height:42px}
+.primary:hover{background:var(--ph)}
+.outline{background:#fff;color:var(--ph);border:1px solid #CBC2EE;border-radius:10px;padding:9px 14px;font-weight:600;display:inline-flex;gap:7px;align-items:center;min-height:40px}
+.outline:hover{background:var(--soft)}
+.text{background:none;border:0;color:var(--ph);font-weight:600;padding:6px 2px;display:inline-flex;gap:6px;align-items:center}
+.text:hover{text-decoration:underline}
+.text.dim{color:var(--mut)}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{display:flex;gap:10px;padding:8px 6px;border-radius:10px;align-items:flex-start}
+.rail li button{all:unset;cursor:pointer;display:block;width:100%}
+.rail li[aria-current]{background:var(--soft)}
+.rail b{display:block;font-size:13.5px}.rail small{color:var(--mut);font-size:12px;display:block}
+.num{width:24px;height:24px;border-radius:50%;border:1.5px solid #C9CCE0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut);flex:none;background:#fff}
+.num.on{background:var(--p);border-color:var(--p);color:#fff}.num.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.meter{height:6px;background:#E8E9F3;border-radius:9px;margin:8px 0 12px;overflow:hidden}.meter i{display:block;height:100%;background:var(--p)}
+.said{border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.said>div{display:flex;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}
+.said>div:first-child{border-top:0}
+.said small{color:var(--mut);display:block;font-size:12px}.said .wrap{flex:1;min-width:0}
+.bot{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--p);display:grid;place-items:center}
+.choices{display:grid;gap:9px;margin:16px 0}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pick{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:54px;width:100%}
+.pick:hover{border-color:#B9AEE8}
+.pick[aria-pressed=true]{border-color:var(--p);background:#F7F5FD}
+.pick b{display:block;font-weight:600}.pick small{color:var(--mut);display:block}
+.pick .ico{width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--p);display:grid;place-items:center;flex:none}
+.radio{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid #B8BCD0;display:grid;place-items:center;color:#fff;flex:none}
+.pick[aria-pressed=true] .radio{background:var(--p);border-color:var(--p)}
+.box textarea,.in{width:100%;border:1.5px solid #CBD2E0;border-radius:11px;padding:10px 12px;background:#fff}
+.box textarea{resize:vertical;min-height:58px;display:block}
+.in{height:40px}.in.sm{width:84px}.in.md{width:150px}
+label{font-weight:600;font-size:13.5px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.notice{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0}
+.warning{background:var(--warnsoft);border-radius:12px;padding:12px 14px;margin:12px 0;color:#5F3A05}
+.success{background:var(--oksoft);border-radius:12px;padding:12px 14px;margin:12px 0;color:#1B5A35}
+.err{color:#A3123F;font-weight:600;margin-top:8px}
+.kv{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0}
+.kv>*{padding:9px 12px;border-top:1px solid var(--line)}.kv>*:nth-child(-n+2){border-top:0}
+.kv span{color:var(--mut)}.kv b{font-weight:600}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-weight:600;font-size:13px;min-height:36px;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--p);color:var(--ph)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0}
+.tile{padding:15px;display:flex;gap:12px;align-items:flex-start}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.grid{display:grid;gap:8px;align-items:center}
+.people{list-style:none;margin:10px 0;padding:0}
+.people li{display:flex;gap:10px;align-items:center;padding:6px 0}
+.av{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--dark);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.people small{display:block;color:#CFCBEA;font-size:12px}
+.edge{border-top:1px solid #4A4585;margin-top:10px;padding-top:10px;font-size:13px}
+.bar24{position:relative;height:22px;background:#3A347A;border-radius:7px;margin:6px 0 12px}
+.bar24 i{position:absolute;top:0;bottom:0;background:#B9AEE8;border-radius:6px}
+.stat{padding:16px}.stat b{font-size:26px;display:block;letter-spacing:-.02em}
+.item{display:flex;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .wrap{flex:1;min-width:0}
+.before{color:var(--mut);text-decoration:line-through}
+.change{border:1.5px solid var(--p);border-radius:12px;padding:12px 14px;margin:10px 0;background:#FAF9FE}
+.same{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.foot{color:var(--mut);font-size:12.5px;margin-top:10px;display:flex;gap:6px;align-items:center}
+.flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.flow span{background:#EEF0F5;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600}
+.flow.new span{background:var(--soft);color:var(--ph)}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr) 280px}.cols .rail{grid-column:1/-1}.rail ol{display:flex;gap:6px;overflow-x:auto}.rail li{min-width:150px}}
+@media(max-width:720px){.cols{grid-template-columns:100%}.choices.two{grid-template-columns:100%}#panel{padding:18px}h1{font-size:23px}h2{font-size:19px}.tabs{margin-left:0;width:100%}.tabs button{flex:1;padding:8px 6px}.kv{grid-template-columns:100%}.kv span{border-top:1px solid var(--line);padding-bottom:0}.kv b{border-top:0;padding-top:2px}.kv>*:nth-child(2){border-top:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">P</span>Payobook</div>
+  <div class="tenant">Lotus Garments · made-up company</div>
+  <div class="tabs" role="group" aria-label="Views" id="tabs"></div>
+  <button class="ghost" data-act="restart">Restart</button>
+</header>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ---------- helpers ---------- */
+const ICON={
+ check:'<path d="M20 6 9 17l-5-5"/>',arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',back:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+ pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+ msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
+ timer:'<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',umb:'<path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/>',
+ branch:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="9" r="3"/><path d="M6 9v6M18 12a6 6 0 0 1-6 6H9"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+ play:'<path d="m6 3 14 9-14 9Z"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+ alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+ copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',wallet:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>'
+};
+const I=(k,n=16)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(act,label,cls='text',icon='',attr='')=>`<button type="button" class="${cls}" data-act="${act}" ${attr}>${icon?I(icon):''}${label}</button>`;
+const pill=(t,c='')=>`<span class="pill ${c}">${t}</span>`;
+const kv=rows=>`<div class="kv">${rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+const now=()=>new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+const norm=t=>t.toLowerCase().replace(/[’']/g,'').replace(/[.!,]/g,' ').replace(/\s+/g,' ').trim();
+const WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,ten:10};
+const $=q=>document.querySelector(q);
+
+/* ---------- state ---------- */
+const KEY='pb-onboarding-revamp-1';
+const fresh=()=>({tab:'client',view:'welcome',qi:0,help:false,tip:'',err:'',draft:'',
+  ans:{payday:{said:[]},shifts:{said:[],rows:[]},late:{said:[]},leave:{said:[]}},
+  admin:{open:'',applied:{},sel:{},tried:false,cur:false},todo:[],lateTry:20,steer:null,peek:''});
+let S=fresh();
+try{const v=JSON.parse(sessionStorage.getItem(KEY));if(v&&v.ans)S=v}catch{}
+const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+/* ---------- the questions. Each one is a "question pack" that belongs to a setting ---------- */
+const LEAVE_KINDS=['Annual leave','Sick leave','Unpaid leave'];           // read from the client's own Kinds of leave
+const APPROVER={m:'Their manager',mm:'Their manager’s manager',dh:'Department head',hr:'The HR team',pay:'The payroll team'};
+const READY=[['m','Manager only','One approval'],['m,hr','Manager, then HR','Two approvals, in order'],['m,mm','Manager, then manager’s manager','Two approvals, in order'],['hr','HR only','One approval'],['','No approval','Approved at once']];
+const PAYDAY={second_last:'Second last working day',last:'Last working day',fixed:'A fixed day of the month'};
+const routeName=r=>r.length?r.map(k=>APPROVER[k]).join(' → '):'No approval';
+const scopeName=s=>s.length===LEAVE_KINDS.length?'All kinds of leave':s.join(' and ');
+const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+
+function payDate(rule,day){
+  const t=new Date(),y=t.getFullYear()+(t.getMonth()===11?1:0),m=(t.getMonth()+1)%12;
+  const last=new Date(y,m+1,0);let d=new Date(last);
+  const backToWork=()=>{while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1)};
+  if(rule==='fixed')d=new Date(y,m,Math.min(day||1,last.getDate()));
+  else{backToWork();if(rule==='second_last'){d.setDate(d.getDate()-1);backToWork()}}
+  return d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+const lateResult=(a,m)=>{
+  if(a.mode!=='bands')return 'Nothing is taken off';
+  const b=(a.bands||[]).find(b=>m>=b.from&&(b.to===''||m<=b.to));
+  return !b||!+b.hours?'Nothing is taken off':`${b.hours} ${+b.hours===1?'hour':'hours'} taken off`;
+};
+
+const Q=[
+{id:'payday',area:'Payroll',icon:'wallet',risk:'check',title:'When do people get paid?',lead:'Pick the rule you use each month.',
+ screen:'Payroll › Set up pay › Calendar',field:'Payday',before:'Last working day',test:'Next month’s payday date',
+ source:'The three choices on the Calendar screen',
+ help:[['What is a working day?','Monday to Friday, not counting your public holidays.'],['We pay on a set date','Choose “A fixed day of the month”, then type the day.']],
+ value:a=>a.rule?PAYDAY[a.rule]+(a.rule==='fixed'?` · the ${ord(a.day)}`:''):'',
+ done:a=>!!a.rule&&(a.rule!=='fixed'||a.day>=1&&a.day<=31),
+ body(a){return `<div class="choices">${Object.entries(PAYDAY).map(([k,v])=>pick('setPay',k,v,k==='fixed'?'For example, the 25th':'',a.rule===k,'cal')).join('')}</div>
+   ${a.rule==='fixed'?`<div class="flex"><label for="payday_day">Which day?</label><input class="in sm" id="payday_day" type="number" min="1" max="31" value="${a.day||''}" data-in="payDay"></div>`:''}`},
+ read(a,t){const v=norm(t);
+   if(/next month|following month/.test(v))return {different:'Pay in the following month (“'+t+'”)',why:'Payobook pays inside the same month today. Your administrator will get this as a request. For now, pick the closest rule.'};
+   if(/second last|2nd last|day before the last/.test(v)){a.rule='second_last';return true}
+   if(/last (working |business )?day|end of (the )?month|month end/.test(v)){a.rule='last';return true}
+   const n=/(\d{1,2})/.exec(v);if(n&&+n[1]>=1&&+n[1]<=31){a.rule='fixed';a.day=+n[1];return true}
+   return false},
+ sumRows:a=>[['Payday',PAYDAY[a.rule]],...(a.rule==='fixed'?[['Which day','The '+ord(a.day)]]:[]),['Next month',payDate(a.rule,a.day)]],
+ example(a){return `<h3 class="flex">${I('cal',18)} What this means</h3><p class="fine">${a.rule?'Next month, people are paid on':'Pick a rule to see next month’s payday.'}</p>${a.rule?`<p style="font-size:19px;font-weight:700;margin-top:8px">${payDate(a.rule,a.day)}</p>`:''}`}
+},
+{id:'shifts',area:'Shifts and attendance',icon:'sun',risk:'low',title:'Which shifts do you run?',lead:'Add each shift once. Later questions will use these names.',
+ screen:'Workforce › Settings › Workforce setup › Shifts',field:'Shifts',before:'No shifts',test:'A 24-hour picture of each shift',
+ source:'The fields of a shift: name, start, end, unpaid break',
+ help:[['Our shift ends after midnight','Type the end time as usual, such as 04:30. Payobook marks it as ending the next day.'],['What is an unpaid break?','Time inside the shift that is not paid, such as a lunch hour.']],
+ value:a=>a.rows.length?a.rows.map(r=>`${r.n} ${r.s}–${r.e}`).join(' · '):'',
+ done:a=>a.rows.length>0&&a.rows.every(r=>r.n.trim()&&mins(r.s)!==null&&mins(r.e)!==null),
+ body(a){return `<div class="flex" style="margin:14px 0 6px"><span class="fine">Quick add</span>${btn('addShift','Day 07:30–16:30','chip','plus','data-v="Day|07:30|16:30|60"')}${btn('addShift','Night 19:30–04:30','chip','plus','data-v="Night|19:30|04:30|60"')}${btn('addShift','Empty row','chip','plus','data-v="|||60"')}</div>
+   ${a.rows.length?`<div class="tablewrap"><table><tr><th>Shift name</th><th>Start</th><th>End</th><th>Unpaid break (min)</th><th></th></tr>${a.rows.map((r,i)=>`<tr>
+   <td><input class="in md" aria-label="Shift name" value="${esc(r.n)}" data-in="shift" data-i="${i}" data-k="n"></td>
+   <td><input class="in sm" aria-label="Start" placeholder="07:30" value="${esc(r.s)}" data-in="shift" data-i="${i}" data-k="s"></td>
+   <td><input class="in sm" aria-label="End" placeholder="16:30" value="${esc(r.e)}" data-in="shift" data-i="${i}" data-k="e">${mins(r.e)!==null&&mins(r.s)!==null&&mins(r.e)<=mins(r.s)?'<div class="fine">Ends next day</div>':''}</td>
+   <td><input class="in sm" aria-label="Unpaid break in minutes" type="number" min="0" value="${esc(r.b)}" data-in="shift" data-i="${i}" data-k="b"></td>
+   <td>${btn('delShift','','text dim','x',`data-i="${i}" aria-label="Remove ${esc(r.n)||'row'}"`)}</td></tr>`).join('')}</table></div>`:'<p class="fine">No shifts yet. Use Quick add, or describe them below.</p>'}`},
+ read(a,t){const v=norm(t);let hit=false;
+   const add=(n,s,e)=>{if(!a.rows.some(r=>r.n===n)){a.rows.push({n,s,e,b:60});hit=true}};
+   if(/day/.test(v))add('Day','07:30','16:30');if(/night/.test(v))add('Night','19:30','04:30');
+   return hit},
+ sumRows:a=>a.rows.map(r=>{const d=((mins(r.e)-mins(r.s)+1440)%1440||1440)-(+r.b||0);return [esc(r.n),`${r.s} to ${r.e}${mins(r.e)<=mins(r.s)?' (next day)':''} · ${(d/60).toFixed(d%60?1:0)} paid hours`]}),
+ example(a){return `<h3 class="flex">${I('sun',18)} Your day at a glance</h3><p class="fine">Midnight to midnight.</p>${a.rows.filter(r=>mins(r.s)!==null&&mins(r.e)!==null).map(r=>{const s=mins(r.s),e=mins(r.e),bar=(x,w)=>`<i style="left:${x/14.4}%;width:${w/14.4}%"></i>`;
+   return `<div style="margin-top:8px;font-weight:600;font-size:13px">${esc(r.n)||'Shift'}</div><div class="bar24">${e>s?bar(s,e-s):bar(s,1440-s)+bar(0,e)}</div>`}).join('')||'<p class="fine" style="margin-top:10px">Add a shift to see it here.</p>'}`}
+},
+{id:'late',area:'Shifts and attendance',icon:'timer',risk:'check',title:'What happens when someone is late?',lead:'Choose one. You can set different steps by minutes late.',
+ screen:'Workforce › Settings › Workforce setup › Late and overtime rules',field:'Late arrival',before:'Nothing is taken off',test:'Try any number of minutes late',
+ source:'The late-arrival steps on the rules screen (hours in quarter hours)',
+ help:[['What is a grace period?','Minutes someone can be late with nothing taken off. For example, up to 15 minutes.'],['Do you take off pay automatically?','Only if you choose steps. Your administrator checks this before it is switched on.']],
+ value:a=>a.mode==='none'?'Nothing is taken off':a.mode==='bands'?a.bands.map(b=>`${b.from}${b.to===''?'+':'–'+b.to} min: ${+b.hours?b.hours+' h off':'nothing'}`).join(' · '):'',
+ done:a=>a.mode==='none'||a.mode==='bands'&&a.bands.length>0&&a.bands.every(b=>b.from>=1&&(b.to===''||b.to>=b.from)),
+ body(a){const hrs=[0,.25,.5,.75,1,1.5,2,4];return `<div class="choices">${pick('setLate','none','Nothing is taken off','We only keep a record',a.mode==='none','check')}${pick('setLate','bands','Take off time in steps','For example, after 15 minutes take off half an hour',a.mode==='bands','timer')}</div>
+   ${a.mode==='bands'?`<div class="grid">${a.bands.map((b,i)=>`<div class="flex">From <input class="in sm" type="number" min="1" aria-label="From minutes" value="${b.from}" data-in="band" data-i="${i}" data-k="from"> to <input class="in sm" type="number" min="1" aria-label="To minutes, empty for or more" placeholder="or more" value="${b.to}" data-in="band" data-i="${i}" data-k="to"> minutes late, take off
+     <select class="in" style="width:auto" aria-label="Hours taken off" data-in="band" data-i="${i}" data-k="hours">${hrs.map(h=>`<option value="${h}" ${+b.hours===h?'selected':''}>${h?h+(h===1?' hour':' hours'):'nothing'}</option>`).join('')}</select>${btn('delBand','','text dim','x',`data-i="${i}" aria-label="Remove step"`)}</div>`).join('')}</div>${btn('addBand','Add a step','text','plus')}<p class="fine">Leave “to” empty for “or more”.</p>`:''}`},
+ read(a,t){const v=norm(t);
+   if(/bonus/.test(v))return {different:'Lose the attendance bonus when late (“'+t+'”)',why:'Payobook cannot take away a bonus for lateness yet. Your administrator will get this as a request. For now, choose what happens to the hours.'};
+   if(/^(nothing|no|none|no deduction|we dont deduct|not deducted)/.test(v)){a.mode='none';return true}
+   const g=/(\d+) ?min/.exec(v),h=/half an? hour|30 ?min(utes)? (is |are )?(off|deducted|not paid)|0\.5/.test(v)?.5:/an hour|one hour|1 hour/.test(v)?1:null;
+   if(g&&h){a.mode='bands';a.bands=[{from:1,to:+g[1],hours:0},{from:+g[1]+1,to:'',hours:h}];return true}
+   return false},
+ sumRows:a=>a.mode==='none'?[['Late arrival','Nothing is taken off']]:a.bands.map(b=>[`${b.from}${b.to===''?' minutes or more':' to '+b.to+' minutes'} late`,+b.hours?`Take off ${b.hours} ${+b.hours===1?'hour':'hours'}`:'Nothing is taken off']),
+ example(a){return `<h3 class="flex">${I('timer',18)} Try it</h3><label for="lateTry" class="fine" style="color:#CFCBEA;font-weight:500">Someone arrives ${S.lateTry} minutes late</label><input id="lateTry" type="range" min="1" max="120" value="${S.lateTry}" data-in="lateTry" style="width:100%;margin:8px 0"><p style="font-size:19px;font-weight:700">${a.mode?lateResult(a,S.lateTry):'Choose a rule first'}</p>`}
+},
+{id:'leave',area:'Time off',icon:'umb',risk:'check',title:'Who should approve a leave request?',lead:'Start with the first person. If someone else checks it next, include them too.',
+ screen:'Workforce › Settings › Leave set-up › Who approves',field:'Approval path',before:'Their manager',test:'Follow a sample request, step by step',
+ source:'The ready-made paths and approver kinds in Leave set-up, plus your own kinds of leave',
+ help:[['What is a level?','A level is one approval. If Mei approves and then Ravi approves, that is two levels.'],['Who is the manager’s manager?','Alex reports to Mei. Mei reports to Ravi. For Alex’s leave, Ravi is the manager’s manager. Payobook reads this from each person’s record.'],['What if someone says no?','The request stops. The next person is not asked.'],['Our rule changes for long leave','Type it, for example “HR also checks leave longer than five days”.']],
+ value:a=>a.route&&a.scope?`${routeName(a.route)} · ${scopeName(a.scope)}`:'',
+ done:a=>!!a.route&&!!a.scope&&a.scope.length>0&&a.route.every(k=>k),
+ /* which follow-up is still needed? */
+ step:a=>a.build||!a.route||a.route.some(k=>!k)?'route':!a.scope||!a.scope.length?'scope':'',
+ body(a){const st=this.step(a);
+   if(st==='scope')return `<div class="flex" style="margin:16px 0">${btn('scopeAll','All kinds of leave','chip','', `aria-pressed="${(a.pickScope||[]).length===LEAVE_KINDS.length}"`)}${LEAVE_KINDS.map(k=>btn('scopeOne',k,'chip','',`data-v="${k}" aria-pressed="${(a.pickScope||[]).includes(k)}"`)).join('')}</div><p class="fine">These are the kinds of leave you set up earlier. Any you leave out keep their current rule.</p>`;
+   if(a.build)return `<div class="grid" style="margin:16px 0">${a.route.map((k,i)=>`<div class="flex"><label for="st${i}" style="width:60px">Step ${i+1}</label><select class="in" id="st${i}" style="width:auto;min-width:220px" data-in="step" data-i="${i}"><option value="">Choose who approves</option>${Object.entries(APPROVER).map(([c,n])=>`<option value="${c}" ${k===c?'selected':''}>${n}</option>`).join('')}</select>${a.route.length>1?btn('delStep','','text dim','x',`data-i="${i}" aria-label="Remove step ${i+1}"`):''}</div>`).join('')}</div>${a.route.length<6?btn('addStep','Add a step','text','plus'):''} ${btn('unbuild','Back to ready-made choices','text dim','back')}`;
+   return `<div class="choices two">${READY.map(([c,n,s])=>pick('setRoute',c,n,s,a.pickRoute===c,c.includes(',')?'branch':'user')).join('')}${pick('build','','Build our own steps','Up to six steps',false,'plus')}</div>`},
+ q(a){const st=this.step(a);
+   if(st==='scope')return ['Which kinds of leave follow this rule?','Pick one or more.'];
+   if(a.build&&a.levels)return ['Who are the '+(a.levels===2?'two':a.levels)+' approvers?','You said '+(a.levels===2?'two':a.levels)+' approvals. Choose them in order.'];
+   if(a.build)return ['Who approves, in order?','Choose each step.'];
+   return [this.title,this.lead]},
+ read(a,t){let v=' '+norm(t)+' ',hit=false;
+   if(/\b(or|either|depends|sometimes)\b/.test(v)&&!/(longer|more|over|above)/.test(v))return false;
+   const L=/(longer|more|over|above)( than)? (\w+) (working )?days?/.exec(v);
+   if(L&&/hr|human resources/.test(v)){const n=+L[3]||WORDNUM[L[3]];if(n){a.long=n;hit=true;v=' '}}
+   const sc=LEAVE_KINDS.filter(k=>new RegExp('\\b'+k.split(' ')[0].toLowerCase()+'\\b').test(v));
+   if(/\ball (kinds|types|leave|requests)/.test(v)){a.scope=[...LEAVE_KINDS];hit=true}else if(sc.length&&/\b(for|only)\b/.test(v)){a.scope=sc;hit=true}
+   v=v.replace(/\bfor .*$/,' ').replace(/managers manager|manager of (the |their )?manager|skip level( manager)?|bosss? boss/g,' MM ').replace(/department head|head of department/g,' DH ').replace(/\bhr( team)?\b|human resources/g,' HR ').replace(/payroll( team)?/g,' PAY ').replace(/\b(line |direct )?(manager|supervisor)s?\b/g,' M ');
+   const r=(v.match(/\b(MM|DH|HR|PAY|M)\b/g)||[]).map(x=>x.toLowerCase());
+   if(r.length&&new Set(r).size===r.length){a.route=r;a.build=false;a.levels=0;hit=true}
+   else{const n=/\b(two|2|three|3) (levels?|steps?|approvals?|people)\b/.exec(v);if(n){a.levels=+n[1]||WORDNUM[n[1]];a.route=Array(a.levels).fill('');a.build=true;hit=true}}
+   return hit},
+ sumRows:a=>[['Applies to',scopeName(a.scope)],...a.route.map((k,i)=>['Step '+(i+1),APPROVER[k]]),...(a.route.length?[]:[['Approval','None. Approved at once']]),['If someone says no','The request stops'],...(a.long?[['Long leave','Longer than '+a.long+' days: the HR team also approves (all kinds of leave)']]:[]),
+   ...(a.scope.length<LEAVE_KINDS.length?[['Not changed',LEAVE_KINDS.filter(k=>!a.scope.includes(k)).join(' and ')+' stay as they are']]:[])],
+ example(a){const r=a.route&&a.route.every(k=>k)?a.route:['m','mm'],mine=a.route&&a.route.every(k=>k);
+   const P={m:['MC','Mei Chan','Alex’s manager'],mm:['RP','Ravi Patel','Mei’s manager'],dh:['DN','Dara Ng','Head of Alex’s department'],hr:['HR','The HR team','Any HR approver'],pay:['PY','The payroll team','Any payroll approver']};
+   return `<h3 class="flex">${I('branch',18)} ${mine?'Your approval order':'Example team'}</h3><p class="fine">Sample people. Payobook uses each employee’s own manager.</p><ol class="people"><li><span class="av">AL</span><div><b>Alex Lee</b><small>Asks for leave</small></div></li>${r.map((k,i)=>`<li><span class="av">${P[k][0]}</span><div><b>${P[k][1]}</b><small>${mine?'Step '+(i+1)+' · ':''}${P[k][2]}</small></div></li>`).join('')}</ol><div class="edge">${!r.length?'Leave is approved at once.':r.length===1?'One approval completes the request.':'Each person sees the request only after the one before approves.'}</div>`}
+}];
+const qOf=id=>Q.find(q=>q.id===id);
+/* When an answer is vague, PayAI does not guess and does not just say "wrong".
+   It asks ONE follow-up whose choices are the setting's own choices. */
+const STEER={
+ payday:()=>({ask:'Payobook can pay on one of these. Which is closest to what you do?',opts:[['The last working day of the month',a=>{a.rule='last'}],['The second last working day',a=>{a.rule='second_last'}],['The same date every month',a=>{a.rule='fixed';S.tip='Type the day of the month below.'}]]}),
+ shifts:()=>({ask:'Let’s take one shift at a time. Which of these do you run?',opts:[['A day shift, 07:30 to 16:30',a=>{a.rows.push({n:'Day',s:'07:30',e:'16:30',b:60});S.tip='Added. Change the times below, or add another shift.'}],['A night shift, 19:30 to 04:30',a=>{a.rows.push({n:'Night',s:'19:30',e:'04:30',b:60});S.tip='Added. Change the times below, or add another shift.'}],['Different times',a=>{a.rows.push({n:'',s:'',e:'',b:60});S.tip='Fill in the row below.'}]]}),
+ late:()=>({ask:'When someone is late, is any time taken off their pay?',opts:[['No. We only keep a record',a=>{a.mode='none'}],['Yes, after a few minutes',a=>{a.mode='bands';a.bands=[{from:1,to:15,hours:0},{from:16,to:'',hours:.5}];S.tip='Change the minutes and hours below to match your rule.'}]]}),
+ leave:t=>/boss|head|senior|management|lead|owner|director/.test(norm(t))?{ask:'Who is that, for each person?',opts:[['Their own manager',a=>{a.route=['m']}],['The head of their department',a=>{a.route=['dh']}],['Their manager’s manager',a=>{a.route=['mm']}]]}
+   :{ask:'How many people must approve a leave request?',opts:[['Nobody. It is approved at once',a=>{a.route=[]}],['One person',a=>{a.route=[''];a.build=true;a.levels=0}],['Two people, one after the other',a=>{a.route=['',''];a.build=true;a.levels=2}]]}
+};
+const pick=(act,v,name,sub,on,icon)=>`<button type="button" class="pick" data-act="${act}" data-v="${v}" aria-pressed="${!!on}"><span class="ico">${I(icon,18)}</span><span><b>${name}</b>${sub?`<small>${sub}</small>`:''}</span><span class="radio">${on?I('check',12):''}</span></button>`;
+const state=a=>a.confirmed?'done':a.passed?'passed':'open';
+
+/* ---------- client view ---------- */
+function welcome(){
+  const done=Q.filter(q=>S.ans[q.id].confirmed).length;
+  return `<div class="crumb">Client set-up</div><h1>Let’s set up Payobook for Lotus Garments</h1>
+  <div class="card pad" style="max-width:820px"><p class="sub">Answer a few short questions. Each answer fills in a setting, so nobody has to type it again. ${done?`<b>${done} of ${Q.length} done.</b>`:'About 5 minutes.'}</p>
+  <div class="tiles">${Q.map((q,i)=>`<button type="button" class="card tile" style="text-align:left" data-act="goq" data-i="${i}"><span class="bot">${I(q.icon,18)}</span><span><b>${q.title}</b><span class="fine" style="display:block">${q.area}</span>${S.ans[q.id].confirmed?pill(I('check',12)+'Done','ok'):S.ans[q.id].passed?pill('With a colleague','wait'):''}</span></button>`).join('')}</div>
+  <div class="actions"><span class="fine">You can stop at any time. Your answers are kept.</span>${btn('goq',done?'Continue':'Start','primary','','data-i="'+Math.max(0,Q.findIndex(q=>!S.ans[q.id].confirmed))+'"')}</div></div>
+  <p class="foot">${I('lock',13)} Mock-up. Nothing is saved. PayAI replies are scripted.</p>`;
+}
+function rail(){
+  const done=Q.filter(q=>S.ans[q.id].confirmed).length;
+  return `<nav class="rail"><div class="card pad"><div class="row"><h3>Your progress</h3><span class="fine">${done} of ${Q.length}</span></div><div class="meter"><i style="width:${done/Q.length*100}%"></i></div>
+  <ol>${Q.map((q,i)=>{const a=S.ans[q.id],on=S.view==='q'&&S.qi===i;return `<li ${on?'aria-current="step"':''}><span class="num ${a.confirmed?'done':on?'on':''}">${a.confirmed?I('check',13):i+1}</span><button type="button" data-act="goq" data-i="${i}"><b>${q.area==='Shifts and attendance'?(q.id==='shifts'?'Shifts':'Lateness'):q.area==='Time off'?'Leave approvals':'Payday'}</b><small>${a.confirmed?esc(q.value(a)):a.passed?'With a colleague':q.area}</small></button></li>`}).join('')}</ol></div></nav>`;
+}
+function saidList(q,a){
+  if(!a.said.length)return '';
+  return `<div class="said" aria-label="Your answers so far">${a.said.map((s,i)=>`<div><span class="num done">${I('check',13)}</span><div class="wrap"><small>${esc(s.q)}</small>${esc(s.t)}</div>${s.k?btn('editSaid','Edit','text dim','pencil',`data-i="${i}"`):''}</div>`).join('')}</div>`;
+}
+function question(){
+  const q=Q[S.qi],a=S.ans[q.id];
+  if(a.confirmed)return confirmedCard(q,a);
+  if(a.passed)return `<span class="bot">${I('clock',18)}</span><h2>Waiting for your colleague</h2><p class="sub">We kept this question open. Send them this link, or answer it yourself.</p><div class="notice"><b>${q.title}</b><br>${btn('copy','Copy link to this question','text','copy')}<span id="copied" role="status" class="fine"></span></div><div class="actions">${btn('unpass','Answer it myself','outline')}${btn('next','Next question','primary')}</div>`;
+  if(a.sum)return summary(q,a);
+  let [title,lead]=q.q?q.q(a):[q.title,q.lead];
+  const steer=S.steer?STEER[q.id](S.steer.text):null;
+  if(steer){title=steer.ask;lead='You said “'+esc(S.steer.text)+'”. Pick the closest one.'}
+  const follow=a.said.length>0||!!steer;
+  return `${saidList(q,a)}
+  <div class="row"><div class="flex"><span class="bot">${I('spark',18)}</span><b>PayAI</b><span class="fine">${follow?'One more thing':q.area}</span></div>${S.help?'':btn('help','Ask for clarification','outline','msg')}</div>
+  <h2 id="qtitle" tabindex="-1">${title}</h2><p class="sub">${lead}</p>
+  ${a.long&&q.id==='leave'?`<div class="notice">${I('check',14)} Noted: leave longer than ${a.long} days also goes to the HR team. Now, who approves a normal request?</div>`:''}
+  ${S.help?helpBox(q):`${S.tip?`<div class="notice" role="status"><div class="row"><b>PayAI explains</b>${btn('tipOff','','text dim','x','aria-label="Close"')}</div>${esc(S.tip)}</div>`:''}
+  ${steer?`<div class="choices">${steer.opts.map(([n],i)=>`<button type="button" class="pick" data-act="steerPick" data-i="${i}"><span class="ico">${I('arrow',18)}</span><span><b>${n}</b></span></button>`).join('')}</div>${btn('steerNone','None of these fit','text dim')}`:q.body(a)}
+  <div class="row" style="margin-top:16px"><label for="reply">Or say it in your own words</label></div>
+  <div class="box"><textarea id="reply" rows="2" maxlength="400" placeholder="${q.id==='payday'?'e.g. We pay on the 25th':q.id==='shifts'?'e.g. We run a day shift and a night shift':q.id==='late'?'e.g. 15 minutes grace, then half an hour is taken off':'e.g. Manager, then manager’s manager, for annual leave only'}">${esc(S.draft)}</textarea></div>
+  ${S.diff?`<div class="warning"><b>${I('alert',15)} ${S.diff.title||'Payobook cannot do that yet'}</b><p>${esc(S.diff.why)}</p>${btn('sendTodo','Send this request to our administrator','outline')}</div>`:''}
+  <div class="err" id="err" role="alert">${esc(S.err)}</div>
+  <div class="actions"><span class="flex">${btn('pass','I don’t know','text dim','clock')}</span>${btn('submit','Submit','primary')}</div>`}`;
+}
+function helpBox(q){
+  return `<div class="notice"><b>What would you like to know?</b><p class="fine">Your answer stays here while you ask.</p><div class="flex">${q.help.map(([h],i)=>btn('tip',h,'chip','',`data-i="${i}"`)).join('')}</div>
+  <div class="box" style="margin-top:10px"><textarea id="ask" rows="2" maxlength="300" placeholder="Or type your question" aria-label="Ask PayAI"></textarea></div><div class="actions">${btn('helpOff','Back to my answer','text dim','back')}${btn('ask','Ask PayAI','primary')}</div></div>`;
+}
+function summary(q,a){
+  const low=q.risk==='low';
+  return `<div class="row"><div class="flex"><span class="bot">${I('spark',18)}</span><b>PayAI</b></div>${pill('Please check')}</div>
+  <h2 id="qtitle" tabindex="-1">Is this right?</h2><p class="sub">${q.area} · ${q.field}</p>
+  ${a.said.length>1?saidList(q,a):''}
+  ${kv(q.sumRows(a))}
+  ${q.id==='leave'&&a.route.includes('mm')?`<div class="notice">${I('users',14)} 3 of your 212 people have no manager’s manager on file. For them, the HR team approves instead.</div>`:''}
+  <p class="fine">${low?'When you confirm, this is saved straight to your set-up.':'When you confirm, your administrator checks this before it is switched on.'}</p>
+  <div class="actions">${btn('change','Change something','outline','pencil')}${btn('confirm','Yes, that’s right','primary','check')}</div>`;
+}
+function confirmedCard(q,a){
+  const applied=S.admin.applied[q.id];
+  return `${pill(applied?I('check',12)+'Saved in settings':q.risk==='low'?I('check',12)+'Saved in settings':'Draft · not in the settings yet',applied||q.risk==='low'?'ok':'wait')}<h2 id="qtitle" tabindex="-1">${q.title}</h2><p class="sub">${applied?'Your administrator switched this on at '+applied.time+'.':q.risk==='low'?'Saved to your set-up.':'This is a draft. Your administrator checks it, then saves it to the settings.'}</p>
+  ${kv(q.sumRows(a))}
+  <div class="flow new" aria-label="Where this answer is now"><span>${I('check',12)} You confirmed</span>${I('arrow',14)}<span ${applied||q.risk==='low'?'':'style="outline:2px solid var(--p)"'}>${applied||q.risk==='low'?I('check',12)+' ':''}Draft for your administrator</span>${I('arrow',14)}<span style="${applied||q.risk==='low'?'':'background:#EEF0F5;color:#454A5C'}">${applied||q.risk==='low'?I('check',12)+' Saved in settings':'Saved in settings'}</span></div>
+  ${btn('peek',applied||q.risk==='low'?'See it on the settings screen':'See the draft on the settings screen','outline','ext')}
+  <div class="actions">${btn('change','Change my answer','text','pencil')}${S.qi<Q.length-1?btn('next','Next question','primary'):btn('finish','Finish','primary')}</div>`;
+}
+function exampleCard(){
+  const q=Q[S.qi],a=S.ans[q.id];
+  return `<aside><div class="dark">${q.example(a)}</div><div class="card pad" style="margin-top:14px"><h3 class="flex">${I('gear',16)} Where this goes</h3><p class="fine">${q.screen}</p><p class="fine">${q.risk==='low'?'Saved when you confirm.':'Your administrator checks it first.'}</p></div></aside>`;
+}
+function clientDone(){
+  return `<div class="crumb">Client set-up</div><h1>That’s everything for now</h1><div class="card pad" style="max-width:720px"><div class="tablewrap"><table>${Q.map((q,i)=>{const a=S.ans[q.id];return `<tr><td><b>${q.title}</b><div class="fine">${a.confirmed?esc(q.value(a)):a.passed?'Waiting for your colleague':'Not answered yet'}</div></td><td style="text-align:right">${a.confirmed?pill(q.risk==='low'||S.admin.applied[q.id]?'Saved':'With your administrator',q.risk==='low'||S.admin.applied[q.id]?'ok':''):btn('goq','Answer','text','',`data-i="${i}"`)}</td></tr>`}).join('')}</table></div>
+  ${S.todo.length?`<div class="notice"><b>Sent to your administrator</b>${S.todo.map(t=>`<p>${esc(t.text)}</p>`).join('')}</div>`:''}
+  <div class="actions">${btn('home','Back to the start','text dim','back')}${btn('tab','See the administrator’s view','primary','','data-v="admin"')}</div></div>`;
+}
+function clientView(){
+  if(S.view==='welcome')return welcome();
+  if(S.view==='done')return clientDone();
+  const q=Q[S.qi];
+  return `<div class="crumb">Client set-up ${I('arrow',12)} <b>${q.area}</b></div><h1>${q.area}</h1>
+  <div class="cols">${rail()}<div><section class="card" id="panel">${question()}</section><p class="foot">${I('lock',13)} Mock-up. Nothing is saved. PayAI replies are scripted.</p></div>${exampleCard()}</div>`;
+}
+
+/* ---------- administrator view ---------- */
+const AUTO=[['Company name','Lotus Garments Co., Ltd.','Settings › Company'],['Public holidays','Vietnam 2027 · 11 days','Workforce › Settings › Holidays'],['Kinds of leave','Annual leave · Sick leave · Unpaid leave','Workforce › Settings › Leave set-up › Kinds of leave']];
+function status(q){const a=S.ans[q.id],ap=S.admin.applied[q.id];
+  if(!a.confirmed)return a.passed?['wait','Client passed it to a colleague','wait']:['wait','Waiting for the client','wait'];
+  if(ap)return ['applied','Switched on · '+ap.time,'ok'];
+  if(q.risk==='low')return ['auto','Saved when the client confirmed','ok'];
+  return ['check','Draft · needs your check','wait'];
+}
+function adminHome(){
+  const st=Q.map(q=>[q,...status(q)]),check=st.filter(s=>s[1]==='check'),wait=st.filter(s=>s[1]==='wait'),done=st.filter(s=>s[1]==='applied'||s[1]==='auto');
+  const none=!Q.some(q=>S.ans[q.id].confirmed);
+  const ready=!check.length&&!wait.length&&!S.todo.length;
+  const row=([q,k,label,c])=>{const a=S.ans[q.id];return `<div class="item">${k==='check'?`<input type="checkbox" data-in="sel" data-v="${q.id}" ${S.admin.sel[q.id]?'checked':''} aria-label="Select ${q.field}" style="width:18px;height:18px">`:`<span class="bot">${I(q.icon,16)}</span>`}
+    <div class="wrap"><b>${q.area} · ${q.field}</b><div class="fine">${a.confirmed?`<span class="before">${q.before}</span> ${I('arrow',12)} <span style="color:var(--ink)">${esc(q.value(a))}</span>`:q.title}</div>${a.replaced?`<div class="fine" style="color:var(--warn)">Changed by the client at ${a.replaced}. Check again.</div>`:''}</div>
+    ${pill(label,c)}${a.confirmed?btn('open',k==='check'?'Open in settings':'View in settings',k==='check'?'outline':'text','',`data-v="${q.id}"`):''}</div>`};
+  return `<div class="crumb">Client set-up ${I('arrow',12)} <b>Lotus Garments</b></div><h1>Set-up review</h1>
+  ${none?`<div class="notice row"><span>The client has not answered yet. Fill sample answers to see this screen at work.</span>${btn('sample','Fill sample answers','outline')}</div>`:''}
+  <div class="tiles"><div class="card stat"><b>${check.length}</b>Need your check</div><div class="card stat"><b>${wait.length}</b>Waiting for the client</div><div class="card stat"><b>${done.length+AUTO.length}</b>Done</div><div class="card stat"><b>${S.todo.length}</b>For our team</div></div>
+  <div class="${ready?'success':'warning'}"><b>${ready?'Ready to go live':'Not ready to go live yet'}</b>${ready?'':`<div>${[check.length&&check.length+' to check',wait.length&&wait.length+' waiting for the client',S.todo.length&&S.todo.length+' request for our team'].filter(Boolean).join(' · ')}</div>`}</div>
+  ${check.length?`<section class="card" style="margin-top:16px"><div class="pad row"><h3>Drafts that need your check</h3>${btn('applySel','Save the ones I ticked to settings','primary','check')}</div>${check.map(row).join('')}</section>`:''}
+  ${wait.length?`<section class="card" style="margin-top:16px"><div class="pad"><h3>Waiting for the client</h3></div>${wait.map(row).join('')}</section>`:''}
+  ${S.todo.length?`<section class="card" style="margin-top:16px"><div class="pad"><h3>For our team</h3><p class="fine">The client asked for something Payobook cannot do yet. Nothing was changed.</p></div>${S.todo.map(t=>`<div class="item"><span class="bot">${I('file',16)}</span><div class="wrap"><b>${esc(t.area)}</b><div class="fine">${esc(t.text)}</div></div>${pill('Request','blue')}</div>`).join('')}</section>`:''}
+  <section class="card" style="margin-top:16px"><div class="pad"><h3>Done</h3><p class="fine">Simple facts are saved when the client confirms. Each one can be undone.</p></div>${done.map(row).join('')}${AUTO.map(([n,v,p])=>`<div class="item"><span class="bot">${I('check',16)}</span><div class="wrap"><b>${n}</b><div class="fine">${v} · ${p}</div></div>${pill('Saved when the client confirmed','ok')}</div>`).join('')}</section>`;
+}
+function adminItem(ro){
+  const q=qOf(ro?S.peek:S.admin.open),a=S.ans[q.id],ap=S.admin.applied[q.id],[k]=status(q);
+  const asIs=k==='check'&&S.admin.cur;
+  let changes;
+  if(asIs)changes=(q.id==='leave'?LEAVE_KINDS:[q.field]).map(n=>`<div class="same"><div class="row"><b>${n}</b>${pill('In the settings now','grey')}</div><div>${q.before}</div></div>`).join('');
+  else
+  if(q.id==='leave')changes=LEAVE_KINDS.map(kind=>a.scope.includes(kind)&&routeName(a.route)===q.before?`<div class="same"><div class="row"><b>${kind}</b>${pill('Already set this way','ok')}</div><div class="fine">${q.before}</div></div>`:a.scope.includes(kind)?`<div class="change"><div class="row"><b>${kind}</b>${pill(ap?'Changed':'Changing')}</div><div class="fine">Before: <span class="before">${q.before}</span></div><div>After: <b>${routeName(a.route)}</b></div></div>`:`<div class="same"><div class="row"><b>${kind}</b>${pill('No change','grey')}</div><div class="fine">${q.before}</div></div>`).join('')+(a.long?`<div class="change"><div class="row"><b>Long leave (all kinds)</b>${pill(ap?'Changed':'Changing')}</div><div>Longer than <b>${a.long} days</b>: the HR team also approves</div></div>`:'');
+  else changes=`<div class="change"><div class="row"><b>${q.field}</b>${pill(ap||k==='auto'?'Changed':'Changing')}</div><div class="fine">Before: <span class="before">${q.before}</span></div>${kv(q.sumRows(a))}</div>`;
+  return `<div class="crumb">${q.screen.split(' › ').map((s,i,arr)=>i===arr.length-1?`<b>${s}</b>`:s).join(' '+I('arrow',12)+' ')}</div>
+  <div class="row"><h1 style="margin-bottom:10px">${q.screen.split(' › ').pop()}</h1>${ro?btn('peekBack','Back to my answers','outline','back'):btn('adminBack','Back to set-up review','outline','back')}</div>
+  <div class="cols" style="grid-template-columns:minmax(0,1fr) 320px"><div>
+  <section class="card pad"><div class="row"><h3 class="flex">${I('spark',16)} ${ap?'Saved from onboarding':k==='auto'?'Saved from onboarding':'Draft from onboarding'}</h3>${pill(ap?'Saved in settings · in use':k==='auto'?'Saved in settings':'Draft · not in the settings yet',ap||k==='auto'?'ok':'wait')}</div>
+  <p class="fine">This is the real settings screen. The draft is marked. Nothing else on the screen moves.</p>
+  ${k==='check'?`<div class="flex" role="group" aria-label="What to show">${btn('cur','With the draft','chip','',`data-v="0" aria-pressed="${!asIs}"`)}${btn('cur','As it is now','chip','',`data-v="1" aria-pressed="${asIs}"`)}</div>`:''}
+  ${changes}
+  ${q.id==='leave'&&a.route.includes('mm')?`<div class="warning">${I('alert',14)} <b>3 people have no manager’s manager.</b> Payobook skips that step for them and asks the HR team instead. ${btn('noop','See the 3 people','text')}</div>`:''}
+  ${q.id==='shifts'&&a.rows.some(r=>mins(r.e)<=mins(r.s))?`<div class="notice">${I('check',14)} A shift that ends after midnight was marked “Overnight”.</div>`:''}
+  ${ap?`<div class="success"><b>${I('check',14)} Saved and read back at ${ap.time}.</b> What is stored matches the client’s answer. It runs from the next ${q.id==='leave'?'leave request':q.id==='payday'?'pay run':'shift'}.</div><div class="actions"><span></span>${ro?'':btn('undo','Undo this change','outline','undo')}</div>`
+    :k==='auto'?`<div class="actions"><span class="fine">Saved at ${a.time} when the client confirmed.</span>${ro?'':btn('undoAuto','Undo this change','outline','undo')}</div>`
+    :ro?`<div class="notice">${I('lock',14)} This is a draft. Only your administrator can save it to the settings.</div>`
+    :`<p class="fine" style="margin-top:14px">The settings in use do not change until you confirm.</p><div class="actions">${btn('editHere','Edit the draft here','text','pencil')}${btn('apply','Confirm and save to settings','primary','check')}</div><div class="err" id="err" role="alert">${esc(S.err)}</div>`}
+  </section></div>
+  <aside><div class="card pad"><h3 class="flex">${I('msg',16)} The client’s words</h3>${a.said.map(s=>`<p class="fine" style="margin-top:8px">${esc(s.q)}</p><p>“${esc(s.t)}”</p>`).join('')}<p class="fine">Confirmed at ${a.time}</p></div>
+  <div class="dark" style="margin-top:14px">${q.example(a)}</div>
+  <div class="card pad" style="margin-top:14px"><h3 class="flex">${I('play',16)} Try an example</h3><p class="fine">${q.test}. Uses a real employee. Nothing is sent.</p>${S.admin.tried?`<div class="success">${q.id==='leave'?`Nguyen Thi Hoa asks for ${a.scope[0].toLowerCase()}: ${a.route.length?a.route.map(k=>APPROVER[k].replace('Their','her')).join(', then '):'approved at once'}.`:q.id==='payday'?'Next pay run: '+payDate(a.rule,a.day)+'.':q.id==='late'?'Tran Van Binh, 20 minutes late: '+lateResult(a,20).toLowerCase()+'.':'Roster for next Monday built with '+a.rows.length+' shifts.'}</div>`:btn('try','Run it','outline','play')}</div></aside></div>`;
+}
+
+/* ---------- audit and question-pack tabs ---------- */
+function audit(){
+  const f=[['7 in 10 answers go nowhere','246 of 352 questions cannot update a setting. 209 of them do have a home in Payobook. They were never connected.','Connect them, or do not ask them.'],
+  ['Choices are written by hand, apart from the settings','Payday offers “5th of the next month” and marks it “Usual”. The payday setting has no such choice, so it can never be applied.','Read the choices from the setting.'],
+  ['The form asks for less, or more, than the setting can do','Lateness offers “the bonus is lost”, which is refused later. Overtime offers 2 of the setting’s 3 methods.','One source for both.'],
+  ['Clients type names the system already knows','Shift, staff and role names are typed. A spelling slip only shows up when the administrator presses apply.','Offer the client’s own lists to pick from.'],
+  ['Three places to say yes, in different words','“Use in form”, “Right” and “Accept”. The review screen itself goes by four names.','One “Yes, that’s right” for the client. One “Apply” for the administrator.'],
+  ['No conversation','One answer box and one follow-up box per question. A follow-up can sit beside the old answer.','One question at a time, with the answers so far above it.'],
+  ['Double questions and repeats','16 questions repeat another one. Some two-part questions can only be answered Yes or No.','One setting, one question.'],
+  ['Leave approvals cannot be set per kind of leave','The automatic update changes one company-wide rule, or stops if the company uses approval paths.','Write to the approval paths in Leave set-up.']];
+  return `<div class="crumb">Audit of the onboarding as built</div><h1>What is wrong today, and what changes</h1>
+  <div class="tiles"><div class="card stat"><b>352</b>questions in the list</div><div class="card stat"><b>106</b>can update a setting</div><div class="card stat"><b>67</b>of those are “who approves”</div><div class="card stat"><b>7</b>screens in the flow</div></div>
+  <section class="card pad"><h3>The flow</h3><p class="fine">Today, for the client</p><div class="flow"><span>Welcome</span>${I('arrow',14)}<span>My answers</span>${I('arrow',14)}<span>Files</span>${I('arrow',14)}<span>Review answers</span>${I('arrow',14)}<span>Check examples</span></div>
+  <p class="fine">Proposed, for the client</p><div class="flow new"><span>Welcome</span>${I('arrow',14)}<span>Questions, each with its own example and “Is this right?”</span>${I('arrow',14)}<span>Check examples</span></div>
+  <p class="fine">Proposed, for the administrator</p><div class="flow new"><span>Plan</span>${I('arrow',14)}<span>Set-up review</span>${I('arrow',14)}<span>The real settings screen, change marked</span></div>
+  <p class="fine">Files stay, as evidence: PayAI uses them to fill in a first answer, and the client still confirms it.</p></section>
+  <section class="card" style="margin-top:16px"><div class="pad"><h3>Eight findings</h3></div><div class="tablewrap"><table><tr><th>#</th><th>Finding</th><th>What I saw</th><th>Change</th></tr>${f.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div></section>
+  <section class="card" style="margin-top:16px"><div class="pad"><h3>What happens to the 246 questions that go nowhere</h3><p class="fine">Sorted by hand from the question list. Counts are within about 10.</p></div><div class="tablewrap"><table><tr><th>About</th><th>What they are</th><th>Example</th><th>What to do</th></tr>
+  <tr><td><b>60</b></td><td>Simple choices and numbers with a real setting</td><td>“Do people request whole days, half days or hours?”</td><td>${pill('Connect and ask','ok')}</td></tr>
+  <tr><td><b>150</b></td><td>Lists and written content: jobs, pay items, letters, courses</td><td>“Which pay items do you use?”</td><td>${pill('Bring a file or pick a starter list','blue')}</td></tr>
+  <tr><td><b>16</b></td><td>Facts for our team, not settings</td><td>“Which employee list should we start from?”</td><td>${pill('Kick-off notes','grey')}</td></tr>
+  <tr><td><b>16</b></td><td>Repeats of another question</td><td>Public holidays is asked twice</td><td>${pill('Remove','grey')}</td></tr>
+  <tr><td><b>5</b></td><td>Things Payobook cannot do yet</td><td>“Above what amount do you require a receipt?”</td><td>${pill('Our to-do list','wait')}</td></tr></table></div></section>`;
+}
+function packs(){
+  return `<div class="crumb">For the platform team</div><h1>How questions are made</h1>
+  <section class="card pad"><p>Each setting carries its own question. The choices the client sees are the choices the setting accepts. If the setting gains a choice, the question gains it too.</p>
+  <div class="flow new"><span>Setting</span>${I('arrow',14)}<span>Question in plain words</span>${I('arrow',14)}<span>Client’s answer</span>${I('arrow',14)}<span>Same setting, filled in</span></div></section>
+  <section class="card" style="margin-top:16px"><div class="tablewrap"><table><tr><th>Setting screen</th><th>Question the client sees</th><th>Where the choices come from</th><th>Example the client can play</th><th>Who switches it on</th></tr>
+  ${Q.map(q=>`<tr><td><b>${q.field}</b><div class="fine">${q.screen}</div></td><td>${q.title}</td><td>${q.source}</td><td>${q.test}</td><td>${q.risk==='low'?pill('Client’s confirmation','ok'):pill('Administrator')}</td></tr>`).join('')}</table></div></section>
+  <section class="card pad" style="margin-top:16px"><h3>Four kinds of question cover the whole onboarding</h3><div class="tablewrap"><table><tr><th>Kind</th><th>Used for</th><th>In this mock-up</th></tr>
+  <tr><td><b>Pick one</b></td><td>A setting with a fixed set of choices</td><td>Payday</td></tr><tr><td><b>Your own list</b></td><td>Things each company names itself</td><td>Shifts</td></tr>
+  <tr><td><b>Rule with numbers</b></td><td>Limits, steps, rates</td><td>Lateness</td></tr><tr><td><b>Who, in order</b></td><td>Every approval</td><td>Leave approvals</td></tr></table></div>
+  <p class="fine" style="margin-top:10px">Who switches it on: simple facts are saved when the client confirms. Anything about pay, approvals or access waits for the administrator. After go-live, everything waits for the administrator.</p></section>`;
+}
+
+/* ---------- draw ---------- */
+const TABS=[['audit','Audit'],['client','Client'],['admin','Administrator'],['packs','How questions are made']];
+function draw(focus){
+  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-act="tab" data-v="${k}" aria-pressed="${S.tab===k}">${n}</button>`).join('');
+  $('#main').innerHTML=S.tab==='audit'?audit():S.tab==='packs'?packs():S.tab==='admin'?(S.admin.open?adminItem():adminHome()):S.peek?adminItem(true):clientView();
+  save();
+  if(focus){const h=$('#qtitle');if(h)h.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+const cur=()=>[Q[S.qi],S.ans[Q[S.qi].id]];
+const clearTurn=()=>{S.err='';S.tip='';S.help=false;S.draft='';S.diff=null;S.steer=null};
+function say(a,q,t,k){a.said=a.said.filter(s=>s.k!==k);a.said.push({q,t,k})}
+/* move on after an answer: ask the next missing detail, or show the summary */
+function advance(q,a){if(q.done(a)&&(!q.step||!q.step(a)))a.sum=true;clearTurn();draw(true)}
+function submit(){
+  const [q,a]=cur(),t=(S.draft||'').trim(),qt=q.q?q.q(a)[0]:q.title;
+  if(t.endsWith('?')){S.tip='This mock-up explains the topics on the buttons. In the product, PayAI answers your own question here.';S.draft='';return draw()}
+  if(t){const r=q.read(a,t);
+    if(r&&r.different){S.diff={text:r.different,why:r.why,area:q.area};S.err='';return draw()}
+    if(!r){S.steer={text:t};S.err='';S.draft='';return draw(true)}   /* vague: ask one steering follow-up */
+    say(a,qt,t,q.id==='leave'?(a.scope&&a.route&&a.route.every(k=>k)?'all':a.route&&a.route.every(k=>k)?'route':'levels'):'main');
+    if(q.id==='leave'&&a.pickScope&&!a.scope)a.pickScope=[];
+    return advance(q,a)}
+  if(q.id==='leave'){const st=q.step(a);
+    if(st==='scope'){if(!(a.pickScope||[]).length){S.err='Choose at least one kind of leave.';return draw()}a.scope=[...a.pickScope];say(a,qt,scopeName(a.scope),'scope');return advance(q,a)}
+    if(a.build){if(a.route.some(k=>!k)||new Set(a.route).size!==a.route.length){S.err=a.route.some(k=>!k)?'Choose who approves at each step.':'The same approver is listed twice.';return draw()}say(a,qt,routeName(a.route),'route');a.build=false;return advance(q,a)}
+    if(a.pickRoute===undefined){S.err='Choose an option, or type your answer.';return draw()}
+    a.route=a.pickRoute?a.pickRoute.split(','):[];say(a,qt,READY.find(r=>r[0]===a.pickRoute)[1],'route');return advance(q,a)}
+  if(!q.done(a)){S.err=q.id==='shifts'?'Add at least one shift, with a name and times like 07:30.':q.id==='payday'&&a.rule==='fixed'?'Type the day, from 1 to 31.':'Choose an option, or type your answer.';return draw()}
+  say(a,qt,q.value(a),'main');advance(q,a);
+}
+function sample(){
+  const A=S.ans,t=now();
+  Object.assign(A.payday,{rule:'fixed',day:25,said:[{q:Q[0].title,t:'We pay on the 25th',k:'main'}],confirmed:true,time:t});
+  Object.assign(A.shifts,{rows:[{n:'Day',s:'07:30',e:'16:30',b:60},{n:'Night',s:'19:30',e:'04:30',b:60}],said:[{q:Q[1].title,t:'Day and night shift',k:'main'}],confirmed:true,time:t});
+  Object.assign(A.late,{mode:'bands',bands:[{from:1,to:15,hours:0},{from:16,to:'',hours:.5}],said:[{q:Q[2].title,t:'15 minutes grace, then half an hour is taken off',k:'main'}],confirmed:true,time:t});
+  Object.assign(A.leave,{route:['m','mm'],scope:['Annual leave'],said:[{q:Q[3].title,t:'Manager, then manager’s manager, for annual leave only',k:'all'}],confirmed:true,time:t});
+}
+
+document.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.in;
+  if(el.id==='reply'){S.draft=el.value;save();return}
+  if(!k)return;
+  const [q,a]=S.tab==='client'&&S.view==='q'?cur():[];
+  if(k==='payDay'){a.day=+el.value;save();const p=$('.dark');if(p)p.innerHTML=q.example(a)}
+  else if(k==='shift'){a.rows[+el.dataset.i][el.dataset.k]=el.value;save();const p=$('.dark');if(p)p.innerHTML=q.example(a)}
+  else if(k==='band'){const b=a.bands[+el.dataset.i];b[el.dataset.k]=el.dataset.k==='to'&&el.value===''?'':+el.value;save();const p=$('.dark');if(p&&el.tagName==='SELECT')p.innerHTML=q.example(a)}
+  else if(k==='lateTry'){S.lateTry=+el.value;save();const p=el.closest('.dark');const lab=p.querySelector('label'),res=p.querySelector('p:last-child');lab.textContent=`Someone arrives ${S.lateTry} minutes late`;res.textContent=S.ans.late.mode?lateResult(S.ans.late,S.lateTry):'Choose a rule first'}
+  else if(k==='step'){a.route[+el.dataset.i]=el.value;draw()}
+  else if(k==='sel'){S.admin.sel[el.dataset.v]=el.checked;save()}
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const {act,v,i}=b.dataset;const [q,a]=S.tab==='client'&&S.view==='q'?cur():[];
+  if(act==='tab')S.peek='';
+  switch(act){
+    case 'restart':S=fresh();return draw(true);
+    case 'tab':S.tab=v;S.admin.open='';S.err='';return draw(true);
+    case 'home':S.view='welcome';return draw(true);
+    case 'goq':S.view='q';S.qi=+i;clearTurn();return draw(true);
+    case 'next':clearTurn();if(S.qi<Q.length-1)S.qi++;else S.view='done';return draw(true);
+    case 'finish':S.view='done';return draw(true);
+    case 'help':S.help=true;draw();$('#ask').focus();return;
+    case 'helpOff':S.help=false;return draw();
+    case 'tip':S.tip=q.help[+i][1];S.help=false;return draw();
+    case 'ask':S.tip='This mock-up explains the topics on the buttons. In the product, PayAI answers your own question here.';S.help=false;return draw();
+    case 'tipOff':S.tip='';return draw();
+    case 'setPay':a.rule=v;S.err='';return draw();
+    case 'addShift':{const [n,s,en,br]=v.split('|');a.rows.push({n,s,e:en,b:br});S.err='';return draw()}
+    case 'delShift':a.rows.splice(+i,1);return draw();
+    case 'setLate':a.mode=v;if(v==='bands'&&!(a.bands||[]).length)a.bands=[{from:1,to:15,hours:0},{from:16,to:'',hours:.5}];S.err='';return draw();
+    case 'addBand':{const l=a.bands.at(-1),f=l?(l.to===''?l.from+15:l.to+1):1;if(l&&l.to==='')l.to=f-1;a.bands.push({from:f,to:'',hours:1});return draw()}
+    case 'delBand':a.bands.splice(+i,1);return draw();
+    case 'setRoute':a.pickRoute=v;S.err='';return draw();
+    case 'build':a.build=true;a.levels=0;a.route=a.route&&a.route.length?a.route:['m',''];return draw();
+    case 'unbuild':a.build=false;a.levels=0;a.route=null;return draw();
+    case 'addStep':a.route.push('');return draw();
+    case 'delStep':a.route.splice(+i,1);return draw();
+    case 'scopeAll':a.pickScope=(a.pickScope||[]).length===LEAVE_KINDS.length?[]:[...LEAVE_KINDS];S.err='';return draw();
+    case 'scopeOne':{const s=new Set(a.pickScope||[]);s.has(v)?s.delete(v):s.add(v);a.pickScope=LEAVE_KINDS.filter(k=>s.has(k));S.err='';return draw()}
+    case 'submit':return submit();
+    case 'sendTodo':S.todo.push({area:S.diff.area,text:S.diff.text});S.diff=null;S.draft='';S.tip='Sent. Nothing was changed. Now pick the closest choice so we can finish your set-up.';return draw();
+    case 'steerPick':{const st=STEER[q.id](S.steer.text),[label,fn]=st.opts[+i],text=S.steer.text;S.tip='';fn(a);const tip=S.tip;
+      a.said=a.said.filter(x=>x.k!=='');a.said.push({q:q.title,t:text,k:''});
+      say(a,st.ask,label,q.id==='leave'?(a.route.every(k=>k)&&!a.build?'route':'levels'):'main');
+      if(q.done(a)&&(!q.step||!q.step(a)))a.sum=true;clearTurn();S.tip=tip;return draw(true)}
+    case 'steerNone':S.diff={title:'This one needs a person',text:'“'+S.steer.text+'” ('+q.title+')',why:'None of Payobook’s choices matched what you said. We can send your words to your administrator, who will contact you. Nothing is changed.',area:q.area};S.steer=null;return draw();
+    case 'peek':S.peek=q.id;S.admin.tried=false;return draw(true);
+    case 'peekBack':S.peek='';return draw(true);
+    case 'cur':S.admin.cur=v==='1';return draw();
+    case 'pass':a.passed=true;return draw(true);
+    case 'unpass':a.passed=false;return draw(true);
+    case 'copy':try{await navigator.clipboard.writeText(q.title)}catch{}$('#copied').textContent=' Copied.';return;
+    case 'editSaid':{const s=a.said[+i];           /* edit ONE answer in place; the others stay */
+      if(q.id==='leave'){if(s.k==='scope'){a.pickScope=a.scope||[];a.scope=null}else if(s.k==='all'){a.pickRoute=undefined;a.route=null;a.scope=null;a.long=0}else{a.pickRoute=a.route?a.route.join(','):undefined;if(!READY.some(r=>r[0]===a.pickRoute)){a.build=true}else a.route=null;a.levels=0}}
+      a.said.splice(+i,1);if(s.k!=='scope')a.said=a.said.filter(x=>x.k==='scope');a.sum=false;clearTurn();return draw(true)}
+    case 'change':{const was=a.confirmed;a.confirmed=false;
+      if(was){a.replaced=now();delete S.admin.applied[q.id]}
+      if(q.id==='leave'){
+        if(was&&a.said.length>1)a.sum=true;                      /* back to the summary, where each answer has its own Edit */
+        else{a.sum=false;a.pickRoute=a.route.join(',');if(READY.some(r=>r[0]===a.pickRoute))a.route=null;else a.build=true;a.long=0;a.said=a.said.filter(s=>s.k==='scope')}
+      }else{a.sum=false;a.said=[]}
+      clearTurn();return draw(true)}
+    case 'confirm':a.confirmed=true;a.sum=false;a.time=now();return draw(true);
+    case 'sample':sample();return draw();
+    case 'open':S.admin.open=v;S.admin.tried=false;S.admin.cur=false;S.err='';return draw(true);
+    case 'adminBack':S.admin.open='';return draw(true);
+    case 'try':S.admin.tried=true;return draw();
+    case 'apply':S.admin.applied[S.admin.open]={time:now()};delete S.ans[S.admin.open].replaced;return draw();
+    case 'applySel':{const ids=Q.filter(x=>S.admin.sel[x.id]&&status(x)[0]==='check').map(x=>x.id);ids.forEach(id=>{S.admin.applied[id]={time:now()};delete S.ans[id].replaced});S.admin.sel={};return draw()}
+    case 'undo':delete S.admin.applied[S.admin.open];return draw();
+    case 'undoAuto':S.ans[S.admin.open].confirmed=false;S.ans[S.admin.open].said=[];S.admin.open='';return draw(true);
+    case 'editHere':S.err='In the product you can edit the fields here. The onboarding item then shows “Edited by the administrator”.';return draw();
+    default:return;
+  }
+});
+/* keep state across a reload of the page by its host */
+window.claude?.hot?.snapshot(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&d.ans)S=d;draw()});else draw();
+</script>
+</body>
+</html>

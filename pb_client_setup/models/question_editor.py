@@ -14,15 +14,13 @@ CHOICES = {
     'LV-04': [('day', 'Whole days'), ('half', 'Half days'), ('hours', 'Hours')],
     'AT-02': [('absence', 'Flag an absence'), ('check', 'Ask a supervisor to check')],
     'AT-05': [('approved', 'Approved weeks only'), ('recorded', 'Recorded hours')],
-    'PY-02': [('last_working', 'Last working day of the month'), ('next_5', '5th of the next month'),
-              ('next_10', '10th of the next month')],
     'PY-05': [('monthly', 'Once a month'), ('split', 'More than one pay run')],
     'NS-04': [('badge', 'A badge'), ('pin', 'A personal number'), ('both', 'A badge and a personal number')],
     'NS-25': [('leave', 'Include the leave on the timesheet'), ('exclude', 'Keep leave off the timesheet')],
 }
 LATE = [('none', 'Nothing is taken off'), ('minutes', 'The minutes late are not paid'),
         ('half_hour', '30 minutes are not paid'), ('hour', '1 hour is not paid'),
-        ('four_hours', '4 hours are not paid'), ('bonus', 'The attendance bonus is lost for that day')]
+        ('four_hours', '4 hours are not paid')]
 APPROVERS = [('manager', 'Their manager'), ('manager2', 'Manager’s manager'), ('role', 'A role'),
              ('person', 'A named person'), ('amount', 'Only above an amount')]
 
@@ -30,10 +28,18 @@ APPROVERS = [('manager', 'Their manager'), ('manager2', 'Manager’s manager'), 
 class QuestionEditor(models.Model):
     _inherit = 'pb.cs.question'
 
+    def _pack(self):
+        from .packs import pack_for
+        self.ensure_one()
+        return pack_for(self.env, self)
+
     def _choices(self):
         self.ensure_one()
+        pack = self._pack()
+        if pack:
+            return pack.sheet_choices()
         options = CHOICES.get(self.bank_key, [('yes', 'Yes'), ('no', 'No')])
-        return [{'key': key, 'label': self.env._(label), 'usual': self.editor == 'payday' and key == 'next_5'}
+        return [{'key': key, 'label': self.env._(label), 'usual': False}
                 for key, label in options]
 
     def _columns(self):
@@ -48,6 +54,12 @@ class QuestionEditor(models.Model):
                 for i, part in enumerate(hint.splitlines()) if part.strip()]
 
     def _clean_answer(self, value):
+        pack = self._pack()
+        if pack:
+            return pack.clean(value)
+        return self._legacy_answer(value)
+
+    def _legacy_answer(self, value):
         self.ensure_one()
         bad = UserError(self.env._('Check the answer and try again.'))
         if not isinstance(value, dict):
@@ -109,6 +121,12 @@ class QuestionEditor(models.Model):
     def _summary(self, value):
         if not value:
             return ''
+        pack = self._pack()
+        if pack:
+            return pack.preview(value)
+        return self._legacy_summary(value)
+
+    def _legacy_summary(self, value):
         if self.shape == 'choice':
             choice = next((c['label'] for c in self._choices() if c['key'] == value.get('choice')), '')
             return value.get('words', '') if value.get('choice') == 'other' else choice
@@ -136,7 +154,8 @@ class QuestionEditor(models.Model):
                                       start=row['start'], end=row['end'])
                 lines.append(name)
         elif self.editor == 'late':
-            lines = [self.env._(dict(LATE)[row['outcome']]) for row in rows[:3]]
+            labels = dict(LATE, bonus='The attendance bonus is lost for that day')
+            lines = [self.env._(labels[r['outcome']]) for r in rows if r.get('outcome') in labels]
         else:
             columns = self._columns()
             lines = [', '.join(self.env._('%(label)s: %(value)s', label=col['label'], value=row[col['key']])
@@ -147,6 +166,12 @@ class QuestionEditor(models.Model):
 
     def _next_detail(self, payload):
         """Ask about one missing input at a time, using the setting's actual fields."""
+        pack = self._pack()
+        if pack:
+            if payload and not pack.validate(payload):
+                return {}
+            step = pack.next_step(payload)
+            return dict(field=step['id'], text=step['question'], row=step.get('row', 0)) if step else {}
         if payload.get('choice') == 'other' and not payload.get('words', '').strip():
             return dict(field='words', text=self.env._('What should happen instead?'), row=0)
         for index, row in enumerate(payload.get('rows', [])):
@@ -164,9 +189,7 @@ class QuestionEditor(models.Model):
                     return ask('start', self.env._('What time does this shift start?'))
                 if not field('end'):
                     return ask('end', self.env._('What time does this shift finish?'))
-                # Older imports omit the key to mean zero. New forms submit
-                # an empty field when the break has not been answered yet.
-                if 'break' in row and not field('break').isdigit():
+                if not field('break').isdigit():
                     return ask('break', self.env._('How many minutes are unpaid? Enter 0 for no unpaid break.'))
             if self.shape == 'path':
                 if field('kind') in ('person', 'role') and not field('name'):

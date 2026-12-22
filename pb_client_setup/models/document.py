@@ -89,8 +89,8 @@ class Document(models.Model):
                 'todo': entry.todo, 'issue': '', 'suggestion': entry.suggestion or self.env._('Ask the team to check this by hand until it can be set up.')}
 
     @api.model
-    def _review_lines(self, plan):
-        rows, skipped = super()._review_lines(plan)
+    def _review_lines(self, plan, *, record_matches=True):
+        rows, skipped = super()._review_lines(plan, record_matches=record_matches)
         if plan:
             types = plan._document_types()
             numbers = plan._document_numbers()
@@ -221,19 +221,22 @@ class Document(models.Model):
                 'asks': [r for r in rows if r['kind'] == 'ask'],
                 'unsent': [r for r in rows if r['kind'] == 'ask' and not r['sent']]}
 
-    def _send_document(self, questions):
-        person = self.main_contact_id
+    def _send_document(self, questions, recipient=None, question_id=False):
+        person = recipient or self.main_contact_id
         if not person.user_id.active or not person.user_id.share or not person.user_id._has_group('pb_client_setup.group_cs_client'):
             raise UserError(self.env._('Invite the main contact before sending the document.'))
         language = self.with_context(lang=person.user_id.lang).env
         title = language._('Questions for you') if questions else language._('Please check the requirements document')
-        link = self.company_id.get_base_url().rstrip('/') + '/client-setup/requirements?view=document'
-        body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (title, link, language._('Requirements document'))
+        destination = '/client-setup/answers?question=%s' % question_id if question_id else '/client-setup/requirements?view=document'
+        link = self.company_id.get_base_url().rstrip('/') + destination
+        label = language._('Open the question') if question_id else language._('Requirements document')
+        body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (title, link, label)
         self.env['mail.mail'].create({'email_to': person.user_id.login, 'subject': title,
                                      'body_html': body, 'auto_delete': True})
 
     @api.model
-    def _change_document(self, action, token, number='', statement='', area=0, source='', kind='manual'):
+    def _change_document(self, action, token, number='', statement='', area=0, source='', kind='manual',
+                         *, review_recipient=None):
         plan, person = self._document_actor(changing=True)
         doc = self._document(plan, person)
         if token != doc['token']:
@@ -273,7 +276,12 @@ class Document(models.Model):
             selected = [r for r in doc['unsent'] if not number or r['number'] == number]
             if not selected:
                 raise UserError(self.env._('There are no new questions to send.'))
-            plan._send_document(True)
+            if review_recipient:
+                if review_recipient.plan_id != plan or len(selected) != 1 or not selected[0]['question']:
+                    raise AccessError(self.env._('You cannot make that change to this document.'))
+                plan._send_document(True, recipient=review_recipient, question_id=selected[0]['question'])
+            else:
+                plan._send_document(True)
             for question in selected:
                 record(question)
         else:

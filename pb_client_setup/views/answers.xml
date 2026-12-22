@@ -24,7 +24,7 @@
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js?v=10.0.0"></script>
+        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js?v=11.0.2"></script>
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
@@ -61,6 +61,10 @@
         </dialog>
         <p t-if="not current" class="pbgs-pad">There are no questions for you yet.</p>
         <div t-else="" class="pbgs-work cs-answer-work">
+          <div class="cs-mobile-questions">
+            <span t-out="question_position"/>
+            <button type="button" class="cs-link" data-view-all="" aria-haspopup="dialog">View all questions</button>
+          </div>
           <nav class="pbgs-steps" id="cs-questions" tabindex="-1" aria-label="Your questions">
             <details t-foreach="topics" t-as="topic" t-att-open="any(e['id'] == current.id for e in topic['entries'])">
               <summary><img alt="" width="16" height="16" t-att-src="'/biz_theme/static/src/img/lucide/%s.svg' % topic['icon']"/><span t-out="topic['name']"/><small t-out="topic['counts']"/></summary><a t-foreach="topic['entries']" t-as="entry"
@@ -73,10 +77,10 @@
           <main class="pbgs-stage">
 
             <div class="pbgs-q"><span class="pbgs-eyebrow" t-out="current.area_id.name"/><h1 t-out="current.name"/>
-              <div class="cs-controls"><button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false">Example</button>
+              <div t-if="not pack" class="cs-controls"><button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false">Example</button>
               <button type="button" data-help="detail" class="cs-link" aria-controls="cs-detail" aria-expanded="false">Details</button></div>
-              <p id="cs-example" data-help-copy="example" class="cs-copy" hidden="hidden" t-out="current.example"/>
-              <p id="cs-detail" data-help-copy="detail" class="cs-copy" hidden="hidden" t-out="current.detail"/>
+              <p t-if="not pack" id="cs-example" data-help-copy="example" class="cs-copy" hidden="hidden" t-out="current.example"/>
+              <p t-if="not pack" id="cs-detail" data-help-copy="detail" class="cs-copy" hidden="hidden" t-out="current.detail"/>
             </div>
             <section t-if="live" class="pbgs-card pbgs-pad pbgs-col cs-ongoing">
               <strong t-out="info['label']"/>
@@ -86,7 +90,7 @@
                 <b>Current setting</b><p t-out="info['current']"/>
                 <small>This may be a default. Please check it.</small>
               </div>
-              <div t-if="original or files"><b>Original answer</b><p t-out="original"/>
+              <div t-if="(original or files) and not pack_readonly"><b>Original answer</b><p t-out="original"/>
                 <p t-foreach="files" t-as="file" t-out="file.name"/></div>
               <t t-if="info['history']">
                 <details open="open"><summary>Answer history</summary>
@@ -133,10 +137,63 @@
             <details t-if="prior_text or prior_files" class="pbgs-card pbgs-pad"><summary>Your earlier answer and files</summary>
               <p t-if="prior_text" t-out="prior_text"/><ul t-if="prior_files"><li t-foreach="prior_files" t-as="file" t-out="file.name"/></ul>
             </details>
+            <section t-if="pack_readonly and (answer.value or files)" class="pbgs-card pbgs-pad pbgs-col cs-pack">
+              <h2 t-if="pack_readonly['status']" class="cs-pack-status" t-out="pack_readonly['status']"/>
+              <dl class="cs-pack-lines">
+                <div t-foreach="pack_readonly['lines']" t-as="line">
+                  <dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/>
+                </div>
+              </dl>
+              <details t-if="pack_readonly['confirmed']">
+                <summary t-out="pack_labels['see']"/>
+                <t t-if="pack_readonly.get('before_lines')">
+                  <h3 t-out="pack_labels['before']"/>
+                  <dl class="cs-pack-lines"><div t-foreach="pack_readonly['before_lines']" t-as="line"><dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/></div></dl>
+                </t>
+                <h3 t-out="pack_labels['after'] if pack_readonly.get('before_lines') else pack_labels['your_answer']"/>
+                <dl class="cs-pack-lines"><div t-foreach="pack_readonly.get('after_lines', [])" t-as="line"><dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/></div></dl>
+              </details>
+              <ul t-if="files"><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
+            </section>
             <div role="alert" data-error="" hidden="hidden"><span data-error-message=""/><button data-retry="" class="pbgs-btn">Try again</button></div>
             <p class="pbgs-sub" data-network-message="" hidden="hidden">We could not save this answer. Check your connection and try again.</p>
             <div t-if="live" hidden="hidden"/><div t-elif="answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
-            <fieldset t-else="" t-att-disabled="locked" class="cs-answer-editor"
+            <t t-elif="pack_view">
+              <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-data-pack-view="pack_view">
+                <div data-pack-content=""/>
+                <section data-pack-suggestions="" class="pbgs-card pbgs-pad pbgs-col" hidden="hidden"/>
+                <div class="cs-upload">
+                  <label class="cs-link"><t t-out="pack_labels['attach']"/><input class="cs-file-input" data-upload="" type="file"/></label>
+                  <ul data-files=""><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
+                  <button t-if="files" type="button" data-pack-read-files="" class="cs-link" t-att-disabled="bool(read_reason)" t-out="pack_labels['read_files']"/>
+                  <small t-if="files and read_reason" t-out="read_reason"/>
+                </div>
+                <div data-pack-words-box="">
+                  <label><t t-out="pack_labels['words']"/><textarea data-pack-words="" rows="3" maxlength="12000"/></label>
+                </div>
+                <div class="cs-controls" data-pack-buttons="">
+                  <button class="pbgs-btn pbgs-btn--pri" type="button" data-pack-submit="" t-out="pack_labels['submit']"/>
+                  <button class="cs-link" type="button" data-pack-none="" hidden="hidden" t-out="pack_labels['none']"/>
+                  <button class="cs-link" type="button" data-pack-change="" hidden="hidden" t-out="pack_labels['change']"/>
+                  <button class="cs-link" type="button" data-pack-keep="" hidden="hidden" t-out="pack_labels['keep']"/>
+                </div>
+                <div class="cs-controls">
+                  <button t-if="not answer.delegated_to" class="cs-link" type="button" data-pass="" aria-expanded="false" aria-controls="cs-pass">Someone else knows</button>
+                  <button class="cs-link" type="button" data-action="skip">Not relevant to us</button>
+                </div>
+                <div t-if="not answer.delegated_to" id="cs-pass" class="pbgs-card pbgs-pad" data-pass-panel="" hidden="hidden">
+                  <p>Your colleague gets a blank question. Your earlier answer and files stay private.</p>
+                  <label>Choose a colleague <select data-pass-person=""><option value="">Invite someone</option>
+                    <option t-foreach="colleagues" t-as="colleague" t-att-value="colleague[0]" t-out="colleague[1]"/></select></label>
+                  <div data-pass-new=""><label>Name <input data-pass-name="" maxlength="150"/></label>
+                    <label>Work email <input type="email" data-pass-email="" maxlength="254"/></label></div>
+                  <button class="pbgs-btn pbgs-btn--pri" type="button" data-pass-send="">Send this question</button>
+                  <button class="cs-link" type="button" data-pass-cancel="">Cancel</button>
+                </div>
+                <div hidden="hidden" data-pack-labels="" t-att-data-labels="pack_labels_json"/>
+              </section>
+            </t>
+            <fieldset t-elif="not pack" t-att-disabled="locked" class="cs-answer-editor"
                       t-att-data-shape="current.shape" t-att-data-editor="current.editor or ''">
               <section t-if="current.bank_key == 'PE-01'" class="pbgs-card pbgs-pad pbgs-col">
                 <b>Start from your employee list</b>
@@ -253,7 +310,7 @@
                 <button class="cs-link" type="button" data-pass-cancel="">Cancel</button>
               </div>
             </fieldset>
-            <section t-if="current.process_key and paths" class="pbgs-card cs-other-paths" aria-labelledby="cs-other-requests">
+            <section t-if="not pack and current.process_key and paths" class="pbgs-card cs-other-paths" aria-labelledby="cs-other-requests">
               <h2 id="cs-other-requests">Other requests</h2>
               <div class="cs-path-list"><div t-foreach="paths" t-as="path" class="cs-path-line">
                 <b t-out="path['name']"/><span t-out="path['status']"/>
@@ -261,13 +318,18 @@
               </div></div>
             </section>
             <div class="pbgs-nav"><a t-if="live and next_open" class="cs-link" t-att-href="'/client-setup/answers?question=%s' % next_open">Next question to check</a><a t-if="previous" class="pbgs-btn" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % previous">Previous question</a>
-              <a t-if="following" class="pbgs-btn pbgs-btn--pri" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % following">Next question</a>
-              <a t-elif="not live" class="pbgs-btn pbgs-btn--pri" data-question-link="" href="/client-setup/requirements">Continue to files</a></div>
+              <a t-if="following" t-att-class="'pbgs-btn pbgs-btn--pri' if not pack_view else 'pbgs-btn'" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % following">Next question</a>
+              <a t-elif="not live" t-att-class="'pbgs-btn pbgs-btn--pri' if not pack_view else 'pbgs-btn'" data-question-link="" href="/client-setup/requirements">Continue to files</a></div>
           </main>
-          <aside t-if="live" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>Questions</h2><p>Choose a question to see earlier answers and request a change.</p><a t-if="person" class="cs-link" href="/client-setup">Welcome page</a></section></aside><aside t-else="" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>What we understood</h2>
+          <aside t-if="live" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>Questions</h2><p>Choose a question to see earlier answers and request a change.</p><a t-if="person" class="cs-link" href="/client-setup">Welcome page</a></section></aside><aside t-else="" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2 t-if="pack" t-out="pack_labels['answers']"/><h2 t-else="">What we understood</h2>
             <p data-no-answers="" t-att-hidden="bool(understood)">Your answers will appear here.</p>
-            <ul data-understood=""><li t-foreach="understood" t-as="item" t-att-data-answer-id="item['id']" t-att-data-state="item['state']"><span t-out="item['text']"/></li></ul></section>
-            <section class="pbgs-example"><h3 t-out="worked['title']"/><p data-worked="" t-out="worked['text']"/></section>
+            <ul data-understood=""><li t-foreach="understood" t-as="item" t-att-data-answer-id="item['id']" t-att-data-state="item['state']">
+              <div class="cs-understood-content"><b t-out="item['name']"/>
+                <dl><div t-foreach="item['lines']" t-as="line"><dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/></div></dl>
+              </div><a class="cs-link cs-understood-edit" data-question-link="" t-att-href="item['href']" t-out="item['edit_label']"/>
+            </li></ul></section>
+            <section t-if="pack" class="pbgs-card pbgs-pad"><h3 t-out="pack_labels['help']"/><p t-out="pack_help[0]"/><p t-out="pack_help[1]"/></section>
+            <section t-else="" class="pbgs-example"><h3 t-out="worked['title']"/><p data-worked="" t-out="worked['text']"/></section>
           </aside>
         </div>
       </body>
