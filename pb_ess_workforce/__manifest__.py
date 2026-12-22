@@ -58,7 +58,7 @@ THE SECURITY MODEL (this module's whole point — read this before editing it)
     # by pb_timeoff's shared builder.
     # 19.0.1.7.1 — TIMEOFF2 P5: My Leave's balance follows a balance
     # correction made by HR (one rule with the HR board).
-    'version': '19.0.1.7.9',
+    'version': '19.0.1.8.1',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

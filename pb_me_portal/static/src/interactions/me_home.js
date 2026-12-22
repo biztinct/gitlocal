@@ -52,6 +52,31 @@ export class PbMeHome extends Interaction {
             }
         }
         this.el.classList.add("pbme-ready");
+        const search = this.el.querySelector(".pbme-search input");
+        if (search) {
+            const filter = () => this.filterPages(search.value.trim().toLocaleLowerCase());
+            this.addListener(search, "input", filter);
+            // The stock counter request can reveal another row after typing.
+            const observer = new MutationObserver(filter);
+            observer.observe(this.el, { subtree: true, attributeFilter: ["class"] });
+            this.registerCleanup(() => observer.disconnect());
+            filter();
+        }
+    }
+
+    filterPages(query) {
+        let found = false;
+        for (const group of this.el.querySelectorAll(".pbme-sec, .pbme-app-links")) {
+            let matches = false;
+            for (const row of group.querySelectorAll(".o_portal_index_card, .pbme-sec-body > a")) {
+                const title = row.querySelector(".fs-5") || row;
+                row.hidden = !title.textContent.toLocaleLowerCase().includes(query);
+                if (!row.hidden && getComputedStyle(row).display !== "none") matches = true;
+            }
+            group.hidden = !matches;
+            found ||= matches;
+        }
+        this.el.querySelector(".pbme-no-pages").hidden = found;
     }
 
     destroy() {
@@ -63,8 +88,12 @@ export class PbMeHome extends Interaction {
             }
         }
         this.moved = [];
+        for (const row of this.el.querySelectorAll(".o_portal_index_card, .pbme-app-links a, .pbme-app-links")) {
+            row.hidden = false;
+        }
         for (const holder of this.el.querySelectorAll(".pbme-sec, .pbme-b-me")) {
             holder.classList.remove("is-empty");
+            holder.hidden = false;
         }
         this.el.classList.remove("pbme-ready");
     }

@@ -544,6 +544,8 @@ msgstr "Phiếu lương"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Payslips"
 msgstr "Phiếu lương"
 
@@ -1038,6 +1040,7 @@ msgstr "Tìm bất kỳ ai, xem các nhóm"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_tile_sections
 msgid "Growth"
 msgstr "Phát triển"
 
@@ -1066,11 +1069,16 @@ msgstr "Máy tính, điện thoại, tài khoản"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
 msgid "Me"
 msgstr "Tôi"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_search
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_tile_sections
 msgid "More"
 msgstr "Khác"
 
@@ -1109,6 +1117,7 @@ msgstr "Lương, bảo hiểm, phần thưởng"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_tile_sections
 msgid "People"
 msgstr "Mọi người"
 
@@ -1150,6 +1159,7 @@ msgstr "Đầy đủ tuần này và tuần sau"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_tile_sections
 msgid "Time"
 msgstr "Thời gian"
 
@@ -1840,6 +1850,7 @@ msgstr "Hôm nay"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
 msgid "Clock out"
 msgstr "Ra ca"
 
@@ -1933,3 +1944,126 @@ msgstr "Ngày làm việc của bạn"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
 msgid "s"
 msgstr "giây"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Home"
+msgstr "Trang chủ"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Approvals"
+msgstr "Phê duyệt"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Requests"
+msgstr "Yêu cầu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "<span>All pages</span>"
+msgstr "<span>Tất cả các trang</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_search
+msgid "Search, for example: tax"
+msgstr "Tìm kiếm, ví dụ: thuế"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_search
+msgid "Search all pages"
+msgstr "Tìm trên tất cả các trang"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "This app"
+msgstr "Ứng dụng này"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "<span>Sign-in and security</span>"
+msgstr "<span>Đăng nhập và bảo mật</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "<span>My account</span>"
+msgstr "<span>Tài khoản của tôi</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "<span>Sign out</span>"
+msgstr "<span>Đăng xuất</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "Nothing found. Try another word."
+msgstr "Không tìm thấy. Hãy thử từ khác."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Clocked in at"
+msgstr "Đã vào ca lúc"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Worked today"
+msgstr "Thời gian làm việc hôm nay"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Clock out now?"
+msgstr "Ra ca ngay bây giờ?"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Not yet"
+msgstr "Chưa"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "<span>Clock in</span>"
+msgstr "<span>Vào ca</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Tap to start your day"
+msgstr "Chạm để bắt đầu ngày làm việc"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through."
+msgstr "Công ty lưu vị trí mỗi lần bạn chấm công. Nếu bạn từ chối khi trình duyệt hỏi, bạn vẫn chấm công được."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "You are clocked in. Have a good day."
+msgstr "Bạn đã vào ca. Chúc bạn một ngày tốt lành."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "You are clocked out. See you tomorrow."
+msgstr "Bạn đã ra ca. Hẹn gặp lại ngày mai."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Your clock changed since this page opened. Check the current status below and try again."
+msgstr "Trạng thái chấm công đã thay đổi từ khi bạn mở trang này. Hãy kiểm tra trạng thái bên dưới rồi thử lại."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "You are already clocked in."
+msgstr "Bạn đã vào ca rồi."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "You are already clocked out."
+msgstr "Bạn đã ra ca rồi."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "The wall"
+msgstr "Bảng tin"

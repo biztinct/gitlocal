@@ -336,6 +336,7 @@ class PbEssWorkforcePortal(CustomerPortal):
         step. The punch runs in a savepoint so a refusal half way leaves
         nothing behind."""
         httpreq = request.httprequest
+        go_home = post.get('next') == '/my'
         try:
             with request.env.cr.savepoint():
                 res = self._ess().clock_toggle(
@@ -347,6 +348,9 @@ class PbEssWorkforcePortal(CustomerPortal):
                              if httpreq.user_agent else None))
         except _ERRORS as e:
             message = (e.args and e.args[0]) or str(e)
+            if go_home:
+                request.session['pbme_punch'] = {'done': 'error', 'error': str(message)}
+                return request.redirect('/my?done=error')
             try:
                 clock = self._ess().get_my_clock()
             except UserError:
@@ -354,6 +358,9 @@ class PbEssWorkforcePortal(CustomerPortal):
             return self._clock_page(clock, error=message)
         done = ('changed' if res.get('changed') else
                 'already' if res.get('already') else res['punched'])
+        if go_home:
+            request.session['pbme_punch'] = {'done': done, 'state': res['state']}
+            return request.redirect('/my?done=%s' % done)
         return request.redirect('/my/work/clock?done=%s' % done)
 
     @http.route(['/my/work/clock/state'], type='jsonrpc', auth='user')

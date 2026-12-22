@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Language: vi_VN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_appbar
+msgid "Main"
+msgstr "Điều hướng chính"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_appbar
+msgid "%s waiting"
+msgstr "%s đang chờ"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "Back"
+msgstr "Quay lại"

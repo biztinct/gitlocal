@@ -29,3 +29,7 @@
 | 22 Dec 11:10 | First look at portal and Huddle | finder | Haiku 5.5 low | read by orchestrator | |
 | 22 Dec 11:31 | Mock-up `docs/design/mobile-app-poc.html` | orchestrator | Fable 5.2 | Chrome desktop + 390px, no console errors | owner approved 11:52 |
 | 22 Dec 11:53 | Facts: portal shell; Huddle app and push | 2 finders | Sonnet 5.5 medium | key items re-read by orchestrator | saved as FACTS files |
+| 22 Dec 12:20 | P1 build | Codex | gpt-6.3-astra high | see P1_CHECK | session 01a29b36-51ee-78f2-9c2b-b2437331fb15 |
+| 22 Dec 12:25 | P1 check | checker | Opus 5.5 high | 251 tests; 1 new failure (test fault), 21 old | sent back: wall bounce, test, More hidden tiles, old iPhones |
+| 22 Dec 12:31 | P1 fix round 1 | Codex (same session) | gpt-6.3-astra high | P1_CHECK2 pending | |
+- T5 Local test database: build from `ts_s5_walk`, not `or8_walk` (an old approval module stops `or8_walk` loading); see P1_CHECK.

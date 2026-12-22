@@ -32,3 +32,7 @@ Checker for every stage: Opus 5.5 high, new agent. Browser walks: Sonnet 5.5 med
 - D1 The product has no breaks in the portal clock. The mock-up's "Start break" is not built unless the owner asks.
 - D2 The product has no geofence. "You are at Head office" cannot be shown truthfully. P1 shows the existing
   wording about the place being kept with each punch, only when the company keeps locations.
+- D3 Sign-in length is one setting per database (`sessions.max_inactivity_seconds`, core default 7 days, sliding).
+  It cannot be "30 days on phones only" without custom session code. Plan: a per-database setting (7 or 30 days) that
+  the administrator can change in Settings; it applies to every sign-in on that database, laptops included.
+  The owner must confirm this before it is set to 30 days.

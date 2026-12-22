@@ -1,0 +1,68 @@
+.o_pbme_appbar, .o_pbme_topbar .o_pbme_back { display: none; }
+
+@media (max-width: 767.98px) {
+    #wrapwrap[data-pbme-shell] {
+        // Allow a second line for longer translations until the measured height is available.
+        --pbme-bar: calc(72px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: var(--pbme-bar);
+        scroll-padding-block: 54px var(--pbme-bar);
+
+        .o_portal_submenu, main > .o_portal.container:has(.o_portal_submenu):not(:has(.record_pager)) {
+            display: none !important;
+        }
+        .o_pbme_topbar {
+            padding-top: env(safe-area-inset-top);
+            .o_pbme_topbar_in { min-height: 52px; gap: 6px; }
+            .o_pbme_back {
+                display: grid; place-items: center; flex: none;
+                width: 44px; height: 44px; color: $pbim-ink; border-radius: 50%;
+                &:hover { background: $pbim-soft; }
+            }
+            .o_pbme_brand { flex: 1; min-height: 44px; }
+            .o_pbme_brand img { max-width: 100%; height: 32px; object-position: left; }
+            .navbar-nav { flex: none; }
+            .nav-link, .dropdown-item { display: flex; align-items: center; min-width: 44px; min-height: 44px; }
+            .nav-link { justify-content: center; max-width: 28vw; overflow: hidden; }
+            a:focus-visible, button:focus-visible { outline: 3px solid $pbim-ink; }
+        }
+        .o_pbme_appbar {
+            @include pbim-root-vars;
+            display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1030;
+            background: var(--pbim-surface); border-top: 1px solid var(--pbim-line);
+            padding: 6px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+            font-family: "Inter", sans-serif;
+            a {
+                display: flex; flex: 1 1 0; flex-direction: column; align-items: center;
+                min-width: 0; min-height: 50px; padding: 4px 0; gap: 2px;
+                font-size: 10.5px; line-height: 1.2; font-weight: 600; color: #5B6678;
+                text-decoration: none; text-align: center; overflow-wrap: anywhere;
+                &:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: -2px; }
+                &:hover, &[aria-current] {
+                    color: var(--pbim-primary-hover);
+                    .o_pbme_pill { background: #EEEBFA; }
+                }
+            }
+            .o_pbme_pill {
+                display: grid; place-items: center; position: relative;
+                width: 52px; max-width: 100%; height: 30px; border-radius: 15px;
+            }
+            .o_pbme_count {
+                position: absolute; right: 1px; top: -5px; min-width: 20px;
+                padding: 0 4px; border: 2px solid white; border-radius: var(--pbim-pill);
+                color: white; background: var(--pbim-rose); font-size: 11px; line-height: 16px; font-weight: 700;
+            }
+        }
+        .pbml-toast, .pbex-toast, .pbmd-toast, .pbpv-toast, .pbtr-toast { bottom: calc(var(--pbme-bar) + 24px); }
+        .pbpt-pick-pop, .pbpt-note-pop {
+            bottom: calc(var(--pbme-bar) + 12px);
+            max-height: calc(100dvh - var(--pbme-bar) - 80px); overflow: auto;
+        }
+        .pbpt-t tfoot th, .pbpt-t tfoot td { bottom: var(--pbme-bar); }
+        .pbpt-strip { top: calc(53px + env(safe-area-inset-top)); }
+    }
+    body.modal-open #wrapwrap[data-pbme-shell] .o_pbme_appbar,
+    body.pbme-confirm-open #wrapwrap[data-pbme-shell] .o_pbme_appbar { display: none; }
+    #wrapwrap[data-pbme-shell]:has(.wh-drawer[open], .modal.show) .o_pbme_appbar {
+        display: none;
+    }
+}

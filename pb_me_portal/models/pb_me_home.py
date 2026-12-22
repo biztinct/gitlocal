@@ -26,6 +26,7 @@ frontend Interaction then moves each tile into its section.
 """
 
 import logging
+import re
 import time
 from datetime import datetime, timedelta
 
@@ -43,6 +44,7 @@ import pytz
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
+from odoo.http import request
 from odoo.tools.misc import format_date, formatLang
 from odoo.tools.translate import LazyGettext, LazyTranslate
 
@@ -139,6 +141,7 @@ _TILE_ROWS = (
     ('/my/training/team', 'people', 'graduation-cap', 'pink', {}),
     # TIERS T3b: pb_me_portal_comm's notice board (soft — inert without it)
     ('/my/notices', 'people', 'megaphone', 'amber', {}),
+    ('/my/wall', 'people', 'users', 'indigo', {}),
     # --- More (stock + anything unknown) ---
     ('/my/security', 'more', 'shield', 'slate', {}),
     ('/my/addresses', 'more', 'map-pin', 'slate', {}),
@@ -219,11 +222,58 @@ TILE_DEFAULT = {'group': 'more', 'icon': 'file', 'tone': 'slate',
                 'seq': GROUPS.index('more') * 100 + 99}
 
 
+def portal_path(path):
+    return re.sub(r'^/[a-z]{2,3}(?:[_-][A-Za-z0-9@]+)?(?=/my(?:/|$))', '', path).rstrip('/')
+
+
 class PbMeHome(models.AbstractModel):
     _name = 'pb.me.home'
     _description = 'Employee home page facts'
 
     TILES = TILES
+
+    @api.model
+    def shell_data(self):
+        """Only links for the session user. A broken optional service costs one tab."""
+        try:
+            path = portal_path(request.httprequest.path) if request else ''
+            tabs = []
+            _ = self.env._
+
+            def add(key, label, url, icon, prefixes=(), count=0):
+                active = path == url or (key == 'home' and path == '/my')
+                # Whole path segments only: `/my/pay` must not claim `/my/payment_method`.
+                active = active or any(path == p or path.startswith(p + '/') for p in prefixes)
+                tabs.append(dict(key=key, label=label, url=url, icon=icon,
+                                 active=active, count=count))
+
+            def employee(model):
+                own = [('user_id', '=', self.env.uid)]
+                employees = model.sudo()
+                return (employees.search(own + [('company_id', '=', self.env.company.id)], limit=1)
+                        or employees.search(own, limit=1))
+
+            add('home', _('Home'), '/my/home', 'home')
+            emp = self.optional('hr.employee', employee)
+            if emp:
+                if 'hr.payslip' in self.env:
+                    add('pay', _('Payslips'), '/my/payslips', 'banknote', ('/my/payslips', '/my/pay'))
+                if 'pb.holidays' in self.env:
+                    add('leave', _('Leave'), '/my/holidays', 'calendar',
+                        ('/my/holidays', '/my/leave', '/my/work/leave'))
+                waiting = self.optional('pb.me.team', lambda team:
+                                        team.my_turn_count() if team.is_manager(emp) else None)
+                if waiting is None:
+                    add('requests', _('Requests'), '/my/requests', 'inbox', ('/my/requests',))
+                else:
+                    add('approvals', _('Approvals'), '/my/team/approvals', 'check-circle',
+                        ('/my/team/approvals',), waiting)
+            add('more', _('More'), '/my/more', 'grid')
+            root = path in ('/my', '/my/wall') or any(path == tab['url'] for tab in tabs)
+            return {'tabs': tabs, 'back': False if root else '/my/more'}
+        except Exception:
+            _logger.warning('Employee navigation unavailable', exc_info=True)
+            return {'tabs': [], 'back': False}
 
     # ================================================================ tiles
     @api.model

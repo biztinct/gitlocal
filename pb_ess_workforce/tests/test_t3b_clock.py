@@ -9,6 +9,7 @@ and a full account, T3b.5 the delete guard for a portal row.
 import logging
 import re
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 from lxml import html
 
@@ -308,6 +309,51 @@ class TestT3bClockPages(HttpCase):
 
     def _text(self, response):
         return (response.text or '').replace('&#39;', "'")
+
+    def test_home_punch_return_and_confirmation(self):
+        self.authenticate(self.share.login, PASSWORD)
+        page = self.url_open('/my/home', timeout=60)
+        doc = html.fromstring(page.text)
+        form, = doc.xpath('//form[@data-pbew-home-form]')
+        self.assertTrue(form.xpath('following::*[@data-pbme-slot="needs"]'))
+        fields = {i.get('name'): i.get('value', '') for i in form.xpath('.//input[@name]')}
+        self.assertEqual(fields['next'], '/my')
+        self.assertEqual(fields['action'], 'in')
+        url = '/my/work/clock/toggle'
+        result = self._post(url, fields)
+        self.assertEqual(urlsplit(result.url).path, '/my')
+        self.assertIn('done=in', result.url)
+        self.assertIn('You are clocked in. Have a good day.', result.text)
+        doc = html.fromstring(result.text)
+        out, = doc.xpath('//form[@data-pbew-home-form]')
+        self.assertTrue(out.xpath('.//button[@type="submit" and @data-pbew-ask and not(ancestor::*[@hidden])]'))
+        sheet, = out.xpath('.//div[@hidden]/div[@role="dialog" and @aria-modal="true"]')
+        self.assertEqual(sheet.get('aria-labelledby'), sheet.find('h2').get('id'))
+        confirm, = sheet.xpath('.//button[@type="submit" and @data-pbew-confirm]')
+        self.assertEqual(confirm.get('form'), out.get('id'))
+        self.assertTrue(sheet.xpath('.//button[@type="button" and @data-pbew-cancel]'))
+        self.assertIn('You are already clocked in.', self._post(url, fields).text)
+        fields = {i.get('name'): i.get('value', '') for i in out.xpath('.//input[@name]')}
+        self.assertEqual(fields['action'], 'out')
+        stale = self._post(url, dict(fields, attendance_id='0'))
+        self.assertIn('Your clock changed since this page opened.', stale.text)
+        result = self._post(url, fields)
+        self.assertEqual(urlsplit(result.url).path, '/my')
+        self.assertIn('You are clocked out. See you tomorrow.', result.text)
+        for target in ('https://evil.example', '/web'):
+            with self.subTest(target=target):
+                reply = self.url_open(url, data=dict(fields, next=target,
+                                      csrf_token=http.Request.csrf_token(self)), allow_redirects=False)
+                self.assertEqual(urlsplit(reply.headers['Location']).path, '/my/work/clock')
+
+    def test_home_clock_disabled(self):
+        self.env['ir.config_parameter'].sudo().set_param(CLOCK_PARAM % self.env.company.id, '0')
+        self.authenticate(self.share.login, PASSWORD)
+        self.assertNotIn('pbme-phone-clock', self.url_open('/my/home').text)
+        reply = self._post('/my/work/clock/toggle', {'next': '/my'})
+        self.assertEqual(urlsplit(reply.url).path, '/my')
+        self.assertIn('switched off for your company', reply.text)
+        self.assertNotIn('pbme-phone-clock', reply.text)
 
     def _flow(self, user, emp):
         self.authenticate(user.login, PASSWORD)

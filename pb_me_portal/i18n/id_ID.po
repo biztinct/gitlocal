@@ -98,3 +98,171 @@ msgstr "Perbarui informasi perusahaan dan kelola akses pengguna."
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
 msgid "Open settings"
 msgstr "Buka pengaturan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Home"
+msgstr "Beranda"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Payslips"
+msgstr "Slip gaji"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Leave"
+msgstr "Cuti"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Approvals"
+msgstr "Persetujuan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Requests"
+msgstr "Permintaan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_search
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_tile_sections
+msgid "More"
+msgstr "Lainnya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "<span>All pages</span>"
+msgstr "<span>Semua halaman</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_search
+msgid "Search, for example: tax"
+msgstr "Cari, misalnya: pajak"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_search
+msgid "Search all pages"
+msgstr "Cari di semua halaman"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "Me"
+msgstr "Saya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_tile_sections
+msgid "Time"
+msgstr "Waktu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_tile_sections
+msgid "Growth"
+msgstr "Pengembangan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_tile_sections
+msgid "People"
+msgstr "Rekan kerja"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "This app"
+msgstr "Aplikasi ini"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "<span>Sign-in and security</span>"
+msgstr "<span>Masuk dan keamanan</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "<span>My account</span>"
+msgstr "<span>Akun saya</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "<span>Sign out</span>"
+msgstr "<span>Keluar</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+msgid "Nothing found. Try another word."
+msgstr "Tidak ada hasil. Coba kata lain."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Clocked in at"
+msgstr "Masuk pukul"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Worked today"
+msgstr "Waktu kerja hari ini"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Clock out"
+msgstr "Absen pulang"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Clock out now?"
+msgstr "Absen pulang sekarang?"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Not yet"
+msgstr "Belum"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "<span>Clock in</span>"
+msgstr "<span>Absen masuk</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Tap to start your day"
+msgstr "Ketuk untuk mulai bekerja"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through."
+msgstr "Perusahaan menyimpan lokasi setiap kali Anda absen. Jika Anda menolak saat browser meminta izin, absensi tetap tercatat."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "You are clocked in. Have a good day."
+msgstr "Anda sudah absen masuk. Selamat bekerja."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "You are clocked out. See you tomorrow."
+msgstr "Anda sudah absen pulang. Sampai besok."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "Your clock changed since this page opened. Check the current status below and try again."
+msgstr "Status absensi berubah sejak halaman ini dibuka. Periksa status di bawah lalu coba lagi."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "You are already clocked in."
+msgstr "Anda sudah absen masuk."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+msgid "You are already clocked out."
+msgstr "Anda sudah absen pulang."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "The wall"
+msgstr "Dinding"

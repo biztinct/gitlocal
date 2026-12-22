@@ -44,10 +44,28 @@ export class PbEwClockLive extends Interaction {
         const serverNow = Number(data.serverNowMs) || 0;
         this.skew = serverNow ? serverNow - Date.now() : 0;
         this.hiddenAt = 0;
+        // Share the week card's clock and resync request with its phone view.
+        this.phone = this.el.closest(".pbme-home")?.querySelector(".pbme-phone-clock");
+        if (this.phone) {
+            const timeZone = this.phone.dataset.zone || "UTC";
+            const locale = document.documentElement.lang.replace("_", "-") || undefined;
+            const dateOptions = { timeZone, weekday: "long", day: "numeric", month: "long" };
+            const timeOptions = { timeZone, hour: "numeric", minute: "2-digit" };
+            try {
+                this.day = new Intl.DateTimeFormat(locale, dateOptions);
+                this.time = new Intl.DateTimeFormat(locale, timeOptions);
+            } catch {
+                // Some older phones lack newer zone aliases. Keep the timer usable.
+                this.day = new Intl.DateTimeFormat(undefined, { ...dateOptions, timeZone: undefined });
+                this.time = new Intl.DateTimeFormat(undefined, { ...timeOptions, timeZone: undefined });
+            }
+            this.dayStart = Number(this.phone.dataset.dayStart);
+            this.openStart = this.sinceMs || serverNow - Number(this.phone.dataset.openSeconds) * 1000;
+        }
     }
 
     start() {
-        if (this.state === "in" && this.sinceMs) {
+        if (this.phone || (this.state === "in" && this.sinceMs)) {
             this.tick();
             const every = window.setInterval(() => this.tick(), 1000);
             this.registerCleanup(() => window.clearInterval(every));
@@ -80,6 +98,29 @@ export class PbEwClockLive extends Interaction {
     }
 
     tick() {
+        if (this.phone) {
+            const now = Date.now() + this.skew;
+            const date = this.day.format(now);
+            if (date !== this.lastDate) {
+                this.phone.querySelector("[data-pbew-date]").textContent = date;
+                if (this.lastDate) {
+                    this.dayStart = now;
+                    this.todayClosed = 0;
+                }
+                this.lastDate = date;
+            }
+            if (this.state === "out") {
+                const clock = this.phone.querySelector("[data-pbew-now]");
+                const time = this.time.format(now);
+                if (clock.textContent !== time) clock.textContent = time;
+                return;
+            }
+            const seconds = this.todayClosed * 60 + Math.max(0,
+                Math.floor((now - Math.max(this.openStart, this.dayStart || 0)) / 1000));
+            this.phone.querySelector("[data-pbew-worked]").textContent =
+                [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+                    .map(value => String(value).padStart(2, "0")).join(":");
+        }
         const live = this.elapsedMinutes();
         this.paint("pbew", live);
         if (this.sinceToday) {
@@ -92,7 +133,7 @@ export class PbEwClockLive extends Interaction {
             this.hiddenAt = Date.now();
             return;
         }
-        if (this.state === "in" && this.sinceMs) {
+        if (this.phone || (this.state === "in" && this.sinceMs)) {
             this.tick();
         }
         if (!this.hiddenAt || Date.now() - this.hiddenAt < RESYNC_AFTER_MS) {
@@ -104,23 +145,54 @@ export class PbEwClockLive extends Interaction {
                 window.location.reload();
             } else if (res && res.server_now_ms) {
                 this.skew = res.server_now_ms - Date.now();
-                if (this.state === "in") this.tick();
+                if (this.phone && res.day_start_ms) {
+                    this.dayStart = res.day_start_ms;
+                    this.todayClosed = res.today_closed_minutes || 0;
+                }
+                if (this.phone || this.state === "in") this.tick();
             }
         }).catch(() => {});
     }
 }
 
 export class PbEwClockForm extends Interaction {
-    static selector = "form[data-pbew-clock-form]";
+    static selector = "form[data-pbew-clock-form], form[data-pbew-home-form]";
     dynamicContent = {
         _root: { "t-on-submit": this.onSubmit },
     };
 
     setup() {
         this.sent = false;
+        this.sheet = this.el.querySelector(".pbme-confirm-backdrop");
     }
 
     start() {
+        if (this.sheet) {
+            this.ask = this.el.querySelector("[data-pbew-ask]");
+            this.ask.setAttribute("aria-haspopup", "dialog");
+            this.cancel = this.sheet.querySelector("[data-pbew-cancel]");
+            this.confirm = this.sheet.querySelector("[data-pbew-confirm]");
+            this.addListener(this.cancel, "click", () => this.closeSheet());
+            this.addListener(this.sheet, "click", (ev) => {
+                if (ev.target === this.sheet) this.closeSheet();
+            });
+            this.addListener(this.sheet, "keydown", (ev) => {
+                if (ev.key === "Escape") {
+                    ev.preventDefault();
+                    this.closeSheet();
+                } else if (ev.key === "Tab") {
+                    ev.preventDefault();
+                    (ev.target === this.cancel ? this.confirm : this.cancel).focus();
+                }
+            });
+            this.addListener(document, "focusin", (ev) => {
+                if (!this.sheet.hidden && !this.sheet.contains(ev.target)) this.cancel.focus();
+            });
+            this.addListener(window, "resize", () => {
+                if (window.innerWidth >= 768) this.closeSheet(false);
+            });
+            this.registerCleanup(() => this.closeSheet(false));
+        }
         // the one-off `done` key is dropped from the address bar once shown,
         // so a reload does not say "You are clocked in" again
         const url = new URL(window.location.href);
@@ -128,6 +200,15 @@ export class PbEwClockForm extends Interaction {
             url.searchParams.delete("done");
             window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
         }
+    }
+
+    closeSheet(restoreFocus = true) {
+        if (this.sheet.hidden) return;
+        this.sheet.hidden = true;
+        this.el.appendChild(this.sheet);
+        document.body.classList.remove("pbme-confirm-open");
+        this.ask.disabled = false;
+        if (restoreFocus) this.ask.focus();
     }
 
     field(name) {
@@ -139,7 +220,22 @@ export class PbEwClockForm extends Interaction {
             ev.preventDefault();
             return;
         }
-        const button = this.el.querySelector("button[type=submit]");
+        // The first submit works directly without JS. With JS only the
+        // confirmation button can submit while the sheet is open.
+        if (this.sheet && this.sheet.hidden) {
+            ev.preventDefault();
+            // Escape the home layout's containing block. The submit button
+            // stays associated with this form through its form attribute.
+            document.body.appendChild(this.sheet);
+            document.body.classList.add("pbme-confirm-open");
+            this.sheet.hidden = false;
+            this.ask.disabled = true;
+            this.cancel.focus();
+            return;
+        }
+        // Once confirmed, don't offer cancellation while waiting for location.
+        if (this.sheet) this.closeSheet();
+        const button = this.ask || this.el.querySelector("button[type=submit]");
         if (button) {
             button.classList.add("is-pressing");
         }

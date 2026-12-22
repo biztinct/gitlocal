@@ -36,7 +36,7 @@ from ..models import pb_me_home
 _logger = logging.getLogger(__name__)
 
 #: The routes that render `portal.portal_my_home` (stock `home()`).
-_PBME_HOME_PATHS = ('/my', '/my/home')
+_PBME_HOME_PATHS = ('/my', '/my/home', '/my/more')
 
 _UPLOAD_MIME_OK = ('image/png', 'image/jpeg', 'application/pdf')
 _UPLOAD_MAX_BYTES = 10 * 1024 * 1024  # 10 MB
@@ -111,9 +111,11 @@ class PbMePortal(CustomerPortal):
         values['pbme_admin'] = None
         values['pbme_project_links'] = ()
         try:
-            if request.httprequest.path in _PBME_HOME_PATHS:
+            if pb_me_home.portal_path(request.httprequest.path) in _PBME_HOME_PATHS:
                 emp = self._ess_employee()
                 if emp:
+                    # The optional wall route uses this same employee check.
+                    values['pbme_wall'] = 'pb.wall.post' in request.env
                     home = request.env['pb.me.home']
                     data = values['pbme_home'] = home.get_home_data(emp)
                     if data:
@@ -130,6 +132,33 @@ class PbMePortal(CustomerPortal):
                             'built for user %s', request.env.uid, exc_info=True)
             values['pbme_home'] = None
         return values
+
+    @http.route()
+    def home(self, **kw):
+        response = super().home(**kw)
+        if (getattr(response, 'template', None) == 'portal.portal_my_home'
+                and pb_me_home.portal_path(request.httprequest.path) == '/my'
+                and kw.get('done') and request.session.get('pbme_punch')):
+            # A clock return must show the result even when the optional wall
+            # redirects ordinary visits to the stock dashboard.
+            result = request.session['pbme_punch']
+            if result['done'] == kw['done']:
+                response.qcontext['pbme_punch'] = request.session.pop('pbme_punch')
+                response.template = 'pb_me_portal.pbme_punch_return'
+        return response
+
+    @http.route('/my/more', type='http', auth='user', website=True, methods=['GET'], sitemap=False)
+    def pbme_more(self, **kw):
+        # Go through the whole controller chain: several tile owners set
+        # eligibility on the home response, after preparing layout values.
+        response = self.home()
+        if getattr(response, 'template', None) == 'portal.portal_my_home':
+            shell = request.env['pb.me.home'].shell_data()
+            response.qcontext.update(
+                pbme_more=True, no_breadcrumbs=True, pbme_shell=shell,
+                pbme_omit={tab['url'] for tab in shell['tabs']} | {'/my/security', '/my/account'},
+            )
+        return response
 
     # -------------------------------------------------- home portal cards
     def _prepare_home_portal_values(self, counters):

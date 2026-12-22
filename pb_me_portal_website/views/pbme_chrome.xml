@@ -16,12 +16,40 @@
 <odoo>
     <template id="pbme_chrome" inherit_id="website.layout" priority="60"
               name="Employee pages: own top bar, no website header or footer">
-        <xpath expr="//header" position="before">
+        <xpath expr="//meta[@name='viewport']" position="before">
             <t t-set="pbme_bare" t-value="website and website._pbme_bare_page()"/>
+        </xpath>
+        <xpath expr="//meta[@name='viewport']" position="attributes">
+            <attribute name="content"/>
+            <attribute name="t-attf-content">width=device-width, initial-scale=1#{', viewport-fit=cover' if pbme_bare else ''}</attribute>
+        </xpath>
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-att-data-pbme-shell">pbme_bare and '1'</attribute>
+        </xpath>
+        <xpath expr="//header" position="before">
+            <t t-if="pbme_bare" t-set="pbme_shell" t-value="pbme_shell or env['pb.me.home'].shell_data()"/>
             <t t-set="no_header" t-value="no_header or pbme_bare"/>
             <t t-set="no_footer" t-value="no_footer or pbme_bare"/>
             <t t-if="pbme_bare" t-call="pb_me_portal_website.pbme_topbar"/>
         </xpath>
+        <xpath expr="//div[@id='wrapwrap']" position="inside">
+            <t t-if="pbme_bare and pbme_shell and pbme_shell['tabs']" t-call="pb_me_portal_website.pbme_appbar"/>
+        </xpath>
+    </template>
+
+    <template id="pbme_appbar" name="Employee navigation">
+        <nav class="o_pbme_appbar" aria-label="Main">
+            <t t-set="waiting_label">%s waiting</t>
+            <a t-foreach="pbme_shell['tabs']" t-as="tab" t-att-href="tab['url']"
+               t-att-data-tab="tab['key']" t-att-aria-current="'page' if tab['active'] else None">
+                <span class="o_pbme_pill">
+                    <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="tab['icon']"/><t t-set="isz" t-value="22"/></t>
+                    <span t-if="tab['count']" class="o_pbme_count" role="img"
+                          t-att-aria-label="waiting_label % tab['count']" t-out="tab['count']"/>
+                </span>
+                <span t-out="tab['label']"/>
+            </a>
+        </nav>
     </template>
 
     <template id="pbme_topbar" name="Employee pages: top bar">
@@ -29,6 +57,10 @@
         <t t-set="pbme_company" t-value="website.company_id.sudo()"/>
         <header class="o_pbme_topbar">
             <div class="container o_pbme_topbar_in">
+                <a t-if="pbme_shell and pbme_shell['back']" class="o_pbme_back"
+                   t-att-href="pbme_shell['back']" aria-label="Back">
+                    <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-left'"/><t t-set="isz" t-value="24"/></t>
+                </a>
                 <a href="/my" class="o_pbme_brand" t-att-title="pbme_company.name">
                     <img t-if="pbme_logo" t-att-src="pbme_logo" t-att-alt="pbme_company.name"/>
                     <span t-else="" class="o_pbme_brand_name" t-esc="pbme_company.name"/>

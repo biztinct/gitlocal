@@ -6,7 +6,7 @@ from odoo import models
 from odoo.http import request
 
 #: `/my`, `/my/...`, and the same behind a language prefix (`/vi/my/leave`).
-_EMPLOYEE_PAGE = re.compile(r'^(?:/[a-z]{2,3}(?:_[A-Za-z0-9@]+)?)?/my(?:/|$)')
+_EMPLOYEE_PAGE = re.compile(r'^(?:/[a-z]{2,3}(?:[_-][A-Za-z0-9@]+)?)?/my(?:/|$)')
 
 
 class Website(models.Model):

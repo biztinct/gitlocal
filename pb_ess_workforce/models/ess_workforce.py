@@ -1439,6 +1439,8 @@ class PbEssWorkforce(models.AbstractModel):
             # when the company turned on "Device & Location Tracking"
             'tracking': tracking,
             'server_now_ms': int(pytz.UTC.localize(now).timestamp() * 1000),
+            'timezone': tzinfo.zone,
+            'day_start_ms': int(tzinfo.localize(datetime.combine(today, time.min)).timestamp() * 1000),
             'today': today.isoformat(),
         }
 

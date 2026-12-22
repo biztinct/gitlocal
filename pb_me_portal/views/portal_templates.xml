@@ -22,17 +22,19 @@
   <template id="portal_my_home_ess" name="ESS home cards"
             inherit_id="portal.portal_my_home" customize_show="True" priority="20">
     <xpath expr="//t[@t-set='my_details']" position="attributes">
-      <attribute name="t-value">not (pbme_home or pbme_admin)</attribute>
+      <attribute name="t-value">not (pbme_home or pbme_admin or pbme_more)</attribute>
     </xpath>
     <xpath expr="//t[@t-set='my_details']" position="after">
       <t t-set="no_breadcrumbs" t-value="no_breadcrumbs or bool(pbme_home or pbme_admin)"/>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_my_home')]" position="attributes">
-      <attribute name="t-att-class">' '.join(c for c in ('o_portal_my_home', (pbme_home or pbme_admin) and 'pbme-home', pbme_admin and 'pbme-admin', pbme_employee_only and 'pbme-employee') if c)</attribute>
+      <attribute name="t-att-class">' '.join(c for c in ('o_portal_my_home', (pbme_home or pbme_admin or pbme_more) and 'pbme-home', pbme_more and 'pbme-more', pbme_admin and not pbme_more and 'pbme-admin', pbme_employee_only and 'pbme-employee') if c)</attribute>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
-      <t t-if="pbme_home" t-call="pb_me_portal.pbme_top"/>
+      <t t-if="pbme_more" t-call="pb_me_portal.pbme_more_search"/>
+      <t t-elif="pbme_home" t-call="pb_me_portal.pbme_top"/>
       <t t-elif="pbme_admin" t-call="pb_me_portal.pbme_admin_home"/>
+      <t t-if="not pbme_more and (pbme_home or pbme_punch)" t-call="pb_me_portal.pbme_phone_clock"/>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
       <t t-call="portal.portal_docs_entry">
@@ -49,6 +51,11 @@
         <t t-set="config_card" t-value="True"/>
         <t t-set="placeholder_count" t-value="'document_count'"/>
       </t>
+      <t t-if="pbme_more and pbme_wall" t-call="portal.portal_docs_entry">
+        <t t-set="title">The wall</t>
+        <t t-set="url" t-value="'/my/wall'"/>
+        <t t-set="config_card" t-value="True"/>
+      </t>
       <t t-if="pbme_home" t-call="portal.portal_docs_entry">
         <t t-set="title">My requests</t>
         <t t-set="text">Everything you asked for, and where it is</t>
@@ -63,12 +70,59 @@
       </t>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_docs')]" position="after">
-      <t t-if="pbme_home" t-call="pb_me_portal.pbme_bento"/>
+      <t t-if="pbme_more" t-call="pb_me_portal.pbme_more_rows"/>
+      <t t-elif="pbme_home" t-call="pb_me_portal.pbme_bento"/>
       <section t-elif="pbme_admin" class="pbme-sec" aria-labelledby="pbme-account-h">
         <h2 class="pbme-sec-h" id="pbme-account-h">Account and services</h2>
         <div class="pbme-sec-body" data-pbme-section="more"/>
       </section>
+      <a t-if="not pbme_more and (pbme_home or pbme_admin)" class="pbme-all-pages" href="/my/more">
+        <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'grid'"/></t>
+        <span>All pages</span>
+        <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
+      </a>
     </xpath>
+  </template>
+
+  <template id="pbme_punch_return" name="Employee home after clocking in or out">
+    <t t-call="portal.portal_my_home"/>
+  </template>
+
+  <template id="pbme_more_search" name="Find a page">
+    <h1 class="pbme-more-title">More</h1>
+    <div class="pbme-search">
+      <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'search'"/><t t-set="isz" t-value="20"/></t>
+      <input type="search" placeholder="Search, for example: tax" aria-label="Search all pages" autocomplete="off"/>
+    </div>
+  </template>
+
+  <template id="pbme_more_rows" name="More pages">
+    <section class="pbme-sec">
+      <h2 class="pbme-sec-h">Me</h2>
+      <div class="pbme-sec-body" data-pbme-section="me"/>
+    </section>
+    <t t-call="pb_me_portal.pbme_tile_sections"/>
+    <section class="pbme-app-links">
+      <h2 class="pbme-sec-h">This app</h2>
+      <div class="pbme-sec-body">
+        <a href="/my/security">
+          <span class="pbme-badge pbme-badge--indigo"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'shield'"/></t></span>
+          <span>Sign-in and security</span>
+          <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
+        </a>
+        <a href="/my/account">
+          <span class="pbme-badge pbme-badge--indigo"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'user'"/></t></span>
+          <span>My account</span>
+          <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
+        </a>
+        <a href="/web/session/logout?redirect=/">
+          <span class="pbme-badge pbme-badge--indigo"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'log-out'"/></t></span>
+          <span>Sign out</span>
+          <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
+        </a>
+      </div>
+    </section>
+    <p class="pbme-no-pages" role="status" hidden="hidden">Nothing found. Try another word.</p>
   </template>
 
   <template id="pbme_admin_home" name="Administrator home">
@@ -111,7 +165,7 @@
   <template id="portal_docs_entry_pbme" name="Employee home tile"
             inherit_id="portal.portal_docs_entry" priority="20">
     <xpath expr="//t[@t-set='force_show']" position="before">
-      <t t-set="pbme_tile" t-value="(pbme_home or pbme_admin) and env['pb.me.home'].tile_meta(url)"/>
+      <t t-set="pbme_tile" t-value="(pbme_home or pbme_admin or pbme_more) and env['pb.me.home'].tile_meta(url)"/>
       <t t-if="pbme_tile and pbme_tile.get('title')" t-set="title" t-value="pbme_tile['title']"/>
       <t t-if="pbme_tile and pbme_tile.get('text')" t-set="text" t-value="pbme_tile['text']"/>
       <t t-if="pbme_tile and pbme_tile.get('always')" t-set="config_card" t-value="True"/>
@@ -122,7 +176,8 @@
       <t t-elif="pbme_docs and pbme_docs.get('expiring')" t-set="text"><t t-out="pbme_docs['expiring']"/> expiring soon</t>
     </xpath>
     <xpath expr="//div[contains(@t-att-class, 'o_portal_index_card')]" position="attributes">
-      <attribute name="t-if">(not pbme_admin or pbme_tile['path'] in pbme_admin['account_paths'])
+      <attribute name="t-if">(not pbme_more or (not pbme_tile.get('hidden') and pbme_tile['path'] not in pbme_omit))
+        and (not pbme_admin or pbme_tile['path'] in pbme_admin['account_paths'])
         and (not pbme_home or (pbme_tile['path'] != '/my/invoices'
           and (pbme_tile['path'] not in ('/my/projects', '/my/tasks', '/my/timesheets', '/my/project-time')
                or pbme_tile['path'] in pbme_project_links)))</attribute>
@@ -130,6 +185,9 @@
       <attribute name="t-att-data-pbme-seq">pbme_tile and pbme_tile['seq']</attribute>
       <attribute name="t-att-data-pbme-hidden">pbme_tile and pbme_tile.get('hidden') and '1'</attribute>
       <attribute name="t-att-style">pbme_tile and ('order: %s !important' % pbme_tile['seq'])</attribute>
+    </xpath>
+    <xpath expr="//a[@t-att-href='url']" position="inside">
+      <t t-if="pbme_more" t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_icon')]" position="replace">
       <div t-if="pbme_tile" t-attf-class="pbme-badge pbme-badge--#{pbme_tile['tone']}" aria-hidden="true"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="pbme_tile['icon']"/></t></div>
@@ -201,7 +259,7 @@
 
   <!-- The bento and the sections below it. Slots in reading order: Pay,
        Leave, This week, Needs you, the Me strip (the grid places them; on a
-       phone CSS reorders to Pay, Needs you, This week, Leave, Me). Leave and
+       phone CSS leads with Needs you, then Pay and Leave together). Leave and
        This week are not drawn when their source is absent (`None`); the
        no-leave / no-week modifier classes on the grid tell it which
        fallback placement to use, so auto-placement can never leave a hole.
@@ -253,6 +311,10 @@
         <div class="pbme-me-body" data-pbme-section="me"/>
       </section>
     </div>
+    <t t-call="pb_me_portal.pbme_tile_sections"/>
+  </template>
+
+  <template id="pbme_tile_sections" name="Employee page groups">
     <section class="pbme-sec" aria-labelledby="pbme-sec-time">
       <h2 class="pbme-sec-h" id="pbme-sec-time">Time</h2>
       <div class="pbme-sec-body" data-pbme-section="time"/>
@@ -385,6 +447,66 @@
     </details>
   </template>
 
+  <template id="pbme_punch_fields" name="Clock form fields">
+    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+    <input type="hidden" name="lat" value=""/>
+    <input type="hidden" name="lng" value=""/>
+    <input type="hidden" name="accuracy" value=""/>
+    <input type="hidden" name="action" t-att-value="'out' if pbme_clock['state'] == 'in' else 'in'"/>
+    <input type="hidden" name="attendance_id" t-att-value="str(pbme_clock.get('attendance_id', 0))"/>
+  </template>
+
+  <template id="pbme_phone_clock" name="Employee home clock">
+    <t t-set="pbme_clock" t-value="pbme_home and (pbme_home.get('week') or {}).get('clock')"/>
+    <div t-if="pbme_punch" class="pbme-punch-result" t-att-role="'alert' if pbme_punch.get('error') else 'status'">
+      <t t-if="pbme_punch.get('error')" t-out="pbme_punch['error']"/>
+      <t t-elif="pbme_punch['done'] == 'in'">You are clocked in. Have a good day.</t>
+      <t t-elif="pbme_punch['done'] == 'out'">You are clocked out. See you tomorrow.</t>
+      <t t-elif="pbme_punch['done'] == 'changed'">Your clock changed since this page opened. Check the current status below and try again.</t>
+      <t t-elif="pbme_punch.get('state') == 'in'">You are already clocked in.</t>
+      <t t-else="">You are already clocked out.</t>
+    </div>
+    <section t-if="pbme_clock and pbme_clock.get('enabled')" class="pbme-phone-clock"
+             t-att-data-zone="pbme_clock.get('timezone')"
+             t-att-data-day-start="pbme_clock.get('day_start_ms')"
+             t-att-data-open-seconds="pbme_clock.get('open_seconds', 0)">
+      <time data-pbew-date="" t-att-datetime="pbme_clock.get('today')" t-out="pbme_home['person']['date']"
+            t-options="{'widget': 'date', 'format': 'EEEE d MMMM'}"/>
+      <form id="pbme-phone-punch" action="/my/work/clock/toggle" method="post" data-pbew-home-form=""
+            t-att-data-tracking="'1' if pbme_clock.get('tracking') else '0'">
+        <t t-call="pb_me_portal.pbme_punch_fields"/>
+        <input type="hidden" name="next" value="/my"/>
+        <t t-if="pbme_clock['state'] == 'in'">
+          <div class="pbme-punch-chip">
+            <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'check-circle'"/><t t-set="isz" t-value="15"/></t>
+            <span>Clocked in at <t t-out="pbme_clock.get('since_label')"/></span>
+          </div>
+          <div>Worked today</div>
+          <div class="pbme-live-time" data-pbew-worked="" role="timer" t-out="'%02d:%02d:00' % (pbme_clock.get('today_minutes', 0) // 60, pbme_clock.get('today_minutes', 0) % 60)"/>
+          <button type="submit" data-pbew-ask="">Clock out</button>
+          <div class="pbme-confirm-backdrop" hidden="hidden">
+            <div class="pbme-confirm" role="dialog" aria-modal="true" aria-labelledby="pbme-confirm-title">
+              <h2 id="pbme-confirm-title">Clock out now?</h2>
+              <div>
+                <button type="button" data-pbew-cancel="">Not yet</button>
+                <button type="submit" data-pbew-confirm="" form="pbme-phone-punch">Clock out</button>
+              </div>
+            </div>
+          </div>
+        </t>
+        <t t-else="">
+          <div class="pbme-live-time" data-pbew-now=""/>
+          <button type="submit" class="pbme-clock-in">
+            <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'clock'"/><t t-set="isz" t-value="34"/></t>
+            <span>Clock in</span>
+          </button>
+          <div>Tap to start your day</div>
+        </t>
+      </form>
+      <p t-if="pbme_clock.get('tracking')">Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through.</p>
+    </section>
+  </template>
+
   <template id="pbme_card_week" name="Employee home: this week card">
     <t t-set="pbme_wk" t-value="pbme_home.get('week')"/>
     <section t-if="pbme_wk" class="pbme-b pbme-b-week" data-pbme-slot="week" aria-labelledby="pbme-week-h">
@@ -411,12 +533,7 @@
         </span>
         <form action="/my/work/clock/toggle" method="post" class="pbme-clock-form" data-pbew-clock-form=""
               t-att-data-tracking="'1' if pbme_clock.get('tracking') else '0'">
-          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-          <input type="hidden" name="lat" value=""/>
-          <input type="hidden" name="lng" value=""/>
-          <input type="hidden" name="accuracy" value=""/>
-          <input type="hidden" name="action" t-att-value="'out' if pbme_clock['state'] == 'in' else 'in'"/>
-          <input type="hidden" name="attendance_id" t-att-value="str(pbme_clock.get('attendance_id', 0))"/>
+          <t t-call="pb_me_portal.pbme_punch_fields"/>
           <button t-if="pbme_clock['state'] == 'in'" type="submit" class="pbme-btn pbme-btn--out pbme-clock-btn"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'log-out'"/><t t-set="isz" t-value="15"/></t>Clock out</button>
           <button t-else="" type="submit" t-att-class="'pbme-btn pbme-clock-btn %s' % ('pbme-btn--out' if pbme_wk['pending'] else 'pbme-btn--pri')"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'log-in'"/><t t-set="isz" t-value="15"/></t>Clock in</button>
         </form>
@@ -555,6 +672,10 @@
       <t t-elif="icon == 'map-pin'"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></t>
       <t t-elif="icon == 'log-out'"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></t>
       <t t-elif="icon == 'bell'"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></t>
+      <t t-elif="icon == 'home'"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-6v-8h-4v8H4a1 1 0 0 1-1-1z"/></t>
+      <t t-elif="icon == 'grid'"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></t>
+      <t t-elif="icon == 'search'"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></t>
+      <t t-elif="icon == 'chevron-left'"><path d="m15 18-6-6 6-6"/></t>
       <t t-elif="icon == 'chevron-right'"><path d="m9 18 6-6-6-6"/></t>
       <t t-elif="icon == 'message-circle-question'"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></t>
       <t t-elif="icon == 'list-checks'"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></t>
