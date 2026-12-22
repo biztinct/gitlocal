@@ -2079,6 +2079,7 @@ async function reviewBatch() {
   );
 }
 /* ---------- Timesheets board (home view) ---------- */
+let sheetLeave = new Set(); // "person|date" cleared by approved leave
 let sheetAll = [],
   sheetDays = [],
   ruleBook = {},
@@ -2230,6 +2231,7 @@ async function loadSheet() {
     const res = await api("timesheets", { from, to });
     if (seq !== sheetSeq) return;
     sheetAll = res.rows;
+    sheetLeave = new Set((res.leave || []).map(([p, d]) => p + "|" + d));
     indexPeople();
     Object.assign(ruleBook, res.rules || {});
     sheetKey = key;
@@ -2443,6 +2445,7 @@ function calendarView(group) {
     ["ready", t("Ready to confirm", "Sẵn sàng xác nhận")],
     ["check", t("Needs review !", "Cần xem !")],
     ["wait", t("Waiting …", "Đang chờ …")],
+    ["leave", t("On leave L", "Nghỉ phép P")],
     ["none", t("No shift", "Không có ca")],
   ]
     .map(([k, l]) => `<span><i class="cell c-${k}"></i>${l}</span>`)
@@ -2454,6 +2457,11 @@ function calendarView(group) {
     for (const k of ds) {
       const rs = (p.days[k] || []).sort((x, y) => rank[x.state] - rank[y.state]);
       if (!rs.length) {
+        if (sheetLeave.has(p.r.person + "|" + k)) {
+          const away = `${date(k, true)} · ${t("On leave", "Nghỉ phép")}`;
+          h += `<td><span class="cell c-leave" role="img" aria-label="${name}, ${away}" title="${away}">${t("L", "P")}</span></td>`;
+          continue;
+        }
         h += `<td><span class="cell c-none" title="${date(k, true)} · ${t("No shift", "Không có ca")}"></span></td>`;
         continue;
       }
