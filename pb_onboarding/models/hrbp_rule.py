@@ -15,6 +15,8 @@ import logging
 
 from odoo import api, fields, models, _
 
+from .onboarding_common import hr_partner_domain
+
 _logger = logging.getLogger(__name__)
 
 
@@ -35,7 +37,7 @@ class PbHrbpRule(models.Model):
         help='Leave empty to match any team.')
     hrbp_user_id = fields.Many2one(
         'res.users', string='HR business partner', required=True,
-        ondelete='cascade')
+        ondelete='cascade', domain=hr_partner_domain)
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
         'res.company', string='Company', index=True,
@@ -84,7 +86,8 @@ class PbHrbpRule(models.Model):
                     continue
                 if rule.department_id and rule.department_id.id != dept:
                     continue
-                if rule.hrbp_user_id and rule.hrbp_user_id.active:
+                # Skip stale rules when a partner has left HR.
+                if rule.hrbp_user_id.filtered_domain(hr_partner_domain(self)):
                     return rule.hrbp_user_id
         except Exception:               # noqa: BLE001 — never break an arrival
             _logger.exception('pb_onboarding: HR partner rules unreadable')
