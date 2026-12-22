@@ -35,3 +35,9 @@ class IrHttp(models.AbstractModel):
             parent = getattr(super(), '_pb_two_step_door', None)
             if parent:
                 return parent(rule)
+
+    @classmethod
+    def _post_logout(cls):
+        super()._post_logout()
+        # A direct sign-out URL may bypass the page's click listener.
+        request.future_response.set_cookie('pbme_clear_home', '1', max_age=7 * 86400, samesite='Lax')

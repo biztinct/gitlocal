@@ -41,6 +41,7 @@ export class EmployeePhoneApp extends Interaction {
     static selector = "#wrapwrap[data-pbme-shell]";
 
     start() {
+        if (!this.el.dataset.pbmeUser) return;
         pageActivity();
         const scope = this.el.dataset.pbmeScope;
         if (!scope) return;

@@ -258,9 +258,9 @@ class PbMeHome(models.AbstractModel):
             if emp:
                 if 'hr.payslip' in self.env:
                     add('pay', _('Payslips'), '/my/payslips', 'banknote', ('/my/payslips', '/my/pay'))
-                if 'pb.holidays' in self.env:
-                    add('leave', _('Leave'), '/my/holidays', 'calendar',
-                        ('/my/holidays', '/my/leave', '/my/work/leave'))
+                if 'pb.ess.workforce' in self.env:
+                    add('leave', _('Leave'), '/my/work/leave', 'calendar',
+                        ('/my/work/leave', '/my/leave-calendar'))
                 waiting = self.optional('pb.me.team', lambda team:
                                         team.my_turn_count() if team.is_manager(emp) else None)
                 if waiting is None:
@@ -635,7 +635,9 @@ class PbMeHome(models.AbstractModel):
     def _pbme_leave(self, Ess):
         data = Ess.get_my_leave() or {}
         rows = data.get('balances') or []
+        annual = [r['balance'] for r in rows if r.get('annual')]
         return {
+            'annual_days': round(sum(annual), 2) if annual else None,
             'left': round(sum(r.get('balance') or 0.0 for r in rows), 2),
             'allocated': round(sum(r.get('allocated') or 0.0 for r in rows), 2),
             'booked_pending': data.get('pending') or 0,
@@ -694,14 +696,25 @@ class PbMeHome(models.AbstractModel):
         scheduled = round(sum(c.get('hours') or 0.0
                               for d in (wk.get('days') or [])
                               for c in (d.get('shifts') or [])), 1)
+        clock = self._pbme_clock(Ess)
+        # The schedule covers two weeks, even where portal clocking is disabled.
+        now_ms = (clock or {}).get('server_now_ms') or int(
+            pytz.UTC.localize(fields.Datetime.now()).timestamp() * 1000)
+        next_shift = next((
+            (d['date'], c['start'] + '–' + c['end'])
+            for week in weeks for d in week.get('days') or [] for c in d.get('shifts') or []
+            if c.get('state') == 'published' and c.get('start') and c.get('end')
+            and c.get('start_ms', 0) >= now_ms
+        ), (None, None))
         return {
+            'next_day': next_shift[0], 'next_hours': next_shift[1],
             'days': days,
             'pending': wk.get('pending') or 0,
             'hours_label': wk.get('hours_label') or '',
             'scheduled_h': scheduled,
             'worked_h': self._pbme_worked_h(Ess, monday),
             'url': '/my/work/schedule',
-            'clock': self._pbme_clock(Ess),
+            'clock': clock,
         }
 
     @api.model

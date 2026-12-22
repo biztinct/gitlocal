@@ -32,6 +32,8 @@
             <t t-if="pbme_app" t-call="pb_me_portal_website.app_head"/>
         </xpath>
         <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-att-data-pbme-user">request.session.uid or None</attribute>
+            <attribute name="t-att-data-pbme-app">pbme_app and pbme_app['name']</attribute>
             <attribute name="t-att-data-pbme-unread">pbme_alerts and str(pbme_alerts['unread'])</attribute>
             <attribute name="t-att-data-pbme-scope">pbme_app and pbme_app['scope']</attribute>
             <attribute name="t-att-data-pbme-shell">pbme_bare and '1'</attribute>
@@ -72,7 +74,8 @@
                    t-att-href="pbme_shell['back']" aria-label="Back">
                     <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-left'"/><t t-set="isz" t-value="24"/></t>
                 </a>
-                <a href="/my" class="o_pbme_brand" t-att-title="pbme_company.name">
+                <a href="/my" t-attf-class="o_pbme_brand#{' d-none d-md-inline-flex' if pbme_alert_page and not pbme_logo else ''}"
+                   t-att-title="pbme_company.name">
                     <img t-if="pbme_logo" t-att-src="pbme_logo" t-att-alt="pbme_company.name"/>
                     <span t-else="" class="o_pbme_brand_name" t-esc="pbme_company.name"/>
                 </a>
@@ -97,6 +100,8 @@
                         _dropdown_menu_class.f="dropdown-menu-end"/>
                 </ul>
             </div>
+            <div id="pbme-signal" role="status" hidden="hidden">No internet. Some things will not load.</div>
+            <div id="pbme-clock-result" role="status" hidden="hidden"/>
         </header>
     </template>
 </odoo>

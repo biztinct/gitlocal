@@ -11,8 +11,10 @@ class EmployeeAlerts(http.Controller):
             'alert_groups': groups, 'no_breadcrumbs': True, 'pbme_alert_page': True,
         }, headers=[('Cache-Control', 'private, no-store')])
 
+    # A background push can arrive while the sign-in form is open. Its
+    # account check must never issue or rotate the browser's session cookie.
     @http.route('/my/alerts/state', type='jsonrpc', auth='user', methods=['POST'],
-                website=True, multilang=False)
+                website=True, multilang=False, save_session=False)
     def state(self, endpoint=None, device=None, **kw):
         return request.env['pb.me.alert']._state(endpoint, device)
 

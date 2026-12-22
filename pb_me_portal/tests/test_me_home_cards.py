@@ -9,14 +9,18 @@ clone happens to hold; the server test seeds its own attendance.
 import ast
 import os
 import re
+from copy import deepcopy
 from datetime import date, datetime, time, timedelta
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from lxml import html as lxml_html
+from lxml import etree, html as lxml_html
 
 from odoo import fields
+from odoo.addons.base.models.ir_qweb import render
 from odoo.modules.module import get_module_path
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo.tests import BaseCase, HttpCase, TransactionCase, tagged
+
+from ..models.pb_me_home import PbMeHome
 
 _HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SCSS = os.path.join(_HERE, 'static', 'src', 'scss', 'me_portal.scss')
@@ -64,6 +68,44 @@ def _doc(markup):
 
 def _text(node):
     return re.sub(r'\s+', ' ', node.text_content()).strip()
+
+
+class TestSavedHome(BaseCase):
+
+    def test_next_published_shift(self):
+        home, ess = Mock(), Mock()
+        home._pbme_clock.return_value = {'server_now_ms': 100}
+        ess.get_my_schedule.return_value = {'weeks': [{'days': []}, {'days': [{
+            'date': '2026-12-24', 'shifts': [
+                dict(start_ms=80, state='published', start='03:00', end='06:00'),
+                dict(start_ms=110, state='draft', start='08:00', end='09:00'),
+                dict(start_ms=120, state='published', start='09:00', end='12:00'),
+            ],
+        }]}]}
+        week = PbMeHome._pbme_week(home, ess, date(2026, 12, 14))
+        self.assertEqual((week['next_day'], week['next_hours']), ('2026-12-24', '09:00–12:00'))
+
+    def test_saved_facts_only_and_annual_zero(self):
+        template, = etree.parse(_TEMPLATES).xpath('//template[@id="pbme_phone_clock"]/t[@t-if="pbme_home"]')
+        ess = Mock()
+        for days in (None, 0, 8):
+            rows = [{'balance': 50}]
+            if days is not None:
+                rows.append({'balance': days, 'annual': True})
+            ess.get_my_leave.return_value = {'balances': rows}
+            values = {
+                'pbme_home': {'person': {'short_name': 'Sample'}, 'leave': PbMeHome._pbme_leave(None, ess),
+                              'week': {'next_day': '2026-12-24', 'next_hours': '09:00–12:00'}},
+                'pbme_clock': {'since_ms': 123, 'state': 'in'},
+            }
+            markup = render('home', values, lambda name: (deepcopy(template), name))
+            node, = _doc(markup).xpath('//*[@data-pbme-home]')
+            expected = {'hidden': 'hidden', 'data-pbme-home': '', 'data-first': 'Sample',
+                        'data-state': 'in', 'data-since': '123', 'data-shift-day': '2026-12-24',
+                        'data-shift-hours': '09:00–12:00'}
+            if days is not None:
+                expected['data-annual'] = str(days)
+            self.assertEqual(dict(node.attrib), expected)
 
 
 @tagged('post_install', '-at_install')
@@ -374,7 +416,7 @@ class TestMeHomeCards(TransactionCase):
         tokens = 'pb_import_kit/static/src/scss/import_tokens.scss'
         self.assertIn(fonts, front)
         self.assertLess(front.index(fonts), front.index(tokens))
-        self.assertEqual(manifest['version'], '19.0.3.11.2')
+        self.assertEqual(manifest['version'], '19.0.3.12.1')
         kit = get_module_path('pb_import_kit')
         self.assertTrue(os.path.isfile(os.path.join(kit, 'static', 'fonts', 'InterVariable.woff2')))
         self.assertTrue(os.path.isfile(os.path.join(kit, 'static', 'fonts', 'Inter-OFL.txt')))

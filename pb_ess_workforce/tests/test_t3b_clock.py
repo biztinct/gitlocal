@@ -479,6 +479,6 @@ class TestT3bClockPages(HttpCase):
             [('employee_id', '=', self.share_emp.id)]))
         home = self.url_open('/my', timeout=60)
         self.assertEqual(home.status_code, 200)
-        self.assertNotIn('pbme-clock', home.text)
+        self.assertNotIn('class="pbme-clock ', home.text)
         self.assertNotIn('Clocked in since', home.text)
         self.assertNotIn('Not clocked in', home.text)

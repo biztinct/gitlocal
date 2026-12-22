@@ -18,6 +18,7 @@ export class EmployeeAlerts extends Interaction {
     static selector = "#wrapwrap[data-pbme-shell]";
 
     start() {
+        if (!this.el.dataset.pbmeUser) return;
         const standalone = navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
         const unread = Number(this.el.dataset.pbmeUnread);
         if (standalone && Number.isInteger(unread)) {
@@ -26,18 +27,21 @@ export class EmployeeAlerts extends Interaction {
         }
         this.status = this.el.querySelector("[data-alert-status]");
         this.card = this.el.querySelector(".pbme-push");
-        if (!this.el.dataset.pbmeScope) return;
         const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
             (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const phone = apple || /Android/i.test(navigator.userAgent);
+        for (const box of [this.status, this.card]) {
+            if (!box) continue;
+            for (const label of box.querySelectorAll("[data-phone]")) label.hidden = !phone;
+            for (const label of box.querySelectorAll("[data-computer]")) label.hidden = phone;
+        }
+        if (!this.el.dataset.pbmeScope) return;
         if (apple && !standalone) {
             this.show("apple");
             return;
         }
         if (!("Notification" in window) || !("PushManager" in window) || !("serviceWorker" in navigator)) return;
         if (this.card) {
-            const phone = apple || /Android/i.test(navigator.userAgent);
-            this.card.querySelector("[data-phone]").hidden = !phone;
-            this.card.querySelector("[data-computer]").hidden = phone;
             const click = (selector, action) => this.addListener(this.card.querySelector(selector), "click", action);
             click("[data-later-push]", () => {
                 try { localStorage.setItem(laterKey, String(Date.now() + week)); } catch { /* private tab */ }

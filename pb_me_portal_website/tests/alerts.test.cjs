@@ -114,17 +114,21 @@ test("renewal registers a replacement tied to the old device", async () => {
     assert.deepEqual(JSON.parse(options.body).params, { op: "subscribe", endpoint: "new", previous: "old" });
 });
 
-async function page({ permission = "granted", apple, standalone = true, unread = 0, saved, subscribed, more, home, refuseOnce } = {}) {
-    const calls = [], nodes = new Map();
+async function page({ permission = "granted", apple, android, standalone = true, unread = 0,
+    saved, subscribed, more, home, refuseOnce, signedOut } = {}) {
+    const calls = [], requests = [], nodes = new Map();
     const node = selector => {
         if (!nodes.has(selector)) nodes.set(selector, { querySelector: node });
         return nodes.get(selector);
     };
     const modes = ["offer", "on", "apple", "error", "blocked"].map(mode => ({ dataset: { mode } }));
     const card = node(".pbme-push");
-    card.querySelectorAll = selector => selector === "button" ? [] : modes;
+    card.querySelectorAll = selector => selector === "button" ? [] : selector === "[data-mode]" ? modes :
+        [node(selector), node(selector + "On"), node(selector + "Blocked")];
+    node("[data-alert-status]").querySelectorAll = selector => [node(selector)];
     const el = { dataset: { pbmeScope: "/my", pbmeUnread: String(unread) },
         querySelector: selector => !home && selector === (more ? "[data-alert-status]" : ".pbme-push") ? node(selector) : null };
+    if (!signedOut) el.dataset.pbmeUser = "7";
     let app;
     const subscription = { endpoint: "endpoint", toJSON: () => ({ endpoint: "endpoint", keys: {} }),
         async unsubscribe() { calls.push("unsubscribed"); } };
@@ -136,13 +140,14 @@ async function page({ permission = "granted", apple, standalone = true, unread =
     const context = {
         URL, atob, Notification,
         window: { Notification, PushManager: class {}, matchMedia: () => ({ matches: standalone }) },
-        navigator: { userAgent: apple ? "iPhone" : "Desktop",
+        navigator: { userAgent: apple ? "iPhone" : android ? "Android" : "Desktop",
             serviceWorker: { ready: Promise.resolve({ scope: origin + "/my", pushManager: manager }) },
             setAppBadge: n => calls.push(n), clearAppBadge: () => calls.push("clear") },
         localStorage: { getItem: () => saved, setItem: (k, v) => { saved = v; } },
         Interaction: class { el = el; addListener(target, key, fn) { target[key] = fn; } },
         registry: { category: () => ({ add(key, App) { app = new App(); } }) },
         async rpc(url, { op }) {
+            requests.push(url);
             if (url.endsWith("state")) return { subscribed };
             calls.push(op);
             if (op === "subscribe" && refuseOnce) {
@@ -155,9 +160,28 @@ async function page({ permission = "granted", apple, standalone = true, unread =
     vm.runInNewContext(read("interactions/alerts.js").replace(/^import .*$/gm, "").replace("export class", "class"), context);
     app.start();
     await new Promise(resolve => setImmediate(resolve));
-    return { calls, node, card, saved: () => Number(saved), click: name => node("[data-" + name + "]").click(),
+    return { calls, requests, node, card, saved: () => Number(saved), click: name => node("[data-" + name + "]").click(),
         mode: () => modes.find(m => !m.hidden)?.dataset.mode };
 }
+
+test("signed-out pages make no bell requests or badge changes", async () => {
+    const b = await page({ signedOut: true, subscribed: true, unread: 2 });
+    assert.deepEqual(b.requests, []);
+    assert.deepEqual(b.calls, []);
+});
+
+test("More, the offer and the on and blocked messages agree on the device", async () => {
+    for (const device of [{}, { apple: true }, { android: true }, { apple: true, standalone: false }]) {
+        const phone = Boolean(device.apple || device.android);
+        for (const more of [true, false]) {
+            const b = await page({ ...device, more });
+            for (const suffix of more ? [""] : ["", "On", "Blocked"]) {
+                assert.equal(b.node("[data-phone]" + suffix).hidden, !phone);
+                assert.equal(b.node("[data-computer]" + suffix).hidden, phone);
+            }
+        }
+    }
+});
 
 test("only Turn on asks permission, then subscribe, preview, turn off", async () => {
     const b = await page({ unread: 3 });

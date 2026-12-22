@@ -13,7 +13,11 @@ for (const root of ["/my", "/vi/my"]) {
         let stored, current, skipped, claimed, network, original;
         const cache = {
             addAll(requests) { stored = requests; },
-            match(url) { assert.equal(url, stored[0].url); return "offline"; },
+            match(url) {
+                if (url === stored[1].url) return "clock";
+                assert.equal(url, stored[0].url);
+                return "offline";
+            },
         };
         const scope = {
             URL, Request: class { constructor(url, options) { Object.assign(this, options, { url }); } },
@@ -22,7 +26,7 @@ for (const root of ["/my", "/vi/my"]) {
                 skipWaiting() { skipped = true; }, clients: { claim() { claimed = true; } },
             },
             caches: {
-                open(key) { current = key; return cache; },
+                async open(key) { current = key; return cache; },
                 keys() { return [current, "pbme-install-old", "training"]; },
                 delete(key) { deleted.push(key); },
             },
@@ -40,16 +44,19 @@ for (const root of ["/my", "/vi/my"]) {
         }
         assert.ok(skipped && claimed);
         assert.deepEqual(deleted, ["pbme-install-old"]);
-        assert.equal(stored.length, 5);
+        assert.equal(stored.length, 6);
         assert.equal(stored[0].url, "/pb_me_portal_website/static/src/worker/offline.html");
-        for (const item of stored.slice(1)) {
+        assert.equal(stored[1].url, "/pb_me_portal_website/static/src/worker/offline_clock.js");
+        assert.equal(stored[1].credentials, "omit");
+        assert.equal(stored[1].redirect, "error");
+        for (const item of stored.slice(2)) {
             assert.match(item.url, /^\/my\/app-icon\/(180|192|512|maskable-512)\.png\?v=/);
             assert.equal(item.credentials, "omit");
             assert.equal(item.redirect, "error");
         }
-        function navigate(path, method = "GET", mode = "navigate") {
+        function navigate(path, method = "GET", mode = "navigate", destination = "document") {
             let result;
-            const request = { url: new URL(path, origin).href, method, mode };
+            const request = { url: new URL(path, origin).href, method, mode, destination };
             original = request;
             events.fetch({ request, respondWith(promise) { result = promise; } });
             return result;
@@ -59,7 +66,11 @@ for (const root of ["/my", "/vi/my"]) {
             assert.equal(navigate(path), undefined);
         }
         assert.equal(navigate(root + "/work/clock/toggle", "POST"), undefined);
+        assert.equal(navigate(root + "/work/clock/offline", "POST", "cors"), undefined);
+        assert.equal(navigate(root + "/work/clock/offline", "POST"), undefined);
         assert.equal(navigate(root + "/work/clock/state", "GET", "cors"), undefined);
+        assert.equal(await navigate(stored[1].url, "GET", "no-cors", "script"), "clock");
+        assert.equal(navigate("https://elsewhere.example" + stored[1].url, "GET", "no-cors", "script"), undefined);
         for (const path of [root, root + "/home?source=app", root + "/training"]) {
             assert.equal(await navigate(path), "offline");
         }
@@ -72,7 +83,7 @@ for (const root of ["/my", "/vi/my"]) {
         assert.strictEqual(await navigate(root + "/home"), network);
         network = undefined;
         assert.equal(await navigate(root + "/home"), "offline");
-        assert.equal(stored.length, 5);
+        assert.equal(stored.length, 6);
         assert.ok(stored.every(item => !item.url.includes("login") && item.redirect === "error"));
         for (const status of [200, 302, 401, 403, 500]) {
             network = { status };
@@ -81,7 +92,8 @@ for (const root of ["/my", "/vi/my"]) {
     });
 }
 
-function browser({ sessionStorage, rpc = async () => {}, root = "/my", ua = "iPhone", platform, touch, standalone, home = true, stored, blocked, busy } = {}) {
+function browser({ sessionStorage, rpc = async () => {}, root = "/my", ua = "iPhone", platform, touch,
+    standalone, home = true, stored, blocked, busy, signedOut } = {}) {
     const events = new Map();
     const listen = (target, type, handler) => {
         if (!events.has(target)) events.set(target, {});
@@ -95,6 +107,7 @@ function browser({ sessionStorage, rpc = async () => {}, root = "/my", ua = "iPh
     };
     const window = { addEventListener(type, fn) { listen(window, type, fn); }, matchMedia: () => ({ matches: standalone }) };
     node("root").dataset.pbmeScope = root;
+    if (!signedOut) node("root").dataset.pbmeUser = "7";
     const sheet = node(".pbme-install");
     sheet.hidden = true;
     if (home) sheet.dataset.auto = "1";
@@ -121,6 +134,15 @@ function browser({ sessionStorage, rpc = async () => {}, root = "/my", ua = "iPh
     return { node, sheet, registration, tick: () => timer?.(), choice: () => stored,
         click: key => fire(node(key), "click"), dispatch: (key, event) => fire(window, key, event) };
 }
+
+test("a signed-out shell cannot ping, start a worker or show the install guide", () => {
+    const calls = [];
+    const b = browser({ signedOut: true, rpc: async url => calls.push(url) });
+    b.tick();
+    assert.deepEqual(calls, []);
+    assert.equal(b.registration, undefined);
+    assert.equal(b.sheet.hidden, true);
+});
 
 test("page activity is posted once a minute per tab, even outside the guide", () => {
     const calls = [];

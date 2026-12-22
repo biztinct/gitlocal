@@ -1,6 +1,7 @@
 """Phone navigation and the shared employee directory of pages."""
 import re
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
@@ -10,7 +11,38 @@ from odoo.addons.pb_me_portal.models import pb_me_home
 from odoo.addons.pb_me_portal.tests.test_portal_accounts import _make_share, _pin_dbfilter
 from odoo.addons.pb_me_portal.tests.test_portal_only import PASSWORD, _make_people
 from odoo.modules.module import get_module_path
-from odoo.tests import HttpCase, tagged
+from odoo.tests import BaseCase, HttpCase, tagged
+
+from ..models import website
+
+
+class TestShellRules(BaseCase):
+
+    def test_leave_needs_workforce_and_tracks_employee_pages(self):
+        class Env(dict):
+            _ = staticmethod(lambda value: value)
+
+        env = Env()
+        home = SimpleNamespace(env=env, optional=lambda model, fn: True if model == 'hr.employee' else None)
+        for model in ('pb.holidays', 'pb.ess.workforce'):
+            env.clear()
+            env[model] = True
+            for path, active in [('/my/work/leave', True), ('/vi/my/work/leave/3/document', True),
+                                 ('/my/leave-calendar', True), ('/my/holidays', False),
+                                 ('/my/work/leave-other', False)]:
+                req = SimpleNamespace(httprequest=SimpleNamespace(path=path))
+                with patch.object(pb_me_home, 'request', req):
+                    tabs = pb_me_home.PbMeHome.shell_data(home)['tabs']
+                self.assertTrue(tabs)
+                leave = [(t['url'], t['active']) for t in tabs if t['key'] == 'leave']
+                self.assertEqual(leave, [('/my/work/leave', active)] if model == 'pb.ess.workforce' else [])
+
+    def test_only_employee_pages_use_the_slim_bar(self):
+        for uid in (None, 7):
+            for path in ('/web/login', '/vi/web/login', '/my/home', '/vi/my/alerts'):
+                req = SimpleNamespace(httprequest=SimpleNamespace(path=path), session=SimpleNamespace(uid=uid))
+                with patch.object(website, 'request', req):
+                    self.assertEqual(website.Website._pbme_bare_page(None), '/my/' in path)
 
 
 @tagged('post_install', '-at_install')
@@ -41,7 +73,7 @@ class TestPhoneShell(HttpCase):
         self.authenticate(self.plain.login, PASSWORD)
         doc = self._page('/my')
         keys = ['home', 'pay', 'leave', 'requests', 'more']
-        if 'pb.holidays' not in self.env:
+        if 'pb.ess.workforce' not in self.env:
             keys.remove('leave')
         self.assertEqual([a.get('data-tab') for a in self._tabs(doc)], keys)
         labels = {'home': 'Home', 'pay': 'Payslips', 'leave': 'Leave',
@@ -49,6 +81,8 @@ class TestPhoneShell(HttpCase):
         self.assertEqual([a.text_content().strip() for a in self._tabs(doc)], [labels[k] for k in keys])
         self.assertIn('viewport-fit=cover', doc.xpath('//meta[@name="viewport"]/@content')[0])
         self.assertEqual(self._tabs(doc)[0].get('href'), '/my/home')
+        if 'leave' in keys:
+            self.assertEqual(doc.xpath('//a[@data-tab="leave"]/@href'), ['/my/work/leave'])
         # /my can land on the wall. The Home tab always opens the personal page.
         wall = doc.xpath('//*[@name="pb_me_portal_comm.Wall"]')
         self._check_active(doc, None if wall else 'home')

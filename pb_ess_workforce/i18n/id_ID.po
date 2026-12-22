@@ -266,3 +266,119 @@ msgstr "tidak dibayar"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Taken away by HR"
 msgstr "Dikurangi oleh HR"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "Please wait a minute and try again."
+msgstr "Tunggu satu menit lalu coba lagi."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "Send between 1 and 20 clock times at a time."
+msgstr "Kirim 1 hingga 20 waktu absen sekaligus."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "Ask HR to link your account to your employee record."
+msgstr "Minta bagian SDM menghubungkan akun Anda dengan data karyawan Anda."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "This saved clock time is not valid."
+msgstr "Waktu absen yang tersimpan ini tidak valid."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "This clock time clashes with another one. Ask your manager to fix that day."
+msgstr "Waktu absen ini berbenturan dengan waktu lain. Minta manajer Anda memperbaiki absen hari itu."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "Clocking in is off for your company. Use your usual device."
+msgstr "Perusahaan Anda menonaktifkan absen di sini. Gunakan perangkat yang biasa Anda pakai."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "This clock time is over 24 hours old. Ask your manager to fix that day."
+msgstr "Waktu absen ini sudah lebih dari 24 jam. Minta manajer Anda memperbaiki absen hari itu."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "You are already clocked in."
+msgstr "Anda sudah absen masuk."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "You are already clocked out."
+msgstr "Anda sudah absen keluar."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/hr_attendance.py:0
+msgid "The phone showed %(tap)s. We used the time we received it, %(received)s."
+msgstr "Ponsel menunjukkan pukul %(tap)s. Kami memakai waktu saat diterima, pukul %(received)s."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/hr_attendance.py:0
+msgid "Clocked at %(tap)s on the phone with no signal. Received at %(received)s."
+msgstr "Absen pukul %(tap)s di ponsel tanpa sinyal. Diterima pukul %(received)s."
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_in_captured_at
+msgid "Clock-in on phone"
+msgstr "Jam masuk di ponsel"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_out_captured_at
+msgid "Clock-out on phone"
+msgstr "Jam keluar di ponsel"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_in_late_seconds
+msgid "Clock-in delay in seconds"
+msgstr "Keterlambatan absen masuk dalam detik"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_out_late_seconds
+msgid "Clock-out delay in seconds"
+msgstr "Keterlambatan absen keluar dalam detik"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_in_offline_uid
+msgid "Saved clock-in reference"
+msgstr "Referensi absen masuk tersimpan"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_out_offline_uid
+msgid "Saved clock-out reference"
+msgstr "Referensi absen keluar tersimpan"
+
+#. module: pb_ess_workforce
+#. odoo-javascript
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_sent_late
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_late_note
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.attendance_late_filter
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.attendance_late_management_filter
+#: code:addons/pb_ess_workforce/static/src/late_clock/late_clock.xml:0
+msgid "Sent late"
+msgstr "Terlambat dikirim"
+
+#. module: pb_ess_workforce
+#: model:ir.model,name:pb_ess_workforce.model_pb_ess_clock_rate
+msgid "Saved clock requests"
+msgstr "Permintaan absen tersimpan"
+
+#. module: pb_ess_workforce
+#: model:ir.model.constraint,message:pb_ess_workforce.constraint_pb_ess_clock_rate_once
+msgid "This account already has a clock limit."
+msgstr "Akun ini sudah memiliki batas absen."

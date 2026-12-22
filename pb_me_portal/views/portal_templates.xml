@@ -458,6 +458,17 @@
 
   <template id="pbme_phone_clock" name="Employee home clock">
     <t t-set="pbme_clock" t-value="pbme_home and (pbme_home.get('week') or {}).get('clock')"/>
+    <t t-if="pbme_home">
+      <t t-set="saved_week" t-value="pbme_home.get('week') or {}"/>
+      <t t-set="saved_days" t-value="(pbme_home.get('leave') or {}).get('annual_days')"/>
+      <div hidden="hidden" data-pbme-home=""
+           t-att-data-first="pbme_home['person'].get('short_name')"
+           t-att-data-shift-day="saved_week.get('next_day')"
+           t-att-data-shift-hours="saved_week.get('next_hours')"
+           t-att-data-annual="str(saved_days) if saved_days is not None else None"
+           t-att-data-state="pbme_clock and pbme_clock.get('state')"
+           t-att-data-since="pbme_clock and pbme_clock.get('since_ms')"/>
+    </t>
     <div t-if="pbme_punch" class="pbme-punch-result" t-att-role="'alert' if pbme_punch.get('error') else 'status'">
       <t t-if="pbme_punch.get('error')" t-out="pbme_punch['error']"/>
       <t t-elif="pbme_punch['done'] == 'in'">You are clocked in. Have a good day.</t>

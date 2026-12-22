@@ -171,11 +171,6 @@ msgid "Off"
 msgstr "Tắt"
 
 #. module: pb_me_portal_website
-#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
-msgid "Alerts on this phone"
-msgstr "Thông báo trên điện thoại này"
-
-#. module: pb_me_portal_website
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
 msgid "Alerts"
 msgstr "Thông báo"
@@ -191,3 +186,88 @@ msgstr "Thông báo cho nhân viên"
 #: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
 msgid "Show a bell on the employee pages and let employees get alerts on their phone."
 msgstr "Hiện biểu tượng chuông trên các trang của nhân viên và cho phép nhân viên nhận thông báo trên điện thoại."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "No internet. Some things will not load."
+msgstr "Không có mạng. Một số mục sẽ không tải được."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Clock out"
+msgstr "Chấm công ra"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Clocked in at %s"
+msgstr "Đã chấm công vào lúc %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Waiting to send"
+msgstr "Đang chờ gửi"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Saved on this phone. Open the app when you have signal to send it."
+msgstr "Đã lưu trên điện thoại này. Hãy mở ứng dụng khi có mạng để gửi."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Too many waiting. Find a signal first."
+msgstr "Có quá nhiều lần chờ gửi. Hãy tìm nơi có sóng trước."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "No internet. Try again when you have signal."
+msgstr "Không có mạng. Hãy thử lại khi có sóng."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sent: clock in at %s."
+msgstr "Đã gửi giờ vào lúc %s."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sent: clock out at %s."
+msgstr "Đã gửi giờ ra lúc %s."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Saved at %s"
+msgstr "Đã lưu lúc %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Next shift: %s"
+msgstr "Ca tiếp theo: %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Annual leave left: %s days"
+msgstr "Phép năm còn lại: %s ngày"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sign in again to send your saved clock times."
+msgstr "Đăng nhập lại để gửi giờ chấm công đã lưu."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through."
+msgstr "Công ty lưu vị trí mỗi lần chấm công. Bạn vẫn có thể chấm công nếu từ chối chia sẻ vị trí."

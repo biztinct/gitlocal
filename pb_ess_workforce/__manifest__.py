@@ -58,7 +58,7 @@ THE SECURITY MODEL (this module's whole point — read this before editing it)
     # by pb_timeoff's shared builder.
     # 19.0.1.7.1 — TIMEOFF2 P5: My Leave's balance follows a balance
     # correction made by HR (one rule with the HR board).
-    'version': '19.0.1.8.1',
+    'version': '19.0.1.9.0',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -84,16 +84,14 @@ THE SECURITY MODEL (this module's whole point — read this before editing it)
         'views/ack_templates.xml',
         # TIERS T3b: the per-company "clock in from the self-service pages"
         'views/res_config_settings_views.xml',
+        'views/late_clock.xml',
     ],
     'assets': {
-        # The same LEAN frontend bundle pb_me_portal established: pbim tokens
-        # (already contributed by pb_me_portal) + this module's portal block.
-        # No backend assets at all: the manager-side ack badge and the Team
-        # pulse tile are rendered by pb_schedule's and pb_today's OWN templates
-        # from an ADDITIVE payload key this module contributes server-side, so
-        # the markup lives beside the component that owns it and there is no
-        # cross-module OWL patching (and no second file in web.assets_backend
-        # that could take the whole bundle down — W74).
+        'web.assets_backend': [
+            'pb_ess_workforce/static/src/late_clock/late_clock.js',
+            'pb_ess_workforce/static/src/late_clock/late_clock.xml',
+            'pb_ess_workforce/static/src/late_clock/late_clock.scss',
+        ],
         'web.assets_frontend': [
             'pb_ess_workforce/static/src/scss/ess_workforce.scss',
             # TIERS T3b: the live timer, the ring and the location ask on the

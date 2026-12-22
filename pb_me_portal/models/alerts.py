@@ -136,6 +136,8 @@ class EmployeeAlert(models.Model):
                 label = ', '.join(filter(None, (label, types.get(self.request_model) or _("Request"))))
             return _("%s is waiting for your OK", label)
         if self.kind == 'shift':
+            if not self.date_from:
+                return _("Your shift changed")
             return _("You have a new shift on %s", label) if self.new_shift else _("Your shift on %s changed", label)
         # Only the subject is copied from a delivered notice, never its body.
         return _("Notice: %s", label or _("Company announcement"))

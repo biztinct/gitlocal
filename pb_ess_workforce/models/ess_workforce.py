@@ -32,9 +32,9 @@ what "themselves" means). A leave is a plain ``hr.leave`` in the normal chain.
 Neither writes a punch, an approval state or a payroll figure — this module owns
 no state machine (W12).
 
-THE ONE PUNCH (TIERS T3b)
+ONLINE PUNCH (TIERS T3b)
 -------------------------
-``clock_toggle`` is the single place this module creates a punch: stock's own
+``clock_toggle`` handles live punches. Offline replay uses the same lock and stock's own
 ``_attendance_action_change`` on the sudo own-employee, after
 ``_require_own_employee`` (ledger T-R11), behind a per-company switch and
 an explicit action tied to the displayed attendance session. The row it creates
@@ -273,6 +273,7 @@ class PbEssWorkforce(models.AbstractModel):
             'id': shift.id,
             'name': tmpl.name if tmpl else _('Shift'),
             'code': (tmpl.code or '') if tmpl else '',
+            'start_ms': int(pytz.UTC.localize(shift.start_datetime).timestamp() * 1000) if shift.start_datetime else 0,
             'start': self._hhmm(shift.start_datetime, tzinfo),
             'end': self._hhmm(shift.end_datetime, tzinfo),
             'hours': round(shift.planned_hours or 0.0, 2),
@@ -554,6 +555,7 @@ class PbEssWorkforce(models.AbstractModel):
                     continue
                 balances.append({
                     'id': t.id, 'name': t.name,
+                    'annual': getattr(t, 'pb_policy_category', False) == 'annual',
                     'allocated': round(a, 2), 'taken': round(k, 2),
                     'balance': round(a - k - c, 2),
                     'balance_label': _('%(balance)s days left',
@@ -1459,6 +1461,20 @@ class PbEssWorkforce(models.AbstractModel):
         return la, lo
 
     @api.model
+    def _lock_clock(self, emp):
+        # Serialize portal punches for this employee. An UPDATE (even with
+        # an unchanged value) also makes an overlapping repeatable-read
+        # transaction retry with a fresh snapshot; a row lock alone does not.
+        emp.flush_recordset(['write_date'])
+        self.env.cr.execute(
+            'UPDATE hr_employee SET write_date = write_date WHERE id = %s',
+            [emp.id])
+        Att = self.env['hr.attendance'].sudo()
+        Att.invalidate_model(['check_in', 'check_out'])
+        emp.invalidate_recordset(['attendance_state', 'last_attendance_id'])
+        return Att
+
+    @api.model
     def clock_toggle(self, lat=None, lng=None, accuracy=None, nonce=None,
                      ip_address=None, browser=None, action=None,
                      attendance_id=None):
@@ -1486,16 +1502,7 @@ class PbEssWorkforce(models.AbstractModel):
                 "Your clock page has been updated. Check the current status "
                 "below and try again."))
 
-        # Serialize portal punches for this employee. An UPDATE (even with
-        # an unchanged value) also makes an overlapping repeatable-read
-        # transaction retry with a fresh snapshot; a row lock alone does not.
-        emp.flush_recordset(['write_date'])
-        self.env.cr.execute(
-            'UPDATE hr_employee SET write_date = write_date WHERE id = %s',
-            [emp.id])
-        Att = self.env['hr.attendance'].sudo()
-        Att.invalidate_model(['check_in', 'check_out'])
-        emp.invalidate_recordset(['attendance_state', 'last_attendance_id'])
+        Att = self._lock_clock(emp)
         last = Att.search([('employee_id', '=', emp.id)],
                           order='check_in desc', limit=1)
         was_in = emp.sudo().attendance_state == 'checked_in'

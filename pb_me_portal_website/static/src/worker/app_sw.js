@@ -6,13 +6,14 @@ const prefix = "pbme-install-";
 const version = "__PBME_ICON__";
 const cacheName = prefix + "__PBME_BUILD__-" + version;
 const offline = "/pb_me_portal_website/static/src/worker/offline.html";
+const clockScript = "/pb_me_portal_website/static/src/worker/offline_clock.js";
 const icons = ["180", "192", "512", "maskable-512"].map(size => `/my/app-icon/${size}.png?v=${version}`);
 
 self.addEventListener("install", event => {
     event.waitUntil((async () => {
         const cache = await caches.open(cacheName);
         // Reject redirects (such as a login page) and never send session cookies.
-        await cache.addAll([offline, ...icons].map(url =>
+        await cache.addAll([offline, clockScript, ...icons].map(url =>
             new Request(url, { credentials: "omit", redirect: "error", cache: "reload" })));
         await self.skipWaiting();
     })());
@@ -29,7 +30,13 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
     const req = event.request;
-    if (req.method !== "GET" || req.mode !== "navigate") return;
+    if (req.method !== "GET") return;
+    // The public offline Home uses the same queue implementation as the live page.
+    if (req.url === self.location.origin + clockScript && req.destination === "script") {
+        event.respondWith(caches.open(cacheName).then(cache => cache.match(clockScript)).then(hit => hit || fetch(req)));
+        return;
+    }
+    if (req.mode !== "navigate") return;
     const url = new URL(req.url);
     if (url.origin !== self.location.origin || (url.pathname !== scope && !url.pathname.startsWith(scope + "/"))) return;
     event.respondWith(fetch(event.request).catch(async () => {

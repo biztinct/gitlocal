@@ -1919,3 +1919,119 @@ msgstr "Giờ ra phải sau giờ vào."
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "That is more than 16 hours. Check AM and PM."
 msgstr "Như vậy là hơn 16 giờ. Hãy kiểm tra SA và CH."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "Please wait a minute and try again."
+msgstr "Vui lòng đợi một phút rồi thử lại."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "Send between 1 and 20 clock times at a time."
+msgstr "Mỗi lần chỉ gửi từ 1 đến 20 giờ chấm công."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "Ask HR to link your account to your employee record."
+msgstr "Hãy nhờ nhân sự liên kết tài khoản của bạn với hồ sơ nhân viên."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "This saved clock time is not valid."
+msgstr "Giờ chấm công đã lưu này không hợp lệ."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "This clock time clashes with another one. Ask your manager to fix that day."
+msgstr "Giờ chấm công này trùng với lần khác. Hãy nhờ quản lý sửa lại ngày đó."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "Clocking in is off for your company. Use your usual device."
+msgstr "Công ty đã tắt chấm công ở đây. Hãy dùng thiết bị thường dùng."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "This clock time is over 24 hours old. Ask your manager to fix that day."
+msgstr "Giờ chấm công này đã quá 24 giờ. Hãy nhờ quản lý sửa lại ngày đó."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "You are already clocked in."
+msgstr "Bạn đã chấm công vào rồi."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/offline_clock.py:0
+msgid "You are already clocked out."
+msgstr "Bạn đã chấm công ra rồi."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/hr_attendance.py:0
+msgid "The phone showed %(tap)s. We used the time we received it, %(received)s."
+msgstr "Điện thoại hiển thị %(tap)s. Hệ thống đã dùng giờ nhận là %(received)s."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/hr_attendance.py:0
+msgid "Clocked at %(tap)s on the phone with no signal. Received at %(received)s."
+msgstr "Chấm công lúc %(tap)s trên điện thoại khi mất sóng. Đã nhận lúc %(received)s."
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_in_captured_at
+msgid "Clock-in on phone"
+msgstr "Giờ vào trên điện thoại"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_out_captured_at
+msgid "Clock-out on phone"
+msgstr "Giờ ra trên điện thoại"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_in_late_seconds
+msgid "Clock-in delay in seconds"
+msgstr "Số giây gửi muộn giờ vào"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_out_late_seconds
+msgid "Clock-out delay in seconds"
+msgstr "Số giây gửi muộn giờ ra"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_in_offline_uid
+msgid "Saved clock-in reference"
+msgstr "Mã lần chấm công vào đã lưu"
+
+#. module: pb_ess_workforce
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_out_offline_uid
+msgid "Saved clock-out reference"
+msgstr "Mã lần chấm công ra đã lưu"
+
+#. module: pb_ess_workforce
+#. odoo-javascript
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_sent_late
+#: model:ir.model.fields,field_description:pb_ess_workforce.field_hr_attendance__pb_late_note
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.attendance_late_filter
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.attendance_late_management_filter
+#: code:addons/pb_ess_workforce/static/src/late_clock/late_clock.xml:0
+msgid "Sent late"
+msgstr "Gửi muộn"
+
+#. module: pb_ess_workforce
+#: model:ir.model,name:pb_ess_workforce.model_pb_ess_clock_rate
+msgid "Saved clock requests"
+msgstr "Các yêu cầu chấm công đã lưu"
+
+#. module: pb_ess_workforce
+#: model:ir.model.constraint,message:pb_ess_workforce.constraint_pb_ess_clock_rate_once
+msgid "This account already has a clock limit."
+msgstr "Tài khoản này đã có giới hạn chấm công."

@@ -49,3 +49,7 @@
 | 23 Dec 07:01 | P3 fix round 2 | same | same | P3_CHECK3: A1, A3, A5 fixed; B1–B3 small | B1–B3 patched by orchestrator from the checker's tested diffs; final run 151 tests, 14 old failures, 0 phone/alert failures |
 - T12 Alerts: "old" means before max(database baseline, company switch-on, the person's login date). Never loosen this or a switch-on floods phones.
 - T13 Push text is generic on purpose ("You have a new alert"); the worker hides a push only when a different person is signed in.
+| 23 Dec 08:28 | P4 build + walk fixes L1–L6 | Codex session 01a29da4… | gpt-6.3-astra high | P4_CHECK: send back for one tested patch (M1 late clock-out refused, M2 false "Sent late" time, M3 test, S1–S3) | patch applied by orchestrator + S4 wording; final: 314 tests, 21 old failures, 0 new; Node 35/35 |
+- T14 Local test runs: a request with no session cookie has no database (several local databases) and returns 404. Tests keep the signed-out session cookie.
+- T15 Upgrade pb_me_portal together with pb_me_portal_website when testing; upgrading only one gives false 500s on /my/more.
+- T16 Late punches: nothing is sent in the background on any phone; the person must open the app with signal within 24 hours. Words on screen must say so.

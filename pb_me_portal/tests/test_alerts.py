@@ -19,6 +19,7 @@ from odoo.tests import BaseCase, TransactionCase, tagged
 from odoo.tools.translate import xml_translate
 
 from ..models import alert_push
+from ..models.alerts import EmployeeAlert
 from ..models.alert_scan import BASELINE, SINCE, AlertScan
 from .test_portal_accounts import _make_share
 
@@ -31,6 +32,12 @@ def subscription():
 
 
 class TestAlertAssets(BaseCase):
+
+    def test_undated_shift(self):
+        for new in (True, False):
+            row = Mock(kind='shift', date_from=False, label=False, new_shift=new)
+            row.env._.side_effect = lambda text, *args: text % args
+            self.assertEqual(EmployeeAlert._sentence(row, {}), 'Your shift changed')
 
     def test_validation(self):
         args = subscription()
@@ -71,8 +78,8 @@ class TestAlertAssets(BaseCase):
     def test_words(self):
         root = Path(__file__).resolve().parents[1]
         terms = {"You have a new alert.", "Alerts turned on"}
-        template = etree.parse(str(root / 'views/alerts.xml')).find('template')
-        xml_translate(lambda s: terms.add(s) or s, etree.tostring(template, encoding='unicode'))
+        for template in etree.parse(str(root / 'views/alerts.xml')).findall('template'):
+            xml_translate(lambda s: terms.add(s) or s, etree.tostring(template, encoding='unicode'))
         for call in ast.walk(ast.parse((root / 'models/alerts.py').read_text())):
             if isinstance(call, ast.Call) and (getattr(call.func, 'id', '') == '_' or getattr(call.func, 'attr', '') == '_'):
                 terms.add(call.args[0].value)

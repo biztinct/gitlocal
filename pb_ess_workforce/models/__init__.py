@@ -8,3 +8,4 @@ from . import today_pulse
 # TIERS T3b: clock in / out from My Payobook
 from . import hr_attendance
 from . import res_config_settings
+from . import offline_clock

@@ -235,6 +235,20 @@ export class PbEwClockForm extends Interaction {
         }
         // Once confirmed, don't offer cancellation while waiting for location.
         if (this.sheet) this.closeSheet();
+        // The website can take over if the connection just dropped. On a
+        // working connection keep the original CSRF form and its redirect.
+        if (this.el.closest("#wrapwrap[data-pbme-shell]")) {
+            const tap = new CustomEvent("pbme-clock-tap", { bubbles: true, cancelable: true,
+                detail: { resume: () => this.sendOnline() } });
+            if (!this.el.dispatchEvent(tap)) {
+                ev.preventDefault();
+                return;
+            }
+        }
+        this.sendOnline(ev);
+    }
+
+    sendOnline(ev) {
         const button = this.ask || this.el.querySelector("button[type=submit]");
         if (button) {
             button.classList.add("is-pressing");
@@ -243,11 +257,12 @@ export class PbEwClockForm extends Interaction {
         const lat = this.field("lat");
         if (!wantsPlace || !lat || lat.value) {
             this.sent = true;
+            if (!ev) this.el.submit();
             return;
         }
         // ask for the place once, never longer than GEO_TIMEOUT_MS, and send
         // either way
-        ev.preventDefault();
+        ev?.preventDefault();
         this.sent = true;
         let done = false;
         const send = () => {

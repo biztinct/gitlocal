@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <template id="alert_device_label" name="Alerts">
+        <span data-phone="" hidden="hidden"><t>Get alerts on this phone</t></span>
+        <span data-computer=""><t>Get alerts on this computer</t></span>
+    </template>
     <template id="employee_alerts" name="Alerts">
         <t t-call="portal.portal_layout">
+            <div class="pbme pbme-alerts-heading d-none d-md-block">
+                <t t-call="pb_me_portal.ess_hero">
+                    <t t-set="hero_title">Alerts</t>
+                    <t t-set="hero_sub">See updates about your pay, leave and shifts.</t>
+                </t>
+            </div>
             <div class="pbme-alerts">
-                <h1>Alerts</h1>
+                <h1 class="d-md-none">Alerts</h1>
                 <p t-if="not alert_groups" class="pbme-alert-box">Alerts are off.</p>
                 <t t-else="">
                     <section class="pbme-alert-box pbme-push" hidden="hidden" aria-live="polite">
                         <div data-mode="offer" hidden="hidden">
-                            <h2 data-phone="">Get alerts on this phone</h2>
-                            <h2 data-computer="">Get alerts on this computer</h2>
+                            <h2><t t-call="pb_me_portal.alert_device_label"/></h2>
                             <p>Know straight away when your payslip is ready or your leave is answered, even when the app is closed.</p>
                             <div class="pbme-actions">
                                 <button type="button" data-later-push="">Not now</button>
@@ -21,10 +30,14 @@
                             <button type="button" class="pbme-install-link pbme-cta d-none">Show me how</button>
                         </div>
                         <div data-mode="on" hidden="hidden">
-                            <strong><t>Alerts are on for this phone</t></strong>
+                            <strong data-phone="" hidden="hidden"><t>Alerts are on for this phone</t></strong>
+                            <strong data-computer=""><t>Alerts are on for this computer</t></strong>
                             <button type="button" data-disable="">Turn off</button>
                         </div>
-                        <div data-mode="blocked" hidden="hidden">Alerts are blocked for this app in your phone's settings. You can change that there.</div>
+                        <div data-mode="blocked" hidden="hidden">
+                            <span data-phone="" hidden="hidden"><t>Alerts are blocked for this app in your phone's settings. You can change that there.</t></span>
+                            <span data-computer=""><t>Alerts are blocked. Allow alerts for this site in your browser settings.</t></span>
+                        </div>
                         <div data-mode="error" hidden="hidden">
                             <p>We could not change your alerts. Please try again.</p>
                             <button type="button" data-retry="">Try again</button>

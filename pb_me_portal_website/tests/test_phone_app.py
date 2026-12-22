@@ -2,6 +2,7 @@
 import ast
 import base64
 import io
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -13,6 +14,7 @@ from PIL import Image
 from werkzeug.exceptions import NotFound
 from werkzeug.wrappers import Response
 
+from odoo.addons.pb_me_portal.controllers.alerts import EmployeeAlerts
 from odoo.addons.pb_me_portal.tests.test_alerts import subscription
 from odoo.addons.pb_me_portal.tests.test_portal_accounts import _make_share, _pin_dbfilter
 from odoo.addons.pb_me_portal.tests.test_portal_only import PASSWORD, _make_people
@@ -37,6 +39,12 @@ def _picture(colour, size=(32, 32)):
 
 @tagged('post_install', '-at_install')
 class TestAppAssets(BaseCase):
+
+    def test_public_assets_and_background_check_do_not_save_sessions(self):
+        for route in (app.EmployeeApp.start, app.EmployeeApp.worker, app.EmployeeApp.manifest,
+                      app.EmployeeApp.icon, app.EmployeeApp.maskable, EmployeeAlerts.state):
+            self.assertIs(route.original_routing['save_session'], False)
+        self.assertEqual(EmployeeAlerts.state.original_routing['auth'], 'user')
 
     def test_start_ignores_language_guess_and_return_url(self):
         default = SimpleNamespace(code='en_US', url_code='en')
@@ -140,8 +148,12 @@ class TestAppAssets(BaseCase):
                         terms.add(call.args[0].value)
                     terms.update(kw.value.value for kw in call.keywords if kw.arg in ('string', 'help'))
         offline = (ROOT / 'static/src/worker/offline.html').read_text()
-        lines = html.fromstring(offline).xpath('//main/*/text()')
+        lines = [line.strip() for line in html.fromstring(offline).xpath('//body//text()[normalize-space()]')
+                 if line.strip()]
+        script = (ROOT / 'static/src/worker/offline_clock.js').read_text()
+        words = json.loads(script.split('const words = ', 1)[1].split(';\n', 1)[0])
         terms.update(lines)
+        terms.update(row[0] for row in words.values())
         self.assertGreaterEqual(len(terms), 27)
         for locale in ('vi_VN', 'id_ID'):
             entries = {e.msgid: e.msgstr for e in polib.pofile(str(ROOT / f'i18n/{locale}.po')) if e.msgstr}
@@ -150,7 +162,9 @@ class TestAppAssets(BaseCase):
                 self.assertEqual(term.count('%s'), entries[term].count('%s'))
                 self.assertNotRegex(term + entries[term], r'(?i)\b(odoo|payobook)\b')
             for line in lines:
-                self.assertIn(entries[line], offline)
+                self.assertIn(entries[line], script)
+            for row in words.values():
+                self.assertEqual(entries[row[0]], row[1 if locale == 'vi_VN' else 2])
         # New labels must come from the reviewed vocabulary, including in script.
         self.assertNotRegex((ROOT / 'static/src/interactions/phone_app.js').read_text(),
                             r'(?i)\b(odoo|payobook)\b')
@@ -196,6 +210,9 @@ class TestEmployeeApp(HttpCase):
                              (scope, scope, scope + '/app-start', lang.code.replace('_', '-')))
             for item in data['shortcuts']:
                 self.assertTrue(item['url'].startswith(scope + '/'))
+            urls = [item['url'] for item in data['shortcuts']]
+            self.assertEqual(scope + '/work/leave?source=app' in urls, 'pb.ess.workforce' in self.env)
+            self.assertNotIn(scope + '/holidays?source=app', urls)
             for icon in data['icons']:
                 self.assertTrue(icon['src'].startswith('/my/app-icon/'))
             self.assertEqual(self._get(scope + '/app-sw.js').headers['Service-Worker-Allowed'], scope)
@@ -228,7 +245,7 @@ class TestEmployeeApp(HttpCase):
                 f'pb_ess_workforce.portal_clock.{self.company.id}', '1' if enabled else '0')
             urls = [item['url'] for item in self._get('/my/app.webmanifest').json()['shortcuts']]
             self.assertEqual('/my/work/clock?source=app' in urls, enabled and 'pb.ess.workforce' in self.env)
-            self.assertEqual('/my/holidays?source=app' in urls, 'pb.holidays' in self.env)
+            self.assertEqual('/my/work/leave?source=app' in urls, 'pb.ess.workforce' in self.env)
             self.assertEqual('/my/payslips?source=app' in urls, 'hr.payslip' in self.env)
 
     def test_public_icons(self):
@@ -296,6 +313,30 @@ class TestEmployeeApp(HttpCase):
         login = urlsplit(response.url)
         self.assertTrue(login.path.endswith('/web/login'))
         self.assertEqual(parse_qs(login.query)['redirect'], ['/my/home?source=app'])
+        self.assertNotIn('session_id', response.history[0].cookies)
+        doc = html.fromstring(response.text)
+        self.assertFalse(doc.xpath('//*[@data-pbme-shell or @data-pbme-unread or @data-pbme-scope or @id="pbme-manifest"]'))
+
+    def test_first_sign_in_after_app_start(self):
+        self.authenticate(None, None)
+        # Signed out, fresh session. (The cookie is kept: on a server with several databases it
+        # is what selects the database for the test request.)
+        response = self.url_open('/my/app-start', timeout=60)
+        self.assertNotIn('session_id', response.history[0].cookies)
+        self.assertTrue(urlsplit(response.url).path.endswith('/web/login'))
+        form = html.fromstring(response.text)
+        tokens = form.xpath('//form[.//input[@name="login"]]//input[@name="csrf_token"]/@value')
+        self.assertTrue(tokens)
+        # An installed worker can update while the original sign-in form is open.
+        for asset in ('/my/app-sw.js', '/my/app.webmanifest', '/my/app-icon/192.png'):
+            self.assertNotIn('session_id', self._get(asset).cookies)
+        result = self.url_open('/web/login', data={
+            'login': self.employee.login, 'password': PASSWORD, 'csrf_token': tokens[0],
+            'redirect': '/my/home?source=app',
+        }, timeout=60)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(html.fromstring(result.text).xpath('//*[@id="wrapwrap"]/@data-pbme-user'),
+                         [str(self.employee.id)])
 
     def test_access_doors(self):
         if 'biz_access' not in self.env['ir.module.module']._installed():
@@ -359,6 +400,7 @@ class TestEmployeeApp(HttpCase):
         self.assertEqual(page.xpath('//a[@class="o_pbme_bell"]/span[last()]/text()'), ['1'])
         self.assertEqual(page.xpath('//*[@id="wrapwrap"]/@data-pbme-unread'), ['1'])
         page = html.fromstring(self._get('/my/alerts?user_id=' + str(other.id)).text)
+        self.assertTrue(page.xpath('//div[@class="pbme-hero"]//h1[normalize-space()="Alerts"]'))
         self.assertTrue(page.xpath('//h2[normalize-space()="New"]'))
         self.assertTrue(page.xpath('//*[@class="pbme-unread"]'))
         self.assertEqual(page.xpath('//a[@class="o_pbme_back"]/@href'), ['/my/more'])

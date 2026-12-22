@@ -87,8 +87,8 @@ class EmployeeApp(http.Controller):
         shortcuts = []
         if home.optional('pb.ess.workforce', lambda work: work.portal_clock_enabled(site.company_id)):
             shortcuts.append({'name': _('Clock in'), 'url': scope + '/work/clock?source=app'})
-        if 'pb.holidays' in home.env:
-            shortcuts.append({'name': _('Ask for leave'), 'url': scope + '/holidays?source=app'})
+        if 'pb.ess.workforce' in home.env:
+            shortcuts.append({'name': _('Ask for leave'), 'url': scope + '/work/leave?source=app'})
         if 'hr.payslip' in home.env:
             shortcuts.append({'name': _('Latest payslip'), 'url': scope + '/payslips?source=app'})
         # Permanent install identity. Never change the scope or start URL: doing

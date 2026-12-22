@@ -2096,12 +2096,12 @@ msgid "Earlier"
 msgstr "Trước đó"
 
 #. module: pb_me_portal
-#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.alert_device_label
 msgid "Get alerts on this computer"
 msgstr "Nhận thông báo trên máy tính này"
 
 #. module: pb_me_portal
-#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.alert_device_label
 msgid "Get alerts on this phone"
 msgstr "Nhận thông báo trên điện thoại này"
 
@@ -2300,3 +2300,24 @@ msgstr "Bạn có thông báo mới."
 #: model:ir.model.fields,field_description:pb_me_portal.field_res_company__pbme_alerts_since
 msgid "Alerts turned on"
 msgstr "Thời điểm bật thông báo"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your shift changed"
+msgstr "Ca làm của bạn đã thay đổi"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "See updates about your pay, leave and shifts."
+msgstr "Xem thông tin mới về lương, ngày nghỉ và ca làm của bạn."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Alerts are on for this computer"
+msgstr "Đã bật thông báo trên máy tính này"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Alerts are blocked. Allow alerts for this site in your browser settings."
+msgstr "Thông báo đang bị chặn. Hãy cho phép trang này gửi thông báo trong phần cài đặt của trình duyệt."

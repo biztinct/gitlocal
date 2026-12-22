@@ -363,6 +363,16 @@ class PbEssWorkforcePortal(CustomerPortal):
             return request.redirect('/my?done=%s' % done)
         return request.redirect('/my/work/clock?done=%s' % done)
 
+    @http.route('/my/work/clock/offline', type='jsonrpc', auth='user',
+                methods=['POST'], website=True, multilang=False)
+    def portal_clock_offline(self, punches=None, owner=None, page_lang=None, **kw):
+        # A tab can outlive its sign-in. The owner is a veto, never a target.
+        if owner is not None and (type(owner) is not int or owner != request.env.uid):
+            return {'signed_out': True}
+        httpreq = request.httprequest
+        return self._ess_in(page_lang)._offline_clock(
+            punches, httpreq.remote_addr, httpreq.user_agent.browser if httpreq.user_agent else None)
+
     @http.route(['/my/work/clock/state'], type='jsonrpc', auth='user')
     def portal_my_work_clock_state(self, **kw):
         """The same facts as the page, for the timer to re-sync after the tab

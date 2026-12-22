@@ -1,7 +1,12 @@
+.pbme-alerts-heading, .pbme-alerts {
+    max-width: 720px;
+    margin-inline: auto;
+}
+
 .pbme-alerts {
     @include pbim-root-vars;
     font: 400 15px/1.5 "Inter", sans-serif; color: var(--pbim-ink);
-    max-width: 720px; margin: 20px auto 32px; overflow-wrap: anywhere;
+    margin-block: 20px 32px; overflow-wrap: anywhere;
     [hidden] { display: none !important; }
     h1, h2 { font: inherit; font-weight: 700; margin: 0 0 10px; }
     h1 { font-size: 23px; }

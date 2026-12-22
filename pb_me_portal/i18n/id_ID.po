@@ -293,12 +293,12 @@ msgid "Earlier"
 msgstr "Sebelumnya"
 
 #. module: pb_me_portal
-#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.alert_device_label
 msgid "Get alerts on this computer"
 msgstr "Terima pemberitahuan di komputer ini"
 
 #. module: pb_me_portal
-#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.alert_device_label
 msgid "Get alerts on this phone"
 msgstr "Terima pemberitahuan di ponsel ini"
 
@@ -538,3 +538,24 @@ msgstr "Anda punya pemberitahuan baru."
 #: model:ir.model.fields,field_description:pb_me_portal.field_res_company__pbme_alerts_since
 msgid "Alerts turned on"
 msgstr "Waktu pemberitahuan diaktifkan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your shift changed"
+msgstr "Giliran kerja Anda berubah"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "See updates about your pay, leave and shifts."
+msgstr "Lihat kabar terbaru tentang gaji, cuti, dan giliran kerja Anda."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Alerts are on for this computer"
+msgstr "Pemberitahuan aktif di komputer ini"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+msgid "Alerts are blocked. Allow alerts for this site in your browser settings."
+msgstr "Pemberitahuan diblokir. Izinkan pemberitahuan untuk situs ini di pengaturan peramban Anda."

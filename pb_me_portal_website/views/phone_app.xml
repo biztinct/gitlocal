@@ -28,7 +28,7 @@
                 <span class="pbme-badge pbme-badge--indigo">
                     <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'bell'"/></t>
                 </span>
-                <span><t>Alerts on this phone</t></span>
+                <t t-call="pb_me_portal.alert_device_label"/>
                 <span class="ms-auto" data-on="" hidden="hidden"><t>On</t></span>
                 <span class="ms-auto" data-off=""><t>Off</t></span>
                 <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
