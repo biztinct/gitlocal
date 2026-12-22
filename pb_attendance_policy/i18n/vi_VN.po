@@ -121,3 +121,31 @@ msgstr "Loại nghỉ phép chưa chọn có lương hay không lương"
 #: code:addons/pb_attendance_policy/models/clock_payroll.py:0
 msgid "Time off waiting for approval"
 msgstr "Nghỉ phép đang chờ duyệt"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid ""
+"Approved time off covers all the normal hours of this shift. Check the clock "
+"times."
+msgstr ""
+"Nghỉ phép đã duyệt chiếm hết giờ làm bình thường của ca này. Hãy kiểm tra "
+"giờ chấm công."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave changed after this day was closed"
+msgstr "Nghỉ phép thay đổi sau khi ngày này đã khóa"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave hours do not match the work calendar. Check this leave"
+msgstr "Số giờ nghỉ phép không khớp với lịch làm việc. Hãy kiểm tra đơn nghỉ này"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave is outside the shift worked. Check the shift for this day"
+msgstr "Nghỉ phép nằm ngoài ca đã làm. Hãy kiểm tra ca của ngày này"

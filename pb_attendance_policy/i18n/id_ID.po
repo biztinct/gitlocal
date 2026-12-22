@@ -121,3 +121,31 @@ msgstr "Jenis cuti belum diatur berbayar atau tidak"
 #: code:addons/pb_attendance_policy/models/clock_payroll.py:0
 msgid "Time off waiting for approval"
 msgstr "Cuti menunggu persetujuan"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid ""
+"Approved time off covers all the normal hours of this shift. Check the clock "
+"times."
+msgstr ""
+"Cuti yang disetujui mencakup semua jam kerja normal shift ini. Periksa jam "
+"absensi."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave changed after this day was closed"
+msgstr "Cuti berubah setelah hari ini ditutup"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave hours do not match the work calendar. Check this leave"
+msgstr "Jam cuti tidak cocok dengan kalender kerja. Periksa cuti ini"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave is outside the shift worked. Check the shift for this day"
+msgstr "Cuti berada di luar shift yang dikerjakan. Periksa shift hari ini"
