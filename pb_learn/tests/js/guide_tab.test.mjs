@@ -9,7 +9,8 @@
  *   T3  a walkthrough is offered only when every screen it visits opens.
  *   T4  a slow Right now (`lazy`) is asked for alone, only while a card shows
  *       it; late or failed = no strip; other screens are as before;
- *   T5  one press of Show sets the Time screen once, not on every return.
+ *   T5  one press of Show sets the Time screen once, not on every return;
+ *   T6  coming back to Time with a card open counts again (PAYAI DESK P3).
  *
  * Run: node pb_learn/tests/js/guide_tab.test.mjs
  */
@@ -162,6 +163,34 @@ check(opening().includes("lrn-nowstrip"), "a list that is not slow: on the openi
 host._pushCard("gcard");
 await tick();
 check(!calls.includes("rpc_right_now"), "… and never asked for apart");
+
+console.log("T6 coming back to Time counts again");
+fresh();
+host.orm = { call: (m, meth) => { calls.push(meth);
+    return meth === "rpc_right_now" ? new Promise((ok, no) => { give = { ok, no }; }) : Promise.resolve(lazyGuide()); } };
+await host._loadGuide();
+const back = host._pushCard("gcard");
+const backCard = () => String(host._turnHTML(back, {}));
+const counts = () => calls.filter((c) => c === "rpc_right_now").length;
+give.ok(nine);
+await tick();
+check(counts() === 1 && backCard().includes("9 entries need fixing"), "the first count is on the card");
+await host._loadGuide();
+check(counts() === 1, "any other redraw of the same screen: no new count");
+await host._loadGuide({ entered: true });
+await host._loadGuide({ entered: true });          // screen and tab both report the move
+check(counts() === 2 && backCard().includes("9 entries need fixing"), "back on the tab: counted once more, the old number stays meanwhile", counts());
+const two = JSON.parse(JSON.stringify(nine).replace("9 entries need", "2 entries need"));
+give.ok(two);
+await tick();
+check(backCard().includes("2 entries need fixing") && !backCard().includes("9 entries"), "… then the new number");
+host.state.open = false;
+await host._loadGuide({ entered: true });
+check(counts() === 2, "drawer closed: never");
+host.state.open = true;
+host._gLive = {};
+await host._loadGuide({ entered: true });
+check(counts() === 2, "drawer open, no card: never");
 
 console.log("T5 one press of Show is one arrival");
 const store = {};

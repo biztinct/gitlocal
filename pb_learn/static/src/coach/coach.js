@@ -509,7 +509,7 @@ export class CoachHost extends Component {
             this._resolveScreen();
             // LEARNREV P2 — a scheme picked on Mapping is a new Guide (its
             // Right now is that scheme's); the same key is a cache hit.
-            this._loadGuide();
+            this._loadGuide({ entered: true });
         }, () => [this.placeKey]);
         // LEARNREV P2 — docked: the page makes room on the right (coach.scss,
         // ≥ 1280 px only). Follows open / the person's choice / the switch.
@@ -639,7 +639,7 @@ export class CoachHost extends Component {
                 this.state.gField = "";
                 this.state.gCard = CARD_CLOSED;
                 this._gQuery = "";
-                this._loadGuide();
+                this._loadGuide({ entered: true });
             }
             // PAYAI CALM P2 (S3) — the guide-only stream marks the move the
             // way the PayAI chat does (`_noteScreen` there).
@@ -2175,8 +2175,11 @@ export class CoachHost extends Component {
 
     /** Fetch the Guide for the screen on show. Cached per screen, arguments
      *  and language; `refresh` reads it again (Right now changes). Never
-     *  throws: a failure is `gError`, drawn as its reason with a Retry. */
-    async _loadGuide({ refresh = false } = {}) {
+     *  throws: a failure is `gError`, drawn as its reason with a Retry.
+     *  PAYAI DESK P3 — `entered`: the person just came (back) to this screen or
+     *  tab. A slow Right now is then counted again while a card shows it: what
+     *  it said before may have been fixed since. */
+    async _loadGuide({ refresh = false, entered = false } = {}) {
         if (!this.guideOn || !this.state.screen) {
             if (this.state.guide || this.state.gKey) {
                 this.state.guide = null;
@@ -2199,7 +2202,7 @@ export class CoachHost extends Component {
             this._startInfo();
         }
         if ((cached && !refresh) || this._gInflight === key) {
-            this._loadNow();
+            this._loadNow({ refresh: entered });
             return;
         }
         this._gInflight = key;

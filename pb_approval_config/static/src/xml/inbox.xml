@@ -146,6 +146,7 @@
             </div>
             <div class="pbam-reqs" t-att-class="{ 'pbam-reqs--pick': showPick }">
               <div data-coach="ai-card" t-foreach="cards" t-as="cd" t-key="cd.id"
+                   data-desk-model="biz.approval.request" t-att-data-desk-id="cd.id"
                    class="pbam-req" tabindex="0"
                    t-att-class="{ 'is-mine': cd.mine, 'is-dim': cd.state === 'applied' or cd.state === 'approved', 'pbam-req--sel': isSel(cd) }"
                    t-on-click="() => this.open(cd)"

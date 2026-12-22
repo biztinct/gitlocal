@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="pb_payai_desk.Switch">
+    <div t-if="state.enabled" class="pdesk-sw">
+        <button type="button" role="switch" class="pdesk-pill" t-on-click="toggle"
+                t-att-aria-checked="state.on ? 'true' : 'false'"
+                t-att-aria-label="say('desk')" t-att-title="say('switchTitle')">
+            <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-crosshair"/></svg>
+            <span class="pdesk-pilltx" t-esc="say('desk')"/>
+            <i class="pdesk-track" aria-hidden="true"/>
+        </button>
+        <div class="pdesk-hint" role="status" data-payai-desk="1" t-if="state.hint">
+            <span t-esc="say(state.hint)"/>
+            <button type="button" t-on-click="closeHint" t-att-aria-label="say('gotIt')">
+                <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
+            </button>
+        </div>
+    </div>
+</t>
+
+<t t-name="pb_payai_desk.Bar">
+    <div t-if="props.part === 'chip' and state.case" class="pdesk-chiprow">
+        <span class="pdesk-chip" t-att-title="state.case.title">
+            <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-crosshair"/></svg>
+            <span class="pdesk-chiptx"><t t-esc="say('askingAbout')"/> <b t-esc="state.case.title"/></span>
+            <button type="button" t-on-click="stop" t-att-aria-label="say('stopAsking')" t-att-title="say('stopAsking')">
+                <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
+            </button>
+        </span>
+    </div>
+    <div t-elif="props.part === 'chip' and offer" class="pdesk-chiprow">
+        <button type="button" class="pdesk-chip pdesk-form" t-on-click="ask">
+            <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-crosshair"/></svg>
+            <span t-esc="say('askRecord')"/>
+        </button>
+    </div>
+    <p t-if="props.part === 'meter' and state.case and meter" class="pdesk-meter" t-esc="meter"/>
+</t>
+
+<!-- One place to type, two streams (ledger C3): PayAI's chat … -->
+<t t-inherit="pb_payroll_ai_insights.AiInsightChatEmbedded" t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('payai-embed-input')]" position="before">
+        <DeskBar part="'chip'" lang="props.lang"/>
+    </xpath>
+    <xpath expr="//div[hasclass('payai-embed-input')]" position="after">
+        <DeskBar part="'meter'" lang="props.lang"/>
+    </xpath>
+</t>
+
+<!-- … and the drawer's own, for people without it. -->
+<t t-inherit="pb_learn.CoachHost" t-inherit-mode="extension">
+    <xpath expr="//form[hasclass('lrn-composer')]" position="before">
+        <DeskBar part="'chip'" lang="state.lang"/>
+    </xpath>
+    <xpath expr="//form[hasclass('lrn-composer')]" position="after">
+        <DeskBar part="'meter'" lang="state.lang"/>
+    </xpath>
+</t>
+
+<t t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="extension">
+    <xpath expr="//tr[hasclass('o_data_row')]" position="attributes">
+        <attribute name="t-att-data-desk-model">deskModel(record)</attribute>
+        <attribute name="t-att-data-desk-id">deskModel(record) and record.resId</attribute>
+    </xpath>
+</t>
+
+</templates>

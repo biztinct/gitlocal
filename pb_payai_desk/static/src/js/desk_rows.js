@@ -1,0 +1,252 @@
+/** @odoo-module **/
+/**
+ * PAYAI DESK P3 — the round button (and the amber dot) on a record's row.
+ *
+ * One watcher for every screen. A row says what it is with `data-desk-model`
+ * and `data-desk-id`; anything that carries both gets a button while the Desk
+ * is on. Off: every trace is taken out again, and nothing is watched.
+ *
+ * The buttons are placed out of the flow (desk.scss), so a row keeps its height
+ * and its own buttons keep their place. They read their row when pressed, never
+ * before: a screen may give the same element to another record.
+ */
+const ROWS = "[data-desk-model][data-desk-id]";
+const SETTLE_MS = 120;
+const MOST_DOTS = 80;
+const DOTS_LAST_MS = 60000;
+
+/** {model: [ids]} of the rows on screen, each model at most 80, no repeats. */
+export function rowsByModel(rows) {
+    const out = {};
+    for (const { model, id } of rows) {
+        const list = (out[model] = out[model] || []);
+        if (id > 0 && !list.includes(id) && list.length < MOST_DOTS) {
+            list.push(id);
+        }
+    }
+    return out;
+}
+
+export class DeskRows {
+    /** deps: {root() -> element, asks(model), press(model, id, row), spot(model, ids) -> promise,
+     *         words(key), picked() and looking() -> "model:id" | ""} */
+    constructor(deps) {
+        this.deps = deps;
+        this.watcher = null;
+        this.root = null;
+        this.timer = 0;
+        this.asked = {};            // model -> {key, at, notes}
+        this.tip = null;
+        this.scan = this.scan.bind(this);
+    }
+
+    get running() {
+        return Boolean(this.watcher);
+    }
+
+    start() {
+        const root = this.deps.root();
+        if (!root || (this.watcher && this.root === root)) {
+            return;
+        }
+        this.stop();
+        this.root = root;
+        this.watcher = new MutationObserver(() => this.later());
+        this.watcher.observe(root, { childList: true, subtree: true });
+        this.scan();
+    }
+
+    stop() {
+        if (this.watcher) {
+            this.watcher.disconnect();
+            this.watcher = null;
+        }
+        clearTimeout(this.timer);
+        this.timer = 0;
+        this.asked = {};
+        this._hideTip();
+        if (this.root) {
+            this.root.querySelectorAll(".pdesk-spot").forEach((spot) => spot.remove());
+            this.root.querySelectorAll(".pdesk-host").forEach((host) => host.classList.remove("pdesk-host"));
+            this.root.querySelectorAll("[data-desk-picked]").forEach((row) => row.removeAttribute("data-desk-picked"));
+        }
+        this.root = null;
+    }
+
+    later() {
+        if (!this.timer) {
+            this.timer = setTimeout(this.scan, SETTLE_MS);
+        }
+    }
+
+    _rows() {
+        const rows = [];
+        for (const el of this.root.querySelectorAll(ROWS)) {
+            const model = el.dataset.deskModel;
+            const id = Number(el.dataset.deskId) || 0;
+            if (id > 0 && this.deps.asks(model)) {
+                rows.push({ el, model, id });
+            }
+        }
+        return rows;
+    }
+
+    count() {
+        return this.root ? this._rows().length : 0;
+    }
+
+    scan() {
+        clearTimeout(this.timer);
+        this.timer = 0;
+        if (!this.watcher) {
+            return;
+        }
+        const rows = this._rows();
+        for (const { el } of rows) {
+            if (!el.querySelector(".pdesk-spot")) {
+                this._place(el);
+            }
+        }
+        if (this.tip && this.tip.owner && !this.tip.owner.isConnected) {
+            this._hideTip();
+        }
+        this.mark(rows);
+        this._dots(rows);
+    }
+
+    _place(row) {
+        const host = (row.matches("tr") && row.lastElementChild) || row;
+        const spot = document.createElement("span");
+        spot.className = "pdesk-spot";
+        spot.dataset.payaiDesk = "1";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pdesk-btn";
+        button.setAttribute("aria-label", this.deps.words("askRow"));
+        button.innerHTML = '<svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-crosshair"/></svg>';
+        // The row itself opens on a click or Enter: those belong to the button now.
+        const mine = (ev) => ev.stopPropagation();
+        for (const name of ["mousedown", "pointerdown", "touchstart", "dblclick"]) {
+            button.addEventListener(name, mine, { passive: true });
+        }
+        button.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+                ev.stopPropagation();
+            }
+        });
+        button.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            this._hideTip();
+            this.deps.press(row.dataset.deskModel, Number(row.dataset.deskId), row);
+        });
+        button.addEventListener("mouseenter", () => this._showTip(button));
+        button.addEventListener("focus", () => this._showTip(button));
+        button.addEventListener("mouseleave", () => this._hideTip());
+        button.addEventListener("blur", () => this._hideTip());
+        spot.append(button);
+        host.classList.add("pdesk-host");
+        host.append(spot);
+    }
+
+    /** Which row the open case is about, and which one is being read. */
+    mark(rows = this.root ? this._rows() : []) {
+        const picked = this.deps.picked();
+        const looking = this.deps.looking();
+        for (const { el, model, id } of rows) {
+            const key = `${model}:${id}`;
+            if ((el.dataset.deskPicked === "1") !== (key === picked)) {
+                if (key === picked) {
+                    el.dataset.deskPicked = "1";
+                } else {
+                    delete el.dataset.deskPicked;
+                }
+            }
+            const button = el.querySelector(".pdesk-btn");
+            if (button) {
+                button.setAttribute("aria-busy", key === looking ? "true" : "false");
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ the dots
+    _dots(rows) {
+        for (const [model, ids] of Object.entries(rowsByModel(rows))) {
+            const key = ids.join();
+            const known = this.asked[model];
+            if (known && known.key === key && Date.now() - known.at < DOTS_LAST_MS) {
+                this._drawDots(model, known.notes);
+                continue;
+            }
+            const now = (this.asked[model] = { key, at: Date.now(), notes: (known && known.notes) || {} });
+            Promise.resolve(this.deps.spot(model, ids)).then((notes) => {
+                now.notes = notes || {};
+                if (this.asked[model] === now) {
+                    this._drawDots(model, now.notes);
+                }
+            }).catch(() => {});             // no dots: the buttons still work
+        }
+    }
+
+    _drawDots(model, notes) {
+        if (!this.watcher) {
+            return;
+        }
+        for (const row of this._rows()) {
+            if (row.model !== model) {
+                continue;
+            }
+            const note = String(notes[row.id] || "");
+            const spot = row.el.querySelector(".pdesk-spot");
+            let dot = spot && spot.querySelector(".pdesk-dot");
+            if (!spot || (dot ? dot.title : "") === note) {
+                continue;
+            }
+            if (!note) {
+                dot.remove();
+                continue;
+            }
+            if (!dot) {
+                dot = document.createElement("span");
+                dot.className = "pdesk-dot";
+                dot.dataset.payaiDesk = "1";
+                dot.setAttribute("role", "img");
+                spot.append(dot);
+            }
+            dot.title = note;
+            dot.setAttribute("aria-label", note);
+        }
+    }
+
+    // ----------------------------------------------------------------- the label
+    /* One label for the page, outside the rows: a table cell would cut it off. */
+    _showTip(button) {
+        this._hideTip();
+        const tip = document.createElement("span");
+        tip.className = "pdesk-tip";
+        tip.dataset.payaiDesk = "1";
+        tip.setAttribute("aria-hidden", "true");
+        tip.textContent = this.deps.words("askDesk");
+        const dot = button.parentElement && button.parentElement.querySelector(".pdesk-dot");
+        if (dot) {
+            const note = document.createElement("small");
+            note.textContent = dot.title;
+            tip.append(note);
+        }
+        document.body.append(tip);
+        const at = button.getBoundingClientRect();
+        const box = tip.getBoundingClientRect();
+        const above = at.top - box.height - 7;
+        tip.style.left = `${Math.max(8, Math.min(window.innerWidth - box.width - 8, at.right - box.width))}px`;
+        tip.style.top = `${above > 8 ? above : at.bottom + 7}px`;
+        this.tip = tip;
+        this.tip.owner = button;
+    }
+
+    _hideTip() {
+        if (this.tip) {
+            this.tip.remove();
+            this.tip = null;
+        }
+    }
+}

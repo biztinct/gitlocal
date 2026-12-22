@@ -293,6 +293,10 @@
       "en": "Design the page",
       "vi": "Thiết kế trang"
     },
+    "deskAsked": {
+      "en": "You asked PayAI Desk about a record.",
+      "vi": "Bạn đã hỏi PayAI Desk về một hồ sơ."
+    },
     "doItForMe": {
       "en": "Do it for me",
       "vi": "Làm giúp tôi"
@@ -47093,5 +47097,5 @@
       }
     }
   ],
-  "version": "9310dcd2795f"
+  "version": "76f4e122fa62"
 }

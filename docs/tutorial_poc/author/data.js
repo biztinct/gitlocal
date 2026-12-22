@@ -432,6 +432,8 @@ const I18N = {
     jumpLatest: "Jump to latest",
     spoken: "Spoken",
     routeFailed: "That did not go through. Please try again in a moment.",
+    /* PAYAI DESK P3: the history line of a question asked about one record. */
+    deskAsked: "You asked PayAI Desk about a record.",
     pinDashboard: "Pin to dashboard",
     figuresOnScreen: "Here are the figures you asked for — they are on screen.",
     /* -- ONECHAT OC3: speaking to PayAI ----------------------------------
@@ -1076,6 +1078,7 @@ const I18N = {
     jumpLatest: "Tới tin mới nhất",
     spoken: "Nói bằng giọng",
     routeFailed: "Việc này chưa thực hiện được. Vui lòng thử lại sau giây lát.",
+    deskAsked: "Bạn đã hỏi PayAI Desk về một hồ sơ.",
     pinDashboard: "Ghim vào bảng điều khiển",
     figuresOnScreen: "Đây là các số liệu bạn hỏi — chúng đang hiển thị trên màn hình.",
     /* -- ONECHAT OC3: nói với PayAI ------------------------------------- */
