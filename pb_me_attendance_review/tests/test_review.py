@@ -588,9 +588,7 @@ class TestPortalReview(TransactionCase):
         other = self.env['res.company'].create(dict(name='Other review company'))
         foreign = self.env['hr.leave.type'].create(dict(name='Other company leave', requires_allocation=False,
                                                         company_id=other.id))
-        hours = self.env['hr.leave.type'].create(dict(name='Hour leave', requires_allocation=False,
-                                                      request_unit='hour', company_id=self.env.company.id))
-        bad = [foreign, hours]
+        bad = [foreign]
         if 'pb_ls_hr_only' in self.kind._fields:
             bad.append(self.env['hr.leave.type'].create(dict(name='HR only leave', requires_allocation=False,
                                                              company_id=self.env.company.id, pb_ls_hr_only=True)))

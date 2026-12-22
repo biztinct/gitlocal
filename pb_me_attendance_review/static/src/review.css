@@ -3231,6 +3231,14 @@ body.busy #drawer { pointer-events: none; opacity: .85; }
 .ltype.none:disabled { opacity: 1; background: #f4f5f8; border-style: dashed; color: #4a5568; }
 .ltype.none small { color: var(--red); }
 .lmore { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.lparts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 10px; }
+.lparts .ltype { justify-content: center; text-align: center; padding: 10px 6px; }
+.lhours { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.lhours label { font-size: 12.5px; font-weight: 650; color: var(--muted); min-width: 0; }
+.lhours .field { width: 100%; min-width: 0; margin-top: 4px; }
+.lpartline { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; font-size: 13px; line-height: 1.45; color: var(--slate); }
+.lpartline svg { flex: none; margin-top: 2px; color: var(--p); }
+.lpartline span { overflow-wrap: anywhere; }
 .lsum p, .lprob { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
 .lsum p svg, .lprob svg { flex: none; margin-top: 2px; color: var(--p); }
 .lsum b { font-weight: 650; }

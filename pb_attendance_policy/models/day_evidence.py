@@ -87,7 +87,7 @@ class DayEvidence(models.Model):
                     by_day[leave.employee_id.id, day].append(leave)
                     day += timedelta(days=1)
             for row in rows:
-                if any(self._pb_leave_covers(leave, row) for leave in by_day.get((row.employee_id.id, row.date), ())):
+                if self._pb_leave_covers(by_day.get((row.employee_id.id, row.date), ()), row):
                     candidates[row.id] = 'leave'
         for row in rows:
             joined = row.employee_id.date_of_joining
@@ -111,15 +111,21 @@ class DayEvidence(models.Model):
         return excused
 
     @staticmethod
-    def _pb_leave_covers(leave, row):
-        """Does this approved request cover the whole of the row's day?"""
-        day = row.date
-        if leave.request_unit_hours:
-            return bool(leave.date_from and leave.date_to and row.start_datetime and row.end_datetime
-                        and leave.date_from <= row.start_datetime and leave.date_to >= row.end_datetime)
-        if leave.request_unit_half:
-            if day == leave.request_date_from and leave.request_date_from_period == 'pm':
-                return False
-            if day == leave.request_date_to and leave.request_date_to_period == 'am':
-                return False
-        return True
+    def _pb_leave_covers(leaves, row):
+        """Do these requests cover the whole of the row's day? One of them
+        does, or a morning and an afternoon together. Hours may miss a shift
+        edge by one minute: a request cannot say 00:00 or 24:00."""
+        day, slack, halves = row.date, timedelta(minutes=1), set()
+        for leave in leaves:
+            if leave.request_unit_hours:
+                if (leave.date_from and leave.date_to and row.start_datetime and row.end_datetime
+                        and leave.date_from - slack <= row.start_datetime
+                        and leave.date_to + slack >= row.end_datetime):
+                    return True
+            elif leave.request_unit_half and day == leave.request_date_from and leave.request_date_from_period == 'pm':
+                halves.add('pm')
+            elif leave.request_unit_half and day == leave.request_date_to and leave.request_date_to_period == 'am':
+                halves.add('am')
+            else:
+                return True
+        return len(halves) == 2

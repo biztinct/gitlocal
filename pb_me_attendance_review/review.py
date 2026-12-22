@@ -62,6 +62,19 @@ def local(value, zone):
     return pytz.utc.localize(value).astimezone(zone).replace(tzinfo=None)
 
 
+def clock_text(hour):
+    """A float hour as the HH:MM the shared request builder reads. A leave
+    record cannot start at 00:00 (an empty hour there) nor end at 24:00, so
+    those two edges move by one minute."""
+    total = min(max(round(hour * 60), 1), 1439)
+    return '%02d:%02d' % divmod(total, 60)
+
+
+def hour_of(value, day):
+    """Hours since `day`'s midnight for a naive local time (may pass 24)."""
+    return (value - datetime.combine(day, time.min)).total_seconds() / 3600
+
+
 def issue(note):
     note = (note or '').lower()
     if any(k in note for k in ('protected', 'closed', 'approved', 'submitted', 'frozen')):
@@ -94,6 +107,10 @@ class DayReview(models.Model):
     # ATTREVIEW-V2 P2: "On leave" sends a normal leave request; the day waits
     # for its decision and comes back for review when it is refused.
     leave_id = fields.Many2one('hr.leave', ondelete='set null', index=True)
+    # Written when the request is sent, only when it asks for part of the day:
+    # {part: am/pm/hours, hour_from, hour_to (as picked, on the shift's
+    # clock), kind}. It outlives the leave record.
+    leave_part = fields.Json()
 
     def _scope(self):
         user, company = self.env.user, self.env.company
@@ -122,6 +139,12 @@ class DayReview(models.Model):
     def _history(self, row):
         return self.sudo().search([('company_id', '=', row.company_id.id),
             ('employee_id', '=', row.employee_id.id), ('day', '=', row.date), ('roster_id', '=', row.id)])
+
+    def _steps(self, row):
+        """The review steps that decide where the day stands. A part-day
+        leave request is not one of them: approving it never clears the day,
+        so the day keeps the state it had (ATTREVIEW V3-B)."""
+        return self._history(row).filtered(lambda h: not h.leave_part)
 
     def _rules(self, row):
         return self.env['pb.work.rules']._for_day(row.company_id, row.date)
@@ -157,7 +180,10 @@ class DayReview(models.Model):
             ('company_id', '=', company.id), ('state', '=', 'active')])
         history = self.sudo().search_fetch(field_names=HISTORY, domain=[('company_id', '=', company.id)] +
             ([('employee_id', 'in', team)] if team else []) + bound)
-        latest = {(h.roster_id.id, h.employee_id.id, h.day): h for h in reversed(history)}
+        latest = {(h.roster_id.id, h.employee_id.id, h.day): h for h in reversed(history)
+                  if not h.leave_part}
+        newest = {h.roster_id.id: h.id for h in reversed(history)}
+        joined = self._leave_joined(self.sudo().browse(newest.values()))
         queue = self.env['pb.work.recalculation'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'review')] +
             ([('roster_id.employee_id', 'in', team)] if team else []) + bound)
@@ -179,7 +205,7 @@ class DayReview(models.Model):
             # Approved whole-day leave closes the day even after a review.
             if row.id in excused and (not last or excused[row.id] == 'leave'):
                 continue
-            leave = self._leave_mark(last)
+            leave = joined.get(row.id) or self._leave_mark(last)
             rule = next((r.id for r in rules if r.date_from <= row.date), None)
             note = notes.get((row.id, rule))
             calc = row.pb_calculation_status or ''
@@ -189,7 +215,7 @@ class DayReview(models.Model):
             if not last and not note and (cleared or not calc):
                 continue
             state = 0
-            if last and (last.action in ('suggest', 'ask') or leave == 'wait' or
+            if leave == 'wait' or last and (last.action in ('suggest', 'ask') or
                          (last.action == 'submit' and last.correction_id.state == 'submitted')):
                 state = 1
             elif last and last.action == 'save' and cleared and not note:
@@ -203,15 +229,41 @@ class DayReview(models.Model):
         return days
 
     # ------------------------------------------------------------ on leave
+    def _leave_joined(self, events):
+        """{roster id: 'wait' or 'ok'} for the days whose newest step (these
+        events) is a part-day request and whose open and approved leave
+        together covers the day, such as a morning and an afternoon. One
+        search for any number of days."""
+        events = events.filtered('leave_part')
+        if not events:
+            return {}
+        leaves = self.env['hr.leave'].sudo().search([
+            ('employee_id', 'in', events.employee_id.ids), ('state', 'in', ('confirm', 'validate1', 'validate')),
+            ('request_date_from', '<=', max(events.mapped('day'))),
+            ('request_date_to', '>=', min(events.mapped('day')))])
+        by_person = leaves.grouped('employee_id')
+        out = {}
+        for event in events:
+            row = event.roster_id
+            if row.employee_id != event.employee_id or row.date != event.day:
+                continue
+            there = by_person.get(event.employee_id, leaves.browse()).filtered(
+                lambda v, day=event.day: v.request_date_from <= day <= v.request_date_to)
+            if there and row._pb_leave_covers(there, row):
+                out[row.id] = 'ok' if all(v.state == 'validate' for v in there) else 'wait'
+        return out
+
     @staticmethod
     def _leave_mark(event):
-        """'' unless the day's latest step sent a leave request; then where
-        that request is: 'wait', 'ok' (approved) or 'back' (refused, sent
-        back, cancelled or gone)."""
+        """'' unless this step sent a leave request; then where that request
+        is: 'wait', 'ok' (approved) or 'back' (refused, sent back, cancelled
+        or gone)."""
         if not event or event.action != 'leave':
             return ''
+        # No exists(): a deleted leave empties this field, and a check per step
+        # would cost one query for each.
         leave = event.leave_id.sudo()
-        if not leave.exists() or leave.state in ('refuse', 'cancel'):
+        if not leave or leave.state in ('refuse', 'cancel'):
             return 'back'
         return 'ok' if leave.state == 'validate' else 'wait'
 
@@ -231,7 +283,9 @@ class DayReview(models.Model):
             for p in points.get((emp, zone, stop.date()), ())))
 
     def _leave_block(self, row, facts):
-        """'' when "On leave" may be offered for this day, else why not."""
+        """'' when "On leave" may be offered for this day, else why not.
+        Never on a day with a clock record, not even for part of it: payroll
+        reads leave on a clocked day as a conflict."""
         if facts['leave'] and facts['leave']['state'] == 'wait':
             return Said('leave_waiting', _('A leave request for this day is already waiting for a decision.'))
         if facts['pending']:
@@ -256,6 +310,20 @@ class DayReview(models.Model):
         if not self._no_clock(row):
             return Said('has_clock', _('This day has clock records, so it cannot be marked as leave.'))
         return ''
+
+    def _leave_parts(self, history):
+        """The day's part-day leave requests, newest first: those waiting or
+        approved, and a refused one while it is the newest."""
+        out = []
+        for event in history.filtered('leave_part'):
+            leave, mark = event.leave_id.sudo(), self._leave_mark(event)
+            if mark == 'back' and out:
+                continue
+            state = {'wait': 'waiting', 'ok': 'approved'}.get(mark) or (
+                'refused' if leave.state == 'refuse' else 'cancelled')
+            out.append(dict(event.leave_part, state=state,
+                            kind=leave.holiday_status_id.name or event.leave_part.get('kind') or ''))
+        return out
 
     def _leave_info(self, event, mark):
         """What the drawer says about the day's leave request."""
@@ -299,46 +367,122 @@ class DayReview(models.Model):
                     at=local(when, zone).strftime('%d %b %Y · %H:%M') if when else '',
                     when=local(when, zone).strftime('%Y-%m-%d %H:%M') if when else '', times='')
 
-    def _leave_kinds(self, emp):
-        """The kinds this person may use (their own page's list), less the
-        kinds counted in hours: this screen asks for whole days only."""
+    def _leave_kinds(self, emp, whole=True):
+        """The kinds this person may use (their own page's list). When the
+        whole day cannot be leave, only those that can be taken in part."""
         kinds = self.env['pb.ess.workforce']._my_appliable_types(emp)
-        return kinds.filtered(lambda k: (k.request_unit or 'day') != 'hour'), bool(
-            kinds.filtered(lambda k: k.request_unit == 'hour'))
+        return kinds if whole else kinds.filtered(lambda k: k.request_unit in ('half_day', 'hour'))
 
-    def _leave_overlap(self, row):
-        if self.env['hr.leave'].sudo().search_count([
-                ('employee_id', '=', row.employee_id.id), ('state', 'not in', ('refuse', 'cancel')),
-                ('request_date_from', '<=', row.date), ('request_date_to', '>=', row.date)]):
+    def _leave_there(self, row):
+        """The person's open or approved leave on this day."""
+        return self.env['hr.leave'].sudo().search([
+            ('employee_id', '=', row.employee_id.id), ('state', 'not in', ('refuse', 'cancel')),
+            ('request_date_from', '<=', row.date), ('request_date_to', '>=', row.date)])
+
+    def _leave_overlap(self, row, part=False):
+        """Any leave on the day stops a whole day; only leave that covers the
+        day stops part of it (the leave rules check the hours themselves)."""
+        there = self._leave_there(row)
+        if part:
+            there = there if row._pb_leave_covers(there, row) else there.browse()
+        if there:
             return Said('overlap', _('%s already has leave on this day.', row.employee_id.name))
         return ''
 
-    def _leave_options(self, row, block):
+    def _leave_times(self, row, facts):
+        """The planned shift in hours since midnight, and the times to start
+        from (a leave request in hours stops at midnight)."""
+        zone = pytz.timezone(facts['tz'])
+        start, end = (hour_of(local(v, zone), row.date) for v in (row.start_datetime, row.end_datetime))
+        return dict(shift=[start, end], fill=[start, min(end, 24)])
+
+    def _leave_options(self, row, facts, block):
         emp = row.employee_id
-        kinds, hours = self._leave_kinds(emp)
+        problem = block or self._leave_overlap(row, part=True)
+        there = bool(self._leave_there(row))
+        whole = not there
+        kinds = self._leave_kinds(emp, whole)
+        if not problem and not kinds and there:
+            problem = self._leave_overlap(row)
         TO = self.env['pb.timeoff'].sudo()
         nums = TO._pb_ledger_numbers([emp.id], kinds.ids) if kinds else {}
+
+        # The ledger is in days for every kind. Kinds counted in hours show
+        # hours: the same balance the preview takes the request from.
+        W = self.env['pb.ess.workforce']
+        hours = {k.id: (W._allocation_row(k, emp, row.date) or {}).get('virtual_remaining_leaves')
+                 for k in kinds if k.request_unit == 'hour' and k.requires_allocation}
 
         def card(kind):
             n = nums.get((emp.id, kind.id)) or {}
             counted = bool(kind.requires_allocation)
-            return dict(counted=counted, left=round(n.get('left') or 0.0, 2) if counted else None,
+            left = hours[kind.id] if kind.id in hours else n.get('left')
+            return dict(counted=counted, left=round(left or 0.0, 2) if counted else None,
                         waiting=round(n.get('waiting') or 0.0, 2))
         out = []
-        for kind in self.env['pb.ess.workforce']._pb_kind_order(kinds, card):
-            out.append(dict(card(kind), id=kind.id, name=kind.name or '', unpaid=bool(TO._kind_unpaid(kind))))
+        for kind in W._pb_kind_order(kinds, card):
+            out.append(dict(card(kind), id=kind.id, name=kind.name or '', unit=kind.request_unit or 'day',
+                            unpaid=bool(TO._kind_unpaid(kind))))
         # Nothing is chosen for the manager: the kind is always their pick.
-        problem = block or self._leave_overlap(row)
-        return dict(kinds=out, hours=hours, problem=problem, problem_code=getattr(problem, 'code', ''))
+        return dict(kinds=out, whole=whole, partly=there, times=self._leave_times(row, facts),
+                    problem=problem, problem_code=getattr(problem, 'code', ''))
 
-    def _leave_plain(self, exc, emp):
+    def _leave_ask(self, row, facts, kind, data):
+        """The checked part of the day: (part, arguments for the shared
+        request builder, [from, to] or None)."""
+        unit, part = kind.request_unit or 'day', data.get('part') or 'full'
+        if part not in ('full', 'am', 'pm', 'hours'):
+            raise refuse(Said('choose_part', _('Choose which part of the day.')))
+        if unit == 'hour' and part != 'hours':
+            raise refuse(Said('only_hours', _('This kind of leave is counted in hours. Choose the start and end time.')))
+        if unit == 'half_day' and part == 'hours':
+            raise refuse(Said('only_half', _('This kind of leave is for a whole day, a morning or an afternoon.')))
+        if unit == 'day' and part != 'full':
+            raise refuse(Said('only_whole', _('This kind of leave is for whole days only.')))
+        if part == 'full':
+            return part, {}, None
+        if part != 'hours':
+            return part, dict(period_from=part, period_to=part), None
+        begin, end = data.get('hour_from'), data.get('hour_to')
+        if any(type(v) not in (int, float) or not 0 <= v <= 24 for v in (begin, end)) or begin >= end:
+            raise refuse(Said('bad_hours', _('Choose a start time and an end time. The end must be after the start.')))
+        times = self._leave_times(row, facts)
+        low, high = times['shift']
+
+        def same(a, b):
+            return abs(a - b) < 1 / 120
+        # A shift may start or end off the quarter hour; its own edges are fine.
+        if any(not same(v * 4, round(v * 4)) and not same(v, low) and not same(v, high) for v in (begin, end)):
+            raise refuse(Said('quarter', _('Use quarter hours, for example 13:00 or 13:15.')))
+        if begin < low - 1 / 120 or end > high + 1 / 120:
+            if high > 24:
+                raise refuse(Said('after_midnight', _('This shift passes midnight. Only the hours before midnight can '
+                                                      'be sent from here. Ask HR for the rest.')))
+            raise refuse(Said('outside_shift', _('Choose times inside the planned shift.')))
+        return part, self._leave_own_clock(row, facts, begin, end), [begin, end]
+
+    def _leave_own_clock(self, row, facts, begin, end):
+        """The hours picked on the shift's clock, as the leave record keeps
+        them: on the person's own clock (hr.leave._to_utc), the same instant."""
+        emp = row.employee_id.sudo()
+        ours, theirs = pytz.timezone(facts['tz']), pytz.timezone(emp.tz or self.env.user.tz or 'UTC')
+        midnight = datetime.combine(row.date, time.min)
+        begin, end = (hour_of(local(utc(ours.localize(midnight + timedelta(hours=v))), theirs), row.date)
+                      for v in (begin, end))
+        if begin < 0 or end > 24:
+            raise refuse(Said('other_zone', _('These hours fall on two dates on the clock %s works by. Ask HR to '
+                                              'enter this leave.', emp.name)))
+        return dict(hour_from=clock_text(begin), hour_to=clock_text(end))
+
+    def _leave_plain(self, exc, emp, part=False):
         """One plain sentence for a refusal from the leave rules."""
         text = str((exc.args and exc.args[0]) or exc or '')
         if getattr(exc, 'pb_code', ''):
             return Said(exc.pb_code, text)
         low = text.lower()
         if 'overlap' in low:
-            return Said('overlap', _('%s already has leave on this day.', emp.name))
+            return Said('overlap_part', _('%s already has leave at this time.', emp.name)) if part else \
+                Said('overlap', _('%s already has leave on this day.', emp.name))
         if 'allocation' in low or 'balance' in low or 'enough' in low:
             return self._no_days(emp)
         if 'approver' in low:
@@ -429,33 +573,41 @@ class DayReview(models.Model):
             raise refuse(self._nobody())
         return dict(out, names=', '.join(names))
 
-    def _leave_run(self, row, admin, kind_id, note='', dry=False):
-        """Send (or, dry, try and roll back) a whole-day leave request for the
-        ROW's employee and date. The self-service builders and checks, the
-        create under sudo after the scope gate (as the employee's own page
-        does), the past-date fact and HR's alert (D2)."""
+    def _leave_run(self, row, facts, admin, data, note='', dry=False):
+        """Send (or, dry, try and roll back) a leave request for the ROW's
+        employee and date: the whole day, a half day or some hours. The
+        self-service builders and checks, the create under sudo after the
+        scope gate (as the employee's own page does), the past-date fact and
+        HR's alert (D2)."""
         emp = row.employee_id
-        kinds, _hours = self._leave_kinds(emp)
+        kinds = self._leave_kinds(emp)
         try:
-            kind_id = int(kind_id or 0)
+            kind_id = int(data.get('type') or 0)
         except (TypeError, ValueError):
             kind_id = 0
         if kind_id not in kinds.ids:
             raise refuse(Said('choose_kind', _('Choose a kind of leave.')))
-        overlap = self._leave_overlap(row)
+        part, asked, hours = self._leave_ask(row, facts, kinds.filtered(lambda k: k.id == kind_id), data)
+        overlap = self._leave_overlap(row, part=part != 'full')
         if overlap:
             raise refuse(overlap)
         W = self.env['pb.ess.workforce']
         text = self._leave_text(self.env.user.name)
         if note:
             text = text + ' ' + note
-        vals, kind = W._leave_vals(emp, kind_id, row.date, row.date, note=text)
-        count = W._preview_leave_core(emp, kind_id, row.date, row.date)
+        vals, kind = W._leave_vals(emp, kind_id, row.date, row.date, note=text, **asked)
+        count = W._preview_leave_core(emp, kind_id, row.date, row.date, **asked)
         if not count.get('ok'):
             raise refuse(Said('', count['error']) if count.get('error')
                          else Said('choose_kind', _('Choose a kind of leave.')))
         if count.get('blocked'):
+            if (count.get('left_before') or 0) > 0:
+                raise refuse(Said('not_enough', _('%s does not have enough leave of this kind left. Choose less time '
+                                                  'or another kind.', emp.name)))
             raise refuse(self._no_days(emp))
+        if not count.get('amount') and part != 'full':
+            raise refuse(Said('not_working_part', _('%s is not due to work at this time in their work calendar, so no '
+                                                    'leave can be counted. Ask HR.', emp.name)))
         if not count.get('amount'):
             raise refuse(Said('not_working', _('%s is not due to work on this day in their work calendar, so no '
                                                'leave can be counted. Ask HR.', emp.name)))
@@ -465,21 +617,27 @@ class DayReview(models.Model):
         verdict = Leave._pb_backdate_verdict(dict(vals), as_officer=self.env['hr.leave']._pb_is_officer(),
                                              refuse=False)
         result = dict(amount=count['amount'], counted=bool(count.get('counted')),
-                      after=count.get('after'), kind=kind.name or '')
+                      after=count.get('after'), kind=kind.name or '', unit=count.get('unit') or 'day',
+                      part=part, hours=hours)
         try:
             with self.env.cr.savepoint():
                 leave = Leave.with_context(**(QUIET if dry else {})).create(vals)
                 if hasattr(leave, 'action_confirm') and leave.state == 'draft':
                     leave.action_confirm()
                 leave.flush_recordset()
+                # The day waits only for leave that would clear it, alone or
+                # with the leave already there (a morning and an afternoon).
+                result['waits'] = row._pb_leave_covers(self._leave_there(row), row)
                 result.update(self._leave_route(leave, admin))
                 if dry:
                     raise _Rollback()
-                self._event(row, 'leave', text, leave=leave)
+                asked_part = None if row._pb_leave_covers(leave, row) else dict(
+                    part=part, kind=kind.name or '', **(dict(zip(('hour_from', 'hour_to'), hours)) if hours else {}))
+                self._event(row, 'leave', text, leave=leave, leave_part=asked_part)
         except _Rollback:
             return result
         except (UserError, ValidationError) as exc:
-            raise refuse(self._leave_plain(exc, emp)) from None
+            raise refuse(self._leave_plain(exc, emp, part != 'full')) from None
         except AccessError:
             _logger.info('attendance review: leave for roster %s refused', row.id, exc_info=True)
             raise refuse(self._cannot()) from None
@@ -495,17 +653,17 @@ class DayReview(models.Model):
     def _leave_op(self, row, facts, data, admin):
         block = self._leave_block(row, facts)
         if data['op'] == 'leave_options':
-            return self._leave_options(row, block)
+            return self._leave_options(row, facts, block)
         if block:
             raise refuse(block)
         if data['op'] == 'leave_preview':
-            return self._leave_run(row, admin, data.get('type'), dry=True)
+            return self._leave_run(row, facts, admin, data, dry=True)
         if data.get('version') != facts['version']:
             raise refuse(Said('changed', _('This day changed. Refresh the list and check again.')))
         note = data.get('note') or ''
         if not isinstance(note, str) or len(note.strip()) > 300:
             raise refuse(Said('note_long', _('Keep the note to 300 characters or fewer.')))
-        return dict(self._leave_run(row, admin, data.get('type'), note.strip()), sent=True)
+        return dict(self._leave_run(row, facts, admin, data, note.strip()), sent=True)
 
     def _punches(self, row, zone):
         emp = row.employee_id
@@ -529,7 +687,9 @@ class DayReview(models.Model):
     def _facts(self, row):
         zone = pytz.timezone(row.pb_policy_id.tz)
         history = self._history(row)
-        latest = history[:1]
+        parts = self._leave_parts(history)
+        # A part-day leave request never decides where the day stands.
+        latest = history.filtered(lambda h: not h.leave_part)[:1]
         correction = latest.correction_id
         request = correction.approval_request_id
         assigned = correction._chain_my_seat() if request else False
@@ -552,16 +712,24 @@ class DayReview(models.Model):
         source = hashlib.sha256(str(version).encode()).hexdigest()
         submitted = latest.action == 'submit' and correction.state == 'submitted'
         mark = self._leave_mark(latest)
-        leave = self._leave_info(latest, mark) if mark else None
         outcome = self._leave_outcome(latest, mark, zone) if mark else None
-        lock = latest.leave_id.sudo().exists().approval_request_id.lock_revision if mark == 'wait' else 0
+        sent, joined = latest, self._leave_joined(history[:1]).get(row.id)
+        if joined:
+            # Together the part-day requests cover the day: it stands as one
+            # leave request, shown by the one still waiting.
+            mark, asked = joined, history.filtered('leave_part')
+            sent = asked.filtered(lambda h: self._leave_mark(h) == joined)[:1] or asked[:1]
+        leave = self._leave_info(sent, mark) if mark else None
+        lock = sent.leave_id.sudo().exists().approval_request_id.lock_revision if mark == 'wait' else 0
+        # Open screens notice a part-day request too (nothing added without one).
+        seen = '-p%s%s' % (history[:1].id, ''.join(p['state'][0] for p in parts)) if parts else ''
         status = self._guard(row, correction if submitted else False)
         proposal = latest.proposal if latest.action == 'suggest' or submitted else None
         return dict(shift=row.shift_template_id.id, shifts=shifts, tz=zone.zone,
             punches=[str(p) for p in points], before=row.pb_policy_id.capture_before,
             after=(rules.values or {}).get('capture_after_hours') or row.pb_policy_id.capture_after,
             saved=[str(local(v, zone)) for v in (actual.check_in, actual.check_out) if v],
-            source=source, version=f'{hashlib.sha256(str((source, points)).encode()).hexdigest()}-{latest.id or 0}-{request.lock_revision or 0}-{mark}{lock or 0}', guard=status, state=row.state,
+            source=source, version=f'{hashlib.sha256(str((source, points)).encode()).hexdigest()}-{latest.id or 0}-{request.lock_revision or 0}-{mark}{lock or 0}{seen}', guard=status, state=row.state,
             normal=row.pb_normal_hours, overtime=row.pb_overtime_hours, proposal=proposal,
             stale=bool(proposal and (proposal.get('source') != source or
                 proposal.get('raw') != self._raw_window(row.date, shifts, proposal['shift'],
@@ -569,7 +737,7 @@ class DayReview(models.Model):
                     (rules.values or {}).get('capture_after_hours') or row.pb_policy_id.capture_after))),
             notice=row.pb_calculation_status or jobs.note or '',
             log=self._log_lines(history, latest, outcome, zone),
-            pending=latest.action in ('ask', 'suggest') or submitted or mark == 'wait', leave=leave,
+            pending=latest.action in ('ask', 'suggest') or submitted or mark == 'wait', leave=leave, leave_part=parts,
             submitted=submitted, own=latest.create_uid.id == self.env.uid,
             mine=bool(submitted and assigned and latest.create_uid.id != self.env.uid),
             request=request.id if assigned else False,
@@ -597,7 +765,8 @@ class DayReview(models.Model):
                 done = self._leave_outcome(h, mark, zone) if mark and mark != 'wait' else None
             if done:
                 lines.append(done)
-            lines.append(dict(action=h.action, reason=self._leave_note(h) if h.action == 'leave' else h.reason,
+            lines.append(dict(action=h.action, part=h.leave_part or None,
+                              reason=self._leave_note(h) if h.action == 'leave' else h.reason,
                               user=h.create_uid.name,
                               at=local(h.create_date, zone).strftime('%d %b %Y · %H:%M'),
                               # `when` lets the page write the date in the screen's language
@@ -641,13 +810,13 @@ class DayReview(models.Model):
         return dict(min=band.minimum, max=None if band.open_ended else band.maximum,
                     hours=band.hours, pay_late=band.pay_late_minutes)
 
-    def _event(self, row, action, reason, proposal=None, correction=None, leave=None):
+    def _event(self, row, action, reason, proposal=None, correction=None, leave=None, leave_part=None):
         if not isinstance(reason, str) or not 0 < len(reason.strip()) <= 500:
             raise UserError(_('Add a short reason before continuing.'))
         return self.sudo().create(dict(roster_id=row.id, company_id=row.company_id.id,
             employee_id=row.employee_id.id, day=row.date, action=action, reason=reason.strip(),
             proposal=proposal, correction_id=correction.id if correction else False,
-            leave_id=leave.id if leave else False))
+            leave_id=leave.id if leave else False, leave_part=leave_part or False))
 
     @staticmethod
     def _raw_window(day, shifts, key, points, before, after):
@@ -788,7 +957,7 @@ class DayReview(models.Model):
         op = data['op']
         if op not in ('detail', 'leave_options', 'leave_preview'):
             self.env.cr.execute('SELECT id FROM hr_shift_planning WHERE id = %s FOR UPDATE', (row.id,))
-        if not self._history(row):
+        if not self._steps(row):
             note = row.pb_calculation_status
             queue = self._queue(row)
             if (not note or note in ('In timesheets; attendance and overtime approval required',
@@ -813,7 +982,7 @@ class DayReview(models.Model):
             raise UserError(_('Enter a reason in 500 characters or fewer.'))
         if facts['pending'] and not admin and op != 'preview':
             raise AccessError(_('Already sent for review.'))
-        if (self._history(row)[:1].action == 'save' and op not in ('reopen', 'preview')
+        if (self._steps(row)[:1].action == 'save' and op not in ('reopen', 'preview')
                 and row.pb_calculation_status in ('Paid holiday without punches',
                     'In timesheets; attendance and overtime approval required') and self._queue(row).state != 'review'):
             raise UserError(_('Reopen the reviewed day first.'))
@@ -825,7 +994,7 @@ class DayReview(models.Model):
             return {'ok': True}
         if facts['guard']:
             raise UserError(facts['guard'])
-        if op == 'reopen' and admin and self._history(row)[:1].action == 'save':
+        if op == 'reopen' and admin and self._steps(row)[:1].action == 'save':
             self._event(row, 'reopen', reason)
             return {'ok': True}
         if op == 'publish' and admin and row.state == 'draft':
@@ -838,7 +1007,7 @@ class DayReview(models.Model):
         if op == 'approve' and admin and facts['mine']:
             if facts['stale']:
                 raise UserError(_('The clock records changed. Return this request from Approvals.'))
-            correction = self._history(row)[:1].correction_id.sudo(False)
+            correction = self._steps(row)[:1].correction_id.sudo(False)
             correction.action_approve()
             if correction.approval_request_id.state == 'approved' and correction.state != 'approved':
                 return {'attention': True}
@@ -871,7 +1040,7 @@ class DayReview(models.Model):
             if admin:
                 row.sudo(False).check_access('write')
                 self._submit(row, plan, vals, reason)
-                return {'sent': self._history(row)[:1].action != 'save'}
+                return {'sent': self._steps(row)[:1].action != 'save'}
             self._event(row, 'suggest', reason, plan)
             return {'sent': True}
         row.sudo(False).check_access('write')
@@ -909,7 +1078,7 @@ class AttendanceCorrection(models.Model):
                 or self.attendance_id != row.pb_attendance_id or self.reason != link.reason):
             raise AccessError(_('A different reviewer must check the original correction.'))
         self.env.cr.execute('SELECT id FROM hr_shift_planning WHERE id = %s FOR UPDATE', (row.id,))
-        if link._history(row)[:1] != link:
+        if link._steps(row)[:1] != link:
             raise UserError(_('This proposal has changed.'))
         facts = link._facts(row)
         if facts['stale']:
