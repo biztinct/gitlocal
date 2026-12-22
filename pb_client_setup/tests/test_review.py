@@ -31,7 +31,8 @@ class TestReview(TransactionCase):
             ('Dawn', '06:00', '14:00'), ('Day', '14:00', '22:00'), ('Night', '22:00', '06:00')]]
         answer = self.answer('wf_01', {'rows': shifts})
         token = self.service.review_settings()['token']
-        result = self.change()
+        self.assertEqual(self.change()['rows'][0]['kind'], 'draft')
+        result = self.change(value=[answer.id])
         self.assertEqual(result['rows'][0]['kind'], 'updated', result)
         with self.assertRaises(UserError):
             self.service.change_review(token, 'update')
@@ -152,13 +153,14 @@ class TestReview(TransactionCase):
             'group_ids': [Command.set([self.env.ref('base.group_system').id,
                                        self.env.ref('hr_attendance.group_hr_attendance_manager').id])]})
         self.service = self.service.with_user(admin)
-        self.answer('wf_01', {'rows': [{'name': 'Early', 'start': '06:00', 'end': '14:00'},
-                                       {'name': 'Late', 'start': '10:00', 'end': '10:00'}]})
+        shifts = self.answer('wf_01', {'rows': [
+            {'name': 'Early', 'start': '06:00', 'end': '14:00', 'break': '0'},
+            {'name': 'Late', 'start': '10:00', 'end': '10:00', 'break': '0'}]})
         company = self.answer('co_03', {'rows': [{'1': '555 0102'}]})
         self.change('accept', company)
-        result = self.change()
+        result = self.change(value=[company.id, shifts.id])
         self.assertEqual(self.company.phone, '555 0102', result)
-        self.assertTrue(result['rows'][-1]['issue'])
+        self.assertTrue(result['rows'][-1]['blocked'])
         self.assertFalse(self.env['hr.shift.template'].search_count([('company_id', '=', self.company.id)]))
 
     def test_access_routes_and_does_not_repeat(self):
@@ -194,12 +196,12 @@ class TestReview(TransactionCase):
         if 'pb.workforce.setup' not in self.env:
             self.skipTest('Workforce is optional.')
         staff = self.env['hr.employee'].create({'name': 'Aspen Glen', 'company_id': self.company.id})
-        self.answer('wf_01', {'rows': [{'name': 'Day', 'start': '08:00', 'end': '16:00'}]})
+        shifts = self.answer('wf_01', {'rows': [{'name': 'Day', 'start': '08:00', 'end': '16:00', 'break': '0'}]})
         week = self.answer('wf_02', {'rows': [{'0': 'Oak week', '1': 'Day,Day,Day,Day,Day,-,-'}]})
         people = self.answer('wf_04', {'rows': [{'0': staff.name, '1': 'Oak week', '2': '2027-01-04'}]})
         self.change('accept', week)
         self.change('accept', people)
-        result = self.change()
+        result = self.change(value=[shifts.id, week.id, people.id])
         self.assertEqual([r['kind'] for r in result['rows']], ['updated'] * 3, result)
         member = self.env['pb.shift.pattern.member'].search([('employee_id', '=', staff.id)])
         self.assertEqual(member.pattern_id.name, 'Oak week')
@@ -223,13 +225,12 @@ class TestReview(TransactionCase):
     def test_shift_breaks_and_night_rules(self):
         if 'pb.workforce.setup' not in self.env:
             self.skipTest('Workforce is optional.')
-        self.answer('wf_01', {'rows': [{'name': 'Dusk', 'start': '14:00', 'end': '22:00', 'break': '45'}]})
+        shifts = self.answer('wf_01', {'rows': [{'name': 'Dusk', 'start': '14:00', 'end': '22:00', 'break': '45'}]})
         week = self.answer('wf_02', {'rows': [{'0': 'Elm week', '1': 'Dusk,Dusk,Dusk,Dusk,Dusk,-,-'}]})
         self.change('accept', week)
-        self.change()
+        self.change(value=[shifts.id, week.id])
         late = self.answer('wf_07', {'rows': [{'who': 'all', 'from': '5', 'outcome': 'minutes'}]})
-        self.change('accept', late)
-        result = self.change()
+        result = self.change('apply', late)
         self.assertEqual(result['rows'][-1]['kind'], 'updated', result)
         times = self.answer('wf_06', {'rows': [
             {'0': 'Dusk', '1': '21:00', '2': '17:30', '3': '30', '4': '19:00', '5': '15'}]})

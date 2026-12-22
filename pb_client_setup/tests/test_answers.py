@@ -40,7 +40,7 @@ class TestSetupAnswers(TransactionCase):
         assigned = self.env['pb.cs.plan'].with_user(analyst)
         with self.assertRaises(AccessError):
             assigned._answer_for(self.payday.id)
-        value = {'choice': 'other', 'words': 'The last Friday.'}
+        value = {'rule': 'fixed', 'day': 25}
         saved = admin._save_answer(self.payday.id, 0, 'save', value)
         self.assertEqual(saved.answered_by, user)
         self.assertEqual(self.service._answer_for(self.payday.id)[-1], saved)
@@ -74,12 +74,15 @@ class TestSetupAnswers(TransactionCase):
 
     def test_t4_t5_other_and_skip(self):
         own = {'choice': 'other', 'words': 'The Wednesday after the boat returns.'}
-        saved = self.service._save_answer(self.payday.id, 0, 'save', own)
+        with self.assertRaises(UserError):
+            self.service._save_answer(self.payday.id, 0, 'confirm', own)
+        own = {'rule': 'fixed', 'day': 25}
+        saved = self.service._save_answer(self.payday.id, 0, 'confirm', own)
         self.assertEqual(saved.value, own)
         self.service._save_answer(self.payday.id, saved.revision, 'skip')
         self.assertEqual(saved.state, 'skipped')
         self.service._save_answer(self.payday.id, saved.revision, 'restore')
-        self.assertEqual((saved.state, saved.value), ('answered', own))
+        self.assertEqual((saved.state, saved.value), ('open', own))
 
     def test_t2_scoped_answers(self):
         reader = self.env['pb.cs.plan'].with_user(self.pay_owner.user_id)
@@ -130,7 +133,9 @@ class TestSetupAnswers(TransactionCase):
         rule = {'from': '10', 'to': '', 'who': 'all', 'outcome': 'half_hour'}
         late = self.service._save_answer(self.late.id, 0, 'save', {'rows': [rule]})
         rows = {self.shifts.id: shift, self.late.id: late}
-        self.assertIn('7.5 hours', self.plan._worked_example(self.shifts, rows)['text'])
+        example = self.plan._worked_example(self.shifts, rows)['text']
+        self.assertIn('7.5 hours', example)
+        self.assertIn('The rule for this arrival is “30 minutes are not paid”. Paid time:', example)
         self.service._save_answer(self.late.id, late.revision, 'save', {'rows': [dict(rule, **{'from': '15'})]})
         self.assertIn('No rule covers', self.plan._worked_example(self.shifts, rows)['text'])
         self.service._save_answer(self.late.id, late.revision, 'save', {'rows': [rule, rule]})
@@ -200,6 +205,65 @@ class TestSetupAnswers(TransactionCase):
                     self.assertIn(('model:pb.cs.question,%s:%s' % (field, xmlids[question.id]), ''),
                                   translation.occurrences)
                     self.assertEqual(len(translation.msgstr.splitlines()), len(english.splitlines()))
+
+    def test_copy_new_leave_steps_to_other_requests(self):
+        self.plan.area_ids.write({'enabled': True})
+        leave = self.env.ref('pb_client_setup.q_ap_27')
+        target = self.env.ref('pb_client_setup.q_ap_28')
+        steps = [{'kind': 'manager'}, {'kind': 'head'}, {'kind': 'hr'}, {'kind': 'payroll'}]
+        value = dict(steps=steps, scope='all', long_days=5)
+        source = self.service._save_answer(leave.id, 0, 'confirm', value)
+        self.service._copy_leave_steps(target.id, 0)
+        rows = self.service._answer_for(target.id)[-1].value['rows']
+        self.assertEqual(source.value, value)
+        roles = self.env['biz.approval.role']
+        self.assertEqual(rows, [{'kind': 'manager'},
+            {'kind': 'role', 'name': leave._pack().choices(self.company)['steps']['head']},
+            {'kind': 'role', 'name': roles.search([('key', '=', 'hr_lead')], limit=1).name},
+            {'kind': 'role', 'name': roles.search([('key', '=', 'payroll_mgr')], limit=1).name}])
+        self.assertEqual(target._clean_answer({'rows': rows}), {'rows': rows})
+
+    def test_other_plan_contact_cannot_read_or_write_pack_answer(self):
+        own = self.service._save_answer(self.payday.id, 0, 'confirm', {'rule': 'fixed', 'day': 25})
+        company = self.env['res.company'].create({'name': 'Cedar Workshop'})
+        plan = self.env['pb.cs.plan'].with_company(company)._admin_plan()
+        plan.area_ids.write({'enabled': True})
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Another reader', 'login': 'other-guided-reader@example.invalid',
+            'company_id': company.id, 'company_ids': [Command.set(company.ids)],
+            'group_ids': [Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]})
+        plan.main_contact_id = self.env['pb.cs.contact'].create({
+            'plan_id': plan.id, 'name': user.name, 'email': user.login, 'user_id': user.id})
+        service = self.env['pb.cs.plan'].with_user(user)
+        self.assertFalse(service._answer_for(self.payday.id)[-1])
+        with self.assertRaises(AccessError):
+            own.with_user(user).read(['value'])
+        with self.assertRaises(AccessError):
+            own.with_user(user).write({'value': {'rule': 'last_working'}})
+        with self.assertRaises(UserError):
+            service._change_pack_answer(self.payday.id, own.revision, 'pack_change', {})
+        other = service._change_pack_answer(self.payday.id, 0, 'pack_submit', {'changes': {'rule': 'last_working'}})
+        self.assertEqual(other.plan_id, plan)
+        self.assertEqual(own.value, {'rule': 'fixed', 'day': 25})
+
+    def test_guided_labels_have_translatable_code_sources(self):
+        import ast
+        import polib
+        from odoo.tools import file_open
+
+        with file_open('pb_client_setup/controllers/answers.py', mode='r') as source:
+            labels = next(node for node in ast.walk(ast.parse(source.read()))
+                          if isinstance(node, ast.FunctionDef) and node.name == '_pack_labels')
+        strings = {call.args[0].value for call in ast.walk(labels)
+                   if isinstance(call, ast.Call) and call.args and isinstance(call.args[0], ast.Constant)}
+        for lang in ('vi_VN', 'id_ID'):
+            with file_open('pb_client_setup/i18n/%s.po' % lang, mode='r') as source:
+                translations = polib.pofile(source.read())
+            for label in strings:
+                entry = translations.find(label)
+                self.assertTrue(entry and entry.msgstr, (lang, label))
+                self.assertIn(('code:addons/pb_client_setup/controllers/answers.py', '0'), entry.occurrences)
+                self.assertIn('odoo-python', entry.comment)
 
     def test_answers_styles_compile_with_the_server_compiler(self):
         import sass

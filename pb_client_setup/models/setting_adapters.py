@@ -167,31 +167,6 @@ class Workforce(SettingAdapter):
             ('company_id', '=', self.env.company.id), ('name', '=', name.strip())])
 
 
-class Shifts(Workforce):
-    step = 'shifts'
-
-    @property
-    def label(self):
-        return self.env._('Workforce › Shifts')
-
-    def preview(self, payload):
-        return '\n'.join(self.env._('%(name)s, %(start)s to %(end)s, %(minutes)s minutes unpaid',
-            name=r.get('name', ''), start=r.get('start', ''), end=r.get('end', ''),
-            minutes=r.get('break') or '0') for r in payload.get('rows', []))
-
-    def _save(self, payload):
-        ids = []
-        for row in payload['rows']:
-            name = row.get('name', '').strip()
-            existing = self.find_shift(name)
-            vals = dict(row, break_minutes=row.get('break') or 0)
-            if len(existing) > 1 or existing.id in ids:
-                raise UserError(self.env._('Give each shift a different name.'))
-            result = self.studio.save_shift(vals, existing.id)
-            ids.append(result['id'])
-        return ids
-
-
 class Weeks(Workforce):
     step = 'weeks'
     review = True
@@ -354,42 +329,6 @@ class ShiftPolicy(Workforce):
         if result['problems']:
             raise UserError(self.env._('Check the missing shift or arrival details in Workforce.'))
         return [self.env.company.id]
-
-
-class Late(ShiftPolicy):
-    step = 'rules'
-    review = True
-
-    @property
-    def label(self):
-        return self.env._('Workforce › Late arrivals')
-
-    def preview(self, payload):
-        audiences = self.question._audiences()
-        lines = []
-        for row in payload.get('rows', []):
-            minutes = (self.env._('%(first)s to %(last)s minutes late', first=row.get('from', ''), last=row['to'])
-                       if row.get('to') else self.env._('%(first)s minutes late or more', first=row.get('from', '')))
-            lines.append(' · '.join([audiences.get(row.get('who'), ''), minutes,
-                                     self.question._summary({'rows': [row]})]))
-        return '\n'.join(lines)
-
-    def _changes(self, rows):
-        groups = {'worker': [], 'manager': []}
-        for row in rows:
-            outcome = row['outcome']
-            if outcome == 'bonus':
-                raise UserError(self.env._('Check the attendance allowance separately before using this rule.'))
-            line = {'from': row.get('from'), 'to': row.get('to'),
-                    'hours': {'none': 0, 'minutes': 0, 'half_hour': .5, 'hour': 1, 'four_hours': 4}[outcome],
-                    'pay_late_minutes': outcome != 'minutes'}
-            for group in groups:
-                if row['who'] in ('all', group):
-                    groups[group].append(line)
-        for lines in groups.values():
-            if lines and max(lines, key=lambda r: int(r['from']))['to']:
-                raise UserError(self.env._('Leave the last end minute empty so the rule covers later arrivals.'))
-        return {'late': {g: lines for g, lines in groups.items() if lines}}
 
 
 class Overtime(SettingAdapter):
@@ -581,16 +520,7 @@ class Payday(SettingAdapter):
                             context={'config_id': schemes.config_id.id, 'mode': 'edit', 'step': 'rules'})
         return link
 
-    def validate(self, payload):
-        if self.key == 'PY-03':
-            return super().validate(payload)
-        if payload.get('choice') != 'last_working':
-            return [self.env._('This calendar needs a pay day in the same month. Check the client’s wording before choosing a date.')]
-        return []
-
     def _calendar(self, payload):
-        if self.key == 'PY-02':
-            return {'payday_rule': 'last_working'}
         if len(payload['rows']) != 1:
             raise UserError(self.env._('Choose a single draft pay scheme in Payroll first.'))
         row = payload['rows'][0]
@@ -659,15 +589,37 @@ class Approval(SettingAdapter):
                 steps[-1]['condition'] = {'fact': 'amount', 'op': 'gt', 'value': amount}
                 continue
             steps.append({'kind': 'approve', 'key': 's%d' % (len(steps) + 1),
-                          'title': self.question._summary({'rows': [row]}), 'who': self._who(row)})
+                          'title': self._step_title(row), 'who': self._who(row)})
         return steps
 
-    def _save(self, payload):
+    def _step_title(self, row):
+        pack = self.question._pack()
+        if pack:
+            return pack.choices(self.env.company)['steps'][row['kind']]
+        return self.question._summary({'rows': [row]})
+
+    def _binding(self):
         matrix = self.env['pb.approval.matrix']
-        binding = self.env['biz.approval.binding'].search([
+        return self.env['biz.approval.binding'].search([
             ('company_id', '=', self.env.company.id), ('process_id.key', '=', self.question.process_key),
             ('kind_key', '=', 'any'), ('scope_key', 'in', [False, '']), ('mode', '=', 'follow'),
             ('date_to', '=', False), ('date_from', '=', False)] + matrix.UNMANAGED)
+
+    def _proposed_definition(self, base, payload):
+        from odoo.addons.biz_approval_workflow.models import definition as D
+        definition = D.normalise(base)
+        definition.update(steps=self._steps(payload), tiers={'enabled': False, 'fact': None})
+        return D.normalise(definition)
+
+    def publication_checks(self, payload, workflow):
+        from odoo.addons.biz_approval_workflow.models import definition as D
+        source = workflow.published_version_id
+        definition = self._proposed_definition(source.definition if source else D.empty_definition(), payload)
+        return self.env['biz.approval.engine']._validate_definition_for_publish(workflow, definition)
+
+    def _save(self, payload, *, confirmations=()):
+        matrix = self.env['pb.approval.matrix']
+        binding = self._binding()
         if len(binding) != 1 or not binding.process_id.connected:
             raise UserError(self.env._('Choose a company route for this request in Approvals first.'))
         matrix._refuse_leave_on_paths(self.env.company, binding.process_id)
@@ -677,12 +629,12 @@ class Approval(SettingAdapter):
         if self.env['biz.approval.binding'].search_count([('workflow_id', '=', workflow.id)]) != 1:
             raise UserError(self.env._('This route is shared. Check the other requests in Approvals.'))
         draft = matrix.get_workflow(workflow.id)['draft']
-        definition = draft['definition']
-        definition.update(steps=self._steps(payload), tiers={'enabled': False, 'fact': None})
+        definition = self._proposed_definition(draft['definition'], payload)
         result = matrix.save_draft(draft['version_id'], draft['draft_revision'], definition)
         if result['errors']:
             raise UserError(self.env._('Check the steps and the people in Approvals.'))
-        matrix.publish(draft['version_id'], result['draft_revision'], reason=self.env._('Reviewed during client set-up'))
+        matrix.publish(draft['version_id'], result['draft_revision'],
+                       reason=self.env._('Reviewed during client set-up'), confirmations=list(confirmations))
         return [workflow.id, draft['version_id']]
 
 
@@ -983,12 +935,16 @@ ADAPTERS = {
     'AR-03': ApprovalPeople, 'AR-04': ApprovalPeople,
     'CO-01': Company, 'CO-02': Company, 'CO-03': Company, 'CO-04': Company,
     'WS-19': Access, 'CO-05': Section, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
-    'WF-01': Shifts, 'WF-02': Weeks, 'WF-05': Holidays, 'WF-07': Late,
-    'WF-15': Overtime, 'LV-02': Leave, 'PY-02': Payday, 'PY-03': Payday,
+    'WF-02': Weeks, 'WF-05': Holidays,
+    'WF-15': Overtime, 'LV-02': Leave, 'PY-03': Payday,
 }
 
 
 def adapter_for(env, question):
+    from .packs import pack_for
+    pack = pack_for(env, question)
+    if pack:
+        return pack
     adapter = Approval if question.process_key else ADAPTERS.get(question.bank_key)
     if question.bank_key in MORE:
         model, adapter = MORE[question.bank_key]

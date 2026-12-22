@@ -136,9 +136,9 @@ class TestDocument(TransactionCase):
 
     def test_t18_t20_live_and_referral(self):
         q = self.env.ref('pb_client_setup.q_py_02')
-        self.client._save_answer(q.id, 0, 'save', {'choice': 'other', 'words': 'Private day'})
+        self.client._save_answer(q.id, 0, 'clarify', {'words': 'Private day'})
         self.client._attach_answer_file(q.id, 1, 'private.pdf', b'%PDF-1.4')
-        self.assertIn('Private day', self.doc()['lines'][0]['quote'])
+        self.assertIn('Private day', self.doc()['lines'][0]['statement'])
         item = self.plan.sudo()._topic_files(self.main)
         self.assertEqual(self.client._topic_file(item.id).name, 'private.pdf')
         self.client._pass_question(q.id, 2, self.other.id, None, None)
@@ -550,7 +550,7 @@ class TestDocument(TransactionCase):
         self.assertEqual(draft.target_id, q)
         self.assertFalse(answer.value)
         self.client._decide_proposal(draft.id, draft.revision, 'accept')
-        self.assertEqual(answer.value['choice'], 'last_working')
+        self.assertEqual(answer.value, {'rule': 'last_working'})
         self.assertEqual([r['kind'] for r in self.admin.review_settings()['rows']], ['draft', 'todo'])
 
     def test_department_names_only_from_scoped_workbook(self):
@@ -567,3 +567,57 @@ class TestDocument(TransactionCase):
         with self.assertRaises(AccessError):
             self.guest._departments(q.id, 0, key)
         self.assertFalse(self.client._answer_for(q.id)[-1])
+
+    def test_shift_reading_asks_about_unstated_break(self):
+        text = 'Night runs from 20:00 to 04:00.'
+        source = self.client._collect('call', 'Shifts', body=text)
+        row = dict(name='Night', start='20:00', end='04:00')
+        for fields in [row, dict(row, break_minutes=0), dict(row, break_minutes=30)]:
+            proposal = self._proposal(source, text, target='WF-01', payload={'rows': [fields]})
+            with self._reader([proposal]):
+                result = self.client._read_collection()
+            line = self.env['pb.cs.line'].browse(result['ids'])
+            self.assertEqual(line.kind, 'ask')
+            self.assertIn('How many minutes are unpaid?', line.statement)
+            self.assertFalse(line.proposal)
+            self.assertEqual(line.quote, text)
+
+    def test_late_reading_compares_quoted_quantities(self):
+        for i, (words, hours, expected) in enumerate([
+                ('1 hour', 1, True), ('1.0 hours', 1, True), ('one hour', 1, True),
+                ('an hour', 1, True), ('half an hour', .5, True), ('30 minutes', .5, True),
+                ('half an hour', 1, False), ('1.25 hours', 1, False), ('15 minutes', .5, False)]):
+            text = 'From 10 minutes late, take off %s.' % words
+            source = self.client._collect('call', 'Late arrivals', body=text)
+            raw = {'rows': [{'from': '10', 'to': '', 'who': 'all',
+                             'outcome': 'hour' if hours == 1 else 'half_hour'}]}
+            proposal = self._proposal(source, text, target='WF-07', payload=raw, topic='late_%s' % i)
+            with self._reader([proposal]):
+                result = self.client._read_collection()
+            line = self.env['pb.cs.line'].browse(result['ids'])
+            self.assertEqual(bool(line.proposal), expected, text)
+            if expected:
+                self.assertEqual(line.proposal['groups']['worker'][-1]['hours'], hours)
+
+    def test_send_guided_draft_back_to_client(self):
+        question = self.env.ref('pb_client_setup.q_wf_01')
+        if question._pack().model not in self.env:
+            self.skipTest('The owning app is optional.')
+        self.plan.area_ids.filtered(lambda row: row.area_id == question.area_id).write(
+            {'enabled': True, 'owner_id': self.main.id})
+        plan, person, questions, question, prior = self.admin._answer_for(question.id)
+        answer = self.admin._save_answer(question.id, prior.revision or 0, 'confirm', {
+            'rows': [{'name': 'Day', 'start': '09:00', 'end': '17:00', 'break_minutes': 30}]})
+        answer.write({'clarification': 'Eight hours with a half-hour break.',
+                      'clarification_revision': answer.revision})
+        review = self.admin.review_settings()
+        prior_revision = answer.revision
+        result = self.admin.change_review(review['token'], 'send_back', answer.id)
+        self.assertEqual(answer.revision, prior_revision + 1)
+        self.assertEqual(answer.clarification_revision, answer.revision)
+        self.assertEqual(answer.state, 'talk')
+        self.assertEqual(answer.clarification, 'Eight hours with a half-hour break.')
+        self.assertEqual(next(row for row in result['rows'] if row['id'] == answer.id)['kind'], 'ask')
+        number = plan._document_numbers()[answer.id]
+        row = next(row for row in self.doc(self.admin)['lines'] if row['number'] == number)
+        self.assertTrue(row['sent'])
