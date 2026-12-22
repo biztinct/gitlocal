@@ -12,17 +12,26 @@
  */
 const ROWS = "[data-desk-model][data-desk-id]";
 const SETTLE_MS = 120;
-const MOST_DOTS = 80;
+const BATCH = 80;                   // the most `rpc_spot` takes at once
 const DOTS_LAST_MS = 60000;
 
-/** {model: [ids]} of the rows on screen, each model at most 80, no repeats. */
+/** {model: [ids]} of the rows on screen, no repeats, no unsaved row. */
 export function rowsByModel(rows) {
     const out = {};
     for (const { model, id } of rows) {
         const list = (out[model] = out[model] || []);
-        if (id > 0 && !list.includes(id) && list.length < MOST_DOTS) {
+        if (id > 0 && !list.includes(id)) {
             list.push(id);
         }
+    }
+    return out;
+}
+
+/** `list` in pieces the server takes. */
+export function batches(list, size = BATCH) {
+    const out = [];
+    for (let at = 0; at < list.length; at += size) {
+        out.push(list.slice(at, at + size));
     }
     return out;
 }
@@ -35,7 +44,7 @@ export class DeskRows {
         this.watcher = null;
         this.root = null;
         this.timer = 0;
-        this.asked = {};            // model -> {key, at, notes}
+        this.asked = {};            // model -> {at: {id: time}, notes: {id: words}, queue}
         this.tip = null;
         this.scan = this.scan.bind(this);
     }
@@ -170,21 +179,33 @@ export class DeskRows {
     }
 
     // ------------------------------------------------------------------ the dots
+    /** Every row on screen gets its dot. Only rows not asked about in the last
+     *  minute are asked about, 80 at a time, one question after the other. */
     _dots(rows) {
+        const now = Date.now();
         for (const [model, ids] of Object.entries(rowsByModel(rows))) {
-            const key = ids.join();
-            const known = this.asked[model];
-            if (known && known.key === key && Date.now() - known.at < DOTS_LAST_MS) {
-                this._drawDots(model, known.notes);
-                continue;
+            const seen = (this.asked[model] = this.asked[model] || { at: {}, notes: {}, queue: Promise.resolve() });
+            const due = ids.filter((id) => !(now - seen.at[id] < DOTS_LAST_MS));
+            due.forEach((id) => { seen.at[id] = now; });
+            this._drawDots(model, seen.notes);
+            for (const some of batches(due)) {
+                seen.queue = seen.queue.then(() => this._askDots(model, seen, some));
             }
-            const now = (this.asked[model] = { key, at: Date.now(), notes: (known && known.notes) || {} });
-            Promise.resolve(this.deps.spot(model, ids)).then((notes) => {
-                now.notes = notes || {};
-                if (this.asked[model] === now) {
-                    this._drawDots(model, now.notes);
-                }
-            }).catch(() => {});             // no dots: the buttons still work
+        }
+    }
+
+    async _askDots(model, seen, ids) {
+        if (this.asked[model] !== seen) {
+            return;                     // switched off meanwhile
+        }
+        try {
+            const notes = (await this.deps.spot(model, ids)) || {};
+            ids.forEach((id) => { seen.notes[id] = notes[id] || ""; });
+        } catch {
+            return;                     // no dots: the buttons still work
+        }
+        if (this.asked[model] === seen) {
+            this._drawDots(model, seen.notes);
         }
     }
 

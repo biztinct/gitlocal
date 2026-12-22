@@ -174,4 +174,5 @@ class TestDeskLeave(DeskHelp, LeaveSetupCase):
         leave = self.leave(self.kind('no_validation'))
         look, answer = self.asked(self.staff, leave, 'Where is this request now?')
         self.assertTrue(look['questions'])
+        self.assertIn('This request did not go through the Approvals screen.', answer['headline'])
         self.assertEqual(answer['state'], 'answer')

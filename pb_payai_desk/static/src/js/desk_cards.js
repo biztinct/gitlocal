@@ -21,10 +21,11 @@ function link(key, words) {
     return `<button type="button" class="pdesk-link" data-act="c-desk" data-key="${key}">${esc(words)}</button>`;
 }
 
-/** `ui`: {lang, live(card), busy, done(caseId)}. "" = nothing to draw. */
+/** `ui`: {lang, busy, live(card), solid(card), ticket}. `ticket`: the number already
+ *  raised for the open record. "" = nothing to draw. */
 export function deskCardHTML(card, ui) {
     const t = (key, vars) => say(key, ui.lang, vars);
-    const draw = { look: lookHTML, ask: askHTML, stuck: stuckHTML, ticket: ticketHTML }[card && card.type];
+    const draw = { look: lookHTML, ask: askHTML, refused: refusedHTML, stuck: stuckHTML, ticket: ticketHTML }[card && card.type];
     return draw ? draw(card, ui, t) : "";
 }
 
@@ -48,6 +49,7 @@ function lookHTML(card, ui, t) {
         ${card.picture ? `<img class="pdesk-pic" src="${esc(card.picture)}" alt="${esc(t("pictureAlt"))}">` : ""}
         <p class="pdesk-head">${esc(card.title)}</p>
         ${card.factsLine ? `<p class="pdesk-sub">${esc(card.factsLine)}</p>` : ""}
+        ${ui.ticket ? raisedHTML(card, ui, t) : ""}
         ${ready ? `<div class="pdesk-qs">${ready}</div>` : ""}
         <p class="pdesk-sub">${esc(t(ready ? "orType" : "typeBelow"))}</p></section>`;
 }
@@ -84,14 +86,14 @@ function answerHTML(card, a, ui, t) {
     const head = `<p class="pdesk-head">${esc(a.state === "unsure" ? t("unsure") : a.headline)}</p>`;
     if (a.state === "answer") {
         return `<section class="pdesk-card${fresh}">${head}${factsHTML(card, a, t)}${limit}${helpedHTML(card, live, t)}</section>${
-            card.offer && live ? offerHTML(card, t) : ""}`;
+            card.offer && live ? offerHTML(card, ui, t) : ""}`;
     }
     if (a.state === "setup") {
         return `<section class="pdesk-card${fresh}">${head}<p class="pdesk-sub">${esc(t("setup"))}</p>${limit}${
-            live ? raiseHTML(card, t) : ""}</section>`;
+            live ? raiseHTML(card, ui, t) : ""}</section>`;
     }
     if (a.state === "unsure") {
-        return `<section class="pdesk-card${fresh}">${head}${limit}${live ? raiseHTML(card, t) : ""}</section>`;
+        return `<section class="pdesk-card${fresh}">${head}${limit}${live ? raiseHTML(card, ui, t) : ""}</section>`;
     }
     return `<section class="pdesk-card${fresh}">${head}<p class="pdesk-sub">${esc(t("wayOn"))}</p>${limit}</section>`;
 }
@@ -118,27 +120,45 @@ function helpedHTML(card, live, t) {
 }
 
 // ------------------------------------------------------------------ the ticket
-function offerHTML(card, t) {
-    return `<section class="pdesk-card${card.last === "said" ? SP + "pdesk-in" : ""}">
-        <p class="pdesk-head">${esc(t("offer"))}</p>${raiseHTML(card, t)}</section>`;
+/** D10: what PayAI may not explain. One sentence, and the way to a ticket. */
+function refusedHTML(card, ui, t) {
+    return `<section class="pdesk-card${card.last === "answer" ? SP + "pdesk-in" : ""}" role="status">
+        <p class="pdesk-head">${esc(t(card.why === "unsure" ? "unsure" : "setup"))}</p>${ui.live(card) ? raiseHTML(card, ui, t) : ""}</section>`;
 }
 
-/** The one solid button of a card, and the ways it can go wrong. */
-function raiseHTML(card, t) {
+function offerHTML(card, ui, t) {
+    return `<section class="pdesk-card${card.last === "said" ? SP + "pdesk-in" : ""}">
+        <p class="pdesk-head">${esc(t("offer"))}</p>${raiseHTML(card, ui, t)}</section>`;
+}
+
+/** The way to a ticket, and the ways it can go wrong. Solid on the newest card
+ *  only; a record that has its ticket shows that one first. */
+function raiseHTML(card, ui, t) {
+    if (ui.ticket) {
+        return raisedHTML(card, ui, t);
+    }
     if (card.ticket === "denied") {
         return `<p class="pdesk-sub" role="status">${esc(t("ticketDenied"))}</p>`;
     }
     if (card.ticket === "failed") {
         return `<p class="pdesk-sub" role="alert">${esc(t("ticketFailed"))}</p>
-            <div class="pdesk-go">${button("ticket", t("retry"), { icon: "rotate-ccw", cls: "pri" })}</div>`;
+            <div class="pdesk-go">${button("ticket", t("retry"), { icon: "rotate-ccw", cls: ui.solid(card) ? "pri" : "" })}</div>`;
     }
-    if (card.later) {
+    if (card.later || !ui.solid(card)) {
         return stillHTML(card, t);
     }
     const opening = card.ticket === "opening";
     return `<div class="pdesk-go"><button type="button" class="lrn-btn sm pri" data-act="c-desk" data-key="ticket"${
         opening ? " disabled" : ""}>${ic("mail")}<span>${esc(t(opening ? "opening" : "raise"))}</span></button>${
         opening ? "" : link("later", t("notNow"))}</div>`;
+}
+
+function raisedHTML(card, ui, t) {
+    const failed = { denied: "ticketDenied", failed: "ticketFailed" }[card.ticket];
+    return `<div class="pdesk-raised"><p class="pdesk-glad">${ic("check-circle")}<span>${esc(t("ticketRaised", { ref: ui.ticket }))}</span></p>
+        <div class="pdesk-go">${button("helpdesk", t("viewTicket"))}${
+        link("ticket", t(card.ticket === "opening" ? "opening" : "raiseAnother"))}</div>${
+        failed ? `<p class="pdesk-sub" role="alert">${esc(t(failed))}</p>` : ""}</div>`;
 }
 
 function stillHTML(card, t) {
@@ -150,7 +170,7 @@ function stuckHTML(card, ui, t) {
     if (!ui.live(card)) {
         return "";
     }
-    return ["denied", "failed"].includes(card.ticket) ? raiseHTML(card, t) : stillHTML(card, t);
+    return ["denied", "failed"].includes(card.ticket) || ui.ticket ? raiseHTML(card, ui, t) : stillHTML(card, t);
 }
 
 function ticketHTML(card, ui, t) {

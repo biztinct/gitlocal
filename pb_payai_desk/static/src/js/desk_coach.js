@@ -11,11 +11,12 @@
 import { useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { RT, esc } from "@pb_learn/engine/runtime";
+import { RT, esc, tx } from "@pb_learn/engine/runtime";
 import { COACH_ACTIONS, CoachHost } from "@pb_learn/coach/coach";
 import { DeskBar } from "./desk_switch";
 import { deskCardHTML } from "./desk_cards";
-import { say } from "./desk_words";
+import { everydayTarget, everydayWalk, judge, tellsSetup } from "./desk_guard";
+import { WORDS, say } from "./desk_words";
 
 COACH_ACTIONS.add("c-desk");
 
@@ -70,9 +71,7 @@ patch(CoachHost.prototype, {
         if (!turn || turn.kind !== "desk") {
             return super._turnHTML(...arguments);
         }
-        const html = deskCardHTML(this.desk.card(turn.card), {
-            lang: RT.lang, busy: this.desk.state.busy, live: (card) => this.desk.live(card),
-        });
+        const html = deskCardHTML(this.desk.card(turn.card), this.desk.ui(RT.lang));
         return `<div class="lrn-turn ai pdesk${html ? "" : "-none"}" data-turn="${esc(turn.id || "")}">${html}</div>`;
     },
 
@@ -81,11 +80,135 @@ patch(CoachHost.prototype, {
         return super._clearConversation(...arguments);
     },
 
+    // ------------------------------------------------ what PayAI may not say (D10)
+    /** Without PayAI's chat the answers enter here. With it, the chat judges. */
+    _pushTurn(turn) {
+        if (this._api || !(this._deskHold || this.desk.state.case)) {
+            return super._pushTurn(...arguments);
+        }
+        const verdict = judge(turn);
+        if (verdict.turn) {
+            return super._pushTurn(verdict.turn);
+        }
+        if (this._deskHold) {
+            this._deskHold.why = this._deskHold.why === "setup" ? "setup" : verdict.refuse;
+            return null;
+        }
+        return this._deskRefuse(verdict.refuse);
+    },
+
+    async _fallbackDispatch(q, r) {
+        if (!this.desk.state.case) {
+            return super._fallbackDispatch(...arguments);
+        }
+        const caseId = this.desk.state.case.id;
+        const hold = (this._deskHold = { why: "" });
+        try {
+            if (!["guide", "explain", "practice", "choose"].includes(r.route) && tellsSetup(q)) {
+                hold.why = "setup";
+            } else {
+                await super._fallbackDispatch(...arguments);
+            }
+        } finally {
+            this._deskHold = null;
+        }
+        if (hold.why) {
+            const same = this.desk.state.case && this.desk.state.case.id === caseId;
+            this._deskRefuse(same ? hold.why : "stopped", q);
+        }
+    },
+
+    /** The card in place of an answer, a walkthrough or a "Show me". */
+    _deskRefuse(why = "setup", question = "") {
+        if (this._api) {
+            this._api.deskRefuse();
+            return null;
+        }
+        const plain = this.desk.state.case ? why : "stopped";
+        if (["failed", "stopped"].includes(plain)) {
+            this._pushTurn({ kind: "note", note: WORDS[plain] });
+        } else if (!this._deskRefusedLast()) {
+            const asked = this.state.turns.filter((t) => t.kind === "person").pop();
+            const card = this.desk.refuse(question || (asked && asked.text) || "", why);
+            this._pushTurn({ kind: "desk", card: card.id });
+        }
+        return null;
+    },
+
+    _deskRefusedLast() {
+        const last = this.state.turns[this.state.turns.length - 1];
+        const card = last && last.kind === "desk" ? this.desk.card(last.card) : null;
+        return Boolean(card && card.type === "refused" && this.desk.live(card));
+    },
+
+    async startScenario(key) {
+        if (this.desk.state.case && !everydayWalk(key)) {
+            this._deskRefuse();
+            return;
+        }
+        return super.startScenario(...arguments);
+    },
+
+    showMe(anchor) {
+        if (this.desk.state.case && !everydayTarget(anchor)) {
+            this._deskRefuse();
+            return;
+        }
+        return super.showMe(...arguments);
+    },
+
+    /** "Show again" on a line of an earlier conversation. */
+    async _expandMarker(id) {
+        await super._expandMarker(...arguments);
+        const turn = this._findTurn(id);
+        if (!turn || !turn.expanded || !this.desk.state.case) {
+            return;
+        }
+        const verdict = judge({ kind: "guide", answer: turn.expanded });
+        turn.expanded = verdict.turn ? verdict.turn.answer : null;
+        if (verdict.refuse) {
+            this._deskRefuse(verdict.refuse, tx(turn.label || ""));
+        }
+    },
+
     // ----------------------------------------------------------- the controls
+    /** Closed with the keyboard or the X: back to the button that opened it. */
+    _onKey(ev) {
+        const open = this.state.open;
+        super._onKey(...arguments);
+        if (ev.key === "Escape" && open && !this.state.open) {
+            this._deskFocusBack();
+        }
+    },
+
+    _deskFocusBack() {
+        const used = this.desk.used;
+        this.desk.used = null;
+        if (!used || !this.desk.state.on) {
+            return;
+        }
+        setTimeout(() => {
+            const now = document.activeElement;
+            if (now && now !== document.body && !now.closest(".lrn-drawer")) {
+                return;                     // the person is already somewhere else
+            }
+            const row = `[data-desk-model="${used.model}"][data-desk-id="${Number(used.resId)}"] .pdesk-btn`;
+            const back = document.querySelector(row) || document.querySelector(".pdesk-pill");
+            if (back) {
+                back.focus();
+            }
+        }, 60);
+    },
+
     onClick(ev) {
         const el = ev.target.closest && ev.target.closest('[data-act="c-desk"]');
         if (!el) {
-            return super.onClick(...arguments);
+            const open = this.state.open;
+            super.onClick(...arguments);
+            if (open && !this.state.open && ev.target.closest && ev.target.closest('[data-act="c-close"]')) {
+                this._deskFocusBack();
+            }
+            return;
         }
         ev.preventDefault();
         if (this.menu.open) {
@@ -206,7 +329,9 @@ patch(CoachHost.prototype, {
             this.state.turns.splice(at - 1, 1);
         }
         await this.ask(card.question);
-        this._pushTurn({ kind: "desk", card: this.desk.newStuck(caseId).id });
+        if (!this._deskRefusedLast()) {
+            this._pushTurn({ kind: "desk", card: this.desk.newStuck(caseId).id });
+        }
     },
 
     /** The quiet questions above the box belong to normal PayAI. */

@@ -73,7 +73,10 @@ export const payaiDeskService = {
             picked: () => (state.case ? `${state.case.model}:${state.case.resId}` : ""),
             looking: () => state.looking,
         });
-        const follow = () => (state.on ? rows.start() : rows.stop());
+        const follow = () => {
+            document.body.classList.toggle("pdesk-on", state.on);
+            return state.on ? rows.start() : rows.stop();
+        };
 
         // The rows follow the switch and the case; the watcher follows the page.
         const watched = reactive(state, () => {

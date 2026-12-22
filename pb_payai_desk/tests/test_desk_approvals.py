@@ -130,6 +130,43 @@ class TestDeskApprovals(DeskCase):
         found = self.findings(self.preparer, self.sent())
         self.assertFalse([c for c in found if c.startswith('manager') or c.startswith('path')])
 
+    def test_manager_who_has_it_now_is_not_asked_about(self):
+        """The path reaches them by role: no step says "their manager"."""
+        self.e_boss.user_id = self.alice
+        self.e_staff.parent_id = self.e_boss
+        request = self.waiting(self.alice)
+        for user in (self.hr, self.preparer):
+            self.assertNotIn('path_without_manager', self.findings(user, request))
+            self.assertNotIn('Why was the manager not asked?', self.look(user, request)['questions'])
+        # with somebody else now: the question is a fair one again
+        self.decide(request, self.alice, 'ok')
+        self.assertIn('path_without_manager', self.findings(self.hr, request))
+
+    # -------------------------------------------------- words of the approvals
+    def test_times_and_status_read_like_the_inbox(self):
+        self.preparer.tz = 'UTC'
+        request = self.waiting()
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE biz_approval_request SET submitted_at = %s WHERE id = %s",
+                            ('2026-12-19 18:00:00', request.id))
+        self.env.invalidate_all()
+
+        def facts(lang):
+            self.preparer.lang = lang
+            desk = self.desk(self.preparer).with_context(lang=lang)
+            look = desk.rpc_look(REQUEST, request.id)
+            answer = desk.rpc_ask(look['case_id'], look['questions'][0])
+            return look['subject']['facts_line'], strings(answer)
+        line, said = facts('en_US')
+        self.assertIn('Sat 19 Dec, 18:00', ' '.join(said))
+        self.env['res.lang']._activate_lang('vi_VN')
+        self.env['ir.module.module'].search([
+            ('name', 'in', ('biz_approval_workflow', 'pb_payai_desk'))])._update_translations(['vi_VN'])
+        line, said = facts('vi_VN')
+        self.assertIn('18:00', ' '.join(said))
+        self.assertNotIn('Waiting for', line + ' '.join(said))
+        self.assertNotIn('Sat', ' '.join(said))
+
     # ------------------------------------------------------------- stand-in
     def test_stand_in(self):
         today = fields.Date.context_today(self.env['res.users'])

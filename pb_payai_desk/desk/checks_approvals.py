@@ -83,9 +83,20 @@ def _open_request(env, record, ctx):
     return False
 
 
+def _status(env, ctx):
+    """The status as the approvals screen says it, in the reader's language. That
+    screen falls back on the plain list of statuses, which is always English; a
+    kind of request with words of its own keeps them."""
+    said, state = ctx.payload.get('state_label') or '', ctx.payload.get('state')
+    field = env[REQUEST]._fields['state']
+    if said and said == dict(field.selection).get(state):
+        return dict(field._description_selection(env)).get(state) or said
+    return said
+
+
 def _request_facts_line(env, record, ctx):
     p = ctx.payload
-    parts = [p.get('count'), p.get('state_label')]
+    parts = [p.get('count'), _status(env, ctx)]
     if p.get('state') == 'pending' and p.get('waiting_for'):
         parts.append(env._("Waiting for %s", p['waiting_for']))
     return ' · '.join(str(x) for x in parts if x)
@@ -296,6 +307,23 @@ def _case_of(ctx):
     return ctx.cache['manager']
 
 
+def _manager_has_it(ctx):
+    """Is the request with the person's manager right now? A path may reach them
+    by name or by role, with no step that says "their manager"."""
+    if ctx.payload.get('state') != 'pending':
+        return False
+    try:
+        case = _case_of(ctx)
+    except AccessError:
+        return False
+    if not case or not case['login_id']:
+        return False
+    now = _steps(ctx).filtered(lambda s: s.status == 'active')
+    return bool(ctx.env['biz.approval.request.seat'].search_count(
+        [('step_id', 'in', now.ids), ('status', '=', 'open'),
+         ('user_id', '=', case['login_id'])], limit=1))
+
+
 def _manager_skipped(spec, included):
     """Was this step left out BECAUSE no manager could be asked? Read off the
     path itself, never guessed from a sentence."""
@@ -381,7 +409,7 @@ def _manager_note(env, case):
 def check_state(env, record, ctx):
     p = ctx.payload
     state = p.get('state')
-    facts = [fact(env._("Status"), p.get('state_label'))]
+    facts = [fact(env._("Status"), _status(env, ctx))]
     if p.get('submitted_by'):
         facts.append(fact(env._("Sent in by"), p['submitted_by']))
     if p.get('submitted_at'):
@@ -493,6 +521,8 @@ def check_manager_not_asked(env, record, ctx):
     p = ctx.payload
     if p.get('state') == 'blocked':
         return None                                     # `stuck` says it
+    if _manager_has_it(ctx):
+        return None                                     # the manager IS asked, now
     path = _path(env, ctx.ref['version_id'], ctx.cache.setdefault('paths', {}))
     if not path:
         return None
@@ -711,11 +741,12 @@ def check_leave_state(env, record, ctx):
     label = _state_label(env, record)
     return {'facts': [
         fact(env._("Status"), label),
-        fact(env._("First day"), record.request_date_from),
-        fact(env._("Last day"), record.request_date_to),
+        fact(env._("First day"), ctx.day(record.request_date_from)),
+        fact(env._("Last day"), ctx.day(record.request_date_to)),
     ], 'verdict': info(
         'leave_state', env._("Where is this request now?"),
-        env._("The status is “%s”. No approval request is linked to it.", label))}
+        env._("The status is “%s”. This request did not go through the Approvals screen.",
+              label))}
 
 
 # ===================================================================== dots

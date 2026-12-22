@@ -16,7 +16,7 @@ import logging
 
 from odoo import fields
 from odoo.exceptions import AccessError, MissingError, UserError
-from odoo.tools import format_datetime
+from odoo.tools import format_date, format_datetime
 from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
@@ -28,6 +28,13 @@ SUBJECTS = {}
 CHECKS = {}
 #: model name -> spot function
 SPOTS = {}
+
+#: Times as the approvals inbox writes them: "Sat 19 Dec, 18:00". Vietnamese puts
+#: the time first, as that screen does for a Vietnamese reader.
+WHEN = {'vi': 'HH:mm EEE, d MMM'}
+WHEN_ELSE = 'EEE d MMM, HH:mm'
+DAY = {'vi': 'EEE, d MMM y'}
+DAY_ELSE = 'EEE d MMM y'
 
 #: The most records one spot call looks at.
 SPOT_LIMIT = 80
@@ -75,7 +82,16 @@ class DeskContext:
         if not value:
             return ''
         return format_datetime(self.env, value, tz=self.env.user.tz or 'UTC',
-                               dt_format='short')
+                               dt_format=WHEN.get(self._language(), WHEN_ELSE))
+
+    def day(self, value):
+        """A stored date, written the same way."""
+        if not value:
+            return ''
+        return format_date(self.env, value, date_format=DAY.get(self._language(), DAY_ELSE))
+
+    def _language(self):
+        return (self.env.lang or 'en_US')[:2]
 
 
 # ----------------------------------------------------------------- building

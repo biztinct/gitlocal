@@ -40,6 +40,12 @@
 
 <!-- One place to type, two streams (ledger C3): PayAI's chat … -->
 <t t-inherit="pb_payroll_ai_insights.AiInsightChatEmbedded" t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('payai-embed')]" position="attributes">
+        <attribute name="t-att-class">{'pdesk-chipped': deskChip}</attribute>
+    </xpath>
+    <xpath expr="//div[@t-att-data-turn='msg.id']" position="attributes">
+        <attribute name="t-att-data-desk-empty">deskEmpty(msg) ? '1' : '0'</attribute>
+    </xpath>
     <xpath expr="//div[hasclass('payai-embed-input')]" position="before">
         <DeskBar part="'chip'" lang="props.lang"/>
     </xpath>

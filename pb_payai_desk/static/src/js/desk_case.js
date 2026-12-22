@@ -11,6 +11,9 @@
  * A CASE IS OVER when the person says it helped, a ticket was made, the chip is
  * closed, another row is asked about, or the Desk is switched off. Its cards
  * stay readable in the chat, without buttons.
+ *
+ * A TICKET IS REMEMBERED (this person, this browser): the same record then says
+ * which ticket was raised. The number is always asked from the server again.
  */
 const TICK_MS = 1200;               // all the check marks together, at most
 const STATES = ["answer", "setup", "other", "unsure", "no_access", "gone"];
@@ -18,6 +21,10 @@ const REFUSED = ["no_access", "gone", "unknown"];
 
 const text = (value) => (typeof value === "string" ? value : "");
 const count = (value) => Math.max(0, Number(value) || 0);
+/** The bare number: the words around it say "Ticket #1" everywhere. */
+const ticketNo = (value) => String(value || "").trim().replace(/^#+/, "");
+const line = (value) => text(value).split(/\s+/).filter(Boolean).join(" ").toLowerCase();
+const MOST_TICKETS = 50;
 
 /** Exactly what a card may show. Null when it is not an answer at all. */
 export function readAnswer(got) {
@@ -62,6 +69,9 @@ export class DeskCase {
         this.view = null;           // the drawer (desk_coach.js) puts itself here
         this.lastCard = 0;
         this.press = 0;
+        this.lastOffer = 0;         // the newest card that offers a ticket: the only solid one
+        this.refused = [];          // [{question, why}] PayAI may not answer in this case (D10)
+        this.used = null;           // {model, resId} the keyboard goes back to
     }
 
     bump() {
@@ -82,6 +92,18 @@ export class DeskCase {
     /** May this card still offer something to press? */
     live(card) {
         return Boolean(card && this.state.case && card.caseId === this.state.case.id);
+    }
+
+    /** What a card needs to know to draw itself (desk_cards.js). */
+    ui(lang) {
+        return { lang, busy: this.state.busy, live: (card) => this.live(card), solid: (card) => this.solid(card),
+                 ticket: (this.state.case && this.state.case.ticket) || "" };
+    }
+
+    /** One solid "Raise a ticket" at a time: the newest, and none at all once the
+     *  record has a ticket. */
+    solid(card) {
+        return this.live(card) && card.id === this.lastOffer && !this.state.case.ticket;
     }
 
     // -------------------------------------------------------------- the switch
@@ -143,10 +165,12 @@ export class DeskCase {
         this.end();
         this.state.hint = "";
         this.state.looking = `${model}:${resId}`;
+        this.used = { model, resId };
         const path = this.deps.path();
-        const [pictures, got] = await Promise.all([
+        const [pictures, got, ticket] = await Promise.all([
             this.deps.take(el),
             this.deps.call("rpc_look", [model, resId]).catch(() => null),
+            this._ticketOf(model, resId),
         ]);
         if (press !== this.press) {
             return null;            // another row was pressed since
@@ -155,7 +179,7 @@ export class DeskCase {
         if (!this.state.on) {
             return null;
         }
-        const card = this._card({ type: "look", model, resId, el, state: "error", title: "", factsLine: "",
+        const card = this._card({ type: "look", model, resId, state: "error", title: "", factsLine: "",
                                   questions: [], text: "", picture: "" });
         if (got && got.ok && got.case_id) {
             const subject = got.subject || {};
@@ -169,10 +193,12 @@ export class DeskCase {
             const row = pictures.find((p) => p.key === "picRecord");
             card.picture = row ? this.deps.links.make(row.blob) : "";
             this.shown = card;
-            this.state.case = { id: got.case_id, model, resId, title: card.title };
+            this.state.case = { id: got.case_id, model, resId, title: card.title, ticket };
         } else if (got && REFUSED.includes(got.state)) {
             card.state = got.state;
             card.text = text(got.text);
+        } else {
+            card.el = el;           // for "Try again" only: a kept row is a kept screen
         }
         this.bump();
         if (this.view) {
@@ -189,7 +215,12 @@ export class DeskCase {
             }
             this.shown = null;
         }
+        for (const card of this.cards.values()) {
+            card.el = null;
+        }
         this.pictures = [];
+        this.refused = [];
+        this.lastOffer = 0;
         this.state.busy = false;
         if (this.state.case) {
             this.state.case = null;
@@ -260,6 +291,9 @@ export class DeskCase {
         card.ticked = checks;
         card.stage = "done";
         card.last = "answer";
+        if (["setup", "unsure"].includes(answer.state)) {
+            this.lastOffer = card.id;
+        }
         if (this.live(card)) {
             this.state.busy = false;
             if (REFUSED.includes(answer.state)) {
@@ -272,7 +306,22 @@ export class DeskCase {
 
     /** The normal PayAI answer is on screen: one quiet line under it. */
     newStuck(caseId) {
-        return this._card({ type: "stuck", caseId, ticket: "" });
+        const card = this._card({ type: "stuck", caseId, ticket: "" });
+        this.lastOffer = card.id;
+        return card;
+    }
+
+    /** D10: PayAI's answer is not shown. The person gets the way to the support
+     *  team instead. `why`: "setup", or "unsure" when nobody can tell. */
+    refuse(question, why) {
+        const caseId = this.state.case.id;
+        const card = this._card({ type: "refused", caseId, why, later: false, ticket: "" });
+        card.last = "answer";
+        this.lastOffer = card.id;
+        this.refused.push({ question: text(question).trim(), why });
+        this._step(caseId, "unsolved");
+        this.bump();
+        return card;
     }
 
     // ------------------------------------------------------- what they said next
@@ -291,6 +340,9 @@ export class DeskCase {
         card.said = yes ? "yes" : "no";
         card.offer = !yes;
         card.last = "said";
+        if (!yes) {
+            this.lastOffer = card.id;
+        }
         const step = this._step(card.caseId, yes ? "solved" : "unsolved");
         if (yes) {
             this.end();
@@ -351,13 +403,24 @@ export class DeskCase {
         const seen = got && got.ok ? got : {};
         const lines = Array.isArray(seen.lines) ? seen.lines : [];
         const talk = [];
-        for (const line of lines) {
-            talk.push({ who: "user", text: text(line.question) });
-            talk.push({ who: "payai", text: text(line.headline) });
+        const said = [];
+        const add = (question, answer) => {
+            talk.push({ who: "user", text: question }, { who: "payai", text: answer });
+            if (answer) {
+                said.push(answer);
+            }
+        };
+        // What PayAI could not answer is not in the server's lines: the sentence
+        // the person saw is put back in its place.
+        const refused = this.refused.slice();
+        for (const got of lines) {
+            const asked = line(got.question);
+            const at = got.state === "other" && asked ? refused.findIndex((r) => line(r.question).startsWith(asked)) : -1;
+            add(text(got.question), at < 0 ? text(got.headline) : this.deps.words(refused.splice(at, 1)[0].why));
         }
-        const said = lines.map((line) => text(line.headline)).filter(Boolean);
+        refused.forEach((r) => add(r.question, this.deps.words(r.why)));
         return {
-            text: text(seen.question) || this._lastQuestion(caseId),
+            text: text(seen.question) || this._lastQuestion(caseId) || (this.refused[0] || {}).question || "",
             payai: {
                 case_id: caseId,
                 record: text((seen.subject || {}).title),
@@ -376,15 +439,46 @@ export class DeskCase {
     }
 
     _ticketMade(caseId, { reference, reply }) {
-        const step = this._step(caseId, "ticket", reference);
+        const number = ticketNo(reference);
+        const step = this._step(caseId, "ticket", number);
         if (this.state.case && this.state.case.id === caseId) {
+            this._keepTicket(this.state.case);
             this.end();
         }
-        const card = this._card({ type: "ticket", caseId, reference, reply });
+        const card = this._card({ type: "ticket", caseId, reference: number, reply });
         this.bump();
         if (this.view) {
             this.view.show(card);
         }
         return step;
+    }
+
+    // ------------------------------------------------ the ticket of a record
+    /** [["model:id", case id]], oldest first. */
+    _tickets() {
+        try {
+            const kept = JSON.parse(this.deps.store.get("tickets") || "[]");
+            return Array.isArray(kept) ? kept.filter((row) => Array.isArray(row) && Number(row[1]) > 0) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    _keepTicket({ id, model, resId }) {
+        const key = `${model}:${resId}`;
+        const kept = this._tickets().filter((row) => row[0] !== key);
+        kept.push([key, id]);
+        this.deps.store.set("tickets", JSON.stringify(kept.slice(-MOST_TICKETS)));
+    }
+
+    /** The number of the ticket this person raised for this record, or "". */
+    async _ticketOf(model, resId) {
+        const row = this._tickets().find((kept) => kept[0] === `${model}:${resId}`);
+        if (!row) {
+            return "";
+        }
+        const got = await this.deps.call("rpc_case", [Number(row[1])]).catch(() => null);
+        const about = (got && got.ok && got.subject) || {};
+        return about.model === model && Number(about.id) === Number(resId) ? ticketNo(got.ticket_ref) : "";
     }
 }

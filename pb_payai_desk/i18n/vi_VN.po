@@ -310,8 +310,8 @@ msgstr "Yêu cầu này đang ở đâu?"
 #. module: pb_payai_desk
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
-msgid "The status is “%s”. No approval request is linked to it."
-msgstr "Trạng thái là “%s”. Không có yêu cầu phê duyệt nào gắn với đơn này."
+msgid "The status is “%s”. This request did not go through the Approvals screen."
+msgstr "Trạng thái là “%s”. Đơn này không đi qua màn hình Phê duyệt."
 
 #. module: pb_payai_desk
 #. odoo-python
