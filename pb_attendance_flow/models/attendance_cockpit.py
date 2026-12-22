@@ -136,7 +136,19 @@ class PbAttendanceFlow(models.AbstractModel):
         total = len(shifts)
         if not total:
             return 0
-        late = len(shifts.filtered(lambda s: s.compliance_status in ('late', 'early_leave')))
+        # lateness after approved time off is the saved one, as in the queue
+        saved = self.env['pb.attendance.exception.engine']._saved_lateness(
+            shifts, after_leave_only=True)
+        grace = {c.id: self.env['pb.attendance.rule']._grace_for_company(c)[0]
+                 for c in shifts.browse(list(saved)).company_id}
+
+        def is_late(s):
+            if s.id in saved:
+                return (saved[s.id]['minutes'] > grace.get(s.company_id.id, 0)
+                        or s.compliance_status == 'early_leave')
+            return s.compliance_status in ('late', 'early_leave')
+
+        late = len(shifts.filtered(is_late))
         return round(100.0 * late / total)
 
     def _imports_this_month(self):

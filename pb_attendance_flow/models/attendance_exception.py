@@ -6,6 +6,9 @@ attendances, MINUS approved-trip days, MINUS validated-leave days, MINUS days
 before the employee's first contract day. It CONSUMES hr.shift.planning's own
 ``compliance_status`` (config-driven since Phase G) for late/early — it does not
 re-derive the tolerance math — and NEVER writes anything (safety rail 3).
+ATTREVIEW V4-A: when the attendance rules have counted a shift's lateness from
+the end of approved time off, that saved figure is the lateness here too
+(``_saved_lateness``).
 
 Batched like ``pb.young.worker.check_period``: one search per model over the
 whole cohort, folded in Python. All methods are ``@api.model``.
@@ -128,6 +131,40 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
         return full, parts
 
     @api.model
+    def _saved_lateness(self, shifts, after_leave_only=False):
+        """{shift id: {'minutes', 'due', 'arrived', 'after_leave'}}: the
+        lateness the attendance rules saved with a shift's clock hours, the
+        figure pay uses (ATTREVIEW V4-A). ``due`` and ``arrived`` are UTC.
+        ``after_leave`` means it is counted from the end of approved time off
+        and not from the start of the shift.
+
+        Read, never worked out: a closed day answers with the result it was
+        closed with. Soft-hook: empty without pb_attendance_policy."""
+        out = {}
+        if 'pb_policy_proof' not in self.env['hr.attendance']._fields:
+            return out
+
+        def utc(stamp):
+            return datetime.fromisoformat(stamp).astimezone(pytz.UTC).replace(tzinfo=None)
+
+        for shift in shifts.sudo():
+            att = shift.pb_attendance_id
+            raw = att.pb_policy_proof or ''
+            if not raw or (after_leave_only and '"leave_start"' not in raw):
+                continue
+            saved = att._pb_policy_values() or {}
+            if saved.get('late_minutes') is None or not saved.get('first'):
+                continue
+            due = saved.get('leave_start') or saved.get('afternoon_start')
+            out[shift.id] = {
+                'minutes': float(saved['late_minutes']),
+                'due': utc(due) if due else shift.start_datetime,
+                'arrived': utc(saved['first']),
+                'after_leave': bool(saved.get('leave_start')),
+            }
+        return out
+
+    @api.model
     def _holiday_map(self, employees, df, dt):
         """{emp_id: set(iso)} of the PAID public / company holidays of each
         person, exactly as pay reads them (`pb.clock.payroll._holidays`: their
@@ -205,13 +242,16 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
                        else self._holiday_map(employees, df, dt))
         first_contract = self._first_contract_day(emp_ids)
         Rule = self.env['pb.attendance.rule']
-        threshold_cache = {}  # company_id -> open_checkout_hours
+        threshold_cache = {}  # company_id -> (grace_in, grace_out, open_checkout_hours)
 
-        def open_hours(company):
+        def thresholds(company):
             cid = company.id if company else False
             if cid not in threshold_cache:
-                threshold_cache[cid] = Rule._grace_for_company(company)[2]
+                threshold_cache[cid] = Rule._grace_for_company(company)
             return threshold_cache[cid]
+
+        def open_hours(company):
+            return thresholds(company)[2]
 
         def excluded(emp_id, iso):
             return (iso in trip_map.get(emp_id, ())
@@ -273,6 +313,7 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
                       local_day(a.employee_id, a.check_in).isoformat())].append(a)
 
         emp_by_id = {e.id: e for e in employees}
+        after_leave = self._saved_lateness(shifts, after_leave_only=True)
         rows = []
 
         def add(emp, d, kind, detail, minutes=0, shift=None, punch=None):
@@ -308,10 +349,16 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
             if covered(emp.id, iso, shift.start_datetime) \
                     and covered(emp.id, iso, shift.end_datetime, closing=True):
                 continue
-            if status == 'absent':
+            saved = after_leave.get(shift.id)
+            if saved and saved['minutes'] > thresholds(shift.company_id)[0]:
+                add(emp, d, KIND_LATE,
+                    _("Checked in %(m)d min after the approved time off ended.",
+                      m=round(saved['minutes'])),
+                    minutes=saved['minutes'], shift=shift)
+            elif status == 'absent':
                 # a punch may exist but be unlinked to the shift — only a truly
                 # punchless day is a missing punch (never invent an absence)
-                if (emp.id, iso) in absent_map or iso in wait_map.get(emp.id, ()) \
+                if saved or (emp.id, iso) in absent_map or iso in wait_map.get(emp.id, ()) \
                         or waiting_covers(emp.id, iso, shift) \
                         or iso in holiday_map.get(emp.id, ()):
                     continue
@@ -320,7 +367,8 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
                         _("No punch against the published %s shift.",
                           shift.shift_template_id.code or _('scheduled')),
                         shift=shift)
-            elif status == 'late' and shift.actual_check_in and shift.start_datetime \
+            elif status == 'late' and not saved \
+                    and shift.actual_check_in and shift.start_datetime \
                     and not covered(emp.id, iso, shift.start_datetime):
                 mins = (shift.actual_check_in - shift.start_datetime).total_seconds() / 60.0
                 add(emp, d, KIND_LATE,

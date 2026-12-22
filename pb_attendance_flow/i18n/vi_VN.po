@@ -343,6 +343,12 @@ msgstr "Trả phòng"
 #. module: pb_attendance_flow
 #. odoo-python
 #: code:addons/pb_attendance_flow/models/attendance_exception.py:0
+msgid "Checked in %(m)d min after the approved time off ended."
+msgstr "Chấm công vào trễ %(m)d phút sau khi hết giờ nghỉ phép đã duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_exception.py:0
 msgid "Checked in %(m)d min after the shift start."
 msgstr "Đã kiểm tra %(m)d phút sau khi bắt đầu ca."
 

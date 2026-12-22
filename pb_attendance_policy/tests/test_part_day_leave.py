@@ -616,8 +616,7 @@ class TestPartDayRecalculation(PartDayLeaveCase):
         self.assertEqual((item.state, self._late(row)), ('done', 20))
 
 
-@tagged('post_install', '-at_install', 'attreview_v3d')
-class TestPartDayPay(PartDayLeaveCase):
+class PartDayPayCase(PartDayLeaveCase):
 
     def setUp(self):
         super().setUp()
@@ -641,6 +640,10 @@ class TestPartDayPay(PartDayLeaveCase):
         for key, value in more.items():
             self.assertAlmostEqual(facts[key], value, msg=key)
         return facts
+
+
+@tagged('post_install', '-at_install', 'attreview_v3d')
+class TestPartDayPay(PartDayPayCase):
 
     def test_a_morning_worked_and_paid_afternoon_leave(self):
         self._clocked('08:00', '12:00')

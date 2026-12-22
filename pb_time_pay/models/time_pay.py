@@ -21,6 +21,14 @@ A day with neither is a rest day: everything worked is overtime, and nobody can
 be late for it. A company public holiday (a company closure, finding 4) is the
 same, and its overtime is public-holiday overtime.
 
+WHEN PART OF THE DAY IS APPROVED TIME OFF (ATTREVIEW V4-A)
+---------------------------------------------------------
+Lateness is then the one the attendance rules saved with the shift (counted
+from the end of the time off when that covers the start of the shift), so the
+Close and the clock pay figures say the same minutes. It is read, never worked
+out here. A day without a saved result, or whose result does not know the time
+off, has no lateness row.
+
 WHICH PUNCHES COUNT
 -------------------
 Real ones: the clock machine, the employee's own clock-in page, a correction or
@@ -266,11 +274,37 @@ class PbTimePay(models.AbstractModel):
             if cur is None:
                 out[key] = {'basis': 'shift', 'start': shift.start_datetime,
                             'end': shift.end_datetime,
-                            'hours': shift.planned_hours or 0.0}
+                            'hours': shift.planned_hours or 0.0,
+                            'shifts': shift}
             else:
                 cur['start'] = min(cur['start'], shift.start_datetime)
                 cur['end'] = max(cur['end'], shift.end_datetime)
                 cur['hours'] += shift.planned_hours or 0.0
+                cur['shifts'] |= shift
+        return out
+
+    @api.model
+    def _saved_late(self, windows, leave_parts):
+        """{(emp_id, local date): saved lateness} for the days with approved
+        part-day time off, of the first shift that has a result. See
+        ``pb.attendance.exception.engine._saved_lateness``.
+
+        A result that does not know the time off (it was approved after the
+        day was worked out) is left out: an open day is worked out again soon,
+        a closed one keeps what it had."""
+        Engine = self.env['pb.attendance.exception.engine']
+        shifts = self.env['hr.shift.planning'].sudo().union(
+            *[w['shifts'] for w in windows.values()])
+        on_leave = shifts.filtered(
+            lambda s: (s.employee_id.id, s.date.isoformat()) in leave_parts)
+        saved = Engine._saved_lateness(shifts - on_leave, after_leave_only=True)
+        saved.update(Engine._saved_lateness(on_leave))
+        out = {}
+        for shift in shifts.sorted(lambda s: (s.start_datetime, s.id)):
+            row = saved.get(shift.id)
+            if not row or (not row['after_leave'] and shift._pb_leave_start_now()):
+                continue
+            out.setdefault((shift.employee_id.id, shift.date), row)
         return out
 
     @api.model
@@ -393,6 +427,7 @@ class PbTimePay(models.AbstractModel):
             leave_parts = Engine._leave_parts(emps.ids, d_from, d_to)
         except Exception:                                   # noqa: BLE001
             leave_parts = {}
+        saved_late = self._saved_late(shifts, leave_parts)
         first_contract = Engine._first_contract_day(emps.ids)
         Rule = self.env['pb.attendance.rule']
         rules, configs, tz_cache = {}, {}, {}
@@ -423,7 +458,8 @@ class PbTimePay(models.AbstractModel):
                         or iso in leave_map.get(emp.id, ()):
                     continue
                 atts = punches.get((emp.id, cur)) or []
-                if not atts:
+                saved = saved_late.get((emp.id, cur))
+                if not atts and not saved:
                     continue
                 if any((a.pb_entry_source or '') in TYPED_SOURCES
                        for a in atts):
@@ -437,11 +473,17 @@ class PbTimePay(models.AbstractModel):
                 still_open = len(closed) != len(atts)
 
                 # ---------------------------------------------- lateness
-                if window and not holiday \
+                if saved and not holiday and saved['minutes'] > g_in:
+                    late.append(dict(
+                        self._late_row(emp, cur, 'late', int(saved['minutes']),
+                                       dict(window, start=saved['due']),
+                                       saved['arrived']),
+                        after_leave=saved['after_leave'], part_leave=True))
+                if atts and window and not holiday \
                         and (emp.id, iso) not in leave_parts:
                     first_in = min(a.check_in for a in atts if a.check_in)
                     mins = (first_in - window['start']).total_seconds() / 60.0
-                    if mins > g_in:
+                    if mins > g_in and not saved:
                         late.append(self._late_row(
                             emp, cur, 'late', int(mins), window,
                             first_in))
@@ -699,8 +741,13 @@ class PbTimePay(models.AbstractModel):
                 stored[row._key()] = row
         # TIMEOFF2 P6: a day already paid as public-holiday overtime stays a
         # holiday for lateness too (nobody is late on a holiday).
+        # ATTREVIEW V4-A: a day closed before part-day time off had lateness
+        # rows gains none now; it shows again when the day is reopened.
         live = {r['key']: r for r in late
-                if (r['employee_id'], r['date']) not in settled_holiday}
+                if (r['employee_id'], r['date']) not in settled_holiday
+                and not (r.get('part_leave') and not r['after_leave']
+                         and r['key'] not in stored
+                         and fields.Date.to_date(r['date']) in locked)}
         late_rows = []
         for key in sorted(set(live) | set(stored)):
             r = live.get(key)
