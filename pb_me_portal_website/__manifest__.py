@@ -28,7 +28,7 @@ bar shows the tenant's own logo (website logo if changed, else the company
 logo, else the company name — never the stock placeholder), the language
 switch and the account menu.
 """,
-    'version': '19.0.1.2.1',
+    'version': '19.0.1.3.1',
     'category': 'Hidden/Tools',
     'author': 'Payobook',
     'license': 'LGPL-3',
@@ -36,12 +36,15 @@ switch and the account menu.
     'data': [
         'views/frontend_backend_nav.xml',
         'views/pbme_chrome.xml',
+        'views/phone_app.xml',
     ],
     'assets': {
         'web.assets_frontend': [
             'pb_me_portal_website/static/src/scss/pbme_topbar.scss',
             'pb_me_portal_website/static/src/scss/pbme_appbar.scss',
             'pb_me_portal_website/static/src/interactions/appbar.js',
+            'pb_me_portal_website/static/src/scss/phone_app.scss',
+            'pb_me_portal_website/static/src/interactions/phone_app.js',
         ],
     },
     'auto_install': True,

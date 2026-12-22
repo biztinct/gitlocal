@@ -26,6 +26,8 @@ halves). Two steps need a small server answer of their own, and they live here:
     time), so its gate (`_pb_can_setup` + the reader's own companies, checked in
     its `action_save`) is the gate here too.
 """
+import base64
+
 from odoo import api, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -56,6 +58,50 @@ CLAIMS_PAY_FIELDS = ('paid_by', 'allow_over')
 
 class PbSettingsInPlace(models.AbstractModel):
     _inherit = 'pb.settings'
+
+    # The employee website is optional. Keep its settings separate from the
+    # company editor's whitelist: only workspace administrators may save them.
+    def _phone_site(self):
+        if 'website' not in self.env or 'pbme_app_name' not in self.env['res.company']._fields:
+            return False
+        # Match the employee site's domain. Never accept website_id or the
+        # selected company from the caller's RPC context.
+        site = self.env['website'].with_context({}, allowed_company_ids=[]).get_current_website().sudo()
+        return site.with_company(site.company_id)
+
+    def _phone_app(self):
+        if not self._is_workspace_admin(self.env.user):
+            return False
+        site = self._phone_site()
+        if not site:
+            return False
+        company = site.company_id
+        multiple = company.with_context(active_test=False).search_count([], limit=2) > 1
+        return {
+            'name': company.pbme_app_name or '',
+            'preview': site._pbme_app_brand()['touch'],
+            'custom_icon': bool(company.pbme_app_icon),
+            'note': self.env._("This is used for %s, the company of your employee website.", company.name)
+                    if multiple else '',
+        }
+
+    @api.model
+    def save_phone_app(self, field, value):
+        self._require_system()  # Tenant administrator or system administrator.
+        site = self._phone_site()
+        if not site:
+            raise UserError(self.env._("The employee website is not available."))
+        if field == 'name' and isinstance(value, str):
+            changes = {'pbme_app_name': value.strip() or False}
+        elif field == 'icon':
+            picture = self.env['pb.company.profile']._image('logo', value)
+            if picture and not base64.b64decode(picture).startswith((b'\x89PNG\r\n\x1a\n', b'\xff\xd8\xff')):
+                raise UserError(self.env._("Choose a PNG or JPG picture."))
+            changes = {'pbme_app_icon': picture}
+        else:
+            raise UserError(self.env._("Check the name and picture and try again."))
+        site.company_id.sudo().write(changes)
+        return self._phone_app()
 
     # ------------------------------------------------------------ Outgoing email
     def _email_guard(self):

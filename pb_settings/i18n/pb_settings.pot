@@ -6300,3 +6300,63 @@ msgstr ""
 #: code:addons/pb_settings/models/setting_source.py:0
 msgid "Manual change"
 msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Employee phone app"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Use the company logo"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Name under the icon"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Shown under the icon on the employee's phone. Leave empty to use the company name. Keep it short, about 12 letters."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Icon picture"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "A square picture, at least 512 by 512. Leave empty to use the company logo."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This is used for %s, the company of your employee website."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "The employee website is not available."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Choose a PNG or JPG picture."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Check the name and picture and try again."
+msgstr ""

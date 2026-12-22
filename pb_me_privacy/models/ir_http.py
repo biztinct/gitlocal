@@ -71,6 +71,11 @@ class IrHttp(models.AbstractModel):
             path = '/' + parts[2]
         if not _is_my_path(path) or path.startswith(OPEN_PREFIXES):
             return
+        # The website bridge is optional. Ask it about the original, exact
+        # asset path here, regardless of which module was loaded last.
+        public_asset = getattr(cls, '_pbme_public_asset', None)
+        if public_asset and public_asset(request.httprequest.path):
+            return
         stamp = request.env['ir.config_parameter'].sudo().get_param(
             STAMP_PARAM) or '0'
         key = '%s:%s' % (request.session.uid, stamp)

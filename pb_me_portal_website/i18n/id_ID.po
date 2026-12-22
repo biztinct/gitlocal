@@ -18,3 +18,144 @@ msgstr "%s menunggu"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
 msgid "Back"
 msgstr "Kembali"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,field_description:pb_me_portal_website.field_res_company__pbme_app_name
+msgid "Name under the icon"
+msgstr "Nama di bawah ikon"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,help:pb_me_portal_website.field_res_company__pbme_app_name
+msgid "Shown under the icon on the employee's phone. Leave empty to use the company name. Keep it short, about 12 letters."
+msgstr "Ditampilkan di bawah ikon di ponsel karyawan. Kosongkan untuk memakai nama perusahaan. Gunakan nama pendek, sekitar 12 huruf."
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,field_description:pb_me_portal_website.field_res_company__pbme_app_icon
+msgid "Icon picture"
+msgstr "Gambar ikon"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,help:pb_me_portal_website.field_res_company__pbme_app_icon
+msgid "A square picture, at least 512 by 512. Leave empty to use the company logo."
+msgstr "Gambar persegi, minimal 512 x 512 piksel. Kosongkan untuk memakai logo perusahaan."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Put on home screen"
+msgstr "Tambahkan ke layar utama"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Put %s on your home screen"
+msgstr "Tambahkan %s ke layar utama Anda"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "It opens like any other app. No address to type."
+msgstr "Buka seperti aplikasi lainnya. Tidak perlu mengetik alamat."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap the Share button at the bottom of the screen."
+msgstr "Ketuk tombol Bagikan di bagian bawah layar."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Scroll down and tap Add to Home Screen."
+msgstr "Gulir ke bawah dan ketuk Tambah ke Layar Utama."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Add at the top right."
+msgstr "Ketuk Tambah di kanan atas."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Using Chrome on your iPhone? The Share button is at the top, next to the address."
+msgstr "Memakai Chrome di iPhone? Tombol Bagikan ada di atas, di sebelah alamat."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Add to home screen"
+msgstr "Tambahkan ke layar utama"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "The button did nothing?"
+msgstr "Tombolnya tidak berfungsi?"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap the three dots at the top right."
+msgstr "Ketuk tiga titik di kanan atas."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Add to Home screen."
+msgstr "Ketuk Tambahkan ke layar utama."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Install."
+msgstr "Ketuk Instal."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Not now"
+msgstr "Nanti saja"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "I have added it"
+msgstr "Sudah saya tambahkan"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Take %s with you"
+msgstr "Bawa %s bersama Anda"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Point your phone's camera at this code to open it on your phone."
+msgstr "Arahkan kamera ponsel ke kode ini untuk membukanya di ponsel."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Code to open the employee pages on your phone"
+msgstr "Kode untuk membuka halaman karyawan di ponsel Anda"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Clock in"
+msgstr "Absen masuk"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Ask for leave"
+msgstr "Ajukan cuti"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Latest payslip"
+msgstr "Slip gaji terbaru"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "No internet"
+msgstr "Tidak ada internet"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "Check your signal and try again."
+msgstr "Periksa sinyal Anda dan coba lagi."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "Try again"
+msgstr "Coba lagi"

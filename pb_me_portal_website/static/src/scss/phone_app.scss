@@ -1,0 +1,58 @@
+.pbme-home .pbme-b.pbme-scan {
+    grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 16px;
+    padding: 14px 20px; overflow-wrap: anywhere;
+    img { flex: none; border-radius: 6px; outline: 1px solid var(--pbim-line); }
+    h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--pbim-ink); }
+    p { margin: 0; font-size: 13px; color: #5B6678; }
+}
+.pbme-social-me + .pbme-scan { margin-top: 14px; }
+
+body.pbme-install-open, body.pbme-install-open #wrapwrap { overflow: hidden; }
+.pbme-install {
+    @include pbim-root-vars;
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1060;
+    display: flex; align-items: flex-end; justify-content: center; background: rgba($pbim-ink, .45);
+    font: 14.5px/1.45 "Inter", sans-serif; color: var(--pbim-ink);
+    &[hidden], [hidden] { display: none !important; }
+    [role="dialog"] {
+        background: var(--pbim-surface); width: 100%; max-width: 540px; max-height: 92%;
+        overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+        border-radius: 22px 22px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+        &::before {
+            content: ""; display: block; width: 40px; height: 5px; background: var(--pbim-line);
+            border-radius: var(--pbim-pill); margin: 0 auto 14px;
+        }
+        &:focus { outline: none; }
+        &:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: -3px; }
+    }
+    .pbme-guide-heading { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+    img { border-radius: 11px; flex: none; }
+    h2 { color: inherit; font-size: 19px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+    p { color: #5B6678; margin: 0 0 12px; }
+    .pbme-fine { font-size: 12.5px; }
+    ol { list-style: none; counter-reset: step; padding: 0; margin: 0 0 12px; }
+    li {
+        display: flex; align-items: center; gap: 12px; padding: 10px 0; counter-increment: step;
+        + li { border-top: 1px solid var(--pbim-line); }
+        &::before {
+            content: counter(step); display: grid; place-items: center; flex: none;
+            width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 700;
+            color: var(--pbim-surface); background: var(--pbim-primary);
+        }
+    }
+    summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-weight: 600; }
+    .pbme-guide-buttons { display: flex; gap: 10px; margin-top: 6px; }
+    button {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; min-height: 50px; padding: 8px 12px; border-radius: var(--pbim-r);
+        font: inherit; font-weight: 700; font-size: 15.5px; color: var(--pbim-ink);
+        background: var(--pbim-surface); border: 1px solid var(--pbim-line);
+        &:hover { background: var(--pbim-soft); }
+        &.pbme-primary {
+            border: 0; background: var(--pbim-primary); color: var(--pbim-surface);
+            &:hover { background: var(--pbim-primary-hover); }
+            &:disabled { background: var(--pbim-primary-dark); cursor: wait; }
+        }
+    }
+    button:focus, summary:focus { outline: 3px solid var(--pbim-ink); outline-offset: 2px; }
+}

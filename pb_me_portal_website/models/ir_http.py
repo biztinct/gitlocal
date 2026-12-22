@@ -1,0 +1,37 @@
+from odoo import models
+from odoo.http import request
+
+
+_PUBLIC_ASSETS = frozenset({
+    '/my/app.webmanifest', '/my/app-sw.js', '/my/app-icon/180.png',
+    '/my/app-icon/192.png', '/my/app-icon/512.png', '/my/app-icon/maskable-512.png',
+})
+
+
+class IrHttp(models.AbstractModel):
+    _inherit = 'ir.http'
+
+    @classmethod
+    def _pbme_public_asset(cls, path):
+        if path in _PUBLIC_ASSETS:
+            return True
+        # Only the manifest and the worker have translated addresses.
+        code, _, tail = path.removeprefix('/').partition('/')
+        if tail not in ('my/app.webmanifest', 'my/app-sw.js'):
+            return False
+        site = request.env['website'].get_current_website().sudo()
+        return code in site.language_ids.mapped('url_code')
+
+    @classmethod
+    def _pb_first_password_door(cls, rule):
+        if not cls._pbme_public_asset(request.httprequest.path):
+            parent = getattr(super(), '_pb_first_password_door', None)
+            if parent:
+                return parent(rule)
+
+    @classmethod
+    def _pb_two_step_door(cls, rule):
+        if not cls._pbme_public_asset(request.httprequest.path):
+            parent = getattr(super(), '_pb_two_step_door', None)
+            if parent:
+                return parent(rule)

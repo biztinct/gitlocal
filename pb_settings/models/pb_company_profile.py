@@ -208,6 +208,8 @@ class PbCompanyProfile(models.AbstractModel):
         return {
             'is_system': self.env.user.has_group(SYSTEM_GROUP),
             'company': self._values(company),
+            'phone_app': 'pb.me.home' in self.env and self.env['pb.me.home'].optional(
+                'pb.settings', lambda settings: settings._phone_app()),
             # `unique` is what makes the browser fetch the picture again after
             # it has been replaced; without it the old logo sits in the cache
             # and the save looks as if it did nothing.

@@ -52,6 +52,20 @@
             <GsField label.translate="Logo" type="'image'" preview="logoPreview" accept="'image/png,image/jpeg,image/svg+xml,image/webp'"
                      line.translate="On payslips, letters and the sign-in page." saved="saved('logo')" error="error('logo')" busy="state.busy === 'logo'"
                      onCommit="(v) => this.saveCompany('logo', v)"/>
+            <section t-if="state.data.phoneApp" class="pbsf-phone-app">
+              <h3 class="pbgs-lab">Employee phone app</h3>
+              <GsField label.translate="Name under the icon" value="state.data.phoneApp.name"
+                       line.translate="Shown under the icon on the employee's phone. Leave empty to use the company name. Keep it short, about 12 letters."
+                       saved="saved('phone_name')" error="error('phone_name')" busy="state.busy === 'phone_name'"
+                       onCommit="(v) => this.savePhoneApp('name', v)"/>
+              <GsField label.translate="Icon picture" type="'image'" preview="state.data.phoneApp.preview"
+                       accept="'image/png,image/jpeg'" line.translate="A square picture, at least 512 by 512. Leave empty to use the company logo."
+                       saved="saved('phone_icon')" error="error('phone_icon')" busy="state.busy === 'phone_icon'"
+                       onCommit="(v) => this.savePhoneApp('icon', v)"/>
+              <button t-if="state.data.phoneApp.custom_icon" type="button" class="pbgs-link"
+                      t-att-disabled="state.busy === 'phone_icon'" t-on-click="() => this.savePhoneApp('icon', false)">Use the company logo</button>
+              <span t-if="state.data.phoneApp.note" class="pbsf-muted" t-esc="state.data.phoneApp.note"/>
+            </section>
           </t>
           <t t-else="" t-call="pb_settings.SettingsInPlace.skeleton"/>
         </t>

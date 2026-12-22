@@ -144,3 +144,87 @@ msgstr "Bagaimana cuti diatur?"
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Kinds, who approves, allowance and holidays — one page."
 msgstr "Jenis cuti, siapa yang menyetujui, jatah dan hari libur — satu halaman."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Employee phone app"
+msgstr "Aplikasi ponsel karyawan"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Use the company logo"
+msgstr "Gunakan logo perusahaan"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Name under the icon"
+msgstr "Nama di bawah ikon"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Shown under the icon on the employee's phone. Leave empty to use the company name. Keep it short, about 12 letters."
+msgstr "Ditampilkan di bawah ikon di ponsel karyawan. Kosongkan untuk memakai nama perusahaan. Gunakan nama pendek, sekitar 12 huruf."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Icon picture"
+msgstr "Gambar ikon"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "A square picture, at least 512 by 512. Leave empty to use the company logo."
+msgstr "Gambar persegi, minimal 512 x 512 piksel. Kosongkan untuk memakai logo perusahaan."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This is used for %s, the company of your employee website."
+msgstr "Nama dan gambar ini digunakan untuk %s, perusahaan pemilik situs karyawan Anda."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "The employee website is not available."
+msgstr "Situs karyawan tidak tersedia."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Choose a PNG or JPG picture."
+msgstr "Pilih gambar PNG atau JPG."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Check the name and picture and try again."
+msgstr "Periksa nama dan gambar, lalu coba lagi."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "Only an administrator can change this."
+msgstr "Hanya administrator yang dapat mengubah ini."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "That file is not a picture we can read."
+msgstr "Gambar dalam berkas ini tidak dapat dibaca."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "That picture is too big. Please use one under 4 MB."
+msgstr "Gambar terlalu besar. Gunakan gambar di bawah 4 MB."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "The logo has to be a picture file."
+msgstr "Logo harus berupa berkas gambar."

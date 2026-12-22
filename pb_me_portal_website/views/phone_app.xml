@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="app_head" name="Employee phone app">
+        <!-- Training publishes its own manifest. Never intercept its install event. -->
+        <t t-if="not pbme_app['training']">
+            <link id="pbme-manifest" rel="manifest" t-attf-href="#{pbme_app['scope']}/app.webmanifest" data-no-post-process="1"/>
+            <script type="text/javascript">
+                // Chrome can offer installation before the lazy interactions have started.
+                if (/Android/i.test(navigator.userAgent)) {
+                    window.addEventListener("beforeinstallprompt", function (event) {
+                        event.preventDefault();
+                        document.getElementById("pbme-manifest").installPrompt = event;
+                    });
+                }
+            </script>
+            <meta name="theme-color" content="#5A4BB0"/>
+            <meta name="mobile-web-app-capable" content="yes"/>
+            <meta name="apple-mobile-web-app-capable" content="yes"/>
+            <meta name="apple-mobile-web-app-title" t-att-content="pbme_app['name']"/>
+            <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+            <link rel="apple-touch-icon" t-att-href="pbme_app['touch']" data-no-post-process="1"/>
+        </t>
+    </template>
+
+    <template id="app_more" inherit_id="pb_me_portal.pbme_more_rows" name="Employee phone app">
+        <xpath expr="//section[hasclass('pbme-app-links')]//a[@href='/my/security']" position="before">
+            <!-- Stay in the existing More search. Its filter owns the hidden attribute. -->
+            <a role="button" tabindex="0" aria-haspopup="dialog" aria-controls="pbme-guide"
+               class="pbme-install-link d-none">
+                <span class="pbme-badge pbme-badge--indigo">
+                    <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'home'"/></t>
+                </span>
+                <span><t>Put on home screen</t></span>
+                <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
+            </a>
+        </xpath>
+    </template>
+
+    <template id="install_guide" name="Employee phone app">
+        <div class="pbme-install" hidden="hidden" t-att-data-auto="pbme_app['home'] and '1'">
+            <section role="dialog" aria-modal="true" id="pbme-guide" aria-labelledby="pbme-guide-title" tabindex="-1">
+                <div class="pbme-guide-heading">
+                    <img width="42" height="42" t-att-src="pbme_app['touch']" alt="" data-no-post-process="1"/>
+                    <t t-set="guide_title" t-valuef.translate="Put %s on your home screen"/>
+                    <h2 id="pbme-guide-title" t-out="guide_title % pbme_app['name']"/>
+                </div>
+                <p>It opens like any other app. No address to type.</p>
+                <div data-apple="" hidden="hidden">
+                    <ol>
+                        <li>Tap the Share button at the bottom of the screen.</li>
+                        <li>Scroll down and tap Add to Home Screen.</li>
+                        <li>Tap Add at the top right.</li>
+                    </ol>
+                    <p class="pbme-fine">Using Chrome on your iPhone? The Share button is at the top, next to the address.</p>
+                </div>
+                <div data-android="" hidden="hidden">
+                    <button type="button" data-add="" class="pbme-primary" hidden="hidden">
+                        <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'plus'"/></t>
+                        <span><t>Add to home screen</t></span>
+                    </button>
+                    <details open="open">
+                        <summary hidden="hidden">The button did nothing?</summary>
+                        <ol>
+                            <li>Tap the three dots at the top right.</li>
+                            <li>Tap Add to Home screen.</li>
+                            <li>Tap Install.</li>
+                        </ol>
+                    </details>
+                </div>
+                <div class="pbme-guide-buttons">
+                    <button type="button" data-later="">Not now</button>
+                    <button type="button" data-done="" class="pbme-primary" hidden="hidden">I have added it</button>
+                </div>
+            </section>
+        </div>
+    </template>
+
+    <template id="app_scan" name="Employee phone app">
+        <t t-set="scan" t-value="website and website._pbme_app_scan()"/>
+        <section t-if="scan" class="pbme-b pbme-scan d-none d-md-flex" aria-labelledby="pbme-scan-title">
+            <img width="96" height="96" t-att-src="scan['picture']" t-att-data-home-url="scan['url']"
+                 alt="Code to open the employee pages on your phone" data-no-post-process="1"/>
+            <div>
+                <t t-set="scan_title" t-valuef.translate="Take %s with you"/>
+                <h2 id="pbme-scan-title" t-out="scan_title % scan['name']"/>
+                <p>Point your phone's camera at this code to open it on your phone.</p>
+            </div>
+        </section>
+    </template>
+
+    <template id="app_home" inherit_id="pb_me_portal.pbme_bento" name="Employee phone app">
+        <xpath expr="//div[@t-if='not pbme_feed']" position="inside">
+            <t t-call="pb_me_portal_website.app_scan"/>
+        </xpath>
+        <xpath expr="//section[hasclass('pbme-social-me')]" position="after">
+            <t t-if="pbme_feed" t-call="pb_me_portal_website.app_scan"/>
+        </xpath>
+    </template>
+</odoo>

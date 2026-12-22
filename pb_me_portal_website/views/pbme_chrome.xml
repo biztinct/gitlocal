@@ -23,7 +23,12 @@
             <attribute name="content"/>
             <attribute name="t-attf-content">width=device-width, initial-scale=1#{', viewport-fit=cover' if pbme_bare else ''}</attribute>
         </xpath>
+        <xpath expr="//meta[@name='viewport']" position="after">
+            <t t-set="pbme_app" t-value="pbme_bare and website._pbme_app_page()"/>
+            <t t-if="pbme_app" t-call="pb_me_portal_website.app_head"/>
+        </xpath>
         <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-att-data-pbme-scope">pbme_app and pbme_app['scope']</attribute>
             <attribute name="t-att-data-pbme-shell">pbme_bare and '1'</attribute>
         </xpath>
         <xpath expr="//header" position="before">
@@ -34,6 +39,7 @@
         </xpath>
         <xpath expr="//div[@id='wrapwrap']" position="inside">
             <t t-if="pbme_bare and pbme_shell and pbme_shell['tabs']" t-call="pb_me_portal_website.pbme_appbar"/>
+            <t t-if="pbme_app and (pbme_app['home'] or pbme_more)" t-call="pb_me_portal_website.install_guide"/>
         </xpath>
     </template>
 

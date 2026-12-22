@@ -38,3 +38,9 @@
 - T5 Local test database: build from `ts_s5_walk`, not `or8_walk` (an old approval module stops `or8_walk` loading); see P1_CHECK.
 - T6 Demo people in `ts_s5_walk` copies can have future-dated or stale open `hr.attendance` rows; `clock_toggle` then answers "changed" or "already". Use a person with no attendance rows for clock walks.
 - T7 After a punch from the Home the redirect goes to `/my?done=...` on purpose: `pb_me_portal/controllers/portal.py` `home()` swaps the template to `pbme_punch_return` so the wall's `/my` redirect does not fire. Do not change the target to `/my/home` (tried, breaks the message).
+| 22 Dec 18:25 | P2 build | Codex (other window, worktree mobileapp-p2, moved here) | gpt-6.3-astra high | P2_CHECK: send back | broken test base, privacy exemption, scope per language, tenant admin cannot set icon |
+| 22 Dec 23:05 | P2 fix round 1 | Codex session 01a29da4-e572-70e0-a3e9-897cad8a7da5 | gpt-6.3-astra high | P2_CHECK2: product code passes | touched pb_me_privacy, pb_settings |
+| 23 Dec 00:10 | P2 check 2 | new checker | Opus high | 490 tests, 1 new failure (test set-up line, fixed by orchestrator), 37 old | two follow-ups moved into P3: start address that pins the language, activity ping for the idle rule |
+- T9 A session restart kills background Codex runs: after a restart check `pgrep -fl codex` and the log size before waiting.
+- T10 Role membership groups are created on first use (`biz_access/models/role_assignments.py:260-264`): tests that need a role call `role._ensure_membership_group()` first.
+- T11 pb_settings has five translation tests that already fail on the base; pb_me_portal/pb_ess_workforce/pb_me_portal_website have 21 old failures on `ts_s5_walk` copies (wall installed). Compare against the lists in the CHECK files, not against zero.

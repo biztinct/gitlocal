@@ -5552,3 +5552,81 @@ msgstr "Biểu mẫu thiết lập"
 #: code:addons/pb_settings/models/setting_source.py:0
 msgid "Manual change"
 msgstr "Thay đổi thủ công"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Employee phone app"
+msgstr "Ứng dụng điện thoại cho nhân viên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Use the company logo"
+msgstr "Dùng logo công ty"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Name under the icon"
+msgstr "Tên dưới biểu tượng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Shown under the icon on the employee's phone. Leave empty to use the company name. Keep it short, about 12 letters."
+msgstr "Tên này hiện dưới biểu tượng trên điện thoại của nhân viên. Để trống để dùng tên công ty. Nên đặt tên ngắn, khoảng 12 chữ cái."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Icon picture"
+msgstr "Hình biểu tượng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "A square picture, at least 512 by 512. Leave empty to use the company logo."
+msgstr "Hình vuông, ít nhất 512 x 512 điểm ảnh. Để trống để dùng logo công ty."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This is used for %s, the company of your employee website."
+msgstr "Tên và hình này được dùng cho %s, công ty của trang web nhân viên."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "The employee website is not available."
+msgstr "Trang web nhân viên hiện không dùng được."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Choose a PNG or JPG picture."
+msgstr "Chọn hình PNG hoặc JPG."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Check the name and picture and try again."
+msgstr "Hãy kiểm tra tên và hình rồi thử lại."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "That file is not a picture we can read."
+msgstr "Không đọc được hình trong tệp này."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "That picture is too big. Please use one under 4 MB."
+msgstr "Hình quá lớn. Hãy chọn hình dưới 4 MB."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "The logo has to be a picture file."
+msgstr "Logo phải là tệp hình ảnh."

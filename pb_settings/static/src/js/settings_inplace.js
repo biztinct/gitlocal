@@ -1128,7 +1128,7 @@ export class SettingsInPlace extends Component {
         try {
             if (this.kind === "company") {
                 const p = await this.orm.call("pb.company.profile", "profile", []);
-                this.state.data = { ...p.company, logo_url: p.logo_url, has_logo: p.has_logo,
+                this.state.data = { ...p.company, logo_url: p.logo_url, has_logo: p.has_logo, phoneApp: p.phone_app,
                     vat_label: (p.labels && p.labels.vat) || _t("Tax number"), countries: p.countries || [] };
             } else if (this.kind === "demo") {
                 this.state.data = await this.orm.call("pb.settings", "demo_state", []);
@@ -1216,12 +1216,20 @@ export class SettingsInPlace extends Component {
         const apply = async (v) => {
             const answer = await this.orm.call("pb.company.profile", "save", [{ [field]: send(v) }]);
             const p = answer.profile;
-            Object.assign(this.state.data, p.company, { logo_url: p.logo_url, has_logo: p.has_logo,
+            Object.assign(this.state.data, p.company, { logo_url: p.logo_url, has_logo: p.has_logo, phoneApp: p.phone_app,
                 vat_label: (p.labels && p.labels.vat) || this.state.data.vat_label });
         };
         return this.change(field, () => apply(value), field === "logo" ? null : () => apply(before));
     }
     get logoPreview() { return this.state.data && this.state.data.has_logo ? this.state.data.logo_url : ""; }
+
+    savePhoneApp(field, value) {
+        const before = this.state.data.phoneApp.name;
+        const apply = async (v) => {
+            this.state.data.phoneApp = await this.orm.call("pb.settings", "save_phone_app", [field, v]);
+        };
+        return this.change("phone_" + field, () => apply(value), field === "name" ? () => apply(before) : null);
+    }
 
     // ------------------------------------------------------------ Branding, Zoho (section fields)
     saveSection(field, value, noUndo = false) {

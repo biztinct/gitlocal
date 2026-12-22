@@ -197,6 +197,17 @@
 // SETTINGSFLOW P6 — settings changed in place (fields, lists) and the quiet "More options" link.
 .pbim.pbgs.pbsf {
     .pbsf-inplace { gap: 14px; }
+    .pbsf-phone-app {
+        display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+        padding-top: 16px; border-top: 1px solid var(--pbgs-line); overflow-wrap: anywhere;
+        h3 { margin: 0; }
+        input[type="text"], label:has(input[type="file"]), button { min-height: 44px; }
+        button { justify-self: start; }
+        label:has(input[type="file"]) { max-width: 100%; white-space: normal; }
+        label:focus-within, button:focus-visible, input[type="text"]:focus-visible {
+            outline: 2px solid var(--pbgs-p); outline-offset: 2px;
+        }
+    }
     .pbsf-inplace--list { padding: 10px 12px 12px; }
     .pbsf-inline--email { gap: 14px; }
     .pbsf-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 16px; min-width: 0; }
