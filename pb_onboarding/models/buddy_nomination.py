@@ -99,9 +99,9 @@ class PbBuddyNomination(models.Model):
         """
         reasons, level = [], 'pass'
 
-        def note(bad, text):
+        def note(bad, text, *, rule=None):
             nonlocal level
-            reasons.append({'level': bad, 'text': text})
+            reasons.append({'level': bad, 'text': text, **({'rule': rule} if rule else {})})
             if bad == 'fail' or (bad == 'warn' and level == 'pass'):
                 level = bad
 
@@ -141,10 +141,10 @@ class PbBuddyNomination(models.Model):
         try:
             trial = candidate.sudo().trial_date_end
             if trial and trial >= date.today():
-                note('fail', _('They are still in their own trial period, '
-                               'until %s.', trial))
+                note('fail', _('They are still in their own probation period, '
+                               'until %s.', trial), rule='probation')
         except Exception:               # noqa: BLE001
-            note('warn', _('Their trial period could not be checked.'))
+            note('warn', _('Their probation period could not be checked.'), rule='probation')
 
         # ---- near enough to actually meet ----
         try:

@@ -73,7 +73,7 @@ class PbProbation(models.AbstractModel):
     def _require_write(self):
         if not self._can_write():
             raise AccessError(_(
-                "You can look at who is in their trial period, but running a "
+                "You can look at who is in their probation period, but running a "
                 "review is for the HR team. Ask them to make the change."))
         return True
 
@@ -248,9 +248,9 @@ class PbProbation(models.AbstractModel):
 
     def _pbf_sorts(self):
         return [
-            {'key': 'ends', 'label': _('Trial ends soonest first'),
+            {'key': 'ends', 'label': _('Probation ends soonest first'),
              'order': 'trial_date_end asc nulls last, name asc, id asc'},
-            {'key': 'ends_late', 'label': _('Trial ends latest first'),
+            {'key': 'ends_late', 'label': _('Probation ends latest first'),
              'order': 'trial_date_end desc nulls last, name asc, id asc'},
             {'key': 'name', 'label': _('Name, A to Z'), 'order': 'name asc, id asc'},
             {'key': 'newest', 'label': _('Newest joiners first'),
@@ -321,7 +321,7 @@ class PbProbation(models.AbstractModel):
         review, steps = rules['review'], rules['steps']
         return [
             # ---- pinned: when it ends, where the review is, which team
-            {'key': 'trial_ends', 'label': _('Trial period ends'), 'icon': 'calendarClock',
+            {'key': 'trial_ends', 'label': _('Probation period ends'), 'icon': 'calendarClock',
              'group': 'contract', 'type': 'date', 'path': 'trial_date_end',
              'presets': 'future', 'pinned': True, 'none_label': _('No end date')},
             {'key': 'stage', 'label': _('Review step'), 'icon': 'listChecks',
@@ -384,7 +384,7 @@ class PbProbation(models.AbstractModel):
                  {'value': 'later', 'label': _('Second round or later'), 'tone': 'amber',
                   'domain': rules['later']},
              ]},
-            {'key': 'trial', 'label': _('Trial status'), 'icon': 'hourglass',
+            {'key': 'trial', 'label': _('Probation status'), 'icon': 'hourglass',
              'group': 'contract', 'type': 'selection', 'path': 'pb_probation_state'},
             {'key': 'country', 'label': _('Country'), 'icon': 'globe',
              'group': 'people', 'type': 'many2one', 'path': 'country_id',
@@ -405,7 +405,7 @@ class PbProbation(models.AbstractModel):
     def _pbf_builtin_views(self):
         glance = self._pr_glance_filters()
         return [
-            {'key': 'all', 'label': _('All in trial'), 'icon': 'hourglass', 'filters': {}},
+            {'key': 'all', 'label': _('All on probation'), 'icon': 'hourglass', 'filters': {}},
             {'key': 'ending', 'label': _('Ending within 7 days'),
              'filters': glance['urgent']},
             {'key': 'verdict', 'label': _('Waiting on a decision'),
@@ -418,7 +418,7 @@ class PbProbation(models.AbstractModel):
     def pbf_layout(self):
         if not self._pr_may_list():
             # the board shows its own "looked after by the HR team" panel
-            return {'refused': _("Trial periods are looked after by the HR team.")}
+            return {'refused': _("The HR team manages probation periods.")}
         return super().pbf_layout()
 
     @api.model
@@ -507,7 +507,7 @@ class PbProbation(models.AbstractModel):
     # ------------------------------------------------------------ one person
     @api.model
     def get_person(self, employee_id):
-        """One trial period, whole — the drawer behind a row."""
+        """One probation period, whole — the drawer behind a row."""
         if not self._can_read():
             raise AccessError(_("This is looked after by the HR team."))
         emp = self.env['hr.employee'].browse(int(employee_id)).exists()
@@ -617,7 +617,7 @@ class PbProbation(models.AbstractModel):
         trial = self._safe(lambda: emp.sudo().trial_date_end, default=False)
         if trial:
             out.append({'date': str(trial), 'kind': 'end',
-                        'title': _('Trial period ends'), 'note': ''})
+                        'title': _('Probation period ends'), 'note': ''})
         out.sort(key=lambda e: e['date'] or '')
         return out
 

@@ -2,7 +2,7 @@
 import logging
 from datetime import date, timedelta
 
-from odoo import _, api, models
+from odoo import _, api, fields, models
 from odoo.fields import Domain
 from odoo.tools.translate import LazyTranslate
 
@@ -214,9 +214,9 @@ class PbContracts(models.AbstractModel):
              'none_label': _('No category')},
             {'key': 'wage', 'label': _('Monthly wage'), 'icon': 'banknote',
              'group': 'pay', 'type': 'number', 'path': 'wage', 'unit': 'money'},
-            {'key': 'trial', 'label': _('Trial period ends'), 'icon': 'hourglass',
+            {'key': 'trial', 'label': _('Probation period ends'), 'icon': 'hourglass',
              'group': 'dates', 'type': 'date', 'path': 'trial_date_end', 'presets': 'future',
-             'none_label': _('No trial period')},
+             'none_label': _('No probation period')},
             {'key': 'company', 'label': _('Company'), 'icon': 'landmark',
              'group': 'work', 'type': 'many2one', 'path': 'company_id'},
         ] + self._fillin_spec()
@@ -520,3 +520,10 @@ class PbContracts(models.AbstractModel):
         detail = self.get_contract_detail(contract_id)
         detail['error'] = err
         return detail
+
+
+class HrContract(models.Model):
+    _inherit = 'hr.contract'
+
+    trial_date_end = fields.Date(
+        string='End of probation period', help='When the probation period ends, if it applies.')

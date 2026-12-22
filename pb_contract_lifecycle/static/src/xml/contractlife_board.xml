@@ -581,7 +581,7 @@
         <div class="pbim-modal ctl-modal" t-on-click.stop="">
           <h2>What kind of employment is <t t-esc="state.typing.who"/> on?</h2>
           <p class="pbim-sub">This is what the headcount reports read, what the
-             trial-period rules read, and what decides whether somebody appears
+             probation rules read, and what decides whether somebody appears
              on this board at all. It is worth being right.</p>
           <div class="ctl-kinds">
             <button t-foreach="state.typing.options" t-as="op" t-key="op.id"

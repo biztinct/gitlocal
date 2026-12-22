@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Payobook Demo Data',
-    'version': '19.0.1.4.2',
+    'version': '19.0.1.4.3',
     'category': 'Human Resources',
     'summary': 'Load a small, complete, believable demo world — and take it out '
                'again without leaving a trace.',
@@ -12,7 +12,7 @@ Five people, named so nobody mistakes them for staff, each carrying ONE story
 end to end:
 
 * a joiner three days in, with a laptop being procured and a buddy assigned;
-* somebody whose trial period ends in a fortnight, with peer feedback running;
+* somebody whose probation period ends in a fortnight, with peer feedback running;
 * somebody on a performance plan, with objectives and check-ins;
 * a fixed-term contract that was not extended, with an exit and a laptop still
   to come back;

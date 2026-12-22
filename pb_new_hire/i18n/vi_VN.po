@@ -2120,7 +2120,7 @@ msgstr "Từ Tuyển dụng"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_pay.js:0
-msgid "From the %s trial period rule"
+msgid "From the %s probation period rule"
 msgstr "Theo quy định thời gian thử việc của %s"
 
 #. module: pb_new_hire
@@ -2193,7 +2193,7 @@ msgstr "Nhân sự"
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "HR opens the review from Trial periods."
+msgid "HR opens the review from Probation."
 msgstr "Bộ phận nhân sự mở buổi đánh giá từ Thời gian thử việc."
 
 #. module: pb_new_hire
@@ -3028,7 +3028,7 @@ msgstr "Chưa có nơi làm việc"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
-msgid "No trial"
+msgid "No probation"
 msgstr "Không thử việc"
 
 #. module: pb_new_hire
@@ -3036,19 +3036,19 @@ msgstr "Không thử việc"
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/static/src/js/step_role.js:0
-msgid "No trial period"
+msgid "No probation period"
 msgstr "Không có thời gian thử việc"
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_pay.js:0
-msgid "No trial period for %s"
+msgid "No probation period for %s"
 msgstr "Không có thời gian thử việc cho %s"
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
-msgid "No trial period rule for %(country)s."
+msgid "No probation period rule for %(country)s."
 msgstr "Chưa có quy định thời gian thử việc cho %(country)s."
 
 #. module: pb_new_hire
@@ -3581,7 +3581,7 @@ msgstr "Chọn một người để chuyển sang"
 msgid ""
 "Pick the team first. The manager, the site and the country of work are "
 "suggested from it, and they decide the pay scheme, the currency and the "
-"trial period."
+"probation period."
 msgstr "Hãy chọn nhóm trước. Quản lý, nơi làm việc và quốc gia làm việc sẽ được gợi ý từ nhóm, và chúng quyết định chương trình lương, tiền tệ và thời gian thử việc."
 
 #. module: pb_new_hire
@@ -4442,7 +4442,7 @@ msgstr "Hồ sơ nhân viên và hợp đồng đang hiệu lực đã sẵn sà
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
-msgid "The end of the trial period could not be set."
+msgid "The end of the probation period could not be set."
 msgstr "Không thể đặt ngày kết thúc thời gian thử việc."
 
 #. module: pb_new_hire
@@ -4714,13 +4714,13 @@ msgstr "Ba bước bắt buộc vẫn cần bạn hoàn tất"
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "The trial period ends on %s."
+msgid "The probation period ends on %s."
 msgstr "Thời gian thử việc kết thúc vào %s."
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "The trial period is set to end on %(day)s."
+msgid "The probation period is set to end on %(day)s."
 msgstr "Thời gian thử việc được đặt kết thúc vào %(day)s."
 
 #. module: pb_new_hire
@@ -4918,26 +4918,26 @@ msgstr "Hiện tại, bạn thêm chúng từ khung bên của nhân viên sau k
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
-msgid "Trial ends"
+msgid "Probation ends"
 msgstr "Kết thúc thử việc"
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Trial period"
+msgid "Probation period"
 msgstr "Thời gian thử việc"
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "Trial period ends"
+msgid "Probation period ends"
 msgstr "Thời gian thử việc kết thúc"
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "Trial period review opens"
+msgid "Probation period review opens"
 msgstr "Mở đánh giá thời gian thử việc"
 
 #. module: pb_new_hire
@@ -5746,7 +5746,7 @@ msgstr "chưa có nơi làm việc"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "no trial period"
+msgid "no probation period"
 msgstr "không có thời gian thử việc"
 
 #. module: pb_new_hire
@@ -5957,7 +5957,7 @@ msgstr "nhóm này"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "trial to %s"
+msgid "probation until %s"
 msgstr "thử việc đến %s"
 
 #. module: pb_new_hire
@@ -6428,7 +6428,7 @@ msgstr "Hãy chọn một Quốc gia làm việc có chương trình lương, ho
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid ""
 "Pick the country of work first. The teams and jobs there come first in their"
-" lists, and the pay scheme, currency, trial period, contract letter and "
+" lists, and the pay scheme, currency, probation period, contract letter and "
 "papers follow it. You can change the pay scheme here."
 msgstr "Hãy chọn quốc gia làm việc trước. Các nhóm và công việc ở đó được xếp đầu danh sách, còn chương trình lương, tiền tệ, thời gian thử việc, thư hợp đồng và giấy tờ đi theo quốc gia đó. Bạn có thể đổi chương trình lương tại đây."
 
@@ -6473,7 +6473,7 @@ msgstr "ngày đầu tiên của họ"
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid ""
 "Four things are enough to begin. The Country of work you pick next works out"
-" the pay scheme, the currency and the trial period for you."
+" the pay scheme, the currency and the probation period for you."
 msgstr "Chỉ cần bốn thông tin để bắt đầu. Quốc gia làm việc bạn chọn tiếp theo sẽ tự xác định chương trình lương, tiền tệ và thời gian thử việc cho bạn."
 
 #. module: pb_new_hire

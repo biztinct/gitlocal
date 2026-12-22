@@ -46,7 +46,7 @@ class PbJourneyCaseProbation(models.Model):
         return res
 
     def setup_probation(self):
-        """The trial end date and the training rows. Both idempotent."""
+        """The probation end date and the training rows. Both idempotent."""
         self.ensure_one()
         done = {}
         for name, fn in (('trial_end', self._set_trial_end),
@@ -72,7 +72,7 @@ class PbJourneyCaseProbation(models.Model):
             # a duration, and using it silently would put a date on a contract
             # nobody chose — so the journey says so and leaves the date alone.
             self.message_post(body=_(
-                "No probation policy covers this person yet, so no trial end "
+                "No probation policy covers this person yet, so no probation end "
                 "date was filled in. Add one and the next joiner is handled "
                 "automatically."))
             return False
@@ -92,7 +92,7 @@ class PbJourneyCaseProbation(models.Model):
         if not end:
             return False
         emp.pb_set_trial_end(end, note=_(
-            "The trial period runs for %(count)s from %(start)s under "
+            "The probation period runs for %(count)s from %(start)s under "
             "%(policy)s, so it ends on %(end)s.",
             count=counted(settings['duration_months'], _('month'),
                           _('months')),
@@ -100,7 +100,7 @@ class PbJourneyCaseProbation(models.Model):
             end=end))
         emp._pb_set_probation_state('in_probation')
         self.message_post(body=_(
-            "Their trial period ends on %s.", end))
+            "Their probation period ends on %s.", end))
         return end
 
     def _plan_training(self):
@@ -112,7 +112,7 @@ class PbJourneyCaseProbation(models.Model):
         made = self.env['pb.training.track'].ensure_for_employee(emp)
         if made:
             self.message_post(body=_(
-                "%s to finish before their trial period can be passed.",
+                "%s to finish before their probation period can be passed.",
                 counted(made, _('One course item'), _('course items'))))
         return made
 

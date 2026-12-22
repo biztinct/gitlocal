@@ -645,7 +645,7 @@ class PbNewHire(models.AbstractModel):
                     'policy_name': policy.name or '',
                 }
             elif not policy or policy.duration_months <= 0:
-                out['trial_none'] = _("No trial period rule for %(country)s.",
+                out['trial_none'] = _("No probation period rule for %(country)s.",
                                       country=self._country_label(code))
             out['letter'] = self._letter_info(code)     # P2: the Contract letter tile
             out['papers'] = self._papers_tile(code)     # P3a: the Papers needed tile

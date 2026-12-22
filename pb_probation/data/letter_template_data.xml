@@ -26,7 +26,7 @@
     <record id="letter_template_probation_extend" model="pb.letter.template">
         <field name="name">Probation extended</field>
         <field name="letter_type">probation_extend</field>
-        <field name="subject">Your trial period</field>
+        <field name="subject">Your probation period</field>
         <field name="sequence">21</field>
         <field name="company_id" eval="False"/>
         <field name="vault_category_id" ref="pb_employee_vault.cat_labor_contract"/>
@@ -35,7 +35,7 @@
                 <p>Dear ${employee_name},</p>
                 <p>
                     Following your probation review, we have decided to extend
-                    your trial period as <strong>${job_title}</strong> in
+                    your probation period as <strong>${job_title}</strong> in
                     ${department}. It now runs until
                     <strong>${new_trial_end}</strong>.
                 </p>
@@ -61,7 +61,7 @@
     <record id="letter_template_probation_fail" model="pb.letter.template">
         <field name="name">Probation not passed</field>
         <field name="letter_type">probation_fail</field>
-        <field name="subject">Your trial period</field>
+        <field name="subject">Your probation period</field>
         <field name="sequence">22</field>
         <field name="company_id" eval="False"/>
         <field name="vault_category_id" ref="pb_employee_vault.cat_labor_contract"/>
@@ -71,7 +71,7 @@
                 <p>
                     Following your probation review, we have decided not to
                     confirm your employment as <strong>${job_title}</strong> in
-                    ${department}. Your trial period ends on
+                    ${department}. Your probation period ends on
                     <strong>${trial_end}</strong>.
                 </p>
                 <p>

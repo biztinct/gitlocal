@@ -66,7 +66,7 @@ REVIEW_KIND_LABEL = dict(REVIEW_KINDS)
 
 VERDICTS = [
     ('pass', 'Confirm them'),
-    ('extend', 'Extend the trial'),
+    ('extend', 'Extend probation'),
     ('fail', 'Do not confirm'),
 ]
 VERDICT_LABEL = dict(VERDICTS)

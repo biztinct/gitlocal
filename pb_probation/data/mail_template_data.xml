@@ -18,14 +18,14 @@
         <field name="model_id" ref="model_pb_probation_review"/>
         <field name="email_from">{{ (user.email_formatted) }}</field>
         <field name="email_to">{{ object.manager_user_id.email or '' }}</field>
-        <field name="subject">{{ object.employee_id.name }}'s trial period ends soon — who should we ask?</field>
+        <field name="subject">{{ object.employee_id.name }}'s probation period ends soon — who should we ask?</field>
         <field name="auto_delete" eval="False"/>
         <field name="body_html" type="html">
             <div style="margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;">
                 <p>Hello,</p>
                 <p>
                     <strong><t t-out="object.employee_id.name or ''"/></strong>'s
-                    trial period ends on
+                    probation period ends on
                     <strong><t t-out="object.trial_end or ''"/></strong>, so it is
                     time to start their review.
                 </p>
@@ -65,7 +65,7 @@
                     closes at the end of today.
                 </p>
                 <p>
-                    It takes two minutes and it genuinely counts — their trial
+                    It takes two minutes and it genuinely counts — their probation
                     period ends on
                     <strong><t t-out="object.trial_end or ''"/></strong> and the
                     decision is made from what colleagues say.
@@ -132,7 +132,7 @@
                 <p>Hello,</p>
                 <p>
                     <strong><t t-out="object.employee_id.name or ''"/></strong>'s
-                    trial period has been decided.
+                    probation period has been decided.
                 </p>
                 <p t-if="object.verdict == 'pass'">
                     They are <strong>confirmed</strong>. The confirmation letter
@@ -140,7 +140,7 @@
                     them.
                 </p>
                 <p t-if="object.verdict == 'extend'">
-                    Their trial period has been <strong>extended</strong> and now
+                    Their probation period has been <strong>extended</strong> and now
                     ends on
                     <strong><t t-out="object.new_trial_end or ''"/></strong>. A
                     second review is already scheduled.
@@ -168,7 +168,7 @@
                 <p>
                     <strong><t t-out="object.employee_id.name or ''"/></strong>
                     has <strong>not been confirmed</strong> at the end of their
-                    trial period, which ends on
+                    probation period, which ends on
                     <strong><t t-out="object.trial_end or ''"/></strong>.
                 </p>
                 <p t-if="object.improvements" style="border-left:3px solid #E2E8F0; padding-left:12px; color:#4A5568;">

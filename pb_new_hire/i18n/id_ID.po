@@ -2120,7 +2120,7 @@ msgstr "Dari Rekrutmen"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_pay.js:0
-msgid "From the %s trial period rule"
+msgid "From the %s probation period rule"
 msgstr "Dari aturan masa percobaan %s"
 
 #. module: pb_new_hire
@@ -2193,7 +2193,7 @@ msgstr "SDM"
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "HR opens the review from Trial periods."
+msgid "HR opens the review from Probation."
 msgstr "HR membuka tinjauan dari Masa percobaan."
 
 #. module: pb_new_hire
@@ -3028,7 +3028,7 @@ msgstr "Belum ada lokasi kerja"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
-msgid "No trial"
+msgid "No probation"
 msgstr "Tanpa masa percobaan"
 
 #. module: pb_new_hire
@@ -3036,19 +3036,19 @@ msgstr "Tanpa masa percobaan"
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/static/src/js/step_role.js:0
-msgid "No trial period"
+msgid "No probation period"
 msgstr "Tanpa masa percobaan"
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_pay.js:0
-msgid "No trial period for %s"
+msgid "No probation period for %s"
 msgstr "Tidak ada masa percobaan untuk %s"
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
-msgid "No trial period rule for %(country)s."
+msgid "No probation period rule for %(country)s."
 msgstr "Tidak ada aturan masa percobaan untuk %(country)s."
 
 #. module: pb_new_hire
@@ -3581,7 +3581,7 @@ msgstr "Pilih satu untuk dibawa"
 msgid ""
 "Pick the team first. The manager, the site and the country of work are "
 "suggested from it, and they decide the pay scheme, the currency and the "
-"trial period."
+"probation period."
 msgstr "Pilih tim terlebih dahulu. Atasan, lokasi kerja, dan negara kerja disarankan dari tim, dan itu menentukan skema gaji, mata uang, dan masa percobaan."
 
 #. module: pb_new_hire
@@ -4442,7 +4442,7 @@ msgstr "Data karyawan dan kontrak berjalan sudah siap."
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
-msgid "The end of the trial period could not be set."
+msgid "The end of the probation period could not be set."
 msgstr "Akhir masa percobaan tidak dapat diatur."
 
 #. module: pb_new_hire
@@ -4714,13 +4714,13 @@ msgstr "Tiga langkah wajib masih perlu Anda selesaikan"
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "The trial period ends on %s."
+msgid "The probation period ends on %s."
 msgstr "Masa percobaan berakhir pada %s."
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "The trial period is set to end on %(day)s."
+msgid "The probation period is set to end on %(day)s."
 msgstr "Masa percobaan diatur berakhir pada %(day)s."
 
 #. module: pb_new_hire
@@ -4918,26 +4918,26 @@ msgstr "Untuk saat ini, tambahkan dari panel samping karyawan setelah persetujua
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
-msgid "Trial ends"
+msgid "Probation ends"
 msgstr "Masa percobaan berakhir"
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Trial period"
+msgid "Probation period"
 msgstr "Masa percobaan"
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "Trial period ends"
+msgid "Probation period ends"
 msgstr "Masa percobaan berakhir"
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "Trial period review opens"
+msgid "Probation period review opens"
 msgstr "Tinjauan masa percobaan dibuka"
 
 #. module: pb_new_hire
@@ -5746,7 +5746,7 @@ msgstr "tanpa lokasi"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "no trial period"
+msgid "no probation period"
 msgstr "tanpa masa percobaan"
 
 #. module: pb_new_hire
@@ -5957,7 +5957,7 @@ msgstr "tim ini"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "trial to %s"
+msgid "probation until %s"
 msgstr "masa percobaan sampai %s"
 
 #. module: pb_new_hire
@@ -6425,7 +6425,7 @@ msgstr "Pilih Negara kerja yang punya skema gaji, atau tambahkan satu di Pemetaa
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid ""
 "Pick the country of work first. The teams and jobs there come first in their"
-" lists, and the pay scheme, currency, trial period, contract letter and "
+" lists, and the pay scheme, currency, probation period, contract letter and "
 "papers follow it. You can change the pay scheme here."
 msgstr "Pilih negara kerja dulu. Tim dan jabatan di sana muncul lebih dulu di daftarnya, dan skema gaji, mata uang, masa percobaan, surat kontrak serta dokumen mengikutinya. Anda dapat mengubah skema gaji di sini."
 
@@ -6470,7 +6470,7 @@ msgstr "hari pertama mereka"
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid ""
 "Four things are enough to begin. The Country of work you pick next works out"
-" the pay scheme, the currency and the trial period for you."
+" the pay scheme, the currency and the probation period for you."
 msgstr "Empat hal sudah cukup untuk memulai. Negara kerja yang Anda pilih berikutnya akan menentukan skema gaji, mata uang, dan masa percobaan untuk Anda."
 
 #. module: pb_new_hire

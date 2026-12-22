@@ -992,13 +992,13 @@ msgstr "Hợp đồng hiện tại đến"
 #. module: pb_employee_vault
 #. odoo-python
 #: code:addons/pb_employee_vault/models/employee_details.py:0
-msgid "Trial period"
+msgid "Probation period"
 msgstr "Thời gian thử việc"
 
 #. module: pb_employee_vault
 #. odoo-python
 #: code:addons/pb_employee_vault/models/employee_details.py:0
-msgid "Trial period ends"
+msgid "Probation period ends"
 msgstr "Kết thúc thử việc"
 
 #. module: pb_employee_vault

@@ -68,7 +68,7 @@ export class StepCheck extends Component {
             const amount = head && !head.is_wage ? d.usual?.[head.code] ?? head.usual : d.wage;
             const wage = amount > 0 ? money(amount, api.currency) : _t("Pay from the pay scale");
             const kind = d.contract_kind === "fixed" ? _t("fixed term to %s", fmtDay(d.date_end)) : _t("permanent");
-            const trial = this.trialEnds ? _t("trial to %s", fmtDay(this.trialEnds)) : _t("no trial period");
+            const trial = this.trialEnds ? _t("probation until %s", fmtDay(this.trialEnds)) : _t("no probation period");
             const scheme = this.dec?.scheme ? _t("Paid by %s", this.dec.scheme.name) : _t("No pay scheme yet");
             const title = annual ? _t("%(wage)s a year, %(kind)s", { wage, kind })
                 : amount > 0 ? _t("%(wage)s a month, %(kind)s", { wage, kind }) : _t("%(wage)s, %(kind)s", { wage, kind });
@@ -217,7 +217,7 @@ export class StepCheck extends Component {
             out.push(rich(this.dec.pay_line));
         }
         if (this.trialEnds) {
-            out.push(rich(_t("The trial period is set to end on %(day)s."), { day: fmtDay(this.trialEnds, true) }));
+            out.push(rich(_t("The probation period is set to end on %(day)s."), { day: fmtDay(this.trialEnds, true) }));
         }
         for (const e of this.head) {
             out.push(rich(_t("%(when)s: %(what)s (%(who)s)."),

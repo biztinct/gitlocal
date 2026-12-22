@@ -88,10 +88,10 @@ CONTRACT_FIELD_KEYS = [
 CONTRACT_FIELD_LABELS = [
     _lt('Contract reference'),
     _lt('End date, or "no end date"'),
-    _lt('Trial period end date'),
+    _lt('Probation period end date'),
     _lt('Start date (22/11/2026 style)'),
     _lt('End date (22/11/2026 style)'),
-    _lt('Trial period end date (22/11/2026 style)'),
+    _lt('Probation period end date (22/11/2026 style)'),
     _lt("Today's date (22/11/2026 style)"),
     _lt('Working schedule'),
     _lt('Hours per week'),

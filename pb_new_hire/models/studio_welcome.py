@@ -575,11 +575,11 @@ class PbNewHireWelcome(models.AbstractModel):
         if trial:
             ends = fields.Date.to_date(trial['ends'])
             if ctx['review_auto']:
-                add('trial', ends - timedelta(days=ctx['lead_days']), _("Trial period review opens"),
-                    _("Manager"), _("The trial period ends on %s.", format_date(self.env, ends)), 950)
+                add('trial', ends - timedelta(days=ctx['lead_days']), _("Probation period review opens"),
+                    _("Manager"), _("The probation period ends on %s.", format_date(self.env, ends)), 950)
             else:
-                add('trial', ends, _("Trial period ends"), _("HR"),
-                    _("HR opens the review from Trial periods."), 950)
+                add('trial', ends, _("Probation period ends"), _("HR"),
+                    _("HR opens the review from Probation."), 950)
         out.sort(key=lambda e: (e['when'], e['order']))
         for e in out:
             e.pop('order')

@@ -91,7 +91,7 @@ class PbTrainingDelayApproval(models.Model):
                           'label': _('How late it already is')},
             'blocks_probation': {
                 'type': 'bool',
-                'label': _('Their trial period is waiting for it')},
+                'label': _('Required to pass probation')},
             'course': {'type': 'char', 'label': _('Which course')},
         }
 
@@ -121,7 +121,7 @@ class PbTrainingDelayApproval(models.Model):
              'value': DELAY_KIND_LABEL.get(self.reason_kind, '')},
         ]
         if assignment.counts_for_probation:
-            chips.append({'label': _('Trial period'),
+            chips.append({'label': _('Probation period'),
                           'value': _('waiting for this course')})
         return {'title': _('Asking for more time on a course'), 'columns': [],
                 'rows': [], 'chips': chips, 'note': self.note or ''}
@@ -137,7 +137,7 @@ class PbTrainingDelayApproval(models.Model):
                          'a course they have been put on. By default their '
                          'own manager. A business that wants the HR lead '
                          'asked as well — for a long extension, or when the '
-                         'trial period is waiting for the course — adds that '
+                         'probation period is waiting for the course — adds that '
                          'rung here.',
             model_name='pb.training.delay',
             role_keys=(),

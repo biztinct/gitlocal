@@ -22,13 +22,13 @@ MAIN_LANG = 'en_US'
 # follows a `_lt(...)` call inside the same brackets for a sentence.
 KIND_KEYS = ['joining', 'trial', 'contract', 'pay', 'job', 'leaving', 'certificates', 'other']
 KINDS = list(zip(KIND_KEYS, [
-    _lt('Joining'), _lt('Trial period'), _lt('Contract'), _lt('Pay'),
+    _lt('Joining'), _lt('Probation period'), _lt('Contract'), _lt('Pay'),
     _lt('Job changes'), _lt('Leaving'), _lt('Certificates'), _lt('Other'),
 ]))
 #: The same list for a selection field (labels must be plain text there;
 #: they are translated as selection labels).
 KIND_SELECTION = [
-    ('joining', 'Joining'), ('trial', 'Trial period'), ('contract', 'Contract'),
+    ('joining', 'Joining'), ('trial', 'Probation period'), ('contract', 'Contract'),
     ('pay', 'Pay'), ('job', 'Job changes'), ('leaving', 'Leaving'),
     ('certificates', 'Certificates'), ('other', 'Other'),
 ]
@@ -98,8 +98,8 @@ NEW_KEYS = tuple(k for k, _l, _g, _p in GENERIC_FIELDS if k not in BASE_KEYS)
 _PROBATION = [
     ('strengths', _lt('What went well'), False),
     ('improvements', _lt('What to improve'), False),
-    ('trial_end', _lt('Trial period end date'), False),
-    ('new_trial_end', _lt('New trial period end date'), False),
+    ('trial_end', _lt('Probation period end date'), False),
+    ('new_trial_end', _lt('New probation period end date'), False),
 ]
 _JOB = [
     ('effective_date', _lt('Effective date'), False),

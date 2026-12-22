@@ -182,7 +182,7 @@ DEFAULTS = {
 #: and what the chasing email says.
 ASSIGN_REASONS = [
     ('day_one', 'Day one'),
-    ('probation', 'Trial period'),
+    ('probation', 'Probation period'),
     ('compliance', 'Compliance'),
     ('adhoc', 'One-off'),
     ('leadership', 'Leadership programme'),

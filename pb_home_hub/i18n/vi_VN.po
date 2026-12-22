@@ -184,7 +184,7 @@ msgstr "đề xuất của bạn"
 #. module: pb_home_hub
 #. odoo-python
 #: code:addons/pb_home_hub/models/team_facade.py:0
-msgid "trial ends %(day)s"
+msgid "probation ends %(day)s"
 msgstr "hết thử việc %(day)s"
 
 #. module: pb_home_hub
@@ -449,7 +449,7 @@ msgstr "Thử việc"
 #. module: pb_home_hub
 #. odoo-javascript
 #: code:addons/pb_home_hub/static/src/xml/team_lens.xml:0
-msgid "No trial periods need you right now."
+msgid "No probation periods need you right now."
 msgstr "Hiện không có kỳ thử việc nào cần bạn."
 
 #. module: pb_home_hub
