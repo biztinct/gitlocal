@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Staff hold no access line on this model at all: they reach their own
+         cases through the `payai.desk` methods only. This rule is the second
+         lock, for the day somebody adds an access line. -->
+    <record id="rule_payai_desk_case_own" model="ir.rule">
+        <field name="name">PayAI Desk: own cases</field>
+        <field name="model_id" ref="model_payai_desk_case"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_payai_desk_case_system" model="ir.rule">
+        <field name="name">PayAI Desk: administrators read all</field>
+        <field name="model_id" ref="model_payai_desk_case"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

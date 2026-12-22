@@ -1904,3 +1904,125 @@ msgstr "Không thể tải biểu đồ của bạn. Chọn Làm mới để th�
 #: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:0
 msgid "Pinned charts"
 msgstr "Biểu đồ đã ghim"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_enabled
+msgid "Use PayAI Desk"
+msgstr "Dùng PayAI Desk"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "PayAI Desk"
+msgstr "PayAI Desk"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_enabled
+msgid "Staff can point at a record and ask why."
+msgstr "Nhân viên có thể chỉ vào một hồ sơ và hỏi vì sao."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_model
+msgid "Everyday model"
+msgstr "Mô hình dùng hằng ngày"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_hard_model
+msgid "Model for hard questions"
+msgstr "Mô hình cho câu hỏi khó"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_monthly_limit
+msgid "Questions per person per month"
+msgstr "Số câu hỏi mỗi người mỗi tháng"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Answers most questions. A low-cost model is enough."
+msgstr "Trả lời phần lớn câu hỏi. Mô hình chi phí thấp là đủ."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Used only when the everyday model is not sure. It may cost more."
+msgstr "Chỉ dùng khi mô hình hằng ngày chưa chắc. Có thể tốn chi phí hơn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "0 means no limit. After the limit, PayAI Desk still works without AI."
+msgstr "0 là không giới hạn. Khi hết lượt, PayAI Desk vẫn chạy mà không cần AI."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "None"
+msgstr "Không dùng"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Use the general model"
+msgstr "Dùng mô hình chung"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the PayAI Desk model names."
+msgstr "Kiểm tra lại tên mô hình của PayAI Desk."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the PayAI Desk settings."
+msgstr "Kiểm tra lại thiết lập PayAI Desk."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Enter a number of questions from 0 to 100,000."
+msgstr "Nhập số câu hỏi từ 0 đến 100.000."
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_model
+msgid "Answers most PayAI Desk questions."
+msgstr "Trả lời phần lớn câu hỏi của PayAI Desk."
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_hard_model
+msgid "Asked only when the everyday model is not sure. Leave blank to never use one."
+msgstr "Chỉ hỏi khi mô hình hằng ngày chưa chắc. Để trống nếu không muốn dùng."
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_monthly_limit
+msgid "0 means no limit."
+msgstr "0 là không giới hạn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Saved. PayAI Desk works without AI until you add an API key."
+msgstr "Đã lưu. PayAI Desk chạy không cần AI cho đến khi bạn thêm khóa API."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "You can save without a key. PayAI Desk still works, but without AI."
+msgstr "Bạn có thể lưu mà không cần khóa. PayAI Desk vẫn chạy, nhưng không có AI."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "PayAI Desk uses this company’s AI connection. Without one it still answers from its ready-made checks."
+msgstr "PayAI Desk dùng kết nối AI của công ty này. Nếu chưa có, PayAI Desk vẫn trả lời bằng các bước kiểm tra có sẵn."

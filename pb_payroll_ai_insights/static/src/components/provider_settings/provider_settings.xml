@@ -63,9 +63,10 @@
             <label t-elif="row.provider !== 'ollama'">
                 <span>API key</span>
                 <input type="password" name="key" aria-label="API key" autocomplete="new-password" maxlength="4096"
-                       t-att-required="!row.ready" pattern="[!-~]+" title="Paste the key without spaces."/>
+                       t-att-required="!row.ready and props.purpose !== 'insights'" pattern="[!-~]+" title="Paste the key without spaces."/>
                 <small t-if="row.ready">Leave blank to keep the saved key. Enter a new key to replace it.</small>
                 <small t-else="">Paste your provider’s key. It stays hidden after saving.</small>
+                <small t-if="!row.ready and props.purpose === 'insights'">You can save without a key. PayAI Desk still works, but without AI.</small>
             </label>
             <t t-if="row.provider === 'openai' and props.purpose === 'insights'">
                 <label>
@@ -110,6 +111,43 @@
                     <small>For reading files, notes and answers in Client set-up. Uses the same API key.</small>
                 </label>
             </t>
+            <fieldset t-if="props.purpose === 'insights'" class="payai-desk-group">
+                <legend>PayAI Desk</legend>
+                <label class="payai-desk-switch">
+                    <input type="checkbox" role="switch" name="desk_enabled" t-model="state.desk.enabled"/>
+                    <span>Use PayAI Desk</span>
+                    <small>Staff can point at a record and ask why.</small>
+                </label>
+                <t t-if="state.desk.enabled">
+                    <small>PayAI Desk uses this company’s AI connection. Without one it still answers from its ready-made checks.</small>
+                    <label>
+                        <span>Everyday model</span>
+                        <select t-if="row.provider === 'openai'" name="desk_model" t-model="state.desk.model">
+                            <option t-if="!row.desk.model" value="">Use the general model</option>
+                            <option t-foreach="deskModels(row.desk.model)" t-as="opt" t-key="opt[0]" t-att-value="opt[0]" t-esc="opt[1]"/>
+                        </select>
+                        <input t-else="" name="desk_model" maxlength="200" spellcheck="false"
+                               placeholder="Use the general model" t-model="state.desk.model"/>
+                        <small>Answers most questions. A low-cost model is enough.</small>
+                    </label>
+                    <label>
+                        <span>Model for hard questions</span>
+                        <select t-if="row.provider === 'openai'" name="desk_hard_model" t-model="state.desk.hard_model">
+                            <option value="">None</option>
+                            <option t-foreach="deskModels(row.desk.hard_model)" t-as="opt" t-key="opt[0]" t-att-value="opt[0]" t-esc="opt[1]"/>
+                        </select>
+                        <input t-else="" name="desk_hard_model" maxlength="200" spellcheck="false"
+                               placeholder="None" t-model="state.desk.hard_model"/>
+                        <small>Used only when the everyday model is not sure. It may cost more.</small>
+                    </label>
+                    <label>
+                        <span>Questions per person per month</span>
+                        <input type="number" name="desk_monthly_limit" min="0" max="100000" step="1"
+                               required="required" t-model="state.desk.limit"/>
+                        <small>0 means no limit. After the limit, PayAI Desk still works without AI.</small>
+                    </label>
+                </t>
+            </fieldset>
             <details>
                 <summary>Limits and response style</summary>
                 <div class="payai-limits">
