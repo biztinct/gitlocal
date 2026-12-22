@@ -204,7 +204,7 @@
               <span t-out="ic('x', 15)"/>
             </button>
           </div>
-          <div class="pbim-modal__body pbhd-form">
+          <div class="pbim-modal__body pbhd-form" t-key="form.batch ? form.batch.id : 'import'">
             <t t-if="!form.batch">
               <label class="pbhd-import-field">Company
                 <select class="pbhd-select" t-model="form.company_id" t-att-disabled="!!form.lines"
@@ -269,7 +269,7 @@
                 <t t-else="">
                   <div class="pbhd-row-info">
                     <b t-esc="row.name"/>
-                    <p><t t-esc="row.date"/><t t-if="row.date_to and row.date_to !== row.date"> – <t t-esc="row.date_to"/></t> · <t t-esc="row.kind"/></p>
+                    <p><t t-esc="row.date"/><t t-if="row.date_to and row.date_to !== row.date"> – <t t-esc="row.date_to"/></t> · <t t-if="row.kind === 'company'">Company holiday</t><t t-elif="row.kind === 'collective'">Collective leave</t><t t-else="">Public holiday</t></p>
                     <small t-if="row.issue" class="pbhd-import-issue" t-esc="row.issue"/>
                   </div>
                   <div class="pbhd-row-actions">

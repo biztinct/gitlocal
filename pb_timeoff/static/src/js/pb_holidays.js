@@ -312,10 +312,15 @@ export class PbHolidays extends Component {
     async prepareImport(useSource=false) {
         const form = this.state.importing; if (this.state.importBusy) return;
         this.state.importBusy = true;
-        try { form.batch = await this.orm.call(MODEL,"prepare_import",[Number(form.company_id),this.state.year,useSource ? "Supplied 2026 workbook · country sheets" : form.source,form.lines,useSource],{country: form.country || false}); form.batch.company_id = Number(form.company_id);
+        try {
+            const source = useSource ? "Supplied 2026 workbook · country sheets" : form.source;
+            form.batch = await this.orm.call(MODEL, "prepare_import",
+                [Number(form.company_id), this.state.year, source, form.lines, useSource],
+                {country: form.country || false});
+            form.batch.company_id = Number(form.company_id);
             form.expected = JSON.parse(JSON.stringify(form.batch.rows));
-            this.importRecount(); }
-        catch(e) { this.notif.add(this._err(e),{type:"danger"}); }
+            this.importRecount();
+        } catch(e) { this.notif.add(this._err(e),{type:"danger"}); }
         finally { this.state.importBusy = false; }
     }
     openBatch(batch) {
