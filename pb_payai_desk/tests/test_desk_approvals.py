@@ -5,7 +5,9 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import tagged
 
-from odoo.addons.biz_approval_workflow.tests.common import build, role_step
+from odoo.addons.biz_approval_workflow.tests.common import (
+    build, people_step, role_step, team_step,
+)
 
 from ..desk.registry import weekdays_since
 from .common import REQUEST, DeskCase, manager_step, strings
@@ -198,6 +200,79 @@ class TestDeskApprovals(DeskCase):
         answer = desk.rpc_ask(look['case_id'], 'Why is this still waiting?')
         self.assertEqual(answer['state'], 'answer')
         self.assertIn('10 weekdays', answer['headline'])
+
+    # ------------------------------------------------ nobody left to decide
+    HOLDER = 'This is waiting because the person it went to cannot approve yet.'
+
+    def assertHolderSetup(self, request, code, user=None):
+        user = user or self.preparer
+        self.env.invalidate_all()
+        found = self.findings(user, request)
+        self.assertIn(code, found)
+        for safe in ('waiting_for', 'waiting_long', 'not_your_turn', 'stand_in', 'moved'):
+            self.assertNotIn(safe, found)
+        for question in ('Why is this still waiting?', 'Who is this waiting for?', 'Hm?'):
+            answer = self.ask_desk(user, request, question)
+            self.assertEqual((answer['state'], answer['headline']), ('setup', self.HOLDER))
+            self.assertNotIn('facts', answer)
+        note = self.note(user, answer['case_id'])
+        self.assertNothingOf(note, answer)
+        self.assertEqual(self.desk(user).rpc_spot(REQUEST, [request.id]),
+                         {request.id: 'The person asked cannot approve yet.'})
+        return note
+
+    def test_the_holders_login_is_switched_off(self):
+        request = self.waiting()
+        self.bob.active = False
+        for days in (0, 19):                            # from the first day on
+            self.age(request, days)
+            note = self.assertHolderSetup(request, 'holder_login_off')
+        self.assertEqual(note['reason'], 'The login of Bob Approver is switched off, so this '
+                                         'step cannot be decided.')
+        self.assertIn({'label': "Bob Approver's login", 'value': 'Switched off'}, note['facts'])
+        self.assertIn('Weekdays waited', [f['label'] for f in note['facts']])
+        self.assertEqual(note['fix_steps'][0], 'If they should still approve, switch the login '
+                                               'of Bob Approver on. If not, do the next steps.')
+        self.assertEqual(note['where'], ["Bob Approver's login", 'Approvals: this request',
+                                         'Approvals: the approval path'])
+        self.bob.active = True
+        self.assertIn('waiting_long', self.findings(self.preparer, request))
+
+    def test_the_holder_has_no_login(self):
+        request = self.waiting()
+        self.env.flush_all()
+        self.env.cr.execute('UPDATE biz_approval_request_seat SET user_id = NULL, '
+                            'acting_user_id = NULL WHERE request_id = %s', [request.id])
+        note = self.assertHolderSetup(request, 'holder_no_login')
+        self.assertEqual(note['reason'],
+                         'Nobody with a login holds this step, so it cannot be decided.')
+
+    def test_a_stand_in_whose_login_is_switched_off(self):
+        today = fields.Date.context_today(self.env['res.users'])
+        self.env['biz.approval.delegation'].create({
+            'company_id': self.company.id, 'principal_user_id': self.alice.id,
+            'delegate_user_id': self.carol.id, 'date_from': today - timedelta(days=1),
+            'date_to': today + timedelta(days=7), 'reason': 'Annual leave'})
+        request = self.waiting(self.alice)
+        self.carol.active = False
+        self.assertIn('Carol Backup', self.assertHolderSetup(request, 'holder_login_off')['reason'])
+
+    def test_one_of_several_holders_is_switched_off(self):
+        """One yes is enough: the others can still decide. All must say yes: no."""
+        both = [self.bob.id, self.carol.id]
+        for name, step, dead in (('one', team_step('ok', both), False),
+                                 ('all', people_step('ok', both, kind='joint'), True)):
+            self.bob.active = True
+            self.env['biz.approval.binding'].search(
+                [('company_id', '=', self.company.id)]).write({'active': False})
+            self.route([step])
+            request = self.sent(name=name)
+            self.assertEqual(len(request.seat_ids), 2)
+            self.bob.active = False
+            self.env.invalidate_all()
+            found = self.findings(self.preparer, request)
+            self.assertEqual(('holder_login_off' in found, 'waiting_for' in found),
+                             (dead, not dead), name)
 
     def test_weekdays(self):
         friday = fields.Datetime.to_datetime('2031-01-03 10:00:00')

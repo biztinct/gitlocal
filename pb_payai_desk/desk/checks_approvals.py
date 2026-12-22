@@ -213,6 +213,36 @@ def _steps(ctx):
     return ctx.cache['steps']
 
 
+def _dead_steps(env, steps):
+    """{step id: the open seats nobody can use} for the ACTIVE steps that cannot
+    be decided any more: whoever holds them has a login that is switched off, or
+    no login at all. A step where one yes is enough goes on while one holder can
+    still sign in. A login this person may not read counts as working."""
+    steps = steps.filtered(lambda s: s.status == 'active')
+    if not steps:
+        return {}
+    seats = env['biz.approval.request.seat'].search(
+        [('step_id', 'in', steps.ids), ('status', '=', 'open')])
+    off = seats.acting_user_id._filtered_access('read').filtered(lambda u: not u.active)
+    out = {}
+    for step in steps:
+        held = seats.filtered(lambda s: s.step_id == step)
+        shut = held.filtered(lambda s: not s.acting_user_id or s.acting_user_id in off)
+        if shut == held or (shut and step.kind == 'joint'):
+            out[step.id] = shut
+    return out
+
+
+def _dead(ctx):
+    """The waiting step nobody can decide, as `_dead_steps` gives it; else None.
+    While there is one, no safe answer may name its holder as somebody who is
+    simply still deciding: `check_waiting_long` gives the set-up reason."""
+    if 'dead' not in ctx.cache:
+        found = _dead_steps(ctx.env, _steps(ctx)) if ctx.payload.get('state') == 'pending' else {}
+        ctx.cache['dead'] = next(iter(found.values()), None)
+    return ctx.cache['dead']
+
+
 def _manager_case(env, ref, cache):
     """Who the engine would ask as "their manager" today, and whether that
     person can be asked.
@@ -359,8 +389,9 @@ def check_state(env, record, ctx):
     got = None
     if state == 'pending' and p.get('waiting_for'):
         facts.append(fact(env._("Waiting for"), p['waiting_for']))
-        got = info('waiting_for', env._("Who is this waiting for?"),
-                   env._("This request is waiting for %s.", p['waiting_for']))
+        if _dead(ctx) is None:
+            got = info('waiting_for', env._("Who is this waiting for?"),
+                       env._("This request is waiting for %s.", p['waiting_for']))
     elif state in ('approved', 'applied', 'rejected', 'returned', 'cancelled'):
         action = {'rejected': 'reject', 'returned': 'return',
                   'cancelled': 'cancel'}.get(state, 'approve')
@@ -533,7 +564,7 @@ def check_manager_not_asked(env, record, ctx):
 @desk_check(REQUEST, 'stand_in', _lt("Checked who is standing in"))
 def check_stand_in(env, record, ctx):
     p = ctx.payload
-    if p.get('state') not in OPEN:
+    if p.get('state') not in OPEN or _dead(ctx) is not None:
         return None
     question = env._("Why is somebody else asked?")
     for step in p.get('steps') or []:
@@ -617,7 +648,7 @@ def check_cannot_approve(env, record, ctx):
                           "Nobody may approve their own request."),
                     [env._("Open the request and press “Move it to somebody else”.")],
                     [_request_place(env)])}
-    if not p.get('waiting_for'):
+    if not p.get('waiting_for') or _dead(ctx) is not None:
         return None
     return {'facts': [fact(env._("Waiting for"), p['waiting_for'])],
             'verdict': info(
@@ -626,16 +657,42 @@ def check_cannot_approve(env, record, ctx):
                       "approve it.", p['waiting_for']))}
 
 
+def _holder_cannot_decide(env, seats, facts):
+    """The step waits for a login that is switched off, or for nobody."""
+    off = [u.name or '' for u in seats.acting_user_id]
+    names = ', '.join(off)
+    move = env._("Open the request and press “Move it to somebody else”.")
+    later = env._("Choose somebody else for this step on the approval path too, so new "
+                  "requests do not stop here.")
+    places = [_request_place(env), env._("Approvals: the approval path")]
+    if off:
+        reason = env._("The login of %s is switched off, so this step cannot be decided.", names)
+        steps = [env._("If they should still approve, switch the login of %s on. If not, do the "
+                       "next steps.", names), move, later]
+        places.insert(0, env._("%s's login", names))
+        logins = [fact(env._("%s's login", name), env._("Switched off")) for name in off]
+    else:
+        reason = env._("Nobody with a login holds this step, so it cannot be decided.")
+        steps, logins = [move, later], [fact(env._("Whose step"), env._("Empty"))]
+    return {'facts': logins + facts, 'verdict': setup(
+        'holder_login_off' if off else 'holder_no_login', env._("Why is this still waiting?"),
+        env._("This is waiting because the person it went to cannot approve yet."),
+        reason, steps, places, problem=True)}
+
+
 @desk_check(REQUEST, 'waiting_long', _lt("Checked how long it has waited"))
 def check_waiting_long(env, record, ctx):
     if ctx.payload.get('state') != 'pending':
         return None
     step = _steps(ctx).filtered(lambda s: s.status == 'active')[:1]
     days = weekdays_since(step.activated_at) if step else 0
-    if not days:
+    dead = _dead(ctx)
+    if not days and dead is None:
         return None
     facts = [fact(env._("Waiting since"), ctx.when(step.activated_at)),
              fact(env._("Weekdays waited"), days)]
+    if dead is not None:
+        return _holder_cannot_decide(env, dead, facts)
     if days <= LONG_WAIT:
         return {'facts': facts}
     who = ctx.payload.get('waiting_for') or ''
@@ -662,10 +719,11 @@ def check_leave_state(env, record, ctx):
 
 
 # ===================================================================== dots
-def _visible(env, domain):
+def _visible(env, domain, enabled):
     """{request id: pointers} for the requests the approvals screen shows this
-    person — the same three queues and the same rule as `_open_request`
-    (`_scoped` is what `get_request` itself reads), asked once per queue."""
+    person, in companies where the Desk is on — the same three queues and the
+    same rule as `_open_request` (`_scoped` is what `get_request` itself reads),
+    asked once per queue."""
     Inbox, found = env['pb.approval.inbox'], {}
     for scope in SCOPES:
         try:
@@ -679,7 +737,8 @@ def _visible(env, domain):
             if ref['process_key'] in gate.ACCESS_PROCESS_KEYS \
                     or ref['res_model'] in gate.ACCESS_MODELS:
                 continue
-            found[row.id] = ref
+            if enabled(ref['company_id']):
+                found[row.id] = ref
     return found
 
 
@@ -710,7 +769,9 @@ def _notes(env, refs):
     if not refs:
         return {}
     by_request = {}
-    for step in env['biz.approval.request.step'].search([('request_id', 'in', list(refs))]):
+    every = env['biz.approval.request.step'].search([('request_id', 'in', list(refs))])
+    dead = _dead_steps(env, every)
+    for step in every:
         by_request.setdefault(step.request_id.id, []).append(step)
     out, paths, cache = {}, {}, {}
     _load_everybody(env, [r for r in refs.values() if r['state'] == 'pending'], cache)
@@ -718,6 +779,9 @@ def _notes(env, refs):
         steps = by_request.get(request_id, [])
         if ref['state'] == 'blocked':
             out[request_id] = env._("Stuck. Something needs setting up.")
+            continue
+        if ref['state'] == 'pending' and any(s.id in dead for s in steps):
+            out[request_id] = env._("The person asked cannot approve yet.")
             continue
         days = max([weekdays_since(s.activated_at) for s in steps if s.status == 'active'],
                    default=0)
@@ -742,16 +806,16 @@ def _notes(env, refs):
 
 
 @desk_spot(REQUEST)
-def spot_requests(env, ids, caller_uid):
-    return _notes(env, _visible(env, [('id', 'in', ids)]))
+def spot_requests(env, ids, caller_uid, enabled):
+    return _notes(env, _visible(env, [('id', 'in', ids)], enabled))
 
 
 @desk_spot('hr.leave')
-def spot_leaves(env, ids, caller_uid):
+def spot_leaves(env, ids, caller_uid, enabled):
     leaves = env['hr.leave'].browse(ids).exists()._filtered_access('read')
     if not leaves:
         return {}
-    refs = _visible(env, [('res_model', '=', 'hr.leave'), ('res_id', 'in', leaves.ids)])
+    refs = _visible(env, [('res_model', '=', 'hr.leave'), ('res_id', 'in', leaves.ids)], enabled)
     latest = {}
     for ref in refs.values():
         best = latest.get(ref['res_id'])

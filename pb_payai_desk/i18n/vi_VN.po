@@ -262,6 +262,42 @@ msgstr "Số ngày làm việc đã chờ"
 #. module: pb_payai_desk
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This is waiting because the person it went to cannot approve yet."
+msgstr "Yêu cầu này đang chờ vì người được giao chưa thể duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The person asked cannot approve yet."
+msgstr "Người được hỏi chưa thể duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The login of %s is switched off, so this step cannot be decided."
+msgstr "Tài khoản đăng nhập của %s đang tắt, nên không thể quyết định bước này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Nobody with a login holds this step, so it cannot be decided."
+msgstr "Không có ai có tài khoản đăng nhập giữ bước này, nên không thể quyết định."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "If they should still approve, switch the login of %s on. If not, do the next steps."
+msgstr "Nếu họ vẫn cần duyệt, hãy bật tài khoản đăng nhập của %s. Nếu không, hãy làm các bước tiếp theo."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Choose somebody else for this step on the approval path too, so new requests do not stop here."
+msgstr "Đồng thời chọn người khác cho bước này trên quy trình duyệt, để các yêu cầu mới không dừng ở đây."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Why is this still waiting?"
 msgstr "Vì sao yêu cầu này vẫn đang chờ?"
 
@@ -803,7 +839,7 @@ msgid "Asked by"
 msgstr "Người hỏi"
 
 #. module: pb_payai_desk
-#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__company_id:0
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__company_id:0 model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_usage__company_id:0
 msgid "Company"
 msgstr "Công ty"
 

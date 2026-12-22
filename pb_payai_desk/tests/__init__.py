@@ -5,3 +5,5 @@ from . import test_desk_leave
 from . import test_desk_ai
 from . import test_desk_case
 from . import test_desk_words
+from . import test_desk_company
+from . import test_desk_parallel

@@ -4,8 +4,8 @@
 
 WRITTEN BY THE SERVER ONLY. Staff hold no access line here: rows are made and
 read through `payai.desk`, which always looks them up by the caller's own id.
-The one `sudo()` and the counting SQL below are that bookkeeping and nothing
-else; no business record is ever read through them.
+The one `sudo()`, the row lock and the counting SQL below are that bookkeeping
+and nothing else; no business record is ever read through them.
 """
 import json
 import random
@@ -71,6 +71,14 @@ class PayaiDeskCase(models.Model):
         return self.sudo().search(
             [('id', '=', case_id), ('user_id', '=', uid or self.env.uid)], limit=1)
 
+    def _lock(self):
+        """Hold this case until the rpc ends. Questions on one case wait here for
+        each other; one that waited is run again by the server from the start,
+        BEFORE it has asked the AI anything. (`lock_for_update` does not wait.)"""
+        self.ensure_one()
+        self.env.cr.execute('SELECT id FROM payai_desk_case WHERE id = %s FOR UPDATE',
+                            [self.id], log_exceptions=False)
+
     def _count(self, usage):
         self.ensure_one()
         self.write({'ai_calls': self.ai_calls + 1,
@@ -93,10 +101,12 @@ class PayaiDeskUsage(models.Model):
 
     user_id = fields.Many2one('res.users', string='Person', required=True,
                               index=True, ondelete='cascade')
+    company_id = fields.Many2one('res.company', string='Company', required=True,
+                                 index=True, ondelete='cascade')
     month = fields.Char(string='Month', required=True)
     used = fields.Integer(string='AI questions')
 
-    _one_row = models.Constraint('UNIQUE(user_id, month)')
+    _one_row = models.Constraint('UNIQUE(user_id, company_id, month)')
 
     @api.model
     def _month(self):
@@ -108,11 +118,12 @@ class PayaiDeskUsage(models.Model):
 
     @api.model
     def _run(self, query, **params):
-        """One counting statement on the CALLER'S OWN row (S7), in its own short
-        transaction: the count is saved before the AI is called and every other
-        request sees it. The database locks that row, so questions asked at the
-        same moment are counted one after the other."""
-        params.update(uid=self.env.uid, month=self._month())
+        """One counting statement on the CALLER'S OWN row for the current company
+        (the record's: `payai.desk._in`), S7, in its own short transaction: the
+        count is saved before the AI is called and every other request sees it.
+        The database locks that row, so questions asked at the same moment are
+        counted one after the other."""
+        params.update(uid=self.env.uid, company=self.env.company.id, month=self._month())
         for attempt in range(TRIES):
             try:
                 with self.env.registry.cursor() as cr:
@@ -127,18 +138,20 @@ class PayaiDeskUsage(models.Model):
 
     @api.model
     def _used(self):
-        """AI calls the caller made this month."""
+        """AI calls the caller made this month, in this company."""
         return self._run("""
             SELECT used FROM payai_desk_usage
-             WHERE user_id = %(uid)s AND month = %(month)s""") or 0
+             WHERE user_id = %(uid)s AND company_id = %(company)s
+               AND month = %(month)s""") or 0
 
     @api.model
     def _reserve(self, limit):
         """Take one AI call BEFORE it is made: the new count, or None when the
         month is used up. The limit is hard, however many ask at once."""
         return self._run("""
-            INSERT INTO payai_desk_usage (user_id, month, used) VALUES (%(uid)s, %(month)s, 1)
-            ON CONFLICT (user_id, month) DO UPDATE SET used = payai_desk_usage.used + 1
+            INSERT INTO payai_desk_usage (user_id, company_id, month, used)
+                 VALUES (%(uid)s, %(company)s, %(month)s, 1)
+            ON CONFLICT (user_id, company_id, month) DO UPDATE SET used = payai_desk_usage.used + 1
                   WHERE %(limit)s = 0 OR payai_desk_usage.used < %(limit)s
             RETURNING used""", limit=limit)
 
@@ -147,4 +160,5 @@ class PayaiDeskUsage(models.Model):
         """The AI did not answer: the reserved call is not counted."""
         self._run("""
             UPDATE payai_desk_usage SET used = GREATEST(used - 1, 0)
-             WHERE user_id = %(uid)s AND month = %(month)s RETURNING used""")
+             WHERE user_id = %(uid)s AND company_id = %(company)s
+               AND month = %(month)s RETURNING used""")
