@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from abc import ABC, abstractmethod
+import copy
 import json
 import logging
 
@@ -74,6 +75,42 @@ class BaseAIProvider(ABC):
     def is_available(self):
         """Check if provider is available and configured."""
         return True
+
+    # --- One JSON answer, with its cost (PAYAI DESK P2) -------------------
+    def generate_json(self, messages, model=None, max_tokens=400):
+        """One short answer in JSON, and how many tokens it used.
+
+        Args:
+            messages (list): ``[{'role', 'content'}]`` — already redacted. The
+                caller asks for JSON in its own words.
+            model (str): use this model for this one call only.
+            max_tokens (int): the most the answer may use.
+
+        Returns:
+            dict ``{'text': str, 'tokens_in': int, 'tokens_out': int}``, plus
+            ``'tokens_cached'`` when the provider reports it. The text is NOT
+            parsed: the caller treats it as untrusted.
+        """
+        return self._json_result(
+            self._for_model(model).generate_chat(messages, max_tokens=max_tokens, temperature=0))
+
+    def _for_model(self, model):
+        """This provider, or a twin of it that speaks to another model."""
+        if not model or model == getattr(self, 'model', None):
+            return self
+        twin = copy.copy(self)
+        twin.model = model
+        return twin
+
+    @staticmethod
+    def _json_result(text, tokens_in=0, tokens_out=0, cached=None):
+        def number(value):
+            return value if isinstance(value, int) else 0
+        out = {'text': text or '', 'tokens_in': number(tokens_in),
+               'tokens_out': number(tokens_out)}
+        if isinstance(cached, int):
+            out['tokens_cached'] = cached
+        return out
 
     # --- Tool calling (PAYAI P1) -----------------------------------------
     def generate_tools(self, messages, tools, max_tokens=300, temperature=0.0):

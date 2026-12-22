@@ -38,6 +38,18 @@ class PayrollAIConfig(models.Model):
     onboarding_model = fields.Char(string='Client onboarding model',
                                    help='Leave blank to use the general model for client set-up.')
 
+    # PAYAI DESK P2 — the Desk's own settings. They live on the connection so one
+    # key serves both; the two models are used by the Desk only.
+    desk_enabled = fields.Boolean(string='Use PayAI Desk', default=True,
+                                  help='Staff can point at a record and ask why.')
+    desk_model = fields.Char(string='Everyday model', default='gpt-6-luna',
+                             help='Answers most PayAI Desk questions.')
+    desk_hard_model = fields.Char(string='Model for hard questions',
+                                  help='Asked only when the everyday model is not sure. '
+                                       'Leave blank to never use one.')
+    desk_monthly_limit = fields.Integer(string='Questions per person per month', default=100,
+                                        help='0 means no limit.')
+
     model_name = fields.Char(
         string='Model Name',
         default='gpt-6-luna',
@@ -126,6 +138,58 @@ class PayrollAIConfig(models.Model):
         return Cfg.browse()
 
     @api.model
+    def _desk_row(self):
+        """PAYAI DESK P2 — the one row that decides everything for the Desk.
+
+        This company's own insights row, even when it is switched off or has no
+        key: its word is final. Only a company with NO such row uses the
+        connection PayAI chat would use for this person (`get_active_config`),
+        with that row's Desk settings. A document-reading row never counts.
+        """
+        # sudo: settings are read for staff who hold no right on this model.
+        own = self.sudo().search(
+            [('purpose', '=', 'insights'), ('company_id', '=', self.env.company.id)],
+            order='is_active desc, write_date desc, id desc', limit=1)
+        return own or self.get_active_config().filtered(lambda r: r.purpose == 'insights')
+
+    @api.model
+    def _desk_connection(self):
+        """The connection the Desk may call: `_desk_row`, when it is switched on
+        and has a key. Otherwise an empty set, and the Desk works without AI."""
+        return self._desk_row().filtered(lambda r: r.is_active and r._settings_ready())
+
+    @api.model
+    def _desk_settings(self):
+        """What the Desk may do: `enabled`, `limit` and the two model names, all
+        from `_desk_row`. Never the key. Not callable from the browser. No row:
+        the checks work, and there is no AI (`_desk_connection` is empty)."""
+        row = self._desk_row()
+        if not row:
+            return {'enabled': True, 'limit': 100, 'model': '', 'hard_model': ''}
+        everyday, hard = row.desk_model or '', row.desk_hard_model or ''
+        if row.provider_type != 'openai':
+            # The default name of the field is an OpenAI one.
+            everyday, hard = ('' if name.startswith('gpt-') else name for name in (everyday, hard))
+        return {'enabled': row.desk_enabled, 'limit': max(row.desk_monthly_limit, 0),
+                'model': everyday or row.model_name or 'gpt-6-luna', 'hard_model': hard}
+
+    @api.model
+    def _desk_values(self, desk):
+        """Check the four Desk settings the screen sends."""
+        def name(value):
+            if (not isinstance(value, str) or len(value) > 200 or not value.isprintable()
+                    or any(c.isspace() for c in value.strip())):
+                raise UserError(_('Check the PayAI Desk model names.'))
+            return value.strip() or False
+        if not isinstance(desk, dict) or type(desk.get('enabled')) is not bool:
+            raise UserError(_('Check the PayAI Desk settings.'))
+        limit = desk.get('limit')
+        if type(limit) is not int or not 0 <= limit <= 100000:
+            raise UserError(_('Enter a number of questions from 0 to 100,000.'))
+        return {'desk_enabled': desk['enabled'], 'desk_model': name(desk.get('model')),
+                'desk_hard_model': name(desk.get('hard_model')), 'desk_monthly_limit': limit}
+
+    @api.model
     def get_config_for_purpose(self, purpose):
         """Resolve the active config for a purpose ('insights' | 'doc_ocr').
 
@@ -196,6 +260,13 @@ class PayrollAIConfig(models.Model):
             if editable:
                 if purpose == 'insights':
                     item['onboarding_model'] = row.onboarding_model or ''
+                    foreign = row.provider_type != 'openai'
+                    item['desk'] = {
+                        'enabled': row.desk_enabled, 'limit': row.desk_monthly_limit,
+                        **{key: '' if foreign and (value or '').startswith('gpt-')
+                           else value or ''
+                           for key, value in (('model', row.desk_model),
+                                              ('hard_model', row.desk_hard_model))}}
                 item.update(provider=row.provider_type, timeout=row.timeout,
                             max_tokens=row.max_tokens, temperature=row.temperature,
                             custom=bool(row.base_url), revision=row.write_date.isoformat())
@@ -204,7 +275,8 @@ class PayrollAIConfig(models.Model):
 
     @api.model
     def settings_save_provider(self, purpose, provider_id, revision, provider, model,
-                               timeout, max_tokens, temperature, key='', onboarding_model=None):
+                               timeout, max_tokens, temperature, key='', onboarding_model=None,
+                               desk=None):
         """Edit with the caller's rights. Never move a key to another endpoint."""
         providers = self._settings_providers(purpose)
         if not self.env.user.has_group('pb_payroll_ai_insights.group_payai_admin'):
@@ -232,6 +304,11 @@ class PayrollAIConfig(models.Model):
                     or any(c.isspace() for c in onboarding_model.strip())):
                 raise UserError(_('Check the client onboarding model name.'))
             vals['onboarding_model'] = onboarding_model.strip() or False
+        # The same for the PayAI Desk group: left out means left alone.
+        if desk is not None:
+            if purpose != 'insights':
+                raise UserError(_('Check the PayAI Desk settings.'))
+            vals.update(self._desk_values(desk))
         if key:
             vals['api_key'] = key
         if provider_id:
@@ -240,16 +317,30 @@ class PayrollAIConfig(models.Model):
                 raise UserError(_('The connection changed. Reload Settings before saving.'))
             if key and (row.base_url or provider == 'ollama'):
                 raise UserError(_('This connection cannot take a new key here.'))
-            if not key and not row._settings_ready():
+            # PayAI Desk works without AI, so its settings never wait for a key.
+            if not key and not row._settings_ready() and desk is None:
                 raise UserError(_('Add the API key first.'))
             self.browse(row.id).write(vals)
+            self._share_desk_values(providers, vals)
             return row.id
 
-        if matching or provider == 'ollama' or not key:
+        if matching or provider == 'ollama' or not (key or desk is not None):
             raise UserError(_('Choose an unused provider and add its API key.'))
         # New connections stay off until the administrator explicitly enables them.
-        return self.create(dict(vals, purpose=purpose, company_id=company.id,
-                                provider_type=provider, base_url=False, is_active=False)).id
+        new = self.create(dict(vals, purpose=purpose, company_id=company.id,
+                               provider_type=provider, base_url=False, is_active=False))
+        self._share_desk_values(providers, vals)
+        return new.id
+
+    @api.model
+    def _share_desk_values(self, providers, vals):
+        """On/off and the limit are one choice for the company, whichever of its
+        connections is in use: keep them the same on all of its own rows."""
+        shared = {k: vals[k] for k in ('desk_enabled', 'desk_monthly_limit') if k in vals}
+        if shared:
+            others = providers.filtered(lambda r: r.company_id == self.env.company and any(
+                r[k] != v for k, v in shared.items()))
+            self.browse(others.ids).write(shared)
 
     @api.model
     def settings_change_connection(self, purpose, provider_id, enabled):

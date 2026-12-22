@@ -58,6 +58,21 @@ class OllamaProvider(BaseAIProvider):
                 for m in messages]
         return self._chat(conv, max_tokens)
 
+    # ---------------------------------------------------------------- json
+    def generate_json(self, messages, model=None, max_tokens=400):
+        """PAYAI DESK P2 — one local call, with the counts kept."""
+        r = requests.post(
+            f"{self.base_url}/api/chat",
+            json={'model': model or self.model, 'stream': False, 'format': 'json',
+                  'messages': [{'role': m.get('role', 'user'), 'content': m.get('content', '')}
+                               for m in messages],
+                  'options': {'num_predict': max_tokens}},
+            timeout=self.timeout)
+        r.raise_for_status()
+        data = r.json()
+        return self._json_result((data.get('message') or {}).get('content', ''),
+                                 data.get('prompt_eval_count'), data.get('eval_count'))
+
     # -------------------------------------------------------------- vision
     def generate_vision(self, prompt, images, max_tokens=1500, **kwargs):
         # Ollama takes raw base64 strings in message['images'] (no data: prefix);

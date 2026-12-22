@@ -34,7 +34,7 @@ export class ProviderConnections extends Component {
         this.models = openAIModels;
         this.state = useState({
             rows: [], available: [], company: "", loading: true, error: "",
-            busy: null, feedback: {}, edit: null, saveError: "",
+            busy: null, feedback: {}, edit: null, saveError: "", desk: null,
         });
         onMounted(() => this.load());
     }
@@ -62,16 +62,28 @@ export class ProviderConnections extends Component {
             ? (value || "") : "custom";
         this.state.general = choice(row?.model);
         this.state.onboarding = choice(row?.onboarding_model);
+        const desk = row?.desk || { enabled: true, model: "", hard_model: "", limit: 100 };
+        this.state.desk = { ...desk, limit: String(desk.limit) };
         this.state.saveError = "";
         if (row) this.state.feedback[row.id] = "";
     }
 
+    // A saved model that is not on the list stays on offer, so saving never changes it.
+    deskModels(value) {
+        return !value || this.models.some(([id]) => id === value)
+            ? this.models : [...this.models, [value, value]];
+    }
+
     add(provider) {
+        // On/off and the limit are one choice for the company: start from what is saved.
+        const saved = this.state.rows.find(row => row.desk)?.desk;
         this.edit({
             id: 0, provider, name: this.providerName(provider), company: this.state.company,
             model: provider === "openai"
                 ? (this.props.purpose === "insights" ? "gpt-6-luna" : "gpt-4o-mini") : "",
             timeout: 120, max_tokens: 2000, temperature: 0.7,
+            desk: { enabled: saved?.enabled ?? true, limit: saved?.limit ?? 100,
+                    model: provider === "openai" ? "gpt-6-luna" : "", hard_model: "" },
         });
     }
 
@@ -79,6 +91,7 @@ export class ProviderConnections extends Component {
         if (this.state.busy !== null) return;
         const row = this.state.edit;
         const data = new FormData(ev.currentTarget);
+        const key = (data.get("key") || "").trim();
         this.state.busy = row.id;
         this.state.saveError = "";
         try {
@@ -86,10 +99,17 @@ export class ProviderConnections extends Component {
                 this.props.purpose, row.id, row.revision || "", row.provider,
                 data.get("custom_general") ?? data.get("model"),
                 Number(data.get("timeout")), Number(data.get("tokens")), Number(data.get("temperature")),
-                (data.get("key") || "").trim(), data.get("custom_model") ?? data.get("onboarding_model"),
+                key, data.get("custom_model") ?? data.get("onboarding_model"),
+                this.props.purpose === "insights" ? {
+                    enabled: this.state.desk.enabled, model: this.state.desk.model.trim(),
+                    hard_model: this.state.desk.hard_model.trim(),
+                    limit: Number(this.state.desk.limit),
+                } : null,
             ]);
             this.edit(null);
-            this.state.feedback[id] = row.enabled ? _t("Settings saved.") : _t("Saved. Enable this connection when you are ready.");
+            this.state.feedback[id] = !row.ready && !key
+                ? _t("Saved. PayAI Desk works without AI until you add an API key.")
+                : row.enabled ? _t("Settings saved.") : _t("Saved. Enable this connection when you are ready.");
             await this.load();
         } catch (error) {
             this.state.saveError = error.data?.name === "odoo.exceptions.UserError"
