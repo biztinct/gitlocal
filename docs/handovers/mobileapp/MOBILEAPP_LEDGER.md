@@ -38,4 +38,3 @@
 - T5 Local test database: build from `ts_s5_walk`, not `or8_walk` (an old approval module stops `or8_walk` loading); see P1_CHECK.
 - T6 Demo people in `ts_s5_walk` copies can have future-dated or stale open `hr.attendance` rows; `clock_toggle` then answers "changed" or "already". Use a person with no attendance rows for clock walks.
 - T7 After a punch from the Home the redirect goes to `/my?done=...` on purpose: `pb_me_portal/controllers/portal.py` `home()` swaps the template to `pbme_punch_return` so the wall's `/my` redirect does not fire. Do not change the target to `/my/home` (tried, breaks the message).
-- T8 From 22 Dec 2026 the owner has Opus 5.6 enabled: checkers run on it.
