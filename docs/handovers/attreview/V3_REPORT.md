@@ -34,3 +34,14 @@ Details: `V3_LEAVE_REPORT.md`, `V3_SPEED_REPORT.md`, `V3_PAY_REPORT.md`.
 8. After release, open days with approved morning leave show "Shift changed since it was worked out" until rechecked.
 9. Not walked in a browser: agency people page; the two CSS fixes in 318b53618 (phone confirmation message, leave card
    wrapping); approving/refusing part-day leave end to end; a full payslip.
+
+## V4 additions (23 Dec 2026, owner: "fix the remaining")
+| Task | Who | Checked by | Result |
+|---|---|---|---|
+| Whole day off on a half-day leave kind pays a whole day (per-day share, signature flags stale payslips) | Opus 5.5 high | Opus 5.5 high: PASS (5,134 demo pay results old vs new, only the 3 am→pm people moved) | merged |
+| Calendar view: "On leave" cell + legend entry for days cleared by approved leave | Sonnet 5.5 medium (also saw the two CSS fixes of 318b53618 working) | Opus 5.5 medium: PASS WITH NOTES | merged |
+| Late-after-leave read from the stored result in Weekly Close, HR exception list, "late this week" % | Opus 5.5 high | Opus 5.5 high: FAIL (approved weeks gain confirmable rows; refused leave trusted) | NOT merged; parked on `parked/attreview-late-everywhere`; needs the owner's answer on showing ordinary lateness in the exception list |
+
+Joined result: 423 tests, only TestAttendanceFlow 07/08 fail (same on base). Live read-only count 23 Dec: approved
+whole-day requests on half-day kinds — 4 on the demo site, 0 on rize, sudima, boustead, p0clone, template; no site has
+an approved hours or real half-day request yet. Open items 2 and 5 above are closed by this; item 6 stays open (parked).
