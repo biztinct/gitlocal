@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| MOBILEAPP stage 1: phone look for the employee pages (bottom icons, clock in first on Home, More page with search, back arrow). Nothing changes at 768px and wider | NOT READY: server clone check still to do (styling and assets, touches every client). Local: 253 tests, 0 new failures (21 old ones, same on the base commit); two independent checks; Chrome walk at 390px and desktop | e24f07f45 | pb_me_portal 19.0.3.10.0, pb_me_portal_website 19.0.1.2.0, pb_ess_workforce 19.0.1.8.0 (risky, upgrade) · all active databases | 22 December 2026, 13:35 Sydney, Claude. Outside release hours: needs the owner's word |
 
 ## Released
 

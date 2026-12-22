@@ -31,5 +31,11 @@
 | 22 Dec 11:53 | Facts: portal shell; Huddle app and push | 2 finders | Sonnet 5.5 medium | key items re-read by orchestrator | saved as FACTS files |
 | 22 Dec 12:20 | P1 build | Codex | gpt-6.3-astra high | see P1_CHECK | session 01a29b36-51ee-78f2-9c2b-b2437331fb15 |
 | 22 Dec 12:25 | P1 check | checker | Opus 5.5 high | 251 tests; 1 new failure (test fault), 21 old | sent back: wall bounce, test, More hidden tiles, old iPhones |
-| 22 Dec 12:31 | P1 fix round 1 | Codex (same session) | gpt-6.3-astra high | P1_CHECK2 pending | |
+| 22 Dec 12:31 | P1 fix round 1 | Codex (same session) | gpt-6.3-astra high | P1_CHECK2: pass | |
+| 22 Dec 12:45 | P1 check 2 | new checker | Opus 5.5 high | 253 tests, 0 new failures, 21 old | one should-fix (Payslips tab prefix) fixed by orchestrator |
+| 22 Dec 13:00 | P1 browser walk 390px + desktop | walker | Sonnet 5.5 medium | A-J pass except clock-out on two demo people | cause = broken demo attendance rows (T6); clean person in/out/in verified by orchestrator over HTTP |
+| 22 Dec 13:30 | P1 final local run | orchestrator | Fable 5.2 | 253 tests, 15 failed + 6 errors, all on the old list | committed |
 - T5 Local test database: build from `ts_s5_walk`, not `or8_walk` (an old approval module stops `or8_walk` loading); see P1_CHECK.
+- T6 Demo people in `ts_s5_walk` copies can have future-dated or stale open `hr.attendance` rows; `clock_toggle` then answers "changed" or "already". Use a person with no attendance rows for clock walks.
+- T7 After a punch from the Home the redirect goes to `/my?done=...` on purpose: `pb_me_portal/controllers/portal.py` `home()` swaps the template to `pbme_punch_return` so the wall's `/my` redirect does not fire. Do not change the target to `/my/home` (tried, breaks the message).
+- T8 From 22 Dec 2026 the owner has Opus 5.6 enabled: checkers run on it.
