@@ -157,12 +157,13 @@ class TeamTimesheets(models.Model):
         """Every roster row's own values and its attendance, in one query."""
         return plain(rows, domain, ROW, order=order, link='pb_attendance_id', linked=CLOCK)
 
-    def _team_sheet(self, team, rows, lines=None):
+    def _team_sheet(self, team, rows, lines=None, leave=None):
         """One dict per roster row. Every lookup is one query for the whole
         range and everything shared by many rows (person, shift, policy, day)
         is worked out once, so the number of queries does not depend on the
         number of rows (test_sheet_speed). `lines` are the rows' own values
-        when the caller has just read them."""
+        when the caller has just read them. A `leave` list, when given, collects
+        [person, "YYYY-MM-DD"] for the days approved leave cleared."""
         if not rows:
             return []
         company = self.env.company
@@ -234,6 +235,8 @@ class TeamTimesheets(models.Model):
             normal, overtime = normal or 0.0, overtime or 0.0
             flag = issues.get(number, {})
             if number in excused or (not att and status == 'Paid holiday without punches' and not flag):
+                if leave is not None and excused.get(number) == 'leave':
+                    leave.append([emp, str(day)])
                 continue
             name, code, dep, category = staff[emp]
             start_hour, end_hour, label = shifts[template]
@@ -392,8 +395,9 @@ class TeamTimesheets(models.Model):
                 raise UserError('Choose a period of up to 62 days.')
             lines = self._sheet_lines(Shift, domain + [('date', '>=', start), ('date', '<=', end)],
                                       order='employee_id,date,id')
-            output = self._team_sheet(team, Shift.browse([line[0] for line in lines]), lines)
-            return {'rows': output, 'rules': self._rule_book({r['pol'] for r in output if r['pol']})}
+            leave = []
+            output = self._team_sheet(team, Shift.browse([line[0] for line in lines]), lines, leave=leave)
+            return {'rows': output, 'leave': leave, 'rules': self._rule_book({r['pol'] for r in output if r['pol']})}
         items = data['items']
         undo = data['op'] == 'unconfirm_days'
         if not isinstance(items, list) or not 1 <= len(items) <= 25000 or any(
