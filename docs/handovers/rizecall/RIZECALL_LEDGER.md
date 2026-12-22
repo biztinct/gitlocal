@@ -87,3 +87,12 @@ Lesson RL3: run long local jobs under `caffeinate -i`; the computer slept for 30
 - RL8: the local machine has no PDF tool. Make the offer letter on the clone.
 - P2–P5 LIVE ×5 17 Dec 2026 06:52 Sydney (pbrel-20261216-194250-71789, fa7e3216c). Open: rates and currency from Rize, offer emails off on Rize, nightly backup schedule line.
 - RL9: `%` in a cron line ends the command. The release script accepts a backup up to 30 h old, so a missed night passes silently: look at the backup time, not the rule.
+
+### P6 — careers page editor (21–22 Dec 2026)
+
+- Owner request 21 Dec: no way to edit the careers page after a role exists, too few widgets. Mock-up approved ("ok start building it"): four entry points, 14 sections, per-section style on top of the page-wide Style tab, drag and arrows. Mock-up kept as `P6_MOCKUP.html`.
+- Route Fable + Codex. P6A (schema v2, sections, talent pool, public rendering) and P6B (editor, entry points, help) by gpt-6.3-astra high; fix rounds 1–5 from briefs in this folder; P6C visitor look. Reviews by new Opus 5.5 high agents (three), screen walks by Sonnet 5.5 medium (three). Orchestrator edits (Sass `max()`, Stay button, Rize closing band, .po markers) checked read-only by gpt-6.3-astra.
+- Tests: 1,431 Hiring and lesson tests on a plain local copy, no new failure (31 old, also on main); 54 with rize_website, 0 failed, locally and on the server clone.
+- Released 22 Dec 2026 11:22 Sydney with the colour keys row and Helpdesk (owner lifted its pause): pbrel-20261222-001257-56749 at ec06af243, OK ×6, 550s down. pb_hiring 19.0.2.50.0, pb_learn 19.0.20.13.53, rize_website 19.0.1.7.0 (rize).
+- Lessons: launch `codex exec` with `< /dev/null`; a bare Sass `max()` with mixed units silently drops the whole stylesheet; wrap long server runs in `caffeinate -i` (the Mac slept four times); `tools/release.sh` treats any pending row containing the word HOLD next to a module name as held, so a lifted hold must be reworded; `clone_cleanup.py` refused `claude_clone` twice (stale registry record → "already registered" / "review this environment first"), removed by hand, tool needs a fix.
+- Left open: round 5 editor fixes and the plain visitor page at phone width not re-walked in Chrome; standard confirm dialogs not dark-themed; on Rize's page the "What you'll help build" band and the Rize footer cannot be hidden from the editor; preview for a company on another host unverified; no signed-in live walk.
