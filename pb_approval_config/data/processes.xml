@@ -201,7 +201,7 @@
         <field name="key">verdict</field>
         <field name="name">Probation and growth-plan verdicts</field>
         <field name="area">people</field>
-        <field name="description">The decision at the end of a trial or improvement period.</field>
+        <field name="description">The decision at the end of a probation or improvement period.</field>
         <field name="sequence">220</field>
     </record>
 

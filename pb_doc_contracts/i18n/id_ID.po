@@ -566,13 +566,13 @@ msgstr "Tanggal hari ini (format 22/11/2026)"
 #. odoo-python
 #: code:addons/pb_doc_contracts/models/contract_common.py:0
 #: code:addons/pb_doc_contracts/models/doc_studio.py:0
-msgid "Trial period end date"
+msgid "Probation period end date"
 msgstr "Tanggal akhir masa percobaan"
 
 #. module: pb_doc_contracts
 #. odoo-python
 #: code:addons/pb_doc_contracts/models/contract_common.py:0
-msgid "Trial period end date (22/11/2026 style)"
+msgid "Probation period end date (22/11/2026 style)"
 msgstr "Tanggal akhir masa percobaan (format 22/11/2026)"
 
 #. module: pb_doc_contracts

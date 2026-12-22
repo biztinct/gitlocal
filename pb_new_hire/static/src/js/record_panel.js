@@ -56,13 +56,13 @@ export class RecordPanel extends Component {
         const t = this.dec && this.dec.trial;
         let trial = "";
         if (d.payroll_country && this.dec) {
-            trial = t && d.trial_on ? fmtDay(t.ends) : _t("No trial");
+            trial = t && d.trial_on ? fmtDay(t.ends) : _t("No probation");
         }
         return [
             { k: "start", label: _t("First day"), value: fmtDay(d.date_start) },
             { k: "country", label: _t("Country of work"), value: this.api.countryName },
             { k: "boss", label: _t("Manager"), value: d.parent_name || "" },
-            { k: "trial", label: _t("Trial ends"), value: trial },
+            { k: "trial", label: _t("Probation ends"), value: trial },
             { k: "week", label: _t("Working week"), value: weekNameOf(this.nh) || (this.nh.sched ? _t("Usual hours") : "") },
         ];
     }

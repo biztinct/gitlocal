@@ -4229,7 +4229,7 @@ msgstr ""
 
 #. module: pb_approval_config
 #: model:biz.approval.process,description:pb_approval_config.process_verdict
-msgid "The decision at the end of a trial or improvement period."
+msgid "The decision at the end of a probation or improvement period."
 msgstr ""
 
 #. module: pb_approval_config

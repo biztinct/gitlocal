@@ -266,7 +266,7 @@
               <div class="pbim-panel pbtnm-table">
                 <div class="pbtnm-table-head">
                   <h3><t t-out="ic('flag',16)"/> Why they were set</h3>
-                  <p>Day one, a trial period, compliance, a one-off or a
+                  <p>Day one, a probation period, compliance, a one-off or a
                      leadership programme.</p>
                 </div>
                 <t t-foreach="state.byReason || []" t-as="rs" t-key="rs.name">

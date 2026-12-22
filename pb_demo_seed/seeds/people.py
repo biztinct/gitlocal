@@ -33,7 +33,7 @@ PEOPLE = [
         'code': 'DEMO001',
         'name': 'Demo Nguyen Thi Mai',
         'story': 'Three days in. Laptop being procured, buddy assigned, '
-                 'orientation next week, trial period just started.',
+                 'orientation next week, probation period just started.',
         'sex': 'female',
         'birth_years_ago': 26,
         'department': 'Agronomy',
@@ -63,7 +63,7 @@ PEOPLE = [
         'key': 'probation',
         'code': 'DEMO002',
         'name': 'Demo Tran Van Hung',
-        'story': 'Trial period ends in eighteen days. Peers nominated, two of '
+        'story': 'Probation period ends in eighteen days. Peers nominated, two of '
                  'four answers in, manager conversation still to come.',
         'sex': 'male',
         'birth_years_ago': 33,

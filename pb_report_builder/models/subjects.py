@@ -89,7 +89,7 @@ class PbReportBuilderSubjects(models.AbstractModel):
             department_path='employee_id.department_id',
             dates=[('date_start', 'date_start', _("Start date"), None),
                    ('date_end', 'date_end', _("End date"), None),
-                   ('trial_end', 'trial_date_end', _("End of trial"), None)],
+                   ('trial_end', 'trial_date_end', _("End of probation"), None)],
             own_host='hr.contract',
             fields=[
                 ('reference', 'name', _("Contract"), dict()),
@@ -101,7 +101,7 @@ class PbReportBuilderSubjects(models.AbstractModel):
                 ('status', 'state', _("Status"), dict()),
                 ('date_start', 'date_start', _("Start date"), dict()),
                 ('date_end', 'date_end', _("End date"), dict()),
-                ('trial_end', 'trial_date_end', _("End of trial"), dict()),
+                ('trial_end', 'trial_date_end', _("End of probation"), dict()),
                 ('working_hours', 'resource_calendar_id', _("Working hours"), dict()),
                 ('pay', 'wage', _("Contract pay"),
                  dict(pay=True, currency=('employee_id.pb_paid_by_id.currency_id',

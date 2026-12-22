@@ -223,7 +223,7 @@
     "tm-conversations": {
       "screen": "team",
       "file": "pb_home_hub/static/src/xml/team_lens.xml",
-      "desc": "Home › Team, Conversations due: the trial periods at your step (read what colleagues said, the 1:1, your recommendation) and the goal check-ins and reviews due, five each, then +N more.",
+      "desc": "Home › Team, Conversations due: the probation periods at your step (read what colleagues said, the 1:1, your recommendation) and the goal check-ins and reviews due, five each, then +N more.",
       "reserved": true
     },
     "tm-learning": {
@@ -1729,18 +1729,18 @@
     "pr-filters": {
       "screen": "probation",
       "file": "pb_probation/static/src/xml/probation_board.xml",
-      "desc": "The shared filter panel: view tabs (All in trial, Ending within 7 days, Waiting on a decision, Answers overdue, Extended), the Filters button that opens the left panel with a count beside every value, the search, and the applied filters as chips. The numbers and the steps above still filter.",
+      "desc": "The shared filter panel: view tabs (All on probation, Ending within 7 days, Waiting on a decision, Answers overdue, Extended), the Filters button that opens the left panel with a count beside every value, the search, and the applied filters as chips. The numbers and the steps above still filter.",
       "reserved": true
     },
     "pr-list": {
       "screen": "probation",
       "file": "pb_probation/static/src/xml/probation_board.xml",
-      "desc": "The trial cards — or, when the board has nobody on it, its empty-board message (both carry the anchor; one renders at a time)."
+      "desc": "The probation cards — or, when the board has nobody on it, its empty-board message (both carry the anchor; one renders at a time)."
     },
     "pr-drawer": {
       "screen": "probation",
       "file": "pb_probation/static/src/xml/probation_board.xml",
-      "desc": "The trial drawer.",
+      "desc": "The probation drawer.",
       "reserved": true
     },
     "pr-peers": {
@@ -1757,7 +1757,7 @@
     "pr-verdict": {
       "screen": "probation",
       "file": "pb_probation/static/src/xml/probation_board.xml",
-      "desc": "Confirm them / Extend the trial / Do not confirm (Decide wizard)."
+      "desc": "Confirm them / Extend probation / Do not confirm (Decide wizard)."
     },
     "gw-run": {
       "screen": "growth",
@@ -2421,19 +2421,19 @@
     "nh-country": {
       "screen": "newhire",
       "file": "pb_new_hire/static/src/xml/new_hire_studio.xml",
-      "desc": "Step 2's Country of work, the first box: picking it puts that country's teams and jobs first and moves the currency, trial period, letter and papers at once. Changing it clears a team of another country, with Undo.",
+      "desc": "Step 2's Country of work, the first box: picking it puts that country's teams and jobs first and moves the currency, probation period, letter and papers at once. Changing it clears a team of another country, with Undo.",
       "reserved": true
     },
     "nh-step-role": {
       "screen": "newhire",
       "file": "pb_new_hire/static/src/xml/new_hire_studio.xml",
-      "desc": "Step 2, Role and place: the country of work first, then the team, the job, the manager and the work site. The country leads: its teams and jobs come first in their lists, and the pay scheme, the currency, the trial period, the letter and the papers follow it. The pay scheme is the person's own, filled in from the country of work; another pay scheme of that country can be picked.",
+      "desc": "Step 2, Role and place: the country of work first, then the team, the job, the manager and the work site. The country leads: its teams and jobs come first in their lists, and the pay scheme, the currency, the probation period, the letter and the papers follow it. The pay scheme is the person's own, filled in from the country of work; another pay scheme of that country can be picked.",
       "reserved": true
     },
     "nh-step-pay": {
       "screen": "newhire",
       "file": "pb_new_hire/static/src/xml/new_hire_studio.xml",
-      "desc": "Step 3, Contract and pay. HR enters the amount agreed with the person. The pay scheme works out the month, alongside the contract kind and trial period.",
+      "desc": "Step 3, Contract and pay. HR enters the amount agreed with the person. The pay scheme works out the month, alongside the contract kind and probation period.",
       "reserved": true
     },
     "nh-pay-builder": {

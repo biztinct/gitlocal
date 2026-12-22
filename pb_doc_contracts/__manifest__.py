@@ -6,10 +6,10 @@
 Employment contract documents (DOCSTUDIO programme, phase A2).
 
 * A document kind "Employment contract" in the Document studio, with its
-  own gallery group, contract fields (reference, term, trial period,
+  own gallery group, contract fields (reference, term, probation period,
   working time, pay, employer representative, the employee's papers and
   address, the customer's own fields) and two conditions (fixed term or
-  open-ended; trial period).
+  open-ended; probation period).
 * Starting wording, neutral and structural: one English original for every
   country of work, and bilingual copies for Vietnam (Vietnamese | English)
   and Indonesia (Indonesian | English). The designer marks them as starting
@@ -24,7 +24,7 @@ existing record. See docs/handovers/docstudio/DOCSTUDIO_A2_REPORT.md.
 """,
     # 1.1.1: Learn anchors (data-coach) for the DOCSTUDIO lessons, no behaviour change.
     # 1.2.0: the designer previews a contract in the language the contract panel prints it in (close-out Z4); carries 1.1.1.
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

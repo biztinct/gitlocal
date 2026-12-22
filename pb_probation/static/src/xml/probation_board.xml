@@ -22,7 +22,7 @@
     <div class="pbim pbim-page prb" t-att-class="{ 'prb--embedded': props.embedded }">
 
       <div t-if="!state.loaded" class="pbim-busy">
-        <div class="pbim-spin"/><span>Loading the trial periods…</span>
+        <div class="pbim-spin"/><span>Loading the probation periods…</span>
       </div>
 
       <div t-else="" class="pbim-wrap">
@@ -30,8 +30,8 @@
         <!-- ============ the reader has no lifecycle access ============ -->
         <div t-if="!state.allowed" class="pbim-panel prb-empty">
           <div class="prb-empty-ic"><t t-out="ic('lock',30)"/></div>
-          <h2>Trial periods are looked after by the HR team</h2>
-          <p>This is where everybody still inside their trial period is
+          <h2>The HR team manages probation periods</h2>
+          <p>This is where everybody still inside their probation period is
              tracked — when it ends, which colleagues have been asked about
              them, what those colleagues said, and what was decided. Ask your
              HR administrator to add you to the lifecycle team and this screen
@@ -45,7 +45,7 @@
           <div class="prb-head">
             <div class="prb-head-id" t-if="!props.embedded">
               <h1 class="pbim-h1">Probation</h1>
-              <p class="pbim-sub">Everybody still inside their trial period, and
+              <p class="pbim-sub">Everybody still inside their probation period, and
                  everything that has to happen before somebody decides.</p>
             </div>
             <div class="prb-head-actions">
@@ -77,7 +77,7 @@
             <div>
               <b>Reviews are not opening by themselves yet</b>
               <p>
-                <t t-esc="state.total === 1                           ? 'There is 1 person in a trial period. Nothing happens automatically until an administrator switches the trigger on — until then, press Run today\'s steps or start a review from a card below.'                           : 'There are ' + fmtInt(state.total) + ' people in a trial period. Nothing happens automatically until an administrator switches the trigger on — until then, press Run today\'s steps or start a review from a card below.'"/>
+                <t t-esc="state.total === 1                           ? 'There is 1 person in a probation period. Nothing happens automatically until an administrator switches the trigger on — until then, press Run today\'s steps or start a review from a card below.'                           : 'There are ' + fmtInt(state.total) + ' people in a probation period. Nothing happens automatically until an administrator switches the trigger on — until then, press Run today\'s steps or start a review from a card below.'"/>
               </p>
             </div>
           </div>
@@ -107,9 +107,9 @@
           <!-- ================== nothing here yet ================== -->
           <div t-if="!state.total" class="pbim-panel prb-empty" data-coach="pr-list">
             <div class="prb-empty-ic"><t t-out="ic('stamp',30)"/></div>
-            <h2>Nobody is in a trial period</h2>
+            <h2>Nobody is in a probation period</h2>
             <p>When somebody's joining checklist opens, Payobook works out the
-               end of their trial period from the policy for the country they
+               end of their probation period from the policy for the country they
                work in and they appear here. Three weeks before that date the
                review starts by itself: their manager is asked for the policy’s nominated
                colleagues, each colleague gets a private link, and the answers
@@ -191,13 +191,13 @@
                   Answers by <t t-esc="day(row.deadline)"/>
                 </span>
                 <span t-if="row.state === 'extended'" class="pbim-badge warn prb-sentence">
-                  Trial period extended
+                  Probation period extended
                 </span>
               </div>
 
               <div class="prb-card-act">
                 <button class="pbim-btn ghost pbim-btn-sm" t-on-click="() =&gt; this.openPerson(row.id)">
-                  Open their trial period
+                  Open their probation period
                 </button>
                 <button t-if="state.canWrite and !row.review_state" class="pbim-btn primary pbim-btn-sm" t-on-click="() =&gt; this.startReview(row)">
                   <t t-out="ic('play',13)"/> Start the review
@@ -225,7 +225,7 @@
           </div>
 
           <!-- ============ still loading the first page ============ -->
-          <div t-elif="!state.listLoaded" class="prb-grid prb-skeleton" aria-label="Loading the trial periods">
+          <div t-elif="!state.listLoaded" class="prb-grid prb-skeleton" aria-label="Loading the probation periods">
             <div t-foreach="[1,2,3,4,5,6]" t-as="i" t-key="i" class="pbim-panel prb-card prb-card--ghost"/>
           </div>
 
@@ -239,7 +239,7 @@
             <h2>Nobody matches these filters</h2>
             <p t-esc="emptyText"/>
             <button class="pbim-btn primary" t-on-click="showAll">
-              <t t-out="ic('x',15)"/> Show everybody in a trial period
+              <t t-out="ic('x',15)"/> Show everybody in a probation period
             </button>
           </div>
 
@@ -486,7 +486,7 @@
             <textarea class="prb-ta" rows="4" t-att-value="state.verdicting.strengths" t-on-input="onStrengths" placeholder="Picks things up fast, and asks when they are stuck…"/>
             <label class="prb-lbl">What to work on</label>
             <textarea class="prb-ta" rows="4" t-att-value="state.verdicting.improvements" t-on-input="onImprovements" placeholder="Specific, and something they can actually do…"/>
-            <label class="prb-lbl">If the trial period is extended, by how long?</label>
+            <label class="prb-lbl">If the probation period is extended, by how long?</label>
             <input type="number" min="1" max="12" class="prb-in prb-in--sm" t-att-value="state.verdicting.months" t-on-input="onMonths"/>
             <span class="prb-in-unit">months</span>
 
@@ -498,7 +498,7 @@
               </button>
               <button class="prb-verdict prb-verdict--extend" t-on-click="() =&gt; this.pickVerdict('extend')">
                 <t t-out="ic('clock',20)"/>
-                <b>Extend the trial</b>
+                <b>Extend probation</b>
                 <span>Another run at it, with the areas above written down.</span>
               </button>
               <button class="prb-verdict prb-verdict--fail" t-on-click="() =&gt; this.pickVerdict('fail')">
@@ -530,7 +530,7 @@
                 <ul>
                   <li t-foreach="state.verdicting.preview.blocked" t-as="bk" t-key="bk_index" t-esc="bk"/>
                 </ul>
-                <p>Open their trial period and mark them done, or choose one of
+                <p>Open their probation period and mark them done, or choose one of
                    the other two decisions.</p>
               </div>
               <div t-else="" class="prb-preview">

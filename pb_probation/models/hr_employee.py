@@ -38,13 +38,21 @@ _logger = logging.getLogger(__name__)
 BACKFILL_ORM_CAP = 2000
 
 
+class HrVersion(models.Model):
+    _inherit = 'hr.version'
+
+    # The employee's related field inherits this label and help.
+    trial_date_end = fields.Date(
+        string='End of probation period', help='When the probation period ends, if it applies.')
+
+
 class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
     pb_probation_state = fields.Selection(
-        PROBATION_STATES, string='Trial period', index=True, tracking=True,
+        PROBATION_STATES, string='Probation period', index=True, tracking=True,
         groups='hr.group_hr_user',
-        help='Where this person stands in their trial period. Payobook keeps '
+        help='Where this person stands in their probation period. Payobook keeps '
              'this up to date from the probation review; change it by hand '
              'only when you know something the review does not.')
     pb_probation_review_ids = fields.One2many(
@@ -174,7 +182,7 @@ class HrEmployee(models.Model):
             had = self.sudo().trial_date_end
             self.sudo().write({'trial_date_end': new_end})
             self.sudo().message_post(body=note or _(
-                "The trial period now ends on %(new)s%(was)s.",
+                "The probation period now ends on %(new)s%(was)s.",
                 new=new_end, was=(_(' (it was %s)', had) if had else '')))
             return True
         except Exception:               # noqa: BLE001

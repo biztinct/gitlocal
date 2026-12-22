@@ -3686,7 +3686,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_19
 msgid ""
-"Give the trial-period rules for a full day, a partial day and extra work. "
+"Give the probation rules for a full day, a partial day and extra work. "
 "Say when the usual rules take over."
 msgstr ""
 "Ghi quy định trong thời gian thử việc cho cả ngày, một phần ngày và giờ làm "
@@ -5328,7 +5328,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_65
 msgid ""
-"Give the people who agree the result of a trial period or development plan. "
+"Give the people who agree the result of a probation period or development plan. "
 "Mention any extra approval for an extension or an unsuccessful result."
 msgstr ""
 "Ai thống nhất kết quả thử việc hoặc kế hoạch phát triển? Nếu gia hạn hoặc "
@@ -6496,7 +6496,7 @@ msgid ""
 "Areas and plan\n"
 "Country\n"
 "Number of people\n"
-"Trial end date if agreed"
+"Probation end date if agreed"
 msgstr ""
 "Các phần sẽ dùng và gói sử dụng\n"
 "Quốc gia\n"
@@ -10246,7 +10246,7 @@ msgstr "Thử việc bao lâu và ai đánh giá?"
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_pe_19
 msgid ""
-"New office staff have a three-month trial period. Their manager reviews "
+"New office staff have a three-month probation period. Their manager reviews "
 "progress two weeks before it ends."
 msgstr ""
 "Nhân viên văn phòng thử việc ba tháng. Quản lý đánh giá hai tuần trước khi "
@@ -10255,7 +10255,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_pe_19
 msgid ""
-"Probation is the trial period after joining. Give its length, who checks "
+"Probation starts when a person joins. Give its length, who checks "
 "progress and when the decision is due."
 msgstr ""
 "Thử việc là thời gian làm thử sau khi gia nhập. Nêu thời hạn, người xem xét "
@@ -10295,7 +10295,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_pe_20
 msgid ""
-"Say who can extend the trial period, how much extra time they can give and "
+"Say who can extend the probation period, how much extra time they can give and "
 "when the next review takes place."
 msgstr "Nêu ai được gia hạn, gia hạn bao lâu và khi nào đánh giá lại."
 

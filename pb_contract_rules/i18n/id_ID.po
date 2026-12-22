@@ -68,7 +68,7 @@ msgstr "Kontrak waktu tertentu sebelumnya (sebelum sistem ini)"
 
 #. module: pb_contract_rules
 #: model:pb.contract.rule,counts_note:pb_contract_rules.rule_vn
-msgid "Every fixed-term labour contract with this employer counts, also the ones signed before this system: type their number on the person. A trial (probation) agreement does not count."
+msgid "Every fixed-term labour contract with this employer counts, also the ones signed before this system: type their number on the person. A probation agreement does not count."
 msgstr "Setiap kontrak kerja waktu tertentu dengan pemberi kerja ini dihitung, juga yang ditandatangani sebelum sistem ini: ketik jumlahnya di data karyawan. Perjanjian masa percobaan tidak dihitung."
 
 #. module: pb_contract_rules

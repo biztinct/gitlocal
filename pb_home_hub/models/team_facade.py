@@ -478,7 +478,7 @@ class PbHomeTeam(models.AbstractModel):
                 what = (_('read what colleagues said')
                         if rev.state == 'consolidation'
                         else _('your recommendation'))
-                when = (_('trial ends %(day)s', day=self._day(due))
+                when = (_('probation ends %(day)s', day=self._day(due))
                         if due else '')
             out.append({
                 'review_id': rev.id,

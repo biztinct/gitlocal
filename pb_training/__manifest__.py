@@ -56,7 +56,7 @@ layer over them, and the reason every learner page is ours is that the pages
 that came with them are a public web site, and an employee's training is not
 public.
 """,
-    'version': '19.0.1.15.2',
+    'version': '19.0.1.15.3',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -83,7 +83,7 @@ public.
         'pb_learning_hub',
         'pb_import_kit',        # pbim tokens/primitives + the shared ic() set
         'pb_me_portal',         # the .pbme employee-page kit
-        # E2. The trial-period gate is joined by DATA and not by code — one
+        # E2. The probation gate is joined by DATA and not by code — one
         # column on `pb.training.status` — so the module that owns that table
         # is a real dependency (it brings the joining checklist and the
         # approval engine with it, both of which E2 also uses; they are named

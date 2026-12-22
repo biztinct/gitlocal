@@ -31,17 +31,17 @@ class HrEmployeeWorkflowTimetable(models.Model):
         near = max(1, number(self.env, P_REMIND_NEAR, 5))
         auto = flag(self.env, P_AUTO_TRIGGER)
         rows.append({
-            'stage': None, 'kind': 'reminder', 'audience': 'manager', 'owner': _('Trial periods'),
-            'text': (_('%s days before a trial period ends, a review opens and the manager is asked to choose '
+            'stage': None, 'kind': 'reminder', 'audience': 'manager', 'owner': _('Probation periods'),
+            'text': (_('%s days before a probation period ends, a review opens and the manager is asked to choose '
                        'who gives feedback.', lead) if auto else
-                     _('%s days before a trial period ends, a review can open for the manager '
+                     _('%s days before a probation period ends, a review can open for the manager '
                        '(opening these by itself is switched off here).', lead)),
             'timing': {'field': 'trial_date_end', 'before_days': lead, 'active': auto},
         })
         rows.append({
-            'stage': None, 'kind': 'reminder', 'audience': 'hr', 'owner': _('Trial periods'),
-            'text': _('While a trial-period review is open, HR (or else the manager) gets a to-do %(far)s days and '
-                      'again %(near)s days before the trial period ends.', far=far, near=near),
+            'stage': None, 'kind': 'reminder', 'audience': 'hr', 'owner': _('Probation periods'),
+            'text': _('While a probation review is open, HR (or else the manager) gets a to-do %(far)s days and '
+                      'again %(near)s days before the probation period ends.', far=far, near=near),
             'timing': {'field': 'trial_date_end', 'before_days': max(far, near), 'active': True},
         })
         return rows
