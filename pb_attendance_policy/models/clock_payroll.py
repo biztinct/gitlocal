@@ -69,6 +69,9 @@ class ClockPayroll(models.AbstractModel):
             'leave_worked': _("Time off on a day with clock-ins"),
             'no_shifts': _("No shifts this month"),
             'ot_review': _("Overtime finish time needs HR review"),
+            'leave_closed': _("Leave changed after this day was closed"),
+            'leave_hours': _("Leave hours do not match the work calendar. Check this leave"),
+            'leave_outside': _("Leave is outside the shift worked. Check the shift for this day"),
             'absence_review': _("Unpaid absence needs HR review"),
             'holiday_shift': _("Holiday work is not marked as a holiday shift"),
         }
@@ -258,6 +261,10 @@ class ClockPayroll(models.AbstractModel):
             in_period = published.filtered(lambda s: first <= s.date <= last)
             worked_days = paid_normal = actual = late = deduction = 0.0
             worked_dates = set()
+            worked_rows = Roster.browse()
+            # How much of each day work has used up, so part-day leave can never
+            # take a day above one full day or give back time lost by lateness.
+            day_used = defaultdict(float)
             late_dates = set()
             punches = sorted(times.get(emp.id) or ())
             if emp.id in bad_code:
@@ -278,6 +285,18 @@ class ClockPayroll(models.AbstractModel):
                         blockers['stale'].add(s.date)
                         continue
                     proof = att._pb_policy_values() or {}
+                    on_leave = any(lv.state == 'validate' and lv.request_date_from <= s.date <= lv.request_date_to
+                                   for lv in leaves_by_emp.get(emp.id) or Leave.browse())
+                    if (on_leave or proof.get('leave_start')) and s._pb_leave_start_now() != proof.get('leave_start'):
+                        # The stored lateness does not know this leave. An open
+                        # day is calculated again soon; a closed one keeps its
+                        # result, so it must be reopened before it can be paid.
+                        if not s._pb_day_closed():
+                            blockers['stale'].add(s.date)
+                            continue
+                        blockers['leave_closed'].add(s.date)
+                    if on_leave:
+                        day_used[s.date] += s._pb_day_used(proof)
                     if proof.get('overtime_review'):
                         blockers['ot_review'].add(s.date)
                     rule = self.env['pb.attendance.policy.shift'].sudo().browse(proof.get('shift_rule_id') or 0).exists()
@@ -295,6 +314,7 @@ class ClockPayroll(models.AbstractModel):
                         late_dates.add(s.date)
                     deduction += float(proof.get('penalty_hours') or 0.0)
                     worked_dates.add(s.date)
+                    worked_rows |= s
                     continue
                 if emp.id in bad_code:
                     continue
@@ -305,9 +325,11 @@ class ClockPayroll(models.AbstractModel):
                 elif len(set(inside)) == 1:
                     blockers['one_punch'].add(s.date)
                     worked_dates.add(s.date)
+                    worked_rows |= s
                 else:
                     blockers['not_calculated'].add(s.date)
                     worked_dates.add(s.date)
+                    worked_rows |= s
             # punches no published shift covers
             windows = [self._window(s, tz)[:2] for s in published]
             for p in punches:
@@ -357,6 +379,7 @@ class ClockPayroll(models.AbstractModel):
                 if day in due and (day not in worked_dates or keep_base):
                     holiday_days += 1.0
             leave_days = 0.0
+            part_leaves = defaultdict(list)     # {worked day: [(paid share, part of the day)]}
             for lv in leaves_by_emp.get(emp.id) or Leave.browse():
                 lo_d, hi_d = max(lv.request_date_from, first), min(lv.request_date_to, last)
                 if lv.state != 'validate':
@@ -372,21 +395,42 @@ class ClockPayroll(models.AbstractModel):
                 day = lo_d
                 while day <= hi_d:
                     if day in due and day not in emp_holidays:
-                        if day in worked_dates:
-                            blockers['leave_worked'].add(day)
-                        elif lv.request_unit_hours:
-                            planned = 8.0
-                            proofs = in_period.filtered(lambda s, d=day: s.date == d)[:1]
-                            rule = proofs.pb_policy_id.shift_ids.filtered(
-                                lambda r, s=proofs: r.template_id == s.shift_template_id)[:1] if proofs else False
-                            if rule and rule.normal_hours:
-                                planned = rule.normal_hours
-                            leave_days += (lv.number_of_hours or 0.0) / planned * fraction
-                        elif lv.request_unit_half:
-                            leave_days += 0.5 * fraction
+                        rosters = in_period.filtered(lambda s, d=day: s.date == d)
+                        worked = rosters & worked_rows
+                        problem = None
+                        if any(s._pb_whole_day_leave(lv) for s in worked):
+                            # the whole day off AND clock records: a true clash
+                            problem = 'leave_worked'
+                        elif worked:
+                            problem = worked._pb_leave_problem(lv)
+                        if problem:
+                            blockers[problem].add(day)
                         else:
-                            leave_days += fraction
+                            share = 1.0
+                            if lv.request_unit_hours:
+                                planned = 8.0
+                                proofs = rosters[:1]
+                                rule = proofs.pb_policy_id.shift_ids.filtered(
+                                    lambda r, s=proofs: r.template_id == s.shift_template_id)[:1] if proofs else False
+                                if rule and rule.normal_hours:
+                                    planned = rule.normal_hours
+                                share = (lv.number_of_hours or 0.0) / planned
+                            elif lv.request_unit_half:
+                                share = 0.5
+                            if day in worked_dates:
+                                part_leaves[day].append((fraction, share))
+                            else:
+                                leave_days += share * fraction
                     day += timedelta(days=1)
+            # Part-day leave on a worked day pays the leave part, up to what the
+            # work and the lateness left open. Two requests on one day share
+            # that room; the better paid one is counted first.
+            for day, parts in part_leaves.items():
+                room = max(0.0, 1.0 - day_used[day])
+                for fraction, share in sorted(parts, reverse=True):
+                    share = min(share, room)
+                    room -= share
+                    leave_days += share * fraction
             if not in_period and not leave_days and not holiday_days:
                 blockers['no_shifts'].add(first)
 
@@ -500,6 +544,17 @@ class ClockPayroll(models.AbstractModel):
             'arrangements': self.env['pb.work.arrangement'].sudo().search([('employee_id', '=', employee.id), ('date_from', '<=', last)]).read([
                 'kind', 'date_from', 'date_to', 'group_key', 'required_work_hours', 'paid_normal_hours', 'early_limit_hours', 'probation_days', 'full_day_hours', 'overtime_hours', 'reason']),
         }
+        # V3-D: which part of a worked day is leave decides where lateness
+        # starts. Added only for approved part-day leave on a day with clock
+        # hours: such a day had no figures before. A worked public holiday did
+        # and keeps them (leave is not counted on it), so it is left out.
+        clocked = {s.date for s in shifts if s.pb_attendance_id and first <= s.date <= last and s.date not in holidays}
+        parts = [(lv.id, lv.request_date_from_period, lv.request_date_to_period) if lv.request_unit_half
+                 else (lv.id, lv.request_hour_from, lv.request_hour_to)
+                 for lv in leaves if lv.state == 'validate' and (lv.request_unit_half or lv.request_unit_hours)
+                 and any(lv.request_date_from <= d <= lv.request_date_to for d in clocked)]
+        if parts:
+            data['leave_parts'] = parts
         # TIMESHEETS S2: days HR marked as absent answer the "absence needs HR
         # review" question. Added only when there are some, so every existing
         # fingerprint stays exactly as it was.
