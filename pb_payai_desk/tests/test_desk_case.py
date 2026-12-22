@@ -51,6 +51,9 @@ class TestDeskCase(DeskCase):
         self.route([role_step('ok', 'approver', scope='company')])
         yield 'path_without_manager', self.preparer, self.sent(name='Six')
         yield 'own_request', self.bob, self.sent(user=self.bob, name='Seven')
+        waits = self.sent(name='Eight')
+        self.bob.active = False
+        yield 'holder_login_off', self.preparer, waits
 
     # -------------------------------------------------------------- the rule
     def test_no_answer_carries_the_support_note(self):
@@ -87,7 +90,7 @@ class TestDeskCase(DeskCase):
                          'facts': [f for f in note['facts']
                                    if f['label'] not in shown and f['value'] not in shown]}
                 self.assertNothingOf(fresh, look, desk.rpc_spot(REQUEST, [request.id]))
-        self.assertGreaterEqual(len(seen), 8, seen)
+        self.assertGreaterEqual(len(seen), 9, seen)
 
     def test_the_soft_sentence_names_nothing(self):
         """No box, no place, no person and no way to fix it."""
@@ -127,7 +130,7 @@ class TestDeskCase(DeskCase):
                 if isinstance(call, ast.Call) and getattr(call.func, 'attr', '') == '_':
                     self.assertEqual(len(call.args) + len(call.keywords), 1)    # no holes
                     found.add(call.args[0].value)
-        self.assertGreaterEqual(len(found), 17, found)
+        self.assertGreaterEqual(len(found), 18, found)
         for text in found:
             self.assertSoft(text)
 

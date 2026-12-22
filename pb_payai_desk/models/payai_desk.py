@@ -9,6 +9,8 @@ THE SECURITY SHAPE
   * what a person may read comes from `answer.shown` and nowhere else. The full
     reason and the fix go to `support_json`, which no rpc returns to anybody
     (D7, D8, D9). `_support_note` hands it to the Helpdesk, on the server;
+  * the RECORD'S company decides on/off, models, limit, count and AI, never the
+    companies ticked in the top bar (`_in`);
   * `sudo()` is bookkeeping (S7): the caller's own case row.
 """
 import json
@@ -49,6 +51,15 @@ class PayaiDesk(models.AbstractModel):
         first = self.env.company
         ids = first.ids + [i for i in user.company_ids.ids if i != first.id]
         return self.with_context(allowed_company_ids=ids).env
+
+    @api.model
+    def _in(self, company_id):
+        """The Desk inside the company of a record (none on it: the caller's main
+        company), or None when the caller does not work there. Everything about
+        settings, AI and counting reads `env.company`, so it follows from here."""
+        user = self.env.user
+        company_id = company_id or user.company_id.id
+        return self.with_company(company_id) if company_id in user.company_ids.ids else None
 
     @api.model
     def _open(self, model, res_id):
@@ -102,30 +113,38 @@ class PayaiDesk(models.AbstractModel):
 
     @api.model
     def rpc_spot(self, res_model, ids):
-        uid = self._caller()
-        if not self._settings()['enabled']:
-            return {}
-        return R.run_spot(self._reader(), uid, res_model, ids)
+        uid, switched = self._caller(), {}
+
+        def enabled(company_id):
+            if company_id not in switched:
+                desk = self._in(company_id)
+                switched[company_id] = bool(desk is not None and desk._settings()['enabled'])
+            return switched[company_id]
+        return R.run_spot(self._reader(), uid, res_model, ids, enabled)
 
     @api.model
     def rpc_look(self, res_model, res_id):
         self._caller()
-        settings = self._settings()
-        if not settings['enabled']:
-            return {'ok': False, 'state': 'unknown',
-                    'text': self.env._("PayAI Desk is switched off.")}
+        # Opened first: only the record says which company's settings count.
         state, ctx, refusal = self._open(res_model, res_id)
         if state != 'ok':
             return {'ok': False, 'state': state, 'text': refusal}
+        desk = self._in(ctx.company_id())
+        if desk is None:
+            return {'ok': False, 'state': 'no_access', 'text': self._refusal('no_access')}
+        settings = desk._settings()
+        if not settings['enabled']:
+            return {'ok': False, 'state': 'unknown',
+                    'text': self.env._("PayAI Desk is switched off.")}
         card = R.subject_card(ctx)
         # sudo: the caller's own case row (S7).
         case = self.env['payai.desk.case'].sudo().create({
             'user_id': self.env.uid,
-            'company_id': ctx.company_id() or self.env.company.id,
+            'company_id': desk.env.company.id,
             'res_model': res_model, 'res_id': int(res_id),
             'subject_title': card['title'][:200],
         })
-        return dict(self._meter(settings), ok=True, case_id=case.id,
+        return dict(desk._meter(settings), ok=True, case_id=case.id,
                     subject=dict(card, model=res_model, id=int(res_id)),
                     questions=A.questions(R.run_checks(ctx)))
 
@@ -135,10 +154,22 @@ class PayaiDesk(models.AbstractModel):
         `other` (not about this record: the screen hands it to normal PayAI),
         `unsure`, `no_access`, `gone`."""
         self._caller()
-        settings = self._settings()
         case = self.env['payai.desk.case']._own(case_id)
         if not case:
-            return self._reply(settings, 0, 'gone', self._refusal('gone'))
+            return self._reply(self._settings(), 0, 'gone', self._refusal('gone'))
+        desk = self._in(case.company_id.id)
+        if desk is None:                                # they left that company
+            return self._reply(self._settings(), case.id, 'no_access',
+                               self._refusal('no_access'))
+        return desk._ask(case, question)
+
+    @api.model
+    def _ask(self, case, question):
+        """`rpc_ask`, inside the company of the case."""
+        # Before anything is counted: a collision on this case now happens here,
+        # so the server's re-run of the rpc never pays for the AI a second time.
+        case._lock()
+        settings = self._settings()
         if not settings['enabled']:
             return self._reply(settings, case.id, 'other',
                                self.env._("PayAI Desk is switched off."))
@@ -242,7 +273,14 @@ class PayaiDesk(models.AbstractModel):
                     code, sure = got
                     name, hard = settings['model'], settings['hard_model']
                     if hard and not (code and sure):
-                        second = self._call(settings, case, provider, matcher, hard, A.HARD_TOKENS)
+                        try:
+                            second = self._call(settings, case, provider, matcher, hard,
+                                                A.HARD_TOKENS)
+                        except Exception as error:      # noqa: BLE001
+                            # The everyday model was not sure and nobody else
+                            # could say: "not sure" is the answer, never a guess.
+                            self._ai_failed(error)
+                            return None, 'unsure', name, False
                         if second:
                             (code, sure), name = second, hard
                         else:
@@ -254,9 +292,13 @@ class PayaiDesk(models.AbstractModel):
                     return None, 'unsure' if code else 'other', name, limit_hit
                 limit_hit = True
             except Exception as error:                  # noqa: BLE001
-                # The type only: a provider's own text may quote the prompt.
-                _logger.warning('PayAI Desk: the AI did not answer (%s)', type(error).__name__)
+                self._ai_failed(error)
         return A.without_ai(findings, question), 'other', '', limit_hit
+
+    @api.model
+    def _ai_failed(self, error):
+        # The type only: a provider's own text may quote the prompt.
+        _logger.warning('PayAI Desk: the AI did not answer (%s)', type(error).__name__)
 
     @api.model
     def _call(self, settings, case, provider, matcher, model, max_tokens):

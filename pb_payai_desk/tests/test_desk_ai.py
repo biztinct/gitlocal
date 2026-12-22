@@ -142,9 +142,19 @@ class TestDeskAI(DeskCase):
         self.assertEqual((answer['state'], answer['headline']), ('setup', SOFT))
         self.assertNotIn('secret', json.dumps(answer))
         self.assertEqual(self.desk(self.hr).rpc_status()['used'], 0)
-        with self.ai(FakeProvider(reply('none'), RuntimeError('x')), desk_hard_model='gpt-6-sol'):
-            self.assertEqual(self.ask_desk(self.hr, request, WHY)['state'], 'setup')
-        self.assertEqual(self.desk(self.hr).rpc_status()['used'], 1)
+
+    def test_a_hard_model_that_fails_leaves_not_sure(self):
+        """The everyday model was unsure and nobody else could say: no guess, not
+        even the only problem there is. Only the call that answered is counted."""
+        request = self.skipped_manager()
+        for used, first in enumerate((reply('manager_no_login', sure=False), reply('none')), 1):
+            provider = FakeProvider(first, RuntimeError('x'))
+            with self.ai(provider, desk_hard_model='gpt-6-sol'):
+                answer = self.ask_desk(self.hr, request, 'hm?')
+            self.assertEqual((answer['state'], answer['headline'], answer['limit_hit']),
+                             ('unsure', 'I am not sure.', False))
+            self.assertEqual((len(provider.calls), answer['used']), (2, used))
+            self.assertEqual(self.note(self.hr, answer['case_id']), {})
 
     def test_which_connection_answers(self):
         """The company's own row decides alone; without one, the connection of

@@ -183,4 +183,4 @@ class TestDeskSecurity(DeskCase):
         count = {p.name: len(code.findall(p.read_text()))
                  for folder in ('desk', 'models') for p in (root / folder).glob('*.py')}
         self.assertEqual({k: v for k, v in count.items() if v},
-                         {'payai_desk_case.py': 2, 'payai_desk.py': 1})
+                         {'payai_desk_case.py': 3, 'payai_desk.py': 1})

@@ -137,9 +137,9 @@ def desk_check(subject_model, key, label):
 def desk_spot(subject_model):
     def register(fn):
         @functools.wraps(fn)
-        def guarded(env, ids, caller_uid):
+        def guarded(env, ids, caller_uid, enabled):
             _guard(env, caller_uid)
-            return fn(env, ids, caller_uid)
+            return fn(env, ids, caller_uid, enabled)
         SPOTS[subject_model] = guarded
         return guarded
     return register
@@ -228,8 +228,9 @@ def run_checks(ctx):
     return findings
 
 
-def run_spot(env, caller_uid, model, ids):
-    """{id: short note}. Silent for anything this person cannot see."""
+def run_spot(env, caller_uid, model, ids, enabled=lambda company_id: True):
+    """{id: short note}. Silent for anything this person cannot see, and for
+    records of a company where ``enabled(company_id)`` says the Desk is off."""
     _guard(env, caller_uid)
     if not isinstance(model, str) or model not in SPOTS or model not in env:
         return {}
@@ -241,7 +242,7 @@ def run_spot(env, caller_uid, model, ids):
     if not wanted:
         return {}
     try:
-        return SPOTS[model](env, wanted, caller_uid)
+        return SPOTS[model](env, wanted, caller_uid, enabled)
     except DeskRefused:
         raise
     except (AccessError, MissingError):
