@@ -46,6 +46,23 @@ home-screen icon shows a number.
   per item, commit progress, never raise). Guard sources with `'model' in env`.
 - Privacy module has no notification setting.
 
+## 0. Two P2 follow-ups to do first (from `MOBILEAPP_P2_CHECK2.md`, "Your decision" items)
+- F-1 Start address that pins the language (orchestrator decision; must be right BEFORE the first release because the
+  start address can never change). Today the default-language app starts at `/my/home?source=app`; with a Vietnamese
+  language cookie, or no cookie on a Vietnamese phone (an iPhone home-screen app has its own empty storage), the
+  site redirects to `/vi/my/home`, outside the app's scope. Add a public route `GET /my/app-start` and
+  `GET /<code>/my/app-start` (exact paths, added to the same redirect exemptions as the manifest): it sets the
+  website language cookie to THAT manifest's language (only an installed website language; anything else 404) and
+  redirects (303) to that prefix's `/my/home?source=app`. Every manifest's `start_url` becomes its own
+  `.../my/app-start`. It sets nothing else, reveals nothing, and never redirects off-site. Shortcuts keep their
+  direct URLs. Tests: Vietnamese cookie + default-language app start ends on `/my/home` (not `/vi/...`); the `/vi`
+  app start ends on `/vi/my/home`; made-up prefix 404; an unsigned visitor ends on the sign-in page with the
+  right return address.
+- F-2 Activity for the idle sign-out rule. Page loads that go through the worker arrive with `Sec-Fetch-Dest: empty`
+  and `biz_access/models/idle_rule.py:75` does not count them. Do NOT loosen that rule. Instead, on every `/my`
+  page load post `/web/session/alive` once (the rule already counts it; Huddle does the same at most once a minute,
+  `pb_huddle/static/src/app/huddle_root.js:152-155`). Throttle to once a minute per tab. Node test.
+
 ## Design
 
 ### A. Models (in `pb_me_portal`; no new module dependency; every source optional)
