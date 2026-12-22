@@ -35,10 +35,15 @@ const VI = {
   'Record': 'Bản ghi',
   'Found': 'Kết quả',
   'Already tried': 'Đã thử',
-  'Nothing yet.': 'Chưa có gì.',
   'No clear reason yet.': 'Chưa có lý do rõ ràng.',
   'The whole conversation (1 message)': 'Toàn bộ cuộc trò chuyện (1 tin nhắn)',
   'The whole conversation (%s messages)': 'Toàn bộ cuộc trò chuyện (%s tin nhắn)',
+  'PayAI’s suggested fix': 'Cách xử lý PayAI gợi ý',
+  'Only the support team sees this.': 'Chỉ đội hỗ trợ thấy phần này.',
+  'Reason': 'Lý do',
+  'Facts': 'Thông tin',
+  'How to fix it': 'Cách sửa',
+  'Where to change it': 'Nơi cần thay đổi',
   'Pictures': 'Hình ảnh',
   '%s of 4': '%s trên 4',
   'Take screenshot': 'Chụp màn hình',
@@ -93,8 +98,8 @@ const VI = {
   'Reply added': 'Đã thêm trả lời',
   'Ticket created': 'Đã tạo yêu cầu',
   'Ticket #%s': 'Yêu cầu #%s',
-  'Support has your question, what PayAI Desk found and what you tried.':
-    'Đội hỗ trợ đã nhận câu hỏi của bạn, điều PayAI Desk tìm thấy và những gì bạn đã thử.',
+  'Support has your question and what PayAI Desk found.':
+    'Đội hỗ trợ đã nhận câu hỏi của bạn và điều PayAI Desk tìm thấy.',
   'Back to screen': 'Quay lại màn hình',
   'View ticket': 'Xem yêu cầu',
   'Open picture: %s': 'Mở ảnh: %s',
@@ -404,7 +409,7 @@ function contextCard(context){
   }) : tr('Recorded when you send');
   return `<section class="contextCard">
     <h3>${i('panels-top-left')}${tr(context.at?'Reported from Payobook':'Included automatically')}</h3>
-    <dl>${[['Module',context.module],['Screen',context.screen],
+    <dl>${[...(context.record ? [['Record',context.record]] : []),['Module',context.module],['Screen',context.screen],
       ...(context.navigation ? [['Navigation',context.navigation]] : []),['Company',context.company],
       ['Reported by',context.reporter],['Date and time',timestamp]].map(([label,value])=>
         `<div><dt>${tr(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
@@ -432,13 +437,25 @@ function payaiNotes(raw){
     }).filter(Boolean)};
   return notes.record||notes.found||notes.tried.length||notes.conversation.length?notes:null;
 }
+const steps = list => `<ol>${list.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>`;
+// The server sends this note to the support inbox and to nobody else.
+function supportCard(note){
+  const rows=[['Reason',note.reason&&`<strong>${esc(note.reason)}</strong>`],
+    ['Facts',note.facts?.map(({label,value})=>`<p>${label?`<span>${esc(label)}</span> `:''}${esc(value)}</p>`).join('')],
+    ['How to fix it',note.fix_steps&&steps(note.fix_steps)],
+    ['Where to change it',note.where?.map(place=>`<p>${esc(place)}</p>`).join('')]];
+  return `<section class="contextCard payaiCard supportCard">
+    <h3>${i('lock-keyhole')}${tr('PayAI’s suggested fix')}<small>${tr('Only the support team sees this.')}</small></h3>
+    <dl>${rows.map(([name,body])=>body?`<div><dt>${tr(name)}</dt><dd>${body}</dd></div>`:'').join('')}</dl>
+  </section>`;
+}
 function payaiCard(notes, heading, action=''){
   const tried=notes.tried||[], talk=notes.conversation||[];
   return `<section class="contextCard payaiCard">
     <h3>${i('sparkles')}${tr(heading)}${action}</h3>
     <dl>${notes.record?`<div><dt>${tr('Record')}</dt><dd>${esc(notes.record)}</dd></div>`:''}
       <div class="finding"><dt>${tr('Found')}</dt><dd>${esc(notes.found||tr('No clear reason yet.'))}</dd></div>
-      <div><dt>${tr('Already tried')}</dt><dd>${tried.length?`<ol>${tried.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>`:tr('Nothing yet.')}</dd></div></dl>
+      ${tried.length?`<div><dt>${tr('Already tried')}</dt><dd>${steps(tried)}</dd></div>`:''}</dl>
     ${talk.length?`<details><summary>${talk.length===1?tr('The whole conversation (1 message)'):tr('The whole conversation (%s messages)',talk.length)}${i('chevron-down')}</summary>
       <ul>${talk.map(line=>`<li>${esc(line)}</li>`).join('')}</ul></details>`:''}
   </section>`;
@@ -856,10 +873,12 @@ let handover=null;
 function renderNotes(){
   const part=$('#handover');
   if(!part||!handover?.notes)return;
-  const heading='What PayAI Desk found', off=handover.off;
+  const heading='What PayAI Desk found', off=handover.off, {record,...seen}=handover.notes;
+  // The record is part of what is sent, so it is listed with the other details.
+  $('#sentWith').innerHTML=contextCard({...screenContext(),record:off?'':record});
   const action=btn(off?'restoreNotes':'removeNotes',tr(off?'Put back':'Remove'),'link',tr(off?'Put back':'Remove')+': '+tr(heading));
   part.innerHTML=off?`<section class="contextCard payaiCard off"><h3>${i('sparkles')}${tr(heading)}${action}</h3>
-    <small>${tr('This part will not be sent.')}</small></section>`:payaiCard(handover.notes,heading,action);
+    <small>${tr('This part will not be sent.')}</small></section>`:payaiCard(seen,heading,action);
 }
 function sendNotes(yes){
   if(!handover)return;
@@ -875,7 +894,7 @@ function reportProblem(prefill=null){
   const text=typeof prefill?.text==='string'?prefill.text.slice(0,8000):'';
   const words=related(cid,uid)+area('body',tr('What went wrong?'),tr('Tell us what you tried and what happened.'),text);
   pop(tr('Add Ticket'),`<div class="reportBody${prefill?' filledIn':''}">
-    ${prefill?`<div>${words}${notes?'<div id="handover"></div>':''}${contextCard(screenContext())}</div>
+    ${prefill?`<div>${words}${notes?'<div id="handover"></div>':''}<div id="sentWith">${contextCard(screenContext())}</div></div>
       <div>${shotControls()}</div>`:words+shotControls()+contextCard(screenContext())}
   </div>${actions(tr('Create ticket'))}`,'screenReport');
   renderShots();
@@ -917,7 +936,7 @@ async function sendReport(f,d){
   else render();
   pop(tr(d.existing?'Reply added':'Ticket created'),`<div class="receipt">
     ${i('circle-check')}<h3>${tr('Ticket #%s',t.ref)}</h3><p>${esc(t.title)}</p>
-    ${notes?`<p class="muted">${tr('Support has your question, what PayAI Desk found and what you tried.')}</p>`:''}
+    ${notes?`<p class="muted">${tr('Support has your question and what PayAI Desk found.')}</p>`:''}
     <small>${esc(context.module)} · ${esc(context.screen)}</small>
     <div class="actions">${btn('resume',tr('Back to screen'))}${btn('reviewTicket:'+t.id,tr('View ticket'),'btn primary')}</div>
   </div>`);
@@ -1371,7 +1390,7 @@ function detail(id, keep = false) {
      : `<div class="fields three">${select('s', statuses, t.s, 'Status')}${select('a', agents, t.a, 'Assignee')}${select('p', priorities, t.p, 'Priority')}</div>
  <div class="deadline ${late(t) ? 'red' : ''}">${i('clock-3')}${done ? 'Resolved' : waiting ? 'Waiting for a reply' : (late(t) ? 'Update overdue' : 'Next update due') + ' · ' + date(t.due)} · ${topics[t.topic]}</div>`
  }
- ${notes?payaiCard(notes,'PayAI Desk found')+(shown.length?pictureGrid(shown):''):''}${t.context?contextCard(t.context):''}
+ ${!client && t.payai_support?supportCard(t.payai_support):''}${notes?payaiCard(notes,'PayAI Desk found')+(shown.length?pictureGrid(shown):''):''}${t.context?contextCard(t.context):''}
  <h3>Conversation</h3>${timeline(t,shown)}
  ${client && !readOnly && done ? `<div class="hint">${t.score ? 'Thanks for your feedback.' : 'Was this helpful? ' + btn('rate:1', i('thumbs-up') + 'Yes', 'btn compact') + ' ' + btn('rate:-1', i('thumbs-down') + 'No', 'btn compact')}</div>` : ''}</div>
  <div class="compose"><form id="reply"><div class="between">${client ? '<strong>' + (done ? 'Reopen this ticket' : 'Your reply') + '</strong>' : `<div class="tabs">${btn('public', i('reply') + 'Reply', 'active')}${btn('private', i('lock-keyhole') + 'Private note', '')}</div>${icon('saved', 'zap', 'Saved replies')}`}</div>

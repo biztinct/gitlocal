@@ -4,6 +4,8 @@
  * `prefill` is optional. Without it the form opens empty, as always.
  *   {text, payai: {case_id, record, found, tried: [text], conversation: [{who, text}]},
  *    pictures: [{blob, label, note}]}
+ * Pass only what the person has already seen. The fix never goes through the browser:
+ * the server adds it for the support team from case_id (`pb.desk._desk_support_note`).
  * After a ticket is saved the frame posts {type: "pb-desk-created", case_id, reference, reply}
  * to this window, while the frame is still open. Before using it, check BOTH
  *   event.origin === window.location.origin

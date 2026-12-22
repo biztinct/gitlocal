@@ -6,6 +6,7 @@ platform agents go through the same explicit operation and file checks.
 import base64
 import html
 import io
+import logging
 import re
 import time
 from contextlib import contextmanager
@@ -14,6 +15,8 @@ from uuid import uuid4
 from PIL import Image
 from odoo import api, fields, models, SUPERUSER_ID
 from odoo.exceptions import AccessError, UserError
+
+_logger = logging.getLogger(__name__)
 
 DEFAULT = {'raise': [True, True, False], 'company': [True, True, False]}
 STATES = ['New', 'In progress', 'Waiting on client', 'Resolved']
@@ -85,6 +88,21 @@ def payai_notes(value):
     return dict(notes, case_id=case) if notes and case else notes
 
 
+def support_note(value):
+    """The fix PayAI Desk worked out, for the support team only. Same cleaning rules."""
+    if not isinstance(value, dict):
+        return {}
+
+    def first(key, limit):
+        return value[key][:limit] if isinstance(value.get(key), (list, tuple)) else []
+    facts = [{part: plain(fact.get(part), 300) for part in ('label', 'value')}
+             for fact in first('facts', 12) if isinstance(fact, dict)]
+    note = dict(reason=plain(value.get('reason')), facts=[fact for fact in facts if any(fact.values())],
+                fix_steps=[step for step in (plain(item, 300) for item in first('fix_steps', 12)) if step],
+                where=[place for place in (plain(item, 300) for item in first('where', 6)) if place])
+    return {key: item for key, item in note.items() if item}
+
+
 class Policy(models.Model):
     _name = 'pb.desk.policy'
     _description = 'Company ticket permissions'
@@ -104,6 +122,10 @@ class Ticket(models.Model):
     subject = fields.Char(required=True)
     # The ticket and its append-only conversation change together under one revision.
     details = fields.Json(required=True)
+    # The fix PayAI Desk worked out. It never belongs in `details`, which people
+    # on the client side can read. NO_ACCESS refuses every user, whatever access
+    # rules somebody adds later: only this service reads it, for the support inbox.
+    payai_support = fields.Json(string='Support note', groups=fields.NO_ACCESS)
     revision = fields.Integer(default=1)
     receipt = fields.Char(required=True, index=True, default=lambda self: uuid4().hex)
     _once = models.Constraint('unique(receipt)', 'This ticket was already received.')
@@ -161,6 +183,29 @@ class Desk(models.AbstractModel):
         # grant cross-database access. Only the platform runs Mission Control.
         return (self.env.cr.dbname == MASTER and 'pb.tenants' in self.env
                 and self.env.user.has_group('base.group_system'))
+
+    def _desk_support_note(self, case_id, uid):
+        """What the support team should know about a PayAI Desk case.
+
+        Extension point. Return {reason, facts: [{label, value}], fix_steps: [text],
+        where: [text]}, and only when the case belongs to `uid`. The case number
+        comes from the browser, so it proves nothing by itself.
+        """
+        return {}
+
+    def _support_note_for(self, row):
+        """Fetch the note here on the server. Nothing the browser sends can be one."""
+        context = row.get('context')
+        notes = context.get('payai') if isinstance(context, dict) else None
+        case = str(notes.get('case_id', '')) if isinstance(notes, dict) else ''
+        if not re.fullmatch('[0-9]{1,9}', case) or not int(case):
+            return {}
+        try:
+            with self.env.cr.savepoint():
+                return support_note(self._desk_support_note(int(case), self.env.uid))
+        except Exception:  # The person still needs their ticket.
+            _logger.exception('No support note for PayAI Desk case %s', case)
+            return {}
 
     def _role(self, user, company):
         if not user.active or company not in user.sudo().company_ids:
@@ -273,6 +318,7 @@ class Desk(models.AbstractModel):
 
     def _snapshot(self, team):
         rights = self._rights()
+        inbox = team and self._team()
         result = dict(rights=rights, uid=self.env.uid, name=self.env.user.name, clients=[], tickets=[],
                       agents=self._agents() if team else {})
         for source in ([0, *self._sources()] if team else [0]):
@@ -304,6 +350,8 @@ class Desk(models.AbstractModel):
                                 m.pop('actor', None)
                         else:
                             info['star'] = self.env.uid in info.pop('stars', [])
+                        if inbox and record.payai_support:
+                            info['payai_support'] = record.payai_support
                         result['tickets'].append(dict(info, ref=record.id, rev=record.revision,
                             c=len(result['clients']) - 1, user=record.requester_id.id,
                             reporter=record.requester_id.name, title=record.subject))
@@ -358,6 +406,9 @@ class Desk(models.AbstractModel):
                         info['context'] = message.pop('context')
                     info['msgs'].append(message)
                     ticket.details = info
+                    note = {} if team else self._support_note_for(row)
+                    if note:
+                        ticket.payai_support = note
                     ids.append(ticket.id)
                 return dict(ids=ids)
             items = payload['items']
