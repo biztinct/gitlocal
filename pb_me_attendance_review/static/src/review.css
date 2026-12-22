@@ -3049,7 +3049,7 @@ button.cell:hover:not(:disabled) { color: inherit; }
 .daybatch .btn.primary:hover:not(:disabled) { background: var(--soft); color: var(--deep); }
 .daybatch button:focus-visible { outline-color: #c8c3ea; }
 /* toast with Undo */
-.snack { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: var(--sh2); padding: 10px 12px 10px 14px; gap: 12px; bottom: 86px; z-index: 70; font-weight: 560; font-size: 13.5px; }
+.snack { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: var(--sh2); padding: 10px 12px 10px 14px; gap: 12px; top: auto; bottom: 86px; z-index: 70; font-weight: 560; font-size: 13.5px; }
 .snack .tk { width: 26px; height: 26px; border-radius: 50%; background: var(--gsoft); color: var(--green); display: grid; place-items: center; flex: none; }
 .snack .tk.alert { background: var(--rsoft); color: var(--red); }
 .snack .tk.info { background: var(--soft); color: var(--p); }
@@ -3223,8 +3223,8 @@ body.busy #drawer { pointer-events: none; opacity: .85; }
 .what.on { border-color: var(--p); background: var(--tint); box-shadow: 0 0 0 3px #5a4bb01f; }
 .what.on .ci { background: var(--p); color: #fff; }
 .ltypes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ltype { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; justify-content: space-between; align-items: center; background: #fff; font-size: 13.5px; text-align: left; gap: 10px; min-height: 48px; }
-.ltype b { font-weight: 650; overflow-wrap: anywhere; }
+.ltype { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; justify-content: space-between; align-items: center; background: #fff; font-size: 13.5px; text-align: left; gap: 4px 10px; min-height: 48px; flex-wrap: wrap; }
+.ltype b { font-weight: 650; overflow-wrap: break-word; flex: 1 1 auto; }
 .ltype small { color: var(--muted); font-weight: 560; font-size: 12px; white-space: nowrap; }
 .ltype:hover:not(:disabled) { border-color: #b9b1e6; color: var(--ink); }
 .ltype.on { border-color: var(--p); background: var(--tint); box-shadow: 0 0 0 3px #5a4bb01f; }
