@@ -292,3 +292,9 @@ SHOULD FIX found and fixed: one pb_settings line stayed English in Vietnamese (m
 the row; two amber strips on Time; blank "i" circles in pictures. Guide switch is on at the five real sites (off on
 p0clone). Clone removed by hand (tool asked for a review), deploy note written. Not tested anywhere: a real AI model,
 the support inbox on the server. Waiting for the owner's word to push to 19.1 and release (risky tier).
+
+**RELEASED 24 Dec 2026, 06:37–06:48 Sydney.** Owner: "Release all deployments from backlog which can be safely
+released". Combined risky release pbrel-20261223-193709-30890 at 1b4f45bb3 with three other ready rows; RESULT OK,
+six upgrades errors=0, versions verified ×6, sign-in pages 200, 0 server ERROR lines since. Desk is ON by default
+(desk_enabled default True; luna; no hard model; limit 100). Not done: signed-in live walk, real AI, support inbox
+on the server. Left: remove worktrees payaidesk-p2 and payaidesk-p4 (and payaidesk after the owner's first look).
