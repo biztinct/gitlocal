@@ -215,7 +215,7 @@ class Review(models.Model):
             blocked = pack.save_access(company, payload)
         row.update(value=payload, before=_text(info['before_lines']), before_lines=info['before_lines'],
                    after_lines=info['after_lines'], summary=_text(info['after_lines']), blocked=blocked,
-                   undo_available=before is not None, already=info['already'] and not saved)
+                   undo_available=info.get('undo_available', before is not None), already=info['already'] and not saved)
         if row.get('needs_confirmation') and not saved:
             return
         if saved:
@@ -227,13 +227,15 @@ class Review(models.Model):
                 row['text'] = self.env._('Already set this way')
         elif saved:
             previous = snapshot.get('value')
+            row['undo_blocked'] = pack.undo_issue(company, snapshot)
             row.update(can_undo=bool(self.env.user.has_group('base.group_system') and not self._is_live()
-                                     and previous is not None and requirement.reviewed and not info['blocked']
+                                     and pack.can_restore(snapshot) and not row['undo_blocked']
+                                     and requirement.reviewed and not info['blocked']
                                      and pack.equal(before, requirement.reviewed)
                                      and pack.hidden(company, payload) == snapshot.get('saved_hidden', {})
                                      and pack.same_target(company, requirement.reviewed, requirement.records)),
                        saved_at=format_datetime(self.env, requirement.write_date))
-            row['undo_available'] = previous is not None
+            row['undo_available'] = pack.can_restore(snapshot)
             if row['can_undo']:
                 row['undo_blocked'] = pack.save_access(company, previous, undo=True)
                 if row['undo_blocked']:
@@ -242,10 +244,10 @@ class Review(models.Model):
                                    else snapshot.get('lines', []))
             row['before'] = _text(row['before_lines'])
             row['value'] = requirement.reviewed or payload
-            row['after_lines'] = (pack.lines(requirement.reviewed, company)
-                                  if requirement.reviewed else row['after_lines'])
-            row['read_back'] = (pack.lines(requirement.reviewed, company)
-                                if requirement.reviewed and snapshot else [])
+            if requirement.reviewed:
+                row['after_lines'] = (pack.lines(requirement.reviewed, company)
+                                      + pack.extra_lines(company, requirement.reviewed, snapshot))
+            row['read_back'] = row['after_lines'] if requirement.reviewed and snapshot else []
         elif info['already'] and not info['blocked'] and row['kind'] == 'draft':
             row.update(kind='updated', text=self.env._('Already set this way'),
                        current_lines=info['before_lines'], current_text=_text(info['before_lines']))
@@ -372,6 +374,26 @@ class Review(models.Model):
         return hashlib.sha256(encoded).hexdigest()
 
     @api.model
+    def _review_later(self, plan):
+        if not plan:
+            return []
+        questions = plan._assigned_questions(plan.main_contact_id)
+        later = plan._later_questions(questions)
+        if not later:
+            return []
+        items = []
+        for question in questions.browse(list(later)):
+            pack = adapter_for(self.env, question)
+            link = pack.review_link(plan.company_id, None)
+            action = self.env.ref(link['action'], raise_if_not_found=False) if link.get('action') else False
+            if action and pack.can_open(plan.company_id):
+                link['label'] = action.sudo().name
+            else:
+                link = False
+            items.append(dict(id=question.id, name=question.name, reason=later[question.id]['admin'], link=link))
+        return items
+
+    @api.model
     def review_settings(self, check_id=False):
         plan = self._review_plan()
         lines, skipped = self._review_lines(plan)
@@ -384,6 +406,7 @@ class Review(models.Model):
                     break
         return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
+                'later': self._review_later(plan),
                 'rows': [line[0] for line in lines], 'token': self._review_token(plan, lines)}
 
     @api.model
@@ -610,7 +633,7 @@ class Review(models.Model):
         if before is None:
             snapshot['lines'] = pack.unreadable(company, payload)
             snapshot['before_not_set'] = pack.not_set_yet(company)
-        records = pack.apply(payload, company)
+        records = pack.apply(payload, company, snapshot=snapshot)
         actual = pack.verify(company, payload, payload)
         snapshot['saved_hidden'] = pack.hidden(company, payload)
         saved = self._save_review(answer, requirement, {
@@ -624,7 +647,10 @@ class Review(models.Model):
         saved = requirement.reviewed
         snapshot = requirement.before or {}
         before = snapshot.get('value')
-        if (requirement.decision != 'updated' or not saved or before is None
+        issue = pack.undo_issue(company, snapshot)
+        if issue:
+            raise UserError(issue)
+        if (requirement.decision != 'updated' or not saved or not pack.can_restore(snapshot)
                 or requirement.revision != answer.revision or pack.blocked(company, saved)
                 or not pack.same_target(company, saved, requirement.records)
                 or not pack.equal(pack.current(company, saved), saved)
@@ -634,11 +660,7 @@ class Review(models.Model):
         if reason:
             raise UserError(reason)
         with self.env.cr.savepoint():
-            hidden = snapshot.get('hidden', {})
-            pack.restore(company, before, saved, requirement.records, hidden)
-            pack.verify(company, before, saved)
-            if pack.hidden(company, before) != hidden:
-                raise UserError(self.env._('The earlier value could not be restored. Nothing was changed.'))
+            pack.restore_snapshot(company, saved, requirement.records, snapshot)
             self.env['pb.settings.source'].sudo().create({
                 'company_id': company.id, 'step_ref': pack.ref, 'origin': 'manual',
                 'sentence': self.env._('This change was undone.'), 'author_id': self.env.uid,

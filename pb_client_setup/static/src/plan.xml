@@ -127,6 +127,7 @@
                 <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.matched"/> matched a question and are filled in</span></div>
                 <div><t t-out="icon('helpCircle')"/><span><t t-esc="state.sheet.unclear"/> unclear, turned into questions for the client</span></div>
                 <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.remarks"/><t t-if="state.sheet.remarks === 1"> extra remark, added to Requirements</t><t t-else=""> extra remarks, added to Requirements</t></span></div>
+                <p t-foreach="state.sheet.messages || []" t-as="message" t-key="message" t-esc="message"/>
                 <details t-if="state.sheet.unclear"><summary>Questions to check</summary>
                   <ul><li t-foreach="state.sheet.questions" t-as="name" t-key="name_index" t-esc="name"/></ul>
                 </details>

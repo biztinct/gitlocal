@@ -95,7 +95,30 @@ class SetupAnswers(models.Model):
                 return plan.with_context(active_test=True), self.env['pb.cs.contact']
         raise AccessError(self.env._('You do not have a question to answer on this plan.'))
 
+    def _later_questions(self, questions):
+        if self._is_live():
+            return {}
+        later = {}
+        for question in questions.filtered('adapter_key'):
+            pack = question._pack()
+            reason = pack and pack.later(self.company_id)
+            if reason:
+                later[question.id] = reason
+        if later:
+            # Existing answers, including work in progress, stay accessible
+            # even if the company later removes its last scheme.
+            saved = self.env['pb.cs.answer'].search([
+                ('plan_id', '=', self.id), ('question_id', 'in', list(later))])
+            for question in saved.question_id:
+                later.pop(question.id, None)
+        return later
+
     def _question_scope(self, person):
+        questions = self._assigned_questions(person)
+        later = self._later_questions(questions)
+        return questions.filtered(lambda q: q.id not in later) if later else questions
+
+    def _assigned_questions(self, person):
         self.ensure_one()
         enabled = self.area_ids.filtered('enabled')
         questions = self.env['pb.cs.question']._in_plan(self, enabled.area_id) - self.omitted_ids
@@ -137,9 +160,10 @@ class SetupAnswers(models.Model):
         if answer.state == 'skipped' and action not in ('skip', 'restore'):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         vals = {'revision': answer.revision + 1, 'answered_by': self.env.uid}
-        if answer.clarification and answer.clarification_revision == answer.revision:
-            vals['clarification_revision'] = vals['revision']
         pack = question._pack()
+        if (answer.clarification and answer.clarification_revision == answer.revision
+                and not (pack and action in ('save', 'confirm'))):
+            vals['clarification_revision'] = vals['revision']
         if pack and action in ('save', 'confirm'):
             vals['guided_input'] = {}
             # Only a confirmation promotes a partial answer to the review queue.
@@ -253,7 +277,7 @@ class SetupAnswers(models.Model):
                 result.update(status=self.env._('Already set this way') if already else (
                     self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),
                     saved=bool(saved or already), before_lines=before_lines,
-                    after_lines=pack.client_lines(after, company, added))
+                    after_lines=pack.client_lines(after, company, added) + pack.extra_lines(company, after, snapshot))
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
         return result
@@ -285,10 +309,11 @@ class SetupAnswers(models.Model):
         edit = plan._pack_pending_edit(answer) if confirmed else False
         if confirmed and action == 'pack_change' and not edit and not data.get('edit_id'):
             plan._pack_pending_edit(answer, current=False).unlink()
+            # Start from the choices only. The original words still belong
+            # to the confirmed answer until a replacement is confirmed.
             plan.env['pb.cs.answer.edit'].sudo().create({
                 'answer_id': answer.id, 'user_id': self.env.uid, 'base_revision': answer.revision,
                 'value': answer.value, 'guided_input': answer.guided_input,
-                'clarification': answer.clarification,
             })
             return answer
         if edit:
@@ -310,7 +335,10 @@ class SetupAnswers(models.Model):
         words = data.get('words', '')
         guided = source.guided_input or {}
         previous_added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
-        clarification = source.clarification or ''
+        clarification = ''
+        if edit or (answer.state == 'open' and answer.clarification_revision == answer.revision):
+            clarification = source.clarification or ''
+        prior = value
         if not isinstance(words, str) or len(words) > 12000 or '\x00' in words:
             raise UserError(self.env._('Enter up to 12,000 characters.'))
         if action == 'pack_read':
@@ -383,6 +411,11 @@ class SetupAnswers(models.Model):
             guided = {}
         else:
             raise UserError(self.env._('Choose an action for this question.'))
+        if action in ('pack_edit', 'pack_submit', 'pack_edit_many', 'pack_submit_many'):
+            # Completing a partial reading can retain its words. Replacing a
+            # choice it described cannot, even after an intermediate autosave.
+            if any(value.get(key) != item for key, item in prior.items()):
+                clarification = ''
         added = pack.added_bands(value, pack.read_answer(value), previous_added)
         if added:
             guided = dict(guided, auto_bands=added)
@@ -393,11 +426,13 @@ class SetupAnswers(models.Model):
                         'guided_input': guided, 'revision': edit.revision + 1})
             row = answer
         else:
-            if edit and pack.equal(pack.clean(value), pack.from_answer(answer.value)) and clarification == (answer.clarification or ''):
+            if (edit and pack.equal(pack.clean(value), pack.from_answer(answer.value))
+                    and (not clarification or clarification == answer.clarification)):
                 edit.unlink()
                 return answer
             row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value)
-            row.write({'clarification': clarification, 'clarification_revision': row.revision, 'guided_input': guided})
+            row.write({'clarification': clarification, 'clarification_revision': row.revision if clarification else 0,
+                       'guided_input': guided})
             if edit:
                 edit.unlink()
             if action == 'pack_suggestion' and not pack.validate(value):

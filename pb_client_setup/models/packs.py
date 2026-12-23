@@ -3,6 +3,7 @@ company, record id or saved snapshot supplied by a review RPC.
 """
 import re
 from collections import Counter
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -95,6 +96,10 @@ class Pack(SettingAdapter):
         super().__init_subclass__(**kwargs)
         if cls.__dict__.get('name'):
             _PACKS[cls.name] = cls
+
+    def later(self, company):
+        """Return client, administrator and workbook messages while deferred."""
+        return False
 
     def screen(self, company):
         return self.link()
@@ -279,14 +284,18 @@ class Pack(SettingAdapter):
     def unreadable(self, company, payload):
         return [('', self.blocked(company, payload) or _('The current setting cannot be shown reliably. You cannot undo this change here.'))]
 
+    def extra_lines(self, company, payload, snapshot=None):
+        return []
+
     def compare(self, company, payload):
         reason = self.blocked(company, payload)
         before = self.current(company, payload) if self.model in self.env else None
         return dict(before=before, before_lines=self.lines(before, company) if before is not None
-                    else self.unreadable(company, payload), after_lines=self.lines(payload, company),
+                    else self.unreadable(company, payload),
+                    after_lines=self.lines(payload, company) + self.extra_lines(company, payload),
                     blocked=reason, already=self.equal(before, payload))
 
-    def apply(self, payload, company):
+    def apply(self, payload, company, *, snapshot=None):
         if company != self.env.company or self.env.user.share or not self.env.user.has_group('base.group_system'):
             raise AccessError(_('Only a platform administrator can update settings.'))
         if self.env['pb.cs.plan']._is_live():
@@ -295,7 +304,24 @@ class Pack(SettingAdapter):
         reason = self.blocked(company, value) or self.save_access(company, value)
         if reason:
             raise UserError(reason)
+        return self._save_reviewed(value, snapshot)
+
+    def _save_reviewed(self, value, snapshot):
         return self._save(value)
+
+    def undo_issue(self, company, snapshot):
+        return False
+
+    def can_restore(self, snapshot):
+        return snapshot.get('value') is not None
+
+    def restore_snapshot(self, company, saved, records, snapshot):
+        before = snapshot['value']
+        hidden = snapshot.get('hidden', {})
+        self.restore(company, before, saved, records, hidden)
+        self.verify(company, before, saved)
+        if self.hidden(company, before) != hidden:
+            raise UserError(_('The earlier value could not be restored. Nothing was changed.'))
 
     def verify(self, company, expected, scope):
         actual = self.current(company, scope)
@@ -322,6 +348,17 @@ class Payday(Pack):
     @property
     def label(self):
         return _('Payroll › Set up pay › Calendar')
+
+    def _has_scheme(self, company):
+        return 'hr.formula.config' in self.env and self.env['hr.formula.config'].sudo().with_context(
+            active_test=False).search_count([('company_id', '=', company.id)], limit=1)
+
+    def later(self, company):
+        if not self._has_scheme(company):
+            return dict(client=_('We will ask this after your pay set-up has started.'),
+                        admin=_('Not asked yet: there is no draft pay scheme.'),
+                        workbook=_('We left out the payday answer because pay set-up has not started.'))
+        return False
 
     def _schemes(self, company):
         return self.env['pb.formula.blueprint'].sudo().search([
@@ -364,8 +401,7 @@ class Payday(Pack):
         return False
 
     def not_set_yet(self, company):
-        return self.model in self.env and not self.env['hr.formula.config'].sudo().search_count([
-            ('company_id', '=', company.id)], limit=1)
+        return self.model in self.env and not self._has_scheme(company)
 
     def client_help(self):
         return (_('Choose the last working day, the second last working day, or a fixed day each month.'),
@@ -1157,6 +1193,16 @@ class LeaveApproval(Pack):
     def confirmation(self, payload, company):
         if company.pb_lp_adopted or self.blocked(company, payload):
             return []
+        if self._needs_paths(payload):
+            if self.save_access(company, payload):
+                return []
+            # The owner's preview seeds missing paths. Never persist those
+            # writes during review, example requests or an unticked save.
+            with closing(self.env.cr.savepoint()):
+                preview = self.env[self.model].with_company(company).adoption_preview()
+            lines = [_('This also turns on Use approval paths for this company.'),
+                     *preview['changes'], *preview['warnings']]
+            return [dict(code='adopt_paths', message='\n'.join(lines))]
         approval = Approval(self.env(su=True), self.question)
         checks = approval.publication_checks({'rows': payload['steps']}, self._route().workflow_id)
         return checks['warnings']
@@ -1176,6 +1222,8 @@ class LeaveApproval(Pack):
         return self.env[self.model]._can_read()
 
     def save_access(self, company, payload, undo=False):
+        if not company.pb_lp_adopted and self._needs_paths(payload):
+            return self._adoption_access(company)
         if not company.pb_lp_adopted:
             matrix = self.env['pb.approval.matrix']
             workflow = self._route().workflow_id
@@ -1353,6 +1401,13 @@ class LeaveApproval(Pack):
         return payload and (payload.get('scope', 'all') != 'all' or payload.get('long_days')
                             or any(s['kind'] not in ('manager', 'manager2') for s in payload.get('steps', [])))
 
+    def _adoption_access(self, company):
+        try:
+            self.env[self.model].with_company(company)._ls_require_adopt()
+        except AccessError:
+            return _('Only a Time off administrator can switch this on.')
+        return False
+
     def _legacy_blocked(self):
         binding = self._route()
         if len(binding) != 1 or not binding.process_id.connected:
@@ -1367,11 +1422,9 @@ class LeaveApproval(Pack):
         reason = super().blocked(company, payload)
         if reason:
             return reason
-        if not company.pb_lp_adopted:
-            if self._needs_paths(payload):
-                return self._blocked_at(_('This needs approval paths. Turn on Use approval paths in Who approves.'))
+        if not company.pb_lp_adopted and not self._needs_paths(payload):
             return self._legacy_blocked()
-        elif not self._kinds(company):
+        if not self._kinds(company):
             return self._blocked_at(_('Add a kind of leave.'))
         elif payload and payload.get('steps') == [] and self.env['pb.leave.path.use'].sudo().search_count([
                 ('company_id', '=', company.id), ('leave_type_id', 'in', self._scope(company, payload).ids),
@@ -1381,19 +1434,58 @@ class LeaveApproval(Pack):
             return self._blocked_at(_('This would change approval for another company too. Check shared leave.'))
         return False
 
+    def _peer_companies(self, company):
+        # Leave set-up's home-country filter is tenant-wide. Every active
+        # company can use a shared kind, even before it has a path assignment.
+        return self.env['res.company'].sudo().with_context(active_test=True).search([('id', '!=', company.id)])
+
+    def _matching_path(self, company, payload):
+        paths = self.env['pb.leave.path'].sudo().search([
+            ('company_id', '=', company.id), ('unit_key', '=', False)])
+        return next((path for path in paths.sorted(lambda p: not p.ready_key)
+                     if self._path_steps(path) == payload['steps']), None)
+
     def _changes_other_companies(self, company, payload):
-        # Match Leave set-up's _ls_assign and _lp_mirror_out. Only switching
-        # immediate approval on or off can move another company's main path.
-        from odoo.addons.pb_leave_setup.models.leave_path import VALIDATION_TO_READY
-        immediate = not payload['steps']
+        from odoo.addons.pb_leave_setup.models.leave_path import READY_STEPS
+        shared = [(kind, path) for kind, path in self._mains(company, payload) if not kind.company_id]
+        if not shared:
+            return False
+        target = self._matching_path(company, payload)
+        key = target.ready_key if target else False
+        if not company.pb_lp_adopted and not key:
+            # Adoption seeds missing ready-made paths. The save prefers
+            # those over a custom path with the same steps.
+            steps = [step['kind'] for step in payload['steps']]
+            key = next((k for k, v in READY_STEPS.items() if v == steps), False)
+            if key:
+                target = None
+        return self._shared_change(company, shared, target, key)
+
+    def _shared_change(self, company, shared, target, key, *, restoring=None):
+        from odoo.addons.pb_leave_setup.models.leave_path import READY_TO_VALIDATION, VALIDATION_TO_READY
+        immediate = key == 'none'
+        validation = restoring if restoring is not None else READY_TO_VALIDATION.get(key, 'hr')
         switching = []
-        for kind, path in self._mains(company, payload):
-            if kind.company_id:
-                continue
-            # _ls_assign seeds a missing main from the kind before assigning.
+        changes_validation = []
+        for kind, path in shared:
             current = path.ready_key if path else VALIDATION_TO_READY.get(kind.leave_validation_type, 'hr')
+            if (path and path == target) or (not path and current == key):
+                continue  # _ls_assign does not write or mirror an unchanged main.
+            if kind.leave_validation_type != validation:
+                changes_validation.append(kind.id)
             if (current == 'none') != immediate:
                 switching.append(kind.id)
+        # A company falls back to the kind if it hasn't switched on paths
+        # or if this kind became shared after the company seeded its mains.
+        # The owner's unique index permits only one main per company/kind.
+        if changes_validation:
+            peers = self._peer_companies(company)
+            if any(not c.pb_lp_adopted for c in peers):
+                return True
+            if peers and self.env['pb.leave.path.use'].sudo().search_count([
+                    ('company_id', 'in', peers.ids), ('leave_type_id', 'in', changes_validation),
+                    ('unit_key', '=', False)]) != len(peers) * len(changes_validation):
+                return True
         return bool(switching and self.env['pb.leave.path.use'].sudo().search_count([
             ('company_id', '!=', company.id), ('leave_type_id', 'in', switching), ('unit_key', '=', False),
             ('path_id.ready_key', '!=' if immediate else '=', 'none')], limit=1))
@@ -1454,8 +1546,24 @@ class LeaveApproval(Pack):
         except UserError:
             return None
 
+    def extra_lines(self, company, payload, snapshot=None):
+        if snapshot:
+            switching = snapshot.get('adoption')
+        else:
+            switching = self.model in self.env and not company.pb_lp_adopted and self._needs_paths(payload)
+        return [(_('Approval paths'), _('Turned on'))] if switching else []
+
+    def compare(self, company, payload):
+        info = super().compare(company, payload)
+        if self.model in self.env and not company.pb_lp_adopted and self._needs_paths(payload):
+            info['undo_available'] = True
+        return info
+
     def unreadable(self, company, payload):
         rows = []
+        if self.model in self.env and not company.pb_lp_adopted and self._needs_paths(payload):
+            legacy = self.env[self.model].sudo().with_company(company)._ls_legacy(company.sudo())
+            return [(_('Approval paths'), '\n'.join(legacy['lines']))]
         if self.blocked(company, payload):
             return super().unreadable(company, payload)
         if self.model in self.env and company.pb_lp_adopted:
@@ -1497,16 +1605,176 @@ class LeaveApproval(Pack):
         workflow = self._route().workflow_id
         return [workflow.id, workflow.published_version_id.id]
 
-    def _save(self, payload):
+    def _route_version(self, company):
+        workflow = company.sudo()._lp_legacy_workflow()
+        return [workflow.id, workflow.published_version_id.id] if workflow else []
+
+    def _legacy_snapshot(self, company):
+        # Compare the owner's sentences in one language even if a different
+        # administrator undoes the change. Display uses the reader's language.
+        company = company.sudo().with_context(lang='en_US')
+        return company.env[self.model].with_company(company)._ls_legacy(company)
+
+    def _legacy_bindings(self, company):
+        # Adoption can seed a company route as well as the managed paths.
+        # Only the former survives unadopt(). Track edits and replacements.
+        bindings = self.env['biz.approval.binding'].sudo().search([
+            ('company_id', '=', company.id), ('process_id.key', '=', self.question.process_key),
+            ('active', '=', True), ('workflow_id.managed_by', '=', False)], order='id')
+        return [[b.id, b.revision, b.workflow_id.id, b.workflow_id.published_version_id.id,
+                 b.workflow_id.draft_version_id.id] for b in bindings]
+
+    def _path_stamp(self, company):
+        # Two small, company-scoped aggregates. Include archived paths and
+        # deletions. A row version distinguishes even two writes with the same
+        # transaction timestamp. A table rewrite conservatively prevents undo.
+        stamps = []
+        for name in ('pb.leave.path', 'pb.leave.path.use'):
+            model = self.env[name]
+            model.flush_model()
+            stamps.append(self.env.execute_query(SQL("""
+                SELECT md5(string_agg(concat_ws('/', id, write_date, xmin, ctid), ',' ORDER BY id))
+                  FROM %s WHERE company_id = %s
+            """, SQL.identifier(model._table), company.id))[0][0])
+        return stamps
+
+    def _main_ids(self, company, payload):
+        return sorted([[kind.id, path.id] for kind, path in self._mains(company, payload)])
+
+    def _kind_approvals(self, company, payload):
+        return sorted([[kind.id, kind.leave_validation_type] for kind in self._scope(company, payload)])
+
+    def _long_rule(self, company):
+        return dict(long_on=bool(company.pb_lp_long_on), long_days=company.pb_lp_long_days)
+
+    def _save_reviewed(self, value, snapshot):
+        company = self.env.company
+        if company.pb_lp_adopted or not self._needs_paths(value):
+            return self._save(value, snapshot=snapshot)
+        if 'adopt_paths' not in self.confirmations or snapshot is None:
+            raise UserError(_('Tick the box to turn on approval paths for this company.'))
+        route = self._route_version(company)
+        legacy = self._legacy_snapshot(company)
+        bindings = self._legacy_bindings(company)
+        approvals = self._kind_approvals(company, value)
+        self.env[self.model].with_company(company).adopt_paths()
+        if not company.pb_lp_adopted:
+            raise UserError(_('Approval paths could not be turned on.'))
+        adoption = dict(adopted=False, route=route, legacy=legacy, bindings=bindings,
+                        saved_bindings=self._legacy_bindings(company),
+                        approvals=approvals, mains=self._main_ids(company, value),
+                        extras=self._long_rule(company))
+        if not bindings and adoption['saved_bindings']:
+            # The seed creates exactly one unmanaged, company-wide binding.
+            # Never claim an existing route or archive a different binding.
+            seeded = self._route()
+            if len(adoption['saved_bindings']) != 1 or seeded.ids != [adoption['saved_bindings'][0][0]]:
+                raise UserError(_('Approval paths could not be turned on.'))
+            adoption['seeded_binding'] = seeded.id
+        records = self._save(value, snapshot=snapshot)
+        adoption.update(at=fields.Datetime.to_string(fields.Datetime.now()),
+                        stamp=self._path_stamp(company), saved_extras=self._long_rule(company),
+                        saved_approvals=self._kind_approvals(company, value))
+        snapshot['adoption'] = adoption
+        return records
+
+    def can_restore(self, snapshot):
+        if 'adoption' in snapshot:
+            return bool(snapshot['adoption'].get('legacy') or snapshot['adoption']['route'])
+        return super().can_restore(snapshot)
+
+    def undo_issue(self, company, snapshot):
+        adoption = snapshot.get('adoption')
+        if not adoption or not self.can_restore(snapshot):
+            return False
+        previous = dict(adoption['mains'])
+        scope = dict(scope=list(previous))
+        approvals = dict(adoption.get('approvals', []))
+        if approvals.keys() != previous.keys():
+            return self._blocked_at(_('The earlier leave approval settings are missing.'))
+        route_changed = (self._legacy_bindings(company) != adoption['saved_bindings']
+                         if 'saved_bindings' in adoption else self._route_version(company) != adoption['route'])
+        if (not company.pb_lp_adopted or self._path_stamp(company) != adoption['stamp']
+                or self._kind_approvals(company, scope) != adoption.get('saved_approvals')
+                or self._long_rule(company) != adoption['saved_extras']
+                or route_changed):
+            return self._blocked_at(_('Leave approvals have changed since this was saved.'))
+        # A request sent on the new paths would lose its remaining steps if
+        # the paths were switched off underneath it.
+        if adoption.get('at') and self.env['hr.leave'].sudo().search_count([
+                ('employee_id.company_id', '=', company.id), ('state', 'in', ('confirm', 'validate1')),
+                ('create_date', '>=', adoption['at'])], limit=1):
+            return self._blocked_at(_('Leave requests sent since this was saved are still waiting. Finish them first.'))
+        # A neighbour may have reverted to its company route since the save.
+        for kind, current in self._mains(company, scope):
+            if not kind.company_id:
+                target = self.env['pb.leave.path'].sudo().browse(previous[kind.id])
+                if self._shared_change(company, [(kind, current)], target, target.ready_key,
+                                       restoring=approvals[kind.id]):
+                    return self._blocked_at(_('This would change approval for another company too. Check shared leave.'))
+        return self._adoption_access(company)
+
+    def restore_snapshot(self, company, saved, records, snapshot):
+        adoption = snapshot.get('adoption')
+        if not adoption:
+            super().restore_snapshot(company, saved, records, snapshot)
+            return self._remove_created_path(company, snapshot)
+        from odoo.addons.pb_leave_setup.models.leave_path import READY_TO_VALIDATION, VALIDATION_TO_READY, _quiet
+        studio = self.env[self.model].with_company(company)
+        failed = _('The earlier value could not be restored. Nothing was changed.')
+        approvals = dict(adoption['approvals'])
+        for kind_id, path_id in adoption['mains']:
+            path = studio._ls_path(path_id, company)
+            original = approvals[kind_id]
+            assign = studio
+            if READY_TO_VALIDATION.get(path.ready_key, 'hr') != original:
+                # A different company's main may have set the shared kind.
+                # Restore its value through our own ready-made path, then
+                # restore our dormant main without mirroring a second time.
+                kind = studio._ls_kind(kind_id, company)
+                key = VALIDATION_TO_READY.get(original)
+                if kind.company_id or not key or key == 'none' or path.ready_key == 'none':
+                    raise UserError(failed)
+                if kind.leave_validation_type != original:
+                    ready = self.env['pb.leave.path'].sudo().search([
+                        ('company_id', '=', company.id), ('ready_key', '=', key)], limit=1)
+                    if not ready or studio.set_kind_path(kind_id, ready.id).get('main_path_id') != ready.id:
+                        raise UserError(failed)
+                assign = _quiet(studio)
+            if assign.set_kind_path(kind_id, path_id).get('main_path_id') != path_id:
+                raise UserError(failed)
+        studio.set_extras(adoption['extras'])
+        self._remove_created_path(company, snapshot)
+        studio.unadopt()
+        if adoption.get('seeded_binding'):
+            seeded = self._route()
+            if (adoption['bindings'] or seeded.ids != [adoption['seeded_binding']]
+                    or self._legacy_bindings(company) != adoption['saved_bindings']):
+                raise UserError(failed)
+            seeded.action_archive()
+        if (company.pb_lp_adopted or self._main_ids(company, saved) != adoption['mains']
+                or self._kind_approvals(company, saved) != adoption['approvals']
+                or self._long_rule(company) != adoption['extras']
+                or ('legacy' in adoption and self._legacy_snapshot(company) != adoption['legacy'])
+                or ('bindings' in adoption and self._legacy_bindings(company) != adoption['bindings'])
+                or self._route_version(company) != adoption['route']
+                or self.current(company, saved) != snapshot['value']):
+            raise UserError(failed)
+
+    def _remove_created_path(self, company, snapshot):
+        path_id = snapshot.get('created_path')
+        if path_id:
+            path = self.env['pb.leave.path'].sudo().browse(path_id).exists()
+            if path and path.company_id == company and not path.use_ids:
+                self.env[self.model].with_company(company).delete_path(path.id)
+
+    def _save(self, payload, *, snapshot=None):
         company = self.env.company
         if not company.pb_lp_adopted:
             return Approval(self.env, self.question)._save({'rows': payload['steps']},
                                                           confirmations=self.confirmations)
         studio = self.env[self.model]
-        paths = self.env['pb.leave.path'].sudo().search([
-            ('company_id', '=', company.id), ('unit_key', '=', False)])
-        match = next((path for path in paths.sorted(lambda p: not p.ready_key)
-                      if self._path_steps(path) == payload['steps']), None)
+        match = self._matching_path(company, payload)
         if match:
             path_id = match.id
         else:
@@ -1521,6 +1789,8 @@ class LeaveApproval(Pack):
             if not result['ok']:
                 raise UserError(result['message'])
             path_id = result['path']['id']
+            if snapshot is not None:
+                snapshot['created_path'] = path_id
         kinds = self._scope(company, payload)
         for kind in kinds:
             result = studio.set_kind_path(kind.id, path_id)
@@ -1575,8 +1845,8 @@ class LeaveApproval(Pack):
         messages = {'manager': _('%(count)s people have no manager who can approve.', count=counts.get('manager', 0)),
                     'manager2': _('%(count)s people have no manager’s manager who can approve.', count=counts.get('manager2', 0)),
                     'head': _('%(count)s people have no department head who can approve.', count=counts.get('head', 0))}
-        suffix = _('That step is skipped and the HR team is asked instead.') if company.pb_lp_adopted else _(
-            'Check the company route in Approvals.')
+        suffix = (_('That step is skipped and the HR team is asked instead.')
+                  if company.pb_lp_adopted or self._needs_paths(payload) else _('Check the company route in Approvals.'))
         single = {'manager': _('1 person has no manager who can approve.'),
                   'manager2': _('1 person has no manager’s manager who can approve.'),
                   'head': _('1 person has no department head who can approve.')}

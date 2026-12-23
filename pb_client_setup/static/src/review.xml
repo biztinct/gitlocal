@@ -33,6 +33,10 @@
           <div t-if="state.data.batch_summary" t-att-class="state.data.batch_summary.not_saved ? 'pbgs-hint pbgs-hint--warn' : 'pbgs-hint'" role="status">
             <b t-esc="batchLabel"/>
           </div>
+          <div t-foreach="state.data.later || []" t-as="item" t-key="item.id" class="pbgs-card pbgs-pad cs-controls">
+            <div><b t-esc="item.name"/><p t-esc="item.reason"/></div>
+            <button t-if="item.link" class="cs-link" t-on-click="() => this.open(item)"><t t-esc="item.link.label"/> <t t-out="icon('arrow', 14)"/></button>
+          </div>
           <section t-if="packDrafts.length" class="pbgs-card pbgs-pad pbgs-col cs-drafts">
             <h2>Drafts that need your check</h2>
             <div t-foreach="packDrafts" t-as="row" t-key="row.id" class="cs-draft-item">
@@ -190,11 +194,11 @@
         <t t-else="">This change cannot be undone here. Open it in settings to make changes.</t>
       </p>
       <p t-foreach="row.warnings || []" t-as="warning" t-key="warning_index" class="pbgs-hint pbgs-hint--warn" t-esc="warning"/>
-      <div class="pbgs-card pbgs-pad pbgs-col">
+      <div t-if="row.words" class="pbgs-card pbgs-pad pbgs-col">
         <h3>What the client said</h3>
-        <p class="cs-sentence" t-esc="row.words || row.summary || row.text"/>
-        <small><t t-esc="row.answered_by"/> · <t t-esc="row.answered_at"/></small>
+        <p class="cs-sentence" t-esc="row.words"/>
       </div>
+      <small><t t-esc="row.answered_by"/> · <t t-esc="row.answered_at"/></small>
       <div t-if="row.value and !row.blocked" class="pbgs-card pbgs-pad pbgs-col cs-example-review">
         <h3>Try an example</h3>
         <p>This example saves nothing.</p>
@@ -217,7 +221,7 @@
       <p t-if="(row.blocked || row.batch_reason || row.issue) and !(state.checkError and state.errorArea === 'action')" role="status" class="pbgs-hint pbgs-hint--warn" t-esc="row.blocked || row.batch_reason || row.issue"/>
       <t t-if="(row.kind === 'draft' and !row.blocked) || row.can_undo">
         <label t-foreach="row.confirmations || []" t-as="warning" t-key="warning_index" class="cs-ack">
-          <input type="checkbox" t-att-disabled="locked" t-att-checked="state.acknowledged.includes(warning_index)" t-on-change="ev => this.toggleAcknowledgement(warning_index, ev.target.checked)"/><span t-esc="warning.message"/>
+          <input type="checkbox" t-att-disabled="locked" t-att-checked="state.acknowledged.includes(warning_index)" t-on-change="ev => this.toggleAcknowledgement(warning_index, ev.target.checked)"/><span class="cs-sentence" t-esc="warning.message"/>
         </label>
       </t>
       <div class="cs-controls">
