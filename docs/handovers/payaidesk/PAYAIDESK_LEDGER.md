@@ -275,3 +275,12 @@ steps: none from 26 questions; no chat calls with a case open; ticket_ref own-on
 card still call ordinary chat; "First time on Inbox?" pop-up covers one row button until closed.
 Next = P5: lessons for the Desk + calmer Screen guide, VI check, version bumps, docs commit, then ask the owner
 about push/PENDING/release (phone-app hold question).
+
+**State 23 Dec 13:40.** P5 committed `888b25e3b` (lessons, VI, ready-made questions without AI; Desk server 92/92,
+settings 14/14, pb_helpdesk 19/19, Desk node 143/143); docs committed `6b2c25638`; origin/19.1 (53 commits) merged
+locally `d1c144694` (only learn_content.json clashed → regenerated; node suites pass). NOT pushed. Owed, all on the
+owner's word: version bumps (ship commit), push HEAD:19.1, PENDING row, risky-tier check on my own server clone
+(install pb_payai_desk on all six; upgrade pb_payroll_ai_insights, pb_helpdesk, pb_learn, pb_time_hub,
+pb_approval_config, pb_settings), release, live read-only check, clean worktrees. Release notes must carry: the
+accepted gap (roles that can run server-side code can read the hidden fix); Remove on the PayAI block = no fix for
+support; no Desk button on Time off's own approval queue; real AI model never tested.
