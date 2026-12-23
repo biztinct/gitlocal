@@ -157,6 +157,14 @@ export class DeskCase {
         return this.state.enabled && this.state.subjects.includes(model);
     }
 
+    /** Wait while ordinary PayAI is still answering (`chatBusy` is set by the
+     *  chat that is on show). Its own time limit is two minutes. */
+    async chatIdle() {
+        for (let i = 0; i < 900 && this.chatBusy && this.chatBusy(); i++) {
+            await new Promise((done) => setTimeout(done, 150));
+        }
+    }
+
     // ---------------------------------------------------------------- the case
     /** A record was pointed at. The pictures are taken before anything opens. */
     async look(model, resId, el) {
@@ -169,6 +177,12 @@ export class DeskCase {
         this.state.hint = "";
         this.state.looking = `${model}:${resId}`;
         this.used = { model, resId };
+        // An ordinary PayAI answer still on its way lands BEFORE the record opens,
+        // never under it (D10, check 3 finding 1).
+        await this.chatIdle();
+        if (press !== this.press) {
+            return null;
+        }
         const path = this.deps.path();
         const [pictures, got] = await Promise.all([
             this.deps.take(el), this.deps.call("rpc_look", [model, resId]).catch(() => null)]);

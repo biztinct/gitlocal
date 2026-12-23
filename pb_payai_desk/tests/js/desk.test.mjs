@@ -362,13 +362,13 @@ console.log("D10 ordinary PayAI is not asked while a record is open");
 const other = { rpc_ask: { state: "other", headline: "", checks: [] } };
 const probe = (key, kind = "contained", source = "intent") => ({ probe: { key, kind, source }, answer_for: key && lesson(key).answer });
 const rpcs = (one) => one.calls.map((c) => c[0]).filter((name) => !["rpc_status", "rpc_look"].includes(name)).join();
-t = await talk({ ...other, ...probe("approve") }, { words: "How do I approve this?" });
+t = await talk({ ...other, ...probe("seeslip") }, { words: "How do I approve this?" });
 check(t.kinds() === "user,guide,desk" && t.html.includes("Still stuck?") && !t.log.length && rpcs(t.one) === "rpc_ask,probe,answer_for" && !t.one.desk.state.busy,
       "an everyday how-to: the checked lesson; PayAI hears nothing, nothing is saved", t.log.join() + rpcs(t.one));
-for (const [what, replies] of [["a set-up how-to", probe("changeroute", "exact")], ["pay figures", { probe: null }], ["only some shared words", probe("netpay", "overlap2")],
-    ["a column", probe("approve", "contained", "column")], ["advice", probe("approve", "exact", "advice")], ["lessons cannot be read", { probe: new Error("net") }],
-    ["a lesson a model wrote", { ...probe("approve"), answer_for: lesson("approve", { source_kind: "composed" }).answer }],
-    ["nothing on show", { ...probe("approve"), answer_for: { matched: false } }]]) {
+for (const [what, replies] of [["a set-up how-to", probe("changeroute", "exact")], ["a pay-run lesson on a request", probe("approve", "exact")], ["a pay-run fix lesson", probe("fixerror")], ["pay figures", { probe: null }], ["only some shared words", probe("netpay", "overlap2")],
+    ["a column", probe("seeslip", "contained", "column")], ["advice", probe("seeslip", "exact", "advice")], ["lessons cannot be read", { probe: new Error("net") }],
+    ["a lesson a model wrote", { ...probe("seeslip"), answer_for: lesson("approve", { source_kind: "composed" }).answer }],
+    ["nothing on show", { ...probe("seeslip"), answer_for: { matched: false } }]]) {
     t = await talk({ ...other, ...replies }, { words: "What about this?" });
     check(t.kinds() === "user,desk" && !t.log.length && t.html.includes(say("onlyThis", "en")) && keys(t.html).join() === "ticket,ask-payai" && !solid(t.html)
           && t.one.desk.state.case && !t.one.desk.state.busy, `${what}: the one quiet card, nothing sent, nothing saved`, t.kinds() + t.log.join());
@@ -414,7 +414,7 @@ t.one.desk.deps.learn = () => new Promise((ok) => { hang = ok; });
 const late = t.chat.deskAsk("How do I approve this?");
 await settle();
 t.one.desk.end();
-hang(probe("approve").probe);
+hang(probe("seeslip").probe);
 await late;
 check(t.last && t.chat.state.messages.at(-1).kind === "note" && !t.chat.state.messages.some((m) => m.kind === "guide"), "✕ while the lessons are read: no late answer", t.kinds());
 
@@ -517,7 +517,7 @@ await d.self.ask("How?");
 d.self.showMe("am-table");
 await d.self.explainScreen();
 check(d.log.slice(2).join() === "route:How?,show:am-table,explain", "no record open: as before", d.log.join());
-d = await drawer({ ...other, ...probe("approve") });
+d = await drawer({ ...other, ...probe("seeslip") });
 check(d.kinds() === "person,guide,desk" && !d.log.length, "an everyday lesson is shown", d.kinds());
 const focused = [];
 const button = (name) => ({ focus: () => focused.push(name) });
@@ -535,6 +535,21 @@ check(focused.join() === "row,switch", "… or on the switch when the row is gon
 document.querySelector = query;
 const scss = fs.readFileSync(path.join(src, "scss", "desk.scss"), "utf-8");
 check(!scss.includes(":has("), "no :has() in the styles");
+
+// An ordinary PayAI answer still on its way lands before the record opens (check 3).
+{
+    const late = make();
+    await late.desk.start();
+    late.desk.switchTo(true);
+    let busy = true;
+    late.desk.chatBusy = () => busy;
+    const going = late.desk.look("biz.approval.request", 5, "row");
+    await new Promise((done) => setTimeout(done, 200));
+    const before = Boolean(late.desk.state.case) || late.calls.some((c) => c[0] === "rpc_look");
+    busy = false;
+    await going;
+    check(!before && late.desk.state.case && late.desk.state.case.id, "a record opens only after PayAI's own answer has landed");
+}
 
 summary();
 

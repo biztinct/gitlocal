@@ -26,6 +26,7 @@ patch(AiInsightChatEmbedded.prototype, {
         super.setup(...arguments);
         this.desk = useService("payai_desk");
         this.deskState = useState(this.desk.state);
+        this.desk.chatBusy = () => Boolean(this.state && this.state.isLoading);
     },
 
     get placeholder() {

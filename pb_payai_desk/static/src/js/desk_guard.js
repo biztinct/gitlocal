@@ -28,6 +28,12 @@ export const LESSONS = keys(`
     rejectright retroq seeslip sentbackvsturneddown sharecandidate thisrunonly variance whatif whichfilings
     whichlane whoapproves whosignsreview whydiff`);
 
+/** Lessons about a PAY RUN whose everyday words ("approve", "reject", "fix") also
+ *  fit a request or a leave. A typed question never brings them while a record is
+ *  open: the person would read payslip steps as the answer for this record
+ *  (check 3 finding 2). Their own buttons still open them. */
+export const PAY_RUN_ONLY = keys("approve approveot reject fixerror");
+
 export const WALKS = keys(`
     sc_payrun sc_payslips sc_import sc_people sc_paybands sc_payreview sc_decisionroom sc_hiring
     sc_hiringrole sc_joiners sc_exits sc_probation sc_wftoday sc_wftime sc_wfclocks sc_wfclose sc_filings`);
@@ -97,7 +103,8 @@ const REFUSE = { refuse: true };
 /** The kinds of match that name one lesson (pb_learn `probe`). Shared words are
  *  not enough: the person would get an answer to another question. */
 export function namesLesson(hit) {
-    return Boolean(hit && hit.source === "intent" && ["exact", "contained"].includes(hit.kind) && LESSONS.has(hit.key));
+    return Boolean(hit && hit.source === "intent" && ["exact", "contained"].includes(hit.kind)
+                   && LESSONS.has(hit.key) && !PAY_RUN_ONLY.has(hit.key));
 }
 
 function judgeLesson(turn) {
