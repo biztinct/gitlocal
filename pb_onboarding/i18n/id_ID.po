@@ -115,3 +115,18 @@ msgstr "Sesi sambutan"
 #: model:pb.journey.template.step,description:pb_onboarding.step_rize_orientation
 msgid "They are put into the next session automatically when this journey opens. This step is the reminder that it actually happened."
 msgstr "Mereka otomatis dimasukkan ke sesi berikutnya saat perjalanan ini dimulai. Langkah ini mengingatkan untuk memastikan sesi itu benar-benar terlaksana."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "My Journey"
+msgstr "Perjalanan saya"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "My Buddy"
+msgstr "Pendamping saya"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Organisation chart"
+msgstr "Bagan organisasi"

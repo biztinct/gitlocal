@@ -10,6 +10,12 @@ export class PbMeAppbar extends Interaction {
     };
 
     start() {
+        const title = this.el.querySelector(".o_pbme_page_title");
+        if (title && !title.textContent.trim()) {
+            const heading = this.el.querySelector("main h1") || this.el.querySelector("main h2, main h3") ||
+                this.el.querySelector("main .breadcrumb-item.active");
+            if (heading) title.textContent = heading.textContent.trim();
+        }
         const bar = this.el.querySelector(".o_pbme_appbar");
         if (!bar) return;
         const observer = new ResizeObserver(() => {
@@ -23,8 +29,14 @@ export class PbMeAppbar extends Interaction {
     }
 
     goBack(ev) {
-        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || !document.referrer || history.length < 2) return;
-        const previous = new URL(document.referrer);
+        if (ev.defaultPrevented || ev.button > 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey ||
+            !document.referrer || history.length < 2) return;
+        let previous;
+        try {
+            previous = new URL(document.referrer);
+        } catch {
+            return;
+        }
         if (previous.origin === location.origin && employeePage.test(previous.pathname)) {
             ev.preventDefault();
             history.back();

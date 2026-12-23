@@ -2321,3 +2321,38 @@ msgstr "Đã bật thông báo trên máy tính này"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
 msgid "Alerts are blocked. Allow alerts for this site in your browser settings."
 msgstr "Thông báo đang bị chặn. Hãy cho phép trang này gửi thông báo trong phần cài đặt của trình duyệt."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
+msgid "My Payslips"
+msgstr "Phiếu lương của tôi"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_payslip_page
+msgid "Payslip detail"
+msgstr "Chi tiết phiếu lương"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Profile request review"
+msgstr "Xem yêu cầu sửa hồ sơ"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_error
+msgid "Profile error"
+msgstr "Lỗi hồ sơ"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_amount_toggle
+msgid "Show amounts"
+msgstr "Hiện số tiền"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_amount_toggle
+msgid "Hide amounts"
+msgstr "Ẩn số tiền"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_amount_mask
+msgid "Amount hidden"
+msgstr "Số tiền đã ẩn"

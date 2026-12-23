@@ -103,6 +103,20 @@ class TestBundle(TransactionCase):
                 thin.append('%s: outline missing what/why' % s['key'])
         self.assertFalse(thin, "Stations with nothing to teach:\n  " + "\n  ".join(thin))
 
+    def test_employee_phone_lesson(self):
+        lesson, = [item for item in self.content['intents']
+                   if item['key'] == 'employeephone']
+        self.assertEqual(lesson['label']['en'], 'Use the employee pages on your phone')
+        self.assertEqual(lesson['screens'], 'employees')
+        self.assertTrue({'phone', 'home screen', 'alert'} <= set(lesson['library_search']))
+        for _, words in walk_pairs(lesson):
+            self.assertTrue(words['en'] and words['vi'])
+            self.assertNotEqual(words['en'], words['vi'])
+        self.assertIn('within 24 hours', ' '.join(
+            block['body']['en'] for block in lesson['blocks']))
+        self.assertIn('trong vòng 24 giờ', ' '.join(
+            block['body']['vi'] for block in lesson['blocks']))
+
     def test_03_each_check_has_exactly_one_right_answer(self):
         """Was an ORM constraint on learn.quiz. The constraint went with the
         model, so the invariant it enforced has to be asserted over the emitted

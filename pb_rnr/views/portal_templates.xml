@@ -73,8 +73,9 @@
   <!-- ================================================================= -->
   <!--  /my/recognition                                                  -->
   <!-- ================================================================= -->
-  <template id="portal_my_recognition" name="Recognition (ESS)">
+  <template id="portal_my_recognition" name="Recognition">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Recognition</t>
       <div class="pbme pbrn">
 
         <!-- ========================= the notices ========================= -->

@@ -204,6 +204,7 @@ msgstr "Klaim pengeluaran: dikembalikan (ke karyawan)"
 #. module: pb_me_expense
 #. odoo-python
 #: code:addons/pb_me_expense/models/expense_messages.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_my_expenses
 msgid "Expenses"
 msgstr "Pengeluaran"
 
@@ -970,3 +971,18 @@ msgstr "menunggu"
 #: code:addons/pb_me_expense/models/me_expense.py:0
 msgid "your HR team"
 msgstr "tim HR Anda"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "Expenses: new claim"
+msgstr "Klaim biaya baru"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
+msgid "Expenses: one claim"
+msgstr "Rincian klaim biaya"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_missing
+msgid "Expenses: not found"
+msgstr "Klaim biaya tidak ditemukan"

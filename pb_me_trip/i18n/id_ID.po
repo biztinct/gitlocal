@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Business trips"
+msgstr "Perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Business trips: ask for a trip"
+msgstr "Ajukan perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Business trips: one trip"
+msgstr "Rincian perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_missing
+msgid "Business trips: not found"
+msgstr "Perjalanan dinas tidak ditemukan"

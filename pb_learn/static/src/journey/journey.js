@@ -299,6 +299,7 @@ export class LearnJourney extends Component {
             missions: content.missions || [],
             scenarios: content.scenarios || [],
             glossary: content.glossary || [],
+            intents: content.intents || [],
             chrome: content.chrome || {},
             version: content.version || "",
             tokens: runtime.tokens || {},
@@ -751,7 +752,7 @@ export class LearnJourney extends Component {
             } else {
                 guideAt(h.screen, { section: "fields", field: h.field });
             }
-        } else if (h.kind === "term") {
+        } else if (h.kind === "term" || h.paragraphs) {
             this._openTerm = this._openTerm === h.key ? "" : h.key;
             this._renderHits();
         } else if (h.kind === "task") {

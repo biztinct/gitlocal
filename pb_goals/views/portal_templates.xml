@@ -141,8 +141,9 @@
   <!-- ================================================================= -->
   <!--  /my/goals                                                        -->
   <!-- ================================================================= -->
-  <template id="portal_my_goals" name="My goals (ESS)">
+  <template id="portal_my_goals" name="My goals">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My goals</t>
       <div class="pbme pbgl">
 
         <t t-call="pb_goals.gl_notices"/>

@@ -17,6 +17,7 @@ on the attendance form).
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.addons.pb_time_hub.models.time_format import clock_label
 
 
 class HrAttendance(models.Model):
@@ -51,7 +52,8 @@ class HrAttendance(models.Model):
             return ''
 
         def local(value):
-            return fields.Datetime.context_timestamp(self, value).strftime('%I:%M %p').lstrip('0').lower()
+            stamp = fields.Datetime.context_timestamp(self, value)
+            return clock_label(stamp.hour * 60 + stamp.minute)
 
         received = captured + timedelta(seconds=delay)
         if delay < 0:

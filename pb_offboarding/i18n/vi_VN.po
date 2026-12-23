@@ -795,3 +795,8 @@ msgstr ""
 "                Phòng nhân sự<br/>\n"
 "            </div>\n"
 "        "
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "My Resignation"
+msgstr "Đơn nghỉ việc của tôi"

@@ -1057,3 +1057,18 @@ msgstr "đang ở người khác"
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
 msgid "Paid separately through expenses"
 msgstr "Được thanh toán riêng qua chi phí công tác"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Business trips: ask for a trip"
+msgstr "Xin đi công tác"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Business trips: one trip"
+msgstr "Chi tiết chuyến công tác"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_missing
+msgid "Business trips: not found"
+msgstr "Không tìm thấy chuyến công tác"

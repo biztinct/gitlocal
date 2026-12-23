@@ -271,3 +271,20 @@ msgstr "Đăng nhập lại để gửi giờ chấm công đã lưu."
 #: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
 msgid "Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through."
 msgstr "Công ty lưu vị trí mỗi lần chấm công. Bạn vẫn có thể chấm công nếu từ chối chia sẻ vị trí."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Stay signed in for 30 days"
+msgstr "Giữ đăng nhập trong 30 ngày"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "When this is off, people sign in again after 7 days without use. This is for everyone, on phones and computers."
+msgstr "Khi tắt, mọi người phải đăng nhập lại sau 7 ngày không dùng. Áp dụng cho tất cả mọi người, trên điện thoại và máy tính."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Sign-in and security"
+msgstr "Đăng nhập và bảo mật"

@@ -586,3 +586,8 @@ msgstr "Surat keterangan gaji Anda siap"
 #: code:addons/pb_me_letters/models/pb_me_home.py:0
 msgid "Your salary certificate is ready."
 msgstr "Surat keterangan gaji Anda siap."
+
+#. module: pb_me_letters
+#: model_terms:ir.ui.view,arch_db:pb_me_letters.portal_my_certificates
+msgid "My certificates"
+msgstr "Surat keterangan saya"

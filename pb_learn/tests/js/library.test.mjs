@@ -88,7 +88,7 @@ for (const s of stations) {
 }
 const SRC = {
     stations, screens: CONTENT.screens, scenarios: CONTENT.scenarios, missions: CONTENT.missions,
-    glossary: CONTENT.glossary, progress: PROGRESS,
+    glossary: CONTENT.glossary, intents: CONTENT.intents, progress: PROGRESS,
     path: { role: "approver", role_chosen: true, roles: ROLES, month_end: {} },
     nextBest: {}, demoWorld: true, team: true,
 };
@@ -299,12 +299,25 @@ function searchSuite() {
     check(open.includes('class="lrn-lib-def"'), "… and opens its definition inline");
     const lesson = index.find((e) => e.kind === "lesson");
     check(lib.search(index, lesson.title).some((h) => h.kind === "lesson"), "a lesson step is found by its title");
+    for (const role of ["owner", "hr"]) {
+        const roleIndex = lib.buildIndex({ ...SRC, path: { ...SRC.path, role } }, FIELD_ROWS);
+        for (const query of ["phone", "home screen", "alert"]) {
+            const hits = lib.search(roleIndex, query);
+            const phone = hits.find((h) => h.key === "employeephone");
+            check(phone?.kind === "lesson", `${role}: phone lesson is found by ${query}`);
+            const opened = lib.resultsHTML(hits, query, { openTerm: "employeephone" });
+            check(opened.includes("within 24 hours") && opened.includes("Turn on"), "phone lesson opens with its full instructions");
+        }
+    }
     const task = index.find((e) => e.kind === "task");
     check(lib.search(index, task.title).some((h) => h.kind === "task" && h.mode), "a walkthrough is found, with its mode");
     check(!index.some((e) => e.kind === "task" && e.key === "sc_retired"), "no retired walkthrough");
     // Vietnamese
     RT.lang = "vi";
     const vi = lib.buildIndex(SRC, FIELD_ROWS);
+    for (const query of ["điện thoại", "màn hình chính", "thông báo"]) {
+        check(lib.search(vi, query).some((h) => h.key === "employeephone"), `Vietnamese: phone lesson is found by ${query}`);
+    }
     const v = lib.search(vi, "vai trò");
     check(v.length && v[0].kind === "field", "Vietnamese: \"vai trò\" finds the field", v.slice(0, 4).map((h) => `${h.kind}:${h.title}`).join(" | "));
     check(lib.search(vi, "vai tro").length === v.length, "… with or without the accents");

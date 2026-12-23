@@ -97,8 +97,9 @@
   <!-- ================================================================= -->
   <!--  /my/refer                                                        -->
   <!-- ================================================================= -->
-  <template id="portal_my_refer" name="Refer someone (ESS)">
+  <template id="portal_my_refer" name="Refer someone">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Refer someone</t>
       <div class="pbme pbhr">
 
         <div t-if="notice" class="pbhr-notice">
@@ -280,8 +281,9 @@
   <!--  What I owe somebody comes FIRST, because it is the only one of    -->
   <!--  the three where another person is waiting.                        -->
   <!-- ================================================================= -->
-  <template id="portal_my_hiring" name="My hiring (ESS)">
+  <template id="portal_my_hiring" name="My hiring">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My hiring</t>
       <div class="pbme pbhr">
 
         <t t-call="pb_me_portal.ess_hero">

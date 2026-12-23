@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Notices"
+msgstr "Pengumuman"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "One notice"
+msgstr "Rincian pengumuman"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "Notice not found"
+msgstr "Pengumuman tidak ditemukan"

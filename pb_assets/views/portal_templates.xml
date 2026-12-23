@@ -28,8 +28,9 @@
   <!-- ================================================================= -->
   <!--  /my/assets                                                        -->
   <!-- ================================================================= -->
-  <template id="portal_my_assets" name="My Things (ESS)">
+  <template id="portal_my_assets" name="My Things">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Things</t>
       <div class="pbme pba">
 
         <t t-call="pb_me_portal.ess_hero">

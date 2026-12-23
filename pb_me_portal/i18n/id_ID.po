@@ -559,3 +559,58 @@ msgstr "Pemberitahuan aktif di komputer ini"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
 msgid "Alerts are blocked. Allow alerts for this site in your browser settings."
 msgstr "Pemberitahuan diblokir. Izinkan pemberitahuan untuk situs ini di pengaturan peramban Anda."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
+msgid "My Payslips"
+msgstr "Slip gaji saya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_payslip_page
+msgid "Payslip detail"
+msgstr "Rincian slip gaji"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "My Profile"
+msgstr "Profil saya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Profile request review"
+msgstr "Tinjau permintaan perubahan profil"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_error
+msgid "Profile error"
+msgstr "Kesalahan profil"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "My Documents"
+msgstr "Dokumen saya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
+msgid "Tax Sheet"
+msgstr "Lembar pajak"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "My requests"
+msgstr "Permintaan saya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_amount_toggle
+msgid "Show amounts"
+msgstr "Tampilkan jumlah"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_amount_toggle
+msgid "Hide amounts"
+msgstr "Sembunyikan jumlah"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_amount_mask
+msgid "Amount hidden"
+msgstr "Jumlah disembunyikan"

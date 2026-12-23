@@ -1,4 +1,4 @@
-.o_pbme_appbar, .o_pbme_topbar .o_pbme_back { display: none; }
+.o_pbme_appbar, .o_pbme_topbar .o_pbme_back, .o_pbme_page_title { display: none; }
 
 @media (max-width: 767.98px) {
     #wrapwrap[data-pbme-shell] {
@@ -18,6 +18,12 @@
                 width: 44px; height: 44px; color: $pbim-ink; border-radius: 50%;
                 &:hover { background: $pbim-soft; }
             }
+            .o_pbme_page_title {
+                display: block; flex: 1; min-width: 0;
+                font: 700 16px/1.25 "Inter", sans-serif; color: $pbim-ink;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+            .o_pbme_page_title + .o_pbme_brand { display: none !important; }
             .o_pbme_brand { flex: 1; min-height: 44px; }
             .o_pbme_brand img { max-width: 100%; height: 32px; object-position: left; }
             .navbar-nav { flex: none; }
@@ -25,6 +31,7 @@
             .nav-link { justify-content: center; max-width: 28vw; overflow: hidden; }
             a:focus-visible, button:focus-visible { outline: 3px solid $pbim-ink; }
         }
+        .pbme-security-back { display: none !important; }
         .o_pbme_appbar {
             @include pbim-root-vars;
             display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1030;

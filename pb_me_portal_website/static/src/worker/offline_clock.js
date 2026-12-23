@@ -96,7 +96,11 @@
             .replace("_", "-");
         const lang = ({ vi: 1, id: 2 })[locale.split("-")[0]] || 0;
         const text = (key, value) => words[key][lang].replace("%s", () => value);
-        const time = ms => new Date(ms).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }).toLowerCase();
+        const time = ms => {
+            const date = new Date(ms);
+            const hour = date.getHours();
+            return `${String(hour % 12 || 12).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+        };
         const show = (selector, value) => {
             const node = document.querySelector(selector);
             if (node) {

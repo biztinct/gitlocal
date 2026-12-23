@@ -1668,3 +1668,23 @@ msgstr "MBBEMYKL"
 #: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_bank
 msgid "optional"
 msgstr "không bắt buộc"
+
+#. module: pb_me_details
+#: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_form
+msgid "My details: change form"
+msgstr "Sửa thông tin của tôi"
+
+#. module: pb_me_details
+#: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_request
+msgid "My details: one change"
+msgstr "Một yêu cầu sửa thông tin"
+
+#. module: pb_me_details
+#: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_bank_new
+msgid "My details: new bank account"
+msgstr "Tài khoản ngân hàng mới"
+
+#. module: pb_me_details
+#: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_bank
+msgid "My details: bank account change"
+msgstr "Đổi tài khoản ngân hàng"

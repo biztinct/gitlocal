@@ -28,7 +28,7 @@ bar shows the tenant's own logo (website logo if changed, else the company
 logo, else the company name — never the stock placeholder), the language
 switch and the account menu.
 """,
-    'version': '19.0.1.5.1',
+    'version': '19.0.1.5.2',
     'category': 'Hidden/Tools',
     'author': 'Payobook',
     'license': 'LGPL-3',

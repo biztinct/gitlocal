@@ -1668,3 +1668,23 @@ msgstr "MBBEMYKL"
 #: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_bank
 msgid "optional"
 msgstr "opsional"
+
+#. module: pb_me_details
+#: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_form
+msgid "My details: change form"
+msgstr "Ubah data saya"
+
+#. module: pb_me_details
+#: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_request
+msgid "My details: one change"
+msgstr "Satu perubahan data"
+
+#. module: pb_me_details
+#: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_bank_new
+msgid "My details: new bank account"
+msgstr "Rekening bank baru"
+
+#. module: pb_me_details
+#: model_terms:ir.ui.view,arch_db:pb_me_details.portal_details_bank
+msgid "My details: bank account change"
+msgstr "Ubah rekening bank"

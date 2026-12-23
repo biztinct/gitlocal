@@ -76,8 +76,9 @@
   <!-- ================================================================= -->
   <!--  /my/growth                                                       -->
   <!-- ================================================================= -->
-  <template id="portal_my_growth" name="My Growth Plan (ESS)">
+  <template id="portal_my_growth" name="My Growth Plan">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Growth Plan</t>
       <div class="pbme pbpg">
 
         <div t-if="notice" class="pbpg-notice">

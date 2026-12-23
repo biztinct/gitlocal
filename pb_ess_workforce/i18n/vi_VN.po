@@ -2035,3 +2035,13 @@ msgstr "Các yêu cầu chấm công đã lưu"
 #: model:ir.model.constraint,message:pb_ess_workforce.constraint_pb_ess_clock_rate_once
 msgid "This account already has a clock limit."
 msgstr "Tài khoản này đã có giới hạn chấm công."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_work_no_employee
+msgid "My Work: no employee"
+msgstr "Công việc của tôi: chưa có hồ sơ nhân viên"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_work_error
+msgid "My Work error"
+msgstr "Lỗi công việc của tôi"

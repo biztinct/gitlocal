@@ -35,6 +35,12 @@
       <t t-elif="pbme_home" t-call="pb_me_portal.pbme_top"/>
       <t t-elif="pbme_admin" t-call="pb_me_portal.pbme_admin_home"/>
       <t t-if="not pbme_more and (pbme_home or pbme_punch)" t-call="pb_me_portal.pbme_phone_clock"/>
+      <script t-if="pbme_punch">
+        // Keep the returned message and make refresh open Home in the same language.
+        if (/\/my\/?$/.test(location.pathname)) {
+          try { history.replaceState(history.state, "", location.pathname.replace(/\/my\/?$/, "/my/home")); } catch (e) {}
+        }
+      </script>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
       <t t-call="portal.portal_docs_entry">
@@ -176,14 +182,15 @@
       <t t-elif="pbme_docs and pbme_docs.get('expiring')" t-set="text"><t t-out="pbme_docs['expiring']"/> expiring soon</t>
     </xpath>
     <xpath expr="//div[contains(@t-att-class, 'o_portal_index_card')]" position="attributes">
-      <attribute name="t-if">(not pbme_more or (not pbme_tile.get('hidden') and pbme_tile['path'] not in pbme_omit))
+      <attribute name="t-if">(not pbme_more or (pbme_tile['path'] not in pbme_omit
+          and (pbme_tile['path'] != '/my/pay' or pbme_home)))
         and (not pbme_admin or pbme_tile['path'] in pbme_admin['account_paths'])
         and (not pbme_home or (pbme_tile['path'] != '/my/invoices'
           and (pbme_tile['path'] not in ('/my/projects', '/my/tasks', '/my/timesheets', '/my/project-time')
                or pbme_tile['path'] in pbme_project_links)))</attribute>
       <attribute name="t-att-data-pbme-group">pbme_tile and pbme_tile['group']</attribute>
       <attribute name="t-att-data-pbme-seq">pbme_tile and pbme_tile['seq']</attribute>
-      <attribute name="t-att-data-pbme-hidden">pbme_tile and pbme_tile.get('hidden') and '1'</attribute>
+      <attribute name="t-att-data-pbme-hidden">not pbme_more and pbme_tile and pbme_tile.get('hidden') and '1'</attribute>
       <attribute name="t-att-style">pbme_tile and ('order: %s !important' % pbme_tile['seq'])</attribute>
     </xpath>
     <xpath expr="//a[@t-att-href='url']" position="inside">
@@ -333,6 +340,28 @@
     </section>
   </template>
 
+  <template id="pbme_amount_toggle" name="Pay amount button">
+    <button type="button" class="pbme-btn pbme-btn--ghost pbme-amount-toggle" hidden="hidden">
+      <span class="pbme-amount-show"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'eye'"/></t> Show amounts</span>
+      <span class="pbme-amount-hide" hidden="hidden"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'eye-off'"/></t> Hide amounts</span>
+    </button>
+    <!-- Hide the amounts before the first paint. The interaction takes over when
+         it starts; if it never does, the amounts come back after 30 seconds. -->
+    <script>
+      (function (root) {
+        var user = document.getElementById("wrapwrap"), shown;
+        try { shown = sessionStorage.getItem("pbme.showAmounts." + (user &amp;&amp; user.dataset.pbmeUser || "")); } catch (e) {}
+        if (shown === "1" || !matchMedia("(max-width: 767.98px)").matches) return;
+        root.classList.add("pbme-pay-wait");
+        setTimeout(function () { root.classList.remove("pbme-pay-wait"); }, 30000);
+      })(document.documentElement);
+    </script>
+  </template>
+
+  <template id="pbme_amount_mask" name="Hidden pay amount">
+    <span class="pbme-amount-mask" hidden="hidden"><span aria-hidden="true" t-translation="off">••••••</span><span class="visually-hidden"><t>Amount hidden</t></span></span>
+  </template>
+
   <!-- PAY (M2) — the hero card: the last net figure, a NEUTRAL delta against
        the slip before it (grey, no arrow colour — M-R6), six bars for the
        paid months (heights set here, server-side, as the bar height property; the newest
@@ -343,23 +372,24 @@
     <t t-set="pbme_pay" t-value="pbme_home.get('pay') or {'count': 0}"/>
     <t t-set="pbme_last" t-value="pbme_pay.get('count') and pbme_pay.get('last') or None"/>
     <t t-set="pbme_list_url" t-value="pbme_pay.get('list_url') or '/my/payslips'"/>
-    <section t-att-class="'pbme-b pbme-b-pay' + ('' if pbme_last else ' is-empty')" data-pbme-slot="pay" aria-labelledby="pbme-pay-h">
+    <section t-att-class="'pbme-b pbme-b-pay' + ('' if pbme_last else ' is-empty')" data-pbme-slot="pay" data-pbme-pay-page="" aria-labelledby="pbme-pay-h">
       <div class="pbme-lab-row">
         <h2 class="pbme-lab" id="pbme-pay-h"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'banknote'"/><t t-set="isz" t-value="15"/></t><t t-if="pbme_last">Last pay<span class="pbme-lab-sub"><span class="visually-hidden" t-out="' · '"/><t t-out="pbme_last['period_date']" t-options="{'widget': 'date', 'format': 'MMMM'}"/></span></t><t t-else="">Pay</t></h2>
         <a class="pbme-lab-link" t-att-href="pbme_list_url">All payslips</a>
       </div>
       <t t-if="pbme_last">
+        <t t-call="pb_me_portal.pbme_amount_toggle"/>
         <t t-set="pbme_cur" t-value="pbme_last['currency']"/>
         <t t-set="pbme_net" t-value="pbme_last['net']"/>
         <t t-set="pbme_prev" t-value="pbme_pay.get('previous_net')"/>
         <t t-set="pbme_trend" t-value="pbme_pay.get('trend') or []"/>
-        <div t-if="pbme_net is not None" class="pbme-pay-big" t-out="pbme_net" t-options="{'widget': 'monetary', 'display_currency': pbme_cur}"/>
+        <div t-if="pbme_net is not None" class="pbme-pay-big" data-pbme-amount=""><span class="pbme-amount-real" t-out="pbme_net" t-options="{'widget': 'monetary', 'display_currency': pbme_cur}"/><t t-call="pb_me_portal.pbme_amount_mask"/></div>
         <t t-if="pbme_prev is not None and pbme_net is not None and len(pbme_trend) &gt;= 2">
           <t t-set="pbme_diff" t-value="pbme_net - pbme_prev"/>
           <t t-set="pbme_prev_month" t-value="pbme_trend[-2]['month_date']"/>
           <p t-if="pbme_cur.is_zero(pbme_diff)" class="pbme-pay-delta">Same as <span t-out="pbme_prev_month" t-options="{'widget': 'date', 'format': 'MMMM'}"/></p>
-          <p t-elif="pbme_diff &gt; 0" class="pbme-pay-delta"><span class="pbme-num" t-out="abs(pbme_diff)" t-options="{'widget': 'monetary', 'display_currency': pbme_cur}"/> more than <span t-out="pbme_prev_month" t-options="{'widget': 'date', 'format': 'MMMM'}"/></p>
-          <p t-else="" class="pbme-pay-delta"><span class="pbme-num" t-out="abs(pbme_diff)" t-options="{'widget': 'monetary', 'display_currency': pbme_cur}"/> less than <span t-out="pbme_prev_month" t-options="{'widget': 'date', 'format': 'MMMM'}"/></p>
+          <p t-elif="pbme_diff &gt; 0" class="pbme-pay-delta"><span class="pbme-num" data-pbme-amount=""><span class="pbme-amount-real" t-out="abs(pbme_diff)" t-options="{'widget': 'monetary', 'display_currency': pbme_cur}"/><t t-call="pb_me_portal.pbme_amount_mask"/></span> more than <span t-out="pbme_prev_month" t-options="{'widget': 'date', 'format': 'MMMM'}"/></p>
+          <p t-else="" class="pbme-pay-delta"><span class="pbme-num" data-pbme-amount=""><span class="pbme-amount-real" t-out="abs(pbme_diff)" t-options="{'widget': 'monetary', 'display_currency': pbme_cur}"/><t t-call="pb_me_portal.pbme_amount_mask"/></span> less than <span t-out="pbme_prev_month" t-options="{'widget': 'date', 'format': 'MMMM'}"/></p>
         </t>
         <t t-if="pbme_trend">
           <t t-set="pbme_max" t-value="max([t['net'] for t in pbme_trend] + [0])"/>
@@ -672,6 +702,8 @@
       <t t-elif="icon == 'trending-up'"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></t>
       <t t-elif="icon == 'graduation-cap'"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></t>
       <t t-elif="icon == 'wallet'"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></t>
+      <t t-elif="icon == 'eye'"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></t>
+      <t t-elif="icon == 'eye-off'"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A12 12 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-2 2.8M6.5 6.5A17 17 0 0 0 2 12s3.6 7 10 7a11 11 0 0 0 5.5-1.5"/></t>
       <t t-elif="icon == 'banknote'"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></t>
       <t t-elif="icon == 'award'"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></t>
       <t t-elif="icon == 'users'"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></t>
@@ -744,13 +776,16 @@
   <!-- ============================================================= -->
   <!--  Payslips — WOW card grid                                      -->
   <!-- ============================================================= -->
-  <template id="portal_my_payslips" name="My Payslips (ESS)">
+  <template id="portal_my_payslips" name="My Payslips">
     <t t-call="portal.portal_layout">
-      <div class="pbme">
+      <t t-set="additional_title">My Payslips</t>
+      <div class="pbme" data-pbme-pay-page="">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Payslips</t>
           <t t-set="hero_sub">Every pay period, with a themed PDF to download.</t>
         </t>
+
+        <t t-call="pb_me_portal.pbme_amount_toggle"/>
 
         <t t-if="not cards">
           <div class="pbme-empty">
@@ -771,7 +806,7 @@
               <div t-if="c.get('run')" class="pbme-pay-run" t-att-title="c['run']"><t t-esc="c['run']"/></div>
               <div class="pbme-pay-net" t-if="c['net'] is not None">
                 <span class="pbme-pay-net-l">Net pay</span>
-                <span class="pbme-pay-net-v" t-out="c['net']" t-options='{"widget": "monetary", "display_currency": currency}'/>
+                <span class="pbme-pay-net-v" data-pbme-amount=""><span class="pbme-amount-real" t-out="c['net']" t-options='{"widget": "monetary", "display_currency": currency}'/><t t-call="pb_me_portal.pbme_amount_mask"/></span>
               </div>
               <div class="pbme-pay-act">
                 <a class="pbme-btn pbme-btn--ghost" t-att-href="c['url']">View</a>
@@ -791,14 +826,17 @@
   <!-- ============================================================= -->
   <!--  Payslip detail — themed                                       -->
   <!-- ============================================================= -->
-  <template id="portal_payslip_page" name="Payslip detail (ESS)">
+  <template id="portal_payslip_page" name="Payslip detail">
     <t t-call="portal.portal_layout">
-      <div class="pbme">
+      <t t-set="additional_title">Payslip detail</t>
+      <div class="pbme" data-pbme-pay-page="">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">Payslip</t>
           <t t-set="hero_title" t-value="period"/>
           <t t-set="hero_sub" t-value="run or None"/>
         </t>
+
+        <t t-call="pb_me_portal.pbme_amount_toggle"/>
 
         <div class="pbme-detail">
           <div class="pbme-detail-main">
@@ -809,7 +847,7 @@
                   <t t-foreach="lines" t-as="l">
                     <tr t-attf-class="pbme-line pbme-line--#{l['category']}">
                       <td><t t-esc="l['name']"/></td>
-                      <td class="pbme-num" t-out="l['total']" t-options='{"widget": "monetary", "display_currency": payslip.company_id.currency_id}'/>
+                      <td class="pbme-num" data-pbme-amount=""><span class="pbme-amount-real" t-out="l['total']" t-options='{"widget": "monetary", "display_currency": payslip.company_id.currency_id}'/><t t-call="pb_me_portal.pbme_amount_mask"/></td>
                     </tr>
                   </t>
                 </tbody>
@@ -819,7 +857,7 @@
           <div class="pbme-detail-side">
             <div class="pbme-card pbme-netcard" t-if="net is not None">
               <div class="pbme-netcard-l">Net pay</div>
-              <div class="pbme-netcard-v" t-out="net" t-options='{"widget": "monetary", "display_currency": payslip.company_id.currency_id}'/>
+              <div class="pbme-netcard-v" data-pbme-amount=""><span class="pbme-amount-real" t-out="net" t-options='{"widget": "monetary", "display_currency": payslip.company_id.currency_id}'/><t t-call="pb_me_portal.pbme_amount_mask"/></div>
               <div class="pbme-netcard-p"><t t-esc="period"/></div>
             </div>
             <a class="pbme-btn pbme-btn--primary pbme-btn--block" t-att-href="pdf_url"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'download'"/><t t-set="isz" t-value="15"/></t>Download PDF</a>
@@ -833,8 +871,9 @@
   <!-- ============================================================= -->
   <!--  Profile — view + change request                              -->
   <!-- ============================================================= -->
-  <template id="portal_my_profile" name="My Profile (ESS)">
+  <template id="portal_my_profile" name="My Profile">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Profile</t>
       <div class="pbme">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">My Profile</t>
@@ -911,8 +950,9 @@
   </template>
 
   <!-- Profile change request review (diff preview + stepper + submit) -->
-  <template id="portal_profile_request" name="Profile request review (ESS)">
+  <template id="portal_profile_request" name="Profile request review">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Profile request review</t>
       <div class="pbme">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">Profile change</t>
@@ -965,8 +1005,9 @@
     </t>
   </template>
 
-  <template id="portal_profile_error" name="Profile error (ESS)">
+  <template id="portal_profile_error" name="Profile error">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Profile error</t>
       <div class="pbme">
         <div class="pbme-empty">
           <div class="pbme-empty-ic pbme-empty-ic--err"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'alert'"/><t t-set="isz" t-value="26"/></t></div>
@@ -997,8 +1038,9 @@
   <!-- ============================================================= -->
   <!--  Documents — own vault + upload                               -->
   <!-- ============================================================= -->
-  <template id="portal_my_documents" name="My Documents (ESS)">
+  <template id="portal_my_documents" name="My Documents">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Documents</t>
       <div class="pbme">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">My Documents</t>
@@ -1063,8 +1105,9 @@
   <!-- ============================================================= -->
   <!--  Tax sheet — PIT summary                                       -->
   <!-- ============================================================= -->
-  <template id="portal_my_taxsheet" name="Tax Sheet (ESS)">
+  <template id="portal_my_taxsheet" name="Tax Sheet">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Tax Sheet</t>
       <div class="pbme">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Tax Sheet</t>
@@ -1129,8 +1172,9 @@
        dot (`wait`); a finished one is grey. Rows come from
        `pb.me.home.get_my_requests` (soft sources, one savepoint each); the
        words of a row (kind, title, status) are the source's own. -->
-  <template id="portal_my_requests" name="My requests (ESS)">
+  <template id="portal_my_requests" name="My requests">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My requests</t>
       <div class="pbme pbme-rq">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">My requests</t>

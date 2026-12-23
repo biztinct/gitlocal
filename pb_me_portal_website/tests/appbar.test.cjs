@@ -1,0 +1,55 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const vm = require("node:vm");
+
+const source = readFileSync(require.resolve("../static/src/interactions/appbar.js"), "utf8")
+    .replace(/^import .*;$/gm, "").replace("export class", "class");
+
+function click(referrer, length = 2, modifiers = {}) {
+    let back = 0, prevented = 0;
+    const Type = vm.runInNewContext(source + "\nPbMeAppbar", {
+        Interaction: class {},
+        registry: { category: () => ({ add() {} }) },
+        URL, location: { origin: "https://demo.example" },
+        document: { referrer },
+        history: { length, back() { back++; } },
+    });
+    new Type().goBack({ preventDefault() { prevented++; }, ...modifiers });
+    return [back, prevented];
+}
+
+test("back returns to the same site's employee pages, including language prefixes", () => {
+    for (const path of ["/my", "/my/home?done=in", "/vi/my/payslips", "/id_ID/my/more"]) {
+        assert.deepEqual(click("https://demo.example" + path), [1, 1]);
+    }
+});
+
+test("back leaves the More link alone for external, unrelated and invalid referrers", () => {
+    for (const referrer of ["", "invalid", "https://other.example/my", "https://demo.example/web",
+        "https://demo.example/myriad", "https://demo.example/foo/bar/my"]) {
+        assert.deepEqual(click(referrer), [0, 0]);
+    }
+    assert.deepEqual(click("https://demo.example/my", 1), [0, 0]);
+    for (const modifier of ["ctrlKey", "metaKey", "shiftKey", "altKey", "defaultPrevented"]) {
+        assert.deepEqual(click("https://demo.example/my", 2, { [modifier]: true }), [0, 0]);
+    }
+    assert.deepEqual(click("https://demo.example/my", 2, { button: 1 }), [0, 0]);
+});
+
+
+test("the inner-page heading fills an empty app bar title", () => {
+    const title = { textContent: "" };
+    const Type = vm.runInNewContext(source + "\nPbMeAppbar", {
+        Interaction: class {}, registry: { category: () => ({ add() {} }) },
+    });
+    const app = new Type();
+    app.el = { querySelector: selector => ({
+        ".o_pbme_page_title": title, "main h1": { textContent: "  Alerts  " },
+    })[selector] };
+    app.start();
+    assert.equal(title.textContent, "Alerts");
+    title.textContent = "My Profile";
+    app.start();
+    assert.equal(title.textContent, "My Profile");
+});

@@ -356,8 +356,9 @@
   <!-- ============================================================= -->
   <!--  The page                                                      -->
   <!-- ============================================================= -->
-  <template id="portal_my_project_time" name="Project time (ESS)">
+  <template id="portal_my_project_time" name="Project time">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Project time</t>
       <div class="pbme pbpt" data-pbpt=""
            t-att-data-week="wk and wk['monday']" t-att-data-rows="rows_param or ''"
            t-att-data-day="str(active_idx or 0)" t-att-data-state="pt_state">

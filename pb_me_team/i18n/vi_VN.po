@@ -1103,3 +1103,23 @@ msgstr "Trước khi phê duyệt"
 #: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approval
 msgid "<span class=\"pbmt-label-sub\">Needed only to approve. You can send it back or turn it down without these.</span>"
 msgstr "<span class=\"pbmt-label-sub\">Chỉ cần khi phê duyệt. Bạn có thể trả lại hoặc từ chối mà không cần đánh dấu.</span>"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_none
+msgid "My team: not a manager"
+msgstr "Nhóm của tôi: không phải quản lý"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approvals
+msgid "Team approvals"
+msgstr "Duyệt yêu cầu của nhóm"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team_approval
+msgid "One team approval"
+msgstr "Duyệt một yêu cầu của nhóm"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.portal_team_approval_missing
+msgid "Team approval not found"
+msgstr "Không tìm thấy yêu cầu của nhóm"

@@ -210,8 +210,9 @@
   <!-- ============================================================= -->
   <!--  /my/expenses — the list (a quiet board)                       -->
   <!-- ============================================================= -->
-  <template id="portal_my_expenses" name="Expenses (ESS)">
+  <template id="portal_my_expenses" name="Expenses">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Expenses</t>
       <div class="pbme pbex">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Expenses</t>
@@ -278,8 +279,9 @@
   <!-- ============================================================= -->
   <!--  /my/expenses/new — the receipt is the card                     -->
   <!-- ============================================================= -->
-  <template id="portal_expense_new" name="Expenses: new claim (ESS)">
+  <template id="portal_expense_new" name="Expenses: new claim">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Expenses: new claim</t>
       <div class="pbme pbex pbex-newpage">
         <form class="pbex-form" method="post" action="/my/expenses/new" enctype="multipart/form-data"
               data-pbex-form="" t-att-data-pbex-max="max_receipts"
@@ -392,8 +394,9 @@
     </li>
   </template>
 
-  <template id="portal_expense_claim" name="Expenses: one claim (ESS)">
+  <template id="portal_expense_claim" name="Expenses: one claim">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Expenses: one claim</t>
       <t t-set="st" t-value="status"/>
       <div class="pbme pbex pbex-claimpage">
         <!-- the toast: it slides in, then fades by itself -->
@@ -538,8 +541,9 @@
 
   <!-- Not the person's own (or gone): a styled 404, never a stock page and
        never a hint about whose it is. -->
-  <template id="portal_expense_missing" name="Expenses: not found (ESS)">
+  <template id="portal_expense_missing" name="Expenses: not found">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Expenses: not found</t>
       <div class="pbme pbex">
         <div class="pbme-empty">
           <div class="pbme-empty-ic pbme-empty-ic--err"><t t-call="pb_me_expense.ex_icon"><t t-set="icon" t-value="'alert'"/><t t-set="isz" t-value="26"/></t></div>

@@ -135,8 +135,9 @@
        a quiet list, newest first, an unread dot on each one not opened yet
        (it is gone once the notice has been read). Arrow keys / j / k move
        between rows. -->
-  <template id="portal_my_notices" name="Notices (ESS)">
+  <template id="portal_my_notices" name="Notices">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Notices</t>
       <div class="pbme pbnb">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Notices</t>
@@ -203,8 +204,9 @@
        drawn once and fades — the page says "read" without a word. Newer /
        Older walk the person's own board (also the left / right arrow
        keys). -->
-  <template id="portal_my_notice" name="One notice (ESS)">
+  <template id="portal_my_notice" name="One notice">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">One notice</t>
       <div class="pbme pbnb pbnb-one">
         <a class="pbnb-back" href="/my/notices"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'arrow-left'"/><t t-set="isz" t-value="15"/></t>All notices</a>
         <article class="pbnb-article" aria-labelledby="pbnb-title" t-att-id="'notice-%s' % notice['post_id']">
@@ -253,8 +255,9 @@
 
   <!-- A notice that is not the person's (never sent to them, not sent yet,
        or gone): a styled 404 with the way back. -->
-  <template id="portal_notice_missing" name="Notice not found (ESS)">
+  <template id="portal_notice_missing" name="Notice not found">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Notice not found</t>
       <div class="pbme pbnb">
         <div class="pbme-empty">
           <div class="pbme-empty-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'megaphone'"/><t t-set="isz" t-value="26"/></t></div>

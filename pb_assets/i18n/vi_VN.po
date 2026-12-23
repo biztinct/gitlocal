@@ -674,3 +674,8 @@ msgstr "Giấy phép phần mềm"
 #: model:pb.asset.category,name:pb_assets.cat_phone_number
 msgid "Phone number"
 msgstr "Số điện thoại"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "My Things"
+msgstr "Đồ dùng của tôi"

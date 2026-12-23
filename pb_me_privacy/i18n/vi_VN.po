@@ -428,6 +428,7 @@ msgstr "Bảng đồng ý về quyền riêng tư"
 
 #. module: pb_me_privacy
 #: model:ir.model,name:pb_me_privacy.model_pb_privacy_notice model_terms:ir.ui.view,arch_db:pb_me_privacy.portal_breadcrumbs_privacy model_terms:ir.ui.view,arch_db:pb_me_privacy.view_pb_privacy_notice_form
+#: model_terms:ir.ui.view,arch_db:pb_me_privacy.portal_privacy_notice
 msgid "Privacy notice"
 msgstr "Thông báo về quyền riêng tư"
 
@@ -770,3 +771,8 @@ msgstr "không đồng ý"
 #: model_terms:ir.ui.view,arch_db:pb_me_privacy.portal_privacy_notice
 msgid "uses your personal details, then give your answer."
 msgstr "sử dụng thông tin cá nhân của bạn, rồi đưa ra câu trả lời."
+
+#. module: pb_me_privacy
+#: model_terms:ir.ui.view,arch_db:pb_me_privacy.portal_my_privacy
+msgid "My privacy"
+msgstr "Quyền riêng tư của tôi"

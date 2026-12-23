@@ -118,3 +118,8 @@ msgstr "Buka sasaran tahun ini"
 #: model:pb.journey.template.step,description:pb_goals.step_rize_goals
 msgid "Runs itself the day after they join: a goal sheet is opened for them in whichever goal year is open, with a fortnight to write it, and they get an email saying so. If no goal year is open yet, the step simply says so."
 msgstr "Berjalan otomatis sehari setelah mereka bergabung: lembar sasaran dibuka untuk mereka di tahun sasaran yang sedang dibuka, dengan waktu dua minggu untuk mengisinya, dan mereka menerima email pemberitahuan. Jika belum ada tahun sasaran yang dibuka, langkah ini cukup menyebutkannya."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "My goals"
+msgstr "Target saya"

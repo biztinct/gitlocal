@@ -73,3 +73,8 @@ msgstr ""
 "                Tim HR<br/>\n"
 "            </div>\n"
 "        "
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "My Resignation"
+msgstr "Pengunduran diri saya"

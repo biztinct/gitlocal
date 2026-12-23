@@ -27,7 +27,7 @@ Every route re-resolves the employee from the session user (C18.26); no route
 accepts an employee_id for own-data pages (safety rail 3).
 """,
     'post_init_hook': 'post_init_hook',
-    'version': '19.0.3.12.1',
+    'version': '19.0.3.12.2',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -68,6 +68,7 @@ accepts an employee_id for own-data pages (safety rail 3).
             'pb_me_portal/static/src/scss/alerts.scss',
             # MEHOME: moves each /my tile into its section (no OWL)
             'pb_me_portal/static/src/interactions/me_home.js',
+            'pb_me_portal/static/src/interactions/pay_amounts.js',
             # TIERS T3a: arrow keys on the My requests timeline
             'pb_me_portal/static/src/interactions/my_requests.js',
         ],

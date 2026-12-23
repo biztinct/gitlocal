@@ -271,3 +271,20 @@ msgstr "Masuk lagi untuk mengirim waktu absen yang tersimpan."
 #: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
 msgid "Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through."
 msgstr "Perusahaan menyimpan lokasi setiap kali Anda absen. Jika Anda menolak permintaan lokasi, absen tetap dicatat."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Stay signed in for 30 days"
+msgstr "Tetap masuk selama 30 hari"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "When this is off, people sign in again after 7 days without use. This is for everyone, on phones and computers."
+msgstr "Jika dimatikan, orang harus masuk lagi setelah 7 hari tidak dipakai. Ini berlaku untuk semua orang, di ponsel dan komputer."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Sign-in and security"
+msgstr "Masuk dan keamanan"

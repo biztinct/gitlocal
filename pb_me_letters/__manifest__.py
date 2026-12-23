@@ -20,7 +20,7 @@ only: two letter kinds added to the letter library, the company's own
 wording wins when it has one. The figures are worked out by the server;
 nothing the employee types reaches the letter except the purpose they chose.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

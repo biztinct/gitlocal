@@ -1347,3 +1347,18 @@ msgstr "Ngày"
 #: code:addons/pb_me_expense/models/workflow_lines.py:0
 msgid "Category"
 msgstr "Danh mục"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "Expenses: new claim"
+msgstr "Yêu cầu hoàn tiền mới"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
+msgid "Expenses: one claim"
+msgstr "Chi tiết yêu cầu hoàn tiền"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_missing
+msgid "Expenses: not found"
+msgstr "Không tìm thấy yêu cầu hoàn tiền"

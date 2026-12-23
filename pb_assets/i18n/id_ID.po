@@ -125,3 +125,8 @@ msgstr "Lisensi perangkat lunak"
 #: model:pb.asset.category,name:pb_assets.cat_phone_number
 msgid "Phone number"
 msgstr "Nomor telepon"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "My Things"
+msgstr "Barang saya"

@@ -30,8 +30,9 @@
   <!-- ============================================================= -->
   <!--  The notice, before anything else (first visit, new version)   -->
   <!-- ============================================================= -->
-  <template id="portal_privacy_notice" name="Privacy notice (ESS)">
+  <template id="portal_privacy_notice" name="Privacy notice">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Privacy notice</t>
       <t t-set="no_breadcrumbs" t-value="True"/>
       <div class="pbme pbpv">
         <article class="pbpv-door" aria-labelledby="pbpv-title">
@@ -82,8 +83,9 @@
     </span>
   </template>
 
-  <template id="portal_my_privacy" name="My privacy (ESS)">
+  <template id="portal_my_privacy" name="My privacy">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My privacy</t>
       <div class="pbme pbpv">
         <div t-if="done" class="pbpv-toast" role="status" aria-live="polite">
           <span class="pbpv-toast-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'check'"/><t t-set="isz" t-value="16"/></t></span>

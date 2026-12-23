@@ -8,7 +8,7 @@
         appreciation, emoji reactions, replies, an HR community inbox and a
         guided publishing calendar. Employees see announcements delivered to them.
         Wall-only publications use the configured approval and scheduling flow.""",
-    'version': '19.0.1.2.1',
+    'version': '19.0.1.2.2',
     'category': 'Hidden/Tools',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

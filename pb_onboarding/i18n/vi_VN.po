@@ -667,3 +667,18 @@ msgstr "Buổi chào đón"
 #: model:pb.journey.template.step,description:pb_onboarding.step_rize_orientation
 msgid "They are put into the next session automatically when this journey opens. This step is the reminder that it actually happened."
 msgstr "Họ được tự động xếp vào buổi gần nhất khi hành trình này bắt đầu. Bước này nhắc để xác nhận buổi đó đã thực sự diễn ra."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "My Journey"
+msgstr "Hành trình của tôi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "My Buddy"
+msgstr "Người hướng dẫn của tôi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Organisation chart"
+msgstr "Sơ đồ tổ chức"

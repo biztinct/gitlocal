@@ -222,3 +222,13 @@ msgstr "Có thể thông báo đã bị gỡ, hoặc không được gửi cho b
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
 msgid "Open my notices"
 msgstr "Mở thông báo của tôi"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "One notice"
+msgstr "Chi tiết thông báo"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "Notice not found"
+msgstr "Không tìm thấy thông báo"

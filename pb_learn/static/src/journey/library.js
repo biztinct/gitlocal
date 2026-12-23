@@ -551,6 +551,15 @@ export function buildIndex(src, fieldRows) {
                 both(st.title), []);
         });
     }
+    // Authored reference lessons can be read in the Library even when they
+    // have no back-office walkthrough or practice screen.
+    for (const intent of src.intents || []) {
+        if (!intent.library_search?.length) continue;
+        const paragraphs = intent.blocks.filter((b) => b.kind === "p").map((b) => tx(b.body));
+        add({ kind: "lesson", key: intent.key, title: tx(intent.label),
+              sub: paragraphs[0] || "", paragraphs },
+            [...both(intent.label), ...intent.library_search], intent.phrases || []);
+    }
     return out;
 }
 
@@ -598,16 +607,17 @@ export function resultsHTML(hits, query, opts = {}) {
         </div>`;
     }
     const rows = hits.map((h, i) => {
-        const open = opts.openTerm === h.key && h.kind === "term";
+        const expandable = h.kind === "term" || Boolean(h.paragraphs);
+        const open = opts.openTerm === h.key && expandable;
         const sub = h.kind === "field" && h.line ? `${h.sub}${SP}·${SP}${h.line}` : h.sub;
         return `<li class="lrn-lib-hit${open ? " open" : ""}" data-kind="${h.kind}">
-            <button type="button" data-act="lib-hit" data-i="${i}"${h.kind === "term"
+            <button type="button" data-act="lib-hit" data-i="${i}"${expandable
                 ? ` aria-expanded="${open ? "true" : "false"}"` : ""}>
                 <span class="lrn-lib-kind k-${h.kind}">${ic(KIND_ICON[h.kind])}${esc(T(KIND_LABEL[h.kind]))}</span>
-                <span class="lrn-lib-htx"><b>${esc(h.title)}</b><small>${esc(h.kind === "term" && open ? "" : sub)}</small></span>
-                ${ic(h.kind === "term" ? "chevron-down" : "arrow-right")}
+                <span class="lrn-lib-htx"><b>${esc(h.title)}</b><small>${esc(open ? "" : sub)}</small></span>
+                ${ic(expandable ? "chevron-down" : "arrow-right")}
             </button>
-            ${open ? `<p class="lrn-lib-def">${esc(h.sub)}</p>` : ""}
+            ${open ? (h.paragraphs || [h.sub]).map((paragraph) => `<p class="lrn-lib-def">${esc(paragraph)}</p>`).join("") : ""}
         </li>`;
     }).join("");
     return `<p class="lrn-lib-count">${esc(fmt(T("libResults"), { n: hits.length }))}</p><ul class="lrn-lib-hits">${rows}</ul>`;

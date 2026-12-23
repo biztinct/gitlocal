@@ -1992,3 +1992,8 @@ msgstr "Sẽ được thêm"
 #: code:addons/pb_comp_ben/models/month_approval.py:0
 msgid "Reopen a closed pay month"
 msgstr "Mở lại một tháng lương đã chốt"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "My Pay Package"
+msgstr "Gói lương của tôi"

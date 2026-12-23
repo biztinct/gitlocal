@@ -428,6 +428,7 @@ msgstr "Papan persetujuan privasi"
 
 #. module: pb_me_privacy
 #: model:ir.model,name:pb_me_privacy.model_pb_privacy_notice model_terms:ir.ui.view,arch_db:pb_me_privacy.portal_breadcrumbs_privacy model_terms:ir.ui.view,arch_db:pb_me_privacy.view_pb_privacy_notice_form
+#: model_terms:ir.ui.view,arch_db:pb_me_privacy.portal_privacy_notice
 msgid "Privacy notice"
 msgstr "Pemberitahuan privasi"
 
@@ -770,3 +771,8 @@ msgstr "tidak setuju"
 #: model_terms:ir.ui.view,arch_db:pb_me_privacy.portal_privacy_notice
 msgid "uses your personal details, then give your answer."
 msgstr "menggunakan data pribadi Anda, lalu berikan jawaban Anda."
+
+#. module: pb_me_privacy
+#: model_terms:ir.ui.view,arch_db:pb_me_privacy.portal_my_privacy
+msgid "My privacy"
+msgstr "Privasi saya"

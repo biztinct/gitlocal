@@ -59,8 +59,9 @@
   <!-- ================================================================= -->
   <!--  /my/resignation                                                   -->
   <!-- ================================================================= -->
-  <template id="portal_my_resignation" name="My Resignation (ESS)">
+  <template id="portal_my_resignation" name="My Resignation">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Resignation</t>
       <div class="pbme pbof">
 
         <div t-if="notice" class="pbof-notice">

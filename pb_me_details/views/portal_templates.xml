@@ -79,8 +79,9 @@
   <!-- ============================================================= -->
   <!--  /my/details — everything in one place                        -->
   <!-- ============================================================= -->
-  <template id="portal_my_details" name="My details (ESS)">
+  <template id="portal_my_details" name="My details">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My details</t>
       <div class="pbme pbmd">
         <t t-call="pb_me_details.pbmd_toast"/>
         <t t-call="pb_me_portal.ess_hero">
@@ -211,8 +212,9 @@
   <!-- ============================================================= -->
   <!--  One form for every kind of change                              -->
   <!-- ============================================================= -->
-  <template id="portal_details_form" name="My details: change form (ESS)">
+  <template id="portal_details_form" name="My details: change form">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My details: change form</t>
       <div class="pbme pbmd">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title"><t t-if="kind == 'family_add'">Add a family member</t><t t-elif="kind == 'family_change'">Change a family member</t><t t-elif="kind == 'id_paper'">ID paper</t><t t-elif="kind == 'photo'">Change photo</t><t t-else="">Marital status</t></t>
@@ -290,8 +292,9 @@
   <!-- ============================================================= -->
   <!--  One change: where it is                                       -->
   <!-- ============================================================= -->
-  <template id="portal_details_request" name="My details: one change (ESS)">
+  <template id="portal_details_request" name="My details: one change">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My details: one change</t>
       <div class="pbme pbmd">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">Your change</t>
@@ -329,8 +332,9 @@
   <!-- ============================================================= -->
   <!--  Bank account: upload the document                             -->
   <!-- ============================================================= -->
-  <template id="portal_details_bank_new" name="My details: new bank account (ESS)">
+  <template id="portal_details_bank_new" name="My details: new bank account">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My details: new bank account</t>
       <div class="pbme pbmd">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Change bank account</t>
@@ -367,8 +371,9 @@
   <!-- ============================================================= -->
   <!--  Bank account: check, send, follow                             -->
   <!-- ============================================================= -->
-  <template id="portal_details_bank" name="My details: bank account change (ESS)">
+  <template id="portal_details_bank" name="My details: bank account change">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My details: bank account change</t>
       <div class="pbme pbmd">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">Bank account</t>

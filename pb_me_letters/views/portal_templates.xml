@@ -25,8 +25,9 @@
     </xpath>
   </template>
 
-  <template id="portal_my_certificates" name="My certificates (ESS)">
+  <template id="portal_my_certificates" name="My certificates">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My certificates</t>
       <div class="pbme pbml">
         <div t-if="done" class="pbml-toast" role="status" aria-live="polite">
           <span class="pbml-toast-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'check'"/><t t-set="isz" t-value="16"/></t></span>

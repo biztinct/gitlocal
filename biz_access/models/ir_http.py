@@ -16,13 +16,17 @@ refusing calls would break the very page they are on.
 Every door FAILS OPEN and says so in the log: a door that cannot decide never
 blocks the page, and never takes a database down.
 """
+import contextlib
+import glob
 import logging
+import os
+import time
 
 import werkzeug
 from werkzeug.urls import url_encode
 
 from odoo import api, models
-from odoo.http import request, root
+from odoo.http import get_session_max_inactivity, request, root
 
 from . import idle_rule, two_step_rule
 
@@ -30,6 +34,8 @@ _logger = logging.getLogger(__name__)
 
 DOOR = '/biz_access/first-password'
 TWO_STEP_DOOR = '/web/two-step'
+#: No database keeps a session file longer than this (the 30-day sign-in choice).
+OLDEST_SESSION = 30 * 24 * 60 * 60
 OPEN_PREFIXES = (
     DOOR,
     TWO_STEP_DOOR,
@@ -53,6 +59,29 @@ OPEN_PREFIXES = (
 
 class IrHttp(models.AbstractModel):
     _inherit = 'ir.http'
+
+    # ------------------------------------------------------- old session files
+    @api.autovacuum
+    def _gc_sessions(self):
+        """Clean up this database's own old sessions, not its neighbours'.
+
+        All databases of one server keep their sessions in one folder, and the
+        standard clean-up removes every file older than THIS database's limit.
+        A database with 7 days would then end the 30-day sign-ins of another."""
+        if os.getenv('ODOO_SKIP_GC_SESSIONS'):
+            return
+        store, now = root.session_store, time.time()
+        limit = get_session_max_inactivity(self.env)
+        for path in glob.iglob(os.path.join(store.path, '*', '*')):
+            with contextlib.suppress(OSError, ValueError):
+                age = now - os.path.getmtime(path)
+                if age <= min(limit, OLDEST_SESSION):
+                    continue
+                if age <= max(limit, OLDEST_SESSION):
+                    owner = store.get(os.path.basename(path)).get('db')
+                    if owner and (owner != self.env.cr.dbname or age <= limit):
+                        continue
+                os.unlink(path)
 
     # ------------------------------------------------------------ idle check
     @classmethod

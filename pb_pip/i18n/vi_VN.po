@@ -669,3 +669,8 @@ msgstr "Không đạt"
 #: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__state__requested
 msgid "Requested"
 msgstr "Đã đề nghị"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "My Growth Plan"
+msgstr "Kế hoạch phát triển của tôi"

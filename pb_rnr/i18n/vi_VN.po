@@ -187,6 +187,7 @@ msgstr "Giá trị công ty"
 #. module: pb_rnr
 #. odoo-javascript
 #: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
 msgid "Recognition"
 msgstr "Ghi nhận"
 

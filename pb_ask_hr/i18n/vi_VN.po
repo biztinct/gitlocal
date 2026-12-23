@@ -1834,3 +1834,18 @@ msgstr "câu hỏi"
 #: code:addons/pb_ask_hr/static/src/xml/askhr_lens.xml:0
 msgid "”. Try a number, a name or one word from the question."
 msgstr "”. Hãy thử một số, một tên hoặc một từ trong câu hỏi."
+
+#. module: pb_ask_hr
+#: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_new
+msgid "Ask HR: new question"
+msgstr "Hỏi Nhân sự: câu hỏi mới"
+
+#. module: pb_ask_hr
+#: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_ticket
+msgid "Ask HR: question"
+msgstr "Hỏi Nhân sự: câu hỏi"
+
+#. module: pb_ask_hr
+#: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_missing
+msgid "Ask HR: not found"
+msgstr "Hỏi Nhân sự: không tìm thấy"

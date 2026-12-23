@@ -32,7 +32,7 @@ in the Timesheets settings — no column on res.company.
 
 No approval, no lock, no manager view in this release (D9).
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Hidden/Tools',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

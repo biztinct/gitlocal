@@ -382,3 +382,38 @@ msgstr "Permintaan absen tersimpan"
 #: model:ir.model.constraint,message:pb_ess_workforce.constraint_pb_ess_clock_rate_once
 msgid "This account already has a clock limit."
 msgstr "Akun ini sudah memiliki batas absen."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_schedule
+msgid "My Schedule"
+msgstr "Jadwal saya"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "My Timesheet"
+msgstr "Catatan waktu saya"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "My Leave"
+msgstr "Cuti saya"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "My Overtime"
+msgstr "Lembur saya"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
+msgid "Clock in / out"
+msgstr "Absen masuk / pulang"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_work_no_employee
+msgid "My Work: no employee"
+msgstr "Pekerjaan saya: data karyawan belum ada"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_work_error
+msgid "My Work error"
+msgstr "Kesalahan pekerjaan saya"

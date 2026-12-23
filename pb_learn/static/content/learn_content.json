@@ -10991,6 +10991,105 @@
       "blocks": [
         {
           "body": {
+            "en": "Sign in on your phone. Tap More, then Put on home screen. Follow the steps for your phone. Next time, tap the new icon on your home screen.",
+            "vi": "Đăng nhập trên điện thoại. Chạm Khác, rồi chạm Thêm vào màn hình chính. Làm theo các bước dành cho điện thoại của bạn. Lần sau, chạm biểu tượng mới trên màn hình chính."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "On Home, tap Clock in when you start work. Tap Clock out when you finish, then confirm. If your company uses the clock, you can see your time on Home.",
+            "vi": "Trên trang chủ, chạm Vào ca khi bắt đầu làm việc. Khi làm xong, chạm Ra ca rồi xác nhận. Nếu công ty dùng chấm công, bạn có thể xem giờ làm trên trang chủ."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Use the five icons at the bottom: Home, Payslips, Leave, Requests (or Approvals if you are a manager), and More. Tap Show amounts to see your pay.",
+            "vi": "Dùng năm biểu tượng ở dưới cùng: Trang chủ, Phiếu lương, Nghỉ phép, Yêu cầu (hoặc Phê duyệt nếu bạn là quản lý) và Khác. Chạm Hiện số tiền để xem tiền lương."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "If alerts are available, tap the bell, then Turn on. Allow alerts when your phone asks. On iPhone, add the app to your home screen first.",
+            "vi": "Nếu có thông báo, chạm biểu tượng chuông rồi chạm Bật. Cho phép thông báo khi điện thoại hỏi. Trên iPhone, hãy đưa ứng dụng lên màn hình chính trước."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "If you have no signal, the app can save your clock time on this phone if you have opened Home before. Open the app with signal within 24 hours to send it. Wait until you see that it was sent. HR can see that it was sent late.",
+            "vi": "Nếu mất sóng, ứng dụng có thể lưu giờ chấm công trên điện thoại này nếu bạn đã mở trang chủ trước đó. Hãy mở ứng dụng khi có sóng trong vòng 24 giờ để gửi. Chờ đến khi thấy giờ chấm công đã được gửi. Nhân sự có thể thấy giờ đó được gửi muộn."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Home, Payslips, More and Alerts on the employee pages.",
+            "vi": "Trang chủ, Phiếu lương, Khác và Thông báo trên các trang nhân viên."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "employeephone",
+      "label": {
+        "en": "Use the employee pages on your phone",
+        "vi": "Dùng các trang nhân viên trên điện thoại"
+      },
+      "library_search": [
+        "phone",
+        "home screen",
+        "alert",
+        "điện thoại",
+        "màn hình chính",
+        "thông báo",
+        "ponsel",
+        "layar utama",
+        "notifikasi"
+      ],
+      "offer": true,
+      "phrases": [
+        "employee pages on your phone",
+        "add employee app to home screen",
+        "clock in or out without signal",
+        "employee phone alerts",
+        "chấm công khi mất sóng",
+        "ứng dụng nhân viên trên điện thoại",
+        "đưa ứng dụng lên màn hình chính",
+        "Use the employee pages on your phone",
+        "Dùng các trang nhân viên trên điện thoại"
+      ],
+      "practice_key": "",
+      "screens": "employees",
+      "show_me": [],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
             "en": "<b>Send it back</b> means \"change this and ask again\". The pay run goes back to Draft, its payslips can be changed again, and your note appears on its card. When it is sent in again, the checks start again from the first person.",
             "vi": "<b>Trả lại</b> nghĩa là \"sửa điều này rồi xin lại\". Đợt lương quay về Nháp, các phiếu lương sửa được, và ghi chú của bạn nằm trên thẻ của nó. Khi gửi lại, nó đi lại lộ trình từ bước đầu tiên."
           },
@@ -47065,5 +47164,5 @@
       }
     }
   ],
-  "version": "0dbbcfc99c7d"
+  "version": "f7ec9630f608"
 }

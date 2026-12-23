@@ -53,3 +53,11 @@
 - T14 Local test runs: a request with no session cookie has no database (several local databases) and returns 404. Tests keep the signed-out session cookie.
 - T15 Upgrade pb_me_portal together with pb_me_portal_website when testing; upgrading only one gives false 500s on /my/more.
 - T16 Late punches: nothing is sent in the background on any phone; the person must open the app with signal within 24 hours. Words on screen must say so.
+| 23 Dec 10:10 | P5 build | Codex (new session) | gpt-6.2-sol medium | P5_CHECK: send back for one tested patch (M1 30-day sign-in cut to 7 days by the shared session clean-up, fixed in biz_access; M2 lesson overflowed PayAI's Payslips material) | patch applied by orchestrator |
+| 23 Dec 12:00 | P5 follow-up: 15 more "(ESS)" titles in 9 modules, amounts hidden on two more pay pages | Codex | gpt-6.2-sol medium | full run vs saved stage 4: 0 new product failures | |
+| 23 Dec 13:30 | Final screen walk, all five stages | walker | Sonnet medium | main journeys pass at 390px and desktop; six small items | fixed by Codex (MOBILEAPP_FINAL_WALK_FIXES.md); two test faults fixed by orchestrator |
+| 23 Dec 19:30 | Final local run | orchestrator | — | 2,618 tests over 23 modules: same failing names as the saved stage 4 state (94 old), 0 new; Node all pass | |
+- T17 A `t-set` must be a DIRECT child of the `t-call` to reach the layout (stock `additional_title` on the security page is not).
+- T18 The stand-alone `render()` helper cannot join lazy QWeb content with `%`; tests use `env['ir.qweb']._render`.
+- T19 23 modules now carry this work. Until the owner says go it lives on `parked/mobileapp`, NOT on 19.1, so other releases cannot carry parts of it. (Stage 1 is already on 19.1 from 22 Dec.)
+- T20 biz_access 19.0.1.14.6 (session clean-up respects each database's own sign-in length) must go to every database in the same release.

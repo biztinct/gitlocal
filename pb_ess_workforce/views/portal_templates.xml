@@ -135,8 +135,9 @@
   <!-- ============================================================= -->
   <!--  My Schedule                                                   -->
   <!-- ============================================================= -->
-  <template id="portal_my_work_schedule" name="My Schedule (ESS)">
+  <template id="portal_my_work_schedule" name="My Schedule">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Schedule</t>
       <div class="pbme pbew">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">My Work</t>
@@ -244,8 +245,9 @@
   <!-- ============================================================= -->
   <!--  My Timesheet                                                  -->
   <!-- ============================================================= -->
-  <template id="portal_my_work_timesheet" name="My Timesheet (ESS)">
+  <template id="portal_my_work_timesheet" name="My Timesheet">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Timesheet</t>
       <div class="pbme pbew">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">My Work</t>
@@ -369,8 +371,9 @@
   <!-- ============================================================= -->
   <!--  My Leave                                                      -->
   <!-- ============================================================= -->
-  <template id="portal_my_work_leave" name="My Leave (ESS)">
+  <template id="portal_my_work_leave" name="My Leave">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Leave</t>
       <div class="pbme pbew">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">My Work</t>
@@ -657,8 +660,9 @@
   <!-- ============================================================= -->
   <!--  My Overtime                                                   -->
   <!-- ============================================================= -->
-  <template id="portal_my_work_overtime" name="My Overtime (ESS)">
+  <template id="portal_my_work_overtime" name="My Overtime">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Overtime</t>
       <div class="pbme pbew">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_eyebrow">My Work</t>
@@ -731,8 +735,9 @@
        days as a strip of bars. Every word is here; the script only changes
        numbers (static/src/interactions/clock.js). The whole page works
        without the script: the button is a form POST. -->
-  <template id="portal_my_work_clock" name="Clock in / out (ESS)">
+  <template id="portal_my_work_clock" name="Clock in / out">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Clock in / out</t>
       <t t-set="is_in" t-value="clock['state'] == 'in'"/>
       <t t-set="open_m" t-value="clock.get('open_minutes') or 0"/>
       <t t-set="today_m" t-value="clock.get('today_minutes') or 0"/>
@@ -874,8 +879,9 @@
   <!-- ============================================================= -->
   <!--  Fallbacks                                                     -->
   <!-- ============================================================= -->
-  <template id="portal_work_no_employee" name="My Work: no employee (ESS)">
+  <template id="portal_work_no_employee" name="My Work: no employee">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Work: no employee</t>
       <div class="pbme pbew">
         <div class="pbme-empty">
           <div class="pbme-empty-ic"><t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'alert'"/><t t-set="isz" t-value="26"/></t></div>
@@ -887,8 +893,9 @@
     </t>
   </template>
 
-  <template id="portal_work_error" name="My Work error (ESS)">
+  <template id="portal_work_error" name="My Work error">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Work error</t>
       <div class="pbme pbew">
         <div class="pbme-empty">
           <div class="pbme-empty-ic pbme-empty-ic--err"><t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'alert'"/><t t-set="isz" t-value="26"/></t></div>

@@ -95,8 +95,9 @@
   <!-- ============================================================= -->
   <!--  /my/team                                                      -->
   <!-- ============================================================= -->
-  <template id="portal_my_team" name="My team (ESS)">
+  <template id="portal_my_team" name="My team">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My team</t>
       <div class="pbme pbmt">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">My team</t>
@@ -409,8 +410,9 @@
   </template>
 
   <!-- Somebody who manages nobody and has nothing to decide. -->
-  <template id="portal_my_team_none" name="My team: not a manager (ESS)">
+  <template id="portal_my_team_none" name="My team: not a manager">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My team: not a manager</t>
       <div class="pbme pbmt">
         <div class="pbme-empty">
           <div class="pbme-empty-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'users'"/><t t-set="isz" t-value="26"/></t></div>
@@ -444,8 +446,9 @@
     </a>
   </template>
 
-  <template id="portal_my_team_approvals" name="Team approvals (ESS)">
+  <template id="portal_my_team_approvals" name="Team approvals">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Team approvals</t>
       <div class="pbme pbmt">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Approvals</t>
@@ -488,8 +491,9 @@
   <!-- ============================================================= -->
   <!--  /my/team/approvals/<id>                                       -->
   <!-- ============================================================= -->
-  <template id="portal_my_team_approval" name="One team approval (ESS)">
+  <template id="portal_my_team_approval" name="One team approval">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">One team approval</t>
       <t t-set="lv" t-value="req.get('leave')"/>
       <div class="pbme pbmt pbmt-one">
         <a class="pbmt-back" href="/my/team/approvals"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'arrow-left'"/><t t-set="isz" t-value="15"/></t>All approvals</a>
@@ -617,8 +621,9 @@
     </t>
   </template>
 
-  <template id="portal_team_approval_missing" name="Team approval not found (ESS)">
+  <template id="portal_team_approval_missing" name="Team approval not found">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Team approval not found</t>
       <div class="pbme pbmt">
         <div class="pbme-empty">
           <div class="pbme-empty-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'inbox'"/><t t-set="isz" t-value="26"/></t></div>

@@ -89,7 +89,12 @@ class TestPhoneShell(HttpCase):
         for tab in self._tabs(doc):
             with self.subTest(tab=tab.get('data-tab')):
                 self._check_active(self._page(tab.get('href')), tab.get('data-tab'))
-        self._check_active(self._page('/my/security'), None, back=True)
+        security = self._page('/my/security')
+        self._check_active(security, None, back=True)
+        self.assertEqual(security.xpath('//span[@class="o_pbme_page_title"]/text()'), ['Sign-in and security'])
+        self.assertTrue(security.xpath('//a[contains(@class,"pbme-security-back")]'))
+        profile = self._page('/my/profile')
+        self.assertEqual(profile.xpath('//span[@class="o_pbme_page_title"]/text()'), ['My Profile'])
         self.authenticate(None, None)
         public = self._page('/')
         self.assertFalse(self._tabs(public))
@@ -136,7 +141,10 @@ class TestPhoneShell(HttpCase):
         self.assertEqual(apps, ['/my/alerts', '/my/security', '/my/account', '/web/session/logout?redirect=/'])
         excluded = {urlsplit(a.get('href')).path for a in self._tabs(home)} | set(apps)
         self.assertTrue(home.xpath(tiles))
-        expected = [url for url in home.xpath(tiles) if urlsplit(url).path not in excluded]
+        # The desktop registry hides tiles whose doors are on a Home card.
+        # More shows those too, except the destinations already in the tab bar.
+        all_tiles = '//div[contains(@class,"o_portal_index_card")]/a/@href'
+        expected = [url for url in home.xpath(all_tiles) if urlsplit(url).path not in excluded]
         if 'pb.wall.post' in self.env:
             expected.append('/my/wall')
             wall, = more.xpath('//div[@data-pbme-group="people"]/a[@href="/my/wall"]')
@@ -145,9 +153,24 @@ class TestPhoneShell(HttpCase):
             self.assertTrue(page.xpath('//*[@name="pb_me_portal_comm.Wall"]'))
             self._check_active(page, None)
         self.assertCountEqual(more.xpath(tiles), expected)
+        if 'pb.pay.apply' in self.env:
+            self.assertIn('/my/pay', more.xpath(tiles))
         self.assertFalse(more.xpath('//*[@data-pbme-hidden or @data-pbme-slot]'))
-        self.assertFalse({'/my/pay', '/my/work/leave', '/my/payslips'} &
+        self.assertFalse({'/my/work/leave', '/my/payslips'} &
                          {urlsplit(href).path for href in more.xpath('//main//a/@href')})
+
+    def test_more_pay_package_uses_home_eligibility(self):
+        if 'pb.employee.comp' not in self.env:
+            self.skipTest('Pay packages are optional')
+        from odoo.addons.pb_comp_ben.controllers.portal import PbCompBenPortal
+
+        self.authenticate(self.share.login, PASSWORD)
+        for has_package in (False, True):
+            with patch.object(PbCompBenPortal, '_comp_enabled', return_value=True), \
+                    patch.object(PbCompBenPortal, '_comp_package', return_value=has_package):
+                for url in ('/my/home', '/my/more'):
+                    doc = self._page(url)
+                    self.assertEqual(bool(doc.xpath('//div[contains(@class,"o_portal_index_card")]/a[@href="/my/compensation"]')), has_package)
 
     def test_language_prefix(self):
         site = self.env.ref('website.default_website')
@@ -170,6 +193,7 @@ class TestPhoneShell(HttpCase):
         more = self._page('/my/more')
         self.assertEqual([t.get('data-tab') for t in self._tabs(more)], ['home', 'more'])
         self.assertFalse(more.xpath('//a[@href="/my/wall"]'))
+        self.assertFalse(more.xpath('//a[@href="/my/pay"]'))
 
     def test_navigation_words_and_icons(self):
         portal = Path(get_module_path('pb_me_portal'))

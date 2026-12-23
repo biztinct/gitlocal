@@ -115,7 +115,7 @@ class TestOfflineClock(TransactionCase):
         self.assertEqual((row.in_latitude, row.in_longitude), (12.5, 20))
         note = row.with_context(tz='Asia/Ho_Chi_Minh', lang='en_US').pb_late_note
         for stamp in (when, self.now):
-            self.assertIn((stamp + timedelta(hours=7)).strftime('%I:%M %p').lstrip('0').lower(), note)
+            self.assertIn((stamp + timedelta(hours=7)).strftime('%I:%M %p'), note)
 
     def test_order_and_location_off(self):
         start, end = self.now - timedelta(hours=3), self.now - timedelta(seconds=120)

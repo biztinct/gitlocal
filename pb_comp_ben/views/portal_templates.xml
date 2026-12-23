@@ -77,9 +77,11 @@
   <!-- ================================================================= -->
   <!--  /my/compensation                                                 -->
   <!-- ================================================================= -->
-  <template id="portal_my_compensation" name="My Pay Package (ESS)">
+  <template id="portal_my_compensation" name="My Pay Package">
     <t t-call="portal.portal_layout">
-      <div class="pbme pbcp">
+      <t t-set="additional_title">My Pay Package</t>
+      <div class="pbme pbcp" data-pbme-pay-page="">
+        <t t-if="package or awards" t-call="pb_me_portal.pbme_amount_toggle"/>
 
         <!-- ========================= the hero =========================
              ONE number, and it is the one people mean when they ask what
@@ -95,13 +97,13 @@
           <div class="pbcp-hero-tx">
             <div class="pbcp-hero-eyebrow">Your pay package</div>
             <div class="pbcp-hero-n">
-              <span t-esc="package.monthly_total"
-                    t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+              <span data-pbme-amount=""><span class="pbme-amount-real" t-esc="package.monthly_total"
+                    t-options="{'widget': 'monetary', 'display_currency': currency}"/><t t-call="pb_me_portal.pbme_amount_mask"/></span>
               <span class="pbcp-hero-u">a month</span>
             </div>
             <div class="pbcp-hero-s">
-              <span t-esc="package.annual_total"
-                    t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+              <span data-pbme-amount=""><span class="pbme-amount-real" t-esc="package.annual_total"
+                    t-options="{'widget': 'monetary', 'display_currency': currency}"/><t t-call="pb_me_portal.pbme_amount_mask"/></span>
               over a year · in force from <t t-esc="effective_label"/>
             </div>
           </div>
@@ -137,8 +139,8 @@
             <div class="pbcp-sec-h">
               <h3 t-esc="grp['label']"/>
               <span class="pbcp-sec-tot">
-                <span t-esc="grp['annual']"
-                      t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                <span data-pbme-amount=""><span class="pbme-amount-real" t-esc="grp['annual']"
+                      t-options="{'widget': 'monetary', 'display_currency': currency}"/><t t-call="pb_me_portal.pbme_amount_mask"/></span>
                 a year
               </span>
             </div>
@@ -159,14 +161,16 @@
                       <small t-if="row['note']" class="pbcp-note"
                              t-esc="row['note']"/>
                     </td>
-                    <td class="num">
-                      <span t-esc="row['amount']"
+                    <td class="num" data-pbme-amount="">
+                      <span class="pbme-amount-real" t-esc="row['amount']"
                             t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                      <t t-call="pb_me_portal.pbme_amount_mask"/>
                     </td>
                     <td t-esc="row['period']"/>
-                    <td class="num">
-                      <span t-esc="row['annual']"
+                    <td class="num" data-pbme-amount="">
+                      <span class="pbme-amount-real" t-esc="row['annual']"
                             t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                      <t t-call="pb_me_portal.pbme_amount_mask"/>
                     </td>
                   </tr>
                 </tbody>
@@ -253,9 +257,10 @@
                     </span>
                     <small t-if="aw['reason']" class="pbcp-note" t-esc="aw['reason']"/>
                   </td>
-                  <td class="num">
-                    <span t-esc="aw['amount']"
+                  <td class="num" data-pbme-amount="">
+                    <span class="pbme-amount-real" t-esc="aw['amount']"
                           t-options="{'widget': 'monetary', 'display_currency': aw['currency']}"/>
+                    <t t-call="pb_me_portal.pbme_amount_mask"/>
                   </td>
                   <td t-esc="aw['month']"/>
                   <td class="num">

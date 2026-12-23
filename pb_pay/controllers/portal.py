@@ -21,6 +21,8 @@ THE THREE RAILS
 
 import logging
 
+from markupsafe import escape
+
 from odoo import _, http
 from odoo.http import request
 from odoo.tools import format_date
@@ -120,9 +122,12 @@ class PbPayPortal(CustomerPortal):
 
         band_sentence = ''
         band_pct = 0
+        band_low = band_high = ''
         if position and position.band_id:
             band_pct = max(0, min(100, int(round(position.position_pct or 0))))
-            band_sentence = self._band_sentence(position, money, currency)
+            band_sentence = self._band_sentence(position)
+            band_low = money._money(position.band_id.min_amount, currency)
+            band_high = money._money(position.band_id.max_amount, currency)
 
         change = {}
         if last:
@@ -149,6 +154,8 @@ class PbPayPortal(CustomerPortal):
             'band': position.band_id if position else None,
             'band_pct': band_pct,
             'band_sentence': band_sentence,
+            'band_low': band_low,
+            'band_high': band_high,
             'change': change,
             'no_change_note': _(
                 "Nothing has changed your pay through this system yet. When "
@@ -158,22 +165,18 @@ class PbPayPortal(CustomerPortal):
                 "monthly figure to show. The people team can put that right."),
         }
 
-    def _band_sentence(self, position, money, currency):
-        band = position.band_id
+    def _band_sentence(self, position):
+        """Translated sentence with slots for the two masked QWeb amounts."""
         pct = float(position.position_pct or 0.0)
-        low = money._money(band.min_amount, currency)
-        high = money._money(band.max_amount, currency)
         if pct < 0:
-            return _("The range for this kind of work runs from %(low)s to "
-                     "%(high)s a month. Your pay is below it.",
-                     low=low, high=high)
+            return escape(_("The range for this kind of work runs from %(low)s to "
+                            "%(high)s a month. Your pay is below it."))
         if pct > 100:
-            return _("The range for this kind of work runs from %(low)s to "
-                     "%(high)s a month. Your pay is above it.",
-                     low=low, high=high)
-        return _("The range for this kind of work runs from %(low)s to "
-                 "%(high)s a month, and your pay is %(pct)s%% of the way "
-                 "through it.", low=low, high=high, pct=int(round(pct)))
+            return escape(_("The range for this kind of work runs from %(low)s to "
+                            "%(high)s a month. Your pay is above it."))
+        return escape(_("The range for this kind of work runs from %(low)s to "
+                        "%(high)s a month, and your pay is %(pct)s%% of the way "
+                        "through it."))
 
     def _reason(self, apply_row):
         """Why it changed, in the words whoever decided it used."""

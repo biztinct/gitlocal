@@ -152,3 +152,45 @@
         }
     }
 }
+
+// The toggle is opt-in on narrow screens; the normal values remain usable
+// before the interaction starts and when scripts are unavailable.
+[data-pbme-pay-page] {
+    .pbme-amount-toggle[hidden],
+    .pbme-amount-toggle [hidden],
+    [data-pbme-amount] > [hidden] {
+        display: none !important;
+    }
+    .pbme-amount-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        max-width: 100%;
+        margin: 8px 0;
+        padding: 8px 12px;
+        border: 1px solid var(--pbim-line);
+        border-radius: var(--pbim-r-sm);
+        background: var(--pbim-surface);
+        color: var(--pbim-primary-strong);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        > span { display: inline-flex; align-items: center; gap: 6px; }
+        &:hover { background: var(--pbim-bg); }
+        &:focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 2px; }
+    }
+    &.pbme-amounts-hidden {
+        .pbme-bars, .pbme-bars-x { visibility: hidden; }
+    }
+}
+
+// Before the interaction starts on a phone (set by a small script in the page).
+.pbme-pay-wait [data-pbme-pay-page] {
+    [data-pbme-amount] > .pbme-amount-real { display: none; }
+    [data-pbme-amount] > .pbme-amount-mask[hidden] { display: inline !important; }
+    .pbme-bars, .pbme-bars-x { visibility: hidden; }
+    &:has([data-pbme-amount]) .pbme-amount-toggle[hidden] { display: inline-flex !important; }
+}

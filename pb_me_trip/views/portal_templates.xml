@@ -210,8 +210,9 @@
   <!-- ============================================================= -->
   <!--  /my/trips — the quiet board                                   -->
   <!-- ============================================================= -->
-  <template id="portal_my_trips" name="Business trips (ESS)">
+  <template id="portal_my_trips" name="Business trips">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Business trips</t>
       <div class="pbme pbtr pbtr-board">
         <t t-call="pb_me_trip.pbtr_toast"/>
         <t t-call="pb_me_portal.ess_hero">
@@ -321,8 +322,9 @@
     </li>
   </template>
 
-  <template id="portal_trip_form" name="Business trips: ask for a trip (ESS)">
+  <template id="portal_trip_form" name="Business trips: ask for a trip">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Business trips: ask for a trip</t>
       <div class="pbme pbtr pbtr-ask">
         <t t-call="pb_me_trip.pbtr_toast"/>
         <form class="pbtr-form" method="post" t-att-action="action_url" data-pbtr-form=""
@@ -470,8 +472,9 @@
   <!-- ============================================================= -->
   <!--  /my/trips/<id> — the trip                                     -->
   <!-- ============================================================= -->
-  <template id="portal_trip_page" name="Business trips: one trip (ESS)">
+  <template id="portal_trip_page" name="Business trips: one trip">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Business trips: one trip</t>
       <t t-set="st" t-value="status"/>
       <t t-set="can" t-value="st['can']"/>
       <div class="pbme pbtr pbtr-page">
@@ -585,8 +588,9 @@
 
   <!-- Not the person's own (or gone): a styled 404, never a stock page and
        never a hint about whose it is. -->
-  <template id="portal_trip_missing" name="Business trips: not found (ESS)">
+  <template id="portal_trip_missing" name="Business trips: not found">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Business trips: not found</t>
       <div class="pbme pbtr">
         <div class="pbme-empty">
           <div class="pbme-empty-ic pbme-empty-ic--err"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'alert'"/><t t-set="isz" t-value="26"/></t></div>

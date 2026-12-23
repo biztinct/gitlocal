@@ -8,6 +8,13 @@
                     saved="saved('phone_alerts')" onChange="(on) => this.savePhoneApp('alerts', on)"/>
                 <span t-if="error('phone_alerts')" role="alert" t-esc="error('phone_alerts')"/>
             </div>
+            <div class="pbme-alert-switch">
+                <GsSwitchRow label.translate="Stay signed in for 30 days"
+                    line.translate="When this is off, people sign in again after 7 days without use. This is for everyone, on phones and computers."
+                    value="state.data.phoneApp.long_signin" disabled="state.busy === 'phone_long_signin'"
+                    saved="saved('phone_long_signin')" onChange="(on) => this.savePhoneApp('long_signin', on)"/>
+                <span t-if="error('phone_long_signin')" role="alert" t-esc="error('phone_long_signin')"/>
+            </div>
         </xpath>
     </t>
 </templates>

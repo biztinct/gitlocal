@@ -24,8 +24,12 @@ T12 the words on the screen
 
 import os
 import re
+from copy import deepcopy
 from types import SimpleNamespace
+from unittest.mock import patch
 from datetime import date, timedelta
+
+from lxml import etree, html
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -923,6 +927,24 @@ class TestPayReview(TransactionCase):
         self.assertFalse(summary['portal_enabled'])
         self.assertIn('switched off', summary['portal_note'])
         self.settings.portal_enabled = True
+
+    def test_t08_band_sentence_keeps_only_money_inside_masks(self):
+        page = etree.parse(os.path.join(HERE, 'views', 'pb_pay_portal.xml'))
+        band, = page.xpath("//div[@class='pbme-card paypf-band']")
+        for pct, expected in ((-10, 'below'), (42, '42%'), (110, 'above')):
+            # No request here, so the translation helper has no language to read.
+            with patch('odoo.addons.pb_pay.controllers.portal._', lambda text: text):
+                sentence = PbPayPortal()._band_sentence(SimpleNamespace(position_pct=pct))
+            # The page engine itself: the stand-alone renderer cannot join lazy QWeb content.
+            markup = self.env['ir.qweb']._render(deepcopy(band), {
+                'band': True, 'band_sentence': sentence, 'band_pct': max(0, min(100, pct)),
+                'band_low': '$1,000', 'band_high': '$3,000',
+            })
+            doc = html.fromstring(markup)
+            values = doc.xpath("//*[@data-pbme-amount]/span[@class='pbme-amount-real']")
+            self.assertEqual([node.text_content() for node in values], ['$1,000', '$3,000'])
+            self.assertEqual(len(doc.xpath("//*[@data-pbme-amount]/span[@class='pbme-amount-mask']")), 2)
+            self.assertIn(expected, doc.text_content())
 
     # ================================================================= T11
     def test_t11_the_gate_refuses_when_something_has_not_come_across(self):

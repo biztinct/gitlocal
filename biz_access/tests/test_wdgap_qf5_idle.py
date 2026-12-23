@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """WDGAP QF5 B — sign people out after N minutes without activity (cases 1, 12-14)."""
+import os
 import time
 from unittest.mock import patch
 
@@ -7,7 +8,7 @@ import odoo
 from odoo.tests import tagged
 from odoo.tests.common import JsonRpcException
 
-from odoo.addons.biz_access.models import idle_rule
+from odoo.addons.biz_access.models import idle_rule, ir_http
 
 from .test_wdgap_qf5_two_step import Qf5Case
 
@@ -45,6 +46,22 @@ class TestQf5Idle(Qf5Case):
         self.assertIn(response.status_code, (302, 303))
         self.assertIn('/web/login', response.headers.get('Location', ''))
         self.assertFalse(self.stored().get('uid'))
+
+    # ------------------------------------------- old session files, one folder
+    def test_00_cleanup_leaves_other_databases_alone(self):
+        day, store = 24 * 60 * MIN, odoo.http.root.session_store
+        for db, days, kept in ((self.env.cr.dbname, 8, False), ('another_db', 8, True),
+                               ('another_db', 31, False), (self.env.cr.dbname, 6, True)):
+            session = store.new()
+            session.db = db
+            store.save(session)
+            path = store.get_session_filename(session.sid)
+            self.addCleanup(lambda path=path: os.path.exists(path) and os.unlink(path))
+            old = time.time() - days * day
+            os.utime(path, (old, old))
+            with patch.object(ir_http.glob, 'iglob', return_value=[path]):
+                self.env['ir.http']._gc_sessions()
+            self.assertEqual(os.path.exists(path), kept, (db, days))
 
     # ------------------------------------------------------------------ 1
     def test_01_off_by_default(self):

@@ -74,8 +74,9 @@
   <!-- ================================================================= -->
   <!--  /my/journey                                                       -->
   <!-- ================================================================= -->
-  <template id="portal_my_journey" name="My Journey (ESS)">
+  <template id="portal_my_journey" name="My Journey">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Journey</t>
       <div class="pbme pbob">
 
         <div t-if="notice" class="pbob-notice">
@@ -258,8 +259,9 @@
   <!-- ================================================================= -->
   <!--  /my/buddy                                                         -->
   <!-- ================================================================= -->
-  <template id="portal_my_buddy" name="My Buddy (ESS)">
+  <template id="portal_my_buddy" name="My Buddy">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My Buddy</t>
       <div class="pbme pbob">
 
         <t t-call="pb_me_portal.ess_hero">
@@ -438,8 +440,9 @@
       <a class="pborg-home-link" href="/my/orgchart"><t t-call="pb_onboarding.ob_icon"><t t-set="icon" t-value="'network'"/></t> Organisation chart <span aria-hidden="true">↗</span></a>
     </xpath>
   </template>
-  <template id="portal_my_orgchart" name="Organisation chart (ESS)">
+  <template id="portal_my_orgchart" name="Organisation chart">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Organisation chart</t>
       <div class="pbme pborg" t-att-data-orgchart="chart_json">
         <header class="pborg-heading">
           <div><a href="/my" class="pborg-back">← My workspace</a><h1>Organisation chart<span class="pborg-readonly">View only</span></h1><p>Meet the people. See how everyone connects.</p></div>

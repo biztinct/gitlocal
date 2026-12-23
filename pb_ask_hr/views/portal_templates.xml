@@ -122,8 +122,9 @@
   <!-- ============================================================= -->
   <!--  /my/ask-hr — the list                                        -->
   <!-- ============================================================= -->
-  <template id="portal_ask_hr_list" name="Ask HR (ESS)">
+  <template id="portal_ask_hr_list" name="Ask HR">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Ask HR</t>
       <div class="pbme pbah">
         <t t-call="pb_ask_hr.pbah_toast"/>
         <t t-call="pb_me_portal.ess_hero">
@@ -185,8 +186,9 @@
   <!-- ============================================================= -->
   <!--  /my/ask-hr/new — ask a question                              -->
   <!-- ============================================================= -->
-  <template id="portal_ask_hr_new" name="Ask HR: new question (ESS)">
+  <template id="portal_ask_hr_new" name="Ask HR: new question">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Ask HR: new question</t>
       <div class="pbme pbah">
         <div class="pbah-new">
           <form class="pbah-card pbah-ask" method="post" action="/my/ask-hr/new"
@@ -271,8 +273,9 @@
     </li>
   </template>
 
-  <template id="portal_ask_hr_ticket" name="Ask HR: question (ESS)">
+  <template id="portal_ask_hr_ticket" name="Ask HR: question">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Ask HR: question</t>
       <div class="pbme pbah pbah-page">
         <t t-call="pb_ask_hr.pbah_toast"/>
         <header class="pbah-head">
@@ -363,8 +366,9 @@
 
   <!-- Not the person's own (or gone): a styled 404, never a stock page and
        never a hint about whose it is. -->
-  <template id="portal_ask_hr_missing" name="Ask HR: not found (ESS)">
+  <template id="portal_ask_hr_missing" name="Ask HR: not found">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Ask HR: not found</t>
       <div class="pbme pbah">
         <div class="pbme-empty">
           <div class="pbme-empty-ic pbme-empty-ic--err"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'alert'"/><t t-set="isz" t-value="26"/></t></div>

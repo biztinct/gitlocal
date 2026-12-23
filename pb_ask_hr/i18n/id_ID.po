@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_ask_hr
+#: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_list
+msgid "Ask HR"
+msgstr "Tanya HR"
+
+#. module: pb_ask_hr
+#: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_new
+msgid "Ask HR: new question"
+msgstr "Tanya HR: pertanyaan baru"
+
+#. module: pb_ask_hr
+#: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_ticket
+msgid "Ask HR: question"
+msgstr "Tanya HR: pertanyaan"
+
+#. module: pb_ask_hr
+#: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_missing
+msgid "Ask HR: not found"
+msgstr "Tanya HR: tidak ditemukan"

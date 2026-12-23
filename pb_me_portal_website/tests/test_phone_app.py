@@ -507,6 +507,18 @@ class TestEmployeeApp(HttpCase):
         self.assertTrue(other.pbme_alerts_on)
         settings.save_phone_app('alerts', True)
         self.assertTrue(profile.profile()['phone_app']['alerts'])
+        params = self.env['ir.config_parameter'].sudo()
+        self.assertFalse(profile.profile()['phone_app']['long_signin'])
+        settings.save_phone_app('long_signin', True)
+        self.assertEqual(params.get_param('sessions.max_inactivity_seconds'), str(30 * 24 * 60 * 60))
+        self.assertTrue(profile.profile()['phone_app']['long_signin'])
+        settings.save_phone_app('long_signin', False)
+        self.assertFalse(params.get_param('sessions.max_inactivity_seconds'))
+        staff = new_test_user(self.env, login='test_phone_signin_staff',
+                              groups='base.group_user,hr.group_hr_manager')
+        with self.assertRaises(AccessError):
+            self.env['pb.settings'].with_user(staff).save_phone_app('long_signin', True)
+        self.assertFalse(params.get_param('sessions.max_inactivity_seconds'))
         settings.save_phone_app('name', ' Sample Works ')
         settings.save_phone_app('icon', _picture('red', (512, 512)).decode())
         reopened = profile.profile()['phone_app']

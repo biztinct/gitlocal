@@ -22,7 +22,7 @@ when). Managers see nothing.
 SILENT INSTALL. No notice published means nobody is asked, no board numbers,
 no job, no email.
 """,
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

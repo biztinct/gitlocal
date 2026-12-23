@@ -35,7 +35,7 @@
   <template id="portal_my_pay" name="Your pay, explained">
     <t t-call="portal.portal_layout">
       <t t-set="additional_title">Your pay, explained</t>
-      <div class="pbme">
+      <div class="pbme" data-pbme-pay-page="">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title" t-value="additional_title"/>
           <t t-set="hero_sub">What you are paid today, where it sits, and what last changed it.</t>
@@ -51,10 +51,11 @@
         </div>
 
         <t t-else="">
+          <t t-if="has_pay or band or change" t-call="pb_me_portal.pbme_amount_toggle"/>
           <div class="pbme-card paypf-now">
             <div t-if="has_pay">
               <div class="paypf-eyebrow">Your pay today</div>
-              <div class="paypf-big" t-esc="pay_label"/>
+              <div class="paypf-big" data-pbme-amount=""><span class="pbme-amount-real" t-esc="pay_label"/><t t-call="pb_me_portal.pbme_amount_mask"/></div>
               <div class="paypf-sub">a month, before anything is taken off</div>
             </div>
             <p t-else="" t-esc="no_pay_note"/>
@@ -62,7 +63,9 @@
 
           <div t-if="band" class="pbme-card paypf-band">
             <div class="paypf-eyebrow">Where it sits</div>
-            <p class="paypf-sentence" t-esc="band_sentence"/>
+            <t t-set="band_low_html"><span data-pbme-amount=""><span class="pbme-amount-real" t-esc="band_low"/><t t-call="pb_me_portal.pbme_amount_mask"/></span></t>
+            <t t-set="band_high_html"><span data-pbme-amount=""><span class="pbme-amount-real" t-esc="band_high"/><t t-call="pb_me_portal.pbme_amount_mask"/></span></t>
+            <p class="paypf-sentence" t-out="band_sentence % {'low': band_low_html, 'high': band_high_html, 'pct': band_pct}"/>
             <div class="paypf-track">
               <span class="paypf-fill" t-attf-style="width:#{band_pct}%"/>
               <span class="paypf-pin" t-attf-style="left:#{band_pct}%"/>
@@ -77,8 +80,8 @@
             <div class="paypf-eyebrow">What last changed</div>
             <t t-if="change">
               <p class="paypf-sentence">
-                Your pay went from <strong t-esc="change['old']"/> to
-                <strong t-esc="change['new']"/> a month, an increase of
+                Your pay went from <strong data-pbme-amount=""><span class="pbme-amount-real" t-esc="change['old']"/><t t-call="pb_me_portal.pbme_amount_mask"/></strong> to
+                <strong data-pbme-amount=""><span class="pbme-amount-real" t-esc="change['new']"/><t t-call="pb_me_portal.pbme_amount_mask"/></strong> a month, an increase of
                 <strong t-esc="change['pct']"/>%, from
                 <strong t-esc="change['date_label']"/>.
               </p>
