@@ -56,6 +56,12 @@ export class EmployeePhoneApp extends Interaction {
         const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
             (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
         this.manifest = document.getElementById("pbme-manifest");
+        // Some base versions add their own touch icon (the website favicon). Keep only the app's.
+        if (this.manifest) {
+            for (const link of document.head?.querySelectorAll('link[rel="apple-touch-icon"]') || []) {
+                if (!(link.getAttribute("href") || "").includes("/my/app-icon/")) link.remove();
+            }
+        }
         if (!this.manifest || (!apple && !/Android/i.test(navigator.userAgent)) || standalone()) return;
 
         this.addListener(window, "appinstalled", () => this.installed());

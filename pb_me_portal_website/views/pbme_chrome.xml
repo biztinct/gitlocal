@@ -16,9 +16,9 @@
 <odoo>
     <template id="pbme_chrome" inherit_id="website.layout" priority="60"
               name="Employee pages: own top bar, no website header or footer">
-        <xpath expr="//link[@rel='apple-touch-icon' and @t-att-href='x_icon']" position="attributes">
-            <attribute name="t-if">not (website and website._pbme_bare_page())</attribute>
-        </xpath>
+        <!-- No xpath on the stock apple-touch-icon link: only newer base versions have one in
+             website.layout (the server's does not), so an xpath on it stops the upgrade there.
+             phone_app.js drops any extra touch icon instead. -->
         <!-- Capture the page's own title before website.layout fills a missing title
              with the technical view name. The interaction can use a visible heading. -->
         <xpath expr="//t[@t-if='not title'][t[@t-set='default_title']]" position="before">

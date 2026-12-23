@@ -432,7 +432,7 @@ class TestEmployeeApp(HttpCase):
                               ('apple-mobile-web-app-capable', 'yes'), ('apple-mobile-web-app-title', 'Sample & Co'),
                               ('apple-mobile-web-app-status-bar-style', 'default')]:
             self.assertEqual(doc.xpath(f'//head/meta[@name="{key}"]/@content'), [expected])
-        touch, = doc.xpath('//head/link[@rel="apple-touch-icon"]/@href')
+        touch, = doc.xpath('//head/link[@rel="apple-touch-icon"][contains(@href,"/my/app-icon/")]/@href')
         self.assertTrue(touch.startswith('/my/app-icon/180.png?v='))
         self.assertTrue(doc.xpath('//*[@data-auto="1"]//*[@id="pbme-guide"]'))
         picture, = doc.xpath('//img[@data-home-url]')
@@ -440,7 +440,8 @@ class TestEmployeeApp(HttpCase):
         self.assertEqual(picture.get('data-home-url'), url)
         self.assertEqual(picture.get('src'), _scan_picture(url))
         more = html.fromstring(self._get('/my/more').text)
-        self.assertEqual(more.xpath('//head/link[@rel="apple-touch-icon"]/@href'), [touch])
+        self.assertEqual(more.xpath(
+            '//head/link[@rel="apple-touch-icon"][contains(@href,"/my/app-icon/")]/@href'), [touch])
         self.assertTrue(more.xpath('//section[@class="pbme-app-links"]//a[@aria-controls="pbme-guide"]'))
         self.assertTrue(more.xpath('//*[@id="pbme-guide"]'))
         self.assertFalse(more.xpath('//*[@data-auto="1"]'))
