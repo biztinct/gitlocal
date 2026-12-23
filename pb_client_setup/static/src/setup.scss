@@ -577,7 +577,9 @@
 .cs-leave-select:focus-within { outline: 2px solid var(--pbgs-p); outline-offset: 3px; }
 .cs-leave-fixed .cs-leave-select { background: var(--pbgs-canvas); }
 .cs-leave-step-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
-.cs-leave-step-actions .cs-link:disabled {
+// Four classes, so the page-level .cs-link colour cannot win over the greyed state.
+.pbim.pbgs .cs-leave-step-actions .cs-link:disabled,
+.pbim.pbgs .cs-leave-step-actions .cs-link[aria-disabled="true"] {
     color: var(--pbgs-muted);
     background: var(--pbgs-soft);
     text-decoration: none;

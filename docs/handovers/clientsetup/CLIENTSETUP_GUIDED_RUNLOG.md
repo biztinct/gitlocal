@@ -61,3 +61,34 @@ Vietnamese and Indonesian screens opened in a browser. Payday and lateness saves
 Notes kept from the checks (not fixed): the HR lead role filled by the switch-on stays after undo;
 client's own words are hidden when any already-set part of the answer changes; Leave set-up's own
 preview wording ("Nobody notices a difference") is shown unchanged in the tick.
+
+## Stage 2 — the LEAVE questions (owner go-ahead 24 December 2026; brief CLIENTSETUP_GUIDED_S2_HANDOVER.md)
+
+Owner's order for the remaining groups (proposed 24 Dec, stage 2 approved): Leave → Who approves
+what → Time and attendance → Pay → Company and people → Claims → the rest.
+
+| Task | Who | Model, effort | When (Sydney, 24 Dec) | Checked how | Sent back |
+|---|---|---|---|---|---|
+| Facts study (18 questions vs real settings) | Claude | Opus 5.6, high | 00:15–00:22 | — | — |
+| Task 1 packs, saving, retirement, migration | Codex (session 01a2a319…) | gpt-6.3-astra, high | 00:42–02:44 | Opus 5.6 high checker; local suite | Round 1, 8 items: build-up could start without the tick (LV-02 switch-on, LV-04, LV-07, LV-08); pay undo could leave a live kind undecided; undo moved the first month; stale default month; analyst read-only; own-words merge; two examples; test gaps |
+| Task 2 client table, review, wording, vi/id | Codex (session 01a2a3e6…) | gpt-6.2-sol, medium | 04:15–05:50 | Opus 5.6 medium checker (all 8 earlier fixes confirmed; no must-fix) | Round 1, 11 items (shared-kind cell accepted on a crafted post, link to a Later question, missing pack notes in the review, sticky header under the page bar, vacuous test …) |
+| Browser walk 1 | Claude | Sonnet, medium | 06:45–07:05 | Chrome, local copy cs_s2w (127.0.0.1:8581), 1920 px and a 386 px frame | Round 2, 12 display/wording items + 1 test |
+| Browser walk 2 | Claude | Sonnet, medium | 07:57–08:10 | Chrome, same copy | all 13 fixed; 4 polish items → Codex |
+| Polish check | Claude | Sonnet, low | ~08:30 | Chrome | 3 of 4 fixed; disabled-link colour fixed by the orchestrator (selector specificity) and confirmed in Chrome |
+| Orchestrator fixes | Orchestrator | — | | one stale test assertion ('August 2099'); setup.scss disabled-link selector | — |
+
+Results on the final code, rebased on origin/19.1 of 24 Dec:
+- Local, fresh copy: pb_client_setup + biz_approval_workflow 302 tests, 0 failed, 0 errors.
+- pb_leave_setup full suite: 157 tests, the same two failures as the base commit.
+- Server clone (claude_clone from p0clone, 24 Dec): upgrade of the three modules clean in 2 min 5 s,
+  0 ERROR/CRITICAL lines, versions 19.0.12.0.0 / 19.0.1.9.2 / 19.0.1.15.2, bundles build, all 15
+  packs load and read their choices, 65 published routes validate. Clone removed by hand.
+
+In: LV-01, 02, 03, 04, 05 (+06 waiting months, + run-out months), 07, 08, 10, 11, 13, 15.
+Retired into another question: LV-06 → LV-05, LV-14 → AP-27, LV-18 → WF-05. Unchanged old-style:
+LV-09, LV-12, LV-16 (no setting on a kind of leave to save into), LV-17 (a file).
+
+Not done: signed-in browser walk on the server clone; Vietnamese and Indonesian screens opened in a
+browser; "Later" items seen on screen (the demo company has kinds and approval paths); the
+country-list save was seen, its undo does not exist by design. Open for the owner: carry-forward
+limit, which days count, policy dates need new settings in Leave set-up / a leave-policy pack.
