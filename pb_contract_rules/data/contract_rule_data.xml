@@ -13,7 +13,7 @@
         <field name="max_months_each">36</field>
         <field name="max_months_total">0</field>
         <field name="gap_days">30</field>
-        <field name="counts_note">Every fixed-term labour contract with this employer counts, also the ones signed before this system: type their number on the person. A trial (probation) agreement does not count.</field>
+        <field name="counts_note">Every fixed-term labour contract with this employer counts, also the ones signed before this system: type their number on the person. A probation agreement does not count.</field>
         <field name="source_note">Labour Code 2019, article 20: a fixed-term contract runs at most 36 months; when it ends, one more fixed-term contract may be signed, and after that the contract should be permanent. There are exceptions (older workers, foreign workers, some union officials and state-enterprise managers). To confirm with an adviser.</field>
     </record>
 

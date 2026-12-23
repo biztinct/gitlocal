@@ -169,12 +169,12 @@ class TestDocContracts(ContractDocCase):
     def test_04_trial_paragraph(self):
         self.assertIn('Thời gian thử việc kết thúc vào ngày 30/04/2025', _text(self.doc(self.c_vn)['html']))
         res = self.doc(self.c_sg)
-        self.assertNotIn('Trial period', _text(res['html']))
+        self.assertNotIn('Probation period', _text(res['html']))
         trial = [r for r in res['left_out'] if r['id'] == 'rtrial']
         self.assertTrue(trial)
         self.assertEqual(trial[0]['jump'], {'kind': 'term', 'name': 'trial_date_end'})
         self.c_sg.trial_date_end = '2024-03-15'
-        self.assertIn('trial period that ends on', _text(self.doc(self.c_sg)['html']))
+        self.assertIn('probation period that ends on', _text(self.doc(self.c_sg)['html']))
 
     # ------------------------------------------------------------ 5
     def test_05_bilingual_table_in_the_pdf(self):
@@ -217,7 +217,7 @@ class TestDocContracts(ContractDocCase):
         chips = {m['key']: m for m in empty['missing']}
         for key in ('trial_end', 'contract_job', 'id_number', 'home_address', 'pay_scheme'):
             self.assertIn(key, chips)
-        self.assertEqual(chips['trial_end']['text'], 'No trial period end date')
+        self.assertEqual(chips['trial_end']['text'], 'No probation period end date')
         self.assertEqual(chips['trial_end']['jump'], {'kind': 'term', 'name': 'trial_date_end'})
         self.assertEqual(chips['id_number']['jump']['kind'], 'employee')
         self.assertEqual(chips['id_number']['text'], 'No ID number')

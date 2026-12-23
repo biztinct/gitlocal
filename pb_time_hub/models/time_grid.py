@@ -22,6 +22,7 @@ own gate (``_gate``: the cockpit's officer groups) and its company domain.
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 
 from .attendance_export import MEASURES
 from .screen_export import screen_workbook
@@ -106,6 +107,12 @@ class TimeReviewGrid(models.AbstractModel):
         data.pop('_holidays', None)
         data['rows'] = page
         data['offset'] = offset
+        if 'pb.team.day.review' in self.env:
+            try:
+                self.env['pb.team.day.review']._scope()
+                data['manage_shifts'] = True
+            except AccessError:
+                data['manage_shifts'] = False
         data['prefs'] = self._prefs()
         data['words'] = self._grid_words()
         return data

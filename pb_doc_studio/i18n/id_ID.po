@@ -1210,7 +1210,7 @@ msgstr "Tanggal mulai baru"
 #. module: pb_doc_studio
 #. odoo-python
 #: code:addons/pb_doc_studio/models/doc_common.py:0
-msgid "New trial period end date"
+msgid "New probation period end date"
 msgstr "Tanggal akhir masa percobaan baru"
 
 #. module: pb_doc_studio
@@ -2129,13 +2129,13 @@ msgstr "Total penghasilan"
 #: code:addons/pb_doc_studio/models/doc_common.py:0
 #: model:ir.model.fields.selection,name:pb_doc_studio.selection__pb_letter_template__pbds_kind__trial
 #: model:ir.model.fields.selection,name:pb_doc_studio.selection__pb_letter_template__pbds_kind_set__trial
-msgid "Trial period"
+msgid "Probation period"
 msgstr "Masa percobaan"
 
 #. module: pb_doc_studio
 #. odoo-python
 #: code:addons/pb_doc_studio/models/doc_common.py:0
-msgid "Trial period end date"
+msgid "Probation period end date"
 msgstr "Tanggal akhir masa percobaan"
 
 #. module: pb_doc_studio

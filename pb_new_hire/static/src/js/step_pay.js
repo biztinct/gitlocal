@@ -195,12 +195,12 @@ export class StepPay extends Component {
         }
         return this.d.trial_on
             ? _t("%(n)s months, ends %(day)s", { n: t.months, day: fmtDay(t.ends) })
-            : _t("No trial period for %s", this.first);
+            : _t("No probation period for %s", this.first);
     }
     get trialWhy() {
         const t = this.trial;
         if (t) {
-            return this.d.trial_on ? _t("From the %s trial period rule", this.api.countryName) : _t("Switched off for this person");
+            return this.d.trial_on ? _t("From the %s probation period rule", this.api.countryName) : _t("Switched off for this person");
         }
         return (this.dec && this.dec.trial_none) || "";
     }

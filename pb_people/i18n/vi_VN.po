@@ -441,7 +441,7 @@ msgstr "Đã có"
 #. module: pb_people
 #. odoo-python
 #: code:addons/pb_people/models/pb_people.py:0
-msgid "On trial period"
+msgid "On probation"
 msgstr "Đang thử việc"
 
 #. module: pb_people
@@ -573,7 +573,7 @@ msgstr "Bàn hồ sơ không có trên cơ sở dữ liệu này."
 #. module: pb_people
 #. odoo-python
 #: code:addons/pb_people/models/pb_people.py:0
-msgid "Trial period"
+msgid "Probation period"
 msgstr "Thử việc"
 
 #. module: pb_people

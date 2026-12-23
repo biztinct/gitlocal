@@ -38,7 +38,7 @@ export class PbContractDetail extends Component {
             { key: "wage", n: this.money(d.wage), label: _t("Monthly wage"), tone: "", run: null },
             { key: "tenure", n: d.tenure_label || "—", label: _t("Tenure"), tone: "", run: null },
             { key: "end", n: hasDays ? days : "—", label: _t("Days to contract end"), tone: hasDays && days <= 30 ? "rose" : "", run: null },
-            { key: "trial", n: d.trial_end || "—", label: _t("Trial ends"), tone: "", run: null },
+            { key: "trial", n: d.trial_end || "—", label: _t("Probation ends"), tone: "", run: null },
         ];
     }
 

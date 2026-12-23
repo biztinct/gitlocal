@@ -97,7 +97,7 @@ _TERMS = [
     ('dates', 'date_start', _lt("Contract starts"), 'date', False, False),
     ('dates', 'date_end', _lt("Contract ends"), 'date',
      _lt("Leave empty for an open-ended contract."), False),
-    ('dates', 'trial_date_end', _lt("Trial ends"), 'date', False, False),
+    ('dates', 'trial_date_end', _lt("Probation ends"), 'date', False, False),
     ('dates', 'resource_calendar_id', _lt("Working schedule"), 'm2o', False, False),
 
     ('place', 'department_id', _lt("Department"), 'm2o', False, False),

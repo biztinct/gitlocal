@@ -99,12 +99,12 @@ class PbTrainingAssignment(models.Model):
              'assignment before this date.')
 
     counts_for_probation = fields.Boolean(
-        string='Their trial period waits for it', tracking=True,
-        help='Tick it and the trial period cannot be passed until this course '
-             'is finished. It is ticked for you when the reason is the trial '
+        string='Required to pass probation', tracking=True,
+        help='Tick it and the probation period cannot be passed until this course '
+             'is finished. It is ticked for you when the reason is the probation '
              'period.')
     status_id = fields.Many2one(
-        'pb.training.status', string='Trial-period row', readonly=True,
+        'pb.training.status', string='Probation record', readonly=True,
         copy=False, ondelete='set null')
 
     delay_ids = fields.One2many('pb.training.delay', 'assignment_id',
@@ -320,7 +320,7 @@ class PbTrainingAssignment(models.Model):
             # database, and a failed email must never be able to undo the
             # assignment it was about.
             leg(self.env, 'enrol on the course', rec._enrol)
-            leg(self.env, 'trial-period row', rec._ensure_status)
+            leg(self.env, 'probation row', rec._ensure_status)
             rec._refresh_one()
             leg(self.env, 'tell the employee and their manager', rec._announce)
         return records

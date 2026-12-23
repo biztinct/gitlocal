@@ -1283,7 +1283,7 @@ msgstr "Chưa có ngày bắt đầu"
 #. module: pb_contracts
 #. odoo-python
 #: code:addons/pb_contracts/models/pb_contracts.py:0
-msgid "No trial period"
+msgid "No probation period"
 msgstr "Không có thử việc"
 
 #. module: pb_contracts
@@ -1968,13 +1968,13 @@ msgstr "Cần kiểm tra"
 #. odoo-python
 #: code:addons/pb_contracts/models/pb_contract_360.py:0
 #: code:addons/pb_contracts/static/src/js/contract_detail.js:0
-msgid "Trial ends"
+msgid "Probation ends"
 msgstr "Hết thời gian dùng thử"
 
 #. module: pb_contracts
 #. odoo-python
 #: code:addons/pb_contracts/models/pb_contracts.py:0
-msgid "Trial period ends"
+msgid "Probation period ends"
 msgstr "Kết thúc thử việc"
 
 #. module: pb_contracts

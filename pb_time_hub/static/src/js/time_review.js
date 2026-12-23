@@ -242,6 +242,11 @@ export class TimeReview extends Component {
         const v = { empty: false, status, quiet, fix, overall: this.isOverall, edited: !!c.edited,
             cls: { 'has-issue': status === 'review', 'has-fix': fix, 'is-edited': !!c.edited, 'is-quiet': quiet } };
         const bits = [row.name, day];
+        if (c.needs_shift) {
+            const label = _t("Check shift");
+            return { quiet: true, cls: 'has-issue', status: 'review', tag: label,
+                title: bits.join(' · ') + ' · ' + label, fix: false };
+        }
         if (quiet) {
             v.tag = c.tag || '';
         } else if (c.pending_update) {

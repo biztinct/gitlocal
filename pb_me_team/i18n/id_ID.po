@@ -34,7 +34,7 @@ msgstr "%s permintaan menunggu keputusan Anda."
 #. module: pb_me_team
 #. odoo-python
 #: code:addons/pb_me_team/models/pb_me_home.py:0
-msgid "%s trial periods end soon"
+msgid "%s probation periods end soon"
 msgstr "%s masa percobaan segera berakhir"
 
 #. module: pb_me_team
@@ -91,7 +91,7 @@ msgstr "1 orang melapor kepadanya"
 #. module: pb_me_team
 #. odoo-python
 #: code:addons/pb_me_team/models/pb_me_home.py:0
-msgid "1 trial period ends soon"
+msgid "1 probation period ends soon"
 msgstr "1 masa percobaan segera berakhir"
 
 #. module: pb_me_team
@@ -738,7 +738,7 @@ msgstr "Besok"
 
 #. module: pb_me_team
 #: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team
-msgid "Trial periods ending"
+msgid "Probation periods ending"
 msgstr "Masa percobaan yang berakhir"
 
 #. module: pb_me_team

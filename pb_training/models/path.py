@@ -94,8 +94,8 @@ class PbTrainingPath(models.Model):
         help='Counted from the day a person is put on it. Each step is due '
              'by its own date, never later than this.')
     counts_for_probation = fields.Boolean(
-        string='Their trial period waits for it',
-        help='Every step is put on the person with the trial-period link.')
+        string='Required to pass probation',
+        help='Every step is put on the person with the probation link.')
     day_one = fields.Boolean(
         string='Give it on day one',
         help='New joiners in these departments or jobs are put on the path by '

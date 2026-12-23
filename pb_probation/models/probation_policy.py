@@ -36,12 +36,12 @@ class PbProbationPolicy(models.Model):
         help='Leave empty and this applies everywhere. Set a country and it is '
              'only used for people working there.')
     duration_months = fields.Integer(
-        string='Trial period (months)', default=2, required=True,
-        help='How long the trial period lasts, counted from the joining date.')
+        string='Probation period (months)', default=2, required=True,
+        help='How long the probation period lasts, counted from the joining date.')
     evaluation_lead_days = fields.Integer(
         string='Start the review this many days early', default=21,
         required=True,
-        help='How far before the end of the trial the review opens. Three '
+        help='How far before the end of probation the review opens. Three '
              'weeks leaves room to ask colleagues, read the answers and have '
              'the conversation without rushing the decision.')
     feedback_window_days = fields.Integer(
@@ -54,7 +54,7 @@ class PbProbationPolicy(models.Model):
              'can only be used once per review.')
     default_extension_months = fields.Integer(
         string='An extension adds (months)', default=1, required=True,
-        help='How much longer a trial period runs when it is extended. The '
+        help='How much longer a probation period runs when it is extended. The '
              'person deciding can still change it.')
     note = fields.Text(string='Notes')
     active = fields.Boolean(default=True)

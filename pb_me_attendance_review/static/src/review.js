@@ -76,6 +76,7 @@ const t = (a, b) => (vi ? b : a),
     t("Reviewed", "Đã xem"),
   ],
   issues = () => ({
+    unassigned: t("Check shift", "Kiểm tra ca"),
     shift: t("Check the shift", "Kiểm tra ca làm"),
     absent: t("No punches", "Chưa chấm công"),
     missing: t("Check punches", "Kiểm tra giờ"),
@@ -102,12 +103,22 @@ const pad = (x) => ("0" + x).slice(-2),
       (Math.floor(n / 60) || !n ? Math.floor(n / 60) + t(" h", " giờ") : "") +
       (n % 60 ? " " + (n % 60) + t(" min", " phút") : "")
     ).trim();
-const date = (d, full = false) =>
-    new Date(d + "T12:00:00").toLocaleDateString(vi ? "vi-VN" : "en-GB", {
-      day: "numeric",
-      month: "short",
-      ...(full ? { weekday: "short", year: "numeric" } : {}),
-    }),
+// Writing a date in words is slow and a month's calendar asks for the same 31
+// dates thousands of times, so each one is kept.
+const dateKept = new Map();
+const date = (d, full = false) => {
+    const key = (vi ? "vi" : "en") + full + d;
+    if (!dateKept.has(key))
+      dateKept.set(
+        key,
+        new Date(d + "T12:00:00").toLocaleDateString(vi ? "vi-VN" : "en-GB", {
+          day: "numeric",
+          month: "short",
+          ...(full ? { weekday: "short", year: "numeric" } : {}),
+        }),
+      );
+    return dateKept.get(key);
+  },
   period = () =>
     modeOf(from, to) === "month" ? fullMonth(from) : interval(from, to);
 const tabName = () => tabs()[tab === 3 ? 0 : tab],
@@ -258,6 +269,7 @@ function render() {
  <div class="heading"><h1>${t("Attendance review", "Duyệt chấm công")}</h1><p class="muted sub">${esc(periodLabel())} · ${who()}</p></div>
  ${filterRow()}
  <div class="box tabs">${tabOrder.map((i) => tabButton(i, counts)).join("")}
+ <button class="tab shift-tab" onclick="manageDays()">${ico('grid',18)}${t('Shifts','Ca làm')}<strong id="dayrequests">${dayIndex?.waiting.length || ""}</strong></button>
  ${board ? "" : `<div class="row meter"><svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#e8eaf4" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#168879" stroke-width="4" pathLength="100" stroke-linecap="round" stroke-dasharray="${all.length ? (100 * counts[2]) / all.length : 0} 100"/></svg><span><b>${counts[2]} ${t("of", "/")} ${all.length}</b> <span class="muted">${t("days reviewed", "ngày đã xem")}</span></span></div>`}</div>
  ${
    board
@@ -1165,6 +1177,7 @@ async function loadDays(next) {
     "</div>";
   try {
     applyList(await api("list"));
+    refreshDayIndex();
     team = departments.indexOf(old);
     if (!from && !restoreView()) from = to = session.today;
     id = list().find((r) => r.id === next)?.id ?? list()[0]?.id ?? -1;
@@ -1253,6 +1266,10 @@ function guide() {
       t(
         "If a day has no clock records, the panel first asks what happened. Choose Worked to add the times, or On leave to send a leave request. The request goes to the usual approver. If you are the person's team manager, your choice counts as your approval. The day waits until the leave is approved, and comes back here if it is refused.",
         "Nếu một ngày không có giờ chấm công, bảng sẽ hỏi chuyện gì đã xảy ra. Chọn Đi làm để thêm giờ, hoặc Nghỉ phép để gửi đơn nghỉ. Đơn được gửi đến người duyệt như thường lệ. Nếu bạn là quản lý trực tiếp của người đó, lựa chọn của bạn được tính là bạn đã duyệt. Ngày này chờ đến khi đơn được duyệt, và quay lại đây nếu đơn bị từ chối.",
+      ),
+      t(
+        "Some kinds of leave can be a morning, an afternoon or some hours. These are only for days with no clock records. The day stays here, because you still need to check the time they worked.",
+        "Một số loại nghỉ có thể là buổi sáng, buổi chiều hoặc vài giờ. Chỉ dùng cho ngày không có giờ chấm công. Ngày này vẫn ở đây, vì bạn vẫn cần kiểm tra giờ đã làm.",
       ),
       t(
         "The panel shows what the late rules do to the day. Press Rules to see all rules. Overtime is approved separately.",
@@ -1449,7 +1466,7 @@ function historyPanel() {
   const back = String(facts.log[0]?.action || "").startsWith("leave_") && facts.leave?.state === "back";
   return !facts.log.length
     ? ""
-    : `<details class="log" ${cur()?.status === 1 || back ? "open" : ""}><summary>${ico("history")} ${t("Review history", "Lịch sử xử lý")} (${facts.log.length}) ${ico("down")}</summary>${facts.log.map((e) => `<entry><b>${e.user ? esc(e.user) + " · " : ""}${names[e.action] || ""}</b> <small class="muted">${esc(logStamp(e))}</small>${e.reason ? "<p>" + esc(e.reason) + "</p>" : ""}${e.times ? esc(niceTimes(e.times, cur()?.date)) : ""}</entry>`).join("")}</details>`;
+    : `<details class="log" ${cur()?.status === 1 || back ? "open" : ""}><summary>${ico("history")} ${t("Review history", "Lịch sử xử lý")} (${facts.log.length}) ${ico("down")}</summary>${facts.log.map((e) => `<entry><b>${e.user ? esc(e.user) + " · " : ""}${names[e.action] || ""}${e.part ? " (" + partText(e.part) + ")" : ""}</b> <small class="muted">${esc(logStamp(e))}</small>${e.reason ? "<p>" + esc(e.reason) + "</p>" : ""}${e.times ? esc(niceTimes(e.times, cur()?.date)) : ""}</entry>`).join("")}</details>`;
 }
 // The close button stays reachable while a day loads in the drawer.
 const drawerTop = () =>
@@ -1685,7 +1702,7 @@ function displayDay() {
  <label>${t("Minutes", "Số phút")} <input class="field" id="otinput" type="number" inputmode="numeric" step="1" min="0" max="1440" value="${edit.extra ?? ""}" oninput="edit.extra=this.value===''?null:Number(this.value);previewDay()"></label></details>`
     : "";
   const pending = facts.pending
-    ? '<div class="hint dtext">' + esc(facts.log[0].action === "leave" ? leaveLine(facts.log[0]) : facts.log[0].reason) + "</div>"
+    ? '<div class="hint dtext">' + esc(onLeave ? leaveLine(facts.log.find((e) => e.action === "leave") || facts.log[0]) : facts.log[0].reason) + "</div>"
     : "";
   const chooseStep = choose
     ? `<section class="step"><h3><i class="sn">1</i>${t("What happened on this day?", "Ngày này đã xảy ra điều gì?")}</h3><div class="whats" role="group" aria-label="${t("What happened on this day?", "Ngày này đã xảy ra điều gì?")}">${whatCard("work", "clock", t("Worked", "Đi làm"), t("Add the clock times", "Thêm giờ chấm công"))}${whatCard("leave", "leave", t("On leave", "Nghỉ phép"), t("Send a leave request", "Gửi đơn nghỉ"))}</div></section>`
@@ -1694,13 +1711,18 @@ function displayDay() {
     what === "leave"
       ? `<section class="step"><h3><i class="sn">2</i>${t("Which leave?", "Loại nghỉ nào?")}</h3><div class="panel" id="leavepanel">${leavePanel()}</div></section>`
       : "";
+  // Part-day leave already sent: one quiet line under the timeline (or above
+  // the first step while the times are not on screen).
+  const partLine = (facts.leave_part || []).map(leavePartLine).join(""),
+    partTop = what !== "work" || onLeave ? partLine : "",
+    partUnder = partTop ? "" : partLine;
   const hintSlot = '<span class="dhint" id="dhint" aria-live="polite"></span>';
   if (!drawerOpen) {
     el.innerHTML = `<div class="person between"><div class="row">${avatar(r.name, r.id)}<div><h3>${r.name}</h3><small>${r.code} · ${teams()[r.dep]}</small></div></div><div class="row"><span class="row date">${ico("calendar", 16)}${date(r.date, true)}</span>${nav.length > 1 ? '<div class="row arrows">' + btn("", "move(-1)", "icon", "left", "", t("Previous", "Trước")) + btn("", "move(1)", "icon", "right", "", t("Next", "Sau")) + "</div>" : ""}</div></div>
  <div class="content cardfade"><div class="ask"><h2>${title}</h2><p>${desc}</p></div>
  ${pending}
- ${chooseStep}${leaveStep}
- ${onLeave ? leaveWaitPanel() : what !== "work" ? "" : `<div class="clockbox">${clocks}${times}<div id="bar"></div></div>
+ ${partTop}${chooseStep}${leaveStep}
+ ${onLeave ? leaveWaitPanel() : what !== "work" ? "" : `<div class="clockbox">${clocks}${times}<div id="bar"></div>${partUnder}</div>
  ${shiftBox}
  <div id="preview" aria-live="polite"></div>
  ${overtime}`}
@@ -1717,12 +1739,13 @@ function displayDay() {
     el.innerHTML = `<div class="dh">${avatar(r.name, r.id)}<div class="grow"><h2 id="drawertitle">${r.name}</h2><small>${r.code} · ${teams()[r.dep]} · <b>${date(r.date, true)}</b></small></div>
  <div class="nv">${pos >= 0 && nav.length > 1 ? `<span>${pos + 1} ${t("of", "/")} ${nav.length}</span>` : ""}<button type="button" class="icon" aria-label="${t("Previous", "Trước")}" onclick="move(-1)" ${pos > 0 ? "" : "disabled"}>${ico("left")}</button><button type="button" class="icon" aria-label="${t("Next", "Sau")}" onclick="move(1)" ${pos >= 0 && pos < nav.length - 1 ? "" : "disabled"}>${ico("right")}</button>${btn("", "closeDrawer()", "icon", "close", "", t("Close", "Đóng"))}</div></div>
  <div class="db">
+ ${manageButton(r)}
  <div class="verdict v-${tone} ask">${ico(icon, 22)}<div><b id="verdicttext">${verdictText}</b><span>${desc}</span></div></div>
  ${editHint && canEdit && what === "work" ? '<p class="note">' + ico("info", 15) + " " + editHint + "</p>" : ""}
  ${pending}
- ${chooseStep}
+ ${partTop}${chooseStep}
  ${leaveStep}
- ${onLeave ? leaveWaitPanel() : what !== "work" ? "" : `<section class="step"><h3>${choose ? '<i class="sn">2</i>' : ""}${t("Check the times", "Kiểm tra giờ")}</h3><div class="panel">${times}${shiftBox}<div id="bar"></div><div id="preview" aria-live="polite"></div>${overtime}<div class="clockbox">${clocks}</div></div></section>`}
+ ${onLeave ? leaveWaitPanel() : what !== "work" ? "" : `<section class="step"><h3>${choose ? '<i class="sn">2</i>' : ""}${t("Check the times", "Kiểm tra giờ")}</h3><div class="panel">${times}${shiftBox}<div id="bar"></div>${partUnder}<div id="preview" aria-live="polite"></div>${overtime}<div class="clockbox">${clocks}</div></div></section>`}
  ${canEdit && what === "work" ? `<section class="step"><h3><label for="why">${t("Reason", "Lý do")}</label></h3><div class="rchips" role="group" aria-label="${t("Quick reasons", "Lý do nhanh")}">${chips}</div><textarea id="why" class="field" rows="2" maxlength="500" placeholder="${t("Why is this correct? Pick a reason or type one.", "Vì sao thông tin này đúng? Chọn hoặc nhập lý do.")}" oninput="edit.reason=this.value;dhint();useReasonMarks()">${esc(edit.reason)}</textarea></section>` : ""}
  ${historyPanel()}<p id="err" class="error" role="alert"></p></div>
  <div class="df actions">${done || waiting ? "" : skip}${hintSlot}${main}</div>`;
@@ -1782,7 +1805,7 @@ function bar(c) {
     html += `<div class="segment ${kind === "normal" ? "" : "ot"}" style="flex:${y - x}"></div>`;
     prev = y;
   }
-  return `<div class="timeline" aria-hidden="true">${html}</div><div class="legend"><span><i class="segment"></i>${t("Normal time", "Giờ thường")}</span><span><i class="segment free"></i>${t("Break", "Giờ nghỉ")}</span><span><i class="segment ot"></i>${t("Extra time", "Giờ thêm")}</span></div>`;
+  return `<div class="legend"><span><i class="segment"></i>${t("Normal time", "Giờ thường")}</span><span><i class="segment free"></i>${t("Break", "Giờ nghỉ")}</span><span><i class="segment ot"></i>${t("Extra time", "Giờ thêm")}</span></div><div class="timeline" aria-hidden="true">${html}</div>`;
 }
 // Drawer timeline: the planned shift (dashed) with the counted pieces on a
 // real clock scale, so late starts and long days are visible at a glance.
@@ -1815,7 +1838,7 @@ function bigBar(c) {
     ticks = [];
   for (let m = Math.ceil(lo / step) * step; m <= hi; m += step)
     if (p(m) > 5 && p(m) < 95) ticks.push(`<span style="left:${p(m)}%">${time((m + 1440) % 1440)}</span>`);
-  return `<div class="tl big" aria-hidden="true">${h}</div><div class="ticks" aria-hidden="true">${ticks.join("")}</div><div class="legend"><span><i class="lw"></i>${t("Normal time", "Giờ thường")}</span><span><i class="lb"></i>${t("Break", "Giờ nghỉ")}</span><span><i class="lo"></i>${t("Overtime", "Tăng ca")}</span><span><i class="ls"></i>${t("Planned shift", "Ca đã xếp")}</span></div>`;
+  return `<div class="legend"><span><i class="lw"></i>${t("Normal time", "Giờ thường")}</span><span><i class="lb"></i>${t("Break", "Giờ nghỉ")}</span><span><i class="lo"></i>${t("Overtime", "Tăng ca")}</span><span><i class="ls"></i>${t("Planned shift", "Ca đã xếp")}</span></div><div class="tl big" aria-hidden="true">${h}</div><div class="ticks" aria-hidden="true">${ticks.join("")}</div>`;
 }
 function sumTiles(c) {
   return `<div class="sum"><div><small>${t("Normal", "Giờ thường")}</small><b class="v">${dur(c.normal)}</b></div><div><small>${t("Unpaid break", "Nghỉ không lương")}</small><b>${dur(c.breaks)}</b></div><div><small>${t("Overtime to request", "Đề nghị tăng ca")}</small><b class="green">${dur(c.overtime)}</b></div></div>`;
@@ -2060,6 +2083,7 @@ async function reviewBatch() {
   );
 }
 /* ---------- Timesheets board (home view) ---------- */
+let sheetLeave = new Set(); // "person|date" cleared by approved leave
 let sheetAll = [],
   sheetDays = [],
   ruleBook = {},
@@ -2115,20 +2139,46 @@ const pill = (r) =>
   `<span class="pill p-${r.state}">${ico(r.state === "wait" && r.leave === "wait" ? "leave" : { yes: "done", check: "alert", wait: "clock", ready: "check" }[r.state], 13)}${pillText(r)}</span>`;
 let repeatKey = "";
 const issueGroup = (r) => r.person + "-" + r.k;
-const matchQ = (r) =>
-  norm([r.name, r.code, r.dep].join(" ")).includes(norm(q.trim()));
+// Worked out once per person when a period arrives (a month can hold 13,000
+// days): the text the search looks in, and the person's place in name order.
+let peopleIndex = new Map();
+function indexPeople() {
+  peopleIndex = new Map();
+  for (const r of sheetAll)
+    if (!peopleIndex.has(r.person))
+      peopleIndex.set(r.person, { name: r.name, text: norm([r.name, r.code, r.dep].join(" ")) });
+  let place = 0,
+    last = null;
+  for (const p of [...peopleIndex.values()].sort((a, b) => a.name.localeCompare(b.name))) {
+    if (last && last.name.localeCompare(p.name)) place++;
+    p.place = place;
+    last = p;
+  }
+}
+function searchRows(rows) {
+  const want = norm(q.trim());
+  return want ? rows.filter((r) => peopleIndex.get(r.person).text.includes(want)) : rows;
+}
 const matchState = (r) =>
   (!repeatKey || issueGroup(r) === repeatKey) &&
   (sheetMode === "all" || r.state === sheetMode);
-const shownDays = () =>
-  sheetDays
-    .filter((r) => matchState(r) && matchQ(r))
-    .sort(
-      (x, y) =>
-        (x.date < y.date ? -1 : x.date > y.date ? 1 : 0) ||
-        rank[x.state] - rank[y.state] ||
-        x.name.localeCompare(y.name),
-    );
+// The rows on screen, in order. One redraw asks for them several times, so
+// they are kept until a filter, the period or a day's status changes.
+let shownKept = null;
+const forgetShown = () => (shownKept = null);
+function shownDays() {
+  const key = JSON.stringify([sheetMode, q, repeatKey]);
+  if (shownKept && shownKept.from === sheetDays && shownKept.key === key) return shownKept.rows;
+  const place = (r) => peopleIndex.get(r.person).place;
+  const rows = searchRows(sheetDays.filter(matchState)).sort(
+    (x, y) =>
+      (x.date < y.date ? -1 : x.date > y.date ? 1 : 0) ||
+      rank[x.state] - rank[y.state] ||
+      place(x) - place(y),
+  );
+  shownKept = { from: sheetDays, key, rows };
+  return rows;
+}
 const readyDays = () => shownDays().filter((r) => r.state === "ready");
 const sheetSum = (rows, k) => dur(rows.reduce((s, r) => s + (r[k] || 0), 0));
 const rowName = (key) => sheetAll.find((x) => x.id === key);
@@ -2185,6 +2235,9 @@ async function loadSheet() {
     const res = await api("timesheets", { from, to });
     if (seq !== sheetSeq) return;
     sheetAll = res.rows;
+    dayPeople = res.people || [];
+    sheetLeave = new Set((res.leave || []).map(([p, d]) => p + "|" + d));
+    indexPeople();
     Object.assign(ruleBook, res.rules || {});
     sheetKey = key;
     sheetDirty = false;
@@ -2202,7 +2255,9 @@ async function loadSheet() {
   }
 }
 function tiles(group) {
-  const count = (k) => group.filter((r) => r.state === k).length,
+  const counts = {};
+  for (const r of group) counts[r.state] = (counts[r.state] || 0) + 1;
+  const count = (k) => counts[k] || 0,
     total = group.length,
     done = count("yes"),
     pc = total ? Math.round((done * 100) / total) : 0;
@@ -2218,17 +2273,16 @@ function tiles(group) {
 function drawBoard() {
   const w = $("#boardwrap");
   if (!w) return;
-  sheetDays = sheetAll.filter(
-    (r) => team === -1 || esc(r.dep) === teams()[team],
-  );
-  const group = sheetDays.filter(matchQ),
+  forgetShown();
+  sheetDays = team === -1 ? sheetAll : sheetAll.filter((r) => esc(r.dep) === teams()[team]);
+  const group = searchRows(sheetDays),
     days = shownDays(),
     multi = from !== to,
     cal = multi && sheetView === "cal",
     ready = days.filter((r) => r.state === "ready"),
     readyIds = new Set(ready.map((r) => r.id));
   for (const k of [...selectedDays]) if (!readyIds.has(k)) selectedDays.delete(k);
-  const people = new Set(group.map((r) => r.person)).size;
+  const people = new Set([...group, ...calendarStaff()].map((r) => r.person)).size;
   const title = repeatKey
     ? t("Repeated issue", "Vấn đề lặp lại")
     : sheetMode === "ready"
@@ -2337,7 +2391,7 @@ function listView(days, multi) {
       name = esc(r.name);
     const [ta, tb] = rowTimes(r),
       known = (x) => /^\d/.test(x);
-    const io = ta || tb
+    const io = r.k === "unassigned" ? esc(sameDayTaps(r).join(" · ")) : ta || tb
       ? `<span class="${known(ta) ? "" : "q"}">${esc(ta)}</span> → <span class="${known(tb) ? "" : r.live ? "live" : "q"}">${esc(tb)}</span>${r.next && known(tb) ? " <small>+1</small>" : ""}`
       : `<span class="q">—</span> → <span class="q">—</span>`;
     const mobsum = [
@@ -2349,7 +2403,7 @@ function listView(days, multi) {
     const act =
       r.state === "ready"
         ? `<button type="button" class="btn ok sm" onclick="event.stopPropagation();confirmOne(${r.id})" aria-label="${t("Confirm", "Xác nhận")} ${name} · ${date(r.date)}">${ico("check", 15)}${t("Confirm", "Xác nhận")}</button>`
-        : r.state === "check" && byId.has(r.id)
+        : r.state === "check" && (r.k === "unassigned" || byId.has(r.id))
           ? `<button type="button" class="btn warn sm" onclick="event.stopPropagation();openRow(${r.id})">${t("Review", "Kiểm tra")}${ico("right", 14)}</button>`
           : r.state === "yes" && (hr() || r.mine)
             ? `<button type="button" class="btn quiet sm" onclick="event.stopPropagation();reopenDay(${r.id})" aria-label="${t("Reopen", "Mở lại")} ${name} · ${date(r.date)}">${ico("undo", 14)}${t("Reopen", "Mở lại")}</button>`
@@ -2357,7 +2411,7 @@ function listView(days, multi) {
     h += `<div class="drow ${multi ? "multi" : ""} ${r.state === "check" ? "rv" : ""} ${sel ? "picked" : ""}" data-day="${r.id}" tabindex="0" role="button" aria-label="${name}, ${date(r.date, true)}, ${pillText(r)}" onclick="openRow(${r.id})" onkeydown="rowKey(event,${r.id})">
  <span class="dtick" onclick="event.stopPropagation()">${r.state === "ready" ? `<input type="checkbox" class="dchoice" aria-label="${t("Select", "Chọn")} ${name} · ${date(r.date)}" ${sel ? "checked" : ""} onchange="pickDay(${r.id},this.checked)">` : ""}</span>
  <span class="emp">${avatar(r.name)}<span><b>${name}</b><small>${esc([r.code, r.dep].filter(Boolean).join(" · "))}</small></span></span>
- <span class="dt">${multi ? `<b>${date(r.date)}</b><small>${r.night ? t("Night", "Ca đêm") : t("Day", "Ca ngày")}</small>` : ""}</span>
+ <span class="dt">${multi ? `<b>${date(r.date)}</b><small>${r.k === "unassigned" ? t("No shift", "Không có ca") : r.night ? t("Night", "Ca đêm") : t("Day", "Ca ngày")}</small>` : ""}</span>
  <span class="iocell"><span class="io">${io}${lateTag(r)}</span>${rowBar(r)}</span>
  <span class="num n"><span class="mobcap">${t("Normal", "Giờ thường")}</span>${fmt(r.normal)}</span><span class="num"><span class="mobcap">${t("Break", "Nghỉ")}</span>${fmt(r.breaks)}</span><span class="num o"><span class="mobcap">${t("Overtime", "Tăng ca")}</span>${fmt(r.ot)}</span>
  <span class="st">${pill(r)}</span>
@@ -2382,6 +2436,9 @@ function calendarView(group) {
     if (!people.has(r.person)) people.set(r.person, { r, days: {} });
     (people.get(r.person).days[r.date] ||= []).push(r);
   }
+  for (const p of calendarStaff()) {
+    if (!people.has(p.person)) people.set(p.person, { r: p, days: {} });
+  }
   if (!people.size) return emptyBoard();
   const all = [...people.values()].sort((a, b) => a.r.name.localeCompare(b.r.name)),
     wide = ds.length <= 7,
@@ -2396,6 +2453,7 @@ function calendarView(group) {
     ["ready", t("Ready to confirm", "Sẵn sàng xác nhận")],
     ["check", t("Needs review !", "Cần xem !")],
     ["wait", t("Waiting …", "Đang chờ …")],
+    ["leave", t("On leave L", "Nghỉ phép P")],
     ["none", t("No shift", "Không có ca")],
   ]
     .map(([k, l]) => `<span><i class="cell c-${k}"></i>${l}</span>`)
@@ -2407,7 +2465,12 @@ function calendarView(group) {
     for (const k of ds) {
       const rs = (p.days[k] || []).sort((x, y) => rank[x.state] - rank[y.state]);
       if (!rs.length) {
-        h += `<td><span class="cell c-none" title="${date(k, true)} · ${t("No shift", "Không có ca")}"></span></td>`;
+        if (sheetLeave.has(p.r.person + "|" + k)) {
+          const away = `${date(k, true)} · ${t("On leave", "Nghỉ phép")}`;
+          h += `<td><button onclick="manageDays(${p.r.person}, '${k}')" class="cell c-leave" aria-label="${name}, ${away}" title="${away}">${t("L", "P")}</button></td>`;
+          continue;
+        }
+        h += `<td><button class="cell c-none" onclick="manageDays(${p.r.person}, '${k}')" aria-label="${name}, ${date(k,true)}, ${t('No shift','Không có ca')}" title="${t('Manage shifts','Quản lý ca')}">+</button></td>`;
         continue;
       }
       const r = rs[0],
@@ -2522,8 +2585,9 @@ function updateSelection() {
 /* Rows change in place after a confirm or an undo. The evidence (version) is
    unchanged, so no reload is needed. */
 function markDays(ids, state) {
+  const changed = new Set(ids);
   for (const r of sheetAll)
-    if (ids.includes(r.id)) {
+    if (changed.has(r.id)) {
       r.state = state;
       r.by = state === "yes" ? session.user : "";
       r.mine = state === "yes";
@@ -2691,6 +2755,7 @@ let drawerOpen = false,
   drawerFrom = 0;
 function openRow(key) {
   const r = rowName(key);
+  if (r?.k === "unassigned") return manageDays(r.person, r.date);
   if (!r) return;
   if ((r.state === "check" || r.state === "wait") && byId.has(key)) openDrawer(key);
   else seeDay(key);
@@ -2755,6 +2820,7 @@ async function afterDrawerSave(message, next, plain = false) {
   const row = rowName(id);
   toast(plain ? message : (row ? dayText(row) + " · " : "") + message);
   if (row) row.state = "wait";
+  forgetShown();
   // The list tabs count their own period. A period the user chose there
   // (or the "Show them all" range) is never replaced; only when the lists
   // have no period yet do they start on the month of the day just saved.
@@ -2789,6 +2855,31 @@ document.addEventListener("keydown", (e) => {
 let leaveSeq = 0;
 const num = (x) => Number(x || 0).toLocaleString(vi ? "vi-VN" : "en-GB", { maximumFractionDigits: 2 });
 const daysText = (n) => num(n) + " " + (n === 1 ? t("day", "ngày") : t("days", "ngày"));
+const hoursText = (n) => num(n) + " " + (n === 1 ? t("hour", "giờ") : t("hours", "giờ"));
+const amountText = (n, unit) => (unit === "hour" ? hoursText(n) : daysText(n));
+const hoursLeft = (n) => (vi ? "Còn " + num(n) + " giờ" : hoursText(n) + " left");
+// 13.25 -> "13:15"; hours past midnight start again at 00.
+const hm = (h) => {
+  const m = Math.round(h * 60) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+};
+const partText = (p) =>
+  p.part === "am"
+    ? t("morning", "buổi sáng")
+    : p.part === "pm"
+      ? t("afternoon", "buổi chiều")
+      : p.part === "hours"
+        ? hm(p.hour_from) + "–" + hm(p.hour_to)
+        : t("whole day", "cả ngày");
+function leavePartLine(l) {
+  const state = {
+    waiting: t("waiting for approval", "đang chờ duyệt"),
+    approved: t("approved", "đã duyệt"),
+    refused: t("refused", "bị từ chối"),
+    cancelled: t("cancelled", "đã hủy"),
+  }[l.state];
+  return `<p class="lpartline">${ico("leave", 15)}<span>${t("Leave", "Nghỉ phép")}: ${partText(l)}, ${esc(l.kind)} — ${state}</span></p>`;
+}
 const daysLeft = (n) => (vi ? "Còn " + num(n) + " ngày" : n === 1 ? "1 day left" : num(n) + " days left");
 function whatCard(k, icon, label, sub) {
   const on = edit.choice === k;
@@ -2839,17 +2930,84 @@ function said(code, text) {
     nobody: ["Nobody is set up to approve this leave yet. Ask the person who looks after approvals to fix it.", "Chưa có ai được cài đặt để duyệt đơn nghỉ này. Hãy nhờ người phụ trách phê duyệt sửa lại."],
     own_entry: ["Your approval rules do not let you approve leave that you send, and nobody else can approve this step. Ask the person who looks after approvals to add another approver.", "Quy định phê duyệt không cho bạn tự duyệt đơn nghỉ do chính bạn gửi, và không có ai khác duyệt được bước này. Hãy nhờ người phụ trách phê duyệt thêm một người duyệt khác."],
     cannot: ["This leave request could not be made. Ask HR to enter it.", "Không thể tạo đơn nghỉ này. Hãy nhờ bộ phận nhân sự nhập."],
+    overlap_part: [`${who} already has leave at this time.`, `${who} đã có đơn nghỉ vào thời gian này.`],
+    not_enough: [`${who} does not have enough leave of this kind left. Choose less time or another kind.`, `${who} không còn đủ ngày nghỉ loại này. Hãy chọn ít thời gian hơn hoặc loại khác.`],
+    not_working_part: [`${who} is not due to work at this time in their work calendar, so no leave can be counted. Ask HR.`, `Theo lịch làm việc, ${who} không phải làm vào thời gian này, nên không thể tính ngày nghỉ. Hãy hỏi bộ phận nhân sự.`],
+    choose_part: ["Choose which part of the day.", "Chọn phần nào trong ngày."],
+    only_hours: ["This kind of leave is counted in hours. Choose the start and end time.", "Loại nghỉ này tính theo giờ. Hãy chọn giờ bắt đầu và giờ kết thúc."],
+    only_half: ["This kind of leave is for a whole day, a morning or an afternoon.", "Loại nghỉ này dành cho cả ngày, buổi sáng hoặc buổi chiều."],
+    only_whole: ["This kind of leave is for whole days only.", "Loại nghỉ này chỉ dành cho cả ngày."],
+    bad_hours: ["Choose a start time and an end time. The end must be after the start.", "Chọn giờ bắt đầu và giờ kết thúc. Giờ kết thúc phải sau giờ bắt đầu."],
+    quarter: ["Use quarter hours, for example 13:00 or 13:15.", "Hãy dùng mốc 15 phút, ví dụ 13:00 hoặc 13:15."],
+    other_zone: [`These hours fall on two dates on the clock ${who} works by. Ask HR to enter this leave.`, `Các giờ này rơi vào hai ngày theo múi giờ làm việc của ${who}. Hãy nhờ bộ phận nhân sự nhập đơn nghỉ này.`],
+    outside_shift: ["Choose times inside the planned shift.", "Chọn giờ nằm trong ca đã xếp."],
+    after_midnight: ["This shift passes midnight. Only the hours before midnight can be sent from here. Ask HR for the rest.", "Ca này qua nửa đêm. Ở đây chỉ gửi được các giờ trước nửa đêm. Hãy hỏi bộ phận nhân sự cho phần còn lại."],
     choose_kind: ["Choose a kind of leave.", "Chọn một loại nghỉ."],
     changed: ["This day changed. Refresh the list and check again.", "Ngày này đã thay đổi. Hãy tải lại danh sách và kiểm tra lại."],
     note_long: ["Keep the note to 300 characters or fewer.", "Ghi chú tối đa 300 ký tự."],
   }[code];
   return m ? t(m[0], m[1]) : String(text || "");
 }
+const leaveKind = () => (edit.lopts?.kinds || []).find((k) => k.id === edit.ltype);
 function pickLeave(k) {
   if (busy) return;
+  const same = edit.ltype === k;
   edit.ltype = k;
   edit.lprev = null;
+  const kind = leaveKind(),
+    o = edit.lopts;
+  if (!kind) return;
+  if (!same) edit.lpart = kind.unit === "hour" ? "hours" : kind.unit === "day" || o.whole ? "full" : "";
+  // Times the manager typed stay when they try another kind in hours.
+  if (kind.unit === "hour" && edit.lfrom === undefined)
+    [edit.lfrom, edit.lto] = o.times.fill.map(hm);
+  drawPart();
+  // On a phone the choice sits below a long list of kinds.
+  $("#lpart")?.scrollIntoView({ block: "nearest" });
   previewLeave();
+}
+function pickPart(p) {
+  if (busy || edit.lpart === p) return;
+  edit.lpart = p;
+  drawPart();
+  $("#lpart .on")?.focus({ preventScroll: true });
+  previewLeave();
+}
+let leaveTyping = 0;
+function setLeaveTime(key, value) {
+  edit[key] = value;
+  edit.lprev = null;
+  ++leaveSeq;
+  clearTimeout(leaveTyping);
+  drawLeave();
+  const now = edit;
+  leaveTyping = setTimeout(() => edit === now && previewLeave(), 400);
+}
+const hourOf = (v) => Number(v.slice(0, 2)) + Number(v.slice(3, 5)) / 60;
+// What is asked for, or null while a part or a time is still missing.
+function leaveAsk() {
+  if (!edit.ltype || !edit.lpart) return null;
+  if (edit.lpart !== "hours") return { part: edit.lpart };
+  if (!edit.lfrom || !edit.lto) return null;
+  // 00:00 as the end is midnight at the end of the day.
+  return { part: "hours", hour_from: hourOf(edit.lfrom), hour_to: hourOf(edit.lto) || 24 };
+}
+function leavePartPick() {
+  const kind = leaveKind();
+  if (!kind || kind.unit === "day") return "";
+  if (kind.unit === "hour") {
+    const [a, b] = edit.lopts.times.shift;
+    const box = (key, label) =>
+      `<label>${label}<input type="time" class="field" step="900" value="${edit[key] || ""}" oninput="setLeaveTime('${key}',this.value)"></label>`;
+    return `<div class="lhours">${box("lfrom", t("From", "Từ"))}${box("lto", t("To", "Đến"))}</div><p class="lmore">${t("Planned shift", "Ca đã xếp")} ${hm(a)}–${hm(b)}</p>`;
+  }
+  const opt = (k, label) =>
+    `<button type="button" class="ltype ${edit.lpart === k ? "on" : ""}" aria-pressed="${edit.lpart === k}" onclick="pickPart('${k}')"><b>${label}</b></button>`;
+  return `<div class="lparts" role="group" aria-label="${t("Part of the day", "Phần trong ngày")}">${edit.lopts.whole ? opt("full", t("Whole day", "Cả ngày")) : ""}${opt("am", t("Morning", "Buổi sáng"))}${opt("pm", t("Afternoon", "Buổi chiều"))}</div>`;
+}
+function drawPart() {
+  const el = $("#lpart");
+  if (el) el.innerHTML = leavePartPick();
 }
 // A re-render replaces the cards; keep keyboard focus on the chosen one.
 function keepFocus(selector) {
@@ -2860,11 +3018,14 @@ function keepFocus(selector) {
 async function previewLeave() {
   const key = id,
     k = edit.ltype,
+    ask = leaveAsk(),
     seq = ++leaveSeq;
+  clearTimeout(leaveTyping);
   edit.lprev = null;
   drawLeave();
+  if (!ask) return;
   try {
-    const p = await api("leave_preview", { id: key, type: k });
+    const p = await api("leave_preview", { id: key, type: k, ...ask });
     if (seq !== leaveSeq || key !== id || edit.ltype !== k) return;
     edit.lprev = p;
   } catch (e) {
@@ -2889,8 +3050,12 @@ function leaveKinds() {
           on = edit.ltype === k.id;
         const sub = k.counted
           ? none
-            ? t("No days left", "Hết ngày nghỉ")
-            : daysLeft(k.left)
+            ? k.unit === "hour"
+              ? t("No hours left", "Hết giờ nghỉ")
+              : t("No days left", "Hết ngày nghỉ")
+            : k.unit === "hour"
+              ? hoursLeft(k.left)
+              : daysLeft(k.left)
           : k.unpaid
             ? t("Unpaid · not counted", "Không lương · không trừ ngày")
             : t("Not counted", "Không trừ ngày");
@@ -2898,7 +3063,7 @@ function leaveKinds() {
       })
       .join("") +
     "</div>" +
-    (o.hours ? `<p class="lmore">${t("Leave counted in hours is not shown here.", "Loại nghỉ tính theo giờ không hiển thị ở đây.")}</p>` : "")
+    (o.partly ? `<p class="lmore">${t("This person already has leave for part of this day.", "Người này đã có đơn nghỉ cho một phần của ngày này.")}</p>` : "")
   );
 }
 function leaveSum() {
@@ -2906,15 +3071,23 @@ function leaveSum() {
     r = cur();
   if (!leaveOk()) return "";
   if (!edit.ltype) return `<p>${ico("info", 16)}<span>${t("Choose the kind of leave.", "Chọn loại nghỉ.")}</span></p>`;
+  if (!leaveAsk())
+    return `<p>${ico("info", 16)}<span>${edit.lpart === "hours" ? t("Choose the start and end time.", "Chọn giờ bắt đầu và giờ kết thúc.") : t("Choose morning or afternoon.", "Chọn buổi sáng hoặc buổi chiều.")}</span></p>`;
   if (!p) return `<p role="status">${ico("clock", 16)}<span>${t("Checking…", "Đang kiểm tra…")}</span></p>`;
   if (p.error) return `<p class="lprob">${ico("alert", 16)}<span>${esc(p.error)}</span></p>`;
   const day = date(r.date, true),
     names = esc(p.names);
-  let what = vi
-    ? daysText(p.amount) + " " + esc(p.kind) + " vào " + day + "."
-    : daysText(p.amount) + " of " + esc(p.kind) + " on " + day + ".";
+  const kind = esc(p.kind),
+    on = vi ? " vào " + day : " on " + day,
+    size = " (" + amountText(p.amount, p.unit) + ")";
+  let what;
+  if (p.part === "hours") what = kind + " " + hm(p.hours[0]) + "–" + hm(p.hours[1]) + on + size + ".";
+  else if (p.part !== "full")
+    what =
+      (vi ? `Nửa ngày (${partText(p)}) ${kind}` : `Half day (${partText(p)}) of ${kind}`) + on + (p.amount === 0.5 ? "" : size) + ".";
+  else what = daysText(p.amount) + (vi ? " " : " of ") + kind + on + ".";
   if (p.counted && p.after != null)
-    what += " " + (vi ? "Còn " + num(p.after) + " ngày sau đơn này." : (p.after === 1 ? "1 day" : num(p.after) + " days") + " left after this.");
+    what += " " + (vi ? "Còn " + amountText(p.after, p.unit) + " sau đơn này." : amountText(p.after, p.unit) + " left after this.");
   const who =
     p.self_step && p.approved
       ? t("Your choice approves this leave. Nobody else needs to approve it.", "Lựa chọn của bạn sẽ duyệt đơn nghỉ này. Không cần ai duyệt thêm.")
@@ -2925,11 +3098,13 @@ function leaveSum() {
           : names
             ? t(`This goes to ${names} for approval.`, `Đơn được gửi đến ${names} để duyệt.`)
             : t("This goes to the usual approver.", "Đơn được gửi đến người duyệt như thường lệ.");
-  return `<p>${ico("info", 16)}<span><b>${what}</b> ${who}</span></p>`;
+  const rest =
+    p.waits ? "" : " " + t("You still need to check the rest of this day.", "Bạn vẫn cần kiểm tra phần còn lại của ngày này.");
+  return `<p>${ico("info", 16)}<span><b>${what}</b> ${who}${rest}</span></p>`;
 }
 function leavePanel() {
   if (!leaveOk()) return `<div id="lkinds">${leaveKinds()}</div>`;
-  return `<div id="lkinds">${leaveKinds()}</div><div id="lsum" class="lsum" aria-live="polite">${leaveSum()}</div>
+  return `<div id="lkinds">${leaveKinds()}</div><div id="lpart">${leavePartPick()}</div><div id="lsum" class="lsum" aria-live="polite">${leaveSum()}</div>
  <label class="lnote" for="leavenote">${t("Note (optional)", "Ghi chú (không bắt buộc)")}</label><textarea id="leavenote" class="field" rows="2" maxlength="300" placeholder="${t("For example: called in sick in the morning", "Ví dụ: gọi điện báo ốm vào buổi sáng")}" oninput="edit.lnote=this.value">${esc(edit.lnote || "")}</textarea>`;
 }
 function drawLeave() {
@@ -2951,6 +3126,7 @@ function leaveHint() {
   if (o.problem) return t("This day cannot be sent as leave", "Không thể gửi ngày này là nghỉ phép");
   if (!o.kinds.length) return t("No kind of leave to choose", "Không có loại nghỉ để chọn");
   if (!edit.ltype) return t("Choose the kind of leave", "Chọn loại nghỉ");
+  if (!leaveAsk()) return edit.lpart === "hours" ? t("Choose the times", "Chọn giờ nghỉ") : t("Choose morning or afternoon", "Chọn buổi sáng hoặc buổi chiều");
   if (p && p.error) return t("This leave cannot be sent", "Không thể gửi đơn nghỉ này");
   return "";
 }
@@ -2967,6 +3143,46 @@ function leaveWaitPanel() {
   const l = facts.leave;
   return `<section class="step"><h3>${t("Leave request", "Đơn nghỉ")}</h3><div class="panel lwait"><div class="dayline"><span>${t("Kind of leave", "Loại nghỉ")}</span><b>${esc(l.kind) || "—"}</b></div><div class="dayline"><span>${t("Waiting for", "Đang chờ")}</span><b>${esc(l.waiting_for) || t("The approver", "Người duyệt")}</b></div><p class="lmore">${t("No other change can be made to this day until the leave is decided. If it is refused, the day comes back for review.", "Không thể thay đổi ngày này cho đến khi đơn nghỉ được quyết định. Nếu đơn bị từ chối, ngày này sẽ quay lại để xem.")}</p></div></section>`;
 }
+// Part-day leave does not settle the day: stay on it and show it again.
+async function afterPartLeave(message) {
+  const key = id;
+  toast(message);
+  if (!drawerOpen) return loadDays(key);
+  sheetDirty = true;
+  try {
+    await refreshRecords();
+    updateTabCounts();
+  } catch (e) {
+    /* the board reloads on close */
+  }
+  if (byId.has(key)) openDrawer(key);
+  else closeDrawer();
+}
+// After a refused send: read the day again, keep what the manager picked
+// where it is still possible, and leave the reason on screen.
+async function recheckDay(text) {
+  const key = id,
+    old = edit;
+  sheetDirty = true;
+  resetEdit();
+  await drawDetail();
+  if (key !== id || !facts) return;
+  if (facts.can_leave) {
+    Object.assign(edit, { choice: "leave", lnote: old.lnote });
+    displayDay();
+    await loadLeave();
+    if (key !== id || !facts) return;
+    const kind = leaveOk() && edit.lopts.kinds.find((k) => k.id === old.ltype);
+    if (kind && !(kind.counted && !(kind.left > 0))) {
+      Object.assign(edit, { ltype: old.ltype, lpart: old.lpart, lfrom: old.lfrom, lto: old.lto });
+      if (edit.lpart === "full" && !edit.lopts.whole) edit.lpart = "";
+      drawPart();
+      await previewLeave();
+    }
+  }
+  const el = $("#err");
+  if (key === id && el) el.textContent = text;
+}
 async function sendLeave() {
   if (busy || !leaveReady()) return;
   const r = cur(),
@@ -2979,13 +3195,14 @@ async function sendLeave() {
   err.classList.add("pending");
   err.textContent = t("Sending…", "Đang gửi…");
   try {
-    const res = await api("leave", { id, version: facts.version, type: edit.ltype, note: (edit.lnote || "").trim() });
+    const res = await api("leave", { id, version: facts.version, type: edit.ltype, ...leaveAsk(), note: (edit.lnote || "").trim() });
     err.textContent = "";
     const message =
       plainName(row ? row.name : r.name) +
       " · " +
       (res.state === "validate" ? t("leave approved", "đã duyệt nghỉ") : t("leave request sent", "đã gửi đơn nghỉ"));
-    if (drawerOpen) await afterDrawerSave(message, next, true);
+    if (res.waits === false) await afterPartLeave(message);
+    else if (drawerOpen) await afterDrawerSave(message, next, true);
     else {
       // The To review pane: same as a saved correction there.
       toast(message);
@@ -2994,6 +3211,8 @@ async function sendLeave() {
   } catch (e) {
     err.classList.remove("pending");
     err.textContent = said(e.code, e.message);
+    // The server said no (not a lost connection): the day may have changed.
+    if (e.code !== undefined) await recheckDay(err.textContent);
   } finally {
     busy = false;
     document.body.classList.remove("busy");
@@ -3110,6 +3329,7 @@ function seeDay(key) {
   dialog(
     esc(r.name),
     `<div class="day-notes"><p>${esc(r.code)} · ${esc(r.dep)} · ${date(r.date, true)}</p>
+ ${manageButton(r)}
  ${item(t("Shift", "Ca làm"), esc(r.shift))}${item(t("Clock records", "Giờ chấm công"), r.taps.map((x) => esc(x.replace(/^(\d\d:\d\d):\d\d/, "$1"))).join(" · ") || "—")}
  ${r.normal != null ? item(t("Normal hours", "Giờ thường"), dur(r.normal)) + item(t("Unpaid break", "Nghỉ không lương"), dur(r.breaks)) + item(t("Calculated overtime", "Giờ tăng ca đã tính"), dur(r.ot)) + item(t("Approved overtime", "Tăng ca đã duyệt"), dur(r.approved)) : ""}
  ${x ? `<div class="boxnote"><b>${ico("help")}${suggestion ? t("Suggested match", "Ca đề xuất") : t("Check first", "Cần kiểm tra")}</b>${note}${suggestion ? `<p><strong>${esc(suggestion.first.slice(11, 16))} → ${esc(suggestion.last.slice(11, 16))}${suggestion.last.slice(0, 10) > r.date ? " +1" : ""}</strong></p>${suggestion.label ? "<p>" + t("Suggested shift", "Ca đề xuất") + " · " + esc(suggestion.label) + "</p>" : ""}${suggestion.examples ? "<p>" + t("An estimate only. The same time appears on", "Chỉ là ước tính. Giờ này xuất hiện trong") + " " + suggestion.examples + " / " + suggestion.total + " " + t("recent shifts. Check the signed form first.", "ca gần đây. Hãy kiểm tra phiếu đã ký.") + "</p>" : ""}<small>${t("Check this pair and add a reason. It will go to an attendance manager.", "Kiểm tra giờ và thêm lý do. Đề xuất sẽ được gửi cho quản lý chấm công.")}</small>` : ""}</div>` : ""}
@@ -3121,4 +3341,4 @@ function seeDay(key) {
 }
 let suggestionFor = null;
 
-loadDays();
+document.addEventListener("DOMContentLoaded", () => startDayReview(), {once:true});

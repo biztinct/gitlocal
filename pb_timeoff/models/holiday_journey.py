@@ -157,36 +157,72 @@ class HolidayJourney(models.AbstractModel):
             if key in seen:
                 row.update(conflict=True, issue='Another imported row uses these dates. Include only the intended holiday.')
             seen.add(key)
-            # P4: a clash is with a holiday on one of the TARGET calendars
-            # (company + calendar), each in its own time zone
-            existing = self.env['resource.calendar.leaves']
-            for cal in targets:
-                lower, upper = self._bounds(self._parse_day(row['date']), self._parse_day(row['date_to']),
-                                            self._tz(cal, company))
-                existing = self.env['resource.calendar.leaves'].sudo().search([
-                    ('company_id', '=', company.id), ('resource_id', '=', False),
-                    '|', ('calendar_id', '=', False), ('calendar_id', '=', cal.id),
-                    ('date_from', '<=', upper), ('date_to', '>=', lower)], limit=1)
-                if existing:
-                    break
-            if existing:
-                row.update(conflict=True, issue='Calendar already contains: ' + existing.name)
-            row['decision'] = 'review' if row['conflict'] or row['kind'] == 'collective' else 'include'
-            if row['kind'] == 'collective' and not row['issue']:
-                row['issue'] = 'Confirm whether collective leave should block working time for this entity.'
+            self._check_import_row(company, targets, row)
         label = company.name if not country or country == company.country_id \
             else '%s · %s' % (company.name, country.name)
         batch = self.env['pb.holiday.batch'].create({'name': '%s · %s' % (label, year),
             'company_id': company.id, 'country_id': country.id if country else False,
             'year': year, 'source': str(source).strip()[:500], 'rows_json': parsed})
-        return {'id': batch.id, 'rows': parsed, 'name': batch.name, 'source': batch.source, 'state': 'draft'}
+        return {'id': batch.id, 'rows': parsed, 'name': batch.name, 'source': batch.source, 'state': 'draft',
+                'country_code': country.code if country else ''}
 
     @api.model
-    def resolve_import(self, batch_id, decisions):
+    def _check_import_row(self, company, targets, row):
+        # P4: a clash is with a holiday on one of the TARGET calendars
+        # (company + calendar), each in its own time zone
+        existing = self.env['resource.calendar.leaves']
+        for cal in targets:
+            lower, upper = self._bounds(self._parse_day(row['date']), self._parse_day(row['date_to']),
+                                        self._tz(cal, company))
+            existing = self.env['resource.calendar.leaves'].sudo().search([
+                ('company_id', '=', company.id), ('resource_id', '=', False),
+                '|', ('calendar_id', '=', False), ('calendar_id', '=', cal.id),
+                ('date_from', '<=', upper), ('date_to', '>=', lower)], limit=1)
+            if existing:
+                break
+        if existing:
+            row.update(conflict=True, issue='Calendar already contains: ' + existing.name)
+        row['decision'] = 'review' if row['conflict'] or row['kind'] == 'collective' else 'include'
+        if row['kind'] == 'collective' and not row['issue']:
+            row['issue'] = 'Confirm whether collective leave should block working time for this entity.'
+
+    @api.model
+    def _edit_import_row(self, batch, rows, edit, company, calendar):
+        row = next((r for r in rows if r['id'] == edit.get('id')), None)
+        if not row:
+            raise UserError(_('Open the review again to edit this holiday.'))
+        name = (edit.get('name') or '').strip()
+        if not name or len(name) > 200 or any(c in name for c in '|\r\n'):
+            raise UserError(_('Enter a holiday name on one line, without a vertical bar.'))
+        first = self._parse_day(edit.get('date'))
+        last = self._parse_day(edit['date_to']) if edit.get('date_to') else first
+        if first.year != batch.year or last.year != batch.year or last < first:
+            raise UserError(_('Check that the dates are in %s and the last day is not before the first.', batch.year))
+        if edit.get('kind') not in dict(KINDS):
+            raise UserError(_('Choose a holiday type.'))
+        decision = row['decision']
+        row.update(name=name, date=str(first), date_to=str(last), kind=edit['kind'],
+                   conflict=False, issue='')
+        if any(other is not row and other['decision'] != 'skip'
+               and other['date'] <= row['date_to'] and other['date_to'] >= row['date'] for other in rows):
+            row.update(conflict=True, issue=_('Another holiday in this review uses these dates.'))
+        targets, _country = self._write_calendars(company, calendar, batch.country_id or None)
+        self._check_import_row(company, targets, row)
+        if decision == 'skip':
+            row['decision'] = 'skip'
+
+    @api.model
+    def resolve_import(self, batch_id, decisions, edit=None, expected=None):
         self.env['pb.timeoff']._require_officer()
         batch = self.env['pb.holiday.batch'].browse(int(batch_id)).exists()
         batch.check_access('write')
-        self._company_for_write(batch.company_id.id)
+        if not batch:
+            raise UserError(_('Open the review again. This draft no longer exists.'))
+        company, calendar = self._company_for_write(batch.company_id.id)
+        self.env.cr.execute('SELECT id FROM pb_holiday_batch WHERE id=%s FOR UPDATE', [batch.id])
+        batch.invalidate_recordset(['state', 'rows_json'])
+        if expected is not None and expected != batch.rows_json:
+            raise UserError(_('Someone else changed this draft. Reopen it before saving.'))
         if batch.state != 'draft':
             raise UserError(_('This version has already been published.'))
         rows = [dict(row) for row in batch.rows_json]
@@ -195,6 +231,8 @@ class HolidayJourney(models.AbstractModel):
             if decision not in ('include', 'skip', 'review'):
                 raise UserError(_('Choose Include, Skip or Review.'))
             row['decision'] = decision
+        if edit is not None:
+            self._edit_import_row(batch, rows, edit, company, calendar)
         batch.write({'rows_json': rows})
         return {'rows': rows}
 

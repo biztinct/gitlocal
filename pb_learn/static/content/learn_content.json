@@ -5732,15 +5732,15 @@
     },
     {
       "definition": {
-        "en": "The trial at the start of a job. It ends with one decision: confirm them, extend the trial, or do not confirm.",
+        "en": "The first period in a new job. It ends with one decision: confirm them, extend probation, or do not confirm.",
         "vi": "Giai đoạn làm thử khi mới vào làm. Nó kết thúc bằng một quyết định: xác nhận chính thức, kéo dài thử việc, hoặc không xác nhận."
       },
       "key": "probation",
       "match": {
         "en": [
-          "trial period",
-          "probation",
-          "the trial"
+          "probation period",
+          "probation review",
+          "probation"
         ],
         "vi": [
           "thời gian thử việc",
@@ -6016,7 +6016,7 @@
         },
         {
           "body": {
-            "en": "The Country of work you pick fills in the person's own pay scheme, and the currency and the trial period follow from it. You can pick another pay scheme of that country. The other four steps already hold sensible answers, so you only change what is different.",
+            "en": "The Country of work you pick fills in the person's own pay scheme, and the currency and the probation period follow from it. You can pick another pay scheme of that country. The other four steps already hold sensible answers, so you only change what is different.",
             "vi": "Quốc gia làm việc bạn chọn điền sẵn chương trình lương riêng của người đó, rồi tiền tệ và thời gian thử việc đi theo đó. Bạn có thể chọn một chương trình lương khác của quốc gia đó. Bốn bước còn lại đã có sẵn câu trả lời hợp lý, nên bạn chỉ sửa những gì khác."
           },
           "capability": "any",
@@ -8090,7 +8090,7 @@
             {
               "anchor": "pr-verdict",
               "text": {
-                "en": "Decide: Confirm them, Extend the trial, or Do not confirm",
+                "en": "Decide: Confirm them, Extend probation, or Do not confirm",
                 "vi": "Quyết định: Xác nhận chính thức, Kéo dài thử việc, hoặc Không xác nhận"
               }
             }
@@ -8098,7 +8098,7 @@
         },
         {
           "body": {
-            "en": "A trial that ends with nobody deciding becomes a yes by default.",
+            "en": "A probation period that ends with nobody deciding becomes a yes by default.",
             "vi": "Thử việc kết thúc mà không ai quyết định sẽ mặc nhiên thành đồng ý."
           },
           "capability": "any",
@@ -8127,7 +8127,7 @@
       "phrases": [
         "confirm after probation",
         "end of probation",
-        "trial ends",
+        "probation ends",
         "extend probation",
         "xac nhan sau thu viec",
         "hết thử việc",
@@ -17133,7 +17133,7 @@
         {
           "act": "click",
           "affects": {
-            "en": "The currency, the trial period, the contract letter and the papers follow the country, and the Pay scheme box shows the pay scheme that will pay this person.",
+            "en": "The currency, the probation period, the contract letter and the papers follow the country, and the Pay scheme box shows the pay scheme that will pay this person.",
             "vi": "Tiền tệ, thời gian thử việc, thư hợp đồng và giấy tờ đi theo quốc gia, và ô Chương trình lương cho thấy chương trình lương sẽ trả lương cho người này."
           },
           "anchor": "rep-newemp-team",
@@ -21367,20 +21367,20 @@
         "watch"
       ],
       "name": {
-        "en": "End a trial with a decision",
+        "en": "Decide the outcome of probation",
         "vi": "Kết thúc thử việc bằng một quyết định"
       },
       "phrases": [
-        "end a trial",
+        "end probation",
         "probation",
-        "trial period",
+        "probation period",
         "kết thúc thử việc",
         "hết thử việc",
         "đánh giá thử việc",
         "ket thuc thu viec",
         "het thu viec",
         "danh gia thu viec",
-        "End a trial with a decision",
+        "Decide the outcome of probation",
         "Kết thúc thử việc bằng một quyết định"
       ],
       "retired": false,
@@ -21391,7 +21391,7 @@
         {
           "act": "observe",
           "affects": {
-            "en": "A trial counted under Ending within a week needs a decision before its end date.",
+            "en": "A probation period listed under Ending within a week needs a decision before its end date.",
             "vi": "Đợt thử việc nằm trong Kết thúc trong vòng một tuần cần có quyết định trước ngày kết thúc."
           },
           "anchor": "pr-numbers",
@@ -21403,11 +21403,11 @@
             "vi": "Con người › Thử việc"
           },
           "look": {
-            "en": "The numbers at the top: In a trial period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
+            "en": "The numbers at the top: In a probation period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
             "vi": "Các con số ở trên cùng: Đang thử việc, Đánh giá đang chạy, Đang chờ quyết định, Câu trả lời quá hạn và Kết thúc trong vòng một tuần."
           },
           "means": {
-            "en": "Each number counts trials in that state. Ending within a week is the one that cannot wait.",
+            "en": "Each number counts probation periods in that state. Ending within a week is the one that cannot wait.",
             "vi": "Mỗi con số đếm các đợt thử việc ở tình trạng đó. Kết thúc trong vòng một tuần là mục không thể chờ."
           },
           "modes": [
@@ -21461,7 +21461,7 @@
         {
           "act": "observe",
           "affects": {
-            "en": "The decision is Confirm them, Extend the trial or Do not confirm, recorded after the required approvals. With nobody on a trial, the board says so here.",
+            "en": "The decision is Confirm them, Extend probation or Do not confirm, recorded after the required approvals. With nobody on probation, the board says so here.",
             "vi": "Quyết định là Xác nhận chính thức, Kéo dài thử việc hoặc Không xác nhận, được ghi nhận sau các phê duyệt cần thiết. Khi không ai đang thử việc, bảng nói điều đó tại đây."
           },
           "anchor": "pr-list",
@@ -21492,7 +21492,7 @@
         }
       ],
       "tagline": {
-        "en": "Every trial running, colleagues' answers, and the decision before the end date.",
+        "en": "Every open probation review, colleagues' answers, and the decision before the end date.",
         "vi": "Mọi đợt thử việc đang chạy, câu trả lời của đồng nghiệp, và quyết định trước ngày kết thúc."
       }
     },
@@ -25653,7 +25653,7 @@
     {
       "action_tags": "pb_probation_board",
       "blurb": {
-        "en": "Probation: every trial that is running, colleagues' views, and the decision each one needs.",
+        "en": "Probation: every open probation review, colleagues' views, and the decision each one needs.",
         "vi": "Thử việc: mọi đợt thử việc đang chạy, ý kiến đồng nghiệp, và quyết định mỗi đợt cần."
       },
       "hub": null,
@@ -27034,7 +27034,7 @@
           },
           "probation": {
             "line": {
-              "en": "Trial periods: when each one ends and who has to decide.",
+              "en": "Probation periods: when each one ends and who has to decide.",
               "vi": "Thời gian thử việc: khi nào kết thúc và ai phải quyết định."
             },
             "name": {
@@ -32864,12 +32864,12 @@
         {
           "duration_min": 7,
           "goal": {
-            "en": "Read the Probation board, gather colleagues' views in time, and make one of the three decisions before the trial ends.",
+            "en": "Read the Probation board, gather colleagues' views in time, and make one of the three decisions before the probation ends.",
             "vi": "Đọc bảng Thử việc, thu thập ý kiến đồng nghiệp kịp lúc, và đưa ra một trong ba quyết định trước khi thử việc kết thúc."
           },
           "key": "L19",
           "name": {
-            "en": "End a trial with a decision",
+            "en": "Decide the outcome of probation",
             "vi": "Kết thúc thử việc bằng một quyết định"
           },
           "quizzes": [
@@ -32905,13 +32905,13 @@
                     "vi": "Hãy nghĩ lại một chút. Kéo dài là một quyết định thật với lý do riêng, không phải cách để trì hoãn."
                   },
                   "label": {
-                    "en": "Extend the trial to buy time",
+                    "en": "Extend probation to buy time",
                     "vi": "Kéo dài thử việc để có thêm thời gian"
                   }
                 }
               ],
               "prompt": {
-                "en": "Nam's trial ends on Friday. One colleague has not answered and nobody has decided. What do you do today?",
+                "en": "Nam's probation ends on Friday. One colleague has not answered and nobody has decided. What do you do today?",
                 "vi": "Thử việc của Nam kết thúc vào thứ Sáu. Một đồng nghiệp chưa trả lời và chưa ai quyết định. Hôm nay bạn làm gì?"
               }
             }
@@ -32919,7 +32919,7 @@
           "steps": [
             {
               "affects": {
-                "en": "A trial counted under Ending within a week needs a decision before its end date.",
+                "en": "A probation period listed under Ending within a week needs a decision before its end date.",
                 "vi": "Đợt thử việc nằm trong Kết thúc trong vòng một tuần cần có quyết định trước ngày kết thúc."
               },
               "anchor": "pr-numbers",
@@ -32931,11 +32931,11 @@
               },
               "lines": [],
               "look": {
-                "en": "The numbers at the top: In a trial period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
+                "en": "The numbers at the top: In a probation period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
                 "vi": "Các con số ở trên cùng: Đang thử việc, Đánh giá đang chạy, Đang chờ quyết định, Câu trả lời quá hạn và Kết thúc trong vòng một tuần."
               },
               "means": {
-                "en": "Each number counts trials in that state. Ending within a week is the one that cannot wait.",
+                "en": "Each number counts probation periods in that state. Ending within a week is the one that cannot wait.",
                 "vi": "Mỗi con số đếm các đợt thử việc ở tình trạng đó. Kết thúc trong vòng một tuần là mục không thể chờ."
               },
               "moment_chain": "",
@@ -32943,20 +32943,20 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Ending within a week, to see only those trials.",
+                "en": "Ending within a week, to see only those probation periods.",
                 "vi": "Kết thúc trong vòng một tuần, để chỉ xem những đợt thử việc đó."
               },
               "screen": "probation",
               "tip": "",
               "title": {
-                "en": "Every trial that is running",
+                "en": "Every open probation review",
                 "vi": "Mọi đợt thử việc đang chạy"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Nam's trial is at the fourth step, so his outcome is not recorded yet.",
+                "en": "Nam's probation review is at the fourth step, so his outcome is not recorded yet.",
                 "vi": "Đợt thử việc của Nam đang ở bước thứ tư, nên kết quả của anh chưa được ghi nhận."
               },
               "anchor": "pr-steps",
@@ -32980,7 +32980,7 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "A step, to see only the trials at it.",
+                "en": "A step, to see only the probation reviews at that step.",
                 "vi": "Một bước, để chỉ xem các đợt thử việc đang ở bước đó."
               },
               "screen": "probation",
@@ -33009,7 +33009,7 @@
                 "vi": "Năm chặng trên một thẻ: Đồng nghiệp, Phản hồi, Trao đổi, Phê duyệt và Kết quả."
               },
               "means": {
-                "en": "They are the five steps above, so a card and the steps always agree. The date says when the trial ends.",
+                "en": "They are the five steps above, so a card and the steps always agree. The date says when the probation ends.",
                 "vi": "Đó chính là năm bước ở trên, nên thẻ và các bước luôn khớp nhau. Ngày ghi trên thẻ cho biết thử việc kết thúc khi nào."
               },
               "moment_chain": "",
@@ -33017,7 +33017,7 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "A card, to open that trial.",
+                "en": "A card, to open that probation review.",
                 "vi": "Một thẻ, để mở đợt thử việc đó."
               },
               "screen": "probation",
@@ -33078,7 +33078,7 @@
               },
               "lines": [],
               "look": {
-                "en": "The three choices when deciding: Confirm them, Extend the trial and Do not confirm.",
+                "en": "The three choices when deciding: Confirm them, Extend probation and Do not confirm.",
                 "vi": "Ba lựa chọn khi quyết định: Xác nhận chính thức, Kéo dài thử việc và Không xác nhận."
               },
               "means": {
@@ -33092,7 +33092,7 @@
               "screen": "probation",
               "tip": "",
               "title": {
-                "en": "Confirm them, extend the trial, or do not confirm",
+                "en": "Confirm them, extend probation, or do not confirm",
                 "vi": "Xác nhận chính thức, kéo dài thử việc, hoặc không xác nhận"
               },
               "visual": "none"
@@ -33121,15 +33121,15 @@
           "vi": "Quyền mở tab Thử việc trong Con người. Quản lý quyết định trước, rồi nhân sự và lãnh đạo xem xét."
         },
         "what": {
-          "en": "People › Probation. Five steps from Choose peers to Share the outcome, and a card per person with their trial's end date.",
+          "en": "People › Probation. Five steps from Choose peers to Share the outcome, and a card per person with their probation end date.",
           "vi": "Con người › Thử việc. Năm bước từ Chọn đồng nghiệp tới Thông báo kết quả, và mỗi người một thẻ với ngày kết thúc thử việc."
         },
         "when": {
-          "en": "Two weeks before a trial ends, and whenever colleagues' answers are overdue.",
+          "en": "Two weeks before a probation period ends, and whenever colleagues' answers are overdue.",
           "vi": "Hai tuần trước khi thử việc kết thúc, và bất cứ khi nào câu trả lời của đồng nghiệp bị quá hạn."
         },
         "why": {
-          "en": "A trial that ends with no decision becomes a yes by default. The board makes sure somebody decides in time.",
+          "en": "A probation period that ends with no decision becomes a yes by default. The board makes sure somebody decides in time.",
           "vi": "Một đợt thử việc kết thúc mà không có quyết định sẽ mặc nhiên thành đồng ý. Bảng đảm bảo có người quyết định kịp lúc."
         }
       },
@@ -33138,7 +33138,7 @@
         "hr"
       ],
       "search": {
-        "en": "probation, trial ends, confirm after probation, extend the trial",
+        "en": "probation, probation ends, confirm after probation, extend probation",
         "vi": "thử việc, hết thử việc, xác nhận chính thức, kéo dài thử việc"
       },
       "section": "payroll",
@@ -33146,7 +33146,7 @@
       "sidebar_key": "",
       "star": false,
       "summary": {
-        "en": "Every trial that is running: colleagues asked, the manager's view, and one decision — confirm, extend or do not confirm.",
+        "en": "Every open probation review: colleagues asked, the manager's view, and one decision — confirm, extend or do not confirm.",
         "vi": "Mọi đợt thử việc đang chạy: ý kiến đồng nghiệp, nhận xét của quản lý, và một quyết định — xác nhận, kéo dài hoặc không xác nhận."
       }
     },
@@ -37653,7 +37653,7 @@
               "lines": [],
               "look": {
                 "en": "On the validation step, check the figures and read the final button. Its wording depends on the approval route for this batch.",
-                "vi": "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình duyệt áp dụng cho đợt nhập này."
+                "vi": "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình phê duyệt áp dụng cho đợt nhập này."
               },
               "means": {
                 "en": "Some imports can be processed straight away. Others need someone to approve them. When the import is waiting, the result shows that approval is pending.",
@@ -39321,7 +39321,7 @@
               },
               "means": {
                 "en": "The system checks the changes. Pay changes can go for approval when a route is in place. A change waiting for approval still needs a decision.",
-                "vi": "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."
+                "vi": "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình phê duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -41395,7 +41395,7 @@
             },
             {
               "affects": {
-                "en": "Paragraphs follow the contract: a fixed term or open-ended, and the trial period only with a trial end date.",
+                "en": "Paragraphs follow the contract: a fixed term or open-ended, and the probation period only with a probation end date.",
                 "vi": "Các đoạn đi theo hợp đồng: có thời hạn hay không xác định thời hạn, và phần thử việc chỉ có khi có ngày kết thúc thử việc."
               },
               "anchor": "dc-paper",
@@ -47501,5 +47501,5 @@
       }
     }
   ],
-  "version": "c5ee397d26d0"
+  "version": "b6145230515e"
 }

@@ -133,3 +133,12 @@ def first_name(name):
     """
     parts = [p for p in (name or '').split() if p]
     return parts[-1] if parts else ''
+
+
+def hr_partner_domain(records):
+    """HR officers, including managers and people with inherited access."""
+    return [
+        ('active', '=', True),
+        ('share', '=', False),
+        ('all_group_ids', 'in', [records.env.ref('hr.group_hr_user').id]),
+    ]

@@ -73,7 +73,7 @@ export class PbProbationBoard extends Component {
             canWrite: false,
             autoOn: false,
             kpis: {},
-            total: 0,               // everybody in a trial period
+            total: 0,               // everybody in a probation period
             glanceFilters: {},      // what each figure means as a filter
             minNominees: 3,
             maxNominees: 5,
@@ -174,7 +174,7 @@ export class PbProbationBoard extends Component {
         } catch (e) {
             console.warn("pb_probation: could not load the cards", e);
             if (this.kit.isCurrent(q.seq)) {
-                this.notif.add(_t("The trial periods could not be loaded. Try again in a moment."),
+                this.notif.add(_t("The probation periods could not be loaded. Try again in a moment."),
                                { type: "warning" });
                 this.state.listLoaded = true;
             }
@@ -207,8 +207,8 @@ export class PbProbationBoard extends Component {
     get emptyText() {
         if (this.kit.chips.length) {
             return this.state.total === 1
-                ? _t("There is 1 person in a trial period, but they do not fit every filter you have set. Remove a filter above, or start again from everybody.")
-                : _t("There are %s people in a trial period, but none of them fits every filter you have set. Remove a filter above, or start again from everybody.",
+                ? _t("There is 1 person in a probation period, but they do not fit every filter you have set. Remove a filter above, or start again from everybody.")
+                : _t("There are %s people in a probation period, but none of them fits every filter you have set. Remove a filter above, or start again from everybody.",
                      this.fmtInt(this.state.total));
         }
         if (this.kit.search) {
@@ -242,7 +242,7 @@ export class PbProbationBoard extends Component {
         const k = this.state.kpis || {};
         const tone = (v, t) => (v ? t : "");
         return [
-            { key: "all", n: k.in_probation || 0, label: _t("In a trial period"), tone: "", run: null },
+            { key: "all", n: k.in_probation || 0, label: _t("In a probation period"), tone: "", run: null },
             { key: "running", n: k.running || 0, label: _t("Reviews running"), tone: "",
               run: this.glanceRun("running") },
             { key: "verdicts", n: k.verdicts || 0, label: _t("Waiting on a decision"), tone: tone(k.verdicts, "amber"),

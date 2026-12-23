@@ -27,7 +27,7 @@ _logger = logging.getLogger(__name__)
 AUTO_COVER = [
     ('none', 'Nobody (HR adds people)'),
     ('join', 'Everyone, from the day they join'),
-    ('probation', 'Everyone, once the trial period is passed'),
+    ('probation', 'Everyone, once the probation period is passed'),
 ]
 
 #: How an enrollment started (B2) and why its end date is set (B4).
@@ -78,7 +78,7 @@ class PbBenefitPlan(models.Model):
         required=True,
         help='Payobook can put people on this plan by itself: everyone in the '
              'plan\'s company (and its country, if it has one) from the day '
-             'they join, or once their trial period is passed. People who '
+             'they join, or once their probation period is passed. People who '
              'are here already are added with "Cover everyone who qualifies '
              'now".')
 
@@ -118,7 +118,7 @@ class PbBenefitPlan(models.Model):
 
     @api.model
     def _trial_passed(self, employee):
-        """Has this person's trial period been passed (or is there none)?"""
+        """Has this person's probation period been passed (or is there none)?"""
         emp = employee.sudo()
         if 'pb_probation_state' in emp._fields and emp.pb_probation_state:
             return emp.pb_probation_state in ('passed', 'na')

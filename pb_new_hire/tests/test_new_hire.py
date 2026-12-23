@@ -253,14 +253,14 @@ class TestNewHireSeams(NewHireCommon):
         if not self.env['pb.probation.policy'].sudo().policy_for_country(
                 self.env.ref('base.my'), self.company):
             self.assertFalse(nopol['trial'])
-            self.assertEqual(nopol['trial_none'], 'No trial period rule for Malaysia.')
+            self.assertEqual(nopol['trial_none'], 'No probation period rule for Malaysia.')
         self.assertEqual(nopol['currency']['name'], 'MYR')
         # no row for the country and no country-less row either
         self.env['pb.probation.policy'].sudo().search([('country_id', '=', False)]).write(
             {'active': False})
         bare = s.decides(self.finance.id, 'MY', '2026-12-07', 'permanent')
         self.assertFalse(bare['trial'])
-        self.assertEqual(bare['trial_none'], 'No trial period rule for Malaysia.')
+        self.assertEqual(bare['trial_none'], 'No probation period rule for Malaysia.')
         countries = [c['code'] for c in s.load()['countries']]
         self.assertEqual(countries, ['VN', 'ID', 'IN', 'SG', 'MY'], 'NH1: only contract countries')
 
@@ -316,7 +316,7 @@ class TestNewHireSeams(NewHireCommon):
         self.assertEqual(rows['Country of work'], 'Singapore')
         self.assertEqual(rows['Paid by'], 'DEMO NH Singapore monthly')
         self.assertEqual(rows['First day'], '12/07/2026')
-        self.assertEqual(rows['Trial period ends'], '03/07/2027')
+        self.assertEqual(rows['Probation period ends'], '03/07/2027')
         request = proposal.approval_request_id
         self.assertEqual(request.currency_id.name, 'SGD', 'the request is asked in the contract money')
         self.assertEqual(rows['Kind of contract'], 'Permanent')

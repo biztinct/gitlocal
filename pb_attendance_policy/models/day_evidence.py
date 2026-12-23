@@ -11,33 +11,45 @@ from odoo.addons.pb_clock.models import clock_code
 class DayEvidence(models.Model):
     _inherit = 'hr.shift.planning'
 
-    def _pb_day_punches(self):
+    def _pb_day_punches(self, groups=None):
+        """{(employee id, zone, day): {clock times}}. `groups` may be passed by
+        a caller that has already read its rows, as {(company id, zone):
+        (days, employee ids)}; it must describe exactly these rows."""
         points = defaultdict(set)
-        for company in self.company_id:
-            shifts = self.filtered(lambda r: r.company_id == company and r.pb_policy_id)
-            for zone in set(shifts.pb_policy_id.mapped('tz')):
-                rows = shifts.filtered(lambda r: r.pb_policy_id.tz == zone)
-                people = rows.employee_id
+        if groups is None:
+            groups = {}
+            zones = {p.id: p.tz for p in self.pb_policy_id}
+            for row in self:
+                company, zone = row.company_id.id, zones.get(row.pb_policy_id.id)
+                if company and zone:
+                    days, ids = groups.setdefault((company, zone), (set(), set()))
+                    days.add(row.date)
+                    ids.add(row.employee_id.id)
+        for company in self.env['res.company'].browse(dict.fromkeys(c for c, _zone in groups)):
+            for zone, (days, ids) in [(z, g) for (c, z), g in groups.items() if c == company.id]:
+                people = self.env['hr.employee'].browse(ids)
                 tz = pytz.timezone(zone)
-                start = datetime.combine(min(rows.mapped('date')), time.min) - timedelta(days=1)
-                stop = datetime.combine(max(rows.mapped('date')), time.min) + timedelta(days=2)
+                start = datetime.combine(min(days), time.min) - timedelta(days=1)
+                stop = datetime.combine(max(days), time.min) + timedelta(days=2)
                 codes = set()
                 for person in people:
                     code = (person.pb_clock_code or person.barcode or '').strip()
                     if code:
                         codes.update(clock_code.variants(code) if code.isdigit() else [code])
                 index = self.env['pb.clock.pairing'].sudo()._code_index(company, codes)
-                ids = set(people.ids)
                 if index:
-                    events = self.env['pb.clock.connector.event'].sudo().search_read([
+                    # Plain values in one query: a month holds two or more
+                    # records per person per day.
+                    Event = self.env['pb.clock.connector.event'].sudo()
+                    query = Event._search([
                         ('company_id', '=', company.id), ('connector_id.tz', '=', zone),
                         ('user_code', 'in', list(index)), ('state', 'in', ['ready', 'posted', 'duplicate']),
-                        ('punch_local', '>=', start), ('punch_local', '<', stop)],
-                        ['user_code', 'punch_local'])
-                    for event in events:
-                        emp = index[event['user_code']].id
+                        ('punch_local', '>=', start), ('punch_local', '<', stop)])
+                    owner = {code: person.id for code, person in index.items()}
+                    for code, stamp in self.env.execute_query(query.select(*(
+                            Event._field_to_sql(query.table, name, query) for name in ('user_code', 'punch_local')))):
+                        emp = owner[code]
                         if emp in ids:
-                            stamp = event['punch_local']
                             points[emp, zone, stamp.date()].add(stamp)
                 ledger = self.env['pb.clock.punch'].sudo().search([
                     ('company_id', '=', company.id), ('employee_id', 'in', people.ids),
@@ -75,7 +87,7 @@ class DayEvidence(models.Model):
                     by_day[leave.employee_id.id, day].append(leave)
                     day += timedelta(days=1)
             for row in rows:
-                if any(self._pb_leave_covers(leave, row) for leave in by_day.get((row.employee_id.id, row.date), ())):
+                if self._pb_leave_covers(by_day.get((row.employee_id.id, row.date), ()), row):
                     candidates[row.id] = 'leave'
         for row in rows:
             joined = row.employee_id.date_of_joining
@@ -99,15 +111,21 @@ class DayEvidence(models.Model):
         return excused
 
     @staticmethod
-    def _pb_leave_covers(leave, row):
-        """Does this approved request cover the whole of the row's day?"""
-        day = row.date
-        if leave.request_unit_hours:
-            return bool(leave.date_from and leave.date_to and row.start_datetime and row.end_datetime
-                        and leave.date_from <= row.start_datetime and leave.date_to >= row.end_datetime)
-        if leave.request_unit_half:
-            if day == leave.request_date_from and leave.request_date_from_period == 'pm':
-                return False
-            if day == leave.request_date_to and leave.request_date_to_period == 'am':
-                return False
-        return True
+    def _pb_leave_covers(leaves, row):
+        """Do these requests cover the whole of the row's day? One of them
+        does, or a morning and an afternoon together. Hours may miss a shift
+        edge by one minute: a request cannot say 00:00 or 24:00."""
+        day, slack, halves = row.date, timedelta(minutes=1), set()
+        for leave in leaves:
+            if leave.request_unit_hours:
+                if (leave.date_from and leave.date_to and row.start_datetime and row.end_datetime
+                        and leave.date_from - slack <= row.start_datetime
+                        and leave.date_to + slack >= row.end_datetime):
+                    return True
+            elif leave.request_unit_half and day == leave.request_date_from and leave.request_date_from_period == 'pm':
+                halves.add('pm')
+            elif leave.request_unit_half and day == leave.request_date_to and leave.request_date_to_period == 'am':
+                halves.add('am')
+            else:
+                return True
+        return len(halves) == 2

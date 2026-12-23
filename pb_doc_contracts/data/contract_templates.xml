@@ -38,7 +38,7 @@
 <h3>Term</h3>
 <div class="pbds-when pbds-r-rfixed"><p>This is a fixed-term contract. It starts on ${contract_start} and ends on ${contract_end}.</p></div>
 <div class="pbds-when pbds-r-ropen"><p>This contract starts on ${contract_start} and has no end date.</p></div>
-<div class="pbds-when pbds-r-rtrial"><h3>Trial period</h3><p>The employee starts with a trial period that ends on ${trial_end}.</p></div>
+<div class="pbds-when pbds-r-rtrial"><h3>Probation period</h3><p>The employee starts with a probation period that ends on ${trial_end}.</p></div>
 <h3>Working time</h3>
 <p>The employee works the ${working_schedule} schedule, ${weekly_hours} hours a week.</p>
 <h3>Pay</h3>
@@ -93,7 +93,7 @@
 </tr></tbody></table></div>
 <div class="pbds-when pbds-r-rtrial"><table class="pbdc-bi"><tbody><tr>
 <td><p><strong>Thử việc</strong></p><p>Thời gian thử việc kết thúc vào ngày ${trial_end_dmy}.</p></td>
-<td><p><strong>Trial period</strong></p><p>The trial period ends on ${trial_end_dmy}.</p></td>
+<td><p><strong>Probation period</strong></p><p>The probation period ends on ${trial_end_dmy}.</p></td>
 </tr></tbody></table></div>
 <table class="pbdc-bi"><tbody><tr>
 <td><p><strong>Thời giờ làm việc</strong></p><p>Người lao động làm việc theo lịch ${working_schedule}, ${weekly_hours} giờ mỗi tuần.</p></td>
@@ -161,7 +161,7 @@
 </tr></tbody></table></div>
 <div class="pbds-when pbds-r-rtrial"><table class="pbdc-bi"><tbody><tr>
 <td><p><strong>Masa percobaan</strong></p><p>Masa percobaan berakhir pada tanggal ${trial_end_dmy}.</p></td>
-<td><p><strong>Trial period</strong></p><p>The trial period ends on ${trial_end_dmy}.</p></td>
+<td><p><strong>Probation period</strong></p><p>The probation period ends on ${trial_end_dmy}.</p></td>
 </tr></tbody></table></div>
 <table class="pbdc-bi"><tbody><tr>
 <td><p><strong>Waktu kerja</strong></p><p>Pekerja bekerja menurut jadwal ${working_schedule}, ${weekly_hours} jam per minggu.</p></td>

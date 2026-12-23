@@ -189,7 +189,7 @@ class PbOnboardWizardNewHire(models.AbstractModel):
         trial_end = values.get('trial_date_end')
         if trial_end and hasattr(emp, 'pb_set_trial_end'):
             if not emp.pb_set_trial_end(fields.Date.to_date(trial_end)):
-                raise UserError(_("The end of the trial period could not be set."))
+                raise UserError(_("The end of the probation period could not be set."))
         for note in notes:
             emp.message_post(body=note)
         if not self.env.context.get(PREVIEW_CTX):
@@ -396,7 +396,7 @@ class PbNewHireProposalNH(models.Model):
         add(_('Kind of contract'), _('Fixed term') if values.get('contract_kind') == 'fixed'
             else _('Permanent'))
         add(_('Ends'), day(values.get('date_end')))
-        add(_('Trial period ends'), day(values.get('trial_date_end')) or _('No trial period'))
+        add(_('Probation period ends'), day(values.get('trial_date_end')) or _('No probation period'))
         currency = self._pb_nh_currency(values)
         wage = values.get('wage')
         if wage not in (None, '', False):

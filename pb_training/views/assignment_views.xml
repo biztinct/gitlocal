@@ -134,7 +134,7 @@
                 <filter name="f_done" string="Finished"
                         domain="[('state', '=', 'done')]"/>
                 <separator/>
-                <filter name="f_probation" string="Trial period waits for it"
+                <filter name="f_probation" string="Required to pass probation"
                         domain="[('counts_for_probation', '=', True)]"/>
                 <group name="group_by">
                     <filter name="g_state" string="How far it has got"

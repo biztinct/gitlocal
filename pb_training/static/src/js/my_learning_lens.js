@@ -267,7 +267,7 @@ export class PbMyLearningLens extends Component {
     /** Why they are on it, in the reader's language (server word as fallback). */
     reasonWord(key, fallback) {
         return {
-            day_one: _t("Day one"), probation: _t("Trial period"),
+            day_one: _t("Day one"), probation: _t("Probation period"),
             compliance: _t("Compliance"), adhoc: _t("One-off"),
             leadership: _t("Leadership programme"), renewal: _t("Renewal"),
             required: _t("Required"),

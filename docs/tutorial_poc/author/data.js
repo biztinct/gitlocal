@@ -2096,8 +2096,8 @@ const GLOSSARY = {
   },
   probation: {
     term: B("Probation", "Thử việc"),
-    aliases: { en: ["trial period", "the trial"], vi: ["thời gian thử việc", "đợt thử việc"] },
-    def: B("The trial at the start of a job. It ends with one decision: confirm them, extend the trial, or do not confirm.",
+    aliases: { en: ["probation period", "probation review"], vi: ["thời gian thử việc", "đợt thử việc"] },
+    def: B("The first period in a new job. It ends with one decision: confirm them, extend probation, or do not confirm.",
            "Giai đoạn làm thử khi mới vào làm. Nó kết thúc bằng một quyết định: xác nhận chính thức, kéo dài thử việc, hoặc không xác nhận."),
   },
   clearance: {
@@ -3275,7 +3275,7 @@ const STATIONS = {
      LEARN REFRESH step 4 — THE LIFECYCLE LINE.
 
      One person's road through the company, in the order it is lived: the job
-     is asked for, the person joins, their trial ends, their contract comes up
+     is asked for, the person joins, their probation ends, their contract comes up
      for a decision — and, years later, they leave. The map draws it as the
      road Hoàng Văn Nam walks (journey.js LIFE_TRAIL). Appended, not inserted,
      for the same numbering reason as the lines above.
@@ -3361,16 +3361,16 @@ const STATIONS = {
       {
         id: "probation", icon: "hourglass", mins: 7, after: "joiners",
         roles: ["hr"],
-        search: B("probation, trial ends, confirm after probation, extend the trial", "thử việc, hết thử việc, xác nhận chính thức, kéo dài thử việc"),
+        search: B("probation, probation ends, confirm after probation, extend probation", "thử việc, hết thử việc, xác nhận chính thức, kéo dài thử việc"),
         title: B("Probation", "Thử việc"),
-        desc: B("Every trial that is running: colleagues asked, the manager's view, and one decision — confirm, extend or do not confirm.",
+        desc: B("Every open probation review: colleagues asked, the manager's view, and one decision — confirm, extend or do not confirm.",
                 "Mọi đợt thử việc đang chạy: ý kiến đồng nghiệp, nhận xét của quản lý, và một quyết định — xác nhận, kéo dài hoặc không xác nhận."),
         outline: {
-          what: B("People › Probation. Five steps from Choose peers to Share the outcome, and a card per person with their trial's end date.",
+          what: B("People › Probation. Five steps from Choose peers to Share the outcome, and a card per person with their probation end date.",
                   "Con người › Thử việc. Năm bước từ Chọn đồng nghiệp tới Thông báo kết quả, và mỗi người một thẻ với ngày kết thúc thử việc."),
-          why: B("A trial that ends with no decision becomes a yes by default. The board makes sure somebody decides in time.",
+          why: B("A probation period that ends with no decision becomes a yes by default. The board makes sure somebody decides in time.",
                  "Một đợt thử việc kết thúc mà không có quyết định sẽ mặc nhiên thành đồng ý. Bảng đảm bảo có người quyết định kịp lúc."),
-          when: B("Two weeks before a trial ends, and whenever colleagues' answers are overdue.",
+          when: B("Two weeks before a probation period ends, and whenever colleagues' answers are overdue.",
                   "Hai tuần trước khi thử việc kết thúc, và bất cứ khi nào câu trả lời của đồng nghiệp bị quá hạn."),
           prereq: B("Access to the Probation tab on People. The manager decides first, then HR and leadership review.",
                     "Quyền mở tab Thử việc trong Con người. Quản lý quyết định trước, rồi nhân sự và lãnh đạo xem xét."),
@@ -4241,7 +4241,7 @@ const LESSONS = {
         title: B("Read what the final button will do",
                   "Xem nút cuối cùng sẽ thực hiện việc gì"),
         look: B("On the validation step, check the figures and read the final button. Its wording depends on the approval route for this batch.",
-                  "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình duyệt áp dụng cho đợt nhập này."),
+                  "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình phê duyệt áp dụng cho đợt nhập này."),
         means: B("Some imports can be processed straight away. Others need someone to approve them. When the import is waiting, the result shows that approval is pending.",
                   "Một số đợt nhập có thể được xử lý ngay. Một số đợt cần người phê duyệt. Nếu đang chờ duyệt, kết quả sẽ cho biết đợt nhập chưa được duyệt xong."),
         affects: B("Check the result before telling the payroll team the figures are ready. Once processing finishes, read how many rows were processed and check any errors.",
@@ -6981,8 +6981,8 @@ const LESSONS = {
 
   L19: {
     id: "L19", station: "probation", mins: 7,
-    title: B("End a trial with a decision", "Kết thúc thử việc bằng một quyết định"),
-    goal: B("Read the Probation board, gather colleagues' views in time, and make one of the three decisions before the trial ends.",
+    title: B("Decide the outcome of probation", "Kết thúc thử việc bằng một quyết định"),
+    goal: B("Read the Probation board, gather colleagues' views in time, and make one of the three decisions before the probation ends.",
             "Đọc bảng Thử việc, thu thập ý kiến đồng nghiệp kịp lúc, và đưa ra một trong ba quyết định trước khi thử việc kết thúc."),
     /* LEARNREV P5b — the four lines, one idea a step. No manifest for this
        screen: each step cites the template / _t line its labels come from.
@@ -6993,14 +6993,14 @@ const LESSONS = {
         screen: "probation", anchor: "pr-numbers",
         /* source: pb_probation/static/src/js/probation_board.js:216 */
         kicker: B("What & why", "Là gì & vì sao"),
-        title: B("Every trial that is running", "Mọi đợt thử việc đang chạy"),
-        look: B("The numbers at the top: In a trial period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
+        title: B("Every open probation review", "Mọi đợt thử việc đang chạy"),
+        look: B("The numbers at the top: In a probation period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
                 "Các con số ở trên cùng: Đang thử việc, Đánh giá đang chạy, Đang chờ quyết định, Câu trả lời quá hạn và Kết thúc trong vòng một tuần."),
-        means: B("Each number counts trials in that state. Ending within a week is the one that cannot wait.",
+        means: B("Each number counts probation periods in that state. Ending within a week is the one that cannot wait.",
                  "Mỗi con số đếm các đợt thử việc ở tình trạng đó. Kết thúc trong vòng một tuần là mục không thể chờ."),
-        affects: B("A trial counted under Ending within a week needs a decision before its end date.",
+        affects: B("A probation period listed under Ending within a week needs a decision before its end date.",
                    "Đợt thử việc nằm trong Kết thúc trong vòng một tuần cần có quyết định trước ngày kết thúc."),
-        press: B("Ending within a week, to see only those trials.",
+        press: B("Ending within a week, to see only those probation periods.",
                  "Kết thúc trong vòng một tuần, để chỉ xem những đợt thử việc đó."),
       },
       {
@@ -7012,9 +7012,9 @@ const LESSONS = {
                 "Năm bước: Chọn đồng nghiệp, Thu thập ý kiến, Trao đổi với quản lý, Nhân sự và lãnh đạo xem xét và Thông báo kết quả."),
         means: B("Colleagues are chosen and answer, the manager talks and recommends, HR and leadership sign it off, then the outcome is shared.",
                  "Đồng nghiệp được chọn và trả lời, quản lý trao đổi và đề xuất, nhân sự và lãnh đạo phê duyệt, rồi kết quả được thông báo."),
-        affects: B("Nam's trial is at the fourth step, so his outcome is not recorded yet.",
+        affects: B("Nam's probation review is at the fourth step, so his outcome is not recorded yet.",
                    "Đợt thử việc của Nam đang ở bước thứ tư, nên kết quả của anh chưa được ghi nhận."),
-        press: B("A step, to see only the trials at it.",
+        press: B("A step, to see only the probation reviews at that step.",
                  "Một bước, để chỉ xem các đợt thử việc đang ở bước đó."),
       },
       {
@@ -7024,11 +7024,11 @@ const LESSONS = {
         title: B("A card per person, with its end date", "Mỗi người một thẻ, kèm ngày kết thúc"),
         look: B("A card's five stops: Peers, Answers, Meeting, Sign-off and Outcome.",
                 "Năm chặng trên một thẻ: Đồng nghiệp, Phản hồi, Trao đổi, Phê duyệt và Kết quả."),
-        means: B("They are the five steps above, so a card and the steps always agree. The date says when the trial ends.",
+        means: B("They are the five steps above, so a card and the steps always agree. The date says when the probation ends.",
                  "Đó chính là năm bước ở trên, nên thẻ và các bước luôn khớp nhau. Ngày ghi trên thẻ cho biết thử việc kết thúc khi nào."),
         affects: B("Opening a card shows what everybody said, ready for the decision.",
                    "Mở một thẻ sẽ thấy mọi người đã nói gì, sẵn sàng cho quyết định."),
-        press: B("A card, to open that trial.",
+        press: B("A card, to open that probation review.",
                  "Một thẻ, để mở đợt thử việc đó."),
       },
       {
@@ -7047,8 +7047,8 @@ const LESSONS = {
         screen: "probation", anchor: "pr-verdict",
         /* source: pb_probation/static/src/xml/probation_board.xml:521 */
         kicker: B("The decision", "Quyết định"),
-        title: B("Confirm them, extend the trial, or do not confirm", "Xác nhận chính thức, kéo dài thử việc, hoặc không xác nhận"),
-        look: B("The three choices when deciding: Confirm them, Extend the trial and Do not confirm.",
+        title: B("Confirm them, extend probation, or do not confirm", "Xác nhận chính thức, kéo dài thử việc, hoặc không xác nhận"),
+        look: B("The three choices when deciding: Confirm them, Extend probation and Do not confirm.",
                 "Ba lựa chọn khi quyết định: Xác nhận chính thức, Kéo dài thử việc và Không xác nhận."),
         means: B("The manager recommends one. The HR lead reviews it next, and the CEO too where the role needs it.",
                  "Quản lý đề xuất một lựa chọn. Tiếp theo trưởng nhân sự xem xét, và cả CEO nếu vị trí đó cần."),
@@ -7059,7 +7059,7 @@ const LESSONS = {
       },
     ],
     quiz: {
-      question: B("Nam's trial ends on Friday. One colleague has not answered and nobody has decided. What do you do today?",
+      question: B("Nam's probation ends on Friday. One colleague has not answered and nobody has decided. What do you do today?",
                   "Thử việc của Nam kết thúc vào thứ Sáu. Một đồng nghiệp chưa trả lời và chưa ai quyết định. Hôm nay bạn làm gì?"),
       options: [
         {
@@ -7075,7 +7075,7 @@ const LESSONS = {
                          "Hãy nghĩ lại một chút. Để thứ Sáu trôi qua là để Nam không có quyết định nào, và sau này không ai giải thích được vì sao anh ở lại."),
         },
         {
-          text: B("Extend the trial to buy time", "Kéo dài thử việc để có thêm thời gian"),
+          text: B("Extend probation to buy time", "Kéo dài thử việc để có thêm thời gian"),
           correct: false,
           explanation: B("Let's rethink that. Extending is a real decision with its own reasons, not a way to put one off.",
                          "Hãy nghĩ lại một chút. Kéo dài là một quyết định thật với lý do riêng, không phải cách để trì hoãn."),
@@ -8243,7 +8243,7 @@ const LESSONS = {
         look: B("When you have permission to edit a contract, review your changes before choosing Save. Read the response on the screen.",
                   "Khi có quyền sửa hợp đồng, bạn rà lại những gì đã đổi trước khi chọn Lưu. Sau đó hãy đọc phản hồi trên màn hình."),
         means: B("The system checks the changes. Pay changes can go for approval when a route is in place. A change waiting for approval still needs a decision.",
-                  "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."),
+                  "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình phê duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."),
         affects: B("Check whether the amount was saved, sent for approval or refused before telling the employee it has taken effect.",
                   "Trước khi báo cho nhân viên rằng mức mới đã có hiệu lực, bạn kiểm tra xem thay đổi đã được lưu, gửi đi duyệt hay bị từ chối."),
         eg: B("Lan proposes a new allowance and the screen says it was sent for approval. She tells Mai the proposal is waiting for a decision and checks it again after approval.",
@@ -9026,7 +9026,7 @@ const LESSONS = {
                 "Trang giấy: Hợp đồng lao động — Việt Nam, tiếng Việt và tiếng Anh đặt cạnh nhau, từng điều khoản."),
         means: B("Payobook picks the copy for the person's country of work. Vietnam and Indonesia come with two-language copies; everyone else gets the English original.",
                  "Payobook chọn bản theo quốc gia làm việc của người đó. Việt Nam và Indonesia có bản song ngữ; những người khác nhận bản gốc tiếng Anh."),
-        affects: B("Paragraphs follow the contract: a fixed term or open-ended, and the trial period only with a trial end date.",
+        affects: B("Paragraphs follow the contract: a fixed term or open-ended, and the probation period only with a probation end date.",
                    "Các đoạn đi theo hợp đồng: có thời hạn hay không xác định thời hạn, và phần thử việc chỉ có khi có ngày kết thúc thử việc."),
       },
       {
@@ -11151,7 +11151,7 @@ const SCREEN_CTX = {
   },
   probation: {
     places: ["pb_people_hub:probation"],
-    blurb: B("Probation: every trial that is running, colleagues' views, and the decision each one needs.",
+    blurb: B("Probation: every open probation review, colleagues' views, and the decision each one needs.",
              "Thử việc: mọi đợt thử việc đang chạy, ý kiến đồng nghiệp, và quyết định mỗi đợt cần."),
     next: B("Start with Ending within a week. Chase late answers, then make sure the manager decides before the end date.",
             "Hãy bắt đầu với Kết thúc trong vòng một tuần. Nhắc các câu trả lời trễ, rồi đảm bảo quản lý quyết định trước ngày kết thúc."),
@@ -11480,7 +11480,7 @@ const SCREEN_CTX = {
                      B("New joiners: everyone starting soon, their buddy, their first days and what is still to prepare.",
                        "Nhân viên mới: những người sắp bắt đầu, người hướng dẫn, những ngày đầu và việc còn phải chuẩn bị.")],
         probation: [B("Probation", "Thử việc"),
-                    B("Trial periods: when each one ends and who has to decide.",
+                    B("Probation periods: when each one ends and who has to decide.",
                       "Thời gian thử việc: khi nào kết thúc và ai phải quyết định.")],
         exits: [B("Exits", "Nghỉ việc"),
                 B("From resignation to final pay: notice, approval, handover.",
@@ -12948,7 +12948,7 @@ const QA = [
          asks for it. */
       { k: "p", v: B("Add employee, at the top of the Employees screen. It opens a guided screen of seven steps. Only the first three are required: who is joining, their role and place, and their contract and pay.",
                      "Nút Thêm nhân viên, ở phía trên màn hình Nhân viên. Nút này mở một màn hình có hướng dẫn gồm bảy bước. Chỉ ba bước đầu là bắt buộc: ai sắp vào làm, vị trí và nơi làm việc, rồi hợp đồng và lương.") },
-      { k: "p", v: B("The Country of work you pick fills in the person's own pay scheme, and the currency and the trial period follow from it. You can pick another pay scheme of that country. The other four steps already hold sensible answers, so you only change what is different.",
+      { k: "p", v: B("The Country of work you pick fills in the person's own pay scheme, and the currency and the probation period follow from it. You can pick another pay scheme of that country. The other four steps already hold sensible answers, so you only change what is different.",
                      "Quốc gia làm việc bạn chọn điền sẵn chương trình lương riêng của người đó, rồi tiền tệ và thời gian thử việc đi theo đó. Bạn có thể chọn một chương trình lương khác của quốc gia đó. Bốn bước còn lại đã có sẵn câu trả lời hợp lý, nên bạn chỉ sửa những gì khác.") },
       { k: "p", v: B("Check and add ends with Send. Where your company asks for it, a second person approves the hire first, and nothing is created until they do.",
                      "Bước Kiểm tra và thêm kết thúc bằng nút Gửi. Nếu công ty bạn yêu cầu, một người thứ hai sẽ duyệt trước, và chưa có gì được tạo cho đến khi họ duyệt.") },
@@ -13599,7 +13599,7 @@ const QA = [
   {
     id: "endtrial", screens: ["probation", "hub_people"],
     label: B("How do I confirm someone after probation?", "Làm sao để xác nhận chính thức sau thử việc?"),
-    match: ["confirm after probation", "end of probation", "trial ends", "extend probation",
+    match: ["confirm after probation", "end of probation", "probation ends", "extend probation",
             "xac nhan sau thu viec", "hết thử việc", "keo dai thu viec"],
     showMe: ["pr-verdict", "pr-numbers"],
     watch: "sc_probation",
@@ -13609,9 +13609,9 @@ const QA = [
       { k: "steps", v: [
         { t: B("Check Ending within a week", "Xem Kết thúc trong vòng một tuần"), a: "pr-numbers" },
         { t: B("Open the card: colleagues asked, and who has answered", "Mở thẻ: đồng nghiệp được hỏi, và ai đã trả lời"), a: "pr-peers" },
-        { t: B("Decide: Confirm them, Extend the trial, or Do not confirm", "Quyết định: Xác nhận chính thức, Kéo dài thử việc, hoặc Không xác nhận"), a: "pr-verdict" },
+        { t: B("Decide: Confirm them, Extend probation, or Do not confirm", "Quyết định: Xác nhận chính thức, Kéo dài thử việc, hoặc Không xác nhận"), a: "pr-verdict" },
       ] },
-      { k: "warn", v: B("A trial that ends with nobody deciding becomes a yes by default.", "Thử việc kết thúc mà không ai quyết định sẽ mặc nhiên thành đồng ý.") },
+      { k: "warn", v: B("A probation period that ends with nobody deciding becomes a yes by default.", "Thử việc kết thúc mà không ai quyết định sẽ mặc nhiên thành đồng ý.") },
       { k: "src", v: B("People › Probation.", "Con người › Thử việc.") },
     ],
   },
@@ -15336,7 +15336,7 @@ const SCENARIOS = [
                   "Bước 2, Vị trí và nơi làm việc. Quốc gia làm việc đứng đầu và đã chọn sẵn Việt Nam. Mở danh sách Nhóm ở dưới và chọn một nhóm."),
           means: B("The country of work leads: the teams and jobs of that country come first in their lists, and it fills in this person's own pay scheme. The team is where they work; its usual pay scheme is only a starting point.",
                    "Quốc gia làm việc đi trước: các nhóm và công việc của quốc gia đó đứng đầu danh sách, và nó điền sẵn chương trình lương riêng của người này. Nhóm là nơi họ làm việc; chương trình lương thường dùng của nhóm chỉ là điểm khởi đầu."),
-          affects: B("The currency, the trial period, the contract letter and the papers follow the country, and the Pay scheme box shows the pay scheme that will pay this person.",
+          affects: B("The currency, the probation period, the contract letter and the papers follow the country, and the Pay scheme box shows the pay scheme that will pay this person.",
                      "Tiền tệ, thời gian thử việc, thư hợp đồng và giấy tờ đi theo quốc gia, và ô Chương trình lương cho thấy chương trình lương sẽ trả lương cho người này."),
         },
       },
@@ -16989,11 +16989,11 @@ const SCENARIOS = [
     line: "lifecycle",
     modes: ["watch"],
     screens: ["probation"],
-    name: B("End a trial with a decision", "Kết thúc thử việc bằng một quyết định"),
+    name: B("Decide the outcome of probation", "Kết thúc thử việc bằng một quyết định"),
     /* ONECHAT OC1 — what "let me practise …" is matched against: English,
        Vietnamese with marks, Vietnamese without. Never on two scenarios. */
-    match: ["end a trial", "probation", "trial period", "kết thúc thử việc", "hết thử việc", "đánh giá thử việc", "ket thuc thu viec", "het thu viec", "danh gia thu viec"],
-    tagline: B("Every trial running, colleagues' answers, and the decision before the end date.",
+    match: ["end probation", "probation", "probation period", "kết thúc thử việc", "hết thử việc", "đánh giá thử việc", "ket thuc thu viec", "het thu viec", "danh gia thu viec"],
+    tagline: B("Every open probation review, colleagues' answers, and the decision before the end date.",
                "Mọi đợt thử việc đang chạy, câu trả lời của đồng nghiệp, và quyết định trước ngày kết thúc."),
     entry: { nav: "probation" },
     /* LEARNREV P5b — the four lines. No manifest for this screen: each step
@@ -17005,11 +17005,11 @@ const SCENARIOS = [
           /* source: pb_probation/static/src/js/probation_board.js:216 */
           kicker: B("People › Probation", "Con người › Thử việc"),
           title: B("Ending within a week comes first", "Kết thúc trong vòng một tuần là việc đầu tiên"),
-          look: B("The numbers at the top: In a trial period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
+          look: B("The numbers at the top: In a probation period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
                   "Các con số ở trên cùng: Đang thử việc, Đánh giá đang chạy, Đang chờ quyết định, Câu trả lời quá hạn và Kết thúc trong vòng một tuần."),
-          means: B("Each number counts trials in that state. Ending within a week is the one that cannot wait.",
+          means: B("Each number counts probation periods in that state. Ending within a week is the one that cannot wait.",
                    "Mỗi con số đếm các đợt thử việc ở tình trạng đó. Kết thúc trong vòng một tuần là mục không thể chờ."),
-          affects: B("A trial counted under Ending within a week needs a decision before its end date.",
+          affects: B("A probation period listed under Ending within a week needs a decision before its end date.",
                      "Đợt thử việc nằm trong Kết thúc trong vòng một tuần cần có quyết định trước ngày kết thúc."),
           tip: B("I only read. Nothing is decided by this walkthrough.", "Tôi chỉ đọc. Lượt hướng dẫn này không quyết định gì."),
         },
@@ -17036,7 +17036,7 @@ const SCENARIOS = [
                   "Năm chặng trên một thẻ: Đồng nghiệp, Phản hồi, Trao đổi, Phê duyệt và Kết quả."),
           means: B("They are the five steps above. Inside a card: the colleagues asked, and who has answered.",
                    "Đó chính là năm bước ở trên. Bên trong thẻ: các đồng nghiệp được hỏi, và ai đã trả lời."),
-          affects: B("The decision is Confirm them, Extend the trial or Do not confirm, recorded after the required approvals. With nobody on a trial, the board says so here.",
+          affects: B("The decision is Confirm them, Extend probation or Do not confirm, recorded after the required approvals. With nobody on probation, the board says so here.",
                      "Quyết định là Xác nhận chính thức, Kéo dài thử việc hoặc Không xác nhận, được ghi nhận sau các phê duyệt cần thiết. Khi không ai đang thử việc, bảng nói điều đó tại đây."),
         },
       },

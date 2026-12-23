@@ -37,7 +37,7 @@ class PbMeHome(models.AbstractModel):
                 sentence=sentence)
         due = [r for r in Team.probation(emp) if r['days'] <= 14]
         if due:
-            label = (_('1 trial period ends soon') if len(due) == 1
-                     else _('%s trial periods end soon', len(due)))
+            label = (_('1 probation period ends soon') if len(due) == 1
+                     else _('%s probation periods end soon', len(due)))
             put('team_probation', len(due), '/my/team#probation', label=label,
                 sub=due[0]['name'], icon='user-check', tone='indigo')

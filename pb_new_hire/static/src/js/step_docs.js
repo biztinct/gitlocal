@@ -299,7 +299,14 @@ export class StepDocs extends Component {
     fieldsOf(item) { return docFieldsOf(this.nh, item); }
     bankFormat(item) { return bankFormatOf(this.nh, item); }
     fieldErr(f) { return this.err(`have-${f.name}`) || this.ui.bankErr[f.name] || ""; }
-    maxLen(f) { return f.kind === "code" ? f.max : f.kind === "account" ? f.max + 8 : undefined; }
+    maxLen(f) {
+        // Validate the whole IFSC after removing separators. A native limit
+        // can silently drop the last characters of a formatted paste.
+        if (f.fmt === "ifsc") {
+            return undefined;
+        }
+        return f.kind === "code" ? f.max : f.kind === "account" ? f.max + 8 : undefined;
+    }
     inputMode(f) {
         return (f.kind === "code" && (f.fmt === "digits" || f.fmt === "bsb"))
             || (f.kind === "account" && !f.letters) ? "numeric" : undefined;
@@ -318,14 +325,16 @@ export class StepDocs extends Component {
     /** P7: codes take their shape while typing (IFSC in capitals, a BSB
      *  with its dash, digits only); India: the bank follows the IFSC. */
     onCodeInput(item, f, ev) {
-        const shaped = shapeCode(f.fmt, ev.target.value);
-        if (shaped !== ev.target.value) {
-            const end = ev.target.selectionEnd === ev.target.value.length;
-            ev.target.value = shaped;
-            if (end) {
-                ev.target.setSelectionRange(shaped.length, shaped.length);
-            }
+        const input = ev.target;
+        const shaped = shapeCode(f.fmt, input.value);
+        if (shaped !== input.value) {
+            const caret = shapeCode(f.fmt, input.value.slice(0, input.selectionStart)).length;
+            input.value = shaped;
+            input.setSelectionRange(caret, caret);
         }
+        // Bank suggestions and validation can render again before change
+        // fires. Keep the controlled input's draft current on every edit.
+        this.api.setHave(f.name, shaped);
         delete this.ui.bankErr[f.name];
         if (f.fmt === "ifsc" && shaped.length >= 4) {
             this.bankFromIfsc(item, shaped);

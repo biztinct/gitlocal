@@ -19,7 +19,7 @@ from datetime import date
 
 from odoo import api, fields, models, _
 
-from .onboarding_common import initials
+from .onboarding_common import hr_partner_domain, initials
 
 _logger = logging.getLogger(__name__)
 
@@ -48,7 +48,7 @@ class HrEmployee(models.Model):
     # ------------------------------------------------------- the two people
     hrbp_user_id = fields.Many2one(
         'res.users', string='HR business partner', tracking=True, index=True,
-        ondelete='set null',
+        ondelete='set null', domain=hr_partner_domain,
         help='The person in HR who looks after this employee. Filled in '
              'automatically from the HR partner rules when someone joins.')
     buddy_id = fields.Many2one(

@@ -361,7 +361,7 @@
                     <span t-esc="asg.course"/>
                     <span t-if="asg.step_words" class="pbtn-dim" t-esc="asg.step_words"/>
                     <span t-if="asg.probation" class="pbim-badge warn">
-                      Trial period waits for it
+                      Required to pass probation
                     </span>
                   </div>
                   <div class="pbtn-td"><t t-esc="asg.reason_word"/></div>
@@ -878,7 +878,7 @@
               </label>
               <label class="pbtn-lbl pbtn-lbl--check">
                 <input type="checkbox" t-model="state.assignProbation"/>
-                Their trial period waits for it
+                Required to pass probation
               </label>
             </div>
 

@@ -45,7 +45,7 @@ Backup person</field>
     <field name="answer_hint">Areas and plan
 Country
 Number of people
-Trial end date if agreed</field>
+Probation end date if agreed</field>
   </record>
   <record id="q_ws_05" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -715,7 +715,7 @@ Early work limit</field>
     <field name="sequence">80</field>
     <field name="name">How do you count full days and extra hours during probation?</field>
     <field name="example">During probation we count a full day after eight normal hours. Extra hours are checked separately by the shift lead.</field>
-    <field name="detail">Give the trial-period rules for a full day, a partial day and extra work. Say when the usual rules take over.</field>
+    <field name="detail">Give the probation rules for a full day, a partial day and extra work. Say when the usual rules take over.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Worker
 Period
@@ -2436,7 +2436,7 @@ Staff number</field>
     <field name="sequence">352</field>
     <field name="name">Who should sign off on the outcome of probation or a growth plan?</field>
     <field name="example">The manager records the result of a probation review. HR checks the evidence and the department head approves confirmation or an extension.</field>
-    <field name="detail">Give the people who agree the result of a trial period or development plan. Mention any extra approval for an extension or an unsuccessful result.</field>
+    <field name="detail">Give the people who agree the result of a probation period or development plan. Mention any extra approval for an extension or an unsuccessful result.</field>
     <field name="shape">path</field>
     <field name="process_key">verdict</field>
     <field name="applies_to_id" ref="area_talent" />

@@ -148,7 +148,7 @@ class PbTrainingItem(models.Model):
     description = fields.Text(string='What it covers')
     required = fields.Boolean(
         string='Must be done before confirming', default=True,
-        help='A required item stops the trial period being passed until it is '
+        help='A required item stops the probation period being passed until it is '
              'ticked. Leave it off for something worth doing but not worth '
              'blocking somebody over.')
     company_id = fields.Many2one(

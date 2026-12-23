@@ -163,7 +163,7 @@
                             context="{'group_by': 'state'}"/>
                     <filter name="by_verdict" string="Decision"
                             context="{'group_by': 'verdict'}"/>
-                    <filter name="by_trial_end" string="Trial ends"
+                    <filter name="by_trial_end" string="Probation ends"
                             context="{'group_by': 'trial_end'}"/>
                 </group>
             </search>
@@ -176,7 +176,7 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Nobody is being reviewed just now</p>
-            <p>A review opens by itself three weeks before somebody's trial
+            <p>A review opens by itself three weeks before somebody's probation
                period ends. It asks their manager for three to five colleagues,
                gives each of them a private link, puts the answers together with
                the 30, 60 and 90 day notes, and then waits for a decision.</p>
@@ -213,9 +213,9 @@
         <field name="view_mode">list,form</field>
         <field name="context">{'active_test': False}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">How long a trial period lasts</p>
+            <p class="o_view_nocontent_smiling_face">How long a probation period lasts</p>
             <p>Read from the top; the first policy that fits the country
-               somebody works in is used. It fills in the end of the trial
+               somebody works in is used. It fills in the end of the probation
                period when their joining checklist opens, and it decides how
                early the review starts and how long colleagues get to answer.</p>
         </field>
@@ -267,7 +267,7 @@
                     </group>
                     <separator string="What is in it"/>
                     <p class="text-muted">
-                        A required item stops a trial period being passed until
+                        A required item stops a probation period being passed until
                         it is ticked off. Leave it off for something worth doing
                         but not worth blocking somebody over.
                     </p>
@@ -293,7 +293,7 @@
             <p class="o_view_nocontent_smiling_face">No course is required yet</p>
             <p>A course bound to a job is given to everybody who joins in that
                job, and its required items have to be finished before their
-               trial period can be passed. There is one example ready to use —
+               probation period can be passed. There is one example ready to use —
                add the jobs that need it and it starts working.</p>
         </field>
     </record>
@@ -326,7 +326,7 @@
             <p class="o_view_nocontent_smiling_face">Nothing is outstanding</p>
             <p>One row per person per course item. Rows appear when somebody
                joins in a job that needs a course, and the required ones have to
-               be ticked off before their trial period can be passed.</p>
+               be ticked off before their probation period can be passed.</p>
         </field>
     </record>
 

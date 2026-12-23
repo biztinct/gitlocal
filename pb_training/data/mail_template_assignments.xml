@@ -37,7 +37,7 @@
                     <li>To be finished by:
                         <strong><t t-out="object.due_date or ''"/></strong></li>
                     <li t-if="object.counts_for_probation">
-                        Your trial period cannot be confirmed until this one is
+                        Your probation period cannot be confirmed until this one is
                         finished.</li>
                 </ul>
                 <p>
@@ -141,7 +141,7 @@
                     <t t-out="object.progress_words or ''"/>
                 </p>
                 <p t-if="object.counts_for_probation">
-                    Your trial period cannot be confirmed until it is finished.
+                    Your probation period cannot be confirmed until it is finished.
                 </p>
                 <p>
                     <a t-attf-href="/my/training/#{object.channel_id.id}"
@@ -181,7 +181,7 @@
                     <t t-out="object.progress_words or ''"/>
                 </p>
                 <p t-if="object.counts_for_probation">
-                    Their trial period cannot be confirmed until it is finished.
+                    Their probation period cannot be confirmed until it is finished.
                 </p>
                 <p>
                     A word from you is usually all it takes. If they need
@@ -228,7 +228,7 @@
                         <strong><t t-out="object.reason_words or ''"/></strong></li>
                 </ul>
                 <p t-if="object.counts_for_probation">
-                    Their trial period cannot be confirmed until it is finished.
+                    Their probation period cannot be confirmed until it is finished.
                 </p>
                 <p>
                     Open <strong>Learn</strong> in Payobook and go to

@@ -138,7 +138,7 @@
                   <div t-if="d.probation.more" class="pbtm-more">+<t t-esc="d.probation.more"/> more</div>
                   <p t-if="!probationDoor" class="pbtm-note">The HR team runs these reviews and will ask you for each step.</p>
                 </t>
-                <p t-else="" class="pbtm-quiet">No trial periods need you right now.</p>
+                <p t-else="" class="pbtm-quiet">No probation periods need you right now.</p>
               </div>
 
               <div t-if="d.goals" class="pbtm-card">

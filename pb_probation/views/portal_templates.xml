@@ -22,14 +22,14 @@
 
   <template id="portal_journey_probation_card"
             inherit_id="pb_onboarding.ob_people_block"
-            name="My trial period (ESS)">
+            name="My probation period (ESS)">
     <!-- FIRST in the block, not last. For somebody inside a trial period this
          is the most consequential thing on the page, and a card about their
          job under two cards about who to ask for help reads as a footnote. -->
     <xpath expr="//div[1]" position="before">
 
       <div t-if="probation" class="pbme-card pbpr-card">
-        <div class="pbme-card-title">Your trial period</div>
+        <div class="pbme-card-title">Your probation period</div>
 
         <div class="pbpr-state">
           <span t-attf-class="pbme-badge pbme-badge--#{probation['tone']}"

@@ -312,13 +312,20 @@ export class PbHolidays extends Component {
     async prepareImport(useSource=false) {
         const form = this.state.importing; if (this.state.importBusy) return;
         this.state.importBusy = true;
-        try { form.batch = await this.orm.call(MODEL,"prepare_import",[Number(form.company_id),this.state.year,useSource ? "Supplied 2026 workbook · country sheets" : form.source,form.lines,useSource],{country: form.country || false}); form.batch.company_id = Number(form.company_id); this.importRecount(); }
-        catch(e) { this.notif.add(this._err(e),{type:"danger"}); }
+        try {
+            const source = useSource ? "Supplied 2026 workbook · country sheets" : form.source;
+            form.batch = await this.orm.call(MODEL, "prepare_import",
+                [Number(form.company_id), this.state.year, source, form.lines, useSource],
+                {country: form.country || false});
+            form.batch.company_id = Number(form.company_id);
+            form.expected = JSON.parse(JSON.stringify(form.batch.rows));
+            this.importRecount();
+        } catch(e) { this.notif.add(this._err(e),{type:"danger"}); }
         finally { this.state.importBusy = false; }
     }
     openBatch(batch) {
         this.state.recount = { loading: false, lines: [], error: "" };
-        this.state.importing = {batch:JSON.parse(JSON.stringify(batch)),ack:false};
+        this.state.importing = {batch:JSON.parse(JSON.stringify(batch)), expected:batch.rows, ack:false};
         if (batch.state !== "published" && this.canEdit) { this.importRecount(); }
     }
     /** TIMEOFF2 P4: before publishing, what it does to leave (the rows
@@ -331,18 +338,48 @@ export class PbHolidays extends Component {
         const companyId = form.batch.company_id || Number(form.company_id) || 0;
         this._recount({ company: companyId, country: form.batch.country_code || false, lines_text: lines || false });
     }
-    get importReady() { const form=this.state.importing; return !!(form?.batch && form.ack && form.batch.rows.every(r=>r.decision !== "review") && form.batch.rows.some(r=>r.decision === "include")); }
+    get importReady() {
+        const form = this.state.importing;
+        return !!(form?.batch && !form.edit && form.ack && !this.state.recount.loading
+            && !this.state.recount.error && form.batch.rows.every(r => r.decision !== "review")
+            && form.batch.rows.some(r => r.decision === "include"));
+    }
+    editImportRow(row) {
+        const form = this.state.importing;
+        form.edit = { id: row.id, name: row.name, date: row.date, kind: row.kind,
+                      date_to: row.date_to === row.date ? "" : row.date_to };
+        form.error = "";
+    }
+    importDecisionChanged() {
+        this.state.importing.ack = false;
+        this.state.blocked = null;
+        this.importRecount();
+    }
     async saveImport(publish=false) {
-        const form=this.state.importing; if (this.state.importBusy || (publish && !this.importReady)) return;
-        this.state.importBusy=true;
+        const form = this.state.importing;
+        if (this.state.importBusy || (publish && !this.importReady)) return;
+        this.state.importBusy = true;
+        form.error = "";
         try {
-            await this.orm.call(MODEL,"resolve_import",[form.batch.id,Object.fromEntries(form.batch.rows.map(r=>[String(r.id),r.decision]))]);
+            const decisions = Object.fromEntries(form.batch.rows.map(r => [String(r.id), r.decision]));
+            const saved = await this.orm.call(MODEL, "resolve_import", [form.batch.id, decisions],
+                { edit: form.edit || null, expected: form.expected });
+            form.expected = saved.rows;
+            if (form.edit) {
+                form.batch.rows = JSON.parse(JSON.stringify(saved.rows));
+                form.edit = null;
+                this.importDecisionChanged();
+                this.notif.add(_t("Draft saved. Publish when you have checked the dates."), {type: "success"});
+                return;
+            }
             if (publish) { const result=await this.orm.call(MODEL,"publish_import",[form.batch.id]); this.notif.add(_t("%s holidays published to the calendar.", result.added),{type:"success"}); }
             else this.notif.add(_t("Review decisions saved. The calendar has not changed."),{type:"success"});
             this.state.importing=null;this.state.blocked=null;await this.load();
             this._finished(publish);
-        } catch(e) { if (!this._blocked(e)) { this.notif.add(this._err(e),{type:"danger"}); } }
-        finally { this.state.importBusy=false; }
+        } catch (e) {
+            if (form.edit) form.error = this._err(e);
+            else if (!this._blocked(e)) this.notif.add(this._err(e), {type:"danger"});
+        } finally { this.state.importBusy = false; }
     }
     async editPolicies() { try {await this.action.doAction(await this.orm.call(MODEL,"policy_action",[]));} catch(e) {this.notif.add(this._err(e),{type:"danger"});} }
 
@@ -361,7 +398,7 @@ export class PbHolidays extends Component {
     }
     editDay(row, col) {
         this.openOne(col);
-        this.state.form = {id:row.id, name:row.name, date_from:row.date, date_to:row.date_to, kind:row.kind || "public"};
+        this.state.form = {id:row.id, name:row.name, date_from:row.date, date_to:row.date_to === row.date ? "" : row.date_to, kind:row.kind || "public"};
         this._recountSoon();
     }
     openOne(col) {
@@ -386,6 +423,9 @@ export class PbHolidays extends Component {
         this._finished(false);
     }
     closeImport() {
+        if (this.state.importBusy) return;
+        const saved = this.state.importing?.batch;
+        if (saved && !this.props.dialogOnly) this.load();
         this.state.importing = null;
         this.state.blocked = null;
         this._finished(false);

@@ -472,7 +472,7 @@ msgstr ""
 #. module: pb_report_builder
 #. odoo-python
 #: code:addons/pb_report_builder/models/subjects.py:0
-msgid "End of trial"
+msgid "End of probation"
 msgstr ""
 
 #. module: pb_report_builder
