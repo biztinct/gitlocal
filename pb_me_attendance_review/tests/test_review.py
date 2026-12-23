@@ -639,3 +639,71 @@ class TestPortalReview(TransactionCase):
             self.review._handle(dict(op='leave', id=self.roster.id, version=self.leave_detail(self.review)['version'],
                                      type=1, note=''))
 
+
+    def test_unplanned_day_review_and_scope(self):
+        emp = self.employee
+        tomorrow = fields.Date.today()+timedelta(days=10)
+        pick = dict(person=emp.id, date=str(tomorrow), end=str(tomorrow),
+                    kind='assign', shift=self.template.id, reason='Workshop confirmed')
+        with self.assertRaises(AccessError):
+            self.team._handle(dict(pick, op='day_view', person=emp.parent_id.id))
+        plan = self.team._handle(dict(pick, op='day_preview'))
+        self.assertEqual(plan['changed'], [str(tomorrow)])
+        result = self.team._handle(dict(pick, op='day_send', signature=plan['signature']))
+        self.assertEqual(result['state'], 'waiting')
+        check = dict(person=emp.id, date=str(tomorrow), op='day_view')
+        request = self.review._handle(check)['history'][0]
+        decision = dict(check, op='day_decide', request=request['id'], decision='apply')
+        with self.assertRaises(AccessError):
+            self.team._handle(decision)
+        self.assertEqual(self.review._handle(decision)['state'], 'applied')
+        with self.assertRaises(UserError):
+            self.review._handle(decision)
+        calendar = self.team._handle(check)['days']
+        self.assertEqual(calendar[tomorrow.day-1]['shifts'][0]['state'], 'published')
+        with self.assertRaises(UserError):
+            self.review._handle(dict(pick, op='day_send', signature=plan['signature']))
+        remove = dict(pick, kind='remove')
+        preview = self.review._handle(dict(remove, op='day_preview'))
+        self.review._handle(dict(remove, op='day_send', signature=preview['signature']))
+        self.assertFalse(self.team._handle(check)['days'][tomorrow.day-1]['shifts'])
+
+    def test_protect_punches_and_route_leave(self):
+        pick = dict(person=self.employee.id, date=str(self.day), end=str(self.day),
+                    kind='remove', reason='Check attendance')
+        preview = self.review._handle(dict(pick, op='day_preview'))
+        self.assertFalse(preview['changed'])
+        self.assertTrue(preview['skipped'])
+        for kind in ('leave', 'reopen', 'other'):
+            item = dict(pick, kind=kind, part='morning')
+            plan = self.review._handle(dict(item, op='day_preview'))
+            sent = self.review._handle(dict(item, op='day_send', signature=plan['signature']))
+            self.assertEqual(sent['state'], 'waiting')
+        self.assertEqual(self.roster.state, 'published')
+
+
+    def test_pause_and_resume_roster_generation(self):
+        first = fields.Date.today() + timedelta(days=30)
+        pattern = self.env['pb.shift.pattern'].create(dict(
+            name='Daily test', start_date=first, cycle_days=1,
+            slot_ids=[(0, 0, dict(day_index=0, template_id=self.template.id))],
+            team_ids=[(0, 0, dict(name='A'))]))
+        self.env['pb.shift.pattern.member'].create(dict(
+            employee_id=self.employee.id, team_id=pattern.team_ids.id, pattern_id=pattern.id))
+        engine = self.env['pb.shift.pattern.engine']
+        last = first + timedelta(days=1)
+
+        def wanted():
+            return list(engine._pb_wanted(pattern, first, last, first)[0])
+
+        def send(kind, day):
+            payload = dict(kind=kind, person=self.employee.id, date=str(day),
+                           end=str(day), reason='Change in workshop schedule')
+            preview = self.review._handle(dict(payload, op='day_preview'))
+            self.review._handle(dict(payload, op='day_send', signature=preview['signature']))
+
+        self.assertEqual(len(wanted()), 2)
+        send('pause', first)
+        self.assertFalse(wanted())
+        send('resume', last)
+        self.assertEqual(wanted(), [(self.employee.id, str(last))])

@@ -76,6 +76,7 @@ const t = (a, b) => (vi ? b : a),
     t("Reviewed", "Đã xem"),
   ],
   issues = () => ({
+    unassigned: t("Check shift", "Kiểm tra ca"),
     shift: t("Check the shift", "Kiểm tra ca làm"),
     absent: t("No punches", "Chưa chấm công"),
     missing: t("Check punches", "Kiểm tra giờ"),
@@ -268,6 +269,7 @@ function render() {
  <div class="heading"><h1>${t("Attendance review", "Duyệt chấm công")}</h1><p class="muted sub">${esc(periodLabel())} · ${who()}</p></div>
  ${filterRow()}
  <div class="box tabs">${tabOrder.map((i) => tabButton(i, counts)).join("")}
+ <button class="tab shift-tab" onclick="manageDays()">${ico('grid',18)}${t('Shifts','Ca làm')}<strong id="dayrequests">${dayIndex?.waiting.length || ""}</strong></button>
  ${board ? "" : `<div class="row meter"><svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#e8eaf4" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#168879" stroke-width="4" pathLength="100" stroke-linecap="round" stroke-dasharray="${all.length ? (100 * counts[2]) / all.length : 0} 100"/></svg><span><b>${counts[2]} ${t("of", "/")} ${all.length}</b> <span class="muted">${t("days reviewed", "ngày đã xem")}</span></span></div>`}</div>
  ${
    board
@@ -1175,6 +1177,7 @@ async function loadDays(next) {
     "</div>";
   try {
     applyList(await api("list"));
+    refreshDayIndex();
     team = departments.indexOf(old);
     if (!from && !restoreView()) from = to = session.today;
     id = list().find((r) => r.id === next)?.id ?? list()[0]?.id ?? -1;
@@ -1736,6 +1739,7 @@ function displayDay() {
     el.innerHTML = `<div class="dh">${avatar(r.name, r.id)}<div class="grow"><h2 id="drawertitle">${r.name}</h2><small>${r.code} · ${teams()[r.dep]} · <b>${date(r.date, true)}</b></small></div>
  <div class="nv">${pos >= 0 && nav.length > 1 ? `<span>${pos + 1} ${t("of", "/")} ${nav.length}</span>` : ""}<button type="button" class="icon" aria-label="${t("Previous", "Trước")}" onclick="move(-1)" ${pos > 0 ? "" : "disabled"}>${ico("left")}</button><button type="button" class="icon" aria-label="${t("Next", "Sau")}" onclick="move(1)" ${pos >= 0 && pos < nav.length - 1 ? "" : "disabled"}>${ico("right")}</button>${btn("", "closeDrawer()", "icon", "close", "", t("Close", "Đóng"))}</div></div>
  <div class="db">
+ ${manageButton(r)}
  <div class="verdict v-${tone} ask">${ico(icon, 22)}<div><b id="verdicttext">${verdictText}</b><span>${desc}</span></div></div>
  ${editHint && canEdit && what === "work" ? '<p class="note">' + ico("info", 15) + " " + editHint + "</p>" : ""}
  ${pending}
@@ -2231,6 +2235,7 @@ async function loadSheet() {
     const res = await api("timesheets", { from, to });
     if (seq !== sheetSeq) return;
     sheetAll = res.rows;
+    dayPeople = res.people || [];
     sheetLeave = new Set((res.leave || []).map(([p, d]) => p + "|" + d));
     indexPeople();
     Object.assign(ruleBook, res.rules || {});
@@ -2277,7 +2282,7 @@ function drawBoard() {
     ready = days.filter((r) => r.state === "ready"),
     readyIds = new Set(ready.map((r) => r.id));
   for (const k of [...selectedDays]) if (!readyIds.has(k)) selectedDays.delete(k);
-  const people = new Set(group.map((r) => r.person)).size;
+  const people = new Set([...group, ...calendarStaff()].map((r) => r.person)).size;
   const title = repeatKey
     ? t("Repeated issue", "Vấn đề lặp lại")
     : sheetMode === "ready"
@@ -2386,7 +2391,7 @@ function listView(days, multi) {
       name = esc(r.name);
     const [ta, tb] = rowTimes(r),
       known = (x) => /^\d/.test(x);
-    const io = ta || tb
+    const io = r.k === "unassigned" ? esc(sameDayTaps(r).join(" · ")) : ta || tb
       ? `<span class="${known(ta) ? "" : "q"}">${esc(ta)}</span> → <span class="${known(tb) ? "" : r.live ? "live" : "q"}">${esc(tb)}</span>${r.next && known(tb) ? " <small>+1</small>" : ""}`
       : `<span class="q">—</span> → <span class="q">—</span>`;
     const mobsum = [
@@ -2398,7 +2403,7 @@ function listView(days, multi) {
     const act =
       r.state === "ready"
         ? `<button type="button" class="btn ok sm" onclick="event.stopPropagation();confirmOne(${r.id})" aria-label="${t("Confirm", "Xác nhận")} ${name} · ${date(r.date)}">${ico("check", 15)}${t("Confirm", "Xác nhận")}</button>`
-        : r.state === "check" && byId.has(r.id)
+        : r.state === "check" && (r.k === "unassigned" || byId.has(r.id))
           ? `<button type="button" class="btn warn sm" onclick="event.stopPropagation();openRow(${r.id})">${t("Review", "Kiểm tra")}${ico("right", 14)}</button>`
           : r.state === "yes" && (hr() || r.mine)
             ? `<button type="button" class="btn quiet sm" onclick="event.stopPropagation();reopenDay(${r.id})" aria-label="${t("Reopen", "Mở lại")} ${name} · ${date(r.date)}">${ico("undo", 14)}${t("Reopen", "Mở lại")}</button>`
@@ -2406,7 +2411,7 @@ function listView(days, multi) {
     h += `<div class="drow ${multi ? "multi" : ""} ${r.state === "check" ? "rv" : ""} ${sel ? "picked" : ""}" data-day="${r.id}" tabindex="0" role="button" aria-label="${name}, ${date(r.date, true)}, ${pillText(r)}" onclick="openRow(${r.id})" onkeydown="rowKey(event,${r.id})">
  <span class="dtick" onclick="event.stopPropagation()">${r.state === "ready" ? `<input type="checkbox" class="dchoice" aria-label="${t("Select", "Chọn")} ${name} · ${date(r.date)}" ${sel ? "checked" : ""} onchange="pickDay(${r.id},this.checked)">` : ""}</span>
  <span class="emp">${avatar(r.name)}<span><b>${name}</b><small>${esc([r.code, r.dep].filter(Boolean).join(" · "))}</small></span></span>
- <span class="dt">${multi ? `<b>${date(r.date)}</b><small>${r.night ? t("Night", "Ca đêm") : t("Day", "Ca ngày")}</small>` : ""}</span>
+ <span class="dt">${multi ? `<b>${date(r.date)}</b><small>${r.k === "unassigned" ? t("No shift", "Không có ca") : r.night ? t("Night", "Ca đêm") : t("Day", "Ca ngày")}</small>` : ""}</span>
  <span class="iocell"><span class="io">${io}${lateTag(r)}</span>${rowBar(r)}</span>
  <span class="num n"><span class="mobcap">${t("Normal", "Giờ thường")}</span>${fmt(r.normal)}</span><span class="num"><span class="mobcap">${t("Break", "Nghỉ")}</span>${fmt(r.breaks)}</span><span class="num o"><span class="mobcap">${t("Overtime", "Tăng ca")}</span>${fmt(r.ot)}</span>
  <span class="st">${pill(r)}</span>
@@ -2430,6 +2435,9 @@ function calendarView(group) {
   for (const r of group) {
     if (!people.has(r.person)) people.set(r.person, { r, days: {} });
     (people.get(r.person).days[r.date] ||= []).push(r);
+  }
+  for (const p of calendarStaff()) {
+    if (!people.has(p.person)) people.set(p.person, { r: p, days: {} });
   }
   if (!people.size) return emptyBoard();
   const all = [...people.values()].sort((a, b) => a.r.name.localeCompare(b.r.name)),
@@ -2459,10 +2467,10 @@ function calendarView(group) {
       if (!rs.length) {
         if (sheetLeave.has(p.r.person + "|" + k)) {
           const away = `${date(k, true)} · ${t("On leave", "Nghỉ phép")}`;
-          h += `<td><span class="cell c-leave" role="img" aria-label="${name}, ${away}" title="${away}">${t("L", "P")}</span></td>`;
+          h += `<td><button onclick="manageDays(${p.r.person}, '${k}')" class="cell c-leave" aria-label="${name}, ${away}" title="${away}">${t("L", "P")}</button></td>`;
           continue;
         }
-        h += `<td><span class="cell c-none" title="${date(k, true)} · ${t("No shift", "Không có ca")}"></span></td>`;
+        h += `<td><button class="cell c-none" onclick="manageDays(${p.r.person}, '${k}')" aria-label="${name}, ${date(k,true)}, ${t('No shift','Không có ca')}" title="${t('Manage shifts','Quản lý ca')}">+</button></td>`;
         continue;
       }
       const r = rs[0],
@@ -2747,6 +2755,7 @@ let drawerOpen = false,
   drawerFrom = 0;
 function openRow(key) {
   const r = rowName(key);
+  if (r?.k === "unassigned") return manageDays(r.person, r.date);
   if (!r) return;
   if ((r.state === "check" || r.state === "wait") && byId.has(key)) openDrawer(key);
   else seeDay(key);
@@ -3320,6 +3329,7 @@ function seeDay(key) {
   dialog(
     esc(r.name),
     `<div class="day-notes"><p>${esc(r.code)} · ${esc(r.dep)} · ${date(r.date, true)}</p>
+ ${manageButton(r)}
  ${item(t("Shift", "Ca làm"), esc(r.shift))}${item(t("Clock records", "Giờ chấm công"), r.taps.map((x) => esc(x.replace(/^(\d\d:\d\d):\d\d/, "$1"))).join(" · ") || "—")}
  ${r.normal != null ? item(t("Normal hours", "Giờ thường"), dur(r.normal)) + item(t("Unpaid break", "Nghỉ không lương"), dur(r.breaks)) + item(t("Calculated overtime", "Giờ tăng ca đã tính"), dur(r.ot)) + item(t("Approved overtime", "Tăng ca đã duyệt"), dur(r.approved)) : ""}
  ${x ? `<div class="boxnote"><b>${ico("help")}${suggestion ? t("Suggested match", "Ca đề xuất") : t("Check first", "Cần kiểm tra")}</b>${note}${suggestion ? `<p><strong>${esc(suggestion.first.slice(11, 16))} → ${esc(suggestion.last.slice(11, 16))}${suggestion.last.slice(0, 10) > r.date ? " +1" : ""}</strong></p>${suggestion.label ? "<p>" + t("Suggested shift", "Ca đề xuất") + " · " + esc(suggestion.label) + "</p>" : ""}${suggestion.examples ? "<p>" + t("An estimate only. The same time appears on", "Chỉ là ước tính. Giờ này xuất hiện trong") + " " + suggestion.examples + " / " + suggestion.total + " " + t("recent shifts. Check the signed form first.", "ca gần đây. Hãy kiểm tra phiếu đã ký.") + "</p>" : ""}<small>${t("Check this pair and add a reason. It will go to an attendance manager.", "Kiểm tra giờ và thêm lý do. Đề xuất sẽ được gửi cho quản lý chấm công.")}</small>` : ""}</div>` : ""}
@@ -3331,4 +3341,4 @@ function seeDay(key) {
 }
 let suggestionFor = null;
 
-loadDays();
+document.addEventListener("DOMContentLoaded", () => startDayReview(), {once:true});

@@ -33,7 +33,8 @@ class TestSheetLeave(LeaveDayWorld):
         rows = self.env['hr.shift.planning'].sudo().search(
             self.review._domain(self.review._scope()[1]) + [('date', '=', self.day)], order='employee_id,date,id')
         self.assertEqual(cleared['rows'], self.review._team_sheet(self.review._scope()[1], rows))
-        self.assertEqual(set(cleared), {'rows', 'rules', 'leave'})
+        self.assertEqual(set(cleared), {'rows', 'rules', 'leave', 'people'})
+        self.assertIn(self.employee.id, [p['person'] for p in cleared['people']])
 
     def test_manager_sees_only_their_team(self):
         self.world()
@@ -55,4 +56,6 @@ class TestSheetLeave(LeaveDayWorld):
             request_date_from=self.day, request_date_to=self.day)).write({'state': 'validate'})
         everyone = self.month()['leave']
         self.assertIn([stranger.id, str(self.day)], everyone)
-        self.assertEqual(self.month(self.review.with_user(boss))['leave'], [[self.employee.id, str(self.day)]])
+        scoped = self.month(self.review.with_user(boss))
+        self.assertEqual([p['person'] for p in scoped['people']], [self.employee.id])
+        self.assertEqual(scoped['leave'], [[self.employee.id, str(self.day)]])

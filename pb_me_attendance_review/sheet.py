@@ -397,7 +397,19 @@ class TeamTimesheets(models.Model):
                                       order='employee_id,date,id')
             leave = []
             output = self._team_sheet(team, Shift.browse([line[0] for line in lines]), lines, leave=leave)
-            return {'rows': output, 'leave': leave, 'rules': self._rule_book({r['pol'] for r in output if r['pol']})}
+            people = self._day_people(team)
+            output.extend(self._gaps(people, start, end, lines))
+            occupied = {(line[1], line[2]) for line in lines}
+            for away in self.env['hr.leave'].sudo().search([
+                    ('employee_id', 'in', people.ids), ('state', '=', 'validate'),
+                    ('request_date_from', '<=', end), ('request_date_to', '>=', start)]):
+                d = max(start, away.request_date_from)
+                while d <= min(end, away.request_date_to):
+                    if (away.employee_id.id, d) not in occupied:
+                        leave.append([away.employee_id.id, str(d)])
+                        occupied.add((away.employee_id.id, d))
+                    d += timedelta(days=1)
+            return {'people': [self._card(e) for e in people], 'rows': output, 'leave': leave, 'rules': self._rule_book({r['pol'] for r in output if r['pol']})}
         items = data['items']
         undo = data['op'] == 'unconfirm_days'
         if not isinstance(items, list) or not 1 <= len(items) <= 25000 or any(

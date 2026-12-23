@@ -19,7 +19,9 @@
         <meta name="robots" content="noindex"/>
         <title>Attendance review · My Payobook</title>
         <link rel="stylesheet" href="/pb_me_attendance_review/static/src/review.css?v=10"/>
-        <script defer="defer" src="/pb_me_attendance_review/static/src/review.js?v=14"></script>
+        <script defer="defer" src="/pb_me_attendance_review/static/src/review.js?v=15"></script>
+        <link rel="stylesheet" href="/pb_me_attendance_review/static/src/days.css?v=1"/>
+        <script defer="defer" src="/pb_me_attendance_review/static/src/days.js?v=1"></script>
       </head>
       <body t-att-data-token="request.csrf_token()">
         <header id="header"></header>

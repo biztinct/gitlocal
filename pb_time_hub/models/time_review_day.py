@@ -16,7 +16,7 @@ from datetime import datetime, time, timedelta
 import pytz
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 from .attendance_export import MEASURES
 from .time_review import source_kind
@@ -120,7 +120,15 @@ class TimeReviewDay(models.AbstractModel):
         else:
             zone_line = _("Times follow each person's work zone. %s zones on this list: "
                           "each row shows its zone.", len(zones))
+        reviewers = set()
+        if 'pb.team.day.review' in self.env:
+            try:
+                manager, team = self.env['pb.team.day.review']._scope()
+                reviewers = set(self.env['pb.team.day.review']._day_people(team).ids)
+            except AccessError:
+                pass
         for x in out:
+            x['can_manage_day'] = x['id'] in reviewers
             x['show_zone'] = len(zones) > 1
 
         summary = {

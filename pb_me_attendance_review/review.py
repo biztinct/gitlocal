@@ -223,7 +223,7 @@ class DayReview(models.Model):
             kind = 'draft' if row.state == 'draft' else issue(note or calc)
             if row.state == 'completed':
                 kind = 'locked'
-            days.append(dict(id=row.id, name=emp.name, code=emp.barcode or emp.pb_clock_code or '',
+            days.append(dict(id=row.id, person=emp.id, name=emp.name, code=emp.barcode or emp.pb_clock_code or '',
                              dep=emp.department_id.name or '—', date=str(row.date), k=kind, status=state,
                              lv=leave))
         return days
