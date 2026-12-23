@@ -14,7 +14,7 @@ from odoo.addons.pb_form_studio.models.native_section import project_section_for
 SECTIONS = {
     'job': (
         ('Role & organisation', ('company_id', 'department_id', 'job_id', 'job_title', 'employee_type', 'pb_job_level', 'division', 'pb_grade', 'pb_performance_rating')),
-        ('Reporting & workplace', ('parent_id', 'coach_id', 'hrbp_user_id', 'buddy_id', 'work_location_id', 'address_id')),
+        ('Reporting & workplace', ('parent_id', 'coach_id', 'hrbp_user_id', 'pb_hr_partner', 'buddy_id', 'work_location_id', 'address_id')),
         ('Work contacts', ('work_email', 'work_phone', 'mobile_phone', 'employee_id', 'barcode', 'pb_clock_code')),
         ('Hours & leave', ('resource_calendar_id', 'tz', 'pb_work_timezone_note', 'pb_leave_policy_id', 'pb_policy_full_time_confirmed', 'pb_policy_eligibility_review_ref', 'ruleset_id')),
         ('Attendance policy', ('pb_attendance_policy_id', 'pb_attendance_category')),
@@ -144,6 +144,11 @@ class HrEmployee(models.Model):
                 arch = etree.fromstring(result['arch'])
                 for field in arch.xpath(".//section//field[@name='child_ids'][@widget='hr_org_chart']"):
                     field.set('widget', 'pb_premium_org_chart')
+                for field in arch.xpath(".//section//field[@name='pb_hr_partner']"):
+                    box = field.getparent()
+                    box.set('class', 'pb-job-field pb-partner-choice')
+                    etree.SubElement(box, 'small').text = self.env._(
+                        'This only changes who can be chosen. Access and existing assignments stay the same.')
                 if self.env.user.has_group('base.group_system'):
                     for field in arch.xpath(".//section//field[@name='hrbp_user_id']"):
                         etree.SubElement(field.getparent(), 'button', {

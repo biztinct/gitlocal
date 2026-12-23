@@ -226,6 +226,8 @@
                 <field name="hrbp_user_id"
                        options="{'no_create': True}"
                        placeholder="Filled in from the rules when they join"/>
+                <field name="pb_hr_partner"
+                       groups="hr.group_hr_manager,base.group_system"/>
                 <field name="buddy_id"
                        options="{'no_create': True}"
                        placeholder="Chosen from the New joiners screen"/>

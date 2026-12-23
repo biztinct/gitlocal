@@ -136,9 +136,23 @@ def first_name(name):
 
 
 def hr_partner_domain(records):
-    """HR officers, including managers and people with inherited access."""
+    """Only named partners. Payroll, recruiting and admin rights are unrelated."""
     return [
         ('active', '=', True),
         ('share', '=', False),
-        ('all_group_ids', 'in', [records.env.ref('hr.group_hr_user').id]),
+        ('employee_ids', 'any', [
+            ('company_id', 'in', records.env.companies.ids),
+            ('active', '=', True),
+            ('pb_hr_partner', '=', True),
+        ]),
     ]
+
+
+def is_hr_partner(user, company):
+    """Check the actual company on save, even with several companies open."""
+    if not user or not user.active or user.share or company not in user.sudo().company_ids:
+        return False
+    return bool(user.env['hr.employee'].sudo().search_count([
+        ('company_id', '=', company.id), ('user_id', '=', user.id),
+        ('active', '=', True), ('pb_hr_partner', '=', True),
+    ], limit=1))
