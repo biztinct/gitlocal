@@ -20,12 +20,13 @@ const keys = (words) => new Set(words.trim().split(/\s+/));
  *  changeroute, delegate, leavewho, leavepart, leaveatonce, stuckwaiting, orgmove,
  *  bulkupdate, newscheme, newcompany, hiringsetup, currency, changerate, …;
  *  firstday (sends people to the welcome tour, which opens a settings screen);
- *  whatnext and whatpage (written from the screen on show: nobody has read them). */
+ *  whatnext and whatpage (written from the screen on show: nobody has read them);
+ *  desksettings (where an administrator turns the Desk on). */
 export const LESSONS = keys(`
-    addperson affectrun approve approveot bandcheck bhxh bhyt checkfinal confidence confirmjoined endtrial
+    addperson affectrun approve approveot askdesk bandcheck bhxh bhyt checkfinal confidence confirmjoined endtrial
     expirysoon fileinsurance fixerror getpaid hiremail hiremerge hiringnumbers howmanyslips howrun
     leaver lockweek monthloop movecandidate needreview netpay newjoiner payrollready practice prorata reject
-    rejectright retroq seeslip sentbackvsturneddown sharecandidate thisrunonly variance whatif whichfilings
+    rejectright retroq seeslip sendticket sentbackvsturneddown sharecandidate thisrunonly variance whatif whichfilings
     whichlane whoapproves whosignsreview whydiff`);
 
 /** Lessons about a PAY RUN whose everyday words ("approve", "reject", "fix") also
@@ -48,7 +49,7 @@ export const SCREENS = keys(`
 
 /** A control's name starts with its screen's own letters (pb_learn anchors.json). */
 export const CONTROLS = keys(`
-    ah ai aw bg cd cl cp ct dash dl dr ex ex2 gr gw helper hb hi hn im in iw joining lg nh nj pc pe pk pp pr ps
+    ah ai aw bg cd cl cp ct dash desk dl dr ex ex2 gr gw helpdesk helper hb hi hn im in iw joining lg nh nj pc pe pk pp pr ps
     pw rp rs run tm wa wf`);
 const NOT_CONTROLS = keys("im-connectors wf-ot-rules");
 

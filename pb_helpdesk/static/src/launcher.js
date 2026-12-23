@@ -38,15 +38,15 @@ class HelpMenu extends Component {
     static template = xml`
       <div t-if="rights.raiseTicket or rights.browse or rights.team or rights.configure" class="pbd-menu">
         <Dropdown position="'bottom-end'">
-          <button class="pbd-trigger" title="Helpdesk" aria-label="Helpdesk">
+          <button class="pbd-trigger" data-coach="helpdesk-menu" title="Helpdesk" aria-label="Helpdesk">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.4 2.1C12.6 12 12 12.4 12 14m0 2.7v.1"/></svg>
             <span>Helpdesk</span>
           </button>
           <t t-set-slot="content">
-            <DropdownItem t-if="rights.raiseTicket" onSelected="() => this.open('report')">Add Ticket</DropdownItem>
-            <DropdownItem t-if="rights.raiseTicket or rights.browse" onSelected="() => this.open('tickets')">Tickets</DropdownItem>
-            <DropdownItem t-if="rights.configure" onSelected="() => this.open('access')">Ticket access</DropdownItem>
-            <DropdownItem t-if="rights.team" onSelected="() => this.open('team')">Support inbox</DropdownItem>
+            <DropdownItem t-if="rights.raiseTicket" onSelected="() => this.open('report')"><t t-out="words.add"/></DropdownItem>
+            <DropdownItem t-if="rights.raiseTicket or rights.browse" onSelected="() => this.open('tickets')"><t t-out="words.tickets"/></DropdownItem>
+            <DropdownItem t-if="rights.configure" onSelected="() => this.open('access')"><t t-out="words.access"/></DropdownItem>
+            <DropdownItem t-if="rights.team" onSelected="() => this.open('team')"><t t-out="words.team"/></DropdownItem>
           </t>
         </Dropdown>
       </div>`;
@@ -55,6 +55,12 @@ class HelpMenu extends Component {
         this.menu = useService("menu");
         this.notification = useService("notification");
         this.rights = useState({});
+        this.words = {
+            add: _t("Add Ticket"),
+            tickets: _t("Tickets"),
+            access: _t("Ticket access"),
+            team: _t("Support inbox"),
+        };
         // Ticket access opens in another tab. Pick up changes on return.
         this.refresh = async () => {
             const id = user.context.allowed_company_ids?.[0];

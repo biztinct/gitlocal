@@ -119,13 +119,13 @@ msgstr "Quản lý"
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Approval path"
-msgstr "Quy trình duyệt"
+msgstr "Luồng duyệt"
 
 #. module: pb_payai_desk
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Approvals: the approval path"
-msgstr "Phê duyệt: quy trình duyệt"
+msgstr "Phê duyệt: luồng duyệt"
 
 #. module: pb_payai_desk
 #. odoo-python
@@ -149,7 +149,7 @@ msgstr "Mở yêu cầu và bấm “Use published v%s”."
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "To use the new path, the request has to be withdrawn and sent in again."
-msgstr "Để dùng quy trình mới, phải thu hồi yêu cầu này rồi gửi lại."
+msgstr "Để dùng luồng duyệt mới, phải thu hồi yêu cầu này rồi gửi lại."
 
 #. module: pb_payai_desk
 #. odoo-python
@@ -233,7 +233,7 @@ msgstr "Yêu cầu này được gửi trước khi các bước duyệt thay đ
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "The request runs on an older version of its approval path."
-msgstr "Yêu cầu đang chạy trên phiên bản cũ của quy trình duyệt."
+msgstr "Yêu cầu đang chạy trên phiên bản cũ của luồng duyệt."
 
 #. module: pb_payai_desk
 #. odoo-python
@@ -293,7 +293,7 @@ msgstr "Nếu họ vẫn cần duyệt, hãy bật tài khoản đăng nhập c�
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Choose somebody else for this step on the approval path too, so new requests do not stop here."
-msgstr "Đồng thời chọn người khác cho bước này trên quy trình duyệt, để các yêu cầu mới không dừng ở đây."
+msgstr "Đồng thời chọn người khác cho bước này trên luồng duyệt, để các yêu cầu mới không dừng ở đây."
 
 #. module: pb_payai_desk
 #. odoo-python
@@ -425,7 +425,7 @@ msgstr "Hiện tại loại yêu cầu này không gửi đến quản lý."
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "The approval path of this request has no step for the manager."
-msgstr "Quy trình duyệt của yêu cầu này không có bước cho quản lý."
+msgstr "Luồng duyệt của yêu cầu này không có bước cho quản lý."
 
 #. module: pb_payai_desk
 #. odoo-python
@@ -485,19 +485,19 @@ msgstr "Người được chọn ban đầu có liên quan đến yêu cầu nà
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Path used"
-msgstr "Quy trình đã dùng"
+msgstr "Luồng duyệt đã dùng"
 
 #. module: pb_payai_desk
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Path in use now"
-msgstr "Quy trình đang dùng"
+msgstr "Luồng duyệt đang dùng"
 
 #. module: pb_payai_desk
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Path changed on"
-msgstr "Ngày đổi quy trình"
+msgstr "Ngày đổi luồng duyệt"
 
 #. module: pb_payai_desk
 #. odoo-python
@@ -629,13 +629,13 @@ msgstr "Mọi người ở bước này đều tham gia vào yêu cầu, nên kh
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "If the manager should be asked, add a manager step to the path. It counts for new requests."
-msgstr "Nếu cần hỏi quản lý, hãy thêm bước quản lý vào quy trình. Thay đổi áp dụng cho các yêu cầu mới."
+msgstr "Nếu cần hỏi quản lý, hãy thêm bước quản lý vào luồng duyệt. Thay đổi áp dụng cho các yêu cầu mới."
 
 #. module: pb_payai_desk
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Check the condition on the manager step of the path."
-msgstr "Kiểm tra điều kiện ở bước quản lý của quy trình."
+msgstr "Kiểm tra điều kiện ở bước quản lý của luồng duyệt."
 
 #. module: pb_payai_desk
 #. odoo-python
@@ -731,13 +731,13 @@ msgstr "Ứng dụng cho biết"
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Name one more person for this step on the approval path, or move this request to somebody else."
-msgstr "Thêm một người cho bước này trong quy trình duyệt, hoặc chuyển yêu cầu này cho người khác."
+msgstr "Thêm một người cho bước này trong luồng duyệt, hoặc chuyển yêu cầu này cho người khác."
 
 #. module: pb_payai_desk
 #. odoo-python
 #: code:addons/pb_payai_desk/desk/checks_approvals.py:0
 msgid "Steps on the path"
-msgstr "Các bước trong quy trình"
+msgstr "Các bước trong luồng duyệt"
 
 #. module: pb_payai_desk
 #. odoo-python
@@ -901,7 +901,7 @@ msgstr "Chưa giải quyết"
 #. module: pb_payai_desk
 #: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__ticket:0
 msgid "Ticket added"
-msgstr "Đã tạo phiếu hỗ trợ"
+msgstr "Đã tạo yêu cầu hỗ trợ"
 
 #. module: pb_payai_desk
 #: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__answer_json:0
@@ -941,7 +941,7 @@ msgstr "Số từ AI đã viết"
 #. module: pb_payai_desk
 #: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__ticket_ref:0
 msgid "Ticket"
-msgstr "Phiếu hỗ trợ"
+msgstr "Yêu cầu hỗ trợ"
 
 #. module: pb_payai_desk
 #: model:ir.model,name:pb_payai_desk.model_payai_desk_usage:0
@@ -957,3 +957,8 @@ msgstr "Người dùng"
 #: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_usage__month:0
 msgid "Month"
 msgstr "Tháng"
+
+#. module: pb_payai_desk
+#: model:ir.model,name:pb_payai_desk.model_pb_desk
+msgid "Help desk service"
+msgstr "Dịch vụ hỗ trợ"

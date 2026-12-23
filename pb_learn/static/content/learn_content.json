@@ -27,7 +27,7 @@
     },
     "askAnyNoAct": {
       "en": "Ask about this screen or your pay figures…",
-      "vi": "Hỏi về màn hình này hoặc số liệu lương của bạn…"
+      "vi": "Hỏi về màn hình hoặc số liệu lương…"
     },
     "askPayData": {
       "en": "Ask about your pay data",
@@ -6527,6 +6527,155 @@
       "blocks": [
         {
           "body": {
+            "en": "Use <b>PayAI Desk</b>. You point at one record, such as a request in your Inbox, and ask why. PayAI reads only what you are allowed to see. It changes nothing.",
+            "vi": "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ, ví dụ một yêu cầu trong Hộp thư, và hỏi vì sao. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "desk-switch",
+              "text": {
+                "en": "Turn on the PayAI Desk switch in the top bar, next to Helpdesk",
+                "vi": "Bật công tắc PayAI Desk trên thanh trên cùng, cạnh Helpdesk"
+              }
+            },
+            {
+              "anchor": "desk-row",
+              "text": {
+                "en": "Press the round button at the end of a row",
+                "vi": "Bấm nút tròn ở cuối một dòng"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Under Looking at, check that it is the right record",
+                "vi": "Ở mục Đang xem, kiểm tra xem đã đúng hồ sơ chưa"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press a question, or type your own. Then read the answer",
+                "vi": "Bấm một câu hỏi, hoặc tự nhập câu hỏi. Sau đó đọc câu trả lời"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "If PayAI says the support team must make a change, press Raise a ticket",
+                "vi": "Nếu PayAI nói đội hỗ trợ cần thay đổi, hãy bấm Gửi yêu cầu hỗ trợ"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Look at the pictures. Press Black out an area and drag over anything you do not want to share",
+                "vi": "Xem lại các ảnh. Bấm Bôi đen một vùng rồi kéo qua những gì bạn không muốn chia sẻ"
+              }
+            },
+            {
+              "anchor": "helpdesk-menu",
+              "text": {
+                "en": "Press Create ticket. The reply will be in Helpdesk, under Tickets",
+                "vi": "Bấm Tạo yêu cầu. Câu trả lời sẽ có trong Helpdesk, ở mục Yêu cầu"
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "Lan sees a leave request that is still waiting. She presses its round button, then Who is this waiting for? PayAI answers: This request is waiting for Minh.",
+            "vi": "Lan thấy một đơn nghỉ vẫn đang chờ. Lan bấm nút tròn của đơn đó, rồi bấm Yêu cầu này đang chờ ai? PayAI trả lời: Yêu cầu này đang chờ Minh."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Set-up changes are made by the support team. PayAI tells you the reason and offers a ticket. You do not have to find or change anything yourself.",
+            "vi": "Việc thay đổi phần thiết lập do đội hỗ trợ làm. PayAI cho bạn biết lý do và đề nghị gửi yêu cầu hỗ trợ. Bạn không phải tự tìm hay tự thay đổi gì."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Pictures are sent as you see them. If you do not want to send one, press Remove.",
+            "vi": "Ảnh được gửi đúng như bạn thấy. Nếu không muốn gửi ảnh nào, hãy bấm Bỏ."
+          },
+          "capability": "any",
+          "kind": "warn",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "The PayAI Desk switch, its cards in PayAI, and the Add Ticket form.",
+            "vi": "Công tắc PayAI Desk, các thẻ của nó trong PayAI, và biểu mẫu Thêm yêu cầu."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "askdesk",
+      "label": {
+        "en": "How do I ask PayAI about one record?",
+        "vi": "Làm sao để hỏi PayAI về một hồ sơ?"
+      },
+      "offer": true,
+      "phrases": [
+        "ask payai about one record",
+        "ask payai about this record",
+        "ask about one record",
+        "ask about a row",
+        "what is payai desk",
+        "how do i use payai desk",
+        "how does payai desk work",
+        "what is the round button",
+        "round button on a row",
+        "raise a ticket from payai",
+        "hỏi payai về hồ sơ",
+        "hoi payai ve ho so",
+        "payai desk là gì",
+        "payai desk la gi",
+        "cách dùng payai desk",
+        "cach dung payai desk",
+        "nút tròn trên dòng",
+        "nut tron tren dong",
+        "How do I ask PayAI about one record?",
+        "Làm sao để hỏi PayAI về một hồ sơ?"
+      ],
+      "practice_key": "",
+      "screens": "approvals,wftimeoff,hub_home,hub_workforce",
+      "show_me": [
+        "desk-switch",
+        "desk-row"
+      ],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
             "en": "Open People, choose Pay, then open <b>Bands</b>. Under <b>Worth knowing</b>, the two checks for wages below and above the band show how many people fall on each side.",
             "vi": "Bạn mở Con người, chọn Lương rồi mở <b>Khoảng lương</b>. Trong phần <b>Đáng biết</b>, hai mục kiểm tra lương dưới và trên khoảng cho biết mỗi bên có bao nhiêu người."
           },
@@ -7694,6 +7843,137 @@
       "simpler": "",
       "try": "",
       "watch": "sc_access"
+    },
+    {
+      "blocks": [
+        {
+          "body": {
+            "en": "An administrator does this in Settings › <b>AI providers</b>. Each company has its own choice.",
+            "vi": "Quản trị viên làm việc này ở Cài đặt › <b>Nhà cung cấp AI</b>. Mỗi công ty có lựa chọn riêng."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "",
+              "text": {
+                "en": "Open Settings, then AI providers",
+                "vi": "Mở Cài đặt, rồi Nhà cung cấp AI"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Under AI Insights, press Edit settings. If there is no key yet, the button says Set up",
+                "vi": "Ở mục Thông tin chi tiết về AI, bấm Sửa cài đặt. Nếu chưa có khóa, nút ghi Thiết lập"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Under PayAI Desk, turn on Use PayAI Desk",
+                "vi": "Ở phần PayAI Desk, bật Dùng PayAI Desk"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Choose the Everyday model. It answers most questions, so a low-cost one is enough",
+                "vi": "Chọn Mô hình dùng hằng ngày. Nó trả lời phần lớn câu hỏi, nên loại chi phí thấp là đủ"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Choose the Model for hard questions. It is used only when the everyday model is not sure",
+                "vi": "Chọn Mô hình cho câu hỏi khó. Nó chỉ được dùng khi mô hình hằng ngày chưa chắc"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Set Questions per person per month. 0 means no limit",
+                "vi": "Đặt Số câu hỏi mỗi người mỗi tháng. 0 là không giới hạn"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Save settings",
+                "vi": "Bấm Lưu cài đặt"
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "The number is 100. Hoa has asked 100 questions this month. PayAI Desk still answers her from its ready-made checks. It uses AI for her again next month.",
+            "vi": "Con số là 100. Tháng này Hoa đã hỏi 100 câu. PayAI Desk vẫn trả lời Hoa bằng các bước kiểm tra có sẵn. Sang tháng sau PayAI Desk lại dùng AI cho Hoa."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "After it is on, each person still turns on their own switch in the top bar.",
+            "vi": "Sau khi bật, mỗi người vẫn tự bật công tắc của mình trên thanh trên cùng."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Settings › AI providers, the PayAI Desk part.",
+            "vi": "Cài đặt › Nhà cung cấp AI, phần PayAI Desk."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "desksettings",
+      "label": {
+        "en": "How do I turn on PayAI Desk for my company?",
+        "vi": "Làm sao để bật PayAI Desk cho công ty tôi?"
+      },
+      "offer": true,
+      "phrases": [
+        "turn on payai desk for my company",
+        "turn off payai desk for my company",
+        "payai desk settings",
+        "payai desk limit",
+        "questions per person per month",
+        "everyday model",
+        "model for hard questions",
+        "bật payai desk cho công ty",
+        "bat payai desk cho cong ty",
+        "cài đặt payai desk",
+        "cai dat payai desk",
+        "giới hạn payai desk",
+        "gioi han payai desk",
+        "How do I turn on PayAI Desk for my company?",
+        "Làm sao để bật PayAI Desk cho công ty tôi?"
+      ],
+      "practice_key": "",
+      "screens": "hub_settings",
+      "show_me": [],
+      "simpler": "",
+      "try": "",
+      "watch": ""
     },
     {
       "blocks": [
@@ -11014,6 +11294,130 @@
       "show_me": [
         "pk-card-actions",
         "ps-detail"
+      ],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
+            "en": "Use <b>Add Ticket</b> in the Helpdesk menu. You can send up to 4 pictures with a new ticket.",
+            "vi": "Dùng <b>Thêm yêu cầu</b> trong trình đơn Helpdesk. Bạn có thể gửi tối đa 4 ảnh với một yêu cầu mới."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "helpdesk-menu",
+              "text": {
+                "en": "Open the screen with the problem. Press Helpdesk, then Add Ticket",
+                "vi": "Mở màn hình đang gặp vấn đề. Bấm Helpdesk, rồi Thêm yêu cầu"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Write what you tried and what happened",
+                "vi": "Viết bạn đã làm gì và điều gì đã xảy ra"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Take screenshot or Upload image, or paste a picture",
+                "vi": "Bấm Chụp màn hình hoặc Tải ảnh lên, hoặc dán một ảnh"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Black out an area. Drag over what you do not want to share, then press Done",
+                "vi": "Bấm Bôi đen một vùng. Kéo qua những gì bạn không muốn chia sẻ, rồi bấm Xong"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Create ticket",
+                "vi": "Bấm Tạo yêu cầu"
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "Hoa sends a picture of a payslip. The bank account number is on it. She blacks out the number first, so support sees the payslip without it.",
+            "vi": "Hoa gửi ảnh một phiếu lương. Trên ảnh có số tài khoản ngân hàng. Hoa bôi đen số đó trước, nên đội hỗ trợ thấy phiếu lương mà không thấy số tài khoản."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "A ticket from PayAI Desk is already filled in. You can press Remove on What PayAI Desk found, or Put back to add it again. Leave it in if you can. It helps support.",
+            "vi": "Yêu cầu gửi từ PayAI Desk đã được điền sẵn. Bạn có thể bấm Bỏ ở phần PayAI Desk đã tìm thấy gì, hoặc Thêm lại để đưa vào lại. Nếu được, hãy giữ phần này. Nó giúp đội hỗ trợ."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "The Helpdesk menu and its Add Ticket form.",
+            "vi": "Trình đơn Helpdesk và biểu mẫu Thêm yêu cầu."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "sendticket",
+      "label": {
+        "en": "How do I send a ticket with pictures?",
+        "vi": "Làm sao để gửi yêu cầu hỗ trợ kèm ảnh?"
+      },
+      "offer": true,
+      "phrases": [
+        "send a ticket",
+        "add a ticket",
+        "add ticket",
+        "create a ticket",
+        "how do i raise a ticket",
+        "contact support",
+        "report a problem",
+        "black out an area",
+        "hide something in a picture",
+        "blur a picture",
+        "gửi yêu cầu hỗ trợ",
+        "gui yeu cau ho tro",
+        "tạo yêu cầu hỗ trợ",
+        "liên hệ hỗ trợ",
+        "lien he ho tro",
+        "báo lỗi",
+        "bôi đen một vùng",
+        "boi den mot vung",
+        "How do I send a ticket with pictures?",
+        "Làm sao để gửi yêu cầu hỗ trợ kèm ảnh?"
+      ],
+      "practice_key": "",
+      "screens": "approvals,wftimeoff,hub_home,hub_workforce",
+      "show_me": [
+        "helpdesk-menu"
       ],
       "simpler": "",
       "try": "",
@@ -23749,17 +24153,17 @@
           }
         },
         {
+          "key": "askdesk",
+          "label": {
+            "en": "How do I ask PayAI about one record?",
+            "vi": "Làm sao để hỏi PayAI về một hồ sơ?"
+          }
+        },
+        {
           "key": "stuckwaiting",
           "label": {
             "en": "Why is my run stuck waiting?",
             "vi": "Vì sao đợt lương của tôi cứ nằm chờ?"
-          }
-        },
-        {
-          "key": "howmanyslips",
-          "label": {
-            "en": "How many payslips should I read?",
-            "vi": "Tôi nên đọc bao nhiêu phiếu lương?"
           }
         }
       ]
@@ -27787,8 +28191,8 @@
           },
           "company": {
             "line": {
-              "en": "Your company, AI providers and Group (and Companies & Tenants, for platform administrators).",
-              "vi": "Công ty của bạn, Nhà cung cấp AI và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng)."
+              "en": "Your company, AI providers (PayAI Desk is turned on here) and Group (and Companies & Tenants, for platform administrators).",
+              "vi": "Công ty của bạn, Nhà cung cấp AI (nơi bật PayAI Desk) và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng)."
             },
             "name": {
               "en": "Company",
@@ -34732,8 +35136,8 @@
               "body": "",
               "consequence": "",
               "eg": {
-                "en": "Home shows People paid as 40. Open the guide and look for People paid to see why a second payslip can leave the count at 40.",
-                "vi": "Trang chủ hiện 40 người được trả lương. Bạn mở hướng dẫn và tìm mục Số người được trả lương để xem vì sao có thêm phiếu lương mà số người vẫn có thể là 40."
+                "en": "Home shows People paid as 40. Open the guide, press Fields and find People paid. It says why a second payslip can leave the count at 40.",
+                "vi": "Trang chủ hiện 40 người được trả lương. Bạn mở hướng dẫn, bấm Các trường rồi tìm Số người được trả lương. Ở đó giải thích vì sao có thêm phiếu lương mà số người vẫn có thể là 40."
               },
               "kicker": {
                 "en": "How to get help",
@@ -34745,8 +35149,8 @@
                 "vi": "Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."
               },
               "means": {
-                "en": "The guide explains the screen you opened it from. It can help you read a label or find a lesson about that screen.",
-                "vi": "Hướng dẫn giải thích màn hình bạn vừa mở. Bạn có thể dùng hướng dẫn để hiểu một nhãn hoặc tìm bài học về màn hình đó."
+                "en": "The guide starts with one line about the screen. What you can do here comes next. Press Lesson, Fields or Where this fits to open more.",
+                "vi": "Hướng dẫn bắt đầu bằng một câu về màn hình. Tiếp theo là Bạn làm được gì ở đây. Bấm Bài học, Các trường hoặc Nằm ở đâu để mở thêm."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -47097,5 +47501,5 @@
       }
     }
   ],
-  "version": "76f4e122fa62"
+  "version": "c5ee397d26d0"
 }

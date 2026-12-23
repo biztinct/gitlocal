@@ -290,7 +290,8 @@ body.pb-coach-absent .lrn-fab { bottom: 92px; }
         .lrn-ic { width: 15px; height: 15px; margin-top: 1px; flex: 0 0 auto; }
     }
     &.warn { background: var(--vuf-warn-bg, #FDF3E2); color: var(--vuf-warn, #B45309); }
-    &.ok { background: var(--vuf-ok-bg, #E7F6EF); color: var(--vuf-ok, #10B981); }
+    /* PAYAI DESK P5: words on this green need the darker ink (4.5:1); the icon keeps its colour. */
+    &.ok { background: var(--vuf-ok-bg, #E7F6EF); color: #1F6B45; .lrn-ic { color: var(--vuf-ok, #10B981); } }
     /* A refusal is information, not a telling-off: same weight as any other
        block, never red, and always followed by who can and how to ask. */
     &.refusal { background: var(--vuf-line-soft, #F1F0F7); color: var(--vuf-ink, #101728); }

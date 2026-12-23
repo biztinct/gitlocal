@@ -12,6 +12,7 @@ _INBOX = 'pb_approval_config/static/src/xml/inbox.xml'
 _INBOX_JS = 'pb_approval_config/static/src/js/inbox.js'
 _DRAWER_JS = 'pb_approval_config/static/src/js/request_drawer.js'
 _FACADE = 'pb_approval_config/models/inbox_facade.py'
+_DESK_WORDS = 'pb_payai_desk/static/src/js/desk_words.js'
 _MATRIX = 'pb_approval_config/static/src/xml/matrix_room.xml'
 _MATRIX_JS = 'pb_approval_config/static/src/js/matrix_room.js'
 _SENTENCE_JS = 'pb_approval_config/static/src/js/sentence.js'
@@ -20,7 +21,7 @@ _MATRIX_PY = 'pb_approval_config/models/matrix_facade.py'
 MANIFESTS = {
     'approvals': {
         'model': 'biz.approval.request',
-        'templates': [_INBOX, _INBOX_JS, _DRAWER_JS],
+        'templates': [_INBOX, _INBOX_JS, _DRAWER_JS, _DESK_WORDS],
         'purpose': {
             'en': "Decide everything that is waiting for a sign-off, pay runs "
                   "included, each with the route it travels.",
@@ -525,6 +526,157 @@ MANIFESTS = {
                     'vi': "Một yêu cầu giữ nguyên lộ trình lúc nó được gửi đi. Nếu sau đó có "
                           "người đổi lộ trình trong Ma trận phê duyệt, các yêu cầu đang đi không "
                           "bị ảnh hưởng. Chỉ yêu cầu mới đi theo lộ trình mới.",
+                },
+            },
+            # PAYAI DESK P5 — the Desk's four controls (pb_payai_desk). No `anchor` and
+            # no `target`: they have their own short label, and owner decision D3 wants
+            # no card popping up on a row. They are read in the Fields list.
+            {
+                'key': 'desk_switch', 'derived': True,
+                'column': {'en': "PayAI Desk", 'vi': "PayAI Desk"},
+                'label_source': _DESK_WORDS,
+                'from': 'pb_payai_desk/static/src/js/desk_switch.js:toggle',
+                'how': {
+                    'en': "You turn this switch on or off in the top bar. Your choice is "
+                          "remembered.",
+                    'vi': "Bạn bật hoặc tắt công tắc này trên thanh trên cùng. Lựa chọn của "
+                          "bạn được ghi nhớ.",
+                },
+                'if_changed': {
+                    'en': "On: a round button shows on every row you can ask about. Off: the "
+                          "buttons go away. No record changes.",
+                    'vi': "Bật: mỗi dòng có thể hỏi sẽ có một nút tròn. Tắt: các nút biến "
+                          "mất. Không hồ sơ nào thay đổi.",
+                },
+                'plain': {
+                    'en': "PayAI Desk lets you point at one record and ask why. For example, "
+                          "why a request is still waiting.\n\nThe switch is only for you. It "
+                          "does not change the screen for anybody else. If you do not see "
+                          "it, your company does not use PayAI Desk.",
+                    'vi': "PayAI Desk cho phép bạn chỉ vào một hồ sơ và hỏi vì sao. Ví dụ, vì "
+                          "sao một yêu cầu vẫn đang chờ.\n\nCông tắc này chỉ dành cho bạn. "
+                          "Màn hình của người khác không thay đổi. Nếu bạn không thấy công "
+                          "tắc, công ty bạn chưa dùng PayAI Desk.",
+                },
+                'example': {
+                    'en': "Lan turns the switch on in the morning. Each request in her Inbox "
+                          "now has a round button. In the afternoon she turns it off, and "
+                          "the buttons are gone.",
+                    'vi': "Buổi sáng Lan bật công tắc. Mỗi yêu cầu trong Hộp thư của Lan giờ "
+                          "có một nút tròn. Buổi chiều Lan tắt đi, và các nút biến mất.",
+                },
+            },
+            {
+                'key': 'desk_row', 'derived': True,
+                'column': {'en': "Ask PayAI Desk", 'vi': "Hỏi PayAI Desk"},
+                'label_source': _DESK_WORDS,
+                'from': 'pb_payai_desk/static/src/js/desk_rows.js:_place',
+                'how': {
+                    'en': "This is the round button at the end of a row. It shows while the "
+                          "PayAI Desk switch is on.",
+                    'vi': "Đây là nút tròn ở cuối một dòng. Nút hiện khi công tắc PayAI Desk "
+                          "đang bật.",
+                },
+                'if_changed': {
+                    'en': "Pressing it opens PayAI about that row. It does not approve, send "
+                          "or change anything.",
+                    'vi': "Bấm nút này sẽ mở PayAI về dòng đó. Nút không duyệt, không gửi và "
+                          "không thay đổi gì.",
+                },
+                'plain': {
+                    'en': "Press it to ask about that one record. PayAI opens at the side and "
+                          "shows questions you can press.\n\nA small amber dot on the button "
+                          "means there is something to look at, for example a request that "
+                          "is stuck.",
+                    'vi': "Bấm nút này để hỏi về đúng hồ sơ đó. PayAI mở ở bên cạnh và đưa ra "
+                          "các câu hỏi bạn có thể bấm.\n\nMột chấm nhỏ màu hổ phách trên nút "
+                          "nghĩa là có điều cần xem, ví dụ một yêu cầu đang bị kẹt.",
+                },
+                'example': {
+                    'en': "A leave request has waited for four days. Lan presses its round "
+                          "button. PayAI offers the question Who is this waiting for?",
+                    'vi': "Một đơn nghỉ đã chờ bốn ngày. Lan bấm nút tròn của đơn đó. PayAI "
+                          "đưa ra câu hỏi Yêu cầu này đang chờ ai?",
+                },
+            },
+            {
+                'key': 'desk_looking', 'derived': True,
+                'column': {'en': "Looking at", 'vi': "Đang xem"},
+                'label_source': _DESK_WORDS,
+                'from': 'pb_payai_desk/static/src/js/desk_cards.js:lookHTML',
+                'how': {
+                    'en': "PayAI fills this card from the row you pressed, using only what "
+                          "you are allowed to see.",
+                    'vi': "PayAI điền thẻ này từ dòng bạn đã bấm, chỉ dùng những gì bạn được "
+                          "phép xem.",
+                },
+                'if_changed': {
+                    'en': "Press another row to ask about that one instead. Press the cross "
+                          "beside Asking about to go back to ordinary PayAI.",
+                    'vi': "Bấm một dòng khác để hỏi về dòng đó. Bấm dấu nhân cạnh Đang hỏi về "
+                          "để quay lại PayAI thông thường.",
+                },
+                'plain': {
+                    'en': "The first card you see in PayAI after you press the round button. "
+                          "It shows a small picture of the record, its name and a few "
+                          "facts.\n\nRead it first, so you know PayAI is looking at the "
+                          "right record. While this record is open, PayAI answers only about "
+                          "it.",
+                    'vi': "Thẻ đầu tiên bạn thấy trong PayAI sau khi bấm nút tròn. Thẻ có một "
+                          "ảnh nhỏ của hồ sơ, tên và vài thông tin.\n\nHãy đọc thẻ này "
+                          "trước để biết PayAI đang xem đúng hồ sơ. Khi hồ sơ này đang mở, "
+                          "PayAI chỉ trả lời về hồ sơ đó.",
+                },
+                'example': {
+                    'en': "Lan means to ask about Hoa's overtime, but the card says Minh's "
+                          "overtime. She presses the round button on Hoa's row, and the card "
+                          "changes.",
+                    'vi': "Lan muốn hỏi về giờ làm thêm của Hoa, nhưng thẻ ghi giờ làm thêm "
+                          "của Minh. Lan bấm nút tròn ở dòng của Hoa, và thẻ thay đổi.",
+                },
+            },
+            {
+                'key': 'desk_ticket', 'derived': True,
+                'column': {'en': "Raise a ticket", 'vi': "Gửi yêu cầu hỗ trợ"},
+                'label_source': _DESK_WORDS,
+                'from': 'pb_payai_desk/static/src/js/desk_cards.js:raiseHTML',
+                'how': {
+                    'en': "PayAI offers this button when it is not sure, when No is pressed, "
+                          "or when the support team has to make a change.",
+                    'vi': "PayAI đưa ra nút này khi chưa chắc, khi bạn bấm Chưa, hoặc khi đội "
+                          "hỗ trợ cần thay đổi.",
+                },
+                'if_changed': {
+                    'en': "It opens the Add Ticket form, already filled in. Nothing is sent "
+                          "until you press Create ticket.",
+                    'vi': "Nút này mở biểu mẫu Thêm yêu cầu đã điền sẵn. Chưa có gì được gửi "
+                          "cho đến khi bạn bấm Tạo yêu cầu.",
+                },
+                'plain': {
+                    'en': "A ticket is a message to the support team. Your question, PayAI's "
+                          "answer and two pictures are already in it.\n\nSet-up changes are "
+                          "made by the support team, so you do not have to look for the "
+                          "answer yourself. You read their reply in Helpdesk, under Tickets.",
+                    'vi': "Yêu cầu hỗ trợ là một tin nhắn gửi đội hỗ trợ. Câu hỏi của bạn, "
+                          "câu trả lời của PayAI và hai ảnh đã có sẵn trong đó.\n\nViệc "
+                          "thay đổi phần thiết lập do đội hỗ trợ làm, nên bạn không phải tự "
+                          "tìm câu trả lời. Bạn đọc trả lời của họ trong Helpdesk, ở mục Yêu "
+                          "cầu.",
+                },
+                'example': {
+                    'en': "PayAI tells Lan that a request is stuck and needs the support "
+                          "team. She presses Raise a ticket, blacks out a phone number in "
+                          "the picture, and presses Create ticket.",
+                    'vi': "PayAI cho Lan biết một yêu cầu đang bị kẹt và cần đội hỗ trợ. Lan "
+                          "bấm Gửi yêu cầu hỗ trợ, bôi đen một số điện thoại trong ảnh, rồi "
+                          "bấm Tạo yêu cầu.",
+                },
+                'note_kind': 'know',
+                'note': {
+                    'en': "Pictures are sent as you see them. Press Black out an area to hide "
+                          "a part, or Remove to leave a picture out.",
+                    'vi': "Ảnh được gửi đúng như bạn thấy. Bấm Bôi đen một vùng để che một "
+                          "phần, hoặc Bỏ để không gửi ảnh đó.",
                 },
             },
         ],

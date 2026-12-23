@@ -3,7 +3,7 @@
 
 <t t-name="pb_payai_desk.Switch">
     <div t-if="state.enabled" class="pdesk-sw">
-        <button type="button" role="switch" class="pdesk-pill" t-on-click="toggle"
+        <button type="button" role="switch" class="pdesk-pill" data-coach="desk-switch" t-on-click="toggle"
                 t-att-aria-checked="state.on ? 'true' : 'false'"
                 t-att-aria-label="say('desk')" t-att-title="say('switchTitle')">
             <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-crosshair"/></svg>

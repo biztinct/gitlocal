@@ -52,6 +52,13 @@ def questions(findings, limit=3):
     return out[:limit]
 
 
+def ready_made(findings, question):
+    """The finding whose own ready-made question was pressed, word for word."""
+    asked = (question or '').strip().casefold()
+    return next((f for f in verdicts(findings)
+                 if f['verdict']['question'].strip().casefold() == asked), None)
+
+
 def without_ai(findings, question):
     """A ready-made question names its own finding. Otherwise the only problem
     there is, when there is exactly one."""

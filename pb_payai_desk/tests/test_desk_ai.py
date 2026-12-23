@@ -9,6 +9,7 @@ from odoo.addons.biz_approval_workflow.tests.common import role_step
 
 from ..desk.answer import redact_question
 from .common import DeskCase, FakeProvider, manager_step
+from .test_desk_case import ASK_KEYS
 
 WHY = 'Why was Marta not asked?'
 
@@ -134,6 +135,50 @@ class TestDeskAI(DeskCase):
     def test_a_ready_made_question_needs_no_ai(self):
         answer = self.ask_desk(self.preparer, self.waiting(), 'Who is this waiting for?')
         self.assertIn('Bob Approver', answer['headline'])
+
+    def test_a_pressed_question_is_free_with_ai_on(self):
+        """Its own finding, no call, nothing counted, even with the AI ready."""
+        request = self.skipped_manager()
+        provider = FakeProvider()
+        with self.ai(provider, desk_hard_model='gpt-6-sol'):
+            used = self.desk(self.hr).rpc_status()['used']
+            setup = self.ask_desk(self.hr, request, 'Why was the manager not asked?')
+            info = self.ask_desk(self.hr, request, 'Who is this waiting for?')
+            self.assertEqual(self.desk(self.hr).rpc_status()['used'], used)
+        self.assertFalse(provider.calls)
+        self.assertEqual((setup['state'], setup['headline']), ('setup', SOFT))
+        self.assertEqual((info['state'], info['headline']),
+                         ('answer', 'This request is waiting for Bob Approver.'))
+        self.assertEqual((setup['used'], info['used']), (used, used))
+        self.assertFalse(self.model(self.hr))
+
+    def test_a_pressed_question_ignores_case_and_spaces(self):
+        request = self.skipped_manager()
+        provider = FakeProvider()
+        with self.ai(provider):
+            answer = self.ask_desk(self.hr, request,
+                                   '  WHY was   the Manager NOT asked?  ')
+        self.assertEqual((answer['state'], answer['headline'], answer['used']),
+                         ('setup', SOFT, 0))
+        self.assertFalse(provider.calls)
+
+    def test_a_typed_question_still_asks_the_ai_once(self):
+        request = self.skipped_manager()
+        provider = FakeProvider(reply('manager_no_login'))
+        with self.ai(provider):
+            answer = self.ask_desk(self.hr, request, 'why has nobody signed this off yet')
+        self.assertEqual((len(provider.calls), answer['used']), (1, 1))
+        self.assertEqual((answer['state'], answer['headline']), ('setup', SOFT))
+
+    def test_a_pressed_setup_question_keeps_the_contract(self):
+        """The soft sentence and nothing else: no facts, no fix."""
+        request = self.skipped_manager()
+        with self.ai(FakeProvider()):
+            answer = self.ask_desk(self.hr, request, 'Why was the manager not asked?')
+        self.assertEqual(set(answer), ASK_KEYS)
+        self.assertEqual((answer['state'], answer['headline']), ('setup', SOFT))
+        note = self.note(self.hr, answer['case_id'])
+        self.assertNothingOf(note, answer, self.desk(self.hr).rpc_case(answer['case_id']))
 
     def test_a_provider_that_fails(self):
         request = self.skipped_manager()

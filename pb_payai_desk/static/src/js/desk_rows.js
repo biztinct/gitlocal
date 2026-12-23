@@ -174,11 +174,11 @@ export class DeskRows {
         const spot = document.createElement("span");
         spot.className = "pdesk-spot";
         spot.dataset.payaiDesk = "1";
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "pdesk-btn";
+        // `data-coach`: the lesson "How do I ask PayAI about one record?" points here.
+        spot.innerHTML = `<button type="button" class="pdesk-btn" data-coach="desk-row">
+            <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-crosshair"/></svg></button>`;
+        const button = spot.firstElementChild;
         button.setAttribute("aria-label", this.deps.words("askRow"));
-        button.innerHTML = '<svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-crosshair"/></svg>';
         // The row itself opens on a click or Enter: those belong to the button now.
         const mine = (ev) => ev.stopPropagation();
         for (const name of ["mousedown", "pointerdown", "touchstart", "dblclick"]) {
@@ -199,7 +199,6 @@ export class DeskRows {
         button.addEventListener("focus", () => this._showTip(button));
         button.addEventListener("mouseleave", () => this._hideTip());
         button.addEventListener("blur", () => this._hideTip());
-        spot.append(button);
         host.classList.add("pdesk-host");
         host.append(spot);
     }

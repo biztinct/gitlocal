@@ -2266,6 +2266,12 @@ msgstr "Hiển thị ở đâu"
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Set the API key, model and limits for OpenAI or another provider."
+msgstr "Đặt khóa API, mô hình và giới hạn cho OpenAI hoặc nhà cung cấp khác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Which AI service does PayAI use?"
 msgstr "PayAI dùng dịch vụ AI nào?"
 

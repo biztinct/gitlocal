@@ -263,6 +263,10 @@ class PayaiDesk(models.AbstractModel):
     @api.model
     def _match(self, settings, case, ctx, findings, question):
         """(finding | None, 'unsure' | 'other' when None, model name, limit_hit)"""
+        # A ready-made question names its own finding: no AI call, no count.
+        pressed = A.ready_made(findings, question)
+        if pressed:
+            return pressed, '', '', False
         provider = self._provider(settings) if A.verdicts(findings) and question else None
         limit_hit = False
         if provider:

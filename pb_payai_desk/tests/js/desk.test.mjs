@@ -440,6 +440,15 @@ check(!named.length, "… and none of it names a settings screen", named.map(([k
 check([...known].filter((k) => !guard.LESSONS.has(k)).every((k) => judge(lesson(k)).refuse), "every other lesson is held back, a new one too");
 check(judge(lesson("approve", { try: "sc_matrix", watch: "sc_access", show_me: ["am-table", "ai-approve"], guide_door: true })).turn.answer.show_me.join() === "ai-approve"
       && !judge(lesson("approve", { try: "sc_matrix" })).turn.answer.try, "a Practise or Show me inside settings goes");
+const own = judge(lesson("askdesk")).turn.answer;
+const steps = own.blocks.find((b) => b.kind === "steps").steps;
+check(steps.length === 7 && steps[0].anchor === "desk-switch" && steps[1].anchor === "desk-row" && steps[6].anchor === "helpdesk-menu"
+      && own.show_me.join() === "desk-switch,desk-row" && own.blocks.map((b) => b.kind).join() === "p,steps,eg,warn,source",
+      "the Desk's own lesson: every step and Show me stays, only the line that names set-up goes", own.blocks.map((b) => b.kind).join());
+check(lesson("askdesk").answer.blocks.some((b) => b.kind === "ok" && b.body.en.startsWith("Set-up changes are made by the support team.") && b.body.vi.includes("đội hỗ trợ làm")),
+      "… and with no record open it says who makes set-up changes");
+check(judge(lesson("sendticket")).turn && !guard.LESSONS.has("desksettings") && judge(lesson("desksettings")).refuse,
+      "sending a ticket is everyday work; turning the Desk on for a company is not");
 const screen = (key) => judge({ kind: "guide", answer: { matched: true, key: `screen:${key}`, source_kind: "screen", blocks: [{ kind: "p", body: "What waits for you." }] } });
 check(screen("matrix").refuse && screen("approvals").turn, "Explain this screen: a settings screen is held back, the inbox is not");
 check(judge({ kind: "practice", practice: { key: "sc_leavesetup" } }).refuse && judge({ kind: "practice", practice: { key: "sc_payrun" } }).turn, "practice: everyday only");

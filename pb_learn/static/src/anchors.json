@@ -2750,6 +2750,29 @@
       "screen": "employees",
       "file": "pb_employee_vault/static/src/xml/employee_360.xml",
       "desc": "Unverify button in the employee panel."
+    },
+    "desk-switch": {
+      "screen": [
+        "approvals",
+        "wftimeoff"
+      ],
+      "shared": true,
+      "file": "pb_payai_desk/static/src/xml/desk.xml",
+      "desc": "The PayAI Desk switch in the top bar, next to Helpdesk. Off until the person turns it on."
+    },
+    "desk-row": {
+      "screen": [
+        "approvals",
+        "wftimeoff"
+      ],
+      "shared": true,
+      "file": "pb_payai_desk/static/src/js/desk_rows.js",
+      "desc": "The round button on a row, drawn while PayAI Desk is on: ask PayAI about this record."
+    },
+    "helpdesk-menu": {
+      "screen": "hub_home",
+      "file": "pb_helpdesk/static/src/launcher.js",
+      "desc": "The Helpdesk button in the top bar: Add Ticket, and Tickets, where the replies are."
     }
   },
   "pattern": {
@@ -2952,7 +2975,10 @@
       "pb_doc_studio_me/static/src/xml/cert_studio.xml",
       "pb_doc_contracts/static/src/xml/contract_doc.xml",
       "pb_leave_setup/static/src/xml/leave_set_up.xml",
-      "pb_leave_setup/static/src/xml/leave_setup.xml"
+      "pb_leave_setup/static/src/xml/leave_setup.xml",
+      "pb_payai_desk/static/src/xml/desk.xml",
+      "pb_payai_desk/static/src/js/desk_rows.js",
+      "pb_helpdesk/static/src/launcher.js"
     ],
     "replica": [
       "pb_learn/static/src/engine/screens.js",

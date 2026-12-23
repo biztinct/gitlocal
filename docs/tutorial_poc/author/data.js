@@ -1049,7 +1049,7 @@ const I18N = {
     honestAsk: "Hãy hỏi tôi về màn hình này, cách làm một việc, hoặc số liệu lương của bạn.",
     honestGuide: "Hãy hỏi tôi bất cứ phần nào trên màn hình này hoạt động ra sao.",
     askAny: "Đặt câu hỏi, hoặc bảo tôi cần làm gì…",
-    askAnyNoAct: "Hỏi về màn hình này hoặc số liệu lương của bạn…",
+    askAnyNoAct: "Hỏi về màn hình hoặc số liệu lương…",
     send: "Gửi",
     close: "Đóng",
     more: "Thêm",
@@ -4783,14 +4783,15 @@ const LESSONS = {
         look: B("The Screen guide button at the top of PayAI says what the screen is for.",
                 "Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."),
         /* PAYAI CALM P2 — one sentence teaching the Screen guide button. */
-        means: B("The guide explains the screen you opened it from. It can help you read a label or find a lesson about that screen.",
-                "Hướng dẫn giải thích màn hình bạn vừa mở. Bạn có thể dùng hướng dẫn để hiểu một nhãn hoặc tìm bài học về màn hình đó."),
+        /* PAYAI DESK P1/P5 — the calmer card: one line, what you can do, three folds. */
+        means: B("The guide starts with one line about the screen. What you can do here comes next. Press Lesson, Fields or Where this fits to open more.",
+                "Hướng dẫn bắt đầu bằng một câu về màn hình. Tiếp theo là Bạn làm được gì ở đây. Bấm Bài học, Các trường hoặc Nằm ở đâu để mở thêm."),
         affects: B("You can read the explanation before deciding whether you need to open another page.",
                 "Bạn có thể đọc giải thích rồi quyết định có cần chuyển sang trang khác hay không."),
         tip: B("Name the number or button you are asking about so the question is clear.",
                 "Bạn nêu tên con số hoặc nút đang thắc mắc để câu hỏi rõ ràng."),
-        eg: B("Home shows People paid as 40. Open the guide and look for People paid to see why a second payslip can leave the count at 40.",
-                "Trang chủ hiện 40 người được trả lương. Bạn mở hướng dẫn và tìm mục Số người được trả lương để xem vì sao có thêm phiếu lương mà số người vẫn có thể là 40."),
+        eg: B("Home shows People paid as 40. Open the guide, press Fields and find People paid. It says why a second payslip can leave the count at 40.",
+                "Trang chủ hiện 40 người được trả lương. Bạn mở hướng dẫn, bấm Các trường rồi tìm Số người được trả lương. Ở đó giải thích vì sao có thêm phiếu lương mà số người vẫn có thể là 40."),
       },
       {
         screen: "dashboard", anchor: "", requires: "payai_prepare",
@@ -10869,7 +10870,7 @@ const SCREEN_CTX = {
              "Hộp phê duyệt duy nhất: mọi thứ đang chờ quyết định, kể cả đợt lương, mỗi yêu cầu kèm lộ trình nó đi qua."),
     next: B("Open My turn. For a pay run, read the facts it was sent in with and open a few payslips before you decide. To have something fixed, send it back with a note; turning it down cancels the run.",
             "Hãy mở Đến lượt tôi. Với một đợt lương, hãy đọc các dữ kiện nó mang theo lúc gửi và mở vài phiếu lương trước khi quyết định. Muốn được sửa, hãy trả lại kèm ghi chú; từ chối sẽ huỷ đợt lương."),
-    chips: ["approve", "sentbackvsturneddown", "rejectright", "stuckwaiting", "howmanyslips"],
+    chips: ["approve", "sentbackvsturneddown", "rejectright", "askdesk", "stuckwaiting"],
   },
 
   employees: {
@@ -11810,8 +11811,8 @@ const SCREEN_CTX = {
          to a step that is not there. */
       tabs: {
         company: [B("Company", "Công ty"),
-                  B("Your company, AI providers and Group (and Companies & Tenants, for platform administrators).",
-                    "Công ty của bạn, Nhà cung cấp AI và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng).")],
+                  B("Your company, AI providers (PayAI Desk is turned on here) and Group (and Companies & Tenants, for platform administrators).",
+                    "Công ty của bạn, Nhà cung cấp AI (nơi bật PayAI Desk) và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng).")],
         access: [B("Access", "Truy cập"),
                  B("Access & delegation, Navigation and Vendors: who can open what.",
                    "Quyền truy cập & bàn giao, Điều hướng và Nhà cung cấp: ai được mở những gì.")],
@@ -13728,6 +13729,97 @@ const QA = [
                       "Chỉ nhân sự mới thay đổi được sơ đồ; những người khác chỉ xem. Mọi thay đổi đều được ghi trên hồ sơ nhân viên, ở thẻ Lịch sử.") },
       { k: "src", v: B("The manager on each employee record, as People › Org chart draws it.",
                        "Quản lý ghi trên hồ sơ của từng nhân viên, như Con người › Sơ đồ tổ chức vẽ ra.") },
+    ],
+  },
+
+  /* PAYAI DESK P5 — the Desk's everyday lesson. Owner rule D7: it never tells how a
+     set-up problem is solved, only who solves it. The Desk may show this lesson while
+     a record is open (desk_guard.js LESSONS): it leaves out every block that names
+     set-up, so the steps must stand without the `ok` block. */
+  {
+    id: "askdesk", screens: ["approvals", "wftimeoff", "hub_home", "hub_workforce"],
+    label: B("How do I ask PayAI about one record?", "Làm sao để hỏi PayAI về một hồ sơ?"),
+    match: ["ask payai about one record", "ask payai about this record", "ask about one record", "ask about a row",
+            "what is payai desk", "how do i use payai desk", "how does payai desk work", "what is the round button",
+            "round button on a row", "raise a ticket from payai",
+            "hỏi payai về hồ sơ", "hoi payai ve ho so", "payai desk là gì", "payai desk la gi",
+            "cách dùng payai desk", "cach dung payai desk", "nút tròn trên dòng", "nut tron tren dong"],
+    showMe: ["desk-switch", "desk-row"],
+    blocks: [
+      { k: "p", v: B("Use <b>PayAI Desk</b>. You point at one record, such as a request in your Inbox, and ask why. PayAI reads only what you are allowed to see. It changes nothing.",
+                     "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ, ví dụ một yêu cầu trong Hộp thư, và hỏi vì sao. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả.") },
+      { k: "steps", v: [
+        { t: B("Turn on the PayAI Desk switch in the top bar, next to Helpdesk", "Bật công tắc PayAI Desk trên thanh trên cùng, cạnh Helpdesk"), a: "desk-switch" },
+        { t: B("Press the round button at the end of a row", "Bấm nút tròn ở cuối một dòng"), a: "desk-row" },
+        { t: B("Under Looking at, check that it is the right record", "Ở mục Đang xem, kiểm tra xem đã đúng hồ sơ chưa"), a: "" },
+        { t: B("Press a question, or type your own. Then read the answer", "Bấm một câu hỏi, hoặc tự nhập câu hỏi. Sau đó đọc câu trả lời"), a: "" },
+        { t: B("If PayAI says the support team must make a change, press Raise a ticket", "Nếu PayAI nói đội hỗ trợ cần thay đổi, hãy bấm Gửi yêu cầu hỗ trợ"), a: "" },
+        { t: B("Look at the pictures. Press Black out an area and drag over anything you do not want to share", "Xem lại các ảnh. Bấm Bôi đen một vùng rồi kéo qua những gì bạn không muốn chia sẻ"), a: "" },
+        { t: B("Press Create ticket. The reply will be in Helpdesk, under Tickets", "Bấm Tạo yêu cầu. Câu trả lời sẽ có trong Helpdesk, ở mục Yêu cầu"), a: "helpdesk-menu" },
+      ] },
+      { k: "eg", v: B("Lan sees a leave request that is still waiting. She presses its round button, then Who is this waiting for? PayAI answers: This request is waiting for Minh.",
+                      "Lan thấy một đơn nghỉ vẫn đang chờ. Lan bấm nút tròn của đơn đó, rồi bấm Yêu cầu này đang chờ ai? PayAI trả lời: Yêu cầu này đang chờ Minh.") },
+      { k: "ok", v: B("Set-up changes are made by the support team. PayAI tells you the reason and offers a ticket. You do not have to find or change anything yourself.",
+                      "Việc thay đổi phần thiết lập do đội hỗ trợ làm. PayAI cho bạn biết lý do và đề nghị gửi yêu cầu hỗ trợ. Bạn không phải tự tìm hay tự thay đổi gì.") },
+      { k: "warn", v: B("Pictures are sent as you see them. If you do not want to send one, press Remove.",
+                        "Ảnh được gửi đúng như bạn thấy. Nếu không muốn gửi ảnh nào, hãy bấm Bỏ.") },
+      { k: "src", v: B("The PayAI Desk switch, its cards in PayAI, and the Add Ticket form.",
+                       "Công tắc PayAI Desk, các thẻ của nó trong PayAI, và biểu mẫu Thêm yêu cầu.") },
+    ],
+  },
+  {
+    id: "sendticket", screens: ["approvals", "wftimeoff", "hub_home", "hub_workforce"],
+    label: B("How do I send a ticket with pictures?", "Làm sao để gửi yêu cầu hỗ trợ kèm ảnh?"),
+    match: ["send a ticket", "add a ticket", "add ticket", "create a ticket", "how do i raise a ticket", "contact support",
+            "report a problem", "black out an area", "hide something in a picture", "blur a picture",
+            "gửi yêu cầu hỗ trợ", "gui yeu cau ho tro", "tạo yêu cầu hỗ trợ", "liên hệ hỗ trợ", "lien he ho tro",
+            "báo lỗi", "bôi đen một vùng", "boi den mot vung"],
+    showMe: ["helpdesk-menu"],
+    blocks: [
+      { k: "p", v: B("Use <b>Add Ticket</b> in the Helpdesk menu. You can send up to 4 pictures with a new ticket.",
+                     "Dùng <b>Thêm yêu cầu</b> trong trình đơn Helpdesk. Bạn có thể gửi tối đa 4 ảnh với một yêu cầu mới.") },
+      { k: "steps", v: [
+        { t: B("Open the screen with the problem. Press Helpdesk, then Add Ticket", "Mở màn hình đang gặp vấn đề. Bấm Helpdesk, rồi Thêm yêu cầu"), a: "helpdesk-menu" },
+        { t: B("Write what you tried and what happened", "Viết bạn đã làm gì và điều gì đã xảy ra"), a: "" },
+        { t: B("Press Take screenshot or Upload image, or paste a picture", "Bấm Chụp màn hình hoặc Tải ảnh lên, hoặc dán một ảnh"), a: "" },
+        { t: B("Press Black out an area. Drag over what you do not want to share, then press Done", "Bấm Bôi đen một vùng. Kéo qua những gì bạn không muốn chia sẻ, rồi bấm Xong"), a: "" },
+        { t: B("Press Create ticket", "Bấm Tạo yêu cầu"), a: "" },
+      ] },
+      { k: "eg", v: B("Hoa sends a picture of a payslip. The bank account number is on it. She blacks out the number first, so support sees the payslip without it.",
+                      "Hoa gửi ảnh một phiếu lương. Trên ảnh có số tài khoản ngân hàng. Hoa bôi đen số đó trước, nên đội hỗ trợ thấy phiếu lương mà không thấy số tài khoản.") },
+      { k: "ok", v: B("A ticket from PayAI Desk is already filled in. You can press Remove on What PayAI Desk found, or Put back to add it again. Leave it in if you can. It helps support.",
+                      "Yêu cầu gửi từ PayAI Desk đã được điền sẵn. Bạn có thể bấm Bỏ ở phần PayAI Desk đã tìm thấy gì, hoặc Thêm lại để đưa vào lại. Nếu được, hãy giữ phần này. Nó giúp đội hỗ trợ.") },
+      { k: "src", v: B("The Helpdesk menu and its Add Ticket form.",
+                       "Trình đơn Helpdesk và biểu mẫu Thêm yêu cầu.") },
+    ],
+  },
+  /* For administrators, about the Desk's own switch and limit. Never on the Desk's
+     list: it names a settings screen. */
+  {
+    id: "desksettings", screens: ["hub_settings"],
+    label: B("How do I turn on PayAI Desk for my company?", "Làm sao để bật PayAI Desk cho công ty tôi?"),
+    match: ["turn on payai desk for my company", "turn off payai desk for my company", "payai desk settings", "payai desk limit",
+            "questions per person per month", "everyday model", "model for hard questions",
+            "bật payai desk cho công ty", "bat payai desk cho cong ty", "cài đặt payai desk", "cai dat payai desk",
+            "giới hạn payai desk", "gioi han payai desk"],
+    blocks: [
+      { k: "p", v: B("An administrator does this in Settings › <b>AI providers</b>. Each company has its own choice.",
+                     "Quản trị viên làm việc này ở Cài đặt › <b>Nhà cung cấp AI</b>. Mỗi công ty có lựa chọn riêng.") },
+      { k: "steps", v: [
+        { t: B("Open Settings, then AI providers", "Mở Cài đặt, rồi Nhà cung cấp AI"), a: "" },
+        { t: B("Under AI Insights, press Edit settings. If there is no key yet, the button says Set up", "Ở mục Thông tin chi tiết về AI, bấm Sửa cài đặt. Nếu chưa có khóa, nút ghi Thiết lập"), a: "" },
+        { t: B("Under PayAI Desk, turn on Use PayAI Desk", "Ở phần PayAI Desk, bật Dùng PayAI Desk"), a: "" },
+        { t: B("Choose the Everyday model. It answers most questions, so a low-cost one is enough", "Chọn Mô hình dùng hằng ngày. Nó trả lời phần lớn câu hỏi, nên loại chi phí thấp là đủ"), a: "" },
+        { t: B("Choose the Model for hard questions. It is used only when the everyday model is not sure", "Chọn Mô hình cho câu hỏi khó. Nó chỉ được dùng khi mô hình hằng ngày chưa chắc"), a: "" },
+        { t: B("Set Questions per person per month. 0 means no limit", "Đặt Số câu hỏi mỗi người mỗi tháng. 0 là không giới hạn"), a: "" },
+        { t: B("Press Save settings", "Bấm Lưu cài đặt"), a: "" },
+      ] },
+      { k: "eg", v: B("The number is 100. Hoa has asked 100 questions this month. PayAI Desk still answers her from its ready-made checks. It uses AI for her again next month.",
+                      "Con số là 100. Tháng này Hoa đã hỏi 100 câu. PayAI Desk vẫn trả lời Hoa bằng các bước kiểm tra có sẵn. Sang tháng sau PayAI Desk lại dùng AI cho Hoa.") },
+      { k: "ok", v: B("After it is on, each person still turns on their own switch in the top bar.",
+                      "Sau khi bật, mỗi người vẫn tự bật công tắc của mình trên thanh trên cùng.") },
+      { k: "src", v: B("Settings › AI providers, the PayAI Desk part.",
+                       "Cài đặt › Nhà cung cấp AI, phần PayAI Desk.") },
     ],
   },
 ];

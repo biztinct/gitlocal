@@ -20,6 +20,7 @@ import re
 NON_PROSE = ('retired_labels',)
 ODOO_RE = re.compile(r'odoo', re.IGNORECASE)
 TAG_RE = re.compile(r'<[^>]+>')
+WORD_PAIR = re.compile(r'\{\s*en:\s*"([^"]+)",\s*vi:\s*"([^"]+)"')
 
 #: PLAINWORDS P1 (S1) — the plain-help keys a manifest field may carry. Each
 #: one, when present, is a `{en, vi}` pair with BOTH languages written (a plain
@@ -338,7 +339,14 @@ def check_files(screen_key, man, read, content, anchors, po_for):
     tpl_raw = raw_text('\n'.join(tpl_text.values()))
     tpl_modules = sorted({rel.split('/', 1)[0] for rel in templates})
 
+    # PAYAI DESK P5: a script may hold its words as `{ en: "…", vi: "…" }` pairs
+    # (they follow the drawer's own language switch, so they are in no .po file).
+    word_pairs = {norm(en): norm(vi) for rel, src in tpl_text.items() if rel.endswith('.js')
+                  for en, vi in WORD_PAIR.findall(src)}
+
     def vi_on_screen(english, label_source=None):
+        if label_source and label_source.endswith('.js') and norm(english) in word_pairs:
+            return word_pairs[norm(english)]
         for module in ([label_source.split('/')[0]] if label_source else tpl_modules):
             hit = po_lookup(po_for(module), english)
             if hit:
@@ -558,6 +566,8 @@ def replica_region(src, screen_key):
 #: list is the decision, written down; a column missing for any other reason
 #: fails. (Generating the replicas from the screen definitions is P5.)
 REPLICA_ABSENT = {
+    'approvals': dict.fromkeys(('PayAI Desk', 'Ask PayAI Desk', 'Looking at', 'Raise a ticket'),
+                               'PayAI Desk works on real records only; the practice inbox has none'),
     'contracts': dict.fromkeys(('Terms', 'Components', 'History', 'Agreement details'),
                               'The Contracts practice board lists contracts. The employee lesson opens the separate contract panel.'),
     'results': dict.fromkeys(('Status', 'Year', 'Period'),

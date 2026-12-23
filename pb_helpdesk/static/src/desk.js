@@ -32,7 +32,7 @@ const VI = {
   'Choose a ticket to add a reply instead of opening a new one.': 'Chọn một yêu cầu để thêm trả lời thay vì tạo yêu cầu mới.',
   'What PayAI Desk found': 'PayAI Desk đã tìm thấy gì',
   'PayAI Desk found': 'PayAI Desk đã tìm thấy',
-  'Record': 'Bản ghi',
+  'Record': 'Hồ sơ',
   'Found': 'Kết quả',
   'Already tried': 'Đã thử',
   'No clear reason yet.': 'Chưa có lý do rõ ràng.',
