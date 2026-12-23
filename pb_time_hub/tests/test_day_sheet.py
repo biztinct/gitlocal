@@ -41,6 +41,10 @@ class TestDaySheet(TransactionCase):
         cls.day_p = emp('S3 Day Person', 'Asia/Ho_Chi_Minh')
         cls.night_p = emp('S3 Night Person', 'Asia/Ho_Chi_Minh')
         cls.far_p = emp('S3 Sydney Person', 'Australia/Sydney')
+        # A configured company may assign its only attendance policy to
+        # every new hire. This fixture exercises the personal-zone fallback.
+        if 'pb_attendance_policy_id' in cls.far_p._fields:
+            cls.far_p.pb_attendance_policy_id = False
         cls.none_p = emp('S3 No Clock Person', 'Asia/Ho_Chi_Minh')
         Att = cls.env['hr.attendance']
         # 07:30 AM – 04:30 PM in Ho Chi Minh City (UTC+7)
@@ -220,7 +224,7 @@ class TestDaySheet(TransactionCase):
 
     # ------------------------------------------------------------ the one zone rule
     def test_zone_rule_everywhere(self):
-        """Person's zone first; the work schedule's zone and the viewer's zone
+        """Without a policy, the person's zone comes first; the work schedule's zone and the viewer's zone
         (London here) never win over it."""
         self.company.resource_calendar_id.tz = 'Asia/Jakarta'
         Att = self.env['hr.attendance']
