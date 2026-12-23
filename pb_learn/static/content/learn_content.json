@@ -37217,7 +37217,7 @@
               "lines": [],
               "look": {
                 "en": "On the validation step, check the figures and read the final button. Its wording depends on the approval route for this batch.",
-                "vi": "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình duyệt áp dụng cho đợt nhập này."
+                "vi": "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình phê duyệt áp dụng cho đợt nhập này."
               },
               "means": {
                 "en": "Some imports can be processed straight away. Others need someone to approve them. When the import is waiting, the result shows that approval is pending.",
@@ -38885,7 +38885,7 @@
               },
               "means": {
                 "en": "The system checks the changes. Pay changes can go for approval when a route is in place. A change waiting for approval still needs a decision.",
-                "vi": "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."
+                "vi": "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình phê duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -47065,5 +47065,5 @@
       }
     }
   ],
-  "version": "cd3f62e7a363"
+  "version": "76f2cc2841de"
 }
