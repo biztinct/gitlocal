@@ -49,6 +49,10 @@ class PbTimeLate(models.Model):
                              string='Compared with')
     expected_at = fields.Datetime(string='Expected')
     actual_at = fields.Datetime(string='Punched')
+    # ATTREVIEW V4-A: decided on a day with approved part-day time off, so the
+    # row stays on the Close after the week is signed off.
+    from_day_result = fields.Boolean(string='Minutes from the saved day',
+                                     readonly=True)
     note = fields.Char(string='Note')
     decided_by_id = fields.Many2one('res.users', string='Decided by',
                                     readonly=True)
@@ -134,6 +138,7 @@ class PbTimeLate(models.Model):
             'note': note or False,
             'expected_at': row.get('expected_at') or False,
             'actual_at': row.get('actual_at') or False,
+            'from_day_result': bool(row.get('from_day_result')),
             'decided_by_id': self.env.uid,
             'decided_on': fields.Datetime.now(),
         }

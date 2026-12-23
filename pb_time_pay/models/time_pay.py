@@ -21,6 +21,15 @@ A day with neither is a rest day: everything worked is overtime, and nobody can
 be late for it. A company public holiday (a company closure, finding 4) is the
 same, and its overtime is public-holiday overtime.
 
+WHEN PART OF THE DAY IS APPROVED TIME OFF (ATTREVIEW V4-A)
+---------------------------------------------------------
+There is no lateness row, except when the time off covers the start of the
+shift: lateness is then the one the attendance rules saved with the shift, the
+figure the clock pay facts use, counted from the end of that time off
+(`_saved_late`). It is read, never worked out here. The saved result must still
+fit the approved time off, and a day of a week that is signed off or locked
+gains no row, unless it was decided while the week was open.
+
 WHICH PUNCHES COUNT
 -------------------
 Real ones: the clock machine, the employee's own clock-in page, a correction or
@@ -88,6 +97,10 @@ DAY_KINDS = ('holiday', 'weekend', 'weekday')
 #: Who may DECIDE on the Close (accept, dismiss, confirm, excuse) — the same
 #: people who may waive a Close flag (`pb.close.review._pb_can_review`).
 _DECIDE_GATE = 'pb.close.review'
+
+
+class _HoursMemo(dict):
+    """Working hours already read in one `_saved_late` call."""
 
 
 def _quarter_down(hours):
@@ -266,12 +279,125 @@ class PbTimePay(models.AbstractModel):
             if cur is None:
                 out[key] = {'basis': 'shift', 'start': shift.start_datetime,
                             'end': shift.end_datetime,
-                            'hours': shift.planned_hours or 0.0}
+                            'hours': shift.planned_hours or 0.0,
+                            'shifts': shift}
             else:
                 cur['start'] = min(cur['start'], shift.start_datetime)
                 cur['end'] = max(cur['end'], shift.end_datetime)
                 cur['hours'] += shift.planned_hours or 0.0
+                cur['shifts'] |= shift
         return out
+
+    @api.model
+    def _saved_late(self, windows, leave_parts):
+        """{(emp_id, local date): {'minutes', 'due', 'arrived'}} — the saved
+        lateness of the days whose start was moved by approved part-day time
+        off (ATTREVIEW V4-A).
+
+        Only a result that fits the time off as it is approved NOW counts: the
+        end of the leave it saved must be the one the leave gives today, by
+        the attendance rules' own helpers. Time off that does not move the
+        start gives no row: the gap before the clock-in may be the time off. A day of a signed-off or locked week
+        is left as it was, unless its minutes were decided from the saved
+        result while it was open. Everything is read in batches: the number of
+        queries does not depend on the number of days."""
+        if 'pb_policy_proof' not in self.env['hr.attendance']._fields:
+            return {}
+        shifts = self.env['hr.shift.planning'].sudo().union(*[
+            w['shifts'] for (emp_id, day), w in windows.items()
+            if (emp_id, day.isoformat()) in leave_parts])
+        shifts = shifts.filtered(
+            lambda s: s.pb_attendance_id.pb_policy_proof
+            and s.pb_attendance_id.pb_policy_proof == s.pb_calculation_json)
+        shifts -= self._closed_shifts(shifts)
+        if not shifts:
+            return {}
+        emps = shifts.employee_id
+        first, last = min(shifts.mapped('date')), max(shifts.mapped('date'))
+        holidays = self.env['pb.clock.payroll'].sudo()._holidays(emps, first, last)
+        leaves = self.env['hr.leave'].sudo().with_context(
+            pb_time_pay_hours=_HoursMemo()).search([
+                ('employee_id', 'in', emps.ids), ('state', '=', 'validate'),
+                ('request_date_from', '<=', last), ('request_date_to', '>=', first)])
+        work_rules = self.env['pb.work.rules'].sudo().search([
+            ('company_id', 'in', shifts.company_id.ids), ('state', '=', 'active'),
+            ('date_from', '<=', last)], order='date_from desc, id desc')
+        by_emp = leaves.grouped(lambda lv: lv.employee_id.id)
+        out, seen = {}, set()
+        for shift in shifts.sorted(lambda s: (s.start_datetime, s.id)):
+            key = (shift.employee_id.id, shift.date)
+            if key in seen:
+                continue        # the day's lateness is its first shift's
+            seen.add(key)
+            mine = by_emp.get(key[0], leaves.browse()).filtered(
+                lambda lv, d=shift.date: lv.request_date_from <= d <= lv.request_date_to)
+            # A public holiday, or a whole day off: a clash, not lateness.
+            if shift.date in holidays.get(key[0], ()) \
+                    or shift._pb_leave_covers(mine, shift) \
+                    or any(shift._pb_whole_day_leave(lv) for lv in mine):
+                continue
+            saved = shift.pb_attendance_id._pb_policy_values()
+            in_force = work_rules.filtered(
+                lambda r, s=shift: r.company_id == s.company_id and r.date_from <= s.date)[:1]
+            fits, due = self._leave_fits(shift, mine, saved, in_force)
+            if fits:
+                out[key] = {
+                    'minutes': saved.get('late_minutes') or 0.0, 'due': due,
+                    'arrived': datetime.fromisoformat(saved['first']).astimezone(
+                        pytz.UTC).replace(tzinfo=None)}
+        return out
+
+    @api.model
+    def _leave_fits(self, shift, leaves, saved, work_rules):
+        """(did this time off move the start, exactly as the saved result has
+        it, the moment the person was due in naive UTC).
+        `hr.shift.planning._pb_leave_start_now` with the leaves and the work
+        rules of the day already read."""
+        from odoo.addons.pb_attendance_policy.work_rules_engine import extra_breaks
+        policy = shift.pb_policy_id
+        rule = policy.shift_ids.filtered(
+            lambda r: r.template_id == shift.shift_template_id)
+        if len(rule) != 1:
+            return False, False
+        zone = pytz.timezone(policy.tz)
+        start = pytz.UTC.localize(shift.start_datetime).astimezone(zone)
+        end = pytz.UTC.localize(shift.end_datetime).astimezone(zone)
+        breaks = [(start + timedelta(hours=at), start + timedelta(hours=at + hours))
+                  for at, hours in rule._break_offsets()]
+        breaks += extra_breaks(start, (work_rules.values or {}).get('overtime_breaks', []))
+        windows = shift._pb_leave_windows(
+            leaves, start, start + timedelta(hours=rule.normal_end_offset),
+            end, breaks)
+        if saved.get('afternoon_start'):
+            start = datetime.fromisoformat(saved['afternoon_start'])
+        due = shift._pb_leave_end(start, end, windows, breaks)
+        if due <= start or due.isoformat() != saved.get('leave_start'):
+            return False, False
+        # More time off between the moment due and the clock-in is not lateness.
+        arrived = datetime.fromisoformat(saved['first'])
+        if any(low < arrived and high > due for low, high in windows):
+            return False, False
+        return True, due.astimezone(pytz.UTC).replace(tzinfo=None)
+
+    @api.model
+    def _closed_shifts(self, shifts):
+        """The shifts in a signed-off week or on a locked day, less the days
+        whose minutes were decided from the saved result."""
+        if not shifts:
+            return shifts
+        frozen = self.env['pb.timesheet.freeze'].sudo().frozen_map(
+            [(s.employee_id.id, s.date) for s in shifts])
+        locked = self.env['pb.wf.lock']._locked_pairs(
+            shifts.employee_id.company_id.ids, shifts.mapped('date'))
+        closed = shifts.filtered(
+            lambda s: (s.employee_id.id, s.date) in frozen
+            or (s.employee_id.company_id.id, s.date) in locked)
+        if not closed:
+            return closed
+        decided = {(r.employee_id.id, r.date) for r in self.env['pb.time.late'].sudo().search([
+            ('employee_id', 'in', closed.employee_id.ids), ('kind', '=', 'late'),
+            ('from_day_result', '=', True), ('date', 'in', closed.mapped('date'))])}
+        return closed.filtered(lambda s: (s.employee_id.id, s.date) not in decided)
 
     @api.model
     def _hours_windows(self, emps, d_from, d_to):
@@ -393,6 +519,7 @@ class PbTimePay(models.AbstractModel):
             leave_parts = Engine._leave_parts(emps.ids, d_from, d_to)
         except Exception:                                   # noqa: BLE001
             leave_parts = {}
+        saved_late = self._saved_late(shifts, leave_parts)
         first_contract = Engine._first_contract_day(emps.ids)
         Rule = self.env['pb.attendance.rule']
         rules, configs, tz_cache = {}, {}, {}
@@ -423,7 +550,8 @@ class PbTimePay(models.AbstractModel):
                         or iso in leave_map.get(emp.id, ()):
                     continue
                 atts = punches.get((emp.id, cur)) or []
-                if not atts:
+                saved = saved_late.get((emp.id, cur))
+                if not atts and not saved:
                     continue
                 if any((a.pb_entry_source or '') in TYPED_SOURCES
                        for a in atts):
@@ -437,6 +565,12 @@ class PbTimePay(models.AbstractModel):
                 still_open = len(closed) != len(atts)
 
                 # ---------------------------------------------- lateness
+                if saved and not holiday and saved['minutes'] > g_in:
+                    late.append(dict(
+                        self._late_row(emp, cur, 'late', int(saved['minutes']),
+                                       dict(window, start=saved['due']),
+                                       saved['arrived']),
+                        from_day_result=True))
                 if window and not holiday \
                         and (emp.id, iso) not in leave_parts:
                     first_in = min(a.check_in for a in atts if a.check_in)
@@ -740,6 +874,8 @@ class PbTimePay(models.AbstractModel):
                 held=bool(row) and row.pay_state == 'held',
                 own=emp.id in own,
                 note=(row.note or '') if row else ''))
+            if r and r.get('from_day_result'):
+                late_rows[-1]['from_day_result'] = True
         # undecided = no decision yet, or the punches changed since it was made
         open_n = sum(1 for r in late_rows
                      if (r['state'] == 'open' and r['minutes'])
@@ -977,3 +1113,22 @@ class PbTimePay(models.AbstractModel):
                 results.append({'id': rec.id, 'ok': False,
                                 'error': str(exc)})
         return {'results': results}
+
+
+class ResourceCalendarAttendance(models.Model):
+    _inherit = 'resource.calendar.attendance'
+
+    @api.model
+    def _read_group(self, domain, groupby=(), aggregates=(), having=(),
+                    offset=0, limit=None, order=None):
+        """The hours of a half day are asked per day and always read the whole
+        calendar. `_saved_late` hands in a memo so each calendar is read once;
+        nobody else is affected, and a caller cannot send one."""
+        args = (domain, groupby, aggregates, having, offset, limit, order)
+        memo = self.env.context.get('pb_time_pay_hours')
+        if type(memo) is not _HoursMemo:
+            return super()._read_group(*args)
+        key = repr(args)
+        if key not in memo:
+            memo[key] = super()._read_group(*args)
+        return memo[key]

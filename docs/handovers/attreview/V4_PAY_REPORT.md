@@ -1,6 +1,7 @@
-# ATTREVIEW V4-A — report (whole days on a half-day kind; one lateness)
+# ATTREVIEW V4-A — report (whole days on a half-day kind; lateness in the weekly Close)
 
-Built and tested locally in `gitlocal-attreview3-pay` on top of 4582f6ab7. Not committed, pushed or released.
+Built and tested locally in `gitlocal-attreview3-pay` on top of 4582f6ab7. Part 1 is committed. Part 2 was rewritten after the
+independent check (Close only; `pb_attendance_flow` is not touched) and is not committed. Nothing is pushed or released.
 Brief: `V4_PAY_BRIEF.md`.
 
 ## 1. Half-day pay fault (`pb_attendance_policy/models/clock_payroll.py`)
@@ -32,48 +33,67 @@ Places that read `request_unit_half` or hard-code 0.5 for a half day:
 | `pb_time_pay` | none |
 | **`pb_time_hub/models/time_review_day.py:324`** | display only: a whole day on a half-day kind is called "part of the day". Not pay and not a 0.5, so reported, not changed. One-line fix: ask `_leave_partial_days(lv)` for that day |
 
-## 2. Lateness after approved time off
-Case: shift 08:00, morning off, afternoon starts 13:00, clock-in 13:20, saved result 20 minutes late, 1 hour deducted.
-| Place | Showed | Source | Now |
-|---|---|---|---|
-| Clock pay figures (`clock.late_minutes`, `clock.deduction_hours`) | 20 min, 1 h | saved result | same |
-| Weekly Close, late rows (`pb.time.pay._week`) | nothing | own sum from the shift start, skipped on any part-day leave | 20, expected 13:00, actual 13:20 |
-| Confirmed minutes (`pb.time.late`), the employee's late page, the late-minutes pay item | nothing to confirm | the Close row | 20 |
-| HR exception list (`_get_exceptions`) | nothing | shift start and the shift's own actual times | "Checked in 20 min after the approved time off ended." |
-| "Late this week" % (`_late_pct_week`) | not counted | `compliance_status` | counted |
-| Timesheets day sheet and grid, "to fix" counts, Insights | nothing | the exception list | follow the list (read in code, not opened on screen) |
+## 2. Lateness after approved time off, in the weekly Close (`pb_time_pay`)
+Owner decision 23 Dec: HR's exception list and the "late this week" % stay as they are. Only the Close changes, and only
+when approved time off MOVED THE START of the day: the end of the leave (`leave_start`) is set in the saved result and is
+the same as the leave approved now gives. Every other day is as on 4582f6ab7.
 
-- One reader, `pb.attendance.exception.engine._saved_lateness`, takes the figure from the saved result. The leave rule is
-  not copied. The company's grace minutes still apply to the list and the Close, as before.
-- Close, other part-day leave (afternoon off, 08:20 in): the saved 20 minutes now show too. Before: nothing.
-- A saved result that does not know the leave yet is not shown in the Close; it never says 320.
-- Night shift, leave until midnight, clock-in 00:20: the list said "No punch"; now 20 minutes late.
-- Closed periods: a day closed before the leave was approved keeps its result and gains no row. On a locked day the Close
-  adds no new row for afternoon or mid-day leave unless a decision already exists.
-- Vietnamese added for the one new sentence (that module has no Indonesian file).
+Shift 08:00–17:00, result saved by the attendance rules, week open:
+| Day | Close before | Close now |
+|---|---|---|
+| Morning off, in 13:20 | nothing | 20 min, expected 13:00, actual 13:20 |
+| Morning off, in within the minutes allowed | nothing | nothing |
+| Morning off, week waiting for approval or approved, or day locked | nothing | nothing |
+| Leave 09:00–12:00 or 08:05–12:00, in 13:00; leave 10:00–12:00, in 13:20 | nothing | nothing |
+| Leave 08:00–09:00 and 10:00–12:00, in 13:00 | nothing | nothing |
+| Afternoon off, in 08:20 | nothing | nothing (kept as before on purpose) |
+| No leave, in 08:20 | 20 min | 20 min (same row) |
+| Leave refused, cancelled or changed after the calculation | as before | as before, until the day is recalculated |
+| Whole day off taken in hours, or a payroll public holiday | nothing | nothing |
+
+- **Which result counts.** `_saved_late` reads the figure from the saved result; it is not worked out again. `_leave_fits`
+  says no when the leave does not move the start, when the saved `leave_start` is another one, and when more approved time
+  off lies between the moment the person was due and the clock-in (two leaves on one day: the saved 240 minutes would
+  contain approved time off).
+- **Closed weeks.** `_closed_shifts` leaves out weeks that are waiting or approved, and locked days.
+- **Decided minutes stay.** New stored field `pb.time.late.from_day_result` marks minutes decided from such a row while the
+  week was open. Without it the row would turn into "changed, 0" once the week is approved, and pay would lose the minutes.
+  **The release needs an upgrade of `pb_time_pay`** (new column; the manifest version is not changed here).
+- **Queries.** 1 to 10 part-leave days: 33 queries each time. To get there the calendar hours are memoised for the length of
+  one call (`ResourceCalendarAttendance._read_group`; a caller cannot switch it on).
+
+Good to know:
+- Minutes after a morning off that nobody decided before the week goes for approval leave the Close at that point.
+- **Old behaviour, left as it is:** minutes confirmed BEFORE a part-day leave was approved show as 0, "changed", and pressing
+  Confirm again removes them. This change does not make it more likely: afternoon leave gives the same row on the old and
+  the new Close (tested on both). After a morning off in an open week the row now offers the right minutes instead of 0,
+  and minutes confirmed from that row stay.
 
 ## 3. Found, not changed
-1. **Decision for the owner.** On days under the attendance rules the exception list never shows ordinary lateness: 08:20
-   without leave gives no row, because nothing fills the shift's own actual times. So the list now shows lateness after
-   leave but not ordinary lateness. Reading the saved result for every day would be a small change, but it would add many
-   "to fix" rows at once.
-2. `pb_today` (`_lateness`), and My team which uses it, count from the shift start: 320 minutes in this case (from the
-   code, not run). The day has no saved result yet at that moment, so it needs the rule itself.
-3. The day sheet of Timesheets draws the late mark from the shift start (`time_review_day.py:462`), so 20 minutes after
-   leave is drawn at 08:00–08:20. The number is right.
-4. The Close still counts an approved afternoon arrangement (no leave) from the shift start. Same kind of fault; left alone
-   because changing it would reopen decided minutes in locked weeks.
-5. People without attendance rules have no saved result. Their Close still shows no lateness on a part-day leave day.
+1. `pb_today` (`_lateness`), and My team which uses it, count from the shift start: 320 minutes for morning off, in 13:20
+   (from the code, not run).
+2. The day sheet of Timesheets draws the late mark from the shift start (`time_review_day.py:462`).
+3. The Close still counts an approved afternoon arrangement (no leave) from the shift start.
+4. People without attendance rules have no saved result. Their Close still shows no lateness on a part-day leave day.
+5. An afternoon off still hides a late morning: 08:20 shows 20 minutes without leave and nothing with it. Left on purpose.
 
 ## 4. Checks
 1. `py_compile`: OK.
-2. 28 new tests in `test_whole_day_half_kind.py` (13) and `test_lateness_everywhere.py` (15). Against the old code:
-   `13 failed, 2 error(s) of 28 tests`; against the new code all pass.
-3. Full suite, fresh databases, command of the brief:
-   - before (4582f6ab7): `1 failed, 1 error(s) of 408 tests`
-   - after: `1 failed, 1 error(s) of 436 tests`
-   - the same two: `TestAttendanceFlow` 07 and 08. `/pb_time_pay`: no failure before or after.
-   - `/pb_time_hub,/pb_close` (they read the exception list): before and after `0 failed, 0 error(s) of 193 tests`
-4. No "Odoo" in any added text a user can see.
+2. Tests: `test_whole_day_half_kind.py` (13, part 1) and `test_close_after_leave.py` (20, part 2). The 20 on the old Close:
+   `11 failed, 2 error(s) of 20 tests`. The tests that pass on both are the ones that must equal the old Close, among them
+   the leave that starts after the shift start, the afternoon off and the minutes confirmed before the leave.
+3. Old against new on a copy of the demo database, weeks of 16 Nov to 21 Dec 2026, 150 people, minutes allowed 15 and 0;
+   late rows, overtime suggestions, totals and the whole Close board written to a file:
+   - as it is: 2,600,292 bytes each, `diff | wc -l` = 0
+   - with 12 half-day leaves added (4 mornings, 8 afternoons; 6 in approved weeks): no difference at all. The 4 mornings
+     have 0 saved minutes late, so no row is right.
+4. Full suite, fresh databases, the five modules installed and tested (`pb_attendance_policy`, `pb_timeoff`,
+   `pb_me_attendance_review`, `pb_attendance_flow`, `pb_time_pay`):
+   - before (4582f6ab7): `2 failed, 12 error(s) of 696 tests`
+   - after: `2 failed, 12 error(s) of 729 tests` (33 more, all new, all pass)
+   - the same 14 fail before and after: `TestAttendanceFlow` 07 and 08, and 12 in `pb_timeoff` (`TestHolidayJourney` 1,
+     `TestLeaveRules` 6, `TestTimeoff2P5` 1, `TestWf2p6cSentBack` 4). The messages shown are about the test database: no
+     Vietnamese installed, no calendar for the United States, a field right on `hr.leave`, the "OdooBot" name.
+5. No "Odoo" in any added text a user can see. The one new label is not placed on a screen.
 
-Not checked: no browser walk, no server copy, no payslip computed from end to end. Test databases were dropped.
+Not checked: no browser walk, no server copy, no payslip computed from end to end.

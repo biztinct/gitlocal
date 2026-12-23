@@ -10,3 +10,4 @@ from . import test_zone_rule
 from . import test_part_day_leave
 # ATTREVIEW V4-A: whole days on a half-day kind; one lateness on every screen
 from . import test_whole_day_half_kind
+from . import test_close_after_leave
