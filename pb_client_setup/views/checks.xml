@@ -21,8 +21,15 @@
         <t t-call="pb_client_setup.journey"/>
         <main>
           <p t-if="error" role="alert" class="pbgs-hint pbgs-hint--err" t-out="error"/>
-          <p t-if="not summary" class="pbgs-hint">There are no areas to check in this plan.</p>
-          <t t-else="">
+          <t t-if="deferred" t-call="pb_client_setup.later_question">
+            <t t-set="entry" t-value="deferred"/>
+          </t>
+          <div t-if="ready" class="cs-controls">
+            <strong>Ready to go live</strong>
+            <a t-if="admin" class="pbgs-btn pbgs-btn--pri" t-att-href="'/bizapp/action-%s' % request.env.ref('pb_settings.action_pb_settings_hub').id">Settings</a>
+          </div>
+          <p t-if="not summary and not deferred" class="pbgs-hint">There are no areas to check in this plan.</p>
+          <t t-if="summary">
             <form method="post" class="cs-controls">
               <t t-call="pb_client_setup.check_hidden"/>
               <b>Check with:</b>
@@ -82,8 +89,6 @@
               <t t-call="pb_client_setup.check_hidden"/>
               <p t-if="page['signed']" role="status" t-out="page['status']"/>
               <button t-else="" name="action" value="sign" class="pbgs-btn pbgs-btn--pri" t-att-disabled="locked or bool(page['left']) or not page['signable']">Sign off <t t-out="page['name']"/></button>
-              <strong t-if="ready">Ready to go live</strong>
-              <a t-if="ready and admin" class="pbgs-btn pbgs-btn--pri" t-att-href="'/bizapp/action-%s' % request.env.ref('pb_settings.action_pb_settings_hub').id">Settings</a>
             </form>
             <table t-if="mode=='past' and page['signable']">
               <thead><tr><th>Example</th><th>Before</th><th>With the new set-up</th><th>Why</th><th>Your call</th></tr></thead>

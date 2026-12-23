@@ -5,6 +5,7 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
+from .common import start_pay_scheme
 from ..models.packs import Shifts
 from ..models.setting_adapters import adapter_for
 
@@ -85,10 +86,13 @@ class TestQuestionPacks(TransactionCase):
             self.change('undo', answer)
 
     def scheme(self, name):
-        studio = self.service.env['pb.blueprint.studio']
-        result = studio.bp_start(dict(name=name, country_code='VN', cycle_type='regular',
-                                      template_key='blank', situations={}), 'guided-' + name.lower())
-        self.assertTrue(result.get('ok'), result)
+        start_pay_scheme(self.plan, name)
+
+    def prior_answer(self, pack, value):
+        # A confirmed answer can outlive the draft pay scheme.
+        return self.plan.env['pb.cs.answer'].create(dict(
+            plan_id=self.plan.id, question_id=pack.question.id, state='answered',
+            value=value, revision=1, answered_by=self.env.uid))
 
     def test_payday_rules_dates_and_single_draft(self):
         p = self.pack('py_02')
@@ -112,9 +116,22 @@ class TestQuestionPacks(TransactionCase):
         self.round_trip(p, fixed, dict(rule='second_last_working'), [('Payday', 'Last working day')])
         self.assertNotIn('No rule was given', str(self.plan._check_page('payroll')['rows']))
         self.scheme('Weekly')
+        self.assertIn(p.question, self.plan._question_scope(False))
         self.assertTrue(p.blocked(self.company))
         with self.assertRaises(UserError):
             p.apply(fixed, self.company)
+
+    def test_unanswered_payday_stays_available_without_a_draft_after_activation(self):
+        pack = self.pack('py_02')
+        self.scheme('Monthly')
+        from odoo.addons.pb_hr_payroll_formula.models.scheme_proposal import SCHEME_APPLY_KEY, SCHEME_APPLY_TOKEN
+        # The live scheme gate asks for approval; the test stands in for an approved change.
+        config = pack._schemes(self.company).config_id.with_context(**{SCHEME_APPLY_KEY: SCHEME_APPLY_TOKEN})
+        for transition in (config.action_activate, config.action_archive):
+            transition()
+            self.assertFalse(pack._schemes(self.company))
+            self.assertIn(pack.question, self.plan._question_scope(False))
+            self.assertIn('no draft pay scheme', pack.blocked(self.company))
 
     def test_shifts_match_create_and_preserve(self):
         p = self.pack('wf_01')
@@ -245,23 +262,280 @@ class TestQuestionPacks(TransactionCase):
         self.assertEqual(Path.search_count(domain), count)
         self.assertEqual(before, p.current(self.company, value))
 
+    def adoption_draft(self):
+        pack = self.pack('ap_27')
+        self.company._lp_unadopt()
+        if not self.company._lp_legacy_workflow():
+            self.env['hr.leave']._approval_seed_default(self.company)
+        annual, study = self.kinds()
+        value = route('payroll', scope=annual.ids, long_days=3)
+        return pack, annual, study, self.confirm(pack, value)
+
+    def test_adoption_preview_tick_batch_example_and_undo(self):
+        pack, annual, study, answer = self.adoption_draft()
+        studio = self.service.env[pack.model]
+        studio.set_extras(dict(long_on=False, long_days=17))
+        route_before = self.company._lp_legacy_workflow().published_version_id
+        before = pack._main_ids(self.company, dict(scope=[annual.id, study.id]))
+        employee = self.env['hr.employee'].create(dict(name='Example colleague', company_id=self.company.id))
+        preview = studio.adoption_preview()
+        stamp = pack._path_stamp(self.company)
+        review = self.service.review_settings(check_id=answer.id)
+        row = review['rows'][0]
+        self.assertFalse(row['blocked'], row)
+        self.assertIn(('Approval paths', 'Turned on'), row['after_lines'])
+        warning, = row['confirmations']
+        self.assertEqual(warning['message'].splitlines(), [
+            'This also turns on Use approval paths for this company.', *preview['changes'], *preview['warnings']])
+        example = self.service.review_example(review['token'], answer.id, dict(
+            kind_id=annual.id, employee_id=employee.id, days=4))
+        self.assertIn('payroll', example['text'].lower())
+        batch = self.service.change_review(review['token'], 'update', value=[answer.id])
+        self.assertEqual(batch['batch_skipped'][0]['reason'], warning['message'])
+        refused = self.change('apply', answer)
+        self.assertEqual(refused['kind'], 'draft', refused)
+        self.assertIn('Tick the box', refused['issue'])
+        self.assertFalse(self.company.pb_lp_adopted)
+        self.assertEqual(pack._path_stamp(self.company), stamp)
+        saved = self.change('apply', answer, {'confirm': [warning['code']]})
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertTrue(self.company.pb_lp_adopted)
+        self.assertEqual(pack.current(self.company, answer.value), answer.value)
+        self.assertEqual(studio._ls_main(study, self.company).path_id.ready_key, 'hr')
+        created = studio._ls_main(annual, self.company).path_id
+        self.assertFalse(created.ready_key)
+        self.assertEqual(self.change('undo', answer)['kind'], 'draft')
+        self.assertFalse(created.exists())
+        self.assertFalse(self.company.pb_lp_adopted)
+        self.assertEqual(self.company._lp_legacy_workflow().published_version_id, route_before)
+        self.assertEqual(pack._main_ids(self.company, dict(scope=[annual.id, study.id])), before)
+        self.assertEqual(pack._long_rule(self.company), dict(long_on=False, long_days=17))
+
+    def _check_legacy_adoption_round_trip(self, pack, annual, answer, state):
+        studio = self.service.env[pack.model]
+        studio.set_extras(dict(long_on=False, long_days=17))
+        legacy = studio._ls_legacy(self.company)
+        self.assertEqual(legacy['state'], state)
+        self.assertIsNone(pack.current(self.company, answer.value))
+        bindings = pack._legacy_bindings(self.company)
+        mains = pack._main_ids(self.company, answer.value)
+        approvals = pack._kind_approvals(self.company, answer.value)
+        extras = pack._long_rule(self.company)
+        result = self.service.review_settings(check_id=answer.id)
+        for _ in range(2):
+            # Use the token and row returned by each change, without a reload.
+            row, = result['rows']
+            self.assertEqual(row['kind'], 'draft', row)
+            self.assertTrue(row['undo_available'], row)
+            self.assertEqual(row['before_lines'], [('Approval paths', '\n'.join(legacy['lines']))])
+            self.assertEqual([item['code'] for item in row['confirmations']], ['adopt_paths'])
+            result = self.service.change_review(result['token'], 'apply', answer.id, {'confirm': ['adopt_paths']})
+            saved, = result['rows']
+            self.assertTrue(saved['can_undo'], saved)
+            self.assertTrue(self.company.pb_lp_adopted)
+            created = studio._ls_main(annual, self.company).path_id
+            self.assertFalse(created.ready_key)
+            result = self.service.change_review(result['token'], 'undo', answer.id)
+            self.assertFalse(self.company.pb_lp_adopted)
+            self.assertFalse(created.exists())
+            self.assertEqual(studio._ls_legacy(self.company), legacy)
+            self.assertEqual(pack._legacy_bindings(self.company), bindings)
+            self.assertEqual(pack._main_ids(self.company, answer.value), mains)
+            self.assertEqual(pack._kind_approvals(self.company, answer.value), approvals)
+            self.assertEqual(pack._long_rule(self.company), extras)
+
+    def test_adoption_undo_and_resave_without_a_company_route(self):
+        pack, annual, study, answer = self.adoption_draft()
+        pack._route().action_archive()
+        self.assertFalse(self.company._lp_engine_managed())
+        self._check_legacy_adoption_round_trip(pack, annual, answer, 'none')
+
+    def test_adoption_undo_and_resave_with_a_custom_conditional_route(self):
+        from copy import deepcopy
+        pack, annual, study, answer = self.adoption_draft()
+        draft = self.company._lp_legacy_workflow().action_new_draft()
+        definition = deepcopy(draft.definition)
+        definition['steps'][0]['condition'] = dict(fact='validation_type', op='in', value=['manager'])
+        draft.write({'definition': definition})
+        engine = self.service.env['biz.approval.engine']
+        checks = engine.validate_for_publish(draft.id)
+        self.assertFalse(checks['errors'], checks)
+        engine.publish(draft.id, draft.draft_revision, confirmations=[w['code'] for w in checks['warnings']])
+        self._check_legacy_adoption_round_trip(pack, annual, answer, 'custom')
+
+    def test_adoption_undo_waits_for_leave_sent_since_the_save(self):
+        from unittest.mock import patch
+        pack, annual, study, answer = self.adoption_draft()
+        saved = self.change('apply', answer, {'confirm': ['adopt_paths']})
+        self.assertTrue(saved['can_undo'], saved)
+        Leave = type(self.env['hr.leave'])
+        real = Leave.search_count
+
+        def waiting(records, domain, limit=None):
+            if any(leaf[0] == 'create_date' for leaf in domain if isinstance(leaf, (list, tuple))):
+                self.assertIn(('employee_id.company_id', '=', self.company.id), domain)
+                return 1
+            return real(records, domain, limit=limit)
+        with patch.object(Leave, 'search_count', waiting):
+            with self.assertRaisesRegex(UserError, 'still waiting'):
+                self.change('undo', answer)
+        self.assertTrue(self.company.pb_lp_adopted)
+        self.change('undo', answer)
+        self.assertFalse(self.company.pb_lp_adopted)
+
+    def test_adoption_undo_refuses_to_archive_an_edited_seeded_binding(self):
+        pack, annual, study, answer = self.adoption_draft()
+        pack._route().action_archive()
+        saved = self.change('apply', answer, {'confirm': ['adopt_paths']})
+        self.assertTrue(saved['can_undo'], saved)
+        seeded = pack._route()
+        seeded.note = 'Updated separately'
+        with self.assertRaisesRegex(UserError, 'Leave approvals have changed'):
+            self.change('undo', answer)
+        self.assertTrue(seeded.active)
+        self.assertTrue(self.company.pb_lp_adopted)
+
+    def test_adoption_undo_restores_shared_approval_and_different_dormant_main(self):
+        pack, annual, study, answer = self.adoption_draft()
+        other = self.env['res.company'].create({'name': 'Shared leave workshop'})
+        self.enterContext(patch.object(type(pack), '_peer_companies', return_value=other))
+        study.company_id = False
+        other._lp_adopt()
+        studio = self.service.env[pack.model]
+        peer = studio.with_company(other)
+        manager = self.env['pb.leave.path'].sudo().search([
+            ('company_id', '=', other.id), ('ready_key', '=', 'manager')])
+        peer.set_kind_path(study.id, manager.id)
+        self.assertEqual(study.leave_validation_type, 'manager')
+        before = studio._ls_main(study, self.company).path_id
+        self.assertEqual(before.ready_key, 'hr')
+        original_route = pack._route_version(self.company)
+        answer = self.confirm(pack, route('manager', 'hr', scope=study.ids))
+        saved = self.change('apply', answer, {'confirm': ['adopt_paths']})
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertEqual(study.leave_validation_type, 'both')
+        # If the second assignment mirrors again, read-back must roll the
+        # entire undo back, including the switch to the company route.
+        from odoo.addons.pb_leave_setup.models import leave_path
+        quiet = leave_path._quiet
+        with patch.object(leave_path, '_quiet', side_effect=lambda rows: (
+                rows if rows._name == pack.model else quiet(rows))):
+            with self.assertRaisesRegex(UserError, 'could not be restored'):
+                self.change('undo', answer)
+        self.assertTrue(self.company.pb_lp_adopted)
+        self.assertEqual(study.leave_validation_type, 'both')
+        self.assertEqual(studio._ls_main(study, self.company).path_id.ready_key, 'both')
+        # A subsequent change in the other company must not be overwritten.
+        with self.env.cr.savepoint() as point:
+            hr = self.env['pb.leave.path'].sudo().search([
+                ('company_id', '=', other.id), ('ready_key', '=', 'hr')])
+            peer.set_kind_path(study.id, hr.id)
+            with self.assertRaisesRegex(UserError, 'Leave approvals have changed'):
+                self.change('undo', answer)
+            self.assertEqual(study.leave_validation_type, 'hr')
+            point.rollback()
+        self.assertEqual(self.change('undo', answer)['kind'], 'draft')
+        self.assertFalse(self.company.pb_lp_adopted)
+        self.assertEqual(pack._route_version(self.company), original_route)
+        self.assertEqual(study.leave_validation_type, 'manager')
+        self.assertEqual(studio._ls_main(study, self.company).path_id, before)
+        self.assertEqual(peer._ls_main(study, other).path_id, manager)
+
+    def test_undo_preserves_reused_and_still_assigned_paths(self):
+        pack = self.pack('ap_27')
+        annual, study = self.kinds()
+        self.company._lp_adopt()
+        studio = self.service.env[pack.model]
+        value = route('payroll', scope=annual.ids)
+        answer = self.confirm(pack, value)
+        self.assertTrue(self.change('apply', answer)['can_undo'])
+        unused = studio._ls_main(annual, self.company).path_id
+        self.change('undo', answer)
+        self.assertFalse(unused.exists())
+        self.assertTrue(self.change('apply', answer)['can_undo'])
+        created = studio._ls_main(annual, self.company).path_id
+        studio.set_kind_path(study.id, created.id)
+        self.change('undo', answer)
+        self.assertEqual(studio._ls_main(study, self.company).path_id, created)
+        pack.apply(route('hr', scope=study.ids), self.company)
+        self.assertTrue(self.change('apply', answer)['can_undo'])
+        self.assertEqual(studio._ls_main(annual, self.company).path_id, created)
+        self.change('undo', answer)
+        self.assertTrue(created.exists())
+        self.assertFalse(created.use_ids)
+
+    def test_adoption_permission_and_failed_path_save_roll_back(self):
+        pack, annual, study, answer = self.adoption_draft()
+        studio = self.service.env[pack.model]
+        with patch.object(type(studio), '_ls_can_adopt', return_value=False):
+            row = self.service.review_settings()['rows'][0]
+            self.assertEqual(row['blocked'], 'Only a Time off administrator can switch this on.')
+            self.assertFalse(row.get('confirmations'))
+            with self.assertRaisesRegex(UserError, 'Only a Time off administrator'):
+                self.change('apply', answer, {'confirm': ['adopt_paths']})
+        # Even a missing main must only be seeded inside the actual save.
+        studio._ls_main(annual, self.company).unlink()
+        stamp = pack._path_stamp(self.company)
+        with patch.object(type(studio), 'set_kind_path', side_effect=UserError('Path save failed.')):
+            row = self.change('apply', answer, {'confirm': ['adopt_paths']})
+        self.assertIn('Path save failed', row['issue'], row)
+        self.assertFalse(self.company.pb_lp_adopted)
+        self.assertEqual(pack._path_stamp(self.company), stamp)
+        self.assertFalse(studio._ls_main(annual, self.company))
+
+    def test_adoption_undo_refused_after_unrelated_path_or_assignment_change(self):
+        pack, annual, study, answer = self.adoption_draft()
+        saved = self.change('apply', answer, {'confirm': ['adopt_paths']})
+        self.assertTrue(saved['can_undo'], saved)
+        studio = self.service.env[pack.model]
+        for change in ('path', 'assignment'):
+            with self.env.cr.savepoint() as point:
+                if change == 'path':
+                    result = studio.save_path(False, dict(name='Another check', steps=[dict(kind='head')]))
+                    self.assertTrue(result['ok'], result)
+                else:
+                    pack.apply(route('manager', scope=study.ids), self.company)
+                row = self.service.review_settings()['rows'][0]
+                self.assertFalse(row['can_undo'])
+                self.assertIn(self.env.ref(pack.action).name, row['undo_blocked'])
+                with self.assertRaisesRegex(UserError, 'Leave approvals have changed'):
+                    self.change('undo', answer)
+                self.assertTrue(self.company.pb_lp_adopted)
+                point.rollback()
+
+    def test_adoption_checks_shared_kinds_and_exceptions_before_tick(self):
+        pack, annual, study, answer = self.adoption_draft()
+        other = self.env['res.company'].create({'name': 'Neighbour workshop'})
+        self.enterContext(patch.object(type(pack), '_peer_companies', return_value=other))
+        annual.company_id = False
+        other._lp_adopt()
+        studio = self.service.env[pack.model]
+        peer = studio._ls_main(annual, other)
+        prior = peer.path_id
+        self.confirm(pack, route(scope=annual.ids))
+        row = self.service.review_settings()['rows'][0]
+        self.assertIn('another company', row['blocked'])
+        self.assertFalse(row.get('confirmations'))
+        division = self.env['pb.division'].create({'name': 'Example division'})
+        path = studio.save_path(False, dict(name='Division check', division_id=division.id, steps=[dict(kind='head')]))
+        self.assertTrue(path['ok'], path)
+        studio.set_kind_path(study.id, path['path']['id'], division.id)
+        self.confirm(pack, route(scope=study.ids))
+        row = self.service.review_settings()['rows'][0]
+        self.assertIn('exceptions', row['blocked'])
+        self.assertFalse(row.get('confirmations'))
+        self.confirm(pack, route('hr', scope=annual.ids))
+        saved = self.change('apply', answer, {'confirm': ['adopt_paths']})
+        self.assertEqual(saved['kind'], 'updated', saved)
+        self.assertEqual(peer.path_id, prior)
+        self.assertTrue(other.pb_lp_adopted)
+
     def test_leave_company_route_never_adopts(self):
         p = self.pack('ap_27')
         self.company._lp_unadopt()
         if not self.company._lp_legacy_workflow():
             self.env['hr.leave']._approval_seed_default(self.company)
-        annual, study = self.kinds()
         original = self.company._lp_legacy_workflow().published_version_id
-        for value in [route('manager', scope=annual.ids), route('head'), route('manager', long_days=4)]:
-            answer = self.confirm(p, value)
-            row = self.service.review_settings()['rows'][0]
-            title = self.env.ref(p.review_link(self.company, value)['action']).name
-            self.assertEqual(row['blocked'],
-                'This needs approval paths. Turn on Use approval paths in Who approves. Open %s to fix it.' % title)
-            with self.assertRaisesRegex(UserError, 'This needs approval paths'):
-                self.change('apply', answer)
-            self.assertFalse(self.company.pb_lp_adopted)
-            self.assertEqual(original, self.company._lp_legacy_workflow().published_version_id)
         # The seeded conditional workflow cannot fit one answer. Establish a
         # readable prior value through the same administrator flow.
         answer = self.confirm(p, route('manager'))
@@ -373,7 +647,7 @@ class TestQuestionPacks(TransactionCase):
         self.assertEqual(payload['rows'][0]['break_minutes'], 30)
         answer = self.confirm(p, payload)
         pay = self.pack('py_02')
-        blocked = self.confirm(pay, dict(rule='last_working'))
+        blocked = self.prior_answer(pay, dict(rule='last_working'))
         response = self.service.change_review(self.service.review_settings()['token'], 'update',
                                               value=[blocked.id, answer.id])
         rows = response['rows']
@@ -436,6 +710,7 @@ class TestQuestionPacks(TransactionCase):
 
         p = self.pack('wf_01')
         pay = self.pack('py_02')
+        self.scheme('Monthly')
         book = load_workbook(BytesIO(base64.b64decode(self.service.download_questions()['file_b64'])))
         for sheet in book.worksheets[1:]:
             for cells in sheet.iter_rows(min_row=2):
@@ -497,8 +772,82 @@ class TestQuestionPacks(TransactionCase):
         self.confirm(late, dict(mode='none'))
         self.assertIn('7.5 hours', self.plan._worked_example(shifts.question, rows)['text'])
 
+    def test_shared_leave_keeps_neighbours_company_route_before_and_after_adoption(self):
+        from odoo.addons.biz_approval_workflow.models import definition
+
+        pack = self.pack('ap_27')
+        other = self.env['res.company'].create({'name': 'Company route workshop'})
+        other._lp_unadopt()
+        if not other._lp_legacy_workflow():
+            self.env['hr.leave']._approval_seed_default(other)
+        version = other._lp_legacy_workflow().published_version_id
+        annual, study = self.kinds()
+        # The neighbour can use this shared kind even without its own main.
+        annual.company_id = False
+        self.assertFalse(self.service.env[pack.model]._ls_main(annual, other))
+        person = self.env['hr.employee'].create(dict(name='Another colleague', company_id=other.id))
+
+        def approvers():
+            leave = self.env['hr.leave'].with_company(other).new(dict(
+                employee_id=person.id, holiday_status_id=annual.id))
+            leave.number_of_days = 1
+            facts = leave._approval_context()['facts']
+            steps = definition.normalise(version.definition)['steps']
+            return [step['who']['mode'] for step in steps if definition.condition_holds(step.get('condition'), facts)]
+
+        self.assertEqual(approvers(), ['manager'])
+        for adopted in (False, True):
+            if adopted:
+                self.company._lp_adopt()
+            else:
+                self.company._lp_unadopt()
+            for key in ('hr', 'payroll'):
+                answer = self.confirm(pack, route(key, scope=annual.ids))
+                row = self.service.review_settings()['rows'][0]
+                self.assertIn('another company', row['blocked'], row)
+                self.assertFalse(row.get('confirmations'))
+                with self.assertRaisesRegex(UserError, 'another company'):
+                    self.change('apply', answer, {'confirm': ['adopt_paths']})
+                self.assertEqual(self.company.pb_lp_adopted, adopted)
+                self.assertEqual(annual.leave_validation_type, 'manager')
+                self.assertEqual(other._lp_legacy_workflow().published_version_id, version)
+                self.assertEqual(approvers(), ['manager'])
+        # A custom path also mirrors HR. No hold when the shared value stays HR.
+        study.company_id = False
+        pack.apply(route('payroll', scope=study.ids), self.company)
+        self.assertEqual(study.leave_validation_type, 'hr')
+
+    def test_adopted_neighbour_without_a_main_still_uses_the_shared_setting(self):
+        pack, annual, study, answer = self.adoption_draft()
+        other = self.env['res.company'].create({'name': 'Newly shared workshop'})
+        self.enterContext(patch.object(type(pack), '_peer_companies', return_value=other))
+        # Only the first kind is shared when the neighbour seeds its mains.
+        annual.company_id = False
+        other._lp_adopt()
+        study.company_id = False
+        studio = self.service.env[pack.model]
+        self.assertTrue(studio._ls_main(annual, other))
+        self.assertFalse(studio._ls_main(study, other))
+        value = route('manager', 'hr', scope=[annual.id, study.id])
+        answer = self.confirm(pack, value)
+        for adopted in (False, True):
+            if adopted:
+                self.company._lp_adopt()
+            row = self.service.review_settings()['rows'][0]
+            self.assertIn('another company', row['blocked'], row)
+            self.assertFalse(row.get('confirmations'))
+            with self.assertRaisesRegex(UserError, 'another company'):
+                self.change('apply', answer, {'confirm': ['adopt_paths']})
+            self.assertEqual(study.leave_validation_type, 'hr')
+            self.assertFalse(studio._ls_main(study, other))
+            self.assertEqual(self.company.pb_lp_adopted, adopted)
+        other._lp_ensure_company()
+        self.assertFalse(pack.blocked(self.company, value))
+
     def test_shared_leave_single_company_saves_immediate_approval_and_back(self):
         p = self.pack('ap_27')
+        # Limit the tenant to the test companies without editing demo records.
+        self.enterContext(patch.object(type(p), '_peer_companies', return_value=self.env['res.company']))
         # Seed privately, then share. This gives the kinds exactly the main
         # rows of a single-company installation even on a populated database.
         kinds = self.kinds()
@@ -515,6 +864,7 @@ class TestQuestionPacks(TransactionCase):
     def test_shared_kinds_and_employee_counts_are_company_scoped(self):
         p = self.pack('ap_27')
         other = self.env['res.company'].create({'name': 'Second workshop'})
+        self.enterContext(patch.object(type(p), '_peer_companies', return_value=other))
         peer = adapter_for(self.service.with_company(other).env, p.question)
         common, immediate = self.kinds()
         immediate.leave_validation_type = 'no_validation'
@@ -642,6 +992,11 @@ class TestQuestionPacks(TransactionCase):
         self.assertTrue(obsolete.dropped)
         self.assertFalse(obsolete.accepted_id)
         self.assertEqual(obsolete.quote, '5th of the next month')
+        valid = entry.copy(dict(accepted_id=False, target_id=obsolete.target_id.id,
+                                proposal={'choice': 'last_working'}, quote='Last working day'))
+        with self.assertRaisesRegex(UserError, 'Check this requirement in the form'):
+            self.plan._accept_proposal(valid, False)
+        self.assertFalse(valid.accepted_id or valid.dropped)
 
     def test_review_example_uses_draft_without_saving(self):
         pack = self.pack('wf_01')
@@ -739,9 +1094,11 @@ class TestQuestionPacks(TransactionCase):
         row = self.service.review_settings(check_id=answer.id)['rows'][0]
         self.assertIn(self.env.ref('pb_approval_config.action_pb_approval_matrix').name, row['blocked'])
         self.assertEqual(row['link']['action'], 'pb_approval_config.action_pb_approval_matrix')
-        self.confirm(pack, route('head'))
+        annual, study = self.kinds()
+        self.confirm(pack, route('head', scope=annual.ids))
         row = self.service.review_settings(check_id=answer.id)['rows'][0]
-        self.assertIn('Leave set-up', row['blocked'])
+        self.assertFalse(row['blocked'], row)
+        self.assertEqual(row['confirmations'][0]['code'], 'adopt_paths')
         self.assertEqual(row['link']['action'], 'pb_leave_setup.action_pb_leave_set_up')
 
     def test_analyst_cannot_send_back_draft(self):
@@ -840,7 +1197,7 @@ class TestQuestionPacks(TransactionCase):
         pay = self.pack('py_02')
         late = self.pack('wf_07')
         leave = self.pack('ap_27')
-        self.confirm(pay, {'rule': 'fixed', 'day': 23})
+        self.prior_answer(pay, {'rule': 'fixed', 'day': 23})
         self.confirm(late, bands(band(hours=.5)))
         self.company._lp_unadopt()
         empty_policy = self.service.env['pb.attendance.policy']

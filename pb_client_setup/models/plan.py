@@ -167,9 +167,9 @@ class SetupPlan(models.Model):
         areas = self.area_ids.sorted(lambda row: (row.area_id.sequence, row.id))
         if not editing:
             areas = areas.filtered('enabled')
-        questions = self.env['pb.cs.question']._in_plan(self, areas.area_id)
+        questions = (self.env['pb.cs.question']._in_plan(self, areas.area_id) if editing
+                     else self._question_scope(contact))
         if contact and not editing and contact != self.main_contact_id:
-            questions = self._question_scope(contact)
             areas = areas.filtered(lambda row: (self.mode == 'client' and row.owner_id == contact)
                                    or row.area_id in questions.area_id)
         omitted = set(self.omitted_ids.ids)

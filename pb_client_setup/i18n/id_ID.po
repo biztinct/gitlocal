@@ -567,6 +567,7 @@ msgstr "Hari gajian, tunjangan, dan slip gaji"
 #: model:pb.cs.area,name:pb_client_setup.area_pay
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/checks.py:0
+#: code:addons/pb_client_setup/controllers/checks.py:0
 msgid "Payroll"
 msgstr "Penggajian"
 
@@ -17958,7 +17959,7 @@ msgstr "Pengaturan saat ini tidak dapat ditampilkan dengan andal. Anda tidak dap
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "The earlier value could not be restored. Nothing was changed."
 msgstr "Nilai sebelumnya tidak dapat dipulihkan. Tidak ada yang diubah."
 
@@ -18590,3 +18591,82 @@ msgstr "Klarifikasi"
 #: model:ir.rule,name:pb_client_setup.answer_edit_company
 msgid "Pending answer changes in your companies"
 msgstr "Perubahan jawaban tertunda di perusahaan Anda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/controllers/checks.py:0
+msgid "Later"
+msgstr "Nanti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "We will ask this after your pay set-up has started."
+msgstr "Kami akan menanyakan ini setelah Anda mulai menyiapkan penggajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Not asked yet: there is no draft pay scheme."
+msgstr "Belum ditanyakan karena belum ada draf skema penggajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This also turns on Use approval paths for this company."
+msgstr "Tindakan ini juga mengaktifkan “Gunakan alur persetujuan” untuk perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Only a Time off administrator can switch this on."
+msgstr "Hanya administrator Cuti yang dapat mengaktifkan fitur ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Approval paths"
+msgstr "Alur persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Turned on"
+msgstr "Diaktifkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Tick the box to turn on approval paths for this company."
+msgstr "Centang kotak untuk mengaktifkan alur persetujuan bagi perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Approval paths could not be turned on."
+msgstr "Alur persetujuan tidak dapat diaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Leave approvals have changed since this was saved."
+msgstr "Persetujuan cuti telah berubah sejak pengaturan ini disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "We left out the payday answer because pay set-up has not started."
+msgstr "Kami melewati jawaban tentang tanggal gajian karena penyiapan penggajian belum dimulai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "The earlier leave approval settings are missing."
+msgstr "Pengaturan persetujuan cuti sebelumnya tidak ditemukan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Leave requests sent since this was saved are still waiting. Finish them first."
+msgstr "Pengajuan cuti yang dikirim setelah ini disimpan masih menunggu. Selesaikan dulu."

@@ -565,6 +565,7 @@ msgstr "Ngày trả lương, phụ cấp và phiếu lương"
 #: model:pb.cs.area,name:pb_client_setup.area_pay
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/checks.py:0
+#: code:addons/pb_client_setup/controllers/checks.py:0
 msgid "Payroll"
 msgstr "Tiền lương"
 
@@ -17701,7 +17702,7 @@ msgstr "Không thể hiển thị chính xác cài đặt hiện tại. Bạn kh
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "The earlier value could not be restored. Nothing was changed."
 msgstr "Không thể khôi phục giá trị trước đó. Không có gì thay đổi."
 
@@ -18331,3 +18332,82 @@ msgstr "Giải thích thêm"
 #: model:ir.rule,name:pb_client_setup.answer_edit_company
 msgid "Pending answer changes in your companies"
 msgstr "Các thay đổi câu trả lời đang chờ trong công ty của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/controllers/checks.py:0
+msgid "Later"
+msgstr "Để sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "We will ask this after your pay set-up has started."
+msgstr "Chúng tôi sẽ hỏi câu này sau khi bạn bắt đầu thiết lập bảng lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Not asked yet: there is no draft pay scheme."
+msgstr "Chưa hỏi vì chưa có bản nháp phương án trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This also turns on Use approval paths for this company."
+msgstr "Thao tác này cũng bật “Sử dụng luồng phê duyệt” cho công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Only a Time off administrator can switch this on."
+msgstr "Chỉ quản trị viên Nghỉ phép mới có thể bật tính năng này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Approval paths"
+msgstr "Luồng phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Turned on"
+msgstr "Đã bật"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Tick the box to turn on approval paths for this company."
+msgstr "Đánh dấu vào ô để bật luồng phê duyệt cho công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Approval paths could not be turned on."
+msgstr "Không thể bật luồng phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Leave approvals have changed since this was saved."
+msgstr "Cách phê duyệt nghỉ phép đã thay đổi kể từ lần lưu này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "We left out the payday answer because pay set-up has not started."
+msgstr "Chúng tôi đã bỏ qua câu trả lời về ngày trả lương vì bạn chưa bắt đầu thiết lập bảng lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "The earlier leave approval settings are missing."
+msgstr "Không tìm thấy thiết lập duyệt nghỉ phép trước đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Leave requests sent since this was saved are still waiting. Finish them first."
+msgstr "Các đơn xin nghỉ gửi sau lần lưu này vẫn đang chờ duyệt. Hãy xử lý xong trước."

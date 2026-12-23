@@ -88,6 +88,22 @@ test("example and failed-save errors are shown and focused in the check view", a
     expect(".cs-draft-check > [role=alert]").toBeFocused();
 });
 
+test("legacy leave has a titled comparison and only quotes current client words", async () => {
+    const row = draft(1, {
+        before_lines: [["Approval paths", "Each kind decides."]],
+        after_lines: [["Approval paths", "Turned on"]], words: "",
+    });
+    const ui = await openReview([row]);
+    await check();
+    expect(".cs-draft-line").toHaveCount(1);
+    expect(".cs-draft-line > b").toHaveText("Approval paths");
+    expect(".cs-draft-line").toHaveText(/Before.*Each kind decides.*After.*Turned on/s);
+    expect(".cs-draft-check h3:contains('What the client said')").toHaveCount(0);
+    ui.state.data.rows[0].words = "The manager approves.";
+    await animationFrame();
+    expect(".cs-draft-check").toHaveText(/What the client said.*The manager approves\./s);
+});
+
 test("an undo refusal is shown and focused beside its controls", async () => {
     const ui = await openReview([draft(1, { kind: "updated", can_undo: true, undo_available: true })]);
     await contains("button:contains('View saved answer')").click();

@@ -552,7 +552,7 @@ class ReadService(models.Model):
     def _accept_proposal(self, entry, person):
         # The actor already acquired the plan lock and checked the revision.
         q = entry.target_id
-        if not entry.evidence or not q or not entry.proposal or q not in self._question_scope(person):
+        if not entry.evidence or not q or not entry.proposal or q not in self._assigned_questions(person):
             raise UserError(self.env._('Check this requirement in the form.'))
         if entry.user_edited:
             raise UserError(self.env._('You changed the wording. Enter the matching answer in the form.'))
@@ -574,6 +574,10 @@ class ReadService(models.Model):
                 # original evidence, but never present it as accepted.
                 entry.write({'dropped': True, 'revision': entry.revision + 1})
                 return
+            # Retire obsolete suggestions even while a question is deferred,
+            # but never create an answer until it is ready to be asked.
+            if self._later_questions(q):
+                raise UserError(self.env._('Check this requirement in the form.'))
         else:
             value = q._clean_answer(entry.proposal)
         if answer.value:
