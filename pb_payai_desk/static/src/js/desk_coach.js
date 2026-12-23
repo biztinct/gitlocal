@@ -11,11 +11,11 @@
 import { useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { RT, esc, tx } from "@pb_learn/engine/runtime";
+import { RT, esc } from "@pb_learn/engine/runtime";
 import { COACH_ACTIONS, CoachHost } from "@pb_learn/coach/coach";
 import { DeskBar } from "./desk_switch";
 import { deskCardHTML } from "./desk_cards";
-import { everydayTarget, everydayWalk, judge, tellsSetup } from "./desk_guard";
+import { everydayKey, everydayTarget, everydayWalk, judge } from "./desk_guard";
 import { WORDS, say } from "./desk_words";
 
 COACH_ACTIONS.add("c-desk");
@@ -81,56 +81,22 @@ patch(CoachHost.prototype, {
     },
 
     // ------------------------------------------------ what PayAI may not say (D10)
-    /** Without PayAI's chat the answers enter here. With it, the chat judges. */
+    /** Without PayAI's chat ready-made help enters here. With it, the chat judges. */
     _pushTurn(turn) {
-        if (this._api || !(this._deskHold || this.desk.state.case)) {
+        if (this._api || !this.desk.state.case) {
             return super._pushTurn(...arguments);
         }
         const verdict = judge(turn);
-        if (verdict.turn) {
-            return super._pushTurn(verdict.turn);
-        }
-        if (this._deskHold) {
-            this._deskHold.why = this._deskHold.why === "setup" ? "setup" : verdict.refuse;
-            return null;
-        }
-        return this._deskRefuse(verdict.refuse);
+        return verdict.turn ? super._pushTurn(verdict.turn) : this._deskRefuse();
     },
 
-    async _fallbackDispatch(q, r) {
-        if (!this.desk.state.case) {
-            return super._fallbackDispatch(...arguments);
-        }
-        const caseId = this.desk.state.case.id;
-        const hold = (this._deskHold = { why: "" });
-        try {
-            if (!["guide", "explain", "practice", "choose"].includes(r.route) && tellsSetup(q)) {
-                hold.why = "setup";
-            } else {
-                await super._fallbackDispatch(...arguments);
-            }
-        } finally {
-            this._deskHold = null;
-        }
-        if (hold.why) {
-            const same = this.desk.state.case && this.desk.state.case.id === caseId;
-            this._deskRefuse(same ? hold.why : "stopped", q);
-        }
-    },
-
-    /** The card in place of an answer, a walkthrough or a "Show me". */
-    _deskRefuse(why = "setup", question = "") {
+    /** The quiet card in place of an answer, a walkthrough or a "Show me".
+     *  `question`: "" for a pressed button. Always null: nothing else was drawn. */
+    _deskRefuse(question = "") {
         if (this._api) {
             this._api.deskRefuse();
-            return null;
-        }
-        const plain = this.desk.state.case ? why : "stopped";
-        if (["failed", "stopped"].includes(plain)) {
-            this._pushTurn({ kind: "note", note: WORDS[plain] });
-        } else if (!this._deskRefusedLast()) {
-            const asked = this.state.turns.filter((t) => t.kind === "person").pop();
-            const card = this.desk.refuse(question || (asked && asked.text) || "", why);
-            this._pushTurn({ kind: "desk", card: card.id });
+        } else if (this.desk.state.case && (question || !this._deskRefusedLast())) {
+            this._pushTurn({ kind: "desk", card: this.desk.refuse(question).id });
         }
         return null;
     },
@@ -139,6 +105,15 @@ patch(CoachHost.prototype, {
         const last = this.state.turns[this.state.turns.length - 1];
         const card = last && last.kind === "desk" ? this.desk.card(last.card) : null;
         return Boolean(card && card.type === "refused" && this.desk.live(card));
+    },
+
+    /** "Explain this screen": the written one only, never one a model wrote. */
+    async explainScreen() {
+        if (!this.desk.state.case) {
+            return super.explainScreen(...arguments);
+        }
+        const key = `screen:${this.state.screen || ""}`;
+        return everydayKey(key) ? this._answerFor(key) : { matched: false };
     },
 
     async startScenario(key) {
@@ -167,7 +142,7 @@ patch(CoachHost.prototype, {
         const verdict = judge({ kind: "guide", answer: turn.expanded });
         turn.expanded = verdict.turn ? verdict.turn.answer : null;
         if (verdict.refuse) {
-            this._deskRefuse(verdict.refuse, tx(turn.label || ""));
+            this._deskRefuse();
         }
     },
 
@@ -246,6 +221,8 @@ patch(CoachHost.prototype, {
             desk.notNow(card);
         } else if (key === "ticket") {
             desk.openTicket(card);
+        } else if (key === "ask-payai") {
+            this._deskToPayai(card.question);
         }
     },
 
@@ -286,21 +263,8 @@ patch(CoachHost.prototype, {
     },
 
     // ----------------------------------- the drawer's own stream (no PayAI chat)
-    onSubmit(ev) {
-        if (!this.deskState.case) {
-            return super.onSubmit(...arguments);
-        }
-        ev.preventDefault();
-        this._deskAsk(this.state.question);
-    },
-
-    onComposerKey(ev) {
-        if (this.deskState.case && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) {
-            ev.preventDefault();
-            this._deskAsk(this.state.question);
-            return;
-        }
-        super.onComposerKey(...arguments);
+    async ask(question) {
+        return this.desk.state.case ? this._deskAskHere(question) : super.ask(...arguments);
     },
 
     async _deskAskHere(text) {
@@ -317,21 +281,31 @@ patch(CoachHost.prototype, {
     },
 
     async _deskRunHere(turn, card) {
-        const caseId = card.caseId;
         if ((await this.desk.runAsk(card, () => this._scrollFallback())) !== "other") {
             return;
         }
-        // Not about this record: exactly as if it had been typed without the chip.
-        const at = this.state.turns.findIndex((t) => t.id === turn.id);
-        const before = this.state.turns[at - 1];
-        this.state.turns.splice(at, 1);
-        if (before && before.kind === "person") {
-            this.state.turns.splice(at - 1, 1);
+        // Not about this record: a written lesson, or the quiet card (D10).
+        const answer = await this.desk.lesson(card, this.state.screen);
+        this.state.turns = this.state.turns.filter((t) => t.id !== turn.id);
+        if (!this.desk.live(card)) {
+            this._pushTurn({ kind: "note", note: WORDS.stopped });
+        } else if (answer) {
+            this._pushTurn({ kind: "guide", answer });
+            this._pushTurn({ kind: "desk", card: this.desk.newStuck(card.caseId).id });
+        } else {
+            this._deskRefuse(card.question);
         }
-        await this.ask(card.question);
-        if (!this._deskRefusedLast()) {
-            this._pushTurn({ kind: "desk", card: this.desk.newStuck(caseId).id });
+    },
+
+    /** "Close the Desk and ask PayAI": the words go back in the box, not sent. */
+    _deskToPayai(question) {
+        if (this._api) {
+            this._api.deskToPayai(question);
+            return;
         }
+        this.desk.end();
+        this.state.question = question || this.state.question;
+        setTimeout(() => this.inputRef.el && this.inputRef.el.focus(), 30);
     },
 
     /** The quiet questions above the box belong to normal PayAI. */

@@ -1,15 +1,16 @@
 /** @odoo-module **/
 /**
  * PAYAI DESK P3 — owner decision D10: while a record is open in the Desk, PayAI
- * never explains a set-up change and never points to a settings screen. What it
- * may not say becomes a card that offers a ticket (desk_chat.js, desk_coach.js).
+ * never explains a set-up change and never points to a settings screen.
  *
- * FAIL CLOSED. A lesson is shown because its KEY is on the list below, never
- * because nothing bad was found in it. A new lesson, walkthrough, screen or
- * control is therefore held back until somebody adds it here. Words are the
- * second net: a paragraph that names a settings screen is left out of a lesson,
- * and an answer PayAI wrote by itself is shown only when it reads figures from
- * the pay data or is the server's own card.
+ * NOTHING IS ASKED OF ORDINARY PAYAI while a record is open (desk_chat.js,
+ * desk_coach.js), so there is no free text here to judge. What can still be drawn
+ * is ready-made help: a lesson, a screen's explanation, a walkthrough.
+ *
+ * FAIL CLOSED. It is shown because its KEY is on a list below, never because
+ * nothing bad was found in it. Something new is held back until somebody reads it
+ * and adds it here. Words are the second net: a paragraph of a lesson that names a
+ * settings screen is left out.
  *
  * Pure: a turn in, a verdict out. No DOM, no state.
  */
@@ -17,16 +18,18 @@ const keys = (words) => new Set(words.trim().split(/\s+/));
 
 /** Everyday work, read one by one on 23 Dec 2026. Left out on purpose:
  *  changeroute, delegate, leavewho, leavepart, leaveatonce, stuckwaiting, orgmove,
- *  bulkupdate, newscheme, newcompany, hiringsetup, currency, changerate, … */
+ *  bulkupdate, newscheme, newcompany, hiringsetup, currency, changerate, …;
+ *  firstday (sends people to the welcome tour, which opens a settings screen);
+ *  whatnext and whatpage (written from the screen on show: nobody has read them). */
 export const LESSONS = keys(`
     addperson affectrun approve approveot bandcheck bhxh bhyt checkfinal confidence confirmjoined endtrial
-    expirysoon fileinsurance firstday fixerror getpaid hiremail hiremerge hiringnumbers howmanyslips howrun
+    expirysoon fileinsurance fixerror getpaid hiremail hiremerge hiringnumbers howmanyslips howrun
     leaver lockweek monthloop movecandidate needreview netpay newjoiner payrollready practice prorata reject
-    rejectright retroq seeslip sentbackvsturneddown sharecandidate thisrunonly variance whatif whatnext whatpage
-    whichfilings whichlane whoapproves whosignsreview whydiff`);
+    rejectright retroq seeslip sentbackvsturneddown sharecandidate thisrunonly variance whatif whichfilings
+    whichlane whoapproves whosignsreview whydiff`);
 
 export const WALKS = keys(`
-    sc_welcome sc_payrun sc_payslips sc_import sc_people sc_paybands sc_payreview sc_decisionroom sc_hiring
+    sc_payrun sc_payslips sc_import sc_people sc_paybands sc_payreview sc_decisionroom sc_hiring
     sc_hiringrole sc_joiners sc_exits sc_probation sc_wftoday sc_wftime sc_wfclocks sc_wfclose sc_filings`);
 
 export const SCREENS = keys(`
@@ -42,11 +45,6 @@ export const CONTROLS = keys(`
     ah ai aw bg cd cl cp ct dash dl dr ex ex2 gr gw helper hb hi hn im in iw joining lg nh nj pc pe pk pp pr ps
     pw rp rs run tm wa wf`);
 const NOT_CONTROLS = keys("im-connectors wf-ot-rules");
-
-/** The screens a PayAI card may open. */
-const HUBS = keys(`
-    pb_home_hub pb_pay_hub pb_people_hub pb_workforce pb_insights_hub pb_compliance_hub pb_talent_hub
-    pb_hiring_hub pb_expenses_hub pb_learning_hub`);
 
 /** One plain form for both languages: no tags, no accents, no case. */
 export function fold(text) {
@@ -65,22 +63,6 @@ const NAMES = any(
     "\\b(?:manage|add) connectors?\\b", "\\bcai dat\\b", "\\bthiet lap\\b", "\\bcau hinh\\b", "\\bma tran\\b",
     "bo may cong thuc", "cau truc luong", "\\banh xa\\b", "xu ly thanh phan", "chinh sach nghi");
 
-const CHANGE = "\\b(?:chang|add|assign|set|pick|choos|replac|remov|switch|updat|edit|creat|link|connect|appoint|nam|giv|grant|allow|"
-    + "turn|adjust|modif|correct|fill|put|select|enter|defin|mak)(?:e|es|ed|ing|s|ting|ning|ies|y)?\\b";
-const WHOM = "(?:managers?|approvers?|logins?|users?|roles?|permissions?|access|polic(?:y|ies)|paths?|routes?|workflows?|rules?|"
-    + "records?|backups?|heads?|leads?|deput(?:y|ies)|steps?|who)\\b";
-const DOI = "\\b(?:doi|them|chon|gan|sua|cap nhat|thay|tao|bo sung|chi dinh|lien ket|cap|bat|tat|dat)\\b";
-const AI = "(?:nguoi duyet|nguoi phe duyet|nguoi quan ly|quan ly|tai khoan|quyen|vai tro|ho so|quy tac|chinh sach|buoc|ai)\\b";
-
-/** How a set-up change is described without naming the place. */
-const CHANGES = any(
-    `${CHANGE}(?:[^\\w.?!]+\\w+){0,7}[^\\w.?!]+${WHOM}`, "approval (?:path|route|workflow|rule|flow|chain)",
-    "\\b(?:no|without|missing|not have an?|lacks an?) (?:\\w+ ){0,2}(?:manager|approver|login|user account|backup)", "\\badministrators?\\b",
-    "\\badmin\\b", "\\bpermissions?\\b", "access rights?", "\\bdelegat", "\\bhand(?:s|ed|ing)? (?:\\w+ ){0,4}over\\b", "\\bstand(?:s|ing)? ?in\\b", "\\breassign", "\\b(?:enable|disable)\\b",
-    "\\b(?:switch|turn)(?:ed|ing)? (?:\\w+ ){0,4}(?:on|off)\\b",
-    `${DOI}(?:[^\\w.?!]+\\w+){0,6}[^\\w.?!]+${AI}`, "(?:quy trinh|lo trinh|luong|quy tac) (?:phe )?duyet",
-    "quan tri vien", "phan quyen", "quyen truy cap", "\\buy quyen", "(?:chua|khong) co (?:\\w+ ){0,2}(?:quan ly|nguoi duyet|tai khoan)");
-
 /** Every piece of text inside a value, whatever its shape. */
 function strings(value, out = [], deep = 0) {
     if (typeof value === "string") {
@@ -94,11 +76,6 @@ function strings(value, out = [], deep = 0) {
 }
 
 export const namesSetup = (value) => strings(value).some((text) => NAMES.test(fold(text)));
-/** The stricter reading, for words nobody has checked beforehand. */
-export const tellsSetup = (value) => strings(value).some((text) => {
-    const plain = fold(text);
-    return NAMES.test(plain) || CHANGES.test(plain);
-});
 
 export function everydayWalk(key) {
     return WALKS.has(String(key || ""));
@@ -113,43 +90,28 @@ export function everydayTarget(target) {
 
 export const everydayKey = (key) => (String(key).startsWith("screen:") ? SCREENS.has(key.slice(7)) : LESSONS.has(key));
 const everydayChips = (chips) => (chips || []).filter((chip) => chip && everydayKey(chip.key || ""));
-/** A choice or an extra button: a lesson, a walkthrough, or words for PayAI. */
-function everydayChoice(choice) {
-    if (choice.route === "guide") {
-        return everydayKey(choice.key || "");
-    }
-    return choice.route === "practice" ? WALKS.has(choice.key) : !tellsSetup([choice.label, choice.text]);
-}
 
 const show = (turn) => ({ turn });
-const refuse = (why) => ({ refuse: why });
+const REFUSE = { refuse: true };
 
-// ------------------------------------------------------------------- a lesson
+/** The kinds of match that name one lesson (pb_learn `probe`). Shared words are
+ *  not enough: the person would get an answer to another question. */
+export function namesLesson(hit) {
+    return Boolean(hit && hit.source === "intent" && ["exact", "contained"].includes(hit.kind) && LESSONS.has(hit.key));
+}
+
 function judgeLesson(turn) {
     const a = turn.answer || {};
-    const extra = turn.extra ? turn.extra.filter(everydayChoice) : turn.extra;
-    if (!a.matched) {
-        return show({ ...turn, extra, answer: { ...a, suggest: everydayChips(a.suggest) } });
-    }
     const key = String(a.key || "");
-    if (a.source_kind === "composed") {
-        return refuse(tellsSetup(a) ? "setup" : "unsure");
+    if (!a.matched || a.source_kind === "composed" || !everydayKey(key)) {
+        return REFUSE;
     }
-    if (key.startsWith("column:")) {
-        if (tellsSetup([a.label, a.blocks, a.simpler])) {
-            return refuse("setup");
-        }
-    } else if (a.source_kind !== "capability" && key !== "capability" && !everydayKey(key)) {
-        return refuse("setup");
-    }
-    // "What should I do next?" is built from what is on screen: nobody has read it.
-    const bad = key === "whatnext" ? tellsSetup : namesSetup;
-    const blocks = (a.blocks || []).filter((block) => !bad([block.body, (block.steps || []).map((s) => s.text)]))
+    const blocks = (a.blocks || []).filter((block) => !namesSetup([block.body, (block.steps || []).map((s) => s.text)]))
         .map((block) => ({ ...block, steps: (block.steps || []).map((s) => (everydayTarget(s.anchor) ? s : { ...s, anchor: "" })) }));
-    if (bad(a.label) || !blocks.some((block) => block.kind !== "source")) {
-        return refuse("setup");
+    if (namesSetup(a.label) || !blocks.some((block) => block.kind !== "source")) {
+        return REFUSE;
     }
-    return show({ ...turn, extra, lead: tellsSetup(turn.lead) ? null : turn.lead, answer: {
+    return show({ ...turn, extra: null, lead: null, answer: {
         ...a, blocks, guide_door: false, suggest: everydayChips(a.suggest),
         simpler: namesSetup(a.simpler) ? null : a.simpler, show_me: (a.show_me || []).filter(everydayTarget),
         watch: everydayWalk(a.watch) ? a.watch : null, try: everydayWalk(a.try) ? a.try : null,
@@ -159,61 +121,21 @@ function judgeLesson(turn) {
 function judgePractice(turn) {
     const p = turn.practice || {};
     if (p.key) {
-        return everydayWalk(p.key) ? show(turn) : refuse("setup");
+        return everydayWalk(p.key) ? show(turn) : REFUSE;
     }
     const chips = (p.chips || []).filter((chip) => everydayWalk(chip.key));
-    return chips.length || !(p.chips || []).length ? show({ ...turn, practice: { ...p, chips } }) : refuse("setup");
+    return chips.length || !(p.chips || []).length ? show({ ...turn, practice: { ...p, chips } }) : REFUSE;
 }
 
-// ------------------------------------------------------------ PayAI's own reply
-/** `door(id)`: the screen behind a door of the ⌘K list, or null. */
-function opensSetup(act, door) {
-    if (act.id === "learn") {
-        return !everydayWalk(act.scenario || "sc_payrun");
+/** What may be drawn of ready-made help while a record is open: `{turn}`, or
+ *  `{refuse: true}`. Every other kind of turn is the person's own, the Desk's, a
+ *  short fixed line, or an answer asked for before the record was opened. */
+export function judge(turn) {
+    if (turn.kind === "guide") {
+        return judgeLesson(turn);
     }
-    if (!["door", "prefill"].includes(act.id)) {
-        return false;
+    if (turn.kind === "practice") {
+        return judgePractice(turn);
     }
-    const hub = act.hub && (act.hub.tag || act.hub.xmlid) ? act.hub : door(act.door_id);
-    const tag = hub && (hub.tag || String(hub.xmlid || "").split(".action_").pop());
-    return !hub || !HUBS.has(tag) || tellsSetup([hub.lens, hub.focus].map((word) => word || ""))
-        || /setup|matrix|route|polic|rule/.test(String(hub.lens || ""));
-}
-
-function judgeReply(turn, door) {
-    if (turn.intent === "error" || (!turn.intent && !turn.card)) {
-        return refuse("failed");            // no answer came: that is not a set-up change
-    }
-    const card = turn.card || null;
-    if (tellsSetup([turn.content, turn.insights, turn.followUpQuestions, turn.chart, turn.action, card])
-        || (turn.action && turn.action.walkthrough && !everydayWalk(turn.action.walkthrough))
-        || ((card && card.actions) || []).some((act) => opensSetup(act, door))) {
-        return refuse("setup");
-    }
-    return ["payroll_data", "command"].includes(turn.intent)
-        ? show({ ...turn, extra: turn.extra ? turn.extra.filter(everydayChoice) : turn.extra }) : refuse("unsure");
-}
-
-/** What may be drawn of `turn` while a record is open: `{turn}`, or `{refuse}` =
- *  "setup" | "unsure" (nobody can say it is not set-up) | "failed". */
-export function judge(turn, door = () => null) {
-    if (turn.role === "user" || ["person", "desk", "context", "consent", "marker", "gcard", "gfields", "gnow"].includes(turn.kind)) {
-        return show(turn);
-    }
-    switch (turn.kind) {
-        case "guide":
-            return judgeLesson(turn);
-        case "practice":
-            return judgePractice(turn);
-        case "choose":
-            return (turn.choices || []).every(everydayChoice) ? show(turn) : refuse("setup");
-        case "note":
-            return tellsSetup(turn.note) ? refuse("setup") : show({ ...turn, suggest: everydayChips(turn.suggest) });
-        case undefined:
-        case null:
-        case "":
-            return judgeReply(turn, door);
-        default:
-            return refuse("unsure");
-    }
+    return turn.kind === "choose" ? REFUSE : show(turn);
 }

@@ -9,10 +9,10 @@
  *   D6  "Yes" / "No" in order; ✕ and a new row end a case, also mid-question;
  *   D7  the words: two languages, no brand, no emoji, no promise of a fix;
  *   D8  the rows: every loaded row gets its dot, 80 a question;
- *   D9  one place to type: the chip routes to the Desk, `other` and ✕ to PayAI;
- *   D10 owner decision D10: with a record open PayAI never explains a set-up change
- *       or points to a settings screen; the person gets the way to a ticket;
- *   D11 one solid "Raise a ticket"; a record remembers its ticket;
+ *   D9  one place to type: with a record open everything asked goes to the Desk;
+ *   D10 owner decision D10: with a record open ordinary PayAI is never asked and
+ *       nothing is saved; `other` is a checked lesson or the one quiet card;
+ *   D11 one solid "Raise a ticket"; the server says which ticket a record has;
  *   D12 the drawer's own stream, for people without PayAI's chat.
  *
  * Run: node pb_payai_desk/tests/js/desk.test.mjs
@@ -33,7 +33,7 @@ const { WORDS, say } = await load("@pb_payai_desk/js/desk_words", REAL);
 const guard = await load("@pb_payai_desk/js/desk_guard", REAL);
 const { judge } = guard;
 const { isCreated } = await load("@pb_payai_desk/js/desk_ticket", REAL);
-const { DeskRows, batches, rowsByModel } = await load("@pb_payai_desk/js/desk_rows", REAL);
+const { DeskRows, batches, clearOf, rowsByModel } = await load("@pb_payai_desk/js/desk_rows", REAL);
 
 const LOOK = { ok: true, case_id: 7, subject: { title: "Overtime <b>", facts_line: "2 hours" }, used: 3, limit: 100,
                questions: ["Why is this stuck?", "Who is this waiting for?", "How long?", "A fourth?"] };
@@ -61,6 +61,13 @@ function make(replies = {}, over = {}) {
             if (out instanceof Error) { throw out; }
             return out;
         },
+        learn: async (method, args) => {
+            calls.push([method, ...args]);
+            const out = method === "probe" ? given.probe : given.answer_for;
+            if (out instanceof Error) { throw out; }
+            return out;
+        },
+        lang: () => "en",
         store: { get: (k) => (k in memory ? memory[k] : null), set: (k, v) => { memory[k] = v; } },
         take: async () => [{ key: "picRecord", blob: "R" }, { key: "picScreen", blob: "S" }],
         path: () => ["Payobook", "Approvals"], words: (key) => say(key, "en"),
@@ -157,9 +164,18 @@ check(!solid(it.html(it.card)) && keys(it.html(it.card)).join() === "ticket", "N
 it = await asked({ rpc_ask: { state: "unsure", headline: "x", checks: [] } });
 check(solid(it.html(it.card)) === 1 && it.html(it.card).includes(say("unsure", "en")), "unsure: says so, offers a ticket");
 it = await asked({ rpc_ask: { state: "other", headline: "", checks: ["Read this request"] } });
-check(it.came === "other" && it.html(it.card) === "" && it.desk.state.case, "other: the Desk draws nothing, the case stays");
+check(it.came === "other" && it.html(it.card) === "" && it.desk.state.case, "other: this card draws nothing, the case stays");
 html = it.html(it.desk.newStuck(7));
-check(!solid(html) && keys(html).join() === "ticket" && html.includes("Still stuck?"), "… and one quiet line under PayAI's answer");
+check(!solid(html) && keys(html).join() === "ticket" && html.includes("Still stuck?"), "… and one quiet line under a lesson");
+card = it.desk.refuse("How do I add a tax rule?");
+html = it.html(card);
+check(!solid(html) && keys(html).join() === "ticket,ask-payai" && html.includes(say("onlyThis", "en")) && !html.includes(say("setup", "en")),
+      "not about the record: one sentence, two quiet ways on, never \"needs a set-up change\"", keys(html).join());
+it.desk.state.case.ticket = "4";
+html = it.html(card);
+check(!solid(html) && keys(html).join() === "helpdesk,ticket,ask-payai" && html.includes("Ticket #4 raised"), "… a record with a ticket shows it there too");
+it.desk.end();
+check(!keys(it.html(card)).length && it.html(card).includes(say("onlyThis", "en")), "… after the case: the words stay, the buttons go");
 for (const state of ["no_access", "gone"]) {
     it = await asked({ rpc_ask: { state, headline: "Not for you.", checks: [] } });
     check(!it.desk.state.case && it.html(it.card).includes("Not for you.") && !keys(it.html(it.card)).length, `${state}: the server's line, the case ends`);
@@ -283,161 +299,151 @@ rows._dots([...many.slice(1), { model: "a", id: 777 }]);
 await settle();
 check(spots.length === 4 && spots[3].join() === "777", "a longer list asks only about its new rows");
 
+const at1440 = { view: 1440, width: 52, right: 24 };
+const crosses = (columns, at) => columns.some((c) => c.left < 1440 - at && c.right > 1440 - at - 52);
+for (const columns of [[], [{ left: 1380, right: 1412 }], [{ left: 1300, right: 1332 }], [{ left: 1380, right: 1412 }, { left: 1310, right: 1342 }]]) {
+    const at = clearOf(columns, at1440);
+    check(!crosses(columns, at) && (columns.length ? at >= 24 : at === 24), `PayAI's button is in no column of row buttons (${columns.map((c) => c.left).join() || "none"})`, String(at));
+}
+check(clearOf([{ left: 900, right: 932 }], at1440) === 24, "… and stays in its place when nothing is in the way");
+
 console.log("D9 one place to type");
 const pb = globalThis.__pb;
 await load("@pb_payai_desk/js/desk_chat", REAL);
 const { target, obj } = pb.patches.find((p) => "submitComposer" in p.obj);
-const talk = async (replies, { open = true, answering = false } = {}) => {
+const content = JSON.parse(fs.readFileSync(path.join(ROOT, "pb_learn", "static", "content", "learn_content.json"), "utf-8"));
+const lesson = (key, over) => ({ kind: "guide", answer: Object.assign({ matched: true, source_kind: "intent" }, content.intents.find((i) => i.key === key), over) });
+/** The chat itself, as it stands under the Desk (ai_insight_chat.js, chat_patch.js). */
+const talk = async (replies, { open = true, words = "Why is this stuck?", answering = false } = {}) => {
     const one = open ? await opened(replies) : make(replies);
     const log = [];
     pb.services.payai_desk = one.desk;
-    Object.assign(target, { setup() {}, async submitComposer() { log.push("normal"); }, _makeApi: () => ({}) });
+    Object.assign(target, {
+        setup() {}, _makeApi: () => ({}), speak: (text) => log.push(`speak:${text}`),
+        async submitComposer() {
+            if (this._bypassRouter()) { return this.sendMessage({}); }
+            const text = this.state.inputText;
+            this.state.inputText = "";
+            await this._routeAndDispatch(text, { spoken: false });
+        },
+        async _routeAndDispatch(text) { this._pushMessage({ role: "user", content: text }); log.push(`route:${text}`); },
+        async sendMessage(o) { log.push(`payai:${(o && o.text) || this.state.inputText}`); },
+        async _marker(kind, key) { log.push(`marker:${kind}:${key}`); },
+        _pushMessage(m) { m.id = `m${this.state.messages.length}`; this.state.messages.push(m); return m; },
+        _extraSendKwargs: (o) => (o && o.spoken ? { voice: true } : {}),
+    });
     Object.defineProperty(target, "placeholder", { configurable: true, get: () => "normal box" });
     Object.defineProperty(target, "suggestRow", { configurable: true, get: () => "row" });
-    const quiet = Object.fromEntries(["_takeSpoken", "_resizeBox", "_dropKeptAudio", "_stopSpeaking", "_collapseContext", "_scrollToBottom", "speak"].map((k) => [k, () => false]));
+    const quiet = Object.fromEntries(["_resizeBox", "_dropKeptAudio", "_stopSpeaking", "_collapseContext", "_scrollToBottom", "_readHelper"].map((k) => [k, () => false]));
     const chat = Object.assign(Object.create(obj), quiet, {
-        props: { helper: true, lang: "en" }, state: { inputText: "Why is this stuck?", messages: [], isLoading: false },
-        _bypassRouter: () => answering, _route: async (text) => { log.push(`route:${text}`); return { do: 1 }; },
-        _dispatch: async (text, route) => { log.push(`dispatch:${text}:${Boolean(route)}`); },
-        _marker: async (kind, key) => { log.push(`marker:${key}`); },
-        _pushMessage: (m) => chat.state.messages.push(Object.assign({ id: `u${chat.state.messages.length}` }, m)),
-        _pushHelper: (m) => { const turn = Object.assign({ id: `h${chat.state.messages.length}` }, m); chat.state.messages.push(turn); return turn; },
+        props: { helper: true, lang: "en", screen: "approvals" }, state: { inputText: words, messages: [], isLoading: false },
+        _bypassRouter: () => answering, _pushHelper(m) { return this._pushMessage(Object.assign({ role: "assistant", card: null }, m)); },
     });
     chat.setup();
     await chat.submitComposer();
-    return { chat, log, one, kinds: chat.state.messages.map((m) => m.kind || m.role).join() };
+    const last = chat.state.messages.at(-1) || {};
+    return { chat, log, one, last, kinds: () => chat.state.messages.map((m) => m.kind || m.role).join(),
+             html: last.kind === "desk" ? one.html(one.desk.card(last.card)) : "" };
 };
 let t = await talk({}, { open: false });
-check(t.log.join() === "normal" && !t.one.calls.length && t.chat.placeholder === "normal box" && t.chat.suggestRow === "row", "no case: PayAI as before");
+check(t.log.join() === "route:Why is this stuck?" && !t.one.calls.length && t.chat.placeholder === "normal box" && t.chat.suggestRow === "row", "no case: PayAI as before");
+await t.chat.sendMessage({ text: "x" });
+await t.chat._marker("guide", "changeroute");
+t.chat._pushHelper(lesson("changeroute"));
+check(t.log.slice(1).join() === "payai:x,marker:guide:changeroute" && t.chat.state.messages.at(-1).answer.blocks.length === lesson("changeroute").answer.blocks.length
+      && t.chat._extraSendKwargs({ spoken: true }).voice, "… its answers, its saved lines and its spoken words untouched", t.log.join());
 t = await talk();
-check(!t.log.includes("normal") && t.kinds === "user,desk" && t.log.join() === "marker:deskAsked" && t.chat.placeholder === say("placeholder", "en") && t.chat.suggestRow === null,
-      "a case is open: the Desk answers, PayAI's router is not asked", t.log.join());
-t = await talk({ rpc_ask: { state: "other", headline: "", checks: [] } });
-check(t.log.join() === "route:Why is this stuck?,dispatch:Why is this stuck?:true" && t.kinds === "user,desk" && t.one.desk.state.case && !t.chat.state.isLoading,
-      "other: the same words go PayAI's way, once; the chip stays", t.log.join());
-t.one.desk.end();
-t.chat.state.inputText = "open the pay runs board";
-await t.chat.submitComposer();
-check(t.log[t.log.length - 1] === "normal", "after ✕: PayAI again");
+check(t.kinds() === "user,desk" && t.log.join() === "marker:note:deskAsked" && t.chat.placeholder === say("placeholder", "en") && t.chat.suggestRow === null,
+      "a case is open: the Desk answers, PayAI is not asked", t.log.join());
 t = await talk({}, { answering: true });
-check(t.log.join() === "normal", "an answer to PayAI's own question is not taken by the Desk");
+check(t.log.join().startsWith("payai:"), "an answer to PayAI's own card is not taken by the Desk");
 
-console.log("D10 no set-up in PayAI's answers while a record is open");
-const content = JSON.parse(fs.readFileSync(path.join(ROOT, "pb_learn", "static", "content", "learn_content.json"), "utf-8"));
+console.log("D10 ordinary PayAI is not asked while a record is open");
+const other = { rpc_ask: { state: "other", headline: "", checks: [] } };
+const probe = (key, kind = "contained", source = "intent") => ({ probe: { key, kind, source }, answer_for: key && lesson(key).answer });
+const rpcs = (one) => one.calls.map((c) => c[0]).filter((name) => !["rpc_status", "rpc_look"].includes(name)).join();
+t = await talk({ ...other, ...probe("approve") }, { words: "How do I approve this?" });
+check(t.kinds() === "user,guide,desk" && t.html.includes("Still stuck?") && !t.log.length && rpcs(t.one) === "rpc_ask,probe,answer_for" && !t.one.desk.state.busy,
+      "an everyday how-to: the checked lesson; PayAI hears nothing, nothing is saved", t.log.join() + rpcs(t.one));
+for (const [what, replies] of [["a set-up how-to", probe("changeroute", "exact")], ["pay figures", { probe: null }], ["only some shared words", probe("netpay", "overlap2")],
+    ["a column", probe("approve", "contained", "column")], ["advice", probe("approve", "exact", "advice")], ["lessons cannot be read", { probe: new Error("net") }],
+    ["a lesson a model wrote", { ...probe("approve"), answer_for: lesson("approve", { source_kind: "composed" }).answer }],
+    ["nothing on show", { ...probe("approve"), answer_for: { matched: false } }]]) {
+    t = await talk({ ...other, ...replies }, { words: "What about this?" });
+    check(t.kinds() === "user,desk" && !t.log.length && t.html.includes(say("onlyThis", "en")) && keys(t.html).join() === "ticket,ask-payai" && !solid(t.html)
+          && t.one.desk.state.case && !t.one.desk.state.busy, `${what}: the one quiet card, nothing sent, nothing saved`, t.kinds() + t.log.join());
+}
+t = await talk({ ...other, ...probe("whoapproves") }, { words: "How do I set up an approval route?" });
+check(t.kinds() === "user,desk" && rpcs(t.one) === "rpc_ask,rpc_step", "words that name set-up: no lesson is even looked for", rpcs(t.one));
+t = await talk({ ...other, probe: null }, { words: "What about this?" });
+check(t.one.calls.some((c) => c.join() === "rpc_step,7,unsolved,"), "… recorded on the case as not solved");
+t.one.given.rpc_case = { ok: true, subject: { title: "Overtime" }, question: "What about this?", lines: [{ question: "What about this?", headline: "", state: "other" }] };
+await t.one.desk.openTicket(t.one.desk.card(t.last.card));
+const sent = t.one.forms[0].prefill;
+check(sent.text === "What about this?" && sent.payai.conversation.map((l) => l.text).join("|") === `What about this?|${say("onlyThis", "en")}`,
+      "… and a ticket carries the question and what they saw", JSON.stringify(sent.payai));
+check(sent.payai.found === say("onlyThis", "en"), "… nothing else was said, so that is what it shows");
+t.one.given.rpc_case.lines.unshift({ question: "Why?", headline: SETUP.headline, state: "setup" });
+await t.one.desk.openTicket(t.one.desk.card(t.last.card));
+check(t.one.forms[1].prefill.payai.found === SETUP.headline && t.one.forms[1].prefill.payai.conversation.length === 4, "… after a real answer about the record, that answer is what was found");
+t.chat._makeApi().deskToPayai("What about this?");
+check(!t.one.desk.state.case && t.chat.state.inputText === "What about this?" && !t.log.length && t.one.desk.state.on, "Close the Desk and ask PayAI: the case ends, the words are in the box, not sent");
+await t.chat.submitComposer();
+check(t.log.join() === "route:What about this?", "… and Send takes them to PayAI");
+t = await talk({ ...other, probe: null });
+const asks = () => t.one.calls.filter((c) => c[0] === "rpc_ask").length;
+await t.chat._routeAndDispatch("a suggestion", { spoken: false });
+await t.chat.sendMessage({ text: "a chip under an older answer", askOnly: true });
+check(asks() === 3 && !t.log.length, "a suggestion or an older chip is a question for the Desk too", t.log.join());
+await t.chat.sendMessage({ text: "asked before the record was opened", _fromComposer: true });
+check(t.log.join() === "payai:asked before the record was opened", "a question that was already on its way is still answered");
+t.chat._pushHelper(lesson("delegate"));
+t.chat._pushHelper({ kind: "practice", practice: { key: "sc_leavesetup" } });
+await t.chat._marker("guide", "delegate");
+check(t.chat.state.messages.filter((m) => m.kind === "guide" || m.kind === "practice").length === 0 && t.log.length === 1, "a button that brings set-up help: not drawn, not saved");
+t.chat.state.messages.push({ role: "assistant", card: { kind: "plan" } });
+check(t.chat._extraSendKwargs({ spoken: true }).voice, "a spoken go-ahead right after a plan counts");
+t.chat._pushHelper(lesson("approve"));
+t.one.desk.end();
+t.chat._pushMessage({ role: "user", content: "go ahead" });
+check(!t.chat._extraSendKwargs({ spoken: true }).voice, "… not when the Desk showed something since: it was not saved, so it is said here");
+let hang;
+t = await talk({}, { words: "" });
+t.one.given.rpc_ask = other.rpc_ask;
+t.one.desk.deps.learn = () => new Promise((ok) => { hang = ok; });
+const late = t.chat.deskAsk("How do I approve this?");
+await settle();
+t.one.desk.end();
+hang(probe("approve").probe);
+await late;
+check(t.last && t.chat.state.messages.at(-1).kind === "note" && !t.chat.state.messages.some((m) => m.kind === "guide"), "✕ while the lessons are read: no late answer", t.kinds());
+
 const anchors = JSON.parse(fs.readFileSync(path.join(ROOT, "pb_learn", "static", "src", "anchors.json"), "utf-8")).product;
 const SETUP_SCREENS = ["formula", "structures", "statutory", "integrations", "blueprint", "blueprint_rules", "mapping", "mapping_sheet",
     "treatment", "matrix", "matrix_builder", "records", "schemes", "hiringsetup", "hiringcareers", "leavesetup", "formbuilder", "reportbuilder",
     "excellayout", "reportpdf", "docstudio", "docdesigner", "offerletters", "contractdocs", "access", "hub_settings", "hub_settings_first",
     "hub_mapping"];
-const lesson = (key, over) => ({ kind: "guide", answer: Object.assign({ matched: true, source_kind: "intent" }, content.intents.find((i) => i.key === key), over) });
 const known = new Set(content.intents.map((i) => i.key));
 check([...guard.LESSONS].every((k) => known.has(k)), "every lesson on the list exists", [...guard.LESSONS].filter((k) => !known.has(k)).join());
-check([...guard.WALKS].every((k) => content.scenarios.some((s) => s.key === k && !s.screens.some((x) => SETUP_SCREENS.includes(x) && k !== "sc_welcome"))),
+check([...guard.WALKS].every((k) => content.scenarios.some((s) => s.key === k && !s.screens.some((x) => SETUP_SCREENS.includes(x)))),
       "no walkthrough on the list plays on a set-up screen");
+check(!guard.WALKS.has("sc_welcome") && !guard.LESSONS.has("firstday"), "the welcome tour opens a settings screen: not on the list, nor the lesson that sends people to it");
 check(!SETUP_SCREENS.some((k) => guard.SCREENS.has(k)) && [...guard.SCREENS].every((k) => content.screens.some((s) => s.key === k)), "no set-up screen on the list of screens");
 const leaks = Object.entries(anchors).filter(([name, a]) => [].concat(a.screen).some((x) => SETUP_SCREENS.includes(x)) && guard.everydayTarget(name));
 check(!leaks.length, "no control of a set-up screen may be pointed at", leaks.map((x) => x[0]).join());
 const texts = (v) => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(texts) : []);
-const shownLessons = [...guard.LESSONS].map((k) => [k, judge(lesson(k))]).filter(([k]) => !["whatnext", "whatpage"].includes(k));
+const shownLessons = [...guard.LESSONS].map((k) => [k, judge(lesson(k))]);
 check(shownLessons.every(([, v]) => v.turn), "every everyday lesson still has something to say", shownLessons.filter(([, v]) => v.refuse).map(([k]) => k).join());
 const said = shownLessons.flatMap(([k, v]) => texts([v.turn.answer.blocks.map((b) => [b.body, b.steps.map((s) => s.text)]), v.turn.answer.simpler]).map((x) => [k, guard.fold(x)]));
 const named = said.filter(([, x]) => /approval matrix|\bsettings?\b|ma tran phe duyet|cai dat|set-? ?up/.test(x));
 check(!named.length, "… and none of it names a settings screen", named.map(([k]) => k).join());
-check([...known].filter((k) => !guard.LESSONS.has(k)).every((k) => judge(lesson(k)).refuse === "setup"), "every other lesson is held back, a new one too");
-for (const key of ["changeroute", "delegate", "leavewho", "stuckwaiting", "hiringsetup"]) {
-    check(judge(lesson(key)).refuse === "setup", `${key}: a ticket instead`);
-}
+check([...known].filter((k) => !guard.LESSONS.has(k)).every((k) => judge(lesson(k)).refuse), "every other lesson is held back, a new one too");
 check(judge(lesson("approve", { try: "sc_matrix", watch: "sc_access", show_me: ["am-table", "ai-approve"], guide_door: true })).turn.answer.show_me.join() === "ai-approve"
       && !judge(lesson("approve", { try: "sc_matrix" })).turn.answer.try, "a Practise or Show me inside settings goes");
-check(judge({ kind: "guide", answer: { matched: true, key: "screen:matrix", source_kind: "screen", blocks: [{ kind: "p", body: "x" }] } }).refuse === "setup"
-      && judge({ kind: "guide", answer: { matched: true, key: "screen:approvals", source_kind: "screen", blocks: [{ kind: "p", body: "What waits for you." }] } }).turn,
-      "Explain this screen: a settings screen is held back, the inbox is not");
-check(judge({ kind: "guide", answer: { matched: true, source_kind: "composed", key: "composed", blocks: [{ kind: "p", body: "Press Approve." }] } }).refuse === "unsure", "a lesson a model wrote is never shown");
+const screen = (key) => judge({ kind: "guide", answer: { matched: true, key: `screen:${key}`, source_kind: "screen", blocks: [{ kind: "p", body: "What waits for you." }] } });
+check(screen("matrix").refuse && screen("approvals").turn, "Explain this screen: a settings screen is held back, the inbox is not");
 check(judge({ kind: "practice", practice: { key: "sc_leavesetup" } }).refuse && judge({ kind: "practice", practice: { key: "sc_payrun" } }).turn, "practice: everyday only");
-check(judge({ kind: "choose", choices: [{ route: "guide", key: "delegate" }, { route: "payai", text: "x" }] }).refuse === "setup", "a choice that leads to set-up is no choice");
-const reply = (over) => judge(Object.assign({ role: "assistant", content: "It waits for DEMO Lead.", intent: "payroll_data" }, over), () => null);
-check(reply().turn && reply({ intent: "payroll_knowledge" }).refuse === "unsure" && reply({ intent: "onboarding" }).refuse === "unsure" && reply({ intent: "brand-new" }).refuse === "unsure",
-      "PayAI's own words: figures only");
-check(reply({ intent: "error" }).refuse === "failed" && reply({ intent: "" }).refuse === "failed", "no answer came: that is said, not called set-up");
-for (const words of ["Open Settings, then Approval Matrix.", "Go to **Access & delegation**.", "Choose a manager on the employee's record.", "Ask an administrator to link her login.",
-    "This person has no manager.", "Change the approval path so HR decides.", "Mở Cài đặt › Ma trận phê duyệt.", "Hãy chọn người quản lý trên hồ sơ nhân viên.", "Nhờ quản trị viên cấp quyền.",
-    "You can set the approval path up in a minute."]) {
-    check(reply({ content: words }).refuse === "setup", `held back: ${words}`);
-}
-const cardOf = (act) => reply({ intent: "command", card: { kind: "open", title: "Here", actions: [act] } });
-check(cardOf({ id: "door", door_id: "x", hub: { tag: "pb_settings_hub" } }).refuse === "setup" && cardOf({ id: "door", door_id: "nobody_knows" }).refuse === "setup"
-      && cardOf({ id: "door", door_id: "a", hub: { tag: "pb_workforce", lens: "policies" } }).refuse === "setup" && cardOf({ id: "learn", scenario: "sc_access" }).refuse === "setup"
-      && cardOf({ id: "door", door_id: "a", hub: { xmlid: "pb_payhub.action_pb_pay_hub", lens: "runs" } }).turn, "PayAI's cards: only known everyday doors open");
-for (const q of ["How do I approve a request?", "How do I apply for leave?", "Làm sao để xin nghỉ phép?", "Làm thế nào để duyệt đơn này?"]) {
-    check(!guard.tellsSetup(q), `an everyday question: ${q}`);
-}
-const other = { rpc_ask: { state: "other", headline: "", checks: [] } };
-const handed = async (route, send) => {
-    const one = await opened(other);
-    const log = [];
-    pb.services.payai_desk = one.desk;
-    const chat = Object.create(obj);
-    // The chat itself, as it stands under the Desk (ai_insight_chat.js).
-    Object.assign(target, {
-        setup() {}, async submitComposer() { log.push("normal"); }, _makeApi: () => ({}), speak: (text) => log.push(`speak:${text}`),
-        _marker: async (kind, key) => { log.push(`marker:${kind}:${key}`); },
-        _pushMessage(m) { m.id = `m${this.state.messages.length}`; this.state.messages.push(m); return m; },
-        async _dispatch(text, r) {
-            if (r.route === "payai") {
-                log.push("asked");
-                const turn = this._pushMessage(Object.assign({ role: "assistant" }, send));
-                this.speak(send.content, turn && turn.id);
-            } else {
-                this._pushHelper({ kind: r.route, answer: r.answer });
-                await this._marker("guide", r.answer.key);
-            }
-        },
-    });
-    const quiet = Object.fromEntries(["_takeSpoken", "_resizeBox", "_dropKeptAudio", "_stopSpeaking", "_collapseContext", "_scrollToBottom"].map((k) => [k, () => false]));
-    Object.assign(chat, quiet, {
-        props: { helper: true, lang: "en" }, state: { inputText: "What now?", messages: [], isLoading: false, ttsOn: true },
-        _bypassRouter: () => false, _route: async () => route, _pushHelper(m) { return this._pushMessage(Object.assign({ role: "assistant" }, m)); },
-        _fallbackAnswer: async (key) => { log.push(`lesson:${key}`); chat._pushHelper(lesson(key)); return true; },
-    });
-    chat.setup();
-    if (route.ask) { chat.state.inputText = route.ask; }
-    await chat.submitComposer();
-    const last = chat.state.messages.at(-1);
-    return { chat, one, log, last, kinds: chat.state.messages.map((m) => m.kind || m.role).join(), html: last.kind === "desk" ? one.html(one.desk.card(last.card)) : "" };
-};
-let h = await handed({ route: "guide", answer: lesson("changeroute").answer });
-check(h.kinds === "user,desk" && h.html.includes(say("setup", "en")) && keys(h.html).join() === "ticket,later" && solid(h.html) === 1,
-      "a set-up lesson: one quiet card, Raise a ticket and Not now", h.kinds + keys(h.html).join());
-check(!JSON.stringify(h.chat.state.messages).includes("Matrix") && h.log.includes("marker:note:deskAsked") && h.log.includes(`speak:${say("setup", "en")}`)
-      && !h.log.some((x) => /guide|Matrix/.test(x)),
-      "… not kept, not read aloud, not named in the conversation", h.log.join());
-check(h.one.calls.some((c) => c.join() === "rpc_step,7,unsolved,"), "… recorded as not solved");
-h.one.given.rpc_case = { ok: true, subject: { title: "Overtime" }, question: "What now?", lines: [{ question: "What now?", headline: "", state: "other" }] };
-await h.one.desk.openTicket(h.one.desk.card(h.last.card));
-const sent = h.one.forms[0].prefill;
-check(sent.text === "What now?" && sent.payai.found === say("setup", "en") && sent.payai.conversation.map((l) => l.text).join("|") === `What now?|${say("setup", "en")}`,
-      "… and the ticket carries the question and what they saw", JSON.stringify(sent.payai));
-h = await handed({ route: "guide", answer: lesson("approve").answer });
-check(h.kinds === "user,guide,desk" && h.html.includes("Still stuck?") && h.log.includes("marker:guide:approve"), "how do I approve a request: the answer, as before", h.kinds);
-h = await handed({ route: "payai", ask: "How do I change the approver?" }, { intent: "payroll_data", content: "x" });
-check(!h.log.includes("asked") && h.html.includes(say("setup", "en")), "a question about set-up is not even sent to PayAI");
-h = await handed({ route: "payai" }, { intent: "payroll_data", content: "Open Settings and choose a manager." });
-check(h.log.includes("asked") && h.kinds === "user,desk" && !h.log.some((x) => x.includes("Open Settings")), "PayAI's own set-up advice: not drawn, not read aloud", h.log.join());
-h = await handed({ route: "payai", fallback_key: "approve" }, { intent: "onboarding", content: "Press the green button." });
-check(h.kinds === "user,guide,desk" && h.log.includes("lesson:approve"), "PayAI's own how-to: the checked lesson instead", h.kinds);
-h = await handed({ route: "payai", fallback_key: "delegate" }, { intent: "onboarding", content: "Press the green button." });
-check(h.kinds === "user,desk" && h.html.includes(say("unsure", "en")) && solid(h.html) === 1, "… and with no everyday lesson, a ticket");
-h = await handed({ route: "payai" }, { intent: "payroll_data", content: "12 people were paid." });
-check(h.kinds === "user,assistant,desk" && h.log.includes("speak:12 people were paid."), "an answer with figures is shown", h.kinds);
-target._dispatch = async function () { h.one.desk.state.case = { id: 99 }; this._pushHelper(lesson("changeroute")); };
-await h.chat._dispatch("What now?", { route: "guide" }, {});
-check(h.chat.state.messages.at(-1).kind === "note" && !h.one.desk.refused.length, "another record was opened meanwhile: nothing is put in its ticket");
-h.one.desk.end();
-h.chat.state.messages = [];
-h.chat._pushHelper(lesson("changeroute"));
-await h.chat._marker("guide", "changeroute");
-check(h.chat.state.messages.length === 1 && h.chat.state.messages[0].answer.blocks.length === lesson("changeroute").answer.blocks.length && h.log.at(-1) === "marker:guide:changeroute",
-      "no record open: PayAI answers exactly as before");
+check(judge({ kind: "choose", choices: [] }).refuse && judge({ kind: "note", note: {} }).turn, "a choice of roads is not offered; a short fixed line is");
 
 console.log("D11 one solid button, and the ticket a record has");
 it = await asked({ rpc_ask: SETUP });
@@ -450,7 +456,8 @@ check(!solid(it.html(first)) && !solid(it.html(second)), "under an ordinary answ
 await it.desk.openTicket(first);
 await it.forms[0].onCreated({ reference: "#1", reply: false });
 check(it.html(it.shown.at(-1)).includes("Ticket #1 created."), "Ticket #1, once and one way");
-it.given.rpc_case = { ok: true, subject: { model: "biz.approval.request", id: 5 }, question: "", lines: [], ticket_ref: "1" };
+check(!("tickets" in it.memory), "… and nothing about it is kept in the browser");
+it.given.rpc_look = Object.assign({}, LOOK, { ticket_ref: "1" });
 await it.desk.look("biz.approval.request", 5, "row");
 html = it.html(it.shown.at(-1));
 check(html.includes("Ticket #1 raised") && html.includes("View ticket") && html.includes("Raise another ticket") && !solid(html), "the same record: its ticket, and a quiet way to another", keys(html).join());
@@ -460,15 +467,11 @@ html = it.html(card);
 check(html.includes("Ticket #1 raised") && !solid(html) && keys(html).join() === "helpdesk,ticket", "an answer about it offers no fresh solid button", keys(html).join());
 await it.desk.openTicket(card);
 check(it.forms.length === 2, "another ticket can still be raised");
-again = make({ rpc_case: it.given.rpc_case }, { memory: it.memory });
-await again.desk.start();
-await again.desk.look("biz.approval.request", 5, "row");
-check(again.html(again.shown[0]).includes("Ticket #1 raised"), "after a reload too");
+again = await opened({ rpc_look: Object.assign({}, LOOK, { ticket_ref: "#1" }) });
+check(again.html(again.shown[0]).includes("Ticket #1 raised"), "the server says it: also on another computer");
+again.given.rpc_look = LOOK;
 await again.desk.look("biz.approval.request", 6, "row");
 check(!again.html(again.shown.at(-1)).includes("Ticket #"), "another record: nothing of it");
-again.given.rpc_case = { ok: false };
-await again.desk.look("biz.approval.request", 5, "row");
-check(!again.html(again.shown.at(-1)).includes("Ticket #"), "the server no longer says so: nor does the card");
 it = await opened({ rpc_look: new Error("net") });
 check(it.shown[0].el === "row", "the row is kept for Try again");
 it.given.rpc_look = LOOK;
@@ -479,35 +482,43 @@ console.log("D12 the drawer's own stream");
 const stub = pb.stub;
 pb.stub = (spec) => (spec === "@pb_learn/coach/coach" ? { COACH_ACTIONS: new Set(), CoachHost: class { static components = {}; } } : stub(spec));
 await load("@pb_payai_desk/js/desk_coach", REAL);
-const coach = pb.patches.find((p) => "_fallbackDispatch" in p.obj);
-const drawer = async (answer) => {
-    const one = await opened(other);
+const coach = pb.patches.find((p) => "explainScreen" in p.obj);
+const drawer = async (replies, words = "How?") => {
+    const one = await opened(replies);
     const log = [];
     pb.services.payai_desk = one.desk;
     Object.assign(coach.target, {
         setup() {}, _pushTurn(turn) { turn.id = `t${this.state.turns.length}`; this.state.turns.push(turn); return turn; },
-        async _fallbackDispatch(q, r) { this._pushTurn({ kind: "guide", answer: r.answer }); },
+        async ask(q) { log.push(`route:${q}`); }, async explainScreen() { log.push("explain"); },
         async startScenario(key) { log.push(`start:${key}`); }, showMe(name) { log.push(`show:${name}`); },
         _onKey() { this.state.open = false; },
     });
-    const self = Object.assign(Object.create(coach.obj), { state: { turns: [], open: true }, env: {}, desk: one.desk, _api: null, _findTurn: () => null });
-    self.state.turns.push({ id: "p", kind: "person", text: "How?" });
-    await self._fallbackDispatch("How?", { route: "guide", answer });
-    return { self, one, log, kinds: self.state.turns.map((x) => x.kind).join() };
+    const self = Object.assign(Object.create(coach.obj), { state: { turns: [], open: true, question: words, screen: "approvals" }, env: {}, desk: one.desk, _api: null,
+        inputRef: {}, _findTurn: () => null, _turnId: () => "p", _collapseLocal() {}, _markScreen() {}, _scrollFallback() {}, _answerFor: async (key) => lesson("approve", { key }).answer });
+    await self.ask(self.state.question);
+    return { self, one, log, kinds: () => self.state.turns.map((x) => x.kind).join() };
 };
-let d = await drawer(lesson("delegate").answer);
-check(d.kinds === "person,desk" && d.one.html(d.one.desk.card(d.self.state.turns[1].card)).includes(say("setup", "en")), "a set-up lesson: the card", d.kinds);
+let d = await drawer({ ...other, ...probe("delegate", "exact") });
+const quietCard = () => d.one.html(d.one.desk.card(d.self.state.turns.at(-1).card));
+check(d.kinds() === "person,desk" && !d.log.length && keys(quietCard()).join() === "ticket,ask-payai", "a set-up how-to: the quiet card, the router is not asked", d.kinds());
 await d.self.startScenario("sc_matrix", "watch", "");
+await d.self.startScenario("sc_welcome", "watch", "");
 d.self.showMe("am-table");
-check(!d.log.length && d.kinds === "person,desk" && d.self.state.turns.length === 2, "no walkthrough and no Show me into settings; one card is enough");
+check(!d.log.length && d.kinds() === "person,desk", "no walkthrough and no Show me into settings; one card is enough");
 await d.self.startScenario("sc_payrun", "watch", "");
 d.self.showMe("ai-approve");
 check(d.log.join() === "start:sc_payrun,show:ai-approve", "everyday ones go on", d.log.join());
-d.one.desk.end();
+check((await d.self.explainScreen()).key === "screen:approvals" && d.log.length === 2, "Explain this screen: the written one, no model");
+d.self.state.screen = "matrix";
+check(!(await d.self.explainScreen()).matched, "… and none for a settings screen");
+d.self._deskToPayai("How?");
+check(!d.one.desk.state.case && d.self.state.question === "How?" && d.log.length === 2, "Close the Desk and ask PayAI: in the box, not sent");
+await d.self.ask("How?");
 d.self.showMe("am-table");
-check(d.log.at(-1) === "show:am-table", "no record open: as before");
-d = await drawer(lesson("approve").answer);
-check(d.kinds === "person,guide", "an everyday lesson is shown", d.kinds);
+await d.self.explainScreen();
+check(d.log.slice(2).join() === "route:How?,show:am-table,explain", "no record open: as before", d.log.join());
+d = await drawer({ ...other, ...probe("approve") });
+check(d.kinds() === "person,guide,desk" && !d.log.length, "an everyday lesson is shown", d.kinds());
 const focused = [];
 const button = (name) => ({ focus: () => focused.push(name) });
 const query = document.querySelector;

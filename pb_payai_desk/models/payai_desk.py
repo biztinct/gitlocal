@@ -137,6 +137,7 @@ class PayaiDesk(models.AbstractModel):
             return {'ok': False, 'state': 'unknown',
                     'text': self.env._("PayAI Desk is switched off.")}
         card = R.subject_card(ctx)
+        ticket = self.env['payai.desk.case']._ticket_of(res_model, int(res_id))
         # sudo: the caller's own case row (S7).
         case = self.env['payai.desk.case'].sudo().create({
             'user_id': self.env.uid,
@@ -146,7 +147,7 @@ class PayaiDesk(models.AbstractModel):
         })
         return dict(desk._meter(settings), ok=True, case_id=case.id,
                     subject=dict(card, model=res_model, id=int(res_id)),
-                    questions=A.questions(R.run_checks(ctx)))
+                    questions=A.questions(R.run_checks(ctx)), ticket_ref=ticket)
 
     @api.model
     def rpc_ask(self, case_id, question):

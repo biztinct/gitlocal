@@ -4,8 +4,8 @@
 
 WRITTEN BY THE SERVER ONLY. Staff hold no access line here: rows are made and
 read through `payai.desk`, which always looks them up by the caller's own id.
-The one `sudo()`, the row lock and the counting SQL below are that bookkeeping
-and nothing else; no business record is ever read through them.
+The one `sudo()` (`_mine`), the row lock and the counting SQL below are that
+bookkeeping and nothing else; no business record is ever read through them.
 """
 import json
 import random
@@ -59,8 +59,14 @@ class PayaiDeskCase(models.Model):
     ticket_ref = fields.Char(string='Ticket')
 
     @api.model
+    def _mine(self, domain, uid=None):
+        """The newest case of ONE person that fits, or an empty set. The only way
+        this module reads cases with sudo (S7): the person is always part of it."""
+        return self.sudo().search([('user_id', '=', uid or self.env.uid), *domain], limit=1)
+
+    @api.model
     def _own(self, case_id, uid=None):
-        """A person's own case, or an empty set. sudo: own case row (S7)."""
+        """A person's own case, or an empty set."""
         case_id = case_id if type(case_id) in (int, str) else 0
         try:
             case_id = int(case_id)
@@ -68,8 +74,14 @@ class PayaiDeskCase(models.Model):
             case_id = 0
         if not 0 < case_id < 2 ** 31:
             return self.browse()
-        return self.sudo().search(
-            [('id', '=', case_id), ('user_id', '=', uid or self.env.uid)], limit=1)
+        return self._mine([('id', '=', case_id)], uid)
+
+    @api.model
+    def _ticket_of(self, model, res_id):
+        """The number of the last ticket the CALLER raised about this record, or
+        ''. Never says that somebody else raised one."""
+        return self._mine([('res_model', '=', model), ('res_id', '=', res_id),
+                           ('ticket_ref', '!=', False)]).ticket_ref or ''
 
     def _lock(self):
         """Hold this case until the rpc ends. Questions on one case wait here for

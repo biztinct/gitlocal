@@ -2,26 +2,22 @@
 /**
  * PAYAI DESK P3 — one place to type (pb_payroll_ai_insights' chat in the drawer).
  *
- * While the chip is there, what is typed goes to the Desk. A question that is not
- * about the record (`other`) takes the ordinary road, router and all, as if the
- * chip were not there. Without an open case nothing here does anything.
+ * WHILE THE CHIP IS THERE everything that is asked goes to the Desk, typed or
+ * pressed (D10). Ordinary PayAI hears nothing: not the router, not the model, and
+ * nothing is saved to its conversation for a question that is not about the record.
+ * That one gets a written lesson, or one quiet card (`_deskOther`). The one road
+ * left open is a button on an older PayAI card, which answers that card (OC-R4).
  *
- * D10: while a case is open every answer passes `judge` (desk_guard.js) at the one
- * place answers enter the chat, `_pushMessage`. What may not be shown is held back
- * and a card with "Raise a ticket" takes its place.
+ * Without an open case nothing here does anything.
  */
 import { useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
-import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { AiInsightChatEmbedded } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
 import { deskCardHTML } from "./desk_cards";
 import { DeskBar } from "./desk_switch";
-import { LESSONS, everydayKey, everydayWalk, judge, tellsSetup } from "./desk_guard";
+import { judge } from "./desk_guard";
 import { WORDS, say } from "./desk_words";
-
-/** The screen behind a door of the ⌘K list. */
-const door = (id) => (registry.category("pb_hub_palette").get(id, null) || {}).action || null;
 
 patch(AiInsightChatEmbedded, { components: { ...AiInsightChatEmbedded.components, DeskBar } });
 
@@ -55,18 +51,27 @@ patch(AiInsightChatEmbedded.prototype, {
     },
 
     async submitComposer() {
-        const text = this.state.inputText.trim();
-        // An answer to a PayAI card keeps its own road (OC-R4).
-        if (!text || !this.desk.state.case || !this.props.helper || this._bypassRouter()) {
-            return super.submitComposer(...arguments);
+        // Still answering: the words stay in the box.
+        return this.desk.state.case && this.desk.state.busy ? undefined : super.submitComposer(...arguments);
+    },
+
+    /** Typed words, a suggestion, ⌘K: everything that would go to the router. */
+    async _routeAndDispatch(text, opts) {
+        return this.desk.state.case ? this.deskAsk(text, opts) : super._routeAndDispatch(...arguments);
+    },
+
+    /** The only road to PayAI itself. Open only for the answer to a PayAI card, and
+     *  for a question that was already on its way when the record was opened. */
+    async sendMessage(opts) {
+        if (!this.desk.state.case || this._bypassRouter() || (opts && opts._fromComposer)) {
+            return super.sendMessage(...arguments);
         }
-        if (this.state.isLoading || this.desk.state.busy) {
-            return;
+        const own = opts && typeof opts.text === "string";
+        const text = own ? opts.text : this.state.inputText;
+        if (!own && !this.state.isLoading && !this.desk.state.busy) {
+            this.state.inputText = "";
         }
-        const spoken = this._takeSpoken(text);
-        this.state.inputText = "";
-        this._resizeBox();
-        await this.deskAsk(text, { spoken });
+        return this.deskAsk(text, { spoken: Boolean(opts && opts.spoken) });
     },
 
     async deskAsk(text, { spoken = false } = {}) {
@@ -88,15 +93,10 @@ patch(AiInsightChatEmbedded.prototype, {
     },
 
     async _deskRun(turn, card) {
-        const caseId = card.caseId;
         const spoken = !!turn.spoken;
         const came = await this.desk.runAsk(card, () => this._scrollToBottom());
         if (came === "other") {
-            this.state.messages = this.state.messages.filter((m) => m.id !== turn.id);
-            await this._deskHandOver(card.question, spoken);
-            if (!this._deskRefusedLast()) {
-                this._pushHelper({ kind: "desk", card: this.desk.newStuck(caseId).id });
-            }
+            await this._deskOther(turn, card, spoken);
             return;
         }
         if (came === "error" || came === "stopped") {
@@ -110,86 +110,30 @@ patch(AiInsightChatEmbedded.prototype, {
         await this._marker("note", "deskAsked");
     },
 
-    /** The ordinary road from the point where the person's words are on screen. */
-    async _deskHandOver(text, spoken) {
-        this.state.isLoading = true;
-        this._scrollToBottom(true);
-        try {
-            let route = null;
-            try {
-                route = await this._route(text);
-            } catch (error) {
-                console.warn("PayAI: the router did not answer", error);
-            }
-            await this._dispatch(text, route, { spoken });
-        } finally {
-            this.state.isLoading = false;
-            this._scrollToBottom();
+    // --------------------------------------------- not about this record (D10)
+    /** A written lesson, or the quiet card. Nothing is saved either way. */
+    async _deskOther(turn, card, spoken) {
+        const answer = await this.desk.lesson(card, this.props.screen);
+        this.state.messages = this.state.messages.filter((m) => m.id !== turn.id);
+        if (!this.desk.live(card)) {
+            this._pushHelper({ kind: "note", note: WORDS.stopped });
+        } else if (answer) {
+            this._readHelper(this._pushHelper({ kind: "guide", answer }), spoken);
+            this._pushHelper({ kind: "desk", card: this.desk.newStuck(card.caseId).id });
+        } else {
+            this._deskRefuse(card.question, spoken);
         }
     },
 
-    // ------------------------------------------------- what PayAI may not say (D10)
-    _pushMessage(msg) {
-        if (!this._deskHold && !this.desk.state.case) {
-            return super._pushMessage(...arguments);
-        }
-        const verdict = judge(msg, door);
-        if (verdict.turn) {
-            return super._pushMessage(verdict.turn);
-        }
-        if (this._deskHold) {
-            // The road is not finished: one card for all of it, at its end.
-            this._deskHold.why = this._deskHold.why === "setup" ? "setup" : verdict.refuse;
+    /** The quiet card, for a question or for a pressed button (no question). */
+    _deskRefuse(question = "", spoken = false) {
+        if (!this.desk.state.case || (!question && this._deskRefusedLast())) {
             return null;
         }
-        return this._deskRefuse(verdict.refuse);
-    },
-
-    async _dispatch(text, r, opts) {
-        if (!this.desk.state.case) {
-            return super._dispatch(...arguments);
-        }
-        const caseId = this.desk.state.case.id;
-        const hold = (this._deskHold = { why: "" });
-        try {
-            if (["payai", "miss", "note"].includes(r && r.route) && tellsSetup(text)) {
-                hold.why = "setup";         // asked about set-up: nobody is asked at all
-            } else {
-                await super._dispatch(...arguments);
-            }
-        } finally {
-            this._deskHold = null;
-        }
-        if (!hold.why) {
-            return;
-        }
-        // PayAI answered in its own words. A lesson somebody has read is better.
-        const key = hold.why === "unsure" && r && r.fallback_key;
-        if (LESSONS.has(key) && await this._fallbackAnswer(key, opts && opts.spoken)) {
-            return;
-        }
-        // Another record since then: this question is not part of that one's ticket.
-        const same = this.desk.state.case && this.desk.state.case.id === caseId;
-        this._deskRefuse(same ? hold.why : "stopped", text, Boolean(opts && opts.spoken));
-        await this._marker("note", "deskAsked");
-    },
-
-    /** The card in place of the answer. Always null: no answer was drawn. */
-    _deskRefuse(why, question = "", spoken = false) {
-        const plain = this.desk.state.case ? why : "stopped";
-        if (["failed", "stopped"].includes(plain)) {
-            this._pushHelper({ kind: "note", note: WORDS[plain] });
-            return null;
-        }
-        if (this._deskRefusedLast()) {
-            return null;
-        }
-        const asked = this.state.messages.filter((m) => m.role === "user").pop();
-        const card = this.desk.refuse(question || (asked && asked.content) || "", why);
-        const turn = this._pushHelper({ kind: "desk", card: card.id });
+        const turn = this._pushHelper({ kind: "desk", card: this.desk.refuse(question).id });
         this._scrollToBottom(true);         // the person is waiting for this
-        if (spoken || this.state.ttsOn) {
-            this.speak(say(why, this.props.lang), turn.id);
+        if (spoken || (question && this.state.ttsOn)) {
+            this.speak(say("onlyThis", this.props.lang), turn.id);
         }
         return null;
     },
@@ -200,28 +144,55 @@ patch(AiInsightChatEmbedded.prototype, {
         return Boolean(card && card.type === "refused" && this.desk.live(card));
     },
 
-    /** An answer that was held back has no turn, and is not read aloud either. */
-    speak(text, turnId) {
-        if (!turnId && (this._deskHold || this.desk.state.case)) {
-            return;
+    /** Ready-made help that a button brings while a record is open passes `judge`. */
+    _pushMessage(msg) {
+        if (!this.desk.state.case) {
+            return super._pushMessage(...arguments);
         }
-        return super.speak(...arguments);
+        const { turn } = judge(msg);
+        return turn ? super._pushMessage(Object.assign(turn, { underDesk: true })) : this._deskRefuse();
     },
 
-    /** Nor is it named in the kept conversation. */
+    /** One line is saved while a record is open: that the Desk was asked. */
     async _marker(kind, key) {
-        const hidden = kind === "composed" || (["guide", "explain"].includes(kind) && !everydayKey(key))
-            || (kind === "practice" && key && !everydayWalk(key));
-        if (hidden && this.desk.state.case) {
-            return super._marker("note", "deskAsked");
+        return this.desk.state.case && key !== "deskAsked" ? undefined : super._marker(...arguments);
+    },
+
+    /** A spoken "go ahead" counts only for the last thing shown (OC-R3). What was
+     *  shown under the Desk is not saved, so the server cannot know: said here, by
+     *  sending the words as typed. The plan card then asks for a tap. */
+    _extraSendKwargs() {
+        const out = super._extraSendKwargs(...arguments);
+        if (out.voice && this._deskShownLast()) {
+            delete out.voice;
         }
-        return super._marker(...arguments);
+        return out;
+    },
+
+    _deskShownLast() {
+        const last = [...this.state.messages].reverse().find((m) => m.kind === "desk" || m.underDesk || m.card);
+        return Boolean(last && (last.kind === "desk" || (last.underDesk && !last.card)));
+    },
+
+    /** "Close the Desk and ask PayAI": the words go back in the box, not sent. */
+    _deskToPayai(question) {
+        this.desk.end();
+        if (question) {
+            this.state.inputText = question;
+        }
+        setTimeout(() => {
+            this._resizeBox();
+            if (this.inputRef && this.inputRef.el) {
+                this.inputRef.el.focus();
+            }
+        }, 30);
     },
 
     _makeApi() {
         return Object.assign(super._makeApi(...arguments), {
             deskAsk: (text) => this.deskAsk(text),
-            deskRefuse: () => this._deskRefuse("setup"),
+            deskRefuse: () => this._deskRefuse(),
+            deskToPayai: (question) => this._deskToPayai(question),
             deskRetry: (turn, card) => (this.state.isLoading || this.desk.state.busy ? undefined : this._deskRun(turn, card)),
         });
     },

@@ -240,6 +240,26 @@ class TestDeskCase(DeskCase):
         self.assertEqual((case['state'], case['ticket_ref']), ('ticket', 'T-00012'))
         self.assertNotIn('code', json.dumps(case['lines']))
 
+    def test_a_look_says_which_ticket_i_raised(self):
+        """`ticket_ref` of `rpc_look`: the caller's own, for that record only."""
+        request, other = self.stuck(), self.sent(name='Two')
+        first = self.look(self.preparer, request)
+        self.assertEqual(first['ticket_ref'], '')
+        self.desk(self.preparer).rpc_step(first['case_id'], 'ticket', '11')
+        self.assertEqual(self.look(self.preparer, request)['ticket_ref'], '11')
+        self.assertEqual(self.look(self.preparer, other)['ticket_ref'], '')
+        # the HR lead can open the same record and hears nothing of it
+        theirs = self.look(self.hr, request)
+        self.assertEqual((theirs['ok'], theirs['ticket_ref']), (True, ''))
+        self.assertFalse(self.desk(self.hr).rpc_step(first['case_id'], 'ticket', '99')['ok'])
+        # looks without a ticket in between change nothing; the newest ticket counts
+        again = self.look(self.preparer, request)
+        self.desk(self.preparer).rpc_step(again['case_id'], 'ticket', '12')
+        self.look(self.preparer, request)
+        self.assertEqual(self.look(self.preparer, request)['ticket_ref'], '12')
+        # no access to the record: nothing at all
+        self.assertNotIn('ticket_ref', self.desk(self.bob).rpc_look('hr.employee', 1))
+
     def test_case_is_private(self):
         case_id = self.answered(self.preparer, self.stuck())
         self.assertFalse(self.desk(self.bob).rpc_case(case_id)['ok'])

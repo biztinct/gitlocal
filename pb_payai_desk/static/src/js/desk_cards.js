@@ -57,7 +57,7 @@ function lookHTML(card, ui, t) {
 // ------------------------------------------------------------------- an answer
 function askHTML(card, ui, t) {
     if (card.stage === "other") {
-        return "";                  // normal PayAI answers this one
+        return "";                  // a lesson or the one quiet card takes its place
     }
     if (card.stage === "stopped") {
         return `<p class="pdesk-quiet">${esc(t("stopped"))}</p>`;
@@ -120,10 +120,22 @@ function helpedHTML(card, live, t) {
 }
 
 // ------------------------------------------------------------------ the ticket
-/** D10: what PayAI may not explain. One sentence, and the way to a ticket. */
+/** D10: not about this record. One sentence and two quiet ways on: a ticket, or
+ *  the same question to PayAI with the Desk closed. */
 function refusedHTML(card, ui, t) {
     return `<section class="pdesk-card${card.last === "answer" ? SP + "pdesk-in" : ""}" role="status">
-        <p class="pdesk-head">${esc(t(card.why === "unsure" ? "unsure" : "setup"))}</p>${ui.live(card) ? raiseHTML(card, ui, t) : ""}</section>`;
+        <p class="pdesk-head">${esc(t("onlyThis"))}</p>${ui.live(card) ? refusedGoHTML(card, ui, t) : ""}</section>`;
+}
+
+function refusedGoHTML(card, ui, t) {
+    const close = link("ask-payai", t("closeAsk"));
+    if (ui.ticket) {
+        return `${raisedHTML(card, ui, t)}<div class="pdesk-go">${close}</div>`;
+    }
+    const wrong = { denied: "ticketDenied", failed: "ticketFailed" }[card.ticket];
+    const opening = card.ticket === "opening";
+    return `${wrong ? `<p class="pdesk-sub" role="alert">${esc(t(wrong))}</p>` : ""}<div class="pdesk-go">${
+        card.ticket === "denied" ? "" : link("ticket", t(opening ? "opening" : wrong ? "retry" : "raise"))}${close}</div>`;
 }
 
 function offerHTML(card, ui, t) {

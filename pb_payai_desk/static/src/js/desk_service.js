@@ -53,6 +53,8 @@ export const payaiDeskService = {
         const desk = new DeskCase({
             state: reactive({}),
             call: call(serverLang),
+            learn: (method, args) => orm.silent.call("learn.intent", method, args),
+            lang: () => RT.lang,
             store: memory(user.userId),
             take: takePictures,
             path: () => screenPath(action.currentController && action.currentController.action),

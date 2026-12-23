@@ -146,8 +146,15 @@ body.lrn-docked { @include pdesk-inside; }
    button stays at the edge that is on show. The list paints a row's colours on
    its cells with an inset shadow, so a plain background under it is enough. */
 .o_data_row > td.pdesk-host { position: sticky; right: 0; z-index: 1; background-color: #fff; }
-/* PayAI's own button steps aside, out of the column of the row buttons. */
-body.pdesk-on .lrn-fab, body.pdesk-on.lrn-one-helper .lrn-fab { right: 64px; }
+/* PayAI's own button is only its round part while the Desk is on, and steps out of
+   the column of the row buttons (desk_rows.js says where that is). */
+body.pdesk-on.lrn-one-helper .lrn-fab {
+    width: 52px;
+    min-width: 52px;
+    padding: 0;
+    .lrn-fablabel, .lrn-fabkey { display: none; }
+}
+body.pdesk-on.pdesk-aside .lrn-fab, body.pdesk-on.pdesk-aside.lrn-one-helper .lrn-fab { right: var(--pdesk-fab); }
 .pdesk-btn {
     display: grid;
     place-items: center;

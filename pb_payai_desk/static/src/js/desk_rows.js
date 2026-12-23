@@ -36,6 +36,20 @@ export function batches(list, size = BATCH) {
     return out;
 }
 
+/** PayAI's round button floats over the page. How far from the right it must stand
+ *  so that it is never in a column of row buttons, however the page is scrolled.
+ *  `columns`: [{left, right}] of the row buttons; `right`: its usual place. */
+export function clearOf(columns, { view, width, right }, gap = 10) {
+    let at = right;
+    for (const column of [...columns].sort((a, b) => b.right - a.right)) {
+        if (column.left < view - at + gap && column.right > view - at - width - gap) {
+            at = Math.ceil(view - column.left + gap);
+        }
+    }
+    return at + width > view ? right : at;
+}
+const FAB = 52;                     // its size while the Desk is on (desk.scss)
+
 export class DeskRows {
     /** deps: {root() -> element, asks(model), press(model, id, row), spot(model, ids) -> promise,
      *         words(key), picked() and looking() -> "model:id" | ""} */
@@ -62,6 +76,8 @@ export class DeskRows {
         this.root = root;
         this.watcher = new MutationObserver(() => this.later());
         this.watcher.observe(root, { childList: true, subtree: true });
+        this.sizes = new ResizeObserver(() => this._clearFab());
+        this.sizes.observe(root);
         this.scan();
     }
 
@@ -69,6 +85,8 @@ export class DeskRows {
         if (this.watcher) {
             this.watcher.disconnect();
             this.watcher = null;
+            this.sizes.disconnect();
+            this._moveFab("");
         }
         clearTimeout(this.timer);
         this.timer = 0;
@@ -121,6 +139,34 @@ export class DeskRows {
         }
         this.mark(rows);
         this._dots(rows);
+        this._clearFab();
+    }
+
+    /** PayAI's own button steps aside, out of the column of the row buttons. */
+    _clearFab() {
+        if (!this.watcher) {
+            return;
+        }
+        const columns = new Map();
+        for (const button of this.root.querySelectorAll(".pdesk-btn")) {
+            const { left, right } = button.getBoundingClientRect();
+            if (right > left) {
+                columns.set(Math.round(left), { left, right });
+            }
+        }
+        const view = document.documentElement.clientWidth;
+        const usual = view <= 640 ? 14 : 24;
+        const at = clearOf([...columns.values()], { view, width: FAB, right: usual });
+        this._moveFab(at === usual ? "" : `${at}px`);
+    }
+
+    /** Written only when it changes: a style on the page is dear (ledger T14). */
+    _moveFab(right) {
+        if (right !== (this.fab || "")) {
+            this.fab = right;
+            document.body.style.setProperty("--pdesk-fab", right || null);
+            document.body.classList.toggle("pdesk-aside", Boolean(right));
+        }
     }
 
     _place(row) {
