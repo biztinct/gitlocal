@@ -45,3 +45,14 @@ Details: `V3_LEAVE_REPORT.md`, `V3_SPEED_REPORT.md`, `V3_PAY_REPORT.md`.
 Joined result: 423 tests, only TestAttendanceFlow 07/08 fail (same on base). Live read-only count 23 Dec: approved
 whole-day requests on half-day kinds — 4 on the demo site, 0 on rize, sudima, boustead, p0clone, template; no site has
 an approved hours or real half-day request yet. Open items 2 and 5 above are closed by this; item 6 stays open (parked).
+
+## V4-C (23 Dec 2026): Weekly Close
+Owner decision: HR's exception list and the "late this week" % stay as today; only the Weekly Close follows the day's
+result. Built by Opus 5.5 high in three rounds; independent Opus 5.5 high checks: FAIL (approved weeks gained rows,
+refused leave trusted) → FAIL (leave starting after the shift start counted as lateness) → PASS WITH NOTES. Final rule:
+the Close uses the saved day result only when the saved `leave_start` is set and equals the live one. `pb_time_pay`
+19.0.1.2.1, new stored field `pb.time.late.from_day_result` (upgrade required). Joined suite 441 tests, only
+TestAttendanceFlow 07/08 fail. Server clone 23 Dec 13:08: four modules, 40 s, 0 ERROR/CRITICAL.
+Known and accepted: an afternoon work arrangement added after calculation shows the late row until recalculation.
+Still open: hours leave that starts AFTER the shift start does not move the start (day result counts lateness from
+the shift start; old behaviour) — fix before any client uses hourly leave.
