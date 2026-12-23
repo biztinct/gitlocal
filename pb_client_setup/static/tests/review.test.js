@@ -146,3 +146,65 @@ test("save, immediate undo and resave each use the returned token", async () => 
     expect(index).toBe(3);
     expect(ui.state.data.token).toBe("resaved");
 });
+
+test("leave allowance shows only changed cells and its acknowledgement before saving", async () => {
+    const row = draft(1, {
+        pack: "leave_allowance",
+        value: { kinds: [{ id: 21, days_per_year: 12 }] },
+        before_lines: [["Sample annual leave", "Days each year · 10"]],
+        after_lines: [["Sample annual leave", "Days each year · 12"]],
+        change_cells: [{ id: 21, name: "Sample annual leave",
+            cells: [{ label: "Days each year", before: "10", after: "12" }] }],
+        change_notes: [["Sample annual leave", "First month · This month (December 2026)"]],
+        confirmations: [{ code: "leave_build_up", message: "Days will be added nightly." }],
+    });
+    await openReview([row]);
+    await check();
+    expect(".cs-leave-review-cell").toHaveCount(1);
+    expect(".cs-leave-review-cell").toHaveText(/Days each year.*Before.*10.*After.*12/s);
+    expect(".cs-draft-check").toHaveText(/First month.*December 2026/s);
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeDisabled();
+    await contains(".cs-ack input").click();
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").not.toBeDisabled();
+});
+
+test("changed leave cells retain document and long-service notes before saving", async () => {
+    const reminder = "This reminds the person. It does not stop the request.";
+    const steps = "Only the highest number of extra days reached applies. The steps do not add up.";
+    const row = draft(1, {
+        pack: "leave_document",
+        change_cells: [{ id: 21, name: "Sample annual leave",
+            cells: [{ label: "A document is needed", before: "No", after: "Yes" }] }],
+        change_notes: [["", reminder], ["", steps]],
+    });
+    await openReview([row]);
+    await check();
+    expect(".cs-leave-review-cell").toHaveCount(1);
+    expect(".cs-draft-check").toHaveText(new RegExp(reminder.replaceAll(".", "\\.")));
+    expect(".cs-draft-check").toHaveText(new RegExp(steps.replaceAll(".", "\\.")));
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").not.toBeDisabled();
+});
+
+test("leave kinds show undo notes outside change cards and the read-back banner stacks its lines", async () => {
+    const note = "Undo leaves new kinds switched off. It does not remove them.";
+    const row = draft(1, {
+        pack: "leave_kinds",
+        before_lines: [["Sample leave", "Not added yet"]],
+        after_lines: [["Sample leave", "Switched off"], ["", note]],
+        comparison_after_lines: [["Sample leave", "Switched off"]],
+        change_notes: [["", note]],
+    });
+    const ui = await openReview([row]);
+    await check();
+    expect(".cs-draft-line").toHaveCount(1);
+    expect(".cs-review-notes").toHaveText(note);
+    expect(".cs-draft-line").not.toHaveText(/Undo leaves/);
+    ui.orm = { call: async () => review([{
+        ...row, kind: "updated", current_lines: [["Sample leave", "Switched off"]],
+        read_back: row.after_lines, saved_at: "24 December 2026",
+    }]) };
+    await control("Confirm and save to settings").click();
+    expect(".cs-read-back > .pbgs-hint-t").toHaveCount(1);
+    expect(".cs-read-back > .pbgs-hint-t p").toHaveCount(1);
+    expect(".cs-read-back").toHaveText(/Saved and read back.*Sample leave.*Switched off/s);
+});

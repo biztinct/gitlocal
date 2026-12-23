@@ -91,6 +91,7 @@ class QuotedNumbers:
 class Pack(SettingAdapter):
     review = True
     fields = ()
+    later_group = None
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -124,6 +125,19 @@ class Pack(SettingAdapter):
     def review_link(self, company, payload):
         return self.link()
 
+    def review_access(self, company):
+        """Reason the reviewer may see the answer but not the setting."""
+        return False
+
+    def invalid_review(self, company, value):
+        """Optional current reason and destination for a formerly valid answer."""
+        return False
+
+    def _peer_companies(self, company):
+        # Leave set-up's home-country filter is tenant-wide. Every active
+        # company can use a shared kind, even before it has a path assignment.
+        return self.env['res.company'].sudo().with_context(active_test=True).search([('id', '!=', company.id)])
+
     def _has_access(self, records, *operations):
         try:
             for operation in operations:
@@ -145,6 +159,9 @@ class Pack(SettingAdapter):
 
     def client_help(self):
         return self.question.detail, self.question.example
+
+    def client_request_option(self):
+        return False
 
     def client_lines(self, payload, company, added=None):
         return self.lines(payload, company)
@@ -275,6 +292,17 @@ class Pack(SettingAdapter):
             return {}
         return self.clean(raw)
 
+    def focused_read_parts(self, raw, quote, existing):
+        return self.read_parts(raw, quote, existing)
+
+    def merge_read_parts(self, accepted, parts):
+        if any(k in accepted and accepted[k] != v for k, v in parts.items()):
+            return None
+        return {**accepted, **parts}
+
+    def finish_read_parts(self, value, accepted):
+        return self.draft(self.edit(value, accepted))
+
     def equal(self, a, b):
         return a is not None and b is not None and a == b
 
@@ -283,6 +311,16 @@ class Pack(SettingAdapter):
 
     def unreadable(self, company, payload):
         return [('', self.blocked(company, payload) or _('The current setting cannot be shown reliably. You cannot undo this change here.'))]
+
+    def review_payload(self, company, value, reviewed=None):
+        return self.from_answer(value)
+
+    def review_cells(self, company, before, after):
+        """Optional, read-only presentation of changed cells grouped by record."""
+        return []
+
+    def review_notes(self, payload, after_lines):
+        return []
 
     def extra_lines(self, company, payload, snapshot=None):
         return []
@@ -1433,11 +1471,6 @@ class LeaveApproval(Pack):
         elif payload and 'steps' in payload and self._changes_other_companies(company, payload):
             return self._blocked_at(_('This would change approval for another company too. Check shared leave.'))
         return False
-
-    def _peer_companies(self, company):
-        # Leave set-up's home-country filter is tenant-wide. Every active
-        # company can use a shared kind, even before it has a path assignment.
-        return self.env['res.company'].sudo().with_context(active_test=True).search([('id', '!=', company.id)])
 
     def _matching_path(self, company, payload):
         paths = self.env['pb.leave.path'].sudo().search([

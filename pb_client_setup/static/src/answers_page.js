@@ -4,6 +4,14 @@
     if (!page || !page.dataset.question) return;
     const find = selector => page.querySelector(selector);
     const all = selector => Array.from(page.querySelectorAll(selector));
+    const topBar = find(".pbgs-top");
+    if (topBar) {
+        const updateHeaderOffset = () => page.style.setProperty("--cs-answer-top",
+            getComputedStyle(topBar).position === "sticky" ? topBar.getBoundingClientRect().height + "px" : "0px");
+        updateHeaderOffset();
+        new ResizeObserver(updateHeaderOffset).observe(topBar);
+        window.addEventListener("resize", updateHeaderOffset);
+    }
     const question = page.dataset.question;
     const ids = page.dataset.helpKeys.split(",").filter(Boolean);
     const storeKey = ["payobook-setup-help", page.dataset.reader, page.dataset.plan].join(":");
@@ -249,7 +257,7 @@
             }
             return field;
         }
-        function rowEditor(target, columns, rows, initial, maxRows = 600) {
+        function rowEditor(target, columns, rows, initial, maxRows = 600, kindName = "") {
             const entries = element("div", undefined, "cs-pack-rows");
             target.append(entries);
             function appendRow(values) {
@@ -257,11 +265,12 @@
                 const fields = columns.map(column => {
                     const field = column.choices ? select(column.choices, values[column.key])
                         : input(column, values[column.key]);
+                    if (kindName) field.setAttribute("aria-label", kindName + ": " + column.label);
                     row.append(labelField(column.label, field));
                     return [column, field];
                 });
                 row.read = () => Object.fromEntries(fields.map(([column, field]) =>
-                    [column.key, column.type === "checkbox" ? field.checked : field.value]));
+                    [column.key, column.type === "checkbox" ? field.checked : column.numeric && field.value !== "" ? Number(field.value) : field.value]));
                 const remove = button(labels.remove, () => {
                     row.remove();
                     nameRemovals();
@@ -279,12 +288,239 @@
                         labels.remove_row.replace("%s", String(index + 1))));
             }
             for (const row of rows ?? initial) appendRow(row);
-            target.append(button(labels.add, () => {
+            const add = button(kindName ? labels.add_step : labels.add, () => {
                 if (entries.childElementCount >= maxRows) return;
                 appendRow({}).focus();
                 markControl();
-            }));
+            });
+            if (kindName) {
+                const actions = element("div", undefined, "cs-leave-step-actions");
+                add.className = "pbgs-btn pbgs-btn--sm";
+                actions.append(add);
+                target.append(actions);
+            } else target.append(add);
             return () => Array.from(entries.children, row => row.read());
+        }
+        function leaveTable(target, choices, value) {
+            const table = element("div", undefined, "cs-leave-table");
+            const columns = choices.columns.filter(column => !choices.new || column.key !== "name");
+            const extras = columns.filter(column => column.advanced);
+            const header = element("div", undefined, "cs-leave-header");
+            const regular = columns.filter(column => !column.advanced);
+            const measure = document.createElement("canvas").getContext("2d");
+            measure.font = getComputedStyle(root).font;
+            const textWidth = value => Math.ceil(measure.measureText(value).width);
+            const widths = [120, ...regular.map(column => {
+                if (column.type === "list") return 260;
+                if (column.type === "month") return 155;
+                if (column.type !== "choice" && column.type !== "yes_no") return 96;
+                const options = column.type === "yes_no" ? [labels.yes, labels.no] :
+                    Object.values(column.choices).map(optionText);
+                // Include the displayed current-value prefix and the indicator.
+                return Math.max(105, Math.min(245, Math.max(...options.map(option =>
+                    textWidth(labels.current_value.replace("%s", () => option))), textWidth(labels.not_decided)) + 40));
+            })];
+            const minimum = widths.reduce((total, width) => total + width, 0) + 8 * (widths.length - 1) + 22;
+            table.style.setProperty("--cs-leave-grid", widths.map(width => `minmax(${width}px, ${width}fr)`).join(" "));
+            const resize = () => table.classList.toggle("cs-leave-stacked", table.clientWidth < minimum);
+            const observer = new ResizeObserver(resize);
+            observer.observe(table);
+            // The guided renderer replaces its content on navigation and edit.
+            table.resizeObserver = observer;
+            header.append(element("strong", labels.leave_kind));
+            for (const column of columns.filter(column => !column.advanced)) {
+                header.append(element("strong", column.label));
+            }
+            table.append(header);
+            target.append(table);
+            const readers = [];
+            const rows = Array.isArray(value) ? value.filter(row => row && typeof row === "object") : [];
+            function addRow(info, previous = {}) {
+                const row = element("div", undefined, "cs-leave-row");
+                const title = element("div", undefined, "cs-leave-name");
+                const isNew = info.id === false;
+                let name;
+                if (isNew) {
+                    name = input({type: "text"}, previous.name);
+                    name.maxLength = 200;
+                    title.append(labelField(labels.leave_kind, name));
+                } else {
+                    title.append(element("strong", info.name));
+                    if (info.status) title.append(element("small", info.status));
+                }
+                row.append(title);
+                const advanced = element("div", undefined, "cs-leave-extra");
+                const cells = {};
+                const dirty = new Set(Object.keys(previous));
+                const reasons = new Set(columns.map(column => info.fixed?.[column.key]));
+                const rowReason = reasons.size === 1 && !Object.keys(info.conditional || {}).length ? [...reasons][0] : "";
+                for (const column of columns) {
+                    const key = column.key;
+                    const initial = previous[key];
+                    const current = info.values?.[key];
+                    const box = element("div", undefined, "cs-leave-cell");
+                    let field, read;
+                    if (column.type === "list") {
+                        const group = element("div");
+                        read = rowEditor(group, column.columns.map(c => ({...c, numeric: true, step: c.integer ? 1 : 0.01})),
+                            initial ?? current ?? [], [], 60, info.name);
+                        field = group;
+                        const markList = () => dirty.add(key);
+                        group.querySelector(".cs-leave-step-actions").append(button(labels.no_extra_days, () => {
+                            group.querySelector(".cs-pack-rows").replaceChildren();
+                            markList();
+                            markControl();
+                        }));
+                        group.addEventListener("input", markList);
+                        group.addEventListener("click", event => {
+                            if (event.target.closest("button")) markList();
+                        }, true);
+                    } else if (column.type === "choice" || column.type === "yes_no") {
+                        const options = column.type === "yes_no" ? {true: labels.yes, false: labels.no} : column.choices;
+                        const available = Object.fromEntries(Object.entries(options).filter(([k]) =>
+                            !(info.excluded?.[key] || []).map(String).includes(k)));
+                        field = select(available, initial);
+                        if (initial === undefined && Object.hasOwn(options, String(current))) {
+                            field.options[0].textContent = labels.current_value.replace("%s", () => optionText(options[String(current)]));
+                        } else if (initial === undefined && current === "unconfigured") {
+                            field.options[0].textContent = labels.not_decided;
+                        }
+                        read = () => field.value === "" ? undefined :
+                            column.type === "yes_no" ? field.value === "true" : field.value;
+                    } else {
+                        const defaultValue = column.explicit || (column.type === "month" && info.month_default) ? "" : current;
+                        field = input(column.type === "number" ? {...column, step: column.integer ? 1 : 0.01} : column, initial ?? defaultValue);
+                        if (column.type === "month") field.value = String(initial ?? defaultValue ?? "").slice(0, 7);
+                        read = () => field.value === "" ? undefined :
+                            column.type === "number" ? Number(field.value) : field.value;
+                    }
+                    field.addEventListener("input", () => dirty.add(key));
+                    field.addEventListener("change", () => dirty.add(key));
+                    const label = element(column.type === "list" ? "div" : "label", undefined, "cs-leave-field");
+                    label.append(element("span", column.label, "cs-leave-cell-label"));
+                    if (field.tagName === "SELECT") {
+                        // Native select retains keyboard, pointer and mobile picker behaviour.
+                        // Render its selected label separately so long translations can wrap.
+                        const wrapper = element("span", undefined, "cs-leave-select");
+                        const chosen = element("span", undefined, "cs-leave-selected");
+                        const update = () => { chosen.textContent = field.selectedOptions[0]?.textContent || labels.pick; };
+                        update();
+                        field.addEventListener("input", update);
+                        field.addEventListener("change", update);
+                        wrapper.append(chosen, field);
+                        label.append(wrapper);
+                    } else label.append(field);
+                    if (column.type !== "list" && !isNew) field.setAttribute("aria-label", info.name + " · " + column.label);
+                    box.append(label);
+                    const note = element("small");
+                    box.append(note);
+                    if (column.zero) box.append(element("small", "0 = " + column.zero));
+                    cells[key] = {column, field, read, note, box};
+                    (column.advanced ? advanced : row).append(box);
+                }
+                function refresh() {
+                    const selected = key => cells[key]?.read() ?? info.values?.[key];
+                    for (const [key, cell] of Object.entries(cells)) {
+                        const condition = info.conditional?.[key];
+                        let reason = info.fixed?.[key];
+                        if (condition && condition.values.includes(selected(condition.key))) reason ||= condition.reason;
+                        else if (condition && reason === condition.reason) reason = "";
+                        if (cell.column.requires && Object.entries(cell.column.requires).some(([k, v]) => selected(k) !== v)) {
+                            reason ||= cell.column.requires_reason;
+                        }
+                        const unavailable = Boolean(reason);
+                        cell.field.querySelectorAll?.("input,select,button").forEach(control => {
+                            control.disabled = unavailable;
+                            if (control.tagName === "BUTTON") {
+                                if (unavailable) control.setAttribute("aria-disabled", "true");
+                                else control.removeAttribute("aria-disabled");
+                            }
+                        });
+                        if ("disabled" in cell.field) cell.field.disabled = unavailable;
+                        cell.box.classList.toggle("cs-leave-fixed", unavailable);
+                        cell.note.textContent = reason && reason !== rowReason ? reason :
+                            !unavailable && cell.column.type === "month" && !cell.field.value && dirty.has("earning") ?
+                                info.month_default || "" : "";
+                        if (unavailable) {
+                            dirty.delete(key);
+                            if (cell.column.explicit || (cell.column.type === "month" && info.month_default)) {
+                                cell.field.value = "";
+                            }
+                        }
+                    }
+                }
+                row.addEventListener("input", refresh);
+                row.addEventListener("change", refresh);
+                if (extras.length) row.append(advanced);
+                if (rowReason || info.why || (isNew && choices.pay_question)) {
+                    const note = element("p", rowReason || info.why || "", "cs-leave-reason");
+                    if (view.question_ids?.includes(choices.pay_question) && (isNew || (!rowReason && info.why))) {
+                        const link = element("a", labels.pay_question, "cs-link");
+                        link.href = "/client-setup/answers?question=" + choices.pay_question;
+                        link.dataset.questionLink = "";
+                        note.append(" ", link);
+                    } else if (isNew && !view.question_ids?.includes(choices.pay_question)) {
+                        note.append(" ", labels.pay_after_save);
+                    }
+                    row.append(note);
+                }
+                if (isNew) {
+                    row.append(button(labels.remove, () => { row.remove(); markControl(); }));
+                }
+                table.append(row);
+                refresh();
+                readers.push(() => {
+                    if (!row.isConnected) return null;
+                    if (choices.new) {
+                        if (isNew) return name.value.trim() ? {id: false, name: name.value, on: false} : null;
+                        return dirty.has("on") && cells.on.read() !== undefined ?
+                            {id: info.id, name: info.name, on: cells.on.read()} : null;
+                    }
+                    const changes = {};
+                    for (const [key, cell] of Object.entries(cells)) {
+                        if (!dirty.has(key)) continue;
+                        if (cell.box.classList.contains("cs-leave-fixed")) continue;
+                        const answer = cell.read();
+                        if (answer !== undefined) changes[key] = answer;
+                    }
+                    return Object.keys(changes).length ? {id: info.id, ...changes} : null;
+                });
+            }
+            for (const info of choices.rows) addRow(info, rows.find(row => row.id === info.id));
+            if (choices.new) {
+                for (const row of rows.filter(row => row.id === false)) addRow({id: false, ...choices.new}, row);
+                target.append(button(labels.add_kind, () => {
+                    addRow({id: false, ...choices.new});
+                    table.lastElementChild.querySelector("input").focus();
+                }));
+            }
+            if (extras.length) {
+                const toggle = element("button", labels.more_leave, "cs-link");
+                toggle.type = "button";
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.addEventListener("click", () => {
+                    const open = table.classList.toggle("cs-leave-expanded");
+                    toggle.setAttribute("aria-expanded", String(open));
+                });
+                target.insertBefore(toggle, table);
+                if (rows.some(row => extras.some(column => column.key in row))) toggle.click();
+            }
+            return () => readers.map(read => read()).filter(Boolean);
+        }
+        function starterChoices(target, rows, value) {
+            const fields = [];
+            for (const row of rows) {
+                const field = input({type: "checkbox"}, (value || []).includes(row.key));
+                field.disabled = row.made;
+                if (row.made) field.checked = true;
+                const label = labelField(row.name, field);
+                label.className = "cs-pack-choice";
+                label.prepend(field);
+                if (row.made) label.append(element("small", labels.already_made));
+                target.append(label);
+                fields.push([row, field]);
+            }
+            return () => fields.filter(([row, field]) => !row.made && field.checked).map(([row]) => row.key);
         }
         function describe(step, value) {
             if (value === undefined) return "";
@@ -311,6 +547,8 @@
         function control(step, target) {
             const choices = step.choices;
             const value = view.value[step.id] ?? view.initial[step.id];
+            if (step.control === "leave_table") return leaveTable(target, choices, value);
+            if (step.control === "leave_starters") return starterChoices(target, choices, value);
             if (step.control === "one" || step.control === "several") {
                 const inputs = [];
                 const group = element("fieldset", undefined, "cs-pack-choice-group");
@@ -359,6 +597,9 @@
                 return rowEditor(target, [{key: "kind", label: labels.approver, choices: choices.kinds}],
                     Array.isArray(value) ? value : null, [{kind: ""}], choices.max_steps);
             }
+            // A control without a renderer must never fall through to the
+            // shift editor or replace an existing draft with empty rows.
+            if (step.control !== "rows") return () => value;
             if (!choices.groups) {
                 return rowEditor(target, choices.columns, Array.isArray(value) ? value : null, choices.initial);
             }
@@ -397,6 +638,7 @@
             return () => Object.fromEntries(Object.entries(reads).map(([key, read]) => [key, read()]));
         }
         function render(focus = true) {
+            for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
             changedControl = changedWords = false;
             words.value = view.draft_words || "";
@@ -406,7 +648,7 @@
             submit.textContent = labels.submit;
             submit.hidden = view.confirmed && !editing;
             change.hidden = view.editing ? !reviewingEdit && !askingPerson : !view.confirmed && !askingPerson && !view.complete;
-            none.hidden = true;
+            none.hidden = askingPerson || (view.confirmed && !editing) || !view.request_option;
             find("[data-pack-words-box]").hidden = view.confirmed || (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));
             const suggestions = find("[data-pack-suggestions]");
             suggestions.replaceChildren();
@@ -488,15 +730,15 @@
                     }
                     submit.textContent = labels.confirm;
                 } else if (active) {
-                    if (view.parts.length || view.words || editing) content.append(element("strong", labels.follow, "pbgs-eyebrow"));
                     const questionHeading = find(".pbgs-q h1");
-                    if (active.question !== questionHeading.textContent || view.parts.length || view.words || editing) {
-                        heading(active.question);
-                    } else {
-                        questionHeading.tabIndex = -1;
+                    const missingPart = active.question !== questionHeading.textContent;
+                    if (missingPart && (view.parts.length || view.words || editing)) {
+                        content.append(element("strong", labels.follow, "pbgs-eyebrow"));
                     }
+                    if (missingPart) heading(active.question);
+                    else questionHeading.tabIndex = -1;
                     const canSteer = view.steering && active.id === view.step?.id &&
-                        ["one", "several", "ordered"].includes(active.control);
+                        ["one", "several", "ordered", "leave_table", "leave_starters"].includes(active.control);
                     if (canSteer) {
                         content.append(element("p", labels.steer.replace("%s", () => view.words)));
                         none.hidden = false;
@@ -550,7 +792,10 @@
             return {[step.id]: value};
         }
         function readAll() {
-            return Object.assign({}, ...allControls.map(([step, read]) => stepChanges(step, read())));
+            const changes = Object.assign({}, ...allControls.map(([step, read]) => stepChanges(step, read())));
+            const starter = allControls.some(([step]) => step.control === "leave_starters");
+            if (starter && changes.country !== view.value.country) delete changes.keys;
+            return changes;
         }
         function stepsChanged() {
             return allControls.map(([step]) => step.id).join(",") !== view.steps.filter(step => step.row === undefined).map(step => step.id).join(",");
@@ -560,13 +805,14 @@
             if (busy) return queue;
             if (changedControl && allControls.length && !askingPerson) {
                 const changes = readAll();
+                const countryChanged = Object.hasOwn(changes, "country") && changes.country !== view.value.country;
                 changedControl = false;
                 if (!await send("pack_edit_many", {changes})) {
                     changedControl = true;
                     return false;
                 }
                 if (!words.value && changedWords) changedWords = false;
-                if (stepsChanged() && !changedControl && !changedWords) render(false);
+                if ((stepsChanged() || countryChanged) && !changedControl && !changedWords) render(false);
             } else if (changedControl && readControl && active && !askingPerson) {
                 const value = readControl();
                 changedControl = false;

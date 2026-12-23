@@ -456,44 +456,6 @@ class DatedAttendance(Overtime):
         return [result['id']]
 
 
-class Leave(SettingAdapter):
-    ref = 'leave_kinds/leave_kinds'
-    action = 'pb_leave_setup.action_pb_leave_set_up'
-    review = True
-
-    @property
-    def label(self):
-        return self.env._('Workforce › Leave set-up')
-
-    def _save(self, payload):
-        ids = []
-        for row in payload['rows']:
-            self.company_matches(row.get('3'))
-            vals = {'name': row.get('0'), 'company_id': self.env.company.id}
-            if row.get('2'):
-                vals['country'] = self.country(row['2']).code
-            if row.get('1'):
-                names = {}
-                for item in row['1'].splitlines():
-                    language, _, text = item.partition(':')
-                    code = {'vietnamese': 'vi', 'tiếng việt': 'vi', 'indonesian': 'id',
-                            'bahasa indonesia': 'id'}.get(language.strip().casefold())
-                    if not code or code in names or not text.strip():
-                        raise UserError(self.env._('Enter translated names in Leave set-up.'))
-                    names[code] = text.strip()
-                vals['names'] = names
-            existing = self.env['hr.leave.type'].with_context(active_test=False).search([
-                ('company_id', '=', self.env.company.id), ('name', '=', vals['name'])])
-            if existing:
-                raise UserError(self.env._('This leave type already exists. Check it in Leave set-up.'))
-            enabled = row.get('4', '').strip().casefold()
-            if enabled not in ('', 'yes', 'no', 'có', 'không', 'ya', 'tidak'):
-                raise UserError(self.env._('Say yes or no to switching on this leave type.'))
-            result = self.env['pb.leave.setup'].save_kind(0, vals, switch_on=enabled in ('yes', 'có', 'ya'))
-            ids.append(result['id'])
-        return ids
-
-
 class Payday(SettingAdapter):
     ref = 'guided_setup'
     action = 'pb_blueprint.action_pb_blueprint'
@@ -673,24 +635,6 @@ class ApprovalPeople(Approval):
                     'role_ids': role.ids, 'date_from': first.isoformat(), 'date_to': last.isoformat(),
                     'reason': self.env._('Reviewed during client set-up')})
             ids.append(result['id'])
-        return ids
-
-
-class StarterLeave(Leave):
-    def _save(self, payload):
-        service = self.env['pb.leave.setup']
-        ids = []
-        for row in payload['rows']:
-            country = self.country(row.get('0', ''))
-            names = [part.strip().casefold() for part in row.get('1', '').split(',')]
-            options = service.starter_list(country.code, self.env.company.id)
-            rows = [item for item in options['rows'] if item['name'].casefold() in names]
-            if (options['warning'] or not all(names) or len(rows) != len(names)
-                    or len({item['name'].casefold() for item in rows}) != len(names)):
-                raise UserError(self.env._('Check the country and the names of the leave types in Leave set-up.'))
-            result = service.starter_apply(country.code, self.env.company.id, keys=[item['key'] for item in rows])
-            ids.extend(result['created'])
-            ids.extend(item['made_id'] for item in rows if item['made'])
         return ids
 
 
@@ -931,12 +875,12 @@ ADAPTERS = {
     'WF-12': Ceilings, 'WF-14': DatedAttendance, 'AT-01': DatedAttendance,
     'AT-02': DatedAttendance, 'AT-04': DatedAttendance,
     'WF-06': ShiftPolicy, 'WF-09': ShiftPolicy, 'WF-10': ShiftPolicy, 'WF-11': ShiftPolicy,
-    'WF-04': People, 'WF-08': People, 'WF-30': WorkforceMenu, 'LV-01': StarterLeave,
+    'WF-04': People, 'WF-08': People, 'WF-30': WorkforceMenu,
     'AR-03': ApprovalPeople, 'AR-04': ApprovalPeople,
     'CO-01': Company, 'CO-02': Company, 'CO-03': Company, 'CO-04': Company,
     'WS-19': Access, 'CO-05': Section, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
     'WF-02': Weeks, 'WF-05': Holidays,
-    'WF-15': Overtime, 'LV-02': Leave, 'PY-03': Payday,
+    'WF-15': Overtime, 'PY-03': Payday,
 }
 
 

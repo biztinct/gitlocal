@@ -22,13 +22,13 @@
   </template>
   <template id="later_question">
     <div class="cs-later"><b t-out="entry['name']"/> · <span t-out="entry['status']"/>
-      <small t-out="entry['later']"/></div>
+      <small t-out="entry['later']"/><p t-if="entry.get('history')" class="cs-sentence" t-out="entry['history']"/></div>
   </template>
   <template id="answers" name="Answer your questions">
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js?v=11.1.0"></script>
+        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js?v=12.0.4"></script>
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"

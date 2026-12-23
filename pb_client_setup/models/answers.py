@@ -99,9 +99,17 @@ class SetupAnswers(models.Model):
         if self._is_live():
             return {}
         later = {}
+        # Per-kind questions share one prerequisite. Check it once per
+        # scope calculation, never across requests or setting changes.
+        prerequisites = {}
         for question in questions.filtered('adapter_key'):
             pack = question._pack()
-            reason = pack and pack.later(self.company_id)
+            if not pack:
+                continue
+            key = pack.later_group or question.id
+            if key not in prerequisites:
+                prerequisites[key] = pack.later(self.company_id)
+            reason = prerequisites[key]
             if reason:
                 later[question.id] = reason
         if later:
@@ -236,7 +244,7 @@ class SetupAnswers(models.Model):
         editing_step = steering or guided.get('step')
         if editing_step:
             step = next((item for item in steps if item['id'] == editing_step), step or steps[0])
-        can_steer = bool(steering and step and step['control'] in ('one', 'several', 'ordered'))
+        can_steer = bool(steering and step and step['control'] in ('one', 'several', 'ordered', 'leave_table', 'leave_starters'))
         sent = bool(guided.get('sent') or (answer and answer.state == 'open' and answer._pack_request_sent()))
         parts = pack.client_parts(value)
         for part in parts:
@@ -247,11 +255,12 @@ class SetupAnswers(models.Model):
                       failed_read=bool(steering), sent=sent,
                       confirmed=confirmed and not edit, editing=bool(edit),
                       edit_id=edit.id if edit else False, edit_revision=edit.revision if edit else False,
-                      complete=complete, lines=[], example=pack.client_help()[1], status='')
+                      complete=complete, lines=[], example=pack.client_help()[1], status='',
+                      request_option=pack.client_request_option())
         if not complete and source.value:
             result['lines'] = pack.client_partial_lines(value)
         if complete:
-            payload = pack.clean(value)
+            payload = pack.from_answer(value)
             result['lines'] = pack.client_lines(payload, company, added)
             try:
                 result['example'] = pack.client_example(payload, company)
@@ -292,7 +301,7 @@ class SetupAnswers(models.Model):
                 continue
             complete = not pack.validate(value)
             suggestions.append(dict(id=entry.id, revision=entry.revision,
-                lines=pack.lines(pack.clean(value), self.company_id) if complete else pack.client_partial_lines(value)))
+                lines=pack.lines(pack.from_answer(value), self.company_id) if complete else pack.client_partial_lines(value)))
         return suggestions
 
     @api.model

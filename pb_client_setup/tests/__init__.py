@@ -4,3 +4,4 @@ from . import test_workbook
 from . import test_packs
 
 from . import test_guided_client
+from . import test_leave_packs

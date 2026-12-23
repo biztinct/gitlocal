@@ -172,7 +172,17 @@
         <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'false' : 'true'" t-on-click="() => state.asIs = false">With the draft</button>
         <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'true' : 'false'" t-on-click="() => state.asIs = true">As it is now</button>
       </div>
-      <div t-foreach="comparison(row)" t-as="line" t-key="line_index" t-att-class="'cs-draft-line' + (line.changed ? ' cs-draft-changed' : '')">
+      <t t-if="row.kind === 'draft' and row.change_cells?.length and !state.asIs">
+        <section t-foreach="row.change_cells" t-as="kind" t-key="kind.id" class="cs-draft-line cs-draft-changed">
+          <b t-esc="kind.name"/>
+          <div t-foreach="kind.cells" t-as="cell" t-key="cell_index" class="cs-leave-review-cell">
+            <strong t-esc="cell.label"/>
+            <div><small>Before</small><span t-esc="cell.before"/></div>
+            <div><small>After</small><span t-esc="cell.after"/></div>
+          </div>
+        </section>
+      </t>
+      <div t-else="" t-foreach="comparison(row)" t-as="line" t-key="line_index" t-att-class="'cs-draft-line' + (line.changed ? ' cs-draft-changed' : '')">
         <b t-esc="line.label"/><span t-if="line.changed" class="pbgs-chip"><t t-if="row.kind === 'draft'">Changing</t><t t-else="">Changed</t></span>
         <t t-if="row.kind === 'updated'">
           <div t-if="line.after !== undefined"><small>In settings now</small><span class="cs-sentence" t-esc="line.after"/></div>
@@ -183,9 +193,16 @@
           <div t-if="line.after !== undefined"><small>After</small><span class="cs-sentence" t-esc="line.after"/></div>
         </t>
       </div>
-      <div t-if="row.read_back" class="pbgs-hint">
-        <b>Saved and read back</b> · <t t-esc="row.saved_at"/>
-        <p t-foreach="row.read_back" t-as="line" t-key="line_index"><b t-esc="line[0]"/> <t t-esc="line[1]"/></p>
+      <div t-if="!state.asIs and row.change_notes?.length" class="cs-review-notes">
+        <p t-foreach="row.change_notes" t-as="note" t-key="note_index" class="cs-sentence">
+          <b t-if="note[0]" t-esc="note[0]"/> <t t-esc="note[1]"/>
+        </p>
+      </div>
+      <div t-if="row.read_back" class="pbgs-hint cs-read-back">
+        <div class="pbgs-hint-t">
+          <div><b>Saved and read back</b> · <t t-esc="row.saved_at"/></div>
+          <p t-foreach="row.comparison_after_lines || row.read_back" t-as="line" t-key="line_index"><b t-esc="line[0]"/> <t t-esc="line[1]"/></p>
+        </div>
       </div>
       <p t-if="row.kind === 'draft' and row.undo_available === false and !row.blocked" class="pbgs-hint pbgs-hint--warn">You cannot undo this change here.</p>
       <p t-if="row.kind === 'updated' and !row.already and !row.can_undo and state.data.admin and !state.data.live" class="pbgs-hint">

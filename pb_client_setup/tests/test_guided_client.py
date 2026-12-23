@@ -710,3 +710,275 @@ class TestGuidedClient(HttpCase):
                 console.log('test successful');
             })();
         """ % (json.dumps(confirmed_url), json.dumps(self.page_url)), cookies={'session_id': cookie})
+
+    def test_leave_table_only_posts_edited_kind(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        leave = self.env['pb.leave.setup'].with_company(self.plan.company_id)
+        first = leave.save_kind(0, dict(name='Sample annual leave', counted=True, unit='day',
+                                        pay='paid', funding='employer'))['id']
+        other = leave.save_kind(0, dict(name='Sample sick leave', counted=True, unit='day',
+                                        pay='paid', funding='employer'))['id']
+        for index in range(13):
+            leave.save_kind(0, dict(name='Sample leave %02d' % index, counted=False))
+        self.q = self.env.ref('pb_client_setup.q_lv_03')
+        view = self.open_question()
+        rows = view['step']['choices']['rows']
+        self.assertIn(first, [row['id'] for row in rows])
+        self.assertIn(other, [row['id'] for row in rows])
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        self.browser_js(self.page_url, """
+            (async () => {
+                const wait = async test => {
+                    for (let i = 0; i < 100; i++) {
+                        if (test()) return;
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                    throw Error('Leave table did not load');
+                };
+                await wait(() => document.querySelector('.cs-leave-table'));
+                for (const width of [1440, 1280, 905, 768, 390]) {
+                    const frame = document.createElement('iframe');
+                    frame.style.cssText = `position:fixed;top:0;left:0;width:${width}px;height:850px;border:0;z-index:9999`;
+                    frame.src = location.href;
+                    document.body.append(frame);
+                    await wait(() => frame.contentDocument?.querySelector('.cs-leave-table'));
+                    const doc = frame.contentDocument;
+                    const kinds = [...doc.querySelectorAll('.cs-leave-row')];
+                    if (kinds.length < 15) throw Error('Missing leave rows');
+                    if (doc.documentElement.scrollWidth > width + 1) throw Error('Page overflows at ' + width);
+                    kinds.at(-1).scrollIntoView();
+                    if (kinds.at(-1).getBoundingClientRect().top >= frame.contentWindow.innerHeight) {
+                        throw Error('Last kind unreachable at ' + width);
+                    }
+                    frame.remove();
+                }
+                const rows = [...document.querySelectorAll('.cs-leave-row')];
+                const row = rows.find(row => row.textContent.includes('Sample annual leave'));
+                if (!row || !rows.some(r => r.textContent.includes('Sample sick leave'))) throw Error('Missing kinds');
+                const field = row.querySelector('select');
+                field.value = 'true';
+                field.dispatchEvent(new Event('input', {bubbles: true}));
+                document.querySelector('[data-pack-submit]').click();
+                await wait(() => document.querySelector('[data-pack-submit]').textContent === "Yes, that's right");
+                const text = document.querySelector('[data-pack-content]').textContent;
+                if (!text.includes('Sample annual leave') || text.includes('Sample sick leave')) throw Error('Wrong answer rows');
+                console.log('test successful');
+            })();
+        """, cookies={'session_id': cookie})
+        self.env.invalidate_all()
+        answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id),
+                                                   ('question_id', '=', self.q.id)])
+        self.assertEqual(answer.value, {'kinds': [{'id': first, 'hr_only': True}]})
+        self.assertFalse(leave.get_kind(first)['hr_only'])
+        self.assertFalse(leave.get_kind(other)['hr_only'])
+
+    def test_leave_fixed_cell_refused_on_submit(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        leave = self.env['pb.leave.setup'].with_company(self.plan.company_id)
+        kind = leave.save_kind(0, dict(name='Sample leave', counted=False))['id']
+        self.q = self.env.ref('pb_client_setup.q_lv_08')
+        view = self.open_question()
+        row = next(row for row in view['step']['choices']['rows'] if row['id'] == kind)
+        self.assertIn('max_balance', row['fixed'])
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_submit', 'value': json.dumps({'changes': {
+                'kinds': [{'id': kind, 'max_balance': 10}]}})})
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(response.json()['error'], row['fixed']['max_balance'])
+        self.assertEqual(response.json()['error'], 'Only for leave that builds up.')
+        self.env.invalidate_all()
+        self.assertFalse(self.env['pb.cs.answer'].search([
+            ('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)]))
+        self.assertEqual(leave.get_kind(kind)['max_balance'], 0)
+
+    def test_leave_later_and_retired_answer_read_only(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        # New companies adopt approval paths by default. Explicitly exercise
+        # the prerequisite that makes Extra checks a Later question.
+        self.plan.company_id._lp_unadopt()
+        self.assertFalse(self.plan.company_id.pb_lp_adopted)
+        retired = self.env.ref('pb_client_setup.q_lv_06')
+        self.env['pb.cs.answer'].create({'plan_id': self.plan.id, 'question_id': retired.id,
+                                         'state': 'answered', 'value': {'choice': 'other', 'words': 'Sample leave starts after two months'}})
+        self.q = self.env.ref('pb_client_setup.q_lv_02')
+        self.open_question()
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        history = doc.xpath('//nav//*[@class="cs-later"]')
+        self.assertTrue(any(retired.name in item.text_content() and 'Now asked under' in item.text_content()
+                            and 'Sample leave starts after two months' in item.text_content()
+                            for item in history))
+        self.assertEqual(self.url_open('/client-setup/answers?question=%s' % retired.id).status_code, 403)
+        extra = self.env.ref('pb_client_setup.q_lv_15')
+        self.assertTrue(any(extra.name in item.text_content() and 'after leave approvals are set up' in
+                            item.text_content() for item in history))
+        self.assertEqual(self.url_open('/client-setup/answers?question=%s' % extra.id).status_code, 403)
+
+    def test_first_kind_has_no_link_to_later_pay_question(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        from ..models.leave_packs import LeaveKindPack
+
+        self.q = self.env.ref('pb_client_setup.q_lv_02')
+        pay = self.env.ref('pb_client_setup.q_lv_13')
+        with patch.object(LeaveKindPack, '_kinds', return_value=self.env['hr.leave.type']):
+            view = self.open_question()
+            self.assertNotIn(pay.id, view['question_ids'])
+            cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+            self.browser_js(self.page_url, """
+                (async () => {
+                    for (let i = 0; i < 100 && !document.querySelector('.cs-leave-table'); i++) {
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                    const add = [...document.querySelectorAll('[data-pack-content] button')]
+                        .find(button => button.textContent === 'Add a kind of leave');
+                    if (!add) throw Error('Missing add kind button');
+                    add.click();
+                    const row = document.querySelector('.cs-leave-row');
+                    if (row.querySelector('a')) throw Error('Link opens a Later question');
+                    if (!row.textContent.includes('You can decide pay after your administrator has saved this.')) {
+                        throw Error('Missing pay explanation');
+                    }
+                    console.log('test successful');
+                })();
+            """, cookies={'session_id': cookie})
+
+    def test_leave_amount_defaults_and_step_names(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        leave = self.env['pb.leave.setup'].with_company(self.plan.company_id)
+        kind = leave.save_kind(0, dict(name='Sample annual leave', counted=True, unit='day',
+                                       pay='paid', funding='employer', earning='none',
+                                       days_per_year=12, earn_from='2025-01-01'))['id']
+        self.q = self.env.ref('pb_client_setup.q_lv_05')
+        view = self.open_question()
+        row = next(r for r in view['step']['choices']['rows'] if r['id'] == kind)
+        self.assertEqual(row['values']['earn_from'], '2025-01-01')
+        self.assertEqual(row['month_default'], 'This month')
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        pay = '/client-setup/answers?question=%s' % self.env.ref('pb_client_setup.q_lv_13').id
+        steps = '/client-setup/answers?question=%s' % self.env.ref('pb_client_setup.q_lv_07').id
+        self.browser_js(self.page_url, """
+            (async () => {
+                const wait = async test => {
+                    for (let i = 0; i < 100; i++) {
+                        if (test()) return;
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                    throw Error('Missing leave control');
+                };
+                const kindRow = doc => [...doc.querySelectorAll('.cs-leave-row')]
+                    .find(row => row.textContent.includes('Sample annual leave'));
+                const choose = (row, label, value) => {
+                    const field = row.querySelector('select[aria-label="Sample annual leave · ' + label + '"]');
+                    field.value = value;
+                    field.dispatchEvent(new Event('input', {bubbles: true}));
+                };
+                await wait(() => kindRow(document));
+                const allowance = kindRow(document);
+                choose(allowance, 'How days are given', 'monthly');
+                const month = allowance.querySelector('input[type=month]');
+                if (month.disabled || month.value || !allowance.textContent.includes('This month')) {
+                    throw Error('Wrong first month default');
+                }
+                const frame = document.createElement('iframe');
+                document.body.append(frame);
+                frame.src = %s;
+                await wait(() => kindRow(frame.contentDocument));
+                const pay = kindRow(frame.contentDocument);
+                choose(pay, 'Pay during leave', 'partial');
+                const percentage = pay.querySelector('input[aria-label="Sample annual leave · Percent paid"]');
+                if (percentage.disabled || percentage.value !== '') throw Error('Percentage must be entered');
+                frame.remove();
+                const serviceFrame = document.createElement('iframe');
+                document.body.append(serviceFrame);
+                serviceFrame.src = %s;
+                await wait(() => kindRow(serviceFrame.contentDocument));
+                const serviceRow = kindRow(serviceFrame.contentDocument);
+                const disabled = [...serviceRow.querySelectorAll('button')].find(button => button.textContent === 'No extra days');
+                if (!disabled?.disabled || disabled.getAttribute('aria-disabled') !== 'true') {
+                    throw Error('Disabled service choice must be announced as disabled');
+                }
+                serviceFrame.remove();
+                console.log('test successful');
+            })();
+        """ % (json.dumps(pay), json.dumps(steps)), cookies={'session_id': cookie})
+        # Enable build-up so the service-step editor is available.
+        leave.save_kind(kind, dict(earning='monthly', days_per_year=12))
+        self.browser_js(steps, """
+            (async () => {
+                for (let i = 0; i < 100 && !document.querySelector('.cs-leave-table'); i++) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                const row = [...document.querySelectorAll('.cs-leave-row')]
+                    .find(row => row.textContent.includes('Sample annual leave'));
+                const add = [...row.querySelectorAll('button')].find(button => button.textContent === 'Add another step');
+                if (!add || add.disabled) throw Error('Missing service-step editor');
+                const clear = [...row.querySelectorAll('button')].find(button => button.textContent === 'No extra days');
+                if (!clear || clear.disabled || clear.getAttribute('aria-disabled') === 'true') {
+                    throw Error('Available service choice must be enabled');
+                }
+                const luminance = color => {
+                    const channels = color.match(/[0-9.]+/g).slice(0, 3).map(Number)
+                        .map(value => value / 255)
+                        .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+                    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+                };
+                let background = clear;
+                while (background && getComputedStyle(background).backgroundColor === 'rgba(0, 0, 0, 0)') {
+                    background = background.parentElement;
+                }
+                const ink = luminance(getComputedStyle(clear).color);
+                const surface = luminance(background ? getComputedStyle(background).backgroundColor : 'rgb(255, 255, 255)');
+                if ((Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05) < 4.5) {
+                    throw Error('Service choice contrast below 4.5:1');
+                }
+                add.click();
+                const names = [...row.querySelectorAll('.cs-pack-row input')].map(field => field.getAttribute('aria-label'));
+                if (!names.includes('Sample annual leave: After this many years') ||
+                    !names.includes('Sample annual leave: Total extra days')) throw Error('Missing kind in accessible names');
+                console.log('test successful');
+            })();
+        """, cookies={'session_id': cookie})
+
+    def test_starter_already_added_is_disabled_for_the_client(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        leave = self.env['pb.leave.setup'].with_company(self.plan.company_id)
+        starter = leave.starter_list('IN', self.plan.company_id.id)['rows'][0]
+        leave.starter_apply('IN', self.plan.company_id.id, keys=[starter['key']])
+        self.q = self.env.ref('pb_client_setup.q_lv_01')
+        self.open_question()
+        view = self.change('pack_submit', changes={'country': 'IN'})
+        self.assertEqual(view['step']['control'], 'leave_starters')
+        self.assertTrue(next(row for row in view['step']['choices'] if row['key'] == starter['key'])['made'])
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        self.browser_js(self.page_url, """
+            (async () => {
+                const wait = async test => {
+                    for (let i = 0; i < 100; i++) {
+                        if (test()) return;
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                    throw Error('Missing starter list');
+                };
+                const made = () => [...document.querySelectorAll('[data-pack-content] .cs-pack-choice')]
+                    .find(label => label.textContent.includes(%s) && label.textContent.includes('Already added'));
+                await wait(made);
+                const checkbox = made().querySelector('input[type=checkbox]');
+                if (!checkbox.checked || !checkbox.disabled) throw Error('Already added kind is editable');
+                const available = [...document.querySelectorAll('[data-pack-content] input[type=checkbox]')]
+                    .find(field => !field.disabled);
+                if (!available) throw Error('No available kind');
+                available.click();
+                document.querySelector('[data-pack-submit]').click();
+                await wait(() => document.querySelector('[data-pack-content] h2')?.textContent === 'Is this right?');
+                if (document.querySelector('[data-pack-content]').textContent.includes(%s)) {
+                    throw Error('Already made kind included in answer');
+                }
+                console.log('test successful');
+            })();
+        """ % (json.dumps(starter['name']), json.dumps(starter['name'])), cookies={'session_id': cookie})

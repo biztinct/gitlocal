@@ -39,9 +39,21 @@ class ClientAnswers(http.Controller):
             'steer': request.env._('You said “%s”. Pick the closest one.'),
             'edit': request.env._('Edit'),
             'add': request.env._('Add another'),
+            'add_step': request.env._('Add another step'),
             'remove': request.env._('Remove'),
             'remove_row': request.env._('Remove row %s'),
             'pick': request.env._('Choose one'),
+            'leave_kind': request.env._('Kind of leave'),
+            'yes': request.env._('Yes'),
+            'no': request.env._('No'),
+            'add_kind': request.env._('Add a kind of leave'),
+            'more_leave': request.env._('Waiting time and when days run out'),
+            'already_made': request.env._('Already added'),
+            'pay_question': request.env._('Answer the pay question'),
+            'pay_after_save': request.env._('You can decide pay after your administrator has saved this.'),
+            'not_decided': request.env._('Not decided yet'),
+            'current_value': request.env._('Current: %s'),
+            'no_extra_days': request.env._('No extra days'),
             'before': request.env._('Before'),
             'after': request.env._('After'),
             'your_answer': request.env._('Your answer'),
@@ -103,7 +115,20 @@ class ClientAnswers(http.Controller):
                        'briefcase': 'id-card', 'graduationCap': 'book-open', 'link': 'globe'}
         assigned = plan._assigned_questions(person)
         later = plan._later_questions(assigned)
-        for area in assigned.area_id.sorted('sequence'):
+        # Retired questions are history, outside the actionable question
+        # scope. Show only history belonging to this reader's assigned area
+        # or explicitly passed to them.
+        historical = plan.env['pb.cs.answer'].search([
+            ('plan_id', '=', plan.id), ('question_id.retired_into', '!=', False)])
+        areas = plan.area_ids.filtered('enabled').area_id
+        if person and person != plan.main_contact_id:
+            areas = plan.area_ids.filtered(lambda row: row.enabled and row.owner_id == person
+                                           and plan.mode == 'client').area_id
+        historical = historical.filtered(lambda row: (
+            row.question_id.area_id in areas or (person and row.delegated_to == person))
+            and (not person or not row.delegated_to or row.delegated_to == person)
+            and (row.value or row.clarification or row.file_ids))
+        for area in (assigned.area_id | historical.question_id.area_id).sorted('sequence'):
             entries = []
             for q in assigned.filtered(lambda q: q.area_id == area).sorted('sequence'):
                 if q.id in later:
@@ -115,6 +140,11 @@ class ClientAnswers(http.Controller):
                 detail, example = q_pack.client_help() if q_pack else (q.detail, q.example)
                 entries.append({'id': q.id, 'name': q.name, 'state': saved.state if saved else 'open',
                                 'status': progress[q.id]['label'] if progress else self._status(q, saved), 'example': example, 'detail': detail})
+            for old in historical.filtered(lambda row: row.question_id.area_id == area):
+                q = old.question_id
+                entries.append(dict(id=q.id, name=q.name, status=request.env._('Earlier answer'),
+                    later=request.env._('Now asked under %(question)s', question=q.retired_into.name),
+                    history="\n".join(filter(None, [old._explanation(), *old.file_ids.mapped('name')]))))
             ready = [entry for entry in entries if not entry.get('later')]
             answered = sum(progress[e['id']]['status'] in ('done', 'answered', 'pending') if progress
                            else e['state'] == 'answered' for e in ready)
@@ -191,6 +221,7 @@ class ClientAnswers(http.Controller):
                 data['pack_labels_json'] = json.dumps(data['pack_labels'], ensure_ascii=False)
                 if answer.state != 'skipped' and not data['with_colleague']:
                     view = plan._pack_client_view(current, answer, include_edit=not data['locked'])
+                    view['question_ids'] = questions.ids
                     if data['locked']:
                         data['pack_readonly'] = view
                     else:
@@ -264,6 +295,7 @@ class ClientAnswers(http.Controller):
                 visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
                 if action.startswith('pack_'):
                     view = plan._pack_client_view(q, row)
+                    view['question_ids'] = questions.ids
                     view['suggestions'] = plan._pack_document_suggestions(q, person)
                     return self._response({'revision': row.revision, 'status': self._status(q, row),
                                            'state': row.state, 'pack_view': view,

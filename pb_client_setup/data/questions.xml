@@ -872,42 +872,36 @@ Who receives notices</field>
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-01</field>
     <field name="sequence">92</field>
-    <field name="name">Which country leave lists would you like to start from?</field>
-    <field name="example">Start with the Singapore leave list for our Singapore office. HR will check which types we offer.</field>
-    <field name="detail">Choose the countries where the employees in this plan work. A country list gives HR a starting point to review.</field>
+    <field name="name">Which country leave list would you like to start with?</field>
+    <field name="example">Start with the Singapore list. Choose annual leave and sick leave.</field>
+    <field name="detail">Choose a country, then choose the kinds to add. New kinds start switched off.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Home country
-Company and kinds to include</field>
-    <field name="adapter_key">lv_01</field>
+    <field name="answer_hint">Country
+Kinds to add</field>
+    <field name="adapter_key">leave_starters</field>
   </record>
   <record id="q_lv_02" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-02</field>
     <field name="sequence">93</field>
     <field name="name">What kinds of leave can people take?</field>
-    <field name="example">We offer annual leave, sick leave and unpaid leave. Staff call annual leave “holiday leave”.</field>
-    <field name="detail">List the names people know and a short description of when each type is used.</field>
+    <field name="example">Add study leave. Keep it switched off until you decide how it is paid.</field>
+    <field name="detail">Choose which kinds to switch on or off. You can also add a new kind.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Kind
-Names in each language
-Country
-Company
-Enabled</field>
-    <field name="adapter_key">lv_02</field>
+    <field name="answer_hint">Kind of leave
+Switched on or off</field>
+    <field name="adapter_key">leave_kinds</field>
   </record>
   <record id="q_lv_03" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-03</field>
     <field name="sequence">94</field>
-    <field name="name">Who can request each kind, and which kinds can only HR enter?</field>
-    <field name="example">Staff request holiday leave themselves. HR enters special paid leave after a manager confirms it.</field>
-    <field name="detail">For each type, say who can use it and who enters the request. Include any types reserved for certain groups.</field>
+    <field name="name">Which kinds of leave can only HR enter?</field>
+    <field name="example">People enter annual leave themselves. Only HR enters special leave.</field>
+    <field name="detail">Choose Yes for each kind that only HR can enter.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Eligibility
-Country
-Company
-HR-only choice</field>
-    <field name="adapter_key">lv_03</field>
+    <field name="answer_hint">Only HR can enter this</field>
+    <field name="adapter_key">leave_hr_only</field>
   </record>
   <record id="q_lv_04" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -915,9 +909,9 @@ HR-only choice</field>
     <field name="sequence">95</field>
     <field name="name">Do people request whole days, half days or hours?</field>
     <field name="example">Staff may take holiday leave by the half day and medical appointments by the hour.</field>
-    <field name="detail">Tell us the smallest amount someone can request for each type and whether the rule differs by team.</field>
+    <field name="detail">Choose the smallest amount people can request for each kind of leave.</field>
     <field name="shape">choice</field>
-    <field name="adapter_key">lv_04</field>
+    <field name="adapter_key">leave_unit</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_lv_05" model="pb.cs.question">
@@ -925,50 +919,51 @@ HR-only choice</field>
     <field name="bank_key">LV-05</field>
     <field name="sequence">96</field>
     <field name="name">How many days does a person get and when are they added?</field>
-    <field name="example">Our team earns one day of holiday leave at the end of each month worked.</field>
-    <field name="detail">Give the amount and when it appears in the balance. Say if staff get it all at once or earn it a little at a time.</field>
+    <field name="example">Annual leave builds up by one day each month, giving 12 days a year.</field>
+    <field name="detail">Choose how days are given, how many each year, and the first month. You can also set a waiting time and when days run out.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Kind of leave
+    <field name="answer_hint">How days are given
 Days each year
-When days are added
-First date</field>
-    <field name="adapter_key">lv_05</field>
+First month
+Wait after joining (months)
+Days run out after year end (months)</field>
+    <field name="adapter_key">leave_allowance</field>
   </record>
   <record id="q_lv_06" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-06</field>
     <field name="sequence">97</field>
     <field name="name">How soon after joining can someone start earning leave?</field>
-    <field name="example">Leave starts building on the first day of work, but staff may first request it after one month.</field>
-    <field name="detail">Earning leave and being allowed to use it can start on different dates. Tell us about both.</field>
+    <field name="example">People start earning annual leave one month after joining.</field>
+    <field name="detail">Count the months from the day the person joins until they start earning leave.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Waiting months per kind</field>
     <field name="adapter_key">lv_06</field>
+    <field name="retired_into" ref="q_lv_05" />
   </record>
   <record id="q_lv_07" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-07</field>
     <field name="sequence">98</field>
     <field name="name">Does someone earn more leave after working here longer?</field>
-    <field name="example">After three completed years, our office team earns two extra days each year.</field>
-    <field name="detail">Give each length-of-service milestone and what changes when a person reaches it.</field>
+    <field name="example">After three years, people get two extra days each year. After five years, they get four extra days in total.</field>
+    <field name="detail">Enter the years worked and the total extra days. Only the highest extra amount reached applies.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Kind of leave
-Years worked from
-Years worked to
-Extra days each year</field>
-    <field name="adapter_key">lv_07</field>
+After this many years
+Total extra days</field>
+    <field name="adapter_key">leave_service_steps</field>
   </record>
   <record id="q_lv_08" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-08</field>
     <field name="sequence">99</field>
-    <field name="name">What is the most leave someone can hold or take in advance?</field>
-    <field name="example">A person may hold up to 25 days and may borrow up to two days from future leave with approval.</field>
-    <field name="detail">Give the highest balance you allow and whether someone can use days before earning them.</field>
+    <field name="name">How many days can someone keep, and can they take days early?</field>
+    <field name="example">People can keep up to 25 days of annual leave. If days build up monthly, they can take days in advance.</field>
+    <field name="detail">Enter the most days someone can keep. Use 0 for no limit. Only leave that builds up each month can be taken early.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Maximum balance and permission to borrow</field>
-    <field name="adapter_key">lv_08</field>
+    <field name="answer_hint">Most days held and whether this year’s days can be taken early</field>
+    <field name="adapter_key">leave_limits</field>
   </record>
   <record id="q_lv_09" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -988,24 +983,22 @@ Months until they expire</field>
     <field name="bank_key">LV-10</field>
     <field name="sequence">101</field>
     <field name="name">Can someone enter leave after the date, and who needs to be told?</field>
-    <field name="example">Staff may enter sick leave up to seven days after returning. Their manager receives a notice.</field>
-    <field name="detail">Say how far back someone may enter a request and who needs to hear about a late entry.</field>
+    <field name="example">Staff can enter sick leave for a past date. Tell HR when they do.</field>
+    <field name="detail">Choose which kinds allow requests for past dates. If they do, choose whether to tell HR.</field>
     <field name="shape">choice</field>
-    <field name="adapter_key">lv_10</field>
+    <field name="adapter_key">leave_past_dates</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_lv_11" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-11</field>
     <field name="sequence">102</field>
-    <field name="name">What proof is needed and when must someone supply it?</field>
-    <field name="example">For our company’s study leave, attach course confirmation before the manager approves the request.</field>
-    <field name="detail">List the proof your policy requires, when it is due and whether the amount of leave changes the requirement.</field>
+    <field name="name">Which kinds of leave should remind people to attach a document?</field>
+    <field name="example">For study leave, remind people to attach a document when they ask for leave.</field>
+    <field name="detail">Choose the kinds of leave that need a document. This reminds the person. It does not stop the request.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Attachment
-Medical proof after how many days
-Proof for an event</field>
-    <field name="adapter_key">lv_11</field>
+    <field name="answer_hint">Remind people to attach a document (yes or no)</field>
+    <field name="adapter_key">leave_document</field>
   </record>
   <record id="q_lv_12" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -1024,38 +1017,27 @@ Maximum per request and period</field>
     <field name="bank_key">LV-13</field>
     <field name="sequence">104</field>
     <field name="name">How much pay continues during leave and who pays it?</field>
-    <field name="example">Our company pays full ordinary pay for its two days of study leave. Extra study leave is unpaid.</field>
-    <field name="detail">For each type of leave, say what share of normal pay continues and who pays it.</field>
+    <field name="example">Study leave is partly paid. The company pays 50% of normal pay.</field>
+    <field name="detail">Choose how each kind is paid and who pays. For partly paid leave, enter the percentage.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Kind of leave
-Percentage of normal pay
-Paid by the employer
-Paid by another fund</field>
-    <field name="adapter_key">lv_13</field>
-  </record>
-  <record id="q_lv_14" model="pb.cs.question">
-    <field name="area_id" ref="area_leave" />
-    <field name="bank_key">LV-14</field>
-    <field name="sequence">105</field>
-    <field name="name">Which leave path applies to each kind and division?</field>
-    <field name="example">Office leave goes to the line manager. At the workshop, the shift lead checks cover before the manager approves.</field>
-    <field name="detail">Describe the route a request follows for each leave type or part of the company. List people in the order they decide.</field>
-    <field name="shape">path</field>
-    <field name="adapter_key">lv_14</field>
-    <field name="answer_hint" eval="False" />
+Pay during leave
+Percent paid
+Who pays
+Company share</field>
+    <field name="adapter_key">leave_pay</field>
   </record>
   <record id="q_lv_15" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-15</field>
     <field name="sequence">106</field>
     <field name="name">Which absences need an extra check?</field>
-    <field name="example">A request for more than ten workdays goes to HR after the manager checks staffing cover.</field>
-    <field name="detail">Give the condition that needs another check and who performs it. Mention any exceptions.</field>
+    <field name="example">Unpaid leave also goes to HR. Payroll checks leave when pay for that month is being worked out.</field>
+    <field name="detail">Choose whether unpaid leave needs an HR check and whether payroll checks leave during a pay run.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Long absence and day threshold
-Unpaid leave
+    <field name="answer_hint">Unpaid leave
 Pay run check</field>
-    <field name="adapter_key">lv_15</field>
+    <field name="adapter_key">leave_extra_checks</field>
   </record>
   <record id="q_lv_16" model="pb.cs.question">
     <field name="area_id" ref="area_leave" />
@@ -1091,6 +1073,7 @@ Version dates and affected kinds</field>
     <field name="answer_hint">Country
 Days off and calendar</field>
     <field name="adapter_key">lv_18</field>
+    <field name="retired_into" ref="q_wf_05" />
   </record>
   <record id="q_at_01" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1947,6 +1930,19 @@ Staff number</field>
     <field name="process_key">leave</field>
     <field name="applies_to_id" ref="area_leave" />
     <field name="adapter_key">leave_approval</field>
+    <field name="answer_hint" eval="False" />
+  </record>
+  <!-- Retained for old answers. Its replacement must load first. -->
+  <record id="q_lv_14" model="pb.cs.question">
+    <field name="area_id" ref="area_leave" />
+    <field name="bank_key">LV-14</field>
+    <field name="sequence">105</field>
+    <field name="name">Which leave path applies to each kind and division?</field>
+    <field name="example">Office leave goes to the line manager. At the workshop, the shift lead checks cover before the manager approves.</field>
+    <field name="detail">Describe the route a request follows for each leave type or part of the company. List people in the order they decide.</field>
+    <field name="shape">path</field>
+    <field name="adapter_key">lv_14</field>
+    <field name="retired_into" ref="q_ap_27" />
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_28" model="pb.cs.question">
