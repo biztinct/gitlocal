@@ -2238,6 +2238,8 @@ msgstr "Kết thúc"
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Yes"
 msgstr "Có"
 
@@ -2246,6 +2248,8 @@ msgstr "Có"
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "No"
 msgstr "Không"
 
@@ -8575,6 +8579,7 @@ msgstr "Nghỉ phép theo quốc gia"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Kinds of leave"
 msgstr "Loại nghỉ phép"
 
@@ -17083,6 +17088,7 @@ msgstr "Chọn một loại nghỉ phép thuộc câu trả lời này."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Choose a kind of leave."
 msgstr "Chọn một loại nghỉ phép."
 
@@ -17364,6 +17370,8 @@ msgstr "Giữ quy định hiện tại"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Kind of leave"
 msgstr "Loại nghỉ phép"
 
@@ -17538,6 +17546,7 @@ msgstr "Chọn quy định bạn dùng mỗi tháng."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Please answer this question again."
 msgstr "Vui lòng trả lời lại câu hỏi này."
 
@@ -17891,6 +17900,7 @@ msgstr "Có bản nháp"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Workforce › Settings › Leave set-up › Who approves"
 msgstr "Nhân sự › Cài đặt › Thiết lập nghỉ phép › Người phê duyệt"
 
@@ -18108,6 +18118,7 @@ msgstr "Chưa thiết lập quy định đi muộn."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Not set yet"
 msgstr "Chưa thiết lập"
 
@@ -18411,3 +18422,1056 @@ msgstr "Không tìm thấy thiết lập duyệt nghỉ phép trước đây."
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Leave requests sent since this was saved are still waiting. Finish them first."
 msgstr "Các đơn xin nghỉ gửi sau lần lưu này vẫn đang chờ duyệt. Hãy xử lý xong trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Pick the first month."
+msgstr "Chọn tháng đầu tiên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Workforce › Settings › Leave set-up › Kinds of leave"
+msgstr "Nhân sự › Cài đặt › Thiết lập nghỉ phép › Loại nghỉ phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This kind follows a leave policy. It is changed in Leave policies."
+msgstr ""
+"Loại nghỉ này theo chính sách nghỉ phép. Hãy đổi trong Chính sách nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"From the next nightly run this adds leave days to people's balances. Undo "
+"stops future days; it does not take back days already added."
+msgstr ""
+"Từ lần chạy ban đêm tiếp theo, hệ thống cộng ngày phép vào số dư. Hoàn tác "
+"dừng việc cộng ngày sau này; ngày đã cộng vẫn giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Set under Who should sign off on leave · %(days)s"
+msgstr "Đặt tại Ai duyệt nghỉ phép · %(days)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose yes or no."
+msgstr "Chọn Có hoặc Không."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Check the number. Use up to two decimal places."
+msgstr "Kiểm tra số. Dùng tối đa hai chữ số thập phân."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose at least one kind of leave."
+msgstr "Chọn ít nhất một loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "You need permission to change Leave set-up."
+msgstr "Bạn cần quyền thay đổi Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "You need Time Off access to check this against the settings."
+msgstr "Bạn cần quyền truy cập Nghỉ phép để đối chiếu cài đặt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Leave policies"
+msgstr "Chính sách nghỉ phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "No limit"
+msgstr "Không giới hạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No extra days"
+msgstr "Không có ngày thêm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Never"
+msgstr "Không bao giờ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"For one person here, over the next 12 months, before any balance limit and "
+"once the kind is switched on."
+msgstr ""
+"Ví dụ một người trong 12 tháng tới, trước khi áp dụng giới hạn số dư và sau "
+"khi bật loại nghỉ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"For someone who joins on %(date)s, over the next 12 months, before any "
+"balance limit and once the kind is switched on."
+msgstr ""
+"Ví dụ người vào làm ngày %(date)s, trong 12 tháng tới, trước khi áp dụng "
+"giới hạn số dư và sau khi bật loại nghỉ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Switched off"
+msgstr "Đã tắt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Some kinds have already been added. Choose the remaining kinds again."
+msgstr "Một số loại đã được thêm. Chọn lại các loại còn lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Leave set-up is not available."
+msgstr "Không có Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose a kind of leave on this list."
+msgstr "Chọn một loại nghỉ trong danh sách này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Enter a whole number of months in the range shown."
+msgstr "Nhập số tháng nguyên trong phạm vi hiển thị."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"This kind of leave is shared with another company. Change it in Leave set-"
+"up."
+msgstr ""
+"Loại nghỉ này dùng chung với công ty khác. Hãy đổi trong Thiết lập nghỉ "
+"phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Not decided yet"
+msgstr "Chưa quyết định"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"People get this year's days as well. If you also load starting balances, "
+"check they are not counted twice."
+msgstr ""
+"Mọi người cũng nhận ngày phép của năm nay. Nếu nhập số dư đầu kỳ, hãy kiểm "
+"tra để không tính hai lần."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose whole or half days for leave that builds up."
+msgstr "Chọn ngày hoặc nửa ngày cho phép tích lũy."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Allow past dates first."
+msgstr "Trước hết cho phép ngày đã qua."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only for leave given a share each month."
+msgstr "Chỉ dành cho phép được cộng dần mỗi tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Check the extra days for longer service."
+msgstr "Kiểm tra ngày phép thêm theo thâm niên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose between 1 and 60 years."
+msgstr "Chọn từ 1 đến 60 năm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose how this kind is paid."
+msgstr "Chọn cách trả lương cho loại nghỉ này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "What percentage does the company pay?"
+msgstr "Công ty trả bao nhiêu phần trăm?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only enter a company share when both pay."
+msgstr "Chỉ nhập phần công ty trả khi cả hai bên cùng trả."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Check the kinds of leave."
+msgstr "Kiểm tra các loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"This kind of leave is switched on. Switch it off before you undo the pay "
+"decision."
+msgstr ""
+"Loại nghỉ này đang bật. Hãy tắt trước khi hoàn tác quyết định trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only a kind counted against an allowance can build up."
+msgstr "Chỉ loại nghỉ tính vào số ngày phép được hưởng mới có thể tích lũy."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Say how many days a year it gives."
+msgstr "Cho biết số ngày phép mỗi năm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "The leave settings did not match. Nothing was saved."
+msgstr "Cài đặt nghỉ phép không khớp. Chưa lưu gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "The extra checks could not be saved. Nothing was changed."
+msgstr "Không thể lưu các bước kiểm tra thêm. Chưa thay đổi gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "A new kind could not be found. Nothing was saved."
+msgstr "Không tìm thấy loại nghỉ mới. Chưa lưu gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose a country from the list."
+msgstr "Chọn quốc gia trong danh sách."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Which country would you like to start with?"
+msgstr "Bạn muốn bắt đầu với quốc gia nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose kinds that have not been added yet."
+msgstr "Chọn các loại chưa được thêm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"The kinds stay, switched off. Remove what you do not want in Leave set-up."
+msgstr ""
+"Các loại vẫn được giữ và tắt. Xóa loại không cần trong Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "The kinds could not all be added switched off. Nothing was saved."
+msgstr "Không thể thêm tất cả các loại ở trạng thái tắt. Chưa lưu gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "We will ask this after your kinds of leave are chosen."
+msgstr "Chúng tôi sẽ hỏi sau khi bạn chọn các loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Not asked yet. Choose the kinds of leave first."
+msgstr "Chưa hỏi. Trước hết chọn các loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "We left this out because the kinds of leave have not been chosen."
+msgstr "Mục này được bỏ qua vì chưa chọn loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only for leave that builds up."
+msgstr "Chỉ dành cho phép tích lũy."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose one of the options shown."
+msgstr "Chọn một trong các lựa chọn hiển thị."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Give each kind of leave one row with at least one answer."
+msgstr "Mỗi loại nghỉ có một dòng với ít nhất một câu trả lời."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"Undo restores the settings only. Days already added stay in the balance."
+msgstr "Hoàn tác chỉ khôi phục cài đặt. Ngày đã cộng vẫn ở trong số dư."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This setting can no longer be changed here. Open Leave set-up."
+msgstr "Không thể đổi cài đặt này tại đây nữa. Mở Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This reminds the person. It does not stop the request."
+msgstr "Đây là lời nhắc cho người gửi. Yêu cầu vẫn được gửi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Use each year once and enter more than zero extra days."
+msgstr "Mỗi mốc năm chỉ dùng một lần và số ngày thêm phải lớn hơn 0."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "After %(years)s years → %(days)s days"
+msgstr "Sau %(years)s năm → %(days)s ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"Only the highest number of extra days reached applies. The steps do not add "
+"up."
+msgstr ""
+"Chỉ áp dụng số ngày thêm cao nhất đã đạt. Không cộng các mốc với nhau."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "What percentage is paid?"
+msgstr "Trả bao nhiêu phần trăm?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose Partly paid to enter a different percentage."
+msgstr "Chọn Trả một phần để nhập tỷ lệ khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Nobody pays for unpaid leave."
+msgstr "Không bên nào trả lương cho nghỉ không lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Who pays for this leave?"
+msgstr "Ai trả lương cho kỳ nghỉ này?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"Leave requests and payroll will treat this leave as unpaid. The paid or "
+"unpaid mark used for worked days stays the same. Before paying people, check"
+" the worked days on the payslip."
+msgstr ""
+"Yêu cầu nghỉ và bảng lương sẽ tính loại nghỉ này là nghỉ không lương. Dấu có"
+" lương hoặc không lương dùng cho ngày làm việc vẫn giữ nguyên. Trước khi trả"
+" lương, hãy kiểm tra ngày làm việc trên phiếu lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Undo cannot clear the first month. It stays on the kind of leave."
+msgstr ""
+"Hoàn tác không thể xóa tháng đầu tiên. Tháng này vẫn lưu trên loại nghỉ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "%(days)s days"
+msgstr "%(days)s ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "We will ask this after leave approvals are set up."
+msgstr "Chúng tôi sẽ hỏi sau khi thiết lập duyệt nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Not asked yet. Set up leave approvals first."
+msgstr "Chưa hỏi. Trước hết thiết lập duyệt nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "We left this out because leave approvals are not set up."
+msgstr "Mục này được bỏ qua vì chưa thiết lập duyệt nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Long leave (days)"
+msgstr "Nghỉ dài ngày (ngày)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Decide pay first"
+msgstr "Quyết định trả lương trước"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Give the kind of leave a name."
+msgstr "Đặt tên cho loại nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Check this name in Leave set-up."
+msgstr "Kiểm tra tên này trong Thiết lập nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "List each kind of leave once."
+msgstr "Liệt kê mỗi loại nghỉ một lần."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Decide pay first. Answer the question about pay during leave."
+msgstr "Quyết định trả lương trước. Trả lời câu hỏi về lương khi nghỉ phép."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Not added yet"
+msgstr "Chưa thêm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Undo leaves new kinds switched off. It does not remove them."
+msgstr ""
+"Hoàn tác giữ các loại mới ở trạng thái tắt. Các loại này không bị xóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"Undo switches the kind back but cannot put it back in Waiting for review."
+msgstr ""
+"Hoàn tác đổi lại trạng thái bật/tắt nhưng không thể đưa về Chờ xem xét."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Which kinds would you like to add?"
+msgstr "Bạn muốn thêm loại nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "None yet"
+msgstr "Chưa có"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Smallest amount"
+msgstr "Mức nhỏ nhất"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "You cannot switch back to hours here while this leave builds up."
+msgstr "Bạn không thể đổi lại sang giờ tại đây khi phép này đang tích lũy."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_03
+msgid "Only HR can enter this"
+msgstr "Chỉ HR có thể nhập"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "A document is needed"
+msgstr "Cần tài liệu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Allow requests for past dates"
+msgstr "Cho phép yêu cầu ngày đã qua"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Tell HR"
+msgstr "Báo HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Most days held"
+msgstr "Số ngày tối đa được giữ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Take days in advance"
+msgstr "Dùng trước ngày phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Extra days each year"
+msgstr "Ngày thêm mỗi năm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Pay during leave"
+msgstr "Lương khi nghỉ phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Percent paid"
+msgstr "Phần trăm được trả"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Who pays"
+msgstr "Ai trả"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Company share"
+msgstr "Phần công ty trả"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only for partly paid leave."
+msgstr "Chỉ dành cho nghỉ được trả một phần lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose paid or partly paid leave first."
+msgstr "Trước hết chọn nghỉ có lương hoặc có một phần lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only when both pay."
+msgstr "Chỉ khi cả hai bên cùng trả."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "What percentage is paid and who pays it?"
+msgstr "Trả bao nhiêu phần trăm và ai trả?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "How days are given"
+msgstr "Cách cấp ngày phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Days each year"
+msgstr "Số ngày mỗi năm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "First month"
+msgstr "Tháng đầu tiên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Wait after joining (months)"
+msgstr "Chờ sau khi vào làm (tháng)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Days run out after year end (months)"
+msgstr "Ngày phép hết hạn sau cuối năm (tháng)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "First month · This month (%(month)s)"
+msgstr "Tháng đầu tiên · Tháng này (%(month)s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Given by HR"
+msgstr "Do HR cấp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Unpaid leave also goes to HR"
+msgstr "Nghỉ không lương cũng gửi HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Ask payroll when that month's pay is already being worked out"
+msgstr "Hỏi bộ phận lương khi đang tính lương tháng đó"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Switched on"
+msgstr "Đã bật"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "More than one kind has this name. Choose one from the list."
+msgstr "Có nhiều loại cùng tên này. Chọn một loại trong danh sách."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "The name has changed. Choose the kind again."
+msgstr "Tên đã đổi. Chọn lại loại nghỉ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"%(name)s · Switched off. Nobody can ask for it; what was taken stays "
+"recorded."
+msgstr ""
+"%(name)s · Đã tắt. Không ai có thể yêu cầu loại này; ngày đã nghỉ vẫn được "
+"ghi lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "After this many years"
+msgstr "Sau số năm này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Total extra days"
+msgstr "Tổng số ngày thêm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Enter up to 12,000 characters."
+msgstr "Nhập tối đa 12.000 ký tự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Now asked under %(question)s"
+msgstr "Hiện được hỏi tại %(question)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add a kind of leave"
+msgstr "Thêm loại nghỉ phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Waiting time and when days run out"
+msgstr "Thời gian chờ và lúc hết hạn ngày phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Already added"
+msgstr "Đã thêm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Answer the pay question"
+msgstr "Trả lời câu hỏi về lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Earlier answer"
+msgstr "Câu trả lời trước"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_lv_01
+msgid "Which country leave list would you like to start with?"
+msgstr "Bạn muốn bắt đầu với danh sách nghỉ phép của quốc gia nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_01
+msgid "Start with the Singapore list. Choose annual leave and sick leave."
+msgstr "Bắt đầu với danh sách Singapore. Chọn nghỉ hằng năm và nghỉ ốm."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_01
+msgid ""
+"Choose a country, then choose the kinds to add. New kinds start switched "
+"off."
+msgstr ""
+"Chọn quốc gia rồi chọn các loại cần thêm. Các loại mới ban đầu được tắt."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_01
+msgid ""
+"Country\n"
+"Kinds to add"
+msgstr ""
+"Quốc gia\n"
+"Các loại cần thêm"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_02
+msgid "Add study leave. Keep it switched off until you decide how it is paid."
+msgstr ""
+"Thêm nghỉ học tập. Giữ loại này tắt cho đến khi quyết định cách trả lương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_02
+msgid "Choose which kinds to switch on or off. You can also add a new kind."
+msgstr "Chọn loại nào cần bật hoặc tắt. Bạn cũng có thể thêm loại mới."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_02
+msgid ""
+"Kind of leave\n"
+"Switched on or off"
+msgstr ""
+"Loại nghỉ phép\n"
+"Bật hoặc tắt"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_lv_03
+msgid "Which kinds of leave can only HR enter?"
+msgstr "Loại nghỉ nào chỉ HR có thể nhập?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_03
+msgid "People enter annual leave themselves. Only HR enters special leave."
+msgstr "Mọi người tự nhập nghỉ hằng năm. Chỉ HR nhập nghỉ đặc biệt."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_03
+msgid "Choose Yes for each kind that only HR can enter."
+msgstr "Chọn Có cho mỗi loại chỉ HR có thể nhập."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_04
+msgid "Choose the smallest amount people can request for each kind of leave."
+msgstr "Chọn mức nghỉ nhỏ nhất có thể yêu cầu cho từng loại nghỉ."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_05
+msgid "Annual leave builds up by one day each month, giving 12 days a year."
+msgstr "Phép năm tích lũy một ngày mỗi tháng, tổng 12 ngày một năm."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_05
+msgid ""
+"Choose how days are given, how many each year, and the first month. You can "
+"also set a waiting time and when days run out."
+msgstr ""
+"Chọn cách cấp ngày phép, số ngày mỗi năm và tháng đầu tiên. Bạn cũng có thể "
+"đặt thời gian chờ và lúc hết hạn."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_05
+msgid ""
+"How days are given\n"
+"Days each year\n"
+"First month\n"
+"Wait after joining (months)\n"
+"Days run out after year end (months)"
+msgstr ""
+"Cách cấp ngày phép\n"
+"Số ngày mỗi năm\n"
+"Tháng đầu tiên\n"
+"Chờ sau khi vào làm (tháng)\n"
+"Ngày phép hết hạn sau cuối năm (tháng)"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_06
+msgid "People start earning annual leave one month after joining."
+msgstr "Mọi người bắt đầu tích lũy phép năm một tháng sau khi vào làm."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_06
+msgid ""
+"Count the months from the day the person joins until they start earning "
+"leave."
+msgstr "Tính số tháng từ ngày vào làm đến khi bắt đầu tích lũy phép."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_07
+msgid ""
+"After three years, people get two extra days each year. After five years, "
+"they get four extra days in total."
+msgstr ""
+"Sau ba năm, mọi người được thêm hai ngày mỗi năm. Sau năm năm, tổng số ngày "
+"thêm là bốn."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_07
+msgid ""
+"Enter the years worked and the total extra days. Only the highest extra "
+"amount reached applies."
+msgstr ""
+"Nhập số năm làm việc và tổng số ngày thêm. Chỉ áp dụng số ngày thêm cao nhất"
+" đã đạt."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_07
+msgid ""
+"Kind of leave\n"
+"After this many years\n"
+"Total extra days"
+msgstr ""
+"Loại nghỉ phép\n"
+"Sau số năm này\n"
+"Tổng số ngày thêm"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_lv_08
+msgid "How many days can someone keep, and can they take days early?"
+msgstr "Một người có thể giữ bao nhiêu ngày phép và có thể dùng trước không?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_08
+msgid ""
+"People can keep up to 25 days of annual leave. If days build up monthly, "
+"they can take days in advance."
+msgstr ""
+"Mọi người có thể giữ tối đa 25 ngày phép năm. Nếu phép tích lũy hằng tháng, "
+"họ có thể dùng trước."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_08
+msgid ""
+"Enter the most days someone can keep. Use 0 for no limit. Only leave that "
+"builds up each month can be taken early."
+msgstr ""
+"Nhập số ngày tối đa được giữ. Dùng 0 nếu không giới hạn. Chỉ phép tích lũy "
+"hằng tháng mới được dùng trước."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_08
+msgid "Most days held and whether this year’s days can be taken early"
+msgstr ""
+"Số ngày tối đa được giữ và có thể dùng trước ngày phép năm nay hay không"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_10
+msgid "Staff can enter sick leave for a past date. Tell HR when they do."
+msgstr "Nhân viên có thể nhập nghỉ ốm cho ngày đã qua. Báo HR khi họ làm vậy."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_10
+msgid ""
+"Choose which kinds allow requests for past dates. If they do, choose whether"
+" to tell HR."
+msgstr "Chọn loại cho phép yêu cầu ngày đã qua. Nếu có, chọn có báo HR không."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_lv_11
+msgid "Which kinds of leave should remind people to attach a document?"
+msgstr "Loại nghỉ nào cần nhắc mọi người đính kèm tài liệu?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_11
+msgid ""
+"For study leave, remind people to attach a document when they ask for leave."
+msgstr "Với nghỉ học tập, nhắc mọi người đính kèm tài liệu khi xin nghỉ."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_11
+msgid ""
+"Choose the kinds of leave that need a document. This reminds the person. It "
+"does not stop the request."
+msgstr ""
+"Chọn loại nghỉ cần tài liệu. Đây là lời nhắc cho người gửi. Yêu cầu vẫn được"
+" gửi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_11
+msgid "Remind people to attach a document (yes or no)"
+msgstr "Nhắc đính kèm tài liệu (có hoặc không)"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_13
+msgid "Study leave is partly paid. The company pays 50% of normal pay."
+msgstr "Nghỉ học tập được trả một phần lương. Công ty trả 50% lương thường."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_13
+msgid ""
+"Choose how each kind is paid and who pays. For partly paid leave, enter the "
+"percentage."
+msgstr ""
+"Chọn cách trả lương từng loại và ai trả. Với nghỉ trả một phần lương, nhập "
+"phần trăm."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_15
+msgid ""
+"Unpaid leave also goes to HR. Payroll checks leave when pay for that month "
+"is being worked out."
+msgstr ""
+"Nghỉ không lương cũng gửi HR. Bộ phận lương kiểm tra nghỉ phép khi đang tính"
+" lương tháng đó."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_15
+msgid ""
+"Choose whether unpaid leave needs an HR check and whether payroll checks "
+"leave during a pay run."
+msgstr ""
+"Chọn nghỉ không lương có cần HR kiểm tra không và bộ phận lương có kiểm tra "
+"phép trong kỳ tính lương không."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_15
+msgid ""
+"Unpaid leave\n"
+"Pay run check"
+msgstr ""
+"Nghỉ không lương\n"
+"Kiểm tra kỳ lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Current: %s"
+msgstr "Hiện tại: %s"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_13
+msgid ""
+"Kind of leave\n"
+"Pay during leave\n"
+"Percent paid\n"
+"Who pays\n"
+"Company share"
+msgstr ""
+"Loại nghỉ phép\n"
+"Lương khi nghỉ phép\n"
+"Phần trăm được trả\n"
+"Ai trả\n"
+"Phần công ty trả"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This month"
+msgstr "Tháng này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "You can decide pay after your administrator has saved this."
+msgstr ""
+"Bạn có thể quyết định cách trả lương sau khi quản trị viên lưu loại nghỉ "
+"này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add another step"
+msgstr "Thêm mốc thâm niên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This month (%(month)s)"
+msgstr "Tháng này (%(month)s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "%(days)s days a year, %(earning)s, from %(month)s"
+msgstr "%(days)s ngày mỗi năm, %(earning)s, từ %(month)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "a share each month"
+msgstr "tích lũy một phần mỗi tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "all at once each year"
+msgstr "cấp toàn bộ mỗi năm"

@@ -284,16 +284,19 @@ class ReadService(models.Model):
                 raw = restore_deep(candidate.get('payload'), mapping)
                 if not isinstance(raw, dict) or re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]', json.dumps(raw), re.I):
                     continue
-                parts = pack.read_parts(raw, candidate['quote'], value)
-                # Explicit corrections replace earlier parts. Conflicting
-                # readings of the new words still require a human decision.
-                if any(k in accepted_parts and accepted_parts[k] != v for k, v in parts.items()):
-                    return value, False
-                accepted_parts.update(parts)
+                parts = pack.focused_read_parts(raw, candidate['quote'], value)
             except (UserError, ValueError, KeyError, TypeError, ArithmeticError, AttributeError, RecursionError):
                 continue
+            # Explicit corrections replace earlier parts. Conflicting readings
+            # of the new words still require a human decision.
+            try:
+                accepted_parts = pack.merge_read_parts(accepted_parts, parts)
+            except (UserError, ValueError, KeyError, TypeError):
+                return value, False
+            if accepted_parts is None:
+                return value, False
         try:
-            result = pack.draft(pack.edit(value, accepted_parts)) if accepted_parts else value
+            result = pack.finish_read_parts(value, accepted_parts) if accepted_parts else value
         except (UserError, ValueError, KeyError, TypeError):
             return value, False
         if accepted_parts:

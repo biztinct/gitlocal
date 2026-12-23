@@ -2276,6 +2276,8 @@ msgstr "Selesai"
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Yes"
 msgstr "Ya"
 
@@ -2284,6 +2286,8 @@ msgstr "Ya"
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "No"
 msgstr "Tidak"
 
@@ -8727,6 +8731,7 @@ msgstr "Cuti per negara"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Kinds of leave"
 msgstr "Jenis cuti"
 
@@ -17340,6 +17345,7 @@ msgstr "Pilih jenis cuti yang tercakup dalam jawaban ini."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Choose a kind of leave."
 msgstr "Pilih jenis cuti."
 
@@ -17621,6 +17627,8 @@ msgstr "Pertahankan aturan saat ini"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Kind of leave"
 msgstr "Jenis cuti"
 
@@ -17795,6 +17803,7 @@ msgstr "Pilih aturan yang Anda gunakan setiap bulan."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Please answer this question again."
 msgstr "Silakan jawab ulang pertanyaan ini."
 
@@ -18148,6 +18157,7 @@ msgstr "Dengan draf"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Workforce › Settings › Leave set-up › Who approves"
 msgstr "Tenaga Kerja › Pengaturan › Pengaturan cuti › Siapa yang menyetujui"
 
@@ -18365,6 +18375,7 @@ msgstr "Aturan keterlambatan belum diatur."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Not set yet"
 msgstr "Belum diatur"
 
@@ -18670,3 +18681,1082 @@ msgstr "Pengaturan persetujuan cuti sebelumnya tidak ditemukan."
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Leave requests sent since this was saved are still waiting. Finish them first."
 msgstr "Pengajuan cuti yang dikirim setelah ini disimpan masih menunggu. Selesaikan dulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Pick the first month."
+msgstr "Pilih bulan pertama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Workforce › Settings › Leave set-up › Kinds of leave"
+msgstr "Tenaga kerja › Pengaturan › Pengaturan cuti › Jenis cuti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This kind follows a leave policy. It is changed in Leave policies."
+msgstr "Jenis ini mengikuti kebijakan cuti. Ubah di Kebijakan cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"From the next nightly run this adds leave days to people's balances. Undo "
+"stops future days; it does not take back days already added."
+msgstr ""
+"Mulai proses malam berikutnya, hari cuti ditambahkan ke saldo. Urungkan "
+"menghentikan penambahan berikutnya; hari yang sudah ditambahkan tetap ada."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Set under Who should sign off on leave · %(days)s"
+msgstr "Atur di Siapa yang menyetujui cuti · %(days)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose yes or no."
+msgstr "Pilih Ya atau Tidak."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Check the number. Use up to two decimal places."
+msgstr "Periksa angka. Gunakan maksimal dua angka desimal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose at least one kind of leave."
+msgstr "Pilih setidaknya satu jenis cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "You need permission to change Leave set-up."
+msgstr "Anda memerlukan izin untuk mengubah Pengaturan cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "You need Time Off access to check this against the settings."
+msgstr "Anda memerlukan akses Cuti untuk memeriksa pengaturan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Leave policies"
+msgstr "Kebijakan cuti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "No limit"
+msgstr "Tanpa batas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No extra days"
+msgstr "Tidak ada hari tambahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Never"
+msgstr "Tidak pernah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"For one person here, over the next 12 months, before any balance limit and "
+"once the kind is switched on."
+msgstr ""
+"Untuk satu orang di sini selama 12 bulan ke depan, sebelum batas saldo dan "
+"setelah jenis cuti diaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"For someone who joins on %(date)s, over the next 12 months, before any "
+"balance limit and once the kind is switched on."
+msgstr ""
+"Untuk orang yang mulai bekerja pada %(date)s selama 12 bulan ke depan, "
+"sebelum batas saldo dan setelah jenis cuti diaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Switched off"
+msgstr "Dinonaktifkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Some kinds have already been added. Choose the remaining kinds again."
+msgstr "Beberapa jenis sudah ditambahkan. Pilih kembali jenis yang tersisa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Leave set-up is not available."
+msgstr "Pengaturan cuti tidak tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose a kind of leave on this list."
+msgstr "Pilih jenis cuti dalam daftar ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Enter a whole number of months in the range shown."
+msgstr "Masukkan jumlah bulan bulat dalam rentang yang ditampilkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"This kind of leave is shared with another company. Change it in Leave set-"
+"up."
+msgstr ""
+"Jenis cuti ini digunakan bersama perusahaan lain. Ubah di Pengaturan cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Not decided yet"
+msgstr "Belum diputuskan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"People get this year's days as well. If you also load starting balances, "
+"check they are not counted twice."
+msgstr ""
+"Orang juga mendapat hari cuti tahun ini. Jika Anda memasukkan saldo awal, "
+"pastikan hari tidak dihitung dua kali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose whole or half days for leave that builds up."
+msgstr "Pilih hari penuh atau setengah hari untuk cuti yang bertambah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Allow past dates first."
+msgstr "Izinkan tanggal lampau terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only for leave given a share each month."
+msgstr "Hanya untuk cuti yang diberikan sebagian setiap bulan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Check the extra days for longer service."
+msgstr "Periksa hari tambahan untuk masa kerja lebih lama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose between 1 and 60 years."
+msgstr "Pilih antara 1 dan 60 tahun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose how this kind is paid."
+msgstr "Pilih cara pembayaran jenis cuti ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "What percentage does the company pay?"
+msgstr "Berapa persen yang dibayar perusahaan?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only enter a company share when both pay."
+msgstr "Masukkan bagian perusahaan hanya jika keduanya membayar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Check the kinds of leave."
+msgstr "Periksa jenis cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"This kind of leave is switched on. Switch it off before you undo the pay "
+"decision."
+msgstr ""
+"Jenis cuti ini aktif. Nonaktifkan sebelum mengurungkan keputusan pembayaran."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only a kind counted against an allowance can build up."
+msgstr "Hanya jenis yang mengurangi jatah cuti yang dapat bertambah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Say how many days a year it gives."
+msgstr "Sebutkan jumlah hari yang diberikan per tahun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "The leave settings did not match. Nothing was saved."
+msgstr "Pengaturan cuti tidak cocok. Tidak ada yang disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "The extra checks could not be saved. Nothing was changed."
+msgstr "Pemeriksaan tambahan gagal disimpan. Tidak ada perubahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "A new kind could not be found. Nothing was saved."
+msgstr "Jenis baru tidak ditemukan. Tidak ada yang disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose a country from the list."
+msgstr "Pilih negara dari daftar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Which country would you like to start with?"
+msgstr "Negara mana yang ingin Anda gunakan sebagai awal?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose kinds that have not been added yet."
+msgstr "Pilih jenis yang belum ditambahkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"The kinds stay, switched off. Remove what you do not want in Leave set-up."
+msgstr ""
+"Jenis cuti tetap ada dan nonaktif. Hapus yang tidak diperlukan di Pengaturan"
+" cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "The kinds could not all be added switched off. Nothing was saved."
+msgstr ""
+"Tidak semua jenis dapat ditambahkan dalam keadaan nonaktif. Tidak ada yang "
+"disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "We will ask this after your kinds of leave are chosen."
+msgstr "Kami akan menanyakan ini setelah jenis cuti dipilih."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Not asked yet. Choose the kinds of leave first."
+msgstr "Belum ditanyakan. Pilih jenis cuti terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "We left this out because the kinds of leave have not been chosen."
+msgstr "Kami melewati ini karena jenis cuti belum dipilih."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only for leave that builds up."
+msgstr "Hanya untuk cuti yang bertambah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose one of the options shown."
+msgstr "Pilih salah satu opsi yang ditampilkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Give each kind of leave one row with at least one answer."
+msgstr ""
+"Berikan satu baris dengan minimal satu jawaban untuk setiap jenis cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"Undo restores the settings only. Days already added stay in the balance."
+msgstr ""
+"Urungkan hanya memulihkan pengaturan. Hari yang sudah ditambahkan tetap "
+"dalam saldo."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This setting can no longer be changed here. Open Leave set-up."
+msgstr "Pengaturan ini tidak dapat diubah lagi di sini. Buka Pengaturan cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This reminds the person. It does not stop the request."
+msgstr "Ini mengingatkan orang tersebut. Permintaan tetap dapat diajukan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Use each year once and enter more than zero extra days."
+msgstr ""
+"Gunakan setiap tahun sekali dan masukkan lebih dari nol hari tambahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "After %(years)s years → %(days)s days"
+msgstr "Setelah %(years)s tahun → %(days)s hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"Only the highest number of extra days reached applies. The steps do not add "
+"up."
+msgstr ""
+"Hanya jumlah hari tambahan tertinggi yang tercapai yang berlaku. Tingkatan "
+"tidak dijumlahkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "What percentage is paid?"
+msgstr "Berapa persen yang dibayar?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose Partly paid to enter a different percentage."
+msgstr "Pilih Dibayar sebagian untuk memasukkan persentase lain."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Nobody pays for unpaid leave."
+msgstr "Tidak ada yang membayar cuti tanpa upah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Who pays for this leave?"
+msgstr "Siapa yang membayar cuti ini?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"Leave requests and payroll will treat this leave as unpaid. The paid or "
+"unpaid mark used for worked days stays the same. Before paying people, check"
+" the worked days on the payslip."
+msgstr ""
+"Permintaan cuti dan penggajian akan memperlakukan cuti ini sebagai tanpa "
+"upah. Tanda berbayar atau tanpa upah untuk hari kerja tetap sama. Sebelum "
+"membayar orang, periksa hari kerja pada slip gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Undo cannot clear the first month. It stays on the kind of leave."
+msgstr ""
+"Urungkan tidak dapat menghapus bulan pertama. Bulan itu tetap pada jenis "
+"cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "%(days)s days"
+msgstr "%(days)s hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "We will ask this after leave approvals are set up."
+msgstr "Kami akan menanyakan ini setelah persetujuan cuti diatur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Not asked yet. Set up leave approvals first."
+msgstr "Belum ditanyakan. Atur persetujuan cuti terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "We left this out because leave approvals are not set up."
+msgstr "Kami melewati ini karena persetujuan cuti belum diatur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Long leave (days)"
+msgstr "Cuti panjang (hari)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Decide pay first"
+msgstr "Putuskan pembayaran dahulu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Give the kind of leave a name."
+msgstr "Beri nama jenis cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Check this name in Leave set-up."
+msgstr "Periksa nama ini di Pengaturan cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "List each kind of leave once."
+msgstr "Cantumkan setiap jenis cuti sekali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Decide pay first. Answer the question about pay during leave."
+msgstr ""
+"Putuskan pembayaran dahulu. Jawab pertanyaan tentang upah selama cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Not added yet"
+msgstr "Belum ditambahkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Undo leaves new kinds switched off. It does not remove them."
+msgstr "Urungkan membuat jenis baru tetap nonaktif. Jenis tersebut tetap ada."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"Undo switches the kind back but cannot put it back in Waiting for review."
+msgstr ""
+"Urungkan mengembalikan status aktif tetapi tidak dapat mengembalikan ke "
+"Menunggu peninjauan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Which kinds would you like to add?"
+msgstr "Jenis mana yang ingin Anda tambahkan?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "None yet"
+msgstr "Belum ada"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Smallest amount"
+msgstr "Jumlah terkecil"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "You cannot switch back to hours here while this leave builds up."
+msgstr ""
+"Anda tidak dapat beralih kembali ke jam di sini selama cuti ini bertambah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_03
+msgid "Only HR can enter this"
+msgstr "Hanya HR yang dapat memasukkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "A document is needed"
+msgstr "Dokumen diperlukan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Allow requests for past dates"
+msgstr "Izinkan permintaan untuk tanggal lampau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Tell HR"
+msgstr "Beri tahu HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Most days held"
+msgstr "Hari maksimal yang disimpan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Take days in advance"
+msgstr "Ambil hari cuti di muka"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Extra days each year"
+msgstr "Hari tambahan per tahun"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Pay during leave"
+msgstr "Upah selama cuti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Percent paid"
+msgstr "Persen yang dibayar"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Who pays"
+msgstr "Siapa yang membayar"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Company share"
+msgstr "Bagian perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only for partly paid leave."
+msgstr "Hanya untuk cuti yang dibayar sebagian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Choose paid or partly paid leave first."
+msgstr "Pilih cuti berbayar atau dibayar sebagian terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Only when both pay."
+msgstr "Hanya ketika keduanya membayar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "What percentage is paid and who pays it?"
+msgstr "Berapa persen yang dibayar dan siapa yang membayar?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "How days are given"
+msgstr "Cara pemberian hari cuti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Days each year"
+msgstr "Hari per tahun"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "First month"
+msgstr "Bulan pertama"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Wait after joining (months)"
+msgstr "Tunggu setelah mulai bekerja (bulan)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Days run out after year end (months)"
+msgstr "Hari kedaluwarsa setelah akhir tahun (bulan)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "First month · This month (%(month)s)"
+msgstr "Bulan pertama · Bulan ini (%(month)s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Given by HR"
+msgstr "Diberikan oleh HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Unpaid leave also goes to HR"
+msgstr "Cuti tanpa upah juga dikirim ke HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Ask payroll when that month's pay is already being worked out"
+msgstr ""
+"Tanyakan kepada bagian penggajian saat upah bulan tersebut sedang dihitung"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Switched on"
+msgstr "Diaktifkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "More than one kind has this name. Choose one from the list."
+msgstr "Lebih dari satu jenis memiliki nama ini. Pilih satu dari daftar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "The name has changed. Choose the kind again."
+msgstr "Nama telah berubah. Pilih kembali jenis cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid ""
+"%(name)s · Switched off. Nobody can ask for it; what was taken stays "
+"recorded."
+msgstr ""
+"%(name)s · Dinonaktifkan. Tidak ada yang dapat mengajukannya; cuti yang "
+"sudah diambil tetap tercatat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "After this many years"
+msgstr "Setelah jumlah tahun ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "Total extra days"
+msgstr "Total hari tambahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Enter up to 12,000 characters."
+msgstr "Masukkan maksimal 12.000 karakter."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Now asked under %(question)s"
+msgstr "Sekarang ditanyakan di %(question)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add a kind of leave"
+msgstr "Tambahkan jenis cuti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Waiting time and when days run out"
+msgstr "Waktu tunggu dan kapan hari kedaluwarsa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Already added"
+msgstr "Sudah ditambahkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Answer the pay question"
+msgstr "Jawab pertanyaan pembayaran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Earlier answer"
+msgstr "Jawaban sebelumnya"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_lv_01
+msgid "Which country leave list would you like to start with?"
+msgstr "Daftar cuti negara mana yang ingin Anda gunakan sebagai awal?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_01
+msgid "Start with the Singapore list. Choose annual leave and sick leave."
+msgstr "Mulai dengan daftar Singapura. Pilih cuti tahunan dan cuti sakit."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_01
+msgid ""
+"Choose a country, then choose the kinds to add. New kinds start switched "
+"off."
+msgstr ""
+"Pilih negara, lalu pilih jenis yang akan ditambahkan. Jenis baru awalnya "
+"nonaktif."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_01
+msgid ""
+"Country\n"
+"Kinds to add"
+msgstr ""
+"Negara\n"
+"Jenis yang akan ditambahkan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_02
+msgid "Add study leave. Keep it switched off until you decide how it is paid."
+msgstr ""
+"Tambahkan cuti belajar. Biarkan nonaktif sampai cara pembayarannya "
+"diputuskan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_02
+msgid "Choose which kinds to switch on or off. You can also add a new kind."
+msgstr ""
+"Pilih jenis yang ingin diaktifkan atau dinonaktifkan. Anda juga dapat "
+"menambahkan jenis baru."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_02
+msgid ""
+"Kind of leave\n"
+"Switched on or off"
+msgstr ""
+"Jenis cuti\n"
+"Aktif atau nonaktif"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_lv_03
+msgid "Which kinds of leave can only HR enter?"
+msgstr "Jenis cuti mana yang hanya dapat dimasukkan oleh HR?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_03
+msgid "People enter annual leave themselves. Only HR enters special leave."
+msgstr ""
+"Orang memasukkan cuti tahunan sendiri. Hanya HR yang memasukkan cuti khusus."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_03
+msgid "Choose Yes for each kind that only HR can enter."
+msgstr "Pilih Ya untuk setiap jenis yang hanya dapat dimasukkan oleh HR."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_04
+msgid "Choose the smallest amount people can request for each kind of leave."
+msgstr "Pilih jumlah terkecil yang dapat diajukan untuk setiap jenis cuti."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_05
+msgid "Annual leave builds up by one day each month, giving 12 days a year."
+msgstr ""
+"Cuti tahunan bertambah satu hari setiap bulan, total 12 hari per tahun."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_05
+msgid ""
+"Choose how days are given, how many each year, and the first month. You can "
+"also set a waiting time and when days run out."
+msgstr ""
+"Pilih cara pemberian hari, jumlah per tahun, dan bulan pertama. Anda juga "
+"dapat mengatur waktu tunggu dan kedaluwarsa."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_05
+msgid ""
+"How days are given\n"
+"Days each year\n"
+"First month\n"
+"Wait after joining (months)\n"
+"Days run out after year end (months)"
+msgstr ""
+"Cara pemberian hari cuti\n"
+"Hari per tahun\n"
+"Bulan pertama\n"
+"Tunggu setelah mulai bekerja (bulan)\n"
+"Hari kedaluwarsa setelah akhir tahun (bulan)"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_06
+msgid "People start earning annual leave one month after joining."
+msgstr "Orang mulai memperoleh cuti tahunan satu bulan setelah mulai bekerja."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_06
+msgid ""
+"Count the months from the day the person joins until they start earning "
+"leave."
+msgstr "Hitung bulan sejak mulai bekerja hingga mulai memperoleh cuti."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_07
+msgid ""
+"After three years, people get two extra days each year. After five years, "
+"they get four extra days in total."
+msgstr ""
+"Setelah tiga tahun, orang mendapat dua hari tambahan per tahun. Setelah lima"
+" tahun, totalnya empat hari tambahan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_07
+msgid ""
+"Enter the years worked and the total extra days. Only the highest extra "
+"amount reached applies."
+msgstr ""
+"Masukkan masa kerja dalam tahun dan total hari tambahan. Hanya jumlah "
+"tambahan tertinggi yang tercapai yang berlaku."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_07
+msgid ""
+"Kind of leave\n"
+"After this many years\n"
+"Total extra days"
+msgstr ""
+"Jenis cuti\n"
+"Setelah jumlah tahun ini\n"
+"Total hari tambahan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_lv_08
+msgid "How many days can someone keep, and can they take days early?"
+msgstr ""
+"Berapa hari yang dapat disimpan, dan apakah hari cuti dapat diambil lebih "
+"awal?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_08
+msgid ""
+"People can keep up to 25 days of annual leave. If days build up monthly, "
+"they can take days in advance."
+msgstr ""
+"Orang dapat menyimpan hingga 25 hari cuti tahunan. Jika hari bertambah "
+"bulanan, mereka dapat mengambil cuti di muka."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_08
+msgid ""
+"Enter the most days someone can keep. Use 0 for no limit. Only leave that "
+"builds up each month can be taken early."
+msgstr ""
+"Masukkan hari maksimal yang dapat disimpan. Gunakan 0 tanpa batas. Hanya "
+"cuti yang bertambah bulanan yang dapat diambil lebih awal."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_08
+msgid "Most days held and whether this year’s days can be taken early"
+msgstr ""
+"Hari maksimal yang disimpan dan apakah hari tahun ini dapat diambil lebih "
+"awal"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_10
+msgid "Staff can enter sick leave for a past date. Tell HR when they do."
+msgstr ""
+"Staf dapat memasukkan cuti sakit untuk tanggal lampau. Beri tahu HR saat "
+"mereka melakukannya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_10
+msgid ""
+"Choose which kinds allow requests for past dates. If they do, choose whether"
+" to tell HR."
+msgstr ""
+"Pilih jenis yang mengizinkan permintaan tanggal lampau. Jika ya, pilih "
+"apakah HR perlu diberi tahu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_lv_11
+msgid "Which kinds of leave should remind people to attach a document?"
+msgstr ""
+"Jenis cuti mana yang harus mengingatkan orang untuk melampirkan dokumen?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_11
+msgid ""
+"For study leave, remind people to attach a document when they ask for leave."
+msgstr ""
+"Untuk cuti belajar, ingatkan orang untuk melampirkan dokumen saat mengajukan"
+" cuti."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_11
+msgid ""
+"Choose the kinds of leave that need a document. This reminds the person. It "
+"does not stop the request."
+msgstr ""
+"Pilih jenis cuti yang memerlukan dokumen. Ini mengingatkan orang tersebut. "
+"Permintaan tetap dapat diajukan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_11
+msgid "Remind people to attach a document (yes or no)"
+msgstr "Ingatkan orang untuk melampirkan dokumen (ya atau tidak)"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_13
+msgid "Study leave is partly paid. The company pays 50% of normal pay."
+msgstr "Cuti belajar dibayar sebagian. Perusahaan membayar 50% upah normal."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_13
+msgid ""
+"Choose how each kind is paid and who pays. For partly paid leave, enter the "
+"percentage."
+msgstr ""
+"Pilih cara pembayaran setiap jenis dan siapa yang membayar. Untuk cuti "
+"dibayar sebagian, masukkan persentasenya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_lv_15
+msgid ""
+"Unpaid leave also goes to HR. Payroll checks leave when pay for that month "
+"is being worked out."
+msgstr ""
+"Cuti tanpa upah juga dikirim ke HR. Bagian penggajian memeriksa cuti saat "
+"upah bulan tersebut dihitung."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_lv_15
+msgid ""
+"Choose whether unpaid leave needs an HR check and whether payroll checks "
+"leave during a pay run."
+msgstr ""
+"Pilih apakah cuti tanpa upah memerlukan pemeriksaan HR dan apakah bagian "
+"penggajian memeriksa cuti selama proses penggajian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_15
+msgid ""
+"Unpaid leave\n"
+"Pay run check"
+msgstr ""
+"Cuti tanpa upah\n"
+"Pemeriksaan penggajian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Current: %s"
+msgstr "Saat ini: %s"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_13
+msgid ""
+"Kind of leave\n"
+"Pay during leave\n"
+"Percent paid\n"
+"Who pays\n"
+"Company share"
+msgstr ""
+"Jenis cuti\n"
+"Upah selama cuti\n"
+"Persen yang dibayar\n"
+"Siapa yang membayar\n"
+"Bagian perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This month"
+msgstr "Bulan ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "You can decide pay after your administrator has saved this."
+msgstr ""
+"Anda dapat memutuskan pembayaran setelah administrator menyimpan jenis cuti "
+"ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add another step"
+msgstr "Tambahkan tingkat lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "This month (%(month)s)"
+msgstr "Bulan ini (%(month)s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "%(days)s days a year, %(earning)s, from %(month)s"
+msgstr "%(days)s hari per tahun, %(earning)s, mulai %(month)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "a share each month"
+msgstr "sebagian setiap bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/leave_packs.py:0
+msgid "all at once each year"
+msgstr "sekaligus setiap tahun"

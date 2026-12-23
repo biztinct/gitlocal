@@ -107,10 +107,11 @@ export class SetupReview extends Component {
         }
     }
     comparison(row) {
-        const before = row.before_lines || [];
-        const after = (row.kind === "updated" ? row.current_lines : null) || row.after_lines || [];
+        const before = row.comparison_before_lines || row.before_lines || [];
+        const current = row.comparison_current_lines || row.current_lines;
+        const after = (row.kind === "updated" ? current : null) || row.comparison_after_lines || row.after_lines || [];
         if (row.kind === "updated" && row.already) return after.map(([label, text]) => ({label, after: text}));
-        if (this.state.asIs && row.kind !== "updated") return (row.current_lines || before).map(([label, text]) => ({label, before: text}));
+        if (this.state.asIs && row.kind !== "updated") return (current || before).map(([label, text]) => ({label, before: text}));
         const remaining = before.map(([label, text]) => ({label, before: text}));
         const rows = after.map(([label, text]) => {
             const index = remaining.findIndex(item => item.label === label && item.before === text);

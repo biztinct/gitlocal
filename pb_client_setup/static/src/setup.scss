@@ -490,3 +490,124 @@
         .cs-draft-check { padding: 10px; }
     }
 }
+
+/* Guided leave answers share the same layout for every kind and question. */
+@media (min-width: 871px) {
+    .pbim.pbgs.cs-answers .cs-answer-work:has(.cs-leave-table) {
+        max-width: 1480px;
+        grid-template-columns: minmax(170px, 200px) minmax(0, 1fr) minmax(185px, 225px);
+    }
+}
+.cs-leave-table {
+    container-type: inline-size;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+.cs-leave-header, .cs-leave-row {
+    display: grid;
+    grid-template-columns: var(--cs-leave-grid);
+    gap: 8px;
+    align-items: start;
+}
+.cs-leave-header {
+    position: sticky;
+    top: var(--cs-answer-top, 52px);
+    z-index: 1;
+    padding: 10px;
+    background: var(--pbgs-card);
+    border-bottom: 1px solid var(--pbgs-line);
+    font-size: 12px;
+}
+.cs-leave-row {
+    padding: 10px;
+    border: 1px solid var(--pbgs-line);
+    border-radius: 8px;
+}
+.cs-leave-name, .cs-leave-cell, .cs-leave-field {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.cs-leave-cell-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cs-leave-fixed {
+    background: var(--pbgs-canvas);
+    border-radius: 6px;
+}
+.cs-leave-fixed input, .cs-leave-fixed select { background: var(--pbgs-canvas); color: var(--pbgs-ink); }
+.cs-leave-extra, .cs-leave-reason { grid-column: 1 / -1; }
+.cs-leave-extra { display: none; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.cs-leave-expanded .cs-leave-extra { display: grid; }
+.cs-leave-extra .cs-leave-cell-label { position: static; width: auto; height: auto; clip-path: none; }
+.cs-leave-table .cs-pack-row { padding: 6px; gap: 6px; }
+.cs-leave-table .cs-pack-row label { overflow-wrap: anywhere; }
+// Whole table uses the same content-based tracks. If they cannot fit,
+// keep each kind together with its own labels rather than clipping controls.
+.cs-leave-stacked .cs-leave-header { display: none; }
+.cs-leave-stacked .cs-leave-row {
+    grid-template-columns: repeat(auto-fit, minmax(unquote("min(145px, 100%)"), 1fr));
+}
+.cs-leave-stacked .cs-leave-name { grid-column: 1 / -1; }
+.cs-leave-stacked .cs-leave-cell-label { position: static; width: auto; height: auto; clip-path: none; }
+.cs-leave-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--pbgs-line);
+    border-radius: 8px;
+    background: var(--pbgs-card);
+    color: var(--pbgs-ink);
+}
+.cs-leave-selected { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.cs-leave-select::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+}
+.cs-leave-select select { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+.cs-leave-select:focus-within { outline: 2px solid var(--pbgs-p); outline-offset: 3px; }
+.cs-leave-fixed .cs-leave-select { background: var(--pbgs-canvas); }
+.cs-leave-step-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.cs-leave-step-actions .cs-link:disabled {
+    color: var(--pbgs-muted);
+    background: var(--pbgs-soft);
+    text-decoration: none;
+    opacity: 1;
+    cursor: default;
+}
+.cs-read-back, .cs-review-notes { width: 100%; min-width: 0; }
+.cs-review-notes { display: grid; gap: 6px; padding: 10px; border-radius: 8px; background: var(--pbgs-warn-soft); color: var(--pbgs-warn-ink); }
+@container (max-width: 480px) {
+    .cs-leave-header { display: none; }
+    .cs-leave-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-leave-name { grid-column: 1 / -1; }
+    .cs-leave-cell-label { position: static; width: auto; height: auto; clip-path: none; }
+}
+@media (max-width: 500px) {
+    .cs-leave-header { display: none; }
+    .cs-leave-row, .cs-leave-stacked .cs-leave-row, .cs-leave-extra { grid-template-columns: minmax(0, 1fr); }
+    .cs-leave-cell-label { position: static; width: auto; height: auto; clip-path: none; }
+}
+
+.cs-leave-review-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+    border-top: 1px solid var(--pbgs-line);
+    padding-top: 8px;
+}
+.cs-leave-review-cell > strong { grid-column: 1 / -1; }
+.cs-leave-review-cell > div { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.cs-leave-review-cell small { color: var(--pbgs-ink); }
+.cs-leave-table .cs-leave-fixed input:disabled,
+.cs-leave-table .cs-leave-fixed select:disabled { opacity: 1; color: var(--pbgs-ink); background: var(--pbgs-canvas); }
+.cs-leave-table .cs-leave-select select:disabled { opacity: 0; cursor: default; }

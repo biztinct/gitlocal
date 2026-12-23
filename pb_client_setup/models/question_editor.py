@@ -11,7 +11,6 @@ CHOICES = {
     'WS-08': [('work', 'Use a work sign-in'), ('local', 'Use a Payobook password')],
     'WS-16': [('read', 'Look things up'), ('prepare', 'Prepare a change for a person to check')],
     'WF-24': [('clock', 'Clock in'), ('project', 'Record project time'), ('both', 'Both'), ('neither', 'Neither')],
-    'LV-04': [('day', 'Whole days'), ('half', 'Half days'), ('hours', 'Hours')],
     'AT-02': [('absence', 'Flag an absence'), ('check', 'Ask a supervisor to check')],
     'AT-05': [('approved', 'Approved weeks only'), ('recorded', 'Recorded hours')],
     'PY-05': [('monthly', 'Once a month'), ('split', 'More than one pay run')],

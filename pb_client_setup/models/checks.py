@@ -44,6 +44,16 @@ class CheckService(models.Model):
             return 0
         return self.area_ids.filtered(lambda line: line.area_id == areas[key][0]).review_round
 
+    def _leave_check_later(self):
+        # Only defer a whole sign-off if every assigned question in this
+        # area is waiting. An omitted area or an empty plan is not a pass.
+        area = self.env.ref('pb_client_setup.area_leave')
+        if area not in self.area_ids.filtered('enabled').area_id:
+            return False
+        questions = self._assigned_questions(False).filtered(lambda q: q.area_id == area)
+        return bool(questions and all(q._pack() for q in questions)
+                    and len(self._later_questions(questions)) == len(questions))
+
     def _check_areas(self):
         active = self.area_ids.filtered('enabled').area_id
         areas = [('attendance', 'time', self.env._('Attendance')), ('roster', 'time', self.env._('Roster')),
@@ -53,7 +63,8 @@ class CheckService(models.Model):
         # neither create an empty sign-off nor block the remaining checks.
         return {key: (self.env.ref('pb_client_setup.area_' + code), name) for key, code, name in areas
                 if self.env.ref('pb_client_setup.area_' + code) in active
-                and (key != 'payroll' or not self._payday_later())}
+                and (key != 'payroll' or not self._payday_later())
+                and (key != 'leave' or not self._leave_check_later())}
 
     def _check_inputs(self, area):
         questions = self._question_scope(False).filtered(lambda q: q.area_id == area)
@@ -139,7 +150,7 @@ class CheckService(models.Model):
             states = self._check_summary()
         # A plan whose only check is deferred has nothing due. Preserve
         # the existing launch guard for plans with no checkable areas.
-        return all(s['signed'] for s in states) if states else bool(self._payday_later())
+        return all(s['signed'] for s in states) if states else bool(self._payday_later() or self._leave_check_later())
 
     @api.model
     def _decide_case(self, key, token, action, pos=None, mode='cases'):

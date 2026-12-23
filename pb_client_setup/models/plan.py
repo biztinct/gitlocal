@@ -34,6 +34,7 @@ class SetupQuestion(models.Model):
                               ('path', 'Approval path'), ('file', 'File'), ('words', 'In your own words')],
                              required=True)
     adapter_key = fields.Char()
+    retired_into = fields.Many2one('pb.cs.question', ondelete='restrict')
     bank_key = fields.Char(index=True)
     answer_hint = fields.Text(translate=True)
     editor = fields.Selection([('shifts', 'Shifts'), ('late', 'Late arrivals'), ('payday', 'Pay day')])
@@ -43,7 +44,7 @@ class SetupQuestion(models.Model):
 
     @api.model
     def _in_plan(self, plan, areas):
-        questions = self.search([('area_id', 'in', areas.ids)])
+        questions = self.search([('area_id', 'in', areas.ids), ('retired_into', '=', False)])
         paths = questions.filtered('process_key')
         available = set()
         if paths and 'biz.approval.process' in self.env:
@@ -258,7 +259,7 @@ class SetupPlan(models.Model):
             plan._remind_people()
         elif action == 'include_question':
             question = self.env['pb.cs.question'].search([('id', '=', key), ('area_id', 'in', plan.area_ids.area_id.ids)], limit=1)
-            if not question:
+            if not question or question.retired_into:
                 raise UserError(self.env._('This question is not on the plan.'))
             plan.omitted_ids = [Command.unlink(key) if value else Command.link(key)]
         elif action == 'mode' and value in ('client', 'analyst'):

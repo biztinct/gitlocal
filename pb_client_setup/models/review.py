@@ -174,14 +174,31 @@ class Review(models.Model):
         return rows, skipped
 
     @api.model
+    def _review_datetime(self, value):
+        if not value:
+            return ''
+        display = format_datetime(self.env, value,
+                                  tz=self.env.context.get('tz') or self.env.user.tz or 'UTC',
+                                  dt_format='d MMMM y, h:mm a')
+        # English uses lower-case am/pm in the guided review's date style.
+        if (self.env.lang or '').startswith('en'):
+            display = display.replace(' AM', ' am').replace(' PM', ' pm')
+        return display
+
+    @api.model
     def _pack_review(self, row, answer, requirement, pack):
         company = self.env.company
         row.update(pack=pack.name, can_undo=False, already=False, blocked=False,
                    question_name=answer.question_id.name,
                    words=answer.clarification if answer.clarification_revision == answer.revision else '',
                    answered_by=answer.answered_by.name or '',
-                   answered_at=format_datetime(self.env, answer.write_date))
+                   answered_at=self._review_datetime(answer.write_date))
         row['link'] = dict(row['link'], action=False)
+        reason = pack.review_access(company)
+        if reason:
+            row.update(blocked=reason, undo_available=False, needs_confirmation=False,
+                       after_lines=[('', row['text'])], summary=row['text'])
+            return
         saved = requirement.decision == 'updated'
         snapshot = requirement.before or {}
         if saved and not snapshot:
@@ -190,14 +207,17 @@ class Review(models.Model):
             link = pack.review_link(company, None)
             if link.get('action') and self.env.ref(link['action'], raise_if_not_found=False) and pack.can_open(company):
                 row['link'] = link
-            row.update(issue='', undo_available=False, saved_at=format_datetime(self.env, requirement.write_date))
+            row.update(issue='', undo_available=False, saved_at=self._review_datetime(requirement.write_date))
             return
         try:
-            payload = pack.from_answer(answer.value or {})
+            payload = pack.review_payload(company, answer.value or {}, requirement.reviewed if saved else None)
             info = pack.compare(company, payload)
         except UserError:
-            if saved:
-                row.update(issue='', undo_available=False, saved_at=format_datetime(self.env, requirement.write_date))
+            problem = pack.invalid_review(company, answer.value or {})
+            if problem:
+                row.update(blocked=problem['reason'], link=problem['link'], undo_available=False)
+            elif saved:
+                row.update(issue='', undo_available=False, saved_at=self._review_datetime(requirement.write_date))
             else:
                 row.update(blocked=self.env._('Ask the client to answer this question again.'),
                            needs_confirmation=True, issue='')
@@ -218,11 +238,15 @@ class Review(models.Model):
                    undo_available=info.get('undo_available', before is not None), already=info['already'] and not saved)
         if row.get('needs_confirmation') and not saved:
             return
+        if not saved and not info['already']:
+            cells = pack.review_cells(company, before, payload)
+            if cells:
+                row['change_cells'] = cells
         if saved:
             row.update(current_lines=info['before_lines'], current_text=_text(info['before_lines']))
         if saved and snapshot.get('already'):
             row.update(already=info['already'], undo_available=False, issue='',
-                       saved_at=format_datetime(self.env, requirement.write_date))
+                       saved_at=self._review_datetime(requirement.write_date))
             if info['already']:
                 row['text'] = self.env._('Already set this way')
         elif saved:
@@ -234,7 +258,7 @@ class Review(models.Model):
                                      and pack.equal(before, requirement.reviewed)
                                      and pack.hidden(company, payload) == snapshot.get('saved_hidden', {})
                                      and pack.same_target(company, requirement.reviewed, requirement.records)),
-                       saved_at=format_datetime(self.env, requirement.write_date))
+                       saved_at=self._review_datetime(requirement.write_date))
             row['undo_available'] = pack.can_restore(snapshot)
             if row['can_undo']:
                 row['undo_blocked'] = pack.save_access(company, previous, undo=True)
@@ -253,6 +277,14 @@ class Review(models.Model):
                        current_lines=info['before_lines'], current_text=_text(info['before_lines']))
         elif row['blocked']:
             row['issue'] = row['blocked']
+        display_before = snapshot.get('value') if saved and not snapshot.get('already') else before
+        for key, values in (('before_lines', display_before), ('after_lines', row['value']), ('current_lines', before)):
+            if values is not None and key in row:
+                notes = pack.review_notes(values, row[key])
+                if notes:
+                    row['comparison_' + key] = row[key][:-len(notes)]
+                    if key == 'after_lines':
+                        row['change_notes'] = notes
         if row['can_undo']:
             row['confirmations'] = pack.confirmation(snapshot['value'], company)
         elif row['kind'] == 'draft' and not row['blocked']:
@@ -302,11 +334,14 @@ class Review(models.Model):
                 actions[target] = bool(self.env.ref(target, raise_if_not_found=False))
             if not actions.get(target):
                 link['action'] = False
+            detail = ''
+            if status == 'draft' and not (isinstance(adapter, Pack) and adapter.review_access(self.env.company)):
+                detail = q._next_detail(payload).get('text', '')
             review = {'id': answer.id, 'revision': answer.revision, 'kind': status,
                       'name': q.name if status in ('todo', 'ask') else labels.get(q.process_key or q.bank_key) or q.name,
                       'area': q.area_id.name, 'text': sentence or q.name, 'link': link,
                       'source': self.env._('Set-up form, %(person)s', person=answer.answered_by.name or plan.company_id.name),
-                      'question': q.id, 'detail': q._next_detail(payload).get('text', '') if status == 'draft' else '',
+                      'question': q.id, 'detail': detail,
                       'issue': requirement.problem or '', 'save_failed': requirement.save_failed,
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
@@ -379,9 +414,17 @@ class Review(models.Model):
             return []
         questions = plan._assigned_questions(plan.main_contact_id)
         later = plan._later_questions(questions)
-        if not later:
-            return []
+        # Reuse the read-only notices. History never enters the actionable
+        # rows, their counters, the review token or a batch selection.
         items = []
+        for answer in plan.env['pb.cs.answer'].search([
+                ('plan_id', '=', plan.id), ('question_id.retired_into', '!=', False)]):
+            question = answer.question_id
+            history = [answer._explanation(), *answer.file_ids.mapped('name')]
+            if any(history):
+                reason = self.env._('Now asked under %(question)s', question=question.retired_into.name)
+                items.append(dict(id=question.id, name=question.name, link=False,
+                                  reason=' · '.join(filter(None, [reason, *history]))))
         for question in questions.browse(list(later)):
             pack = adapter_for(self.env, question)
             link = pack.review_link(plan.company_id, None)
@@ -618,7 +661,7 @@ class Review(models.Model):
     @api.model
     def _apply_pack(self, answer, requirement, pack):
         company = self.env.company
-        payload = pack.from_answer(answer.value or {})
+        payload = pack.review_payload(company, answer.value or {})
         reason = pack.blocked(company, payload)
         if reason:
             raise UserError(reason)

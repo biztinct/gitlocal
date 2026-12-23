@@ -299,7 +299,7 @@ class TestReview(TransactionCase):
         self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
         review = self.service.review_settings()
         self.assertFalse(review['rows'])
-        item, = review['later']
+        item, = [item for item in review['later'] if item['id'] == q.id]
         self.assertEqual(item['name'], q.name)
         self.assertEqual(item['reason'], 'Not asked yet: there is no draft pay scheme.')
         self.assertEqual(item['link']['label'], self.env.ref(item['link']['action']).name)
@@ -312,7 +312,7 @@ class TestReview(TransactionCase):
             self.service._save_answer(q.id, 0, 'confirm', value)
         answer = self.answer('py_02', value)
         review = self.service.review_settings()
-        self.assertFalse(review['later'])
+        self.assertNotIn(q.id, [item['id'] for item in review['later']])
         self.assertIn('no draft pay scheme', review['rows'][0]['blocked'])
         self.assertEqual(review['rows'][0]['question'], q.id)
         self.assertEqual(self.service._answer_for(q.id)[-1], answer)
@@ -403,9 +403,8 @@ class TestReview(TransactionCase):
     def test_past_leave_from_review(self):
         if 'pb.leave.setup' not in self.env:
             self.skipTest('Time off is optional.')
-        row = self.answer('lv_02', {'rows': [{'0': 'Study break', '4': 'No'}]})
-        self.change('accept', row)
-        result = self.change()
+        row = self.answer('lv_02', {'kinds': [dict(id=False, name='Study break', on=False)]})
+        result = self.change('apply', row)
         self.assertEqual(result['rows'][0]['kind'], 'updated', result)
         _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['leave'][0])
         kind_id = saved['LV-02'].records[0]
