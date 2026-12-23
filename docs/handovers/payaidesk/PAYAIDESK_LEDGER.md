@@ -284,3 +284,11 @@ owner's word: version bumps (ship commit), push HEAD:19.1, PENDING row, risky-ti
 pb_approval_config, pb_settings), release, live read-only check, clean worktrees. Release notes must carry: the
 accepted gap (roles that can run server-side code can read the hidden fix); Remove on the PayAI block = no fix for
 support; no Desk button on Time off's own approval queue; real AI model never tested.
+
+**P6 server clone check, 23 Dec 14:10–14:35.** `ops/claude_clone.sh up` at `5e91b2bf9`: upgrade 0 errors, pb_payai_desk
+installed 19.0.1.0.0, six modules on their new versions. Sonnet Chrome walk (P6_CLONE_WALK.md): GO, no blocker.
+SHOULD FIX found and fixed: one pb_settings line stayed English in Vietnamese (msgid missing from the .pot;
+`0f8d947ea`; PoFileReader on the box now reads it; PO gate 0 failing files). Polish left: round button half outside
+the row; two amber strips on Time; blank "i" circles in pictures. Guide switch is on at the five real sites (off on
+p0clone). Clone removed by hand (tool asked for a review), deploy note written. Not tested anywhere: a real AI model,
+the support inbox on the server. Waiting for the owner's word to push to 19.1 and release (risky tier).
