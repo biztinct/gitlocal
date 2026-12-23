@@ -46,8 +46,8 @@ class Excel(models.Model):
         return [self.env._('Question'), self.env._('Answer'), self.env._('Notes'),
                 self.env._('How to answer'), self.env._('Example'), self.env._('Details')]
 
-    def _sheet_questions(self):
-        questions = self._question_scope(False)
+    def _sheet_questions(self, *, include_later=False):
+        questions = self._assigned_questions(False) if include_later else self._question_scope(False)
         sheets = {}
         for area in self.area_ids.filtered('enabled').area_id.sorted('sequence'):
             title = re.sub(r'[\\/*?:\[\]]', ' ', area.name)[:31].strip(" '")
@@ -191,7 +191,9 @@ class Excel(models.Model):
             if not lang:
                 raise bad
             plan = self.with_context(lang=lang)
-            sheets = plan._sheet_questions()
+            # Match older workbooks against all still-assigned prompts. The
+            # import rechecks readiness before accepting any answer.
+            sheets = plan._sheet_questions(include_later=True)
             rows = []
             for sheet in book.worksheets[1:]:
                 if sheet.title not in sheets or not sheet.max_row or sheet.max_row > 850 or sheet.max_column != 6:
@@ -232,6 +234,7 @@ class Excel(models.Model):
         plan._lock_for_change()
         rows = plan._open_questions(data)
         counts = Counter(q.id for _, q, answer, _ in rows if q and answer)
+        later = plan._later_questions(plan.env['pb.cs.question'].browse(list(counts)))
         answers = plan.env['pb.cs.answer']
         saved = {a.question_id.id: a for a in answers.search([('plan_id', '=', plan.id)])}
         lines = plan.env['pb.cs.line'].sudo()
@@ -250,6 +253,12 @@ class Excel(models.Model):
             prior = saved.get(q.id) if q else None
             if prior and (prior.delegated_to or prior.state == 'skipped'):
                 raise UserError(self.env._('An answer is for a colleague or was marked as not relevant. Clear its cells and try again.'))
+            if q and answer and q.id in later:
+                # Skip just this answer. A separate note still belongs in Requirements.
+                message = later[q.id]['workbook']
+                if message not in result.setdefault('messages', []):
+                    result['messages'].append(message)
+                answer = ''
             if answer:
                 result['read'] += 1
             if not q and answer:

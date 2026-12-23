@@ -75,7 +75,7 @@ class ClientAnswers(http.Controller):
                      else pack.client_partial_lines(value) if row.value else [])
         else:
             lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
-        if not lines and row.clarification:
+        if not lines and row.clarification and row.clarification_revision == row.revision:
             lines = [('', row.clarification)]
         editable = (not plan._is_live() and not (person and plan.mode == 'analyst' and row.delegated_to != person)
                     and not (row.delegated_to and row.delegated_to != person))
@@ -101,26 +101,34 @@ class ClientAnswers(http.Controller):
         rail = []
         theme_icons = {'shield': 'shield-check', 'banknote': 'credit-card', 'fileText': 'file-text',
                        'briefcase': 'id-card', 'graduationCap': 'book-open', 'link': 'globe'}
-        for area in questions.area_id.sorted('sequence'):
+        assigned = plan._assigned_questions(person)
+        later = plan._later_questions(assigned)
+        for area in assigned.area_id.sorted('sequence'):
             entries = []
-            for q in questions.filtered(lambda q: q.area_id == area).sorted('sequence'):
+            for q in assigned.filtered(lambda q: q.area_id == area).sorted('sequence'):
+                if q.id in later:
+                    entries.append(dict(id=q.id, name=q.name, later=later[q.id]['client'],
+                                        status=request.env._('Later')))
+                    continue
                 saved = by_question.get(q.id)
                 q_pack = q._pack()
                 detail, example = q_pack.client_help() if q_pack else (q.detail, q.example)
                 entries.append({'id': q.id, 'name': q.name, 'state': saved.state if saved else 'open',
                                 'status': progress[q.id]['label'] if progress else self._status(q, saved), 'example': example, 'detail': detail})
+            ready = [entry for entry in entries if not entry.get('later')]
             answered = sum(progress[e['id']]['status'] in ('done', 'answered', 'pending') if progress
-                           else e['state'] == 'answered' for e in entries)
-            counts = (request.env._('%(done)s of %(total)s answered', done=answered, total=len(entries))
-                      if answered else request.env._('%(count)s questions', count=len(entries)))
+                           else e['state'] == 'answered' for e in ready)
+            counts = (request.env._('%(done)s of %(total)s answered', done=answered, total=len(ready))
+                      if answered else request.env._('%(count)s questions', count=len(ready)))
             rail.append({'name': area.name, 'icon': theme_icons.get(area.icon, area.icon),
                          'entries': entries, 'counts': counts})
         position = ''
         for topic in rail:
-            for index, entry in enumerate(topic['entries'], 1):
+            ready = [entry for entry in topic['entries'] if not entry.get('later')]
+            for index, entry in enumerate(ready, 1):
                 if entry['id'] == current.id:
                     position = request.env._('Question %(number)s of %(total)s in %(area)s',
-                                             number=index, total=len(topic['entries']), area=topic['name'])
+                                             number=index, total=len(ready), area=topic['name'])
         languages = plan.env['res.lang'].search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
         own_words = questions.filtered(lambda q: q.bank_key == 'IN-16')
         data = {'journey': plan._journey('answers', person), 'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'question_position': position, 'current': current, 'answer': answer,
@@ -156,7 +164,7 @@ class ClientAnswers(http.Controller):
                     'ask': request.env._('Question for the client'),
                     'manual': request.env._('We can do this: draft ready for checking')}[line.kind]})
         if current:
-            ids = [entry['id'] for topic in rail for entry in topic['entries']]
+            ids = [entry['id'] for topic in rail for entry in topic['entries'] if not entry.get('later')]
             if current.process_key:
                 path_questions = questions.filtered('process_key')
                 processes = plan.env['biz.approval.process'].search([('key', 'in', path_questions.mapped('process_key'))])

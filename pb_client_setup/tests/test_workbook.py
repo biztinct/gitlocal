@@ -6,6 +6,8 @@ from openpyxl import load_workbook
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
+from .common import start_pay_scheme
+
 
 @tagged('post_install', '-at_install')
 class TestSheets(TransactionCase):
@@ -82,6 +84,32 @@ class TestSheets(TransactionCase):
         self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'training')
         with self.assertRaises(UserError):
             self.service.import_questions(raw)
+
+    def test_old_sheet_skips_only_the_deferred_payday_answer(self):
+        if 'pb.blueprint.studio' not in self.env:
+            self.skipTest('Pay calendar is optional.')
+        payday = self.env.ref('pb_client_setup.q_py_02')
+        other = self.env.ref('pb_client_setup.q_ws_01')
+        self.plan.area_ids.filtered(lambda line: line.area_id == payday.area_id).enabled = True
+        with self.env.cr.savepoint() as point:
+            start_pay_scheme(self.plan)
+            book = self.export()
+            rows = self.rows(book)
+            rows[payday.name, payday.example][1].value = 'Last working day'
+            rows[payday.name, payday.example][2].value = 'Keep this separate note.'
+            rows[other.name, other.example][1].value = 'Fern'
+            data = self.encoded(book)
+            point.rollback()  # The draft no longer exists when the file returns.
+        self.assertNotIn(payday, self.plan._question_scope(False))
+        result = self.service.import_questions(data)
+        self.assertEqual(result['messages'], ['We left out the payday answer because pay set-up has not started.'])
+        self.assertEqual((result['matched'], result['unclear'], result['remarks']), (1, 0, 1))
+        answers = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)])
+        self.assertEqual(answers.question_id, other)
+        self.assertEqual(answers.value, {'words': 'Fern'})
+        self.service.change_plan('include_question', payday.id, False)
+        with self.assertRaisesRegex(UserError, 'changed or left the plan'):
+            self.service.import_questions(data)
 
     def test_t13_t20_referred_and_changed_answers(self):
         q = self.env.ref('pb_client_setup.q_ws_01')

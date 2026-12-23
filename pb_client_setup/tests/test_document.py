@@ -10,6 +10,8 @@ from odoo.tests import TransactionCase, tagged
 
 from ..controllers.requirements import word_document
 
+from .common import start_pay_scheme
+
 
 @tagged('post_install', '-at_install')
 class TestDocument(TransactionCase):
@@ -20,6 +22,7 @@ class TestDocument(TransactionCase):
         cls.company = cls.env['res.company'].create({'name': 'Maple Lake Workshop'})
         cls.admin = cls.env['pb.cs.plan'].with_company(cls.company)
         cls.plan = cls.admin._admin_plan()
+        start_pay_scheme(cls.plan)
         contacts = cls.env['pb.cs.contact']
         for name in ['Maple Lake', 'Lake Ash']:
             login = name.replace(' ', '-').lower() + '@example.invalid'

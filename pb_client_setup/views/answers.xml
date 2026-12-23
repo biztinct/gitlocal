@@ -20,11 +20,15 @@
       <button type="button" class="pbgs-btn pbgs-btn--sm" data-remove-row="" aria-label="Remove this row">×</button>
     </div>
   </template>
+  <template id="later_question">
+    <div class="cs-later"><b t-out="entry['name']"/> · <span t-out="entry['status']"/>
+      <small t-out="entry['later']"/></div>
+  </template>
   <template id="answers" name="Answer your questions">
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js?v=11.0.2"></script>
+        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js?v=11.1.0"></script>
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
@@ -50,16 +54,22 @@
             <button class="pbgs-btn" type="button" data-close-all="">Close</button></div>
           <section t-foreach="topics" t-as="topic"><h3 t-out="topic['name']"/>
             <div t-foreach="topic['entries']" t-as="entry" class="cs-all-row" t-att-data-help-id="entry['id']">
-              <a data-question-link="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" t-out="entry['name']"/>
-              <div class="cs-controls">
-                <button type="button" class="cs-link" data-help="example" aria-expanded="false" t-att-aria-controls="'cs-all-example-%s' % entry['id']">Example</button>
-                <button type="button" class="cs-link" data-help="detail" aria-expanded="false" t-att-aria-controls="'cs-all-detail-%s' % entry['id']">Details</button></div>
-              <p hidden="hidden" class="cs-copy" t-att-id="'cs-all-example-%s' % entry['id']" t-out="entry['example']"/>
-              <p hidden="hidden" class="cs-copy" t-att-id="'cs-all-detail-%s' % entry['id']" t-out="entry['detail']"/>
+              <t t-if="entry.get('later')" t-call="pb_client_setup.later_question"/>
+              <t t-else="">
+                <a data-question-link="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" t-out="entry['name']"/>
+                <div class="cs-controls">
+                  <button type="button" class="cs-link" data-help="example" aria-expanded="false" t-att-aria-controls="'cs-all-example-%s' % entry['id']">Example</button>
+                  <button type="button" class="cs-link" data-help="detail" aria-expanded="false" t-att-aria-controls="'cs-all-detail-%s' % entry['id']">Details</button></div>
+                <p hidden="hidden" class="cs-copy" t-att-id="'cs-all-example-%s' % entry['id']" t-out="entry['example']"/>
+                <p hidden="hidden" class="cs-copy" t-att-id="'cs-all-detail-%s' % entry['id']" t-out="entry['detail']"/>
+              </t>
             </div>
           </section>
         </dialog>
-        <p t-if="not current" class="pbgs-pad">There are no questions for you yet.</p>
+        <div t-if="not current and topics" class="pbgs-pad">
+          <t t-foreach="topics" t-as="topic"><t t-foreach="topic['entries']" t-as="entry" t-call="pb_client_setup.later_question"/></t>
+        </div>
+        <p t-elif="not current" class="pbgs-pad">There are no questions for you yet.</p>
         <div t-else="" class="pbgs-work cs-answer-work">
           <div class="cs-mobile-questions">
             <span t-out="question_position"/>
@@ -67,11 +77,14 @@
           </div>
           <nav class="pbgs-steps" id="cs-questions" tabindex="-1" aria-label="Your questions">
             <details t-foreach="topics" t-as="topic" t-att-open="any(e['id'] == current.id for e in topic['entries'])">
-              <summary><img alt="" width="16" height="16" t-att-src="'/biz_theme/static/src/img/lucide/%s.svg' % topic['icon']"/><span t-out="topic['name']"/><small t-out="topic['counts']"/></summary><a t-foreach="topic['entries']" t-as="entry"
-                t-att-href="'/client-setup/answers?question=%s' % entry['id']" class="pbgs-step" data-question-link=""
-                t-att-aria-current="'step' if current.id == entry['id'] else None">
-                <span><b t-out="entry['name']"/><small t-att-data-status-id="entry['id']" t-att-data-state="entry['state']" t-out="entry['status']"/></span>
-              </a>
+              <summary><img alt="" width="16" height="16" t-att-src="'/biz_theme/static/src/img/lucide/%s.svg' % topic['icon']"/><span t-out="topic['name']"/><small t-out="topic['counts']"/></summary>
+              <t t-foreach="topic['entries']" t-as="entry">
+                <t t-if="entry.get('later')" t-call="pb_client_setup.later_question"/>
+                <a t-else="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" class="pbgs-step" data-question-link=""
+                   t-att-aria-current="'step' if current.id == entry['id'] else None">
+                  <span><b t-out="entry['name']"/><small t-att-data-status-id="entry['id']" t-att-data-state="entry['state']" t-out="entry['status']"/></span>
+                </a>
+              </t>
             </details>
           </nav>
           <main class="pbgs-stage">

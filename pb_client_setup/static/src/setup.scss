@@ -41,6 +41,11 @@
     }
 }
 
+.pbim.pbgs.cs-answers, .pbim.pbgs.cs-checks {
+    .cs-later { padding: 8px; color: var(--pbgs-ink); overflow-wrap: anywhere; }
+    .cs-later small { display: block; margin-top: 4px; color: inherit; }
+}
+
 .pbim.pbgs.cs-answers {
     .cs-mobile-questions { display: none; }
     @media (max-width: 500px) {

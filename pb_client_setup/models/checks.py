@@ -49,8 +49,11 @@ class CheckService(models.Model):
         areas = [('attendance', 'time', self.env._('Attendance')), ('roster', 'time', self.env._('Roster')),
                  ('payroll', 'pay', self.env._('Payroll')), ('leave', 'leave', self.env._('Time off')),
                  ('expenses', 'claims', self.env._('Expenses')), ('approvals', 'approvals', self.env._('Approvals'))]
+        # Payroll currently checks pay dates only. A deferred payday must
+        # neither create an empty sign-off nor block the remaining checks.
         return {key: (self.env.ref('pb_client_setup.area_' + code), name) for key, code, name in areas
-                if self.env.ref('pb_client_setup.area_' + code) in active}
+                if self.env.ref('pb_client_setup.area_' + code) in active
+                and (key != 'payroll' or not self._payday_later())}
 
     def _check_inputs(self, area):
         questions = self._question_scope(False).filtered(lambda q: q.area_id == area)
@@ -131,9 +134,12 @@ class CheckService(models.Model):
             results.append({k: page[k] for k in ('area', 'name', 'signed', 'redo')})
         return results
 
-    def _all_signed(self):
-        states = self._check_summary()
-        return bool(states) and all(s['signed'] for s in states)
+    def _all_signed(self, states=None):
+        if states is None:
+            states = self._check_summary()
+        # A plan whose only check is deferred has nothing due. Preserve
+        # the existing launch guard for plans with no checkable areas.
+        return all(s['signed'] for s in states) if states else bool(self._payday_later())
 
     @api.model
     def _decide_case(self, key, token, action, pos=None, mode='cases'):

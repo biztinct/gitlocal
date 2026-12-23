@@ -8,6 +8,8 @@ from lxml import html
 from odoo import Command
 from odoo.tests import HttpCase, tagged
 
+from .common import start_pay_scheme
+
 
 @tagged('post_install', '-at_install')
 class TestGuidedClient(HttpCase):
@@ -15,7 +17,8 @@ class TestGuidedClient(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
-        cls.plan = cls.env['pb.cs.plan']._admin_plan()
+        company = cls.env['res.company'].create({'name': 'Guided workshop'})
+        cls.plan = cls.env['pb.cs.plan'].with_company(company)._admin_plan()
         cls.plan.area_ids.write({'enabled': True})
         cls.password = token_urlsafe(28)
         cls.user = cls.env['res.users'].with_context(no_reset_password=True).create({
@@ -28,6 +31,8 @@ class TestGuidedClient(HttpCase):
         cls.q = cls.env.ref('pb_client_setup.q_py_02')
 
     def open_question(self):
+        if self.q.bank_key == 'PY-02':
+            start_pay_scheme(self.plan)
         self.authenticate(None, None)
         login = html.fromstring(self.url_open('/web/login').content)
         self.url_open('/web/login', data={
@@ -60,6 +65,100 @@ class TestGuidedClient(HttpCase):
         return json.dumps({'requirements': [{
             'source': 'words', 'quote': words, 'statement': words, 'topic': 'payday',
             'target': self.q.bank_key, 'kind': 'draft', 'payload': payload}]})
+
+    def test_payday_later_cannot_open_or_post_until_pay_setup_starts(self):
+        payday = self.q
+        if payday._pack().model not in self.env:
+            self.skipTest('Payroll setup is optional.')
+        self.q = self.env.ref('pb_client_setup.q_wf_01')
+        self.open_question()
+        url = '/client-setup/answers?question=%s' % payday.id
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        for container in ('//nav', '//dialog'):
+            entries = doc.xpath(container + '//*[@class="cs-later"]')
+            self.assertTrue(any(payday.name in item.text_content() and 'Later' in item.text_content()
+                                and 'after your pay set-up has started' in item.text_content() for item in entries))
+        self.assertFalse(doc.xpath('//a[@href=$url]', url=url))
+        self.assertEqual(self.url_open(url).status_code, 403)
+        for action in ('confirm', 'pack_submit'):
+            response = self.url_open('/client-setup/answers/save', data={
+                'csrf_token': self.csrf, 'question': payday.id, 'revision': 0, 'action': action,
+                'value': json.dumps({'rule': 'last_working'})})
+            self.assertEqual(response.status_code, 403)
+        self.assertFalse(self.env['pb.cs.answer'].search([
+            ('plan_id', '=', self.plan.id), ('question_id', '=', payday.id)]))
+        before = self.plan._welcome(self.contact)['total']
+        self.assertNotIn(payday, self.plan._question_scope(self.contact))
+        start_pay_scheme(self.plan)
+        self.assertEqual(self.plan._welcome(self.contact)['total'], before + 1)
+        self.q, self.page_url = payday, url
+        self.assertEqual(self.reopen()['step']['id'], 'rule')
+        self.assertTrue(self.change('pack_submit', changes={'rule': 'last_working'})['complete'])
+
+    def test_check_examples_when_only_payroll_is_deferred(self):
+        payday = self.q
+        self.q = self.env.ref('pb_client_setup.q_wf_01')
+        self.open_question()
+        self.assertFalse(self.plan._all_signed())  # Other areas still need checks.
+        self.plan.area_ids.filtered(lambda row: not row.area_id.fixed and row.area_id != payday.area_id).write(
+            {'enabled': False})
+        self.assertFalse(self.plan._check_summary())
+        self.assertTrue(self.plan._all_signed())
+        doc = html.fromstring(self.url_open('/client-setup/checks').content)
+        later, = doc.xpath('//main//*[@class="cs-later"]')
+        self.assertIn('Payroll', later.text_content())
+        self.assertIn('Later', later.text_content())
+        self.assertIn('We will ask this after your pay set-up has started.', later.text_content())
+        self.assertIn('Ready to go live', doc.text_content())
+        self.assertNotIn('No rule was given', doc.text_content())
+        self.assertFalse(doc.xpath('//button[@value="sign"] | //main//a[contains(@href,"area=payroll")]'))
+
+        # Removing the question from the plan does not defer the payroll area.
+        self.plan.change_plan('include_question', payday.id, False)
+        self.assertFalse(self.plan._payday_later())
+        self.assertIn('payroll', self.plan._check_areas())
+        self.assertFalse(self.plan._all_signed())
+        doc = html.fromstring(self.url_open('/client-setup/checks').content)
+        self.assertFalse(doc.xpath('//main//*[@class="cs-later"]'))
+        self.assertTrue(doc.xpath('//button[@value="sign"]'))
+        self.assertNotIn('Ready to go live', doc.text_content())
+        self.plan.change_plan('include_question', payday.id, True)
+        self.plan.area_ids.filtered(lambda row: row.area_id == payday.area_id).enabled = False
+        self.assertFalse(self.plan._payday_later())
+        self.assertFalse(self.plan._all_signed())
+
+    def test_saved_payday_stays_answered_after_activation(self):
+        if 'pb.blueprint.studio' not in self.env:
+            self.skipTest('Payroll setup is optional.')
+        self.open_question()
+        company = self.plan.company_id
+        pack = self.q.with_company(company)._pack()
+        scheme = pack._schemes(company)
+        total = self.plan._welcome(self.contact)['total']
+        self.change('pack_submit', changes={'rule': 'fixed'})
+        self.change('pack_submit', changes={'day': 23})
+        self.change('pack_confirm')
+        review = self.plan.review_settings()
+        row = next(r for r in review['rows'] if r.get('pack') == 'payday')
+        result = self.plan.change_review(review['token'], 'apply', row['id'])
+        saved = next(r for r in result['rows'] if r['id'] == row['id'])
+        self.assertTrue(saved['can_undo'], saved)
+        from odoo.addons.pb_hr_payroll_formula.models.scheme_proposal import SCHEME_APPLY_KEY, SCHEME_APPLY_TOKEN
+        # The live scheme gate asks for approval; the test stands in for an approved change.
+        scheme.config_id.with_context(**{SCHEME_APPLY_KEY: SCHEME_APPLY_TOKEN}).action_activate()
+        self.assertFalse(pack._schemes(company))
+        self.assertIn('no draft pay scheme', pack.blocked(company))
+        self.assertEqual(self.plan._welcome(self.contact)['total'], total)
+        self.assertIn('PY-02', self.plan._check_inputs(self.q.area_id)[1])
+        self.assertEqual(self.reopen()['status'], 'Saved in settings')
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        state = doc.xpath('//nav//*[@data-status-id=$key]/@data-state', key=str(self.q.id))
+        self.assertEqual(state, ['answered'])
+        count, = doc.xpath('//nav//details[.//*[@data-status-id=$key]]/summary/small/text()', key=str(self.q.id))
+        self.assertRegex(count, r'^1 of \d+ answered$')
+        self.assertTrue(doc.xpath('//*[@data-understood]//*[@data-answer-id=$key]', key=str(self.q.id)))
+        self.assertTrue(any(line.get('question') == self.q.id
+                            for line in self.plan._document(self.plan, self.contact)['lines']))
 
     def test_steps_autosave_confirm_and_change(self):
         view = self.open_question()
@@ -321,6 +420,39 @@ class TestGuidedClient(HttpCase):
         with patch.object(Payday, 'blocked', return_value=False), patch.object(
                 Payday, 'current', return_value={'rule': 'fixed', 'day': 26}):
             self.assertEqual(self.reopen()['status'], 'Saved in settings')
+
+    def test_review_words_belong_to_the_confirmed_leave_answer(self):
+        self.q = self.env.ref('pb_client_setup.q_ap_27')
+        if self.q._pack().model not in self.env:
+            self.skipTest('Leave setup is optional.')
+        kind = self.env['hr.leave.type'].create({
+            'name': 'Workshop leave', 'requires_allocation': False, 'leave_validation_type': 'hr',
+            'company_id': self.plan.company_id.id, 'pb_pay_treatment': 'paid', 'pb_pay_funding': 'employer'})
+        self.open_question()
+        words = 'The boss signs it off.'
+        with patch.object(type(self.plan), '_read_pack_words',
+                          return_value=({'steps': [{'kind': 'manager'}]}, True)):
+            self.change('pack_read', words=words)
+        self.change('pack_submit', changes={'scope': kind.ids})
+        self.change('pack_confirm')
+
+        def review():
+            return next(row for row in self.plan.review_settings()['rows'] if row['question'] == self.q.id)
+
+        self.assertEqual(review()['words'], words)
+        self.change('pack_change')
+        choices = {'steps': [{'kind': 'head'}], 'scope': kind.ids}
+        self.change('pack_edit_many', changes=choices)
+        self.assertEqual(review()['words'], words)
+        self.change('pack_keep')
+        self.assertEqual(review()['words'], words)
+        self.change('pack_change')
+        self.change('pack_submit_many', changes=choices)
+        self.change('pack_confirm')
+        row = review()
+        self.assertEqual(row['value'], choices)
+        self.assertFalse(row['words'])
+        self.assertNotIn(words, row['text'])
 
     def test_leave_scope_edit_keeps_approval_steps(self):
         self.q = self.env.ref('pb_client_setup.q_ap_27')

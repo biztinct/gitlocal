@@ -96,7 +96,16 @@ class Cases(models.Model):
                               week.name, shift.name if shift else self.env._('No shift'), hours))
         return rows or [self._gap('WF-02', self.env._('A week that crosses into a new month'))]
 
+    def _payday_later(self):
+        payday = self.env.ref('pb_client_setup.q_py_02')
+        if payday not in self._assigned_questions(False):
+            return False
+        reason = self._later_questions(payday).get(payday.id)
+        return reason and reason['client']
+
     def _cases_payroll(self, saved, extra):
+        if self._payday_later():
+            return []
         rows = []
         proof = saved.get('PY-02') or saved.get('PY-03')
         if proof and 'pb.formula.blueprint' in self.env:

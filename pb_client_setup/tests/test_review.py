@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
@@ -267,6 +269,57 @@ class TestReview(TransactionCase):
         caps = self.env['pb.settings'].with_company(self.company).ot_ceiling()['caps']
         self.assertEqual(caps['weekly_cap'], 12)
         self.assertEqual(caps['annual_cap_special'], 220)
+
+    def test_adoption_needs_the_offered_tick_and_rolls_back_failed_readback(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave setup is optional.')
+        self.company._lp_unadopt()
+        kind = self.service.env['hr.leave.type'].create(dict(
+            name='Review leave', requires_allocation=False, company_id=self.company.id,
+            leave_validation_type='manager', pb_pay_treatment='paid', pb_pay_funding='employer'))
+        answer = self.answer('ap_27', dict(scope=kind.ids, steps=[dict(kind='hr')]))
+        pack = answer.question_id.with_company(self.company)._pack()
+        before = pack._path_stamp(self.company)
+        studio = self.service.env[pack.model]
+        with patch.object(type(studio), 'adopt_paths', side_effect=AssertionError('Unexpected adoption')) as adopt:
+            row = self.change('apply', answer, {'confirm': ['single_person']})['rows'][0]
+            self.assertIn('Tick the box', row['issue'], row)
+            adopt.assert_not_called()
+        with patch.object(type(pack), 'verify', side_effect=UserError('Read-back failed.')):
+            row = self.change('apply', answer, {'confirm': ['adopt_paths']})['rows'][0]
+        self.assertIn('Read-back failed', row['issue'], row)
+        self.assertEqual(row['kind'], 'draft')
+        self.assertFalse(self.company.pb_lp_adopted)
+        self.assertEqual(pack._path_stamp(self.company), before)
+
+    def test_deferred_payday_is_information_only_and_keeps_old_answers(self):
+        if 'pb.blueprint.studio' not in self.env:
+            self.skipTest('Pay calendar is optional.')
+        q = self.env.ref('pb_client_setup.q_py_02')
+        self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
+        review = self.service.review_settings()
+        self.assertFalse(review['rows'])
+        item, = review['later']
+        self.assertEqual(item['name'], q.name)
+        self.assertEqual(item['reason'], 'Not asked yet: there is no draft pay scheme.')
+        self.assertEqual(item['link']['label'], self.env.ref(item['link']['action']).name)
+        self.assertNotIn(q, self.plan._check_inputs(q.area_id)[0])
+        self.assertFalse(self.plan._cases_payroll({}, 0))
+        self.assertNotIn('payroll', self.plan._check_areas())
+        self.assertNotIn('payroll', [item['area'] for item in self.plan._check_summary()])
+        value = {'rule': 'fixed', 'day': 24}
+        with self.assertRaises(AccessError):
+            self.service._save_answer(q.id, 0, 'confirm', value)
+        answer = self.answer('py_02', value)
+        review = self.service.review_settings()
+        self.assertFalse(review['later'])
+        self.assertIn('no draft pay scheme', review['rows'][0]['blocked'])
+        self.assertEqual(review['rows'][0]['question'], q.id)
+        self.assertEqual(self.service._answer_for(q.id)[-1], answer)
+        self.assertIn(q, self.plan._check_inputs(q.area_id)[0])
+        self.assertIn('payroll', self.plan._check_areas())
+        self.assertEqual(answer.value, value)
+        self.assertEqual(answer.state, 'answered')
 
     def test_pay_calendar_preserves_the_selected_scheme(self):
         if 'pb.blueprint.studio' not in self.env:

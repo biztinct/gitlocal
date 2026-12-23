@@ -2,6 +2,8 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
+from .common import start_pay_scheme
+
 
 @tagged('post_install', '-at_install')
 class TestSetupAnswers(TransactionCase):
@@ -11,6 +13,7 @@ class TestSetupAnswers(TransactionCase):
         cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
         cls.company = cls.env['res.company'].create({'name': 'Orchid Lake Studio'})
         cls.plan = cls.env['pb.cs.plan'].with_company(cls.company)._admin_plan()
+        start_pay_scheme(cls.plan)
         cls.people = cls.env['pb.cs.contact']
         for name, login in [('Linden North', 'north-answers@example.invalid'), ('Mira Brook', 'brook-answers@example.invalid')]:
             user = cls.env['res.users'].with_context(no_reset_password=True).create({
@@ -227,6 +230,7 @@ class TestSetupAnswers(TransactionCase):
         own = self.service._save_answer(self.payday.id, 0, 'confirm', {'rule': 'fixed', 'day': 25})
         company = self.env['res.company'].create({'name': 'Cedar Workshop'})
         plan = self.env['pb.cs.plan'].with_company(company)._admin_plan()
+        start_pay_scheme(plan)
         plan.area_ids.write({'enabled': True})
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Another reader', 'login': 'other-guided-reader@example.invalid',
