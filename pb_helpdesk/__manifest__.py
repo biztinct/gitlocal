@@ -1,7 +1,7 @@
 {
     'name': 'Payobook Helpdesk',
     'summary': 'Company ticket portal, in-app reporting and platform support inbox',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.0',
     'license': 'LGPL-3',
     'author': 'Payobook',
     'depends': ['pb_me_portal', 'biz_access', 'pb_hub'],

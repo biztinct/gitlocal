@@ -87,7 +87,7 @@ strip shows "–" until the new answer arrives, never the tab before's number
 (F3); on the Timeline / Hours grid the Exceptions tab badge says the strip's
 number, so a filtered grid shows one number (F7).
 """,
-    'version': '19.0.1.11.0',
+    'version': '19.0.1.12.0',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',
