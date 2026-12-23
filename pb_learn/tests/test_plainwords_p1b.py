@@ -78,7 +78,12 @@ class TestPlainwordsP1b(TransactionCase):
         mans = _manifests()
         fields = [(screen, f) for screen, man in mans.items() for f in man.get('fields') or ()]
         self.assertGreaterEqual(len(fields), 109, 'the original 99 fields and ten profile tiles')
-        lost = ['%s.%s' % (s, f['key']) for s, f in fields if not (f.get('anchor') or f.get('target'))]
+        # PAYAI DESK P5: these four are read in the Fields list only. Owner ruling D3
+        # wants no card popping up over the Desk's own controls.
+        list_only = {'approvals.desk_switch', 'approvals.desk_row',
+                     'approvals.desk_looking', 'approvals.desk_ticket'}
+        lost = ['%s.%s' % (s, f['key']) for s, f in fields
+                if not (f.get('anchor') or f.get('target')) and '%s.%s' % (s, f['key']) not in list_only]
         self.assertEqual(lost, [], 'a field with neither an anchor nor a target can never be pointed at')
         for screen, f in fields:
             self.assertEqual(gt.help_key_errors(f), [], '%s.%s' % (screen, f['key']))

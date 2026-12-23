@@ -588,8 +588,8 @@
                     <div class="pbew-lc d-none" data-pbew-counted="">
                       <p class="pbew-lc-h" data-pbew-kind=""/>
                       <div class="pbew-big"><b data-pbew-v="left_after"></b><div class="pbew-big-u" data-pbew-unit="day">days left after this request</div><div class="pbew-big-u d-none" data-pbew-unit="hour">hours left after this request</div></div>
-                      <div class="pbew-lb" aria-hidden="true"><i class="tk" data-pbew-bar="taken"/><i class="bk" data-pbew-bar="booked"/><i class="rq" data-pbew-bar="req"/><i class="ov" data-pbew-bar="over"/></div>
                       <div class="pbew-key"><div class="pbew-key-i"><div class="sw tk" data-pbew-key=""></div><div>Taken</div></div><div class="pbew-key-i"><div class="sw bk" data-pbew-key=""></div><div>Booked</div></div><div class="pbew-key-i"><div class="sw rq"></div><div>This request</div></div></div>
+                      <div class="pbew-lb" aria-hidden="true"><i class="tk" data-pbew-bar="taken"/><i class="bk" data-pbew-bar="booked"/><i class="rq" data-pbew-bar="req"/><i class="ov" data-pbew-bar="over"/></div>
                       <dl class="pbew-steps">
                         <div><dt>Days given</dt><dd data-pbew-v="given"/></div>
                         <div><dt>Already taken</dt><dd data-pbew-v="taken" data-pbew-minus=""/></div>

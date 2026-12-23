@@ -1127,7 +1127,7 @@ msgstr "Ngày đầu"
 #: code:addons/pb_training/models/delay_approval.py:0
 #: model:ir.model.fields.selection,name:pb_training.selection__pb_training_assignment__reason__probation
 #: model:ir.model.fields.selection,name:pb_training.selection__pb_training_path_enrolment__reason__probation
-msgid "Trial period"
+msgid "Probation period"
 msgstr "Thử việc"
 
 #. module: pb_training
@@ -4410,7 +4410,7 @@ msgstr "Các danh sách theo luật của gói quốc gia đang bật cho công 
 #: model:ir.model.fields,field_description:pb_training.field_pb_training_assignment__counts_for_probation
 #: model:ir.model.fields,field_description:pb_training.field_pb_training_requirement__counts_for_probation
 #: model:ir.model.fields,field_description:pb_training.field_pb_training_path__counts_for_probation
-msgid "Their trial period waits for it"
+msgid "Required to pass probation"
 msgstr "Thử việc chờ khóa học này"
 
 #. module: pb_training
@@ -5382,7 +5382,7 @@ msgstr "Đã xong mọi bước"
 
 #. module: pb_training
 #: model:ir.model.fields,help:pb_training.field_pb_training_path__counts_for_probation
-msgid "Every step is put on the person with the trial-period link."
+msgid "Every step is put on the person with the probation link."
 msgstr "Mỗi bước được giao kèm liên kết với kỳ thử việc."
 
 #. module: pb_training
@@ -5968,7 +5968,7 @@ msgstr "Các khóa học của họ ở mục Đã giao"
 #. module: pb_training
 #. odoo-javascript
 #: code:addons/pb_training/static/src/xml/paths_lens.xml:0
-msgid "Their trial period waits for every course on it"
+msgid "All courses are required to pass probation"
 msgstr "Kỳ thử việc chờ mọi khóa học trong lộ trình"
 
 #. module: pb_training

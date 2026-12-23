@@ -2094,7 +2094,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_pay.js:0
-msgid "From the %s trial period rule"
+msgid "From the %s probation period rule"
 msgstr ""
 
 #. module: pb_new_hire
@@ -2167,7 +2167,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "HR opens the review from Trial periods."
+msgid "HR opens the review from Probation."
 msgstr ""
 
 #. module: pb_new_hire
@@ -3002,7 +3002,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
-msgid "No trial"
+msgid "No probation"
 msgstr ""
 
 #. module: pb_new_hire
@@ -3010,19 +3010,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/static/src/js/step_role.js:0
-msgid "No trial period"
+msgid "No probation period"
 msgstr ""
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_pay.js:0
-msgid "No trial period for %s"
+msgid "No probation period for %s"
 msgstr ""
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
-msgid "No trial period rule for %(country)s."
+msgid "No probation period rule for %(country)s."
 msgstr ""
 
 #. module: pb_new_hire
@@ -3555,7 +3555,7 @@ msgstr ""
 msgid ""
 "Pick the team first. The manager, the site and the country of work are "
 "suggested from it, and they decide the pay scheme, the currency and the "
-"trial period."
+"probation period."
 msgstr ""
 
 #. module: pb_new_hire
@@ -4416,7 +4416,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
-msgid "The end of the trial period could not be set."
+msgid "The end of the probation period could not be set."
 msgstr ""
 
 #. module: pb_new_hire
@@ -4688,13 +4688,13 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "The trial period ends on %s."
+msgid "The probation period ends on %s."
 msgstr ""
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "The trial period is set to end on %(day)s."
+msgid "The probation period is set to end on %(day)s."
 msgstr ""
 
 #. module: pb_new_hire
@@ -4892,26 +4892,26 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/record_panel.js:0
-msgid "Trial ends"
+msgid "Probation ends"
 msgstr ""
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
-msgid "Trial period"
+msgid "Probation period"
 msgstr ""
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/create_ext.py:0
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "Trial period ends"
+msgid "Probation period ends"
 msgstr ""
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "Trial period review opens"
+msgid "Probation period review opens"
 msgstr ""
 
 #. module: pb_new_hire
@@ -5720,7 +5720,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "no trial period"
+msgid "no probation period"
 msgstr ""
 
 #. module: pb_new_hire
@@ -5931,7 +5931,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "trial to %s"
+msgid "probation until %s"
 msgstr ""
 
 #. module: pb_new_hire
@@ -6393,7 +6393,7 @@ msgstr ""
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid ""
 "Pick the country of work first. The teams and jobs there come first in their"
-" lists, and the pay scheme, currency, trial period, contract letter and "
+" lists, and the pay scheme, currency, probation period, contract letter and "
 "papers follow it. You can change the pay scheme here."
 msgstr ""
 
@@ -6438,7 +6438,7 @@ msgstr ""
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid ""
 "Four things are enough to begin. The Country of work you pick next works out"
-" the pay scheme, the currency and the trial period for you."
+" the pay scheme, the currency and the probation period for you."
 msgstr ""
 
 #. module: pb_new_hire

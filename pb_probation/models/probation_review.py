@@ -82,7 +82,7 @@ class PbProbationReview(models.Model):
         string='Round', default=1, required=True,
         help='1 for the first review, 2 after an extension, and so on.')
     trial_end = fields.Date(
-        string='Trial period ends', index=True, tracking=True,
+        string='Probation period ends', index=True, tracking=True,
         help='A snapshot, taken when the review opened. Moving the date on the '
              'employee record later does not re-plan a review somebody has '
              'already started working to.')
@@ -135,7 +135,7 @@ class PbProbationReview(models.Model):
     strengths = fields.Text(string='What they are good at')
     improvements = fields.Text(string='What to work on')
     extension_months = fields.Integer(string='Extended by (months)')
-    new_trial_end = fields.Date(string='New trial end', readonly=True)
+    new_trial_end = fields.Date(string='New probation end date', readonly=True)
     letter_id = fields.Many2one('pb.hr.letter', string='Letter',
                                 readonly=True, ondelete='set null')
     exit_case_id = fields.Many2one(
@@ -246,7 +246,7 @@ class PbProbationReview(models.Model):
             _logger.exception('pb_probation: training rows for employee %s',
                               employee.id)
         review.message_post(body=_(
-            "Review opened. The trial period ends on %(when)s.",
+            "Review opened. The probation period ends on %(when)s.",
             when=trial_end or _('a date nobody has set')))
         return review
 
@@ -467,7 +467,7 @@ class PbProbationReview(models.Model):
                 "There is no answer window running on this review."))
         if self.deadline_extended:
             raise UserError(_(
-                "This window has already been stretched once. The trial period "
+                "This window has already been stretched once. The probation period "
                 "ends on %(when)s, so the decision cannot wait much longer — "
                 "put it together with what you have.",
                 when=self.trial_end or _('the date on the record')))
@@ -737,7 +737,7 @@ class PbProbationReview(models.Model):
             if pending:
                 blocked = pending
             lines = [
-                _('%s is confirmed — their trial period ends here.', who),
+                _('%s is confirmed — their probation period ends here.', who),
                 _('The confirmation letter is prepared, filed with their '
                   'documents and emailed to them.'),
                 _('Their record shows "Passed" from today.'),
@@ -748,7 +748,7 @@ class PbProbationReview(models.Model):
             new_end = add_months(
                 self.trial_end or fields.Date.today(), months)
             lines = [
-                _('%(who)s stays in their trial period until %(when)s.',
+                _('%(who)s stays in their probation period until %(when)s.',
                   who=who, when=new_end),
                 _('A letter goes to them setting out what to work on.'),
                 _('A second review is scheduled, so this does not have to be '
@@ -863,7 +863,7 @@ class PbProbationReview(models.Model):
         self.ensure_one()
         emp = self.employee_id
         emp._pb_set_probation_state('passed', reason=_(
-            "Trial period passed — confirmed on %s.",
+            "Probation period passed — confirmed on %s.",
             fields.Date.today()))
         self._write_performance_rating()
         self._start_benefits_after_trial()
@@ -894,7 +894,7 @@ class PbProbationReview(models.Model):
             return False
 
     def _verdict_extend(self):
-        """Move the trial end IN PLACE (ruling D1's carve-out) and come back."""
+        """Move the probation end IN PLACE (ruling D1's carve-out) and come back."""
         self.ensure_one()
         emp = self.employee_id
         months = max(1, self.extension_months or 1)
@@ -902,12 +902,12 @@ class PbProbationReview(models.Model):
             or fields.Date.today()
         new_end = add_months(base, months)
         emp.pb_set_trial_end(new_end, note=_(
-            "The trial period was extended by %(count)s at the review on "
+            "The probation period was extended by %(count)s at the review on "
             "%(when)s, and now ends on %(end)s.",
             count=counted(months, _('month'), _('months')),
             when=fields.Date.today(), end=new_end))
         emp._pb_set_probation_state('extended', reason=_(
-            "Trial period extended to %s.", new_end))
+            "Probation period extended to %s.", new_end))
         self.sudo().new_trial_end = new_end
         letter = self._prepare_letter('extend')
         nxt = self._schedule_next_round(new_end)
@@ -939,7 +939,7 @@ class PbProbationReview(models.Model):
         """
         self.ensure_one()
         self.employee_id._pb_set_probation_state('failed', reason=_(
-            "Trial period not passed — decided on %s.", fields.Date.today()))
+            "Probation period not passed — decided on %s.", fields.Date.today()))
         letter = self._prepare_letter('fail')
         self._mail('pb_probation.mail_template_verdict_fail_hr',
                    self._hr_addresses())
@@ -1047,7 +1047,7 @@ class PbProbationReview(models.Model):
         self._require_manager()
         if self.verdict != 'fail':
             raise UserError(_(
-                "An exit is only started from a trial period that was not "
+                "An exit is only started from a probation period that was not "
                 "passed."))
         emp = self.employee_id
         Case = self.env['pb.journey.case'].sudo()
@@ -1074,7 +1074,7 @@ class PbProbationReview(models.Model):
             case.setup_offboarding()
         self.sudo().exit_case_id = case.id
         case.message_post(body=_(
-            "Opened because the trial period was not passed."))
+            "Opened because the probation period was not passed."))
         self.message_post(body=_(
             "The leaving checklist is open — %s.",
             counted(len(case.task_ids), _('step'), _('steps'))))

@@ -1822,7 +1822,7 @@ article small {
 .productHeader{padding-inline:max(var(--gutter),calc((100% - 1250px)/2 + var(--gutter)));gap:14px}
 .productHeader .identity{padding:0 10px}
 .productHeader .switch{margin-left:0}
-.contextCard h3,.privacy,#shotLabel,#shotPreview>div,.sampleInfo{display:flex;align-items:center;gap:9px}
+.contextCard h3,#shotLabel,.sampleInfo{display:flex;align-items:center;gap:9px}
 /* The header and actions stay visible while the report scrolls. */
 #modal:has(#screenReport){width:542px;overflow:hidden}
 #modal:has(#screenReport)[open]{display:flex;flex-direction:column}
@@ -1835,21 +1835,17 @@ article small {
 #screenReport .actions{padding:14px 24px;flex:none}
 .contextCard{border:1px solid var(--line);background:#f8f9fd;border-radius:12px;padding:15px 17px;min-width:0;text-align:left}
 .contextCard h3,.scroll .contextCard h3{font-size:13px;padding:0;border:0;margin-bottom:12px}
-.contextCard h3 .ic,.privacy .ic{color:var(--p)}
+.contextCard h3 .ic{color:var(--p)}
 .contextCard dl{margin:0;display:grid;gap:7px;font-size:12.5px}
 .contextCard dl>div{display:grid;grid-template-columns:116px 1fr;gap:6px}
 .contextCard dt{color:#586177}
 .contextCard dd{font-weight:540;margin:0;overflow-wrap:anywhere}
 .scroll .contextCard{margin-bottom:16px}
-.privacy{align-items:flex-start;margin:0}
 #shotLabel{padding:13px 14px;border:1px dashed #a59cce;border-radius:9px;background:#faf9ff;position:relative;cursor:pointer;color:var(--p)}
 #shotLabel:focus-within{outline:3px solid #8262eb;outline-offset:2px}
 #shotLabel span{font-size:12px;font-weight:450;color:#62697f;margin-left:auto}
 #shotLabel input{position:absolute;width:100%;height:100%;opacity:0;inset:0;cursor:pointer}
 #shotError{color:#a12850}
-#shotPreview>div{padding:8px;gap:10px;background:var(--soft);border-radius:10px;font-size:13px;overflow-wrap:anywhere}
-#shotPreview img{height:54px;width:82px;object-fit:contain;background:white;border-radius:7px}
-#shotPreview button{margin-left:auto;flex:none}
 .attachedImage{display:grid;max-width:100%;margin:8px 0;overflow-wrap:anywhere}
 .attachedImage img{max-width:100%;max-height:185px;object-fit:contain;border:1px solid var(--line);border-radius:9px}
 article>div{min-width:0}
@@ -1880,13 +1876,6 @@ article>div{min-width:0}
 #shotLabel .take:hover{background:var(--soft);color:var(--ph)}
 #shotLabel .uploadShot{display:flex;align-items:center;gap:7px;color:var(--p);padding:7px;cursor:pointer;position:relative}
 .uploadShot:focus-within{outline:3px solid #8262eb;outline-offset:1px;border-radius:6px}
-#shotPreview>div{gap:13px;border-radius:12px;padding:10px 13px}
-#shotPreview .shotThumb{margin:0;cursor:zoom-in;border:1px solid #dedbeb;border-radius:8px;overflow:hidden;max-width:37%;background:#fff}
-#shotPreview img{width:122px;max-width:100%;height:78px;vertical-align:middle}
-.shotActions{min-width:0}
-.shotActions>div{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
-#shotPreview .shotActions button{margin:0;font-size:13px}
-.shotActions strong{font-weight:550}
 #shotError:empty{display:none}
 #shotError:not(:empty),#fallback{margin-block:8px}
 #editor{width:min(1120px,95vw);overflow:hidden;max-height:95dvh}
@@ -1908,8 +1897,6 @@ article>div{min-width:0}
   #editTip{padding:8px 12px;font-size:12px}
   #work{max-height:calc(94dvh - 258px)}
   .stage{padding:8px}
-  #shotPreview>div{padding:9px}
-  #shotPreview img{height:65px}
 }
 @media(max-height:510px){#editor .cap{display:none}.editTools,#editor .actions{padding:4px 10px}#editTip{padding:3px 10px;font-size:11px}#work{max-height:calc(94dvh - 146px)}.stage{padding:6px}}
 
@@ -1922,3 +1909,78 @@ article>div{min-width:0}
 .studio select{max-width:100%}
 .letters{display:inline-grid;place-items:center;background:#eeeaff;color:#5140a4;font-weight:650}
 @media(max-width:680px){.deskIdentity>span,.productHeader>strong{display:none}.productHeader{gap:5px}.productHeader .btn{padding:7px;font-size:12px}}
+
+/* Up to four pictures on every ticket. */
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.shotBox{display:grid;gap:10px;min-width:0}
+.shotBox>small{margin:0}
+.shotHead{font-size:13.5px}
+.shotHead span{font-size:12px}
+#shotPreview{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#shotPreview:empty{display:none}
+#shotPreview li{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:12px;padding:9px;min-width:0;animation:shotIn .2s ease-out}
+#shotPreview .shotThumb{flex:0 0 122px;height:78px;border:1px solid #dedbeb;border-radius:8px;overflow:hidden;background:#fff}
+#shotPreview img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+#shotPreview .off .shotThumb{opacity:.4}
+.shotActions{min-width:0;font-size:13px;overflow-wrap:anywhere}
+.shotActions strong{font-weight:600;display:block}
+.shotActions small{margin:0}
+.shotActions>div{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:5px}
+.shotActions .link{padding:2px 0}
+#shotLabel small{margin:0}
+.uploadShot.full{opacity:.6;pointer-events:none}
+@keyframes shotIn{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){#shotPreview li{animation:none}}
+#editor .cap h2 small{font-weight:440}
+#editor .editTools{padding-bottom:14px}
+#editor #editTip{padding:0;margin:0 auto 0 0}
+#editCount{margin-right:auto;font-size:13px}
+#editor .actions .btn:disabled{opacity:.45}
+
+/* A ticket filled in by PayAI Desk. */
+.filledTag{margin:0 auto 0 0;background:var(--soft);color:var(--ph);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+#modal:has(#screenReport .filledIn){width:900px}
+.reportBody.filledIn>div{display:grid;gap:16px;align-content:start;min-width:0}
+.reportBody.filledIn>.error{grid-column:1/-1}
+#screenReport .actions>small{margin:0 auto 0 0}
+@media(min-width:800px){.reportBody.filledIn{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}}
+.payaiCard{background:#faf9ff;border-color:#d9d2f6}
+.payaiCard .finding dd{font-size:14px;font-weight:620;line-height:1.45}
+.payaiCard h3 .link{margin-left:auto}
+.payaiCard.off{background:#fff;border-style:dashed}
+.payaiCard.off h3{margin-bottom:4px}
+.supportCard{background:#fffaf0;border-color:#f0dcb4}
+.supportCard h3{flex-wrap:wrap}
+.supportCard h3 small{margin:0 0 0 auto;color:#7a4a06}
+.supportCard dl{gap:11px}
+.supportCard dd strong{font-size:14px;font-weight:620;line-height:1.45}
+.supportCard dd p{margin:0 0 3px}
+.supportCard dd span{color:#586177}
+.payaiCard ol{margin:0;padding-left:18px;display:grid;gap:3px}
+.payaiCard details{margin-top:12px;font-size:12.5px}
+.payaiCard summary{display:flex;align-items:center;gap:6px;color:var(--p);font-weight:600;border-radius:6px}
+.payaiCard summary .ic{width:16px;height:16px;margin:0;transition:transform .16s}
+.payaiCard [open] summary .ic{transform:rotate(180deg)}
+.payaiCard ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px;overflow-wrap:anywhere}
+
+/* Pictures on a ticket. */
+.pictures{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:8px 0 18px}
+.pictures button{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;min-width:0}
+.pictures button:hover{border-color:var(--p)}
+.pictures img{display:block;width:100%;height:84px;object-fit:cover;object-position:top left;background:#f6f7fc}
+.pictures span{display:block;padding:6px 9px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal:has(.inner .viewer){width:min(1180px,95vw)}
+.viewer{display:flex;justify-content:center;background:#e7e9f1;border-radius:10px;padding:10px;margin-bottom:16px}
+.viewer img{max-width:100%;max-height:calc(92dvh - 210px);object-fit:contain}
+.viewer+.actions .muted{margin-right:auto}
+a.btn{text-decoration:none}
+@media(max-width:560px){
+  #shotPreview .shotThumb{flex-basis:96px;height:66px}
+  #editor #editTip{padding:0;flex-basis:100%}
+  .filledTag{font-size:11px;padding:2px 8px}
+  #screenReport .actions>small{flex-basis:100%}
+  #editCount{flex-basis:100%}
+}
+
+a.btn{color:inherit}
+a.btn:hover{color:var(--ph)}

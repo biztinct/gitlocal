@@ -1904,3 +1904,413 @@ msgstr "Không thể tải biểu đồ của bạn. Chọn Làm mới để th�
 #: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:0
 msgid "Pinned charts"
 msgstr "Biểu đồ đã ghim"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_enabled
+msgid "Use PayAI Desk"
+msgstr "Dùng PayAI Desk"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "PayAI Desk"
+msgstr "PayAI Desk"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_enabled
+msgid "Staff can point at a record and ask why."
+msgstr "Nhân viên có thể chỉ vào một hồ sơ và hỏi vì sao."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_model
+msgid "Everyday model"
+msgstr "Mô hình dùng hằng ngày"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_hard_model
+msgid "Model for hard questions"
+msgstr "Mô hình cho câu hỏi khó"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_monthly_limit
+msgid "Questions per person per month"
+msgstr "Số câu hỏi mỗi người mỗi tháng"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Answers most questions. A low-cost model is enough."
+msgstr "Trả lời phần lớn câu hỏi. Mô hình chi phí thấp là đủ."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Used only when the everyday model is not sure. It may cost more."
+msgstr "Chỉ dùng khi mô hình hằng ngày chưa chắc. Có thể tốn chi phí hơn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "0 means no limit. After the limit, PayAI Desk still works without AI."
+msgstr "0 là không giới hạn. Khi hết lượt, PayAI Desk vẫn chạy mà không cần AI."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "None"
+msgstr "Không dùng"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Use the general model"
+msgstr "Dùng mô hình chung"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the PayAI Desk model names."
+msgstr "Kiểm tra lại tên mô hình của PayAI Desk."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the PayAI Desk settings."
+msgstr "Kiểm tra lại thiết lập PayAI Desk."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Enter a number of questions from 0 to 100,000."
+msgstr "Nhập số câu hỏi từ 0 đến 100.000."
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_model
+msgid "Answers most PayAI Desk questions."
+msgstr "Trả lời phần lớn câu hỏi của PayAI Desk."
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_hard_model
+msgid "Asked only when the everyday model is not sure. Leave blank to never use one."
+msgstr "Chỉ hỏi khi mô hình hằng ngày chưa chắc. Để trống nếu không muốn dùng."
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_monthly_limit
+msgid "0 means no limit."
+msgstr "0 là không giới hạn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Saved. PayAI Desk works without AI until you add an API key."
+msgstr "Đã lưu. PayAI Desk chạy không cần AI cho đến khi bạn thêm khóa API."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "You can save without a key. PayAI Desk still works, but without AI."
+msgstr "Bạn có thể lưu mà không cần khóa. PayAI Desk vẫn chạy, nhưng không có AI."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "PayAI Desk uses this company’s AI connection. Without one it still answers from its ready-made checks."
+msgstr "PayAI Desk dùng kết nối AI của công ty này. Nếu chưa có, PayAI Desk vẫn trả lời bằng các bước kiểm tra có sẵn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "API key"
+msgstr "Khóa API"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "API key needed"
+msgstr "Cần khóa API"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "API key saved"
+msgstr "Đã lưu khóa API"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Add"
+msgstr "Thêm"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Another model"
+msgstr "Mô hình khác"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Chat can also use a document provider. To pause external AI, disable all external connections in both sections."
+msgstr "Trò chuyện cũng có thể dùng nhà cung cấp đọc tài liệu. Để tạm dừng AI bên ngoài, hãy tắt mọi kết nối bên ngoài ở cả hai phần."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Client onboarding model"
+msgstr "Mô hình cho thiết lập khách hàng"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Client onboarding ·"
+msgstr "Thiết lập khách hàng ·"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Edit settings"
+msgstr "Sửa cài đặt"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "For reading files, notes and answers in Client set-up. Uses the same API key."
+msgstr "Dùng để đọc tệp, ghi chú và câu trả lời khi thiết lập khách hàng. Dùng chung khóa API."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "GPT-6 ignores this setting. Other models may use it for more varied replies."
+msgstr "GPT-6 bỏ qua cài đặt này. Mô hình khác có thể dùng nó để trả lời đa dạng hơn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "General questions model"
+msgstr "Mô hình cho câu hỏi chung"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "How long to wait"
+msgstr "Thời gian chờ"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Leave blank to keep the saved key. Enter a new key to replace it."
+msgstr "Để trống để giữ khóa đã lưu. Nhập khóa mới để thay thế."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Limits and response style"
+msgstr "Giới hạn và cách trả lời"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Max tokens"
+msgstr "Số token tối đa"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Model name"
+msgstr "Tên mô hình"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "No connections set up yet."
+msgstr "Chưa có kết nối nào."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Other general model name"
+msgstr "Tên mô hình khác cho câu hỏi chung"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Other onboarding model name"
+msgstr "Tên mô hình khác cho thiết lập khách hàng"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Paste the key without spaces."
+msgstr "Dán khóa, không có dấu cách."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Paste your provider’s key. It stays hidden after saving."
+msgstr "Dán khóa của nhà cung cấp. Khóa được ẩn sau khi lưu."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Reads files, notes and answers in Client set-up using the same API key. Sol and Astra may cost more."
+msgstr "Đọc tệp, ghi chú và câu trả lời khi thiết lập khách hàng, dùng chung khóa API. Sol và Astra có thể tốn nhiều hơn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Reply length"
+msgstr "Độ dài câu trả lời"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Save settings"
+msgstr "Lưu cài đặt"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Set up"
+msgstr "Thiết lập"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "This connection uses a custom address. You can change the model and limits here."
+msgstr "Kết nối này dùng địa chỉ riêng. Bạn có thể đổi mô hình và giới hạn ở đây."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Use the exact name from your provider."
+msgstr "Dùng đúng tên do nhà cung cấp đưa ra."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Used for PayAI chat and payroll questions. Luna is the lowest-cost GPT-6 choice here."
+msgstr "Dùng cho trò chuyện PayAI và câu hỏi về lương. Luna là lựa chọn GPT-6 rẻ nhất ở đây."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Could not save. Check your access and try again."
+msgstr "Không lưu được. Hãy kiểm tra quyền của bạn rồi thử lại."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "GPT-4o mini · Legacy"
+msgstr "GPT-4o mini · Bản cũ"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "GPT-6 Astra · Complex work"
+msgstr "GPT-6 Astra · Việc phức tạp"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "GPT-6 Luna · Lower cost"
+msgstr "GPT-6 Luna · Chi phí thấp"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "GPT-6 Sol · General work"
+msgstr "GPT-6 Sol · Việc thông thường"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Manage the API key, model and limits for PayAI."
+msgstr "Quản lý khóa API, mô hình và giới hạn cho PayAI."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "PayAI uses this connection to answer payroll questions."
+msgstr "PayAI dùng kết nối này để trả lời câu hỏi về lương."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Read text from uploaded documents."
+msgstr "Đọc chữ từ tài liệu đã tải lên."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Saved. Enable this connection when you are ready."
+msgstr "Đã lưu. Hãy bật kết nối này khi bạn sẵn sàng."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Settings saved."
+msgstr "Đã lưu cài đặt."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Add the API key first."
+msgstr "Hãy thêm khóa API trước."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the client onboarding model name."
+msgstr "Hãy kiểm tra tên mô hình cho thiết lập khách hàng."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the provider and model name."
+msgstr "Hãy kiểm tra nhà cung cấp và tên mô hình."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the time limit, token limit and temperature."
+msgstr "Hãy kiểm tra thời gian chờ, số token và độ đa dạng."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Choose an unused provider and add its API key."
+msgstr "Hãy chọn nhà cung cấp chưa dùng và thêm khóa API."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Only a PayAI administrator can edit provider settings."
+msgstr "Chỉ quản trị viên PayAI mới sửa được cài đặt nhà cung cấp."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Paste the key without spaces or line breaks."
+msgstr "Dán khóa, không có dấu cách hay xuống dòng."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "The connection changed. Reload Settings before saving."
+msgstr "Kết nối đã thay đổi. Hãy tải lại Cài đặt trước khi lưu."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "This connection cannot take a new key here."
+msgstr "Kết nối này không nhận khóa mới ở đây."

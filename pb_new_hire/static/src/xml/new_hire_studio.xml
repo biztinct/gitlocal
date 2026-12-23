@@ -119,7 +119,7 @@
       <div class="pbnh-q-t">
         <div class="pbnh-eyebrow">Step 1 of 7 · required</div>
         <h1 tabindex="-1">Who is joining?</h1>
-        <p>Four things are enough to begin. The Country of work you pick next works out the pay scheme, the currency and the trial period for you.</p>
+        <p>Four things are enough to begin. The Country of work you pick next works out the pay scheme, the currency and the probation period for you.</p>
       </div>
     </div>
     <!-- P4: three ways to start (POC vWho) -->
@@ -221,7 +221,7 @@
       <div class="pbnh-q-t">
         <div class="pbnh-eyebrow">Step 2 of 7 · required</div>
         <h1 tabindex="-1" t-esc="heading"/>
-        <p>Pick the country of work first. The teams and jobs there come first in their lists, and the pay scheme, currency, trial period, contract letter and papers follow it. You can change the pay scheme here.</p>
+        <p>Pick the country of work first. The teams and jobs there come first in their lists, and the pay scheme, currency, probation period, contract letter and papers follow it. You can change the pay scheme here.</p>
       </div>
     </div>
     <div class="pbnh-card pbnh-pad pbnh-col">
@@ -393,7 +393,7 @@
           <small t-if="currencyTile.sub" t-esc="currencyTile.sub"/>
         </div>
         <div t-att-class="'pbnh-dec ' + trialTile.cls">
-          <span><t t-out="icon('shieldCheck', 13)"/>Trial period</span>
+          <span><t t-out="icon('shieldCheck', 13)"/>Probation period</span>
           <b t-key="trialTile.value" t-esc="trialTile.value"/>
           <small t-if="trialTile.sub" t-esc="trialTile.sub"/>
         </div>
@@ -589,10 +589,10 @@
             <t t-call="pb_new_hire.FieldErr"><t t-set="msg" t-value="err('type_id')"/></t>
           </label>
           <div class="pbnh-f">
-            <span>Trial period</span>
+            <span>Probation period</span>
             <div class="pbnh-trial">
               <button t-if="trial" type="button" t-att-class="'pbnh-tog' + (d.trial_on ? ' is-on' : '')" role="switch"
-                      t-att-aria-checked="d.trial_on ? 'true' : 'false'" aria-label="Trial period" t-on-click="toggleTrial"/>
+                      t-att-aria-checked="d.trial_on ? 'true' : 'false'" aria-label="Probation period" t-on-click="toggleTrial"/>
               <span t-if="trial" t-esc="trialLine"/>
               <span t-else="">None</span>
             </div>

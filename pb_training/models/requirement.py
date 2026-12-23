@@ -232,7 +232,7 @@ class PbTrainingRequirement(models.Model):
         help='The morning job puts the course on everybody who is missing '
              'it. Country-pack rows arrive with this off.')
     counts_for_probation = fields.Boolean(
-        string='Their trial period waits for it')
+        string='Required to pass probation')
 
     # --------------------------------------------------------------- links
     rule_id = fields.Many2one('pb.training.rule', string='From the day-one '

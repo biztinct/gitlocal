@@ -4,7 +4,7 @@
     # plain words and no vendor name.
     'name': 'New hire studio',
     'summary': 'Add an employee in one guided screen: pick the team and the '
-               'pay scheme, currency and trial period follow by themselves.',
+               'pay scheme, currency and probation period follow by themselves.',
     'description': """
 NEWHIRE — the guided "Add employee" screen (New Hire Studio).
 
@@ -46,7 +46,7 @@ Callers that do not send them are untouched.
 The old door (`pb_onboard_wizard` tag) opens this studio wherever this module
 is installed (`static/src/js/takeover.js`).
 """,
-    'version': '19.0.1.10.7',
+    'version': '19.0.1.10.9',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

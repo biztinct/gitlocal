@@ -149,7 +149,7 @@
         <field name="case_type">probation</field>
         <field name="sequence">30</field>
         <field name="company_id" eval="False"/>
-        <field name="note">Everything around the end of someone's trial period, from planning the
+        <field name="note">Everything around the end of someone's probation period, from planning the
             review three weeks before to telling payroll the day after. The
             dates all move with the probation end date you put on the journey.</field>
     </record>

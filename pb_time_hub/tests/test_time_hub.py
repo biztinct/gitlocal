@@ -172,8 +172,10 @@ class TestTimeHubFacade(TransactionCase):
         board = self.env['pb.attendance.flow'].get_control_data(
             self.week.isoformat(), (self.week + timedelta(days=6)).isoformat(), False)
 
-        self.assertEqual(summary['open_exceptions'], len(board['exceptions']))
-        self.assertEqual(summary['open_exceptions'], board['kpis']['open_exceptions'])
+        # The list and its KPI cover the first 400 people. The ribbon
+        # also counts exceptions for people beyond that display limit.
+        self.assertEqual(board['kpis']['open_exceptions'], len(board['exceptions']))
+        self.assertEqual(summary['open_exceptions'], len(board['exceptions']) + board['hidden_open'])
         self.assertEqual(summary['lens_counts']['exceptions'], summary['open_exceptions'])
         self.assertEqual(summary['week_start'], self.week.isoformat())
         self.assertEqual(summary['week_end'], (self.week + timedelta(days=6)).isoformat())

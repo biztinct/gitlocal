@@ -227,7 +227,7 @@ msgstr "Nhân sự và lãnh đạo xem xét"
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
-msgid "In a trial period"
+msgid "In a probation period"
 msgstr "Đang thử việc"
 
 #. module: pb_probation
@@ -267,14 +267,14 @@ msgstr "Đang hiển thị %s trên %s người ở bước %s"
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
-msgid "Showing %s of %s people in a trial period"
+msgid "Showing %s of %s people in a probation period"
 msgstr "Đang hiển thị %s trên %s người đang thử việc"
 
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
 msgid ""
-"Showing all %s people in a trial period · press a step or a number to narrow"
+"Showing all %s people in a probation period · press a step or a number to narrow"
 " it"
 msgstr ""
 "Đang hiển thị tất cả %s người đang thử việc · bấm một bước hoặc một con số "
@@ -284,7 +284,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
 msgid ""
-"Showing all 1 person in a trial period · press a step or a number to narrow "
+"Showing all 1 person in a probation period · press a step or a number to narrow "
 "it"
 msgstr ""
 "Đang hiển thị 1 người đang thử việc · bấm một bước hoặc một con số để thu "
@@ -293,7 +293,7 @@ msgstr ""
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
-msgid "Showing nobody in a trial period yet"
+msgid "Showing nobody in a probation period yet"
 msgstr "Chưa có ai đang thử việc"
 
 #. module: pb_probation
@@ -361,7 +361,7 @@ msgstr "Xác nhận chính thức"
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/xml/probation_board.xml:529
-msgid "Extend the trial"
+msgid "Extend probation"
 msgstr "Kéo dài thử việc"
 
 #. module: pb_probation
@@ -445,7 +445,7 @@ msgstr "Con người"
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/pb_probation.py:0
-msgid "All in trial"
+msgid "All on probation"
 msgstr "Tất cả đang thử việc"
 
 #. module: pb_probation
@@ -700,7 +700,7 @@ msgstr "Hiển thị"
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/xml/probation_board.xml:0
-msgid "Show everybody in a trial period"
+msgid "Show everybody in a probation period"
 msgstr "Hiển thị mọi người đang thử việc"
 
 #. module: pb_probation
@@ -719,14 +719,14 @@ msgstr ""
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
-msgid "The trial periods could not be loaded. Try again in a moment."
+msgid "The probation periods could not be loaded. Try again in a moment."
 msgstr "Không tải được danh sách thử việc. Vui lòng thử lại sau giây lát."
 
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
 msgid ""
-"There are %s people in a trial period, but none of them fits every filter "
+"There are %s people in a probation period, but none of them fits every filter "
 "you have set. Remove a filter above, or start again from everybody."
 msgstr ""
 "Có %s người đang thử việc, nhưng không ai khớp với tất cả bộ lọc bạn đã "
@@ -736,7 +736,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
 msgid ""
-"There is 1 person in a trial period, but they do not fit every filter you "
+"There is 1 person in a probation period, but they do not fit every filter you "
 "have set. Remove a filter above, or start again from everybody."
 msgstr ""
 "Có 1 người đang thử việc, nhưng người này không khớp với tất cả bộ lọc bạn "
@@ -745,31 +745,31 @@ msgstr ""
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/pb_probation.py:0
-msgid "Trial ends latest first"
+msgid "Probation ends latest first"
 msgstr "Thử việc kết thúc muộn nhất trước"
 
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/pb_probation.py:0
-msgid "Trial ends soonest first"
+msgid "Probation ends soonest first"
 msgstr "Thử việc sắp kết thúc trước"
 
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/pb_probation.py:0
-msgid "Trial period ends"
+msgid "Probation period ends"
 msgstr "Thời gian thử việc kết thúc"
 
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/pb_probation.py:0
-msgid "Trial periods are looked after by the HR team."
+msgid "The HR team manages probation periods."
 msgstr "Thời gian thử việc do bộ phận nhân sự phụ trách."
 
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/pb_probation.py:0
-msgid "Trial status"
+msgid "Probation status"
 msgstr "Trạng thái thử việc"
 
 #. module: pb_probation
@@ -797,14 +797,14 @@ msgstr "người"
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/workflow_timetable.py:0
-msgid "Trial periods"
+msgid "Probation periods"
 msgstr "Thời gian thử việc"
 
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/workflow_timetable.py:0
 msgid ""
-"%s days before a trial period ends, a review opens and the manager is asked to choose who gives feedback."
+"%s days before a probation period ends, a review opens and the manager is asked to choose who gives feedback."
 msgstr ""
 "%s ngày trước khi thời gian thử việc kết thúc, một buổi đánh giá được mở và quản lý được nhờ chọn người góp ý."
 
@@ -812,7 +812,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_probation/models/workflow_timetable.py:0
 msgid ""
-"%s days before a trial period ends, a review can open for the manager (opening these by itself is switched off here)."
+"%s days before a probation period ends, a review can open for the manager (opening these by itself is switched off here)."
 msgstr ""
 "%s ngày trước khi thời gian thử việc kết thúc, có thể mở một buổi đánh giá cho quản lý (việc tự mở đang tắt ở đây)."
 
@@ -820,6 +820,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_probation/models/workflow_timetable.py:0
 msgid ""
-"While a trial-period review is open, HR (or else the manager) gets a to-do %(far)s days and again %(near)s days before the trial period ends."
+"While a probation review is open, HR (or else the manager) gets a to-do %(far)s days and again %(near)s days before the probation period ends."
 msgstr ""
 "Trong khi buổi đánh giá thử việc đang mở, nhân sự (nếu không có thì quản lý) nhận được một việc cần làm %(far)s ngày và một lần nữa %(near)s ngày trước khi thời gian thử việc kết thúc."

@@ -58,3 +58,39 @@ class TestHolidayJourney(TransactionCase):
         self.assertTrue(any('SG' in r['cells'] for r in result['compare']['rows']))
         with self.assertRaises(UserError):
             self.facade.create_country_calendar(self.company.id, 'SG', 'QA Singapore', 'Asia/Singapore')
+
+    def test_edit_draft_in_place(self):
+        H = self.facade
+        batch = H.prepare_import(self.company.id, 2090, 'Review',
+            'First | 2090-02-01\nSecond | 2090-02-02')
+        edit = dict(id=0, name='Team break', date='2090-02-08', date_to='2090-02-09', kind='company')
+        rows = H.resolve_import(batch['id'], {'1': 'skip'}, edit, batch['rows'])['rows']
+        self.assertEqual(rows[0]['name'], 'Team break')
+        self.assertEqual(rows[0]['date_to'], '2090-02-09')
+        self.assertEqual(rows[1]['decision'], 'skip')
+        leaves = self.env['resource.calendar.leaves']
+        domain = [('pb_holiday_batch_id', '=', batch['id'])]
+        self.assertFalse(leaves.search(domain))
+        with self.assertRaises(UserError):
+            H.resolve_import(batch['id'], {}, edit, batch['rows'])
+        self.assertEqual(H.publish_import(batch['id'])['added'], 1)
+        self.assertEqual(set(leaves.search(domain).mapped('name')), {'Team break'})
+        with self.assertRaises(UserError):
+            H.resolve_import(batch['id'], {}, edit)
+
+    def test_edit_rechecks_dates_and_review(self):
+        H = self.facade
+        batch = H.prepare_import(self.company.id, 2090, 'Review',
+            'First | 2090-02-01\nSecond | 2090-02-02')
+        edit = dict(id=0, name='New date', date='2090-02-02', date_to='', kind='public')
+        for invalid in [dict(id=99), dict(name=''), dict(date='2089-05-01'),
+                        dict(date_to='2090-02-01'), dict(kind='other')]:
+            with self.assertRaises(UserError):
+                H.resolve_import(batch['id'], {}, dict(edit, **invalid))
+        rows = H.resolve_import(batch['id'], {}, edit)['rows']
+        self.assertEqual(rows[0]['decision'], 'review')
+        self.assertEqual(rows[0]['date_to'], rows[0]['date'])
+        with self.assertRaises(UserError):
+            H.publish_import(batch['id'])
+        rows = H.resolve_import(batch['id'], {}, dict(edit, date='2090-02-10', kind='collective'))['rows']
+        self.assertEqual(rows[0]['decision'], 'review')

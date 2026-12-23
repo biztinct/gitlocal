@@ -280,6 +280,7 @@ class TimeReview(models.AbstractModel):
                 for punch in unmatched:
                     c = cell(punch.employee_id.id, punch.punch_local.date().isoformat())
                     if not c['scheduled'] and not c['punches']:
+                        c['needs_shift'] = True
                         c['issues'].append(_('Punch received without a published shift. Check this date and the previous night.'))
                         c['pending_update'] = True
             # TIMESHEETS S2: a day HR marked as absent carries a flag (and its

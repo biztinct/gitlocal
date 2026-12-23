@@ -6,8 +6,8 @@
  * (T1–T13) are in calm.test.mjs.
  *
  *   T1  the cards from the real Component treatment Guide (P1's own output,
- *       tests/data/guide_treatment_en.json): the Screen guide card's purpose,
- *       trail, walkthrough rows, lesson and "More about this screen"; Right
+ *       tests/data/guide_treatment_en.json): the Screen guide card's one line,
+ *       amber strip, walkthrough rows and three folds (PAYAI DESK P1); Right
  *       now rows and their buttons; the Fields count; the states (a screen
  *       with no manifest; "no scheme selected"); the actions the buttons make
  *       (bus / openHub / doAction, stubbed); the Pay role card (six choices,
@@ -62,7 +62,13 @@ const acts = (html) => Array.from(String(html).matchAll(/data-act="([a-z-]+)"/g)
 function cardsSuite() {
     console.log("T1 the Screen guide, Fields and Right now cards");
     const ui = { stations, offers: () => true, text: (p) => runtime.tx(p) };
-    const gc = panel.guideCardHTML(GUIDE, ui);
+    // PAYAI DESK P1 — the parts are folded: the card as it opens, then with
+    // its task and each fold open.
+    const open = (card) => panel.guideCardHTML(GUIDE, Object.assign({ card }, ui));
+    const gc = open({});
+    const task = open({ task: "sc_treatment" });
+    const lesson = open({ fold: "lesson" });
+    const fits = open({ fold: "fits" });
     const fc = panel.fieldsCardHTML(GUIDE, ui);
     const nc = panel.nowCardHTML(GUIDE, ui);
     // PAYAI CALM P1 — nothing between the header and the chat: no Guide
@@ -81,42 +87,40 @@ function cardsSuite() {
     check(!/class="[^"]*tab/.test(gc + fc + nc) && !(gc + fc + nc).includes('role="tab'), "no tabs");
     // The screen part (was: This screen)
     check(gc.includes("Tell the pay scheme what each component is"), "Screen guide: the purpose");
-    check(gc.includes('aria-current="page">Component treatment<') && gc.includes('data-act="c-gpath" data-i="0">Mapping<'),
+    check(fits.includes('aria-current="page">Component treatment<') && fits.includes('data-act="c-gpath" data-i="0">Mapping<'),
           "You are here: Mapping › Component treatment (Mapping is a door, the tab is here)");
-    check(gc.includes('lrn-gchip before') && gc.includes("Formula Engine"), "came from: Formula Engine (grey)");
-    check(gc.includes('lrn-gchip after') && gc.includes(">Run<"), "next: Run (indigo outline)");
-    check(gc.includes('title="Recompute the pay run so its figures use what you saved."'), "… with its why as the title");
+    check(fits.includes('lrn-gchip before') && fits.includes("Formula Engine"), "came from: Formula Engine (grey)");
+    check(fits.includes('lrn-gchip after') && fits.includes(">Run<"), "next: Run (indigo outline)");
+    check(fits.includes('title="Recompute the pay run so its figures use what you saved."'), "… with its why as the title");
     // Right now (the fixture: one run computed before the last change)
     check((nc.match(/class="lrn-gtodo-i sev-/g) || []).length === 1, "Right now: one numbered row");
     check(nc.includes("was computed before your last change") && nc.includes(runtime.esc(T("gOpenRun"))),
           "… the recompute row has an Open run button");
     check(nc.includes('<span class="lrn-gbadge warn">1</span>'), "… and the card counts it");
-    check(gc.includes('data-act="c-gnow"') && gc.includes(`${runtime.esc(T("nowLink"))} (1)`),
-          "… and the Screen guide card links to it: What needs doing now (1)");
+    check(gc.includes("lrn-gtop") && gc.includes('data-act="c-gact" data-i="0"') && gc.includes("was computed before your last change"),
+          "… and the Screen guide card says it on its amber strip, with the row's own button");
     // Fields
     check((fc.match(/class="lrn-gfield(?: open)?" data-field=/g) || []).length === 6, "Fields: six rows");
     check(fc.includes('<span class="lrn-gbadge mute">6</span>'), "… with a count badge of 6");
     check(!fc.includes("data-gfind"), "… no search box at six fields");
-    check(gc.includes('data-act="c-gfields"') && gc.includes(`${runtime.esc(T("fieldsLink"))} (6)`), "… linked from the Screen guide: Fields (6)");
+    check(open({ fold: "fields" }).includes('data-act="c-gfields"') && gc.includes(`${runtime.esc(T("fieldsLink"))} (6)`), "… a fold of the Screen guide: Fields (6), with Open field help");
     const seven = clone(GUIDE);
     seven.fields.push(Object.assign({}, seven.fields[0], { key: "x7", column: "Seventh" }));
     check(panel.fieldsCardHTML(seven, {}).includes("data-gfind"), "… a search box above six");
     // Show me how (was: Tasks)
-    check(gc.includes('data-act="c-scenario" data-key="sc_treatment" data-mode="watch"')
-          && gc.includes('data-key="sc_treatment" data-mode="try"'),
-          "Show me how: Fix figures that do not add up — Watch and Practise");
-    const noWatch = panel.guideCardHTML(GUIDE, { offers: (k, m) => m === "try" });
-    check(!noWatch.includes('data-mode="watch"'), "… a mode the engine does not offer is not drawn");
-    // The lesson and More about this screen (was: Understand)
-    check(gc.includes("Component treatment") && gc.includes('data-act="c-lesson"') && gc.includes('data-act="c-lpstart"'),
-          "the lesson row: Start the lesson + the lesson door");
-    check(gc.includes('data-gloss="payRole"') && gc.includes("lrn-gloss"), "… the terms as glossary chips");
-    check(gc.includes(runtime.esc(T("gMistakes"))) && gc.includes("Setting hours or days to add to net pay"),
-          "… the mistakes the lesson prevents");
-    check(/<details class="lrn-gmore">/.test(gc) && !/<details class="lrn-gmore" open/.test(gc)
-          && gc.indexOf("lrn-gmore") < gc.indexOf('data-gloss="payRole"'),
-          "… words and mistakes inside a closed \"More about this screen\"");
-    check(gc.includes(`${T("min")}`) && /6[^0-9]/.test(gc.split("lrn-glessontx")[1] || ""), "… and its minutes");
+    check(task.includes('data-act="c-scenario" data-key="sc_treatment" data-mode="watch"')
+          && task.includes('data-key="sc_treatment" data-mode="try"'),
+          "What you can do here: Fix figures that do not add up — Watch and Practise");
+    const noWatch = panel.guideCardHTML(GUIDE, { offers: (k, m) => m === "try", card: { task: "sc_treatment" } });
+    check(noWatch.includes('data-mode="try"') && !noWatch.includes('data-mode="watch"'), "… a mode the engine does not offer is not drawn");
+    // The lesson, the mistakes and the words (was: More about this screen)
+    check(lesson.includes('data-act="c-lpstart"') && !lesson.includes('data-act="c-lesson"'), "Lesson: one button, Start the lesson");
+    check(fits.includes('data-gloss="payRole"') && fits.includes("lrn-gloss"), "Where this fits: the terms as glossary chips");
+    check(lesson.includes(runtime.esc(T("gMistakes"))) && lesson.includes("Setting hours or days to add to net pay"),
+          "Lesson: the mistakes it prevents");
+    check(!gc.includes("lrn-gfoldb") && !gc.includes('data-gloss="payRole"') && !gc.includes(runtime.esc(T("gMistakes"))),
+          "… all folded until pressed");
+    check(gc.includes(`${T("gLesson")} · 6 ${T("min")}`), "… and the lesson's minutes on its fold");
 }
 
 function rightNowSuite() {
@@ -169,8 +173,8 @@ function emptySuite() {
     for (const k of ["gNothingLive", "gNoFields"]) {
         check(!gc.includes(runtime.esc(T(k))), `… and never "${T(k)}"`);
     }
-    check(!gc.includes('data-act="c-gnow"') && !gc.includes('data-act="c-gfields"') && !gc.includes("lrn-gfoot"),
-          "… no links to an empty Right now or Fields");
+    check(!gc.includes('data-act="c-gnow"') && !gc.includes('data-act="c-gfields"') && !gc.includes("lrn-gfold"),
+          "… no fold and no link to an empty Right now, Lesson or Fields");
     const now = panel.nowCardHTML(bare, { fallbackNext: "Read the cards from the top." });
     check(now.includes(runtime.esc(T("gNothingLive"))) && now.includes("Read the cards from the top."),
           "a Right now card asked for anyway: Nothing live for this screen yet + the static next sentence");
@@ -243,7 +247,7 @@ function accessSuite() {
           "an ordinary path is kept, and the input is never written");
     check(panel.actionButton({ action: { kind: "open", xmlid: "pb_settings.action_pb_settings_hub", lens: "access" } }) === null,
           "… and no button is drawn for one");
-    const card = panel.guideCardHTML(out, {}) + panel.nowCardHTML(out, {});
+    const card = panel.guideCardHTML(out, { card: { fold: "fits" } }) + panel.nowCardHTML(out, {});
     check(!card.includes("Access and delegations") && !/data-act="c-gpath"/.test(card),
           "… so the Screen guide and Right now cards draw no door into Access");
 }
@@ -298,8 +302,8 @@ function viSuite() {
     const html = panel.guideCardHTML(GUIDE, { offers: () => true }) + panel.fieldsCardHTML(GUIDE, {})
         + panel.nowCardHTML(GUIDE, {});
     for (const [k, vi] of [["screenGuide", "Hướng dẫn"], ["gSecNow", "Ngay lúc này"],
-                           ["gSecFields", "Các trường trên màn hình này"], ["scenarios", "Chỉ tôi cách làm"],
-                           ["moreAboutScreen", "Thêm về màn hình này"]]) {
+                           ["gSecFields", "Các trường trên màn hình này"], ["gCanDo", "Bạn làm được gì ở đây"],
+                           ["gFits", "Nằm ở đâu"]]) {
         check(html.includes(vi), `${k}: ${vi}`);
     }
     check(panel.fieldCardHTML(GUIDE.fields[2]).includes("Các lựa chọn"), "the card's labels");
@@ -468,7 +472,7 @@ async function drawerSuite() {
     const drawn = new Set(acts(all + host._contextHTML({ canAct: true })));
     check([...drawn].every((a) => COACH_ACTIONS.has(a)), "every data-act the cards and the opening card draw is declared", [...drawn].join(","));
     for (const a of ["c-gpath", "c-gscreen", "c-gact", "c-gfield", "c-gretry", "c-gdock", "c-guide", "c-fvguide",
-                     "c-gfields", "c-gnow"]) {
+                     "c-gfields", "c-gnow", "c-gpurpose", "c-gtask", "c-gall", "c-gfold"]) {
         check(COACH_ACTIONS.has(a), `COACH_ACTIONS has ${a}`);
     }
     for (const a of ["c-gsec", "c-gshow", "c-gmap"]) {

@@ -245,7 +245,7 @@ class PbDocStudio(models.AbstractModel):
         _ = self.env._
         out.append({'key': 'contract_term', 'label': _('Contract length'), 'type': 'choice',
                     'options': [{'value': v, 'label': _(l)} for v, l in zip(TERM_VALUES, TERM_LABELS)]})
-        out.append({'key': 'trial_end', 'label': _('Trial period end date'), 'type': 'date',
+        out.append({'key': 'trial_end', 'label': _('Probation period end date'), 'type': 'date',
                     'options': []})
         return out
 

@@ -1261,7 +1261,7 @@ msgstr ""
 #. module: pb_contracts
 #. odoo-python
 #: code:addons/pb_contracts/models/pb_contracts.py:0
-msgid "No trial period"
+msgid "No probation period"
 msgstr ""
 
 #. module: pb_contracts
@@ -1924,13 +1924,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_contracts/models/pb_contract_360.py:0
 #: code:addons/pb_contracts/static/src/js/contract_detail.js:0
-msgid "Trial ends"
+msgid "Probation ends"
 msgstr ""
 
 #. module: pb_contracts
 #. odoo-python
 #: code:addons/pb_contracts/models/pb_contracts.py:0
-msgid "Trial period ends"
+msgid "Probation period ends"
 msgstr ""
 
 #. module: pb_contracts

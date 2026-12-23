@@ -221,7 +221,7 @@
       </span>
       <span class="pbtr-chip"><t t-esc="asg['reason_word']"/></span>
       <span t-if="asg['probation']" class="pbtr-chip pbtr-chip--wait">
-        Your trial period waits for it
+        Required to pass probation
       </span>
       <span t-if="asg['delay'] and asg['delay']['state'] == 'submitted'"
             class="pbtr-chip pbtr-chip--wait">

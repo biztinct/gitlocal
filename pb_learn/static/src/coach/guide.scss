@@ -234,35 +234,67 @@
     to   { opacity: 1; transform: none; }
 }
 
-// "More about this screen": the words and the mistakes, folded.
-.lrn-gmore {
-    border-top: 1px solid #F1F0F7;
-    padding-top: 8px;
+// PAYAI DESK P1 — a press inside the card redraws it: only the part that was
+// opened moves in, the card itself stands still.
+.lrn-gcard.still { animation: none; }
+.lrn-gtmore.in, .lrn-gfoldb.in { animation: lrn-g-in .18s ease-out; }
 
-    summary {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        list-style: none;
-        font-size: 12.5px;
-        font-weight: 650;
-        color: #5A4BB0;
-        cursor: pointer;
-
-        &::-webkit-details-marker { display: none; }
-        .lrn-ic { width: 14px; height: 14px; transition: transform .16s; }
-        &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; border-radius: 6px; }
-    }
-    &[open] summary .lrn-ic { transform: rotate(90deg); }
+// The amber strip in the Screen guide card: the sentence in full.
+.lrn-nowstrip.lrn-gtop {
+    p { font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+    p b { display: inline; }
+    .lrn-glink span { display: inline; white-space: normal; }
 }
 
-// The two links at the foot of the Screen guide card.
-.lrn-gfoot {
+// One quiet row of three folds: Lesson · Fields · Where this fits.
+.lrn-gfolds {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
-    padding-top: 8px;
+    gap: 4px;
+    padding-top: 10px;
     border-top: 1px solid #F1F0F7;
+}
+.lrn-gfold {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 6px 5px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6B6787;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .16s, color .16s;
+
+    .lrn-ic { width: 14px; height: 14px; flex: 0 0 auto; }
+    &:hover, &.on { background: #EDEAF8; color: #3F338A; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 1px; }
+}
+.lrn-gfoldb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #FAF9FE;
+
+    .lrn-gstrip { margin-top: 0; }
+}
+.lrn-gfl {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+
+    dt { font-weight: 650; color: #241F52; }
+    dd { margin: 0; line-height: 1.45; color: #6B6787; }
 }
 .lrn-glink {
     display: inline-flex;
@@ -279,7 +311,8 @@
     cursor: pointer;
 
     .lrn-ic { width: 14px; height: 14px; }
-    &:hover, &:focus-visible { border-bottom-color: currentColor; outline: none; }
+    &:hover { border-bottom-color: currentColor; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; border-radius: 4px; }
 }
 
 // An older card (another screen, or not the newest of its kind): one line.
@@ -476,15 +509,15 @@
         font-weight: 800;
         letter-spacing: .06em;
         text-transform: uppercase;
-        opacity: .7;
     }
     &:hover { border-color: #CBC2EE; background: #F6F5FC; }
     &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
     &.before { color: #6B6787; background: #F6F5FB; }
+    // A marker, not a button: soft, so the card keeps one solid button.
     &.here {
-        background: #5A4BB0;
-        border-color: #5A4BB0;
-        color: #fff;
+        border-color: #CBC2EE;
+        background: #EDEAF8;
+        color: #4A3D96;
         cursor: default;
     }
     &.after { border-color: #5A4BB0; color: #5A4BB0; }
@@ -644,45 +677,54 @@
 }
 .lrn-gnomatch { margin: 4px 0 0; color: #6B6787; &[hidden] { display: none; } }
 
-// -- Show me how --------------------------------------------------------------
-.lrn-gtask {
-    padding: 8px 0;
+// -- What you can do here -------------------------------------------------------
+.lrn-gtrow {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background .16s, border-color .16s;
 
-    & + .lrn-gtask { border-top: 1px solid #F1F0F7; }
-    b { display: block; font-size: 12.5px; color: #241F52; }
-    .lrn-tchips { margin-top: 6px; }
+    b { font-size: 13px; font-weight: 600; color: #241F52; }
+    small { font-size: 12px; color: #6B6787; white-space: nowrap; }
+    &:hover, .open > & { background: #FAF9FE; border-color: #E4E1F2; }
+    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 1px; }
+}
+.lrn-gtn {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: #EDEAF8;
+    font-size: 12px;
+    font-weight: 700;
+    color: #3F338A;
+}
+.lrn-gtmore {
+    padding: 4px 8px 8px 41px;
+    line-height: 1.45;
+    color: #6B6787;
 }
 
-// -- the lesson row, the words, the mistakes ---------------------------------
+// -- the lesson, the words, the mistakes ---------------------------------------
 .lrn-glesson {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 9px;
+    gap: 8px 12px;
 
     // Never a two-line button (B3 walk): the row wraps instead.
     .lrn-btn { flex: 0 0 auto; white-space: nowrap; }
-}
-.lrn-glessonic {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    flex: 0 0 auto;
-    border-radius: 9px;
-    background: #EDEAF8;
-    color: #5A4BB0;
-
-    .lrn-ic { width: 16px; height: 16px; }
-}
-.lrn-glessontx {
-    flex: 1 1 120px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-
     b { font-size: 12.5px; color: #241F52; }
-    small { font-size: 11px; color: #6B6787; }
 }
 .lrn-gterms { display: flex; flex-wrap: wrap; gap: 5px; }
 .lrn-gterm.lrn-gloss {
@@ -1180,15 +1222,15 @@ body.lrn-help-all label.lrn-fhl, body.lrn-help-all h4.lrn-fhl { width: fit-conte
 .lrn-lp-ratel { font-size: 11.5px; color: #6B6787; margin-right: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-    .lrn-gcard, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i, .lrn-dstrip, .lrn-dplace { animation: none; }
+    .lrn-gcard, .lrn-gtmore.in, .lrn-gfoldb.in, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i, .lrn-dstrip, .lrn-dplace { animation: none; }
     .lrn-egline, .lrn-fh-toast, .lrn-fh-hint, .lrn-fhl.lrn-fhl-pulse, .lrn-fieldcard.lrn-fc-docked.in { animation: none; }
     .lrn-fhl { transition: none; }
-    .lrn-gchev, .lrn-i, .lrn-gcard, .lrn-gpill, .lrn-big, .lrn-ochip, .lrn-gmore summary .lrn-ic { transition: none; }
+    .lrn-gchev, .lrn-i, .lrn-gcard, .lrn-gpill, .lrn-big, .lrn-ochip, .lrn-gtrow, .lrn-gfold { transition: none; }
     .lrn-big:hover { transform: none; }
     body.lrn-docked .lrn-drawer { animation: none; }
 }
 .lrn-still {
-    .lrn-gcard, .lrn-gfcard, .lrn-dstrip, .lrn-dplace { animation: none; }
+    .lrn-gcard, .lrn-gtmore.in, .lrn-gfoldb.in, .lrn-gfcard, .lrn-dstrip, .lrn-dplace { animation: none; }
     .lrn-gcard, .lrn-big, .lrn-ochip, .lrn-gpill { transition: none; }
     .lrn-big:hover { transform: none; }
 }

@@ -4,7 +4,9 @@ No generic model ACLs or ir.attachment download tokens. Both clients and
 platform agents go through the same explicit operation and file checks.
 """
 import base64
+import html
 import io
+import logging
 import re
 import time
 from contextlib import contextmanager
@@ -13,6 +15,8 @@ from uuid import uuid4
 from PIL import Image
 from odoo import api, fields, models, SUPERUSER_ID
 from odoo.exceptions import AccessError, UserError
+
+_logger = logging.getLogger(__name__)
 
 DEFAULT = {'raise': [True, True, False], 'company': [True, True, False]}
 STATES = ['New', 'In progress', 'Waiting on client', 'Resolved']
@@ -38,6 +42,67 @@ def text(value, limit=8000):
     return value.strip()
 
 
+def plain(value, limit=600):
+    """One line of plain text. Cuts what is too long and never raises."""
+    if type(value) is int:
+        value = str(value)
+    if not isinstance(value, str):
+        return ''
+    # Cut first so a very long value cannot make the patterns below slow.
+    value = html.unescape(value[:limit * 10])
+    # The database refuses null characters and half characters in JSON. They go
+    # first: taken out later, they could leave a whole tag behind.
+    value = re.sub(r'[\x00-\x08\x0e-\x1f\x7f\ud800-\udfff]', '', value)
+    before = None
+    while before != value:
+        before = value
+        # Nothing after the last > can be a closed tag. Skipping it keeps this fast.
+        head, end, tail = value.rpartition('>')
+        value = re.sub(r'<[/!?a-z][^>]*>', ' ', head + end, flags=re.I) + tail
+    # What is left has no closing mark. A space stops it from being a tag.
+    value = re.sub(r'<(?=[/!?a-z])', '< ', value, flags=re.I)
+    return ' '.join(value.split())[:limit].strip()
+
+
+def lines(value, limit):
+    """The newest lines of a list, as plain text. A chat line may name its speaker."""
+    result = []
+    for item in value[-limit:] if isinstance(value, list) else []:
+        if isinstance(item, dict):
+            who, said = plain(item.get('who'), 80), plain(item.get('text'))
+            item = f'{who}: {said}' if who and said else said
+        item = plain(item)
+        if item:
+            result.append(item)
+    return result
+
+
+def payai_notes(value):
+    """What PayAI Desk found, for the ticket. Anything unexpected is dropped."""
+    if not isinstance(value, dict):
+        return {}
+    notes = {key: plain(value.get(key)) for key in ('record', 'found')}
+    notes.update(tried=lines(value.get('tried'), 20), conversation=lines(value.get('conversation'), 30))
+    notes = {key: item for key, item in notes.items() if item}
+    case = plain(value.get('case_id'), 40)
+    return dict(notes, case_id=case) if notes and case else notes
+
+
+def support_note(value):
+    """The fix PayAI Desk worked out, for the support team only. Same cleaning rules."""
+    if not isinstance(value, dict):
+        return {}
+
+    def first(key, limit):
+        return value[key][:limit] if isinstance(value.get(key), (list, tuple)) else []
+    facts = [{part: plain(fact.get(part), 300) for part in ('label', 'value')}
+             for fact in first('facts', 12) if isinstance(fact, dict)]
+    note = dict(reason=plain(value.get('reason')), facts=[fact for fact in facts if any(fact.values())],
+                fix_steps=[step for step in (plain(item, 300) for item in first('fix_steps', 12)) if step],
+                where=[place for place in (plain(item, 300) for item in first('where', 6)) if place])
+    return {key: item for key, item in note.items() if item}
+
+
 class Policy(models.Model):
     _name = 'pb.desk.policy'
     _description = 'Company ticket permissions'
@@ -57,6 +122,10 @@ class Ticket(models.Model):
     subject = fields.Char(required=True)
     # The ticket and its append-only conversation change together under one revision.
     details = fields.Json(required=True)
+    # The fix PayAI Desk worked out. It never belongs in `details`, which people
+    # on the client side can read. NO_ACCESS refuses every user, whatever access
+    # rules somebody adds later: only this service reads it, for the support inbox.
+    payai_support = fields.Json(string='Support note', groups=fields.NO_ACCESS)
     revision = fields.Integer(default=1)
     receipt = fields.Char(required=True, index=True, default=lambda self: uuid4().hex)
     _once = models.Constraint('unique(receipt)', 'This ticket was already received.')
@@ -73,8 +142,8 @@ class File(models.Model):
     content = fields.Binary(required=True, attachment=False)
 
     @api.model
-    def _attach(self, ticket, files, internal):
-        require(isinstance(files, list) and len(files) <= 2)
+    def _attach(self, ticket, files, internal, limit=2):
+        require(isinstance(files, list) and len(files) <= limit)
         result = []
         for item in files:
             name = re.sub(r'[/\\\x00-\x1f]', '_', text(item['name'], 200))
@@ -114,6 +183,29 @@ class Desk(models.AbstractModel):
         # grant cross-database access. Only the platform runs Mission Control.
         return (self.env.cr.dbname == MASTER and 'pb.tenants' in self.env
                 and self.env.user.has_group('base.group_system'))
+
+    def _desk_support_note(self, case_id, uid):
+        """What the support team should know about a PayAI Desk case.
+
+        Extension point. Return {reason, facts: [{label, value}], fix_steps: [text],
+        where: [text]}, and only when the case belongs to `uid`. The case number
+        comes from the browser, so it proves nothing by itself.
+        """
+        return {}
+
+    def _support_note_for(self, row):
+        """Fetch the note here on the server. Nothing the browser sends can be one."""
+        context = row.get('context')
+        notes = context.get('payai') if isinstance(context, dict) else None
+        case = str(notes.get('case_id', '')) if isinstance(notes, dict) else ''
+        if not re.fullmatch('[0-9]{1,9}', case) or not int(case):
+            return {}
+        try:
+            with self.env.cr.savepoint():
+                return support_note(self._desk_support_note(int(case), self.env.uid))
+        except Exception:  # The person still needs their ticket.
+            _logger.exception('No support note for PayAI Desk case %s', case)
+            return {}
 
     def _role(self, user, company):
         if not user.active or company not in user.sudo().company_ids:
@@ -226,6 +318,7 @@ class Desk(models.AbstractModel):
 
     def _snapshot(self, team):
         rights = self._rights()
+        inbox = team and self._team()
         result = dict(rights=rights, uid=self.env.uid, name=self.env.user.name, clients=[], tickets=[],
                       agents=self._agents() if team else {})
         for source in ([0, *self._sources()] if team else [0]):
@@ -257,6 +350,8 @@ class Desk(models.AbstractModel):
                                 m.pop('actor', None)
                         else:
                             info['star'] = self.env.uid in info.pop('stars', [])
+                        if inbox and record.payai_support:
+                            info['payai_support'] = record.payai_support
                         result['tickets'].append(dict(info, ref=record.id, rev=record.revision,
                             c=len(result['clients']) - 1, user=record.requester_id.id,
                             reporter=record.requester_id.name, title=record.subject))
@@ -306,11 +401,14 @@ class Desk(models.AbstractModel):
                                 due=now + MINUTES[p] * 60000, score=0)
                     ticket = tickets.create(dict(company_id=company.id, requester_id=person.id,
                         subject=text(row['title'], 120), receipt=key, details=dict(info, msgs=[])))
-                    message = self._message(env, ticket, row, now, False, team)
+                    message = self._message(env, ticket, row, now, False, team, 4)
                     if 'context' in message:
                         info['context'] = message.pop('context')
                     info['msgs'].append(message)
                     ticket.details = info
+                    note = {} if team else self._support_note_for(row)
+                    if note:
+                        ticket.payai_support = note
                     ids.append(ticket.id)
                 return dict(ids=ids)
             items = payload['items']
@@ -331,10 +429,10 @@ class Desk(models.AbstractModel):
         require(person and person.id != SUPERUSER_ID and env['pb.desk']._rights(person, company)['raiseTicket'])
         return person
 
-    def _message(self, env, ticket, payload, now, staff, team):
+    def _message(self, env, ticket, payload, now, staff, team, limit=2):
         internal = staff and payload.get('note') is True
         message = dict(at=now, text=text(payload['body']), by=int(staff), note=internal,
-                       files=env['pb.desk.file'].sudo()._attach(ticket, payload.get('files', []), internal))
+                       files=env['pb.desk.file'].sudo()._attach(ticket, payload.get('files', []), internal, limit))
         if team:
             message['actor'] = self.env.uid
         if staff:
@@ -345,6 +443,9 @@ class Desk(models.AbstractModel):
                 reporter=self.env.user.name, company=ticket.company_id.name, at=now)
             if ctx.get('navigation'):
                 message['context']['navigation'] = text(ctx['navigation'], 500)
+            notes = payai_notes(ctx.get('payai'))
+            if notes:
+                message['context']['payai'] = notes
         return message
 
     def _update(self, env, company, ticket, team, payload):

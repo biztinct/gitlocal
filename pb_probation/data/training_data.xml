@@ -25,7 +25,7 @@
         <field name="name">Agronomist essentials</field>
         <field name="sequence">10</field>
         <field name="company_id" eval="False"/>
-        <field name="description">An example course, ready to use. Add the jobs that need it and every new joiner in one of those jobs is given these items automatically — and cannot be confirmed at the end of their trial period until the required ones are done.</field>
+        <field name="description">An example course, ready to use. Add the jobs that need it and every new joiner in one of those jobs is given these items automatically — and cannot be confirmed at the end of their probation period until the required ones are done.</field>
     </record>
 
     <record id="track_agronomist_item_1" model="pb.training.item">

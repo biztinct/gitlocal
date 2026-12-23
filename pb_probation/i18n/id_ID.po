@@ -18,14 +18,14 @@ msgstr ""
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/workflow_timetable.py:0
-msgid "Trial periods"
+msgid "Probation periods"
 msgstr "Masa percobaan"
 
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/workflow_timetable.py:0
 msgid ""
-"%s days before a trial period ends, a review opens and the manager is asked to choose who gives feedback."
+"%s days before a probation period ends, a review opens and the manager is asked to choose who gives feedback."
 msgstr ""
 "%s hari sebelum masa percobaan berakhir, sebuah tinjauan dibuka dan atasan diminta memilih siapa yang memberi masukan."
 
@@ -33,7 +33,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_probation/models/workflow_timetable.py:0
 msgid ""
-"%s days before a trial period ends, a review can open for the manager (opening these by itself is switched off here)."
+"%s days before a probation period ends, a review can open for the manager (opening these by itself is switched off here)."
 msgstr ""
 "%s hari sebelum masa percobaan berakhir, sebuah tinjauan dapat dibuka untuk atasan (pembukaan otomatis nonaktif di sini)."
 
@@ -41,6 +41,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_probation/models/workflow_timetable.py:0
 msgid ""
-"While a trial-period review is open, HR (or else the manager) gets a to-do %(far)s days and again %(near)s days before the trial period ends."
+"While a probation review is open, HR (or else the manager) gets a to-do %(far)s days and again %(near)s days before the probation period ends."
 msgstr ""
 "Selama tinjauan masa percobaan terbuka, HR (atau atasan jika tidak ada) menerima tugas %(far)s hari dan sekali lagi %(near)s hari sebelum masa percobaan berakhir."

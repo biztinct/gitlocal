@@ -503,7 +503,7 @@
             </label>
             <label class="pbrq-check pbrq-f--wide">
               <input type="checkbox" t-att-checked="state.form.counts_for_probation" t-on-change="(ev) => this.setField('counts_for_probation', ev, 'bool')"/>
-              <span>Their trial period waits for it</span>
+              <span>Required to pass probation</span>
             </label>
             <label class="pbrq-f pbrq-f--wide">
               <span class="pbrq-f-l">Why it is required (optional)</span>

@@ -152,7 +152,7 @@
     .pbag-submit { width: 100%; padding: 12px 16px; font-size: 15px; }
     .pbag-fine { margin: 0; font-size: 12px; color: var(--pbim-muted); }
 
-    .pbag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 12px; color: var(--pbim-muted);
+    .pbag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 12px; color: var(--pbim-muted);
         b { color: var(--pbim-text); } }
 
     @media (prefers-reduced-motion: no-preference) {

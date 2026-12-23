@@ -50,5 +50,25 @@
             gap: 12px; margin-top: 10px; align-items: start;
         }
         [role="alert"] { margin: 0; color: #9f1239; }
+        .payai-desk-group {
+            display: grid; gap: 14px; min-width: 0; margin: 0;
+            border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;
+            legend { float: none; width: auto; margin: 0; padding: 0 6px; font: 600 14px/1.5 Inter, system-ui, sans-serif; color: #4a3d96; }
+        }
+        .payai-desk-switch {
+            grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; cursor: pointer;
+            small { grid-column: 2; }
+            input {
+                appearance: none; position: relative; width: 38px; height: 22px; padding: 0;
+                border: 0; border-radius: 22px; background: #64748b; cursor: pointer; transition: background .15s;
+            }
+            input::after {
+                content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+                border-radius: 50%; background: #fff; transition: transform .15s;
+            }
+            input:checked { background: #5a4bb0; }
+            input:checked::after { transform: translateX(16px); }
+            @media (prefers-reduced-motion: reduce) { input, input::after { transition: none; } }
+        }
     }
 }

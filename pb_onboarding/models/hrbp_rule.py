@@ -13,7 +13,10 @@ was chosen by hand keeps them, whatever the table says afterwards.
 
 import logging
 
-from odoo import api, fields, models, _
+from odoo import SUPERUSER_ID, api, fields, models, _
+from odoo.exceptions import ValidationError
+
+from .onboarding_common import hr_partner_domain, is_hr_partner
 
 _logger = logging.getLogger(__name__)
 
@@ -35,12 +38,20 @@ class PbHrbpRule(models.Model):
         help='Leave empty to match any team.')
     hrbp_user_id = fields.Many2one(
         'res.users', string='HR business partner', required=True,
-        ondelete='cascade')
+        ondelete='cascade', domain=hr_partner_domain)
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
         'res.company', string='Company', index=True,
         default=lambda self: self.env.company)
     note = fields.Char(string='Notes')
+
+    @api.constrains('hrbp_user_id', 'company_id')
+    def _check_partner(self):
+        if self.env.uid == SUPERUSER_ID:
+            return
+        for rule in self:
+            if not is_hr_partner(rule.hrbp_user_id, rule.company_id or self.env.company):
+                raise ValidationError(_('Choose a listed HR business partner for this company.'))
 
     @api.depends('country_id', 'department_id', 'hrbp_user_id')
     def _compute_name(self):
@@ -84,7 +95,8 @@ class PbHrbpRule(models.Model):
                     continue
                 if rule.department_id and rule.department_id.id != dept:
                     continue
-                if rule.hrbp_user_id and rule.hrbp_user_id.active:
+                # A company-wide rule must also match the joiner's company.
+                if is_hr_partner(rule.hrbp_user_id, company):
                     return rule.hrbp_user_id
         except Exception:               # noqa: BLE001 — never break an arrival
             _logger.exception('pb_onboarding: HR partner rules unreadable')

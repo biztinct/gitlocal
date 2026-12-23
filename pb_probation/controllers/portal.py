@@ -45,7 +45,7 @@ NEXT_STEP = {
     'in_probation': "Near the end, your manager will ask a few colleagues how "
                     "it has gone, and then sit down with you. Nothing is "
                     "decided before that conversation.",
-    'extended': "Your trial period was extended so that you have a fair run at "
+    'extended': "Your probation period was extended so that you have a fair run at "
                 "the things your manager talked to you about. There will be "
                 "another review before the new date.",
     'passed': "Nothing more to do — your employment is confirmed.",

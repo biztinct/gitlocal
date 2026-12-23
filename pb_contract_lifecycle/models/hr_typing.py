@@ -166,7 +166,7 @@ class HrEmployee(models.Model):
             if self.sudo().pb_probation_state == 'na':
                 return True
             self._pb_set_probation_state('na', reason=_(
-                "Recorded as %s, so a trial period does not apply.",
+                "Recorded as %s, so a probation period does not apply.",
                 EMPLOYEE_TYPE_LABEL.get(kind, kind)))
             return True
         except Exception:               # noqa: BLE001

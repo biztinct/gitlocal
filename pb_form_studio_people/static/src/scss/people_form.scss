@@ -126,3 +126,32 @@
     .pbfb-ic { flex: none; }
     @media (max-width: 575.98px) { .pbfs-fullbtn-t { display: none; } }
 }
+
+// One designation, edited and saved with the rest of the Job card.
+.pb-premium-section .pb-job-field.pb-partner-choice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 12px;
+    padding: 12px;
+    background: #f6f5fc;
+    border-radius: 10px;
+    .o_form_label { color: #372e69; font-weight: 600; margin: 0; opacity: 1; }
+    small { grid-column: 1 / -1; font: inherit; font-size: 13px; line-height: 1.45; color: #514d68; }
+    .o_field_widget, .form-check { width: auto; margin: 0; min-width: 0; }
+    input.form-check-input {
+        width: 20px;
+        height: 20px;
+        border-color: #685c96;
+        opacity: 1;
+        &:checked { background-color: #5a4bb0; }
+        &:focus-visible { outline: 3px solid #473987; outline-offset: 3px; }
+    }
+}
+.pb-record-form:has(.pb-partner-choice) .pb-record-editbar .btn-primary {
+    background: #5a4bb0;
+    border-color: #5a4bb0;
+    color: white;
+    &:hover { background: #473987; }
+    &:focus-visible { outline: 3px solid #473987; outline-offset: 3px; }
+}

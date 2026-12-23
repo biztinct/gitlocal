@@ -33,9 +33,9 @@ _logger = logging.getLogger(__name__)
 #: just been told they are not being confirmed to look after a new joiner is
 #: not a judgement call.
 BUDDY_BLOCKED = {
-    'in_probation': 'They are still in their own trial period.',
-    'extended': 'Their own trial period has been extended.',
-    'failed': 'Their own trial period was not passed.',
+    'in_probation': 'They are still in their own probation period.',
+    'extended': 'Their own probation period has been extended.',
+    'failed': 'Their own probation period was not passed.',
 }
 
 
@@ -44,7 +44,7 @@ class PbBuddyNomination(models.Model):
 
     @api.model
     def check_candidate(self, employee, candidate):
-        """P3's verdict, with the trial-period reason answered properly."""
+        """P3's verdict, with the probation reason answered properly."""
         verdict = super().check_candidate(employee, candidate)
         if not candidate or not candidate.exists():
             return verdict
@@ -55,13 +55,9 @@ class PbBuddyNomination(models.Model):
                           candidate.id)
             return verdict
 
-        # Drop P3's date-based sentence, whichever way it came out, and put
-        # this module's answer in its place. Matched on the wording P3 ships,
-        # because that is the only handle a reason dictionary gives — and if
-        # the wording ever changes the worst case is one duplicated line rather
-        # than a wrong verdict.
+        # Replace only the date check, independently of the user's language.
         reasons = [r for r in (verdict.get('reasons') or [])
-                   if 'trial period' not in (r.get('text') or '').lower()]
+                   if r.get('rule') != 'probation']
 
         blocked = BUDDY_BLOCKED.get(state)
         if blocked:

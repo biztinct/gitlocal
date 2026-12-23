@@ -19,6 +19,21 @@ MANIFESTS = {
     'wftime': {
         'model': None,
         'templates': [_XML, _JS, _CLOCK_JS, _CLOCK_IMPORT],
+        # PAYAI DESK P1 - the Screen guide card: its one line, the names of the
+        # inner tabs (time_hub.js publishes which one is showing), and a `tab`
+        # on each field that belongs to one tab. Exceptions has none: its
+        # number is on every tab.
+        'line': {
+            'en': "Check everyone's hours before payroll.",
+            'vi': 'Kiểm tra giờ làm của mọi người trước khi tính lương.',
+        },
+        'tabs': {
+            'timeline': {'en': 'Timeline', 'vi': 'Dòng thời gian'},
+            'grid': {'en': 'Hours grid', 'vi': 'Bảng giờ làm'},
+            'exceptions': {'en': 'Exceptions', 'vi': 'Ngoại lệ'},
+            'import': {'en': 'Import', 'vi': 'Nhập'},
+            'clocks': {'en': 'Time clocks', 'vi': 'Máy chấm công'},
+        },
         'purpose': {
             'en': 'Choose a week, fortnight or month to review attendance. Timeline groups the hours by date. Hours grid lets you follow one person across the period. Open Exceptions to check why a day needs attention. The line of five steps at the top shows how far the period is from payroll, for the same people as the tab below it; press a step to go where it is done. A step you cannot open says Managers only.',
             'vi': 'Bạn chọn một tuần, hai tuần hoặc một tháng để kiểm tra chấm công. Dòng thời gian nhóm số giờ theo ngày. Bảng giờ làm giúp bạn theo dõi một người trong cả kỳ. Mở Ngoại lệ để xem vì sao một ngày cần kiểm tra. Dòng năm bước ở trên cùng cho biết kỳ này còn cách tính lương bao xa, cho đúng những người mà tab bên dưới đang hiện; bấm vào một bước để đến nơi làm bước đó. Bước nào bạn không mở được sẽ ghi Chỉ dành cho quản lý.',
@@ -38,7 +53,7 @@ MANIFESTS = {
         ],
         'fields': [
             {
-                'key': 'timeline', 'derived': True,
+                'key': 'timeline', 'derived': True, 'tab': 'timeline',
                 'info': False,
                 'column': {'en': "Timeline", 'vi': "Dòng thời gian"},
                 'from': _JS + ':lenses',
@@ -112,7 +127,7 @@ MANIFESTS = {
                 },
             },
             {
-                'key': 'week_grid', 'derived': True,
+                'key': 'week_grid', 'derived': True, 'tab': 'grid',
                 'info': False,
                 'column': {'en': 'Hours grid', 'vi': 'Bảng giờ làm'},
                 'from': _JS + ':lenses',
@@ -282,7 +297,7 @@ MANIFESTS = {
                 },
             },
             {
-                'key': 'import', 'derived': True,
+                'key': 'import', 'derived': True, 'tab': 'import',
                 'info': False,
                 'column': {'en': "Import", 'vi': "Nhập"},
                 'from': _JS + ':lenses',
@@ -361,7 +376,7 @@ MANIFESTS = {
                 },
             },
             {
-                'key': 'time_clocks', 'derived': True,
+                'key': 'time_clocks', 'derived': True, 'tab': 'clocks',
                 'info': False,
                 'column': {'en': "Time clocks", 'vi': "Máy chấm công"},
                 'from': _CLOCK_JS + ':hero',
@@ -419,7 +434,7 @@ MANIFESTS = {
                 },
             },
             {
-                'key': 'import_modes', 'derived': True,
+                'key': 'import_modes', 'derived': True, 'tab': 'import',
                 'target': ':root .pbaf-modes > .pbaf-mode:last-child',
                 'info': False,
                 'column': {'en': "Time-clock punches", 'vi': "Lượt chấm từ máy chấm công"},
@@ -482,7 +497,10 @@ MANIFESTS = {
             },
         ],
         'actions': [],
-        'right_now': None,
+        'right_now': 'pb.time.hub.learn_right_now',
+        # the count reads a whole week for everybody: never part of the Guide's
+        # own call (PAYAI DESK P1)
+        'right_now_lazy': True,
         'station': 'wftime',
         'tasks': ['sc_wftime'],
         'terms': ['overtime'],

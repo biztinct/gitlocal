@@ -65,7 +65,7 @@ import { loadFieldIndex } from "../content/field_index";
 import { hubPlace, placeSub, switchLens } from "@pb_hub/js/hub_place";
 import { ic as railIc } from "@pb_import_kit/js/import_icons";
 import { canOpen, hubScreenOf, openLearn, openScreen, reachable, resolveLensReach, screenAtPlace,
-         setReach, tabName, waitForPlace } from "../engine/places";
+         screenForRef, setReach, tabName, waitForPlace } from "../engine/places";
 /* LEARNREV P2 — the Guide and the (i) field cards. Both are behind the
    `guide` switch (bootstrap); with it off nothing below is called and the
    drawer is what shipped before. PAYAI CALM P1 — the Guide is no longer a
@@ -75,8 +75,8 @@ import { canOpen, hubScreenOf, openLearn, openScreen, reachable, resolveLensReac
 import { openHub } from "@pb_hub/js/hub_nav";
 import { dropAccess, earlierGroups, earlierHTML, fieldMatches, fieldsCardHTML, fmt,
          givenName, guideCardHTML, hasProvider, isLiveGuideTurn,
-         movedCardHTML, nowCardHTML, openingCardHTML, playingRow, quietLineHTML, rowFits, runAction,
-         suggestRowHTML } from "./guide_panel";
+         movedCardHTML, nowCardHTML, nowPending, openingCardHTML, playingRow, quietLineHTML, rowFits, runAction,
+         suggestRowHTML, withNow } from "./guide_panel";
 import { InfoLayer, canFillKey, closeFieldCard, fieldCardOpen, fillField, hasHelpOnPage,
          helpAllOn, helpHeader, installFieldHelp, markFeedback, openFieldCard, removeLine,
          setHelpAll, showField, syncHelpDock, toggleHelpAll }
@@ -158,6 +158,10 @@ export const COACH_ACTIONS = new Set([
     // `c-gnow` drop the Fields and Right now cards into it. Reads only.
     "c-gpath", "c-gscreen", "c-gact", "c-gfield", "c-gretry",
     "c-gdock", "c-guide", "c-fvguide", "c-gfields", "c-gnow",
+    // PAYAI DESK P1 — the calmer Screen guide card opens in place: "More" on
+    // its one line, a task row, "Show all", and the Lesson / Fields / Where
+    // this fits folds. They change this drawer's own view and nothing else.
+    "c-gpurpose", "c-gtask", "c-gall", "c-gfold",
     // LEARNREV P4 — the lesson played in the drawer: start it, Back / Next /
     // Leave, Retry a slow screen, open the practice copy for a step that
     // lives only there, answer the quiz, try again, finish. PAYAI CALM P1 —
@@ -249,6 +253,10 @@ const DOCK_KEY = "pbLearnDock";
 const DOCK_MIN_PX = 1280;
 /* PAYAI CALM P1 — how long a guide card already at the foot of the chat
    glows when its button is pressed again (instead of a second copy). */
+/** PAYAI DESK P1 — a Screen guide card nobody has touched yet: one line of
+ *  purpose, no task open, every fold closed. `last` = what was opened last
+ *  (only that part moves in; the rest of the card stands still). */
+const CARD_CLOSED = { purpose: false, task: "", all: false, fold: "", last: "" };
 const PULSE_MS = 900;
 const MILESTONE_COPY = {
     m_employee: ["msEmployeeT", "msEmployeeB"],
@@ -322,6 +330,7 @@ export class CoachHost extends Component {
             gLoading: false,
             gError: false,
             gField: "",
+            gCard: CARD_CLOSED,
             // Bumped whenever a Guide arrives: the chat's opening card and
             // the live guide cards are built from it, and redraw on the
             // chat's `place` prop.
@@ -353,6 +362,7 @@ export class CoachHost extends Component {
         // One Guide per screen + arguments + language, for the drawer's life;
         // "Right now" is read again on every open (`_loadGuide({refresh})`).
         this._guideCache = new Map();
+        this._nowInflight = "";
         this._gInflight = "";
         // The Fields search words: NOT reactive, so typing never redraws the
         // panel (the box would lose focus); rows are hidden in place.
@@ -499,7 +509,7 @@ export class CoachHost extends Component {
             this._resolveScreen();
             // LEARNREV P2 — a scheme picked on Mapping is a new Guide (its
             // Right now is that scheme's); the same key is a cache hit.
-            this._loadGuide();
+            this._loadGuide({ entered: true });
         }, () => [this.placeKey]);
         // LEARNREV P2 — docked: the page makes room on the right (coach.scss,
         // ≥ 1280 px only). Follows open / the person's choice / the switch.
@@ -627,8 +637,9 @@ export class CoachHost extends Component {
                 removeLine();
                 setHelpAll(false);
                 this.state.gField = "";
+                this.state.gCard = CARD_CLOSED;
                 this._gQuery = "";
-                this._loadGuide();
+                this._loadGuide({ entered: true });
             }
             // PAYAI CALM P2 (S3) — the guide-only stream marks the move the
             // way the PayAI chat does (`_noteScreen` there).
@@ -1524,9 +1535,15 @@ export class CoachHost extends Component {
             const hs = this.hubScreen;
             const hub = hs ? tx(hs.name) : this.place.hubLabel;
             const tab = this.place.lens ? this.tabLabel(this.place.lens) : "";
-            let label = tab ? `${hub}${SP}›${SP}${tab}` : hub;
+            const label = tab ? `${hub}${SP}›${SP}${tab}` : hub;
             if (s && !s.hub && (placeSub() || this.place.detail)) {
-                label = `${label}${SP}›${SP}${tx(s.name)}`;
+                // PAYAI DESK P1 — an inner tab of a screen that IS the tab
+                // ("Time · Timeline"): the tab's name, not the screen's again.
+                if (!this.place.detail && (s.places || [])[0] === `${this.place.tag}:${this.place.lens}`) {
+                    const inner = this._innerTabName();
+                    return inner ? `${label}${SP}·${SP}${inner}` : label;
+                }
+                return `${label}${SP}›${SP}${tx(s.name)}`;
             }
             return label;
         }
@@ -1535,6 +1552,15 @@ export class CoachHost extends Component {
         }
         const action = this.action.currentController?.action;
         return (action && action.name) || "";
+    }
+
+    /** The inner tab on show, in the reader's language, when the screen's
+     *  Guide names its tabs (manifest `tabs`); "" otherwise. */
+    _innerTabName() {
+        const screen = (this.state.guide && this.state.guide.screen) || {};
+        const sub = placeSub();
+        const name = sub && screen.key === this.state.screen && screen.tabs && screen.tabs[sub];
+        return name ? tx(name) : "";
     }
 
     get onScreenText() {
@@ -1941,8 +1967,11 @@ export class CoachHost extends Component {
      *       the answer's walkthrough (`watch` / `try`) plays on;
      *    3. else the lesson map, and the drawer says so in a note and stays
      *       open — never a silent landing at the top. Hubs (`hub_*`) land here. */
-    openLesson(answer) {
-        const key = this._lessonStationFor(this.state.screen, answer);
+    openLesson(answer, station) {
+        // PAYAI DESK P1 — the Screen guide card names its own station
+        // (`doors.station`), the one whose name and minutes it shows.
+        const known = !!station && ((this.bundle && this.bundle.stations) || []).some((s) => s.key === station);
+        const key = known ? station : this._lessonStationFor(this.state.screen, answer);
         if (key) {
             openLearn(this.action, `station:${key}`);
             this.close();
@@ -2075,7 +2104,9 @@ export class CoachHost extends Component {
         // PAYAI CALM P2 — and the Earlier fold (S1) and a lesson in front
         // (S2: the suggestion row stands aside), both drawn by the chat.
         return `${this.placeKey}|${s.gTick}|${s.gLoading ? 1 : 0}${s.gError ? 1 : 0}${this.guideOn ? 1 : 0}|${s.gField}`
-            + `|${s.earlierOpen ? 1 : 0}${this.lpFront ? 1 : 0}`;
+            + `|${s.earlierOpen ? 1 : 0}${this.lpFront ? 1 : 0}`
+            // PAYAI DESK P1 — what is open in the Screen guide card (C9).
+            + `|${Object.values(s.gCard).join(",")}`;
     }
 
     get dockLabel() {
@@ -2144,8 +2175,11 @@ export class CoachHost extends Component {
 
     /** Fetch the Guide for the screen on show. Cached per screen, arguments
      *  and language; `refresh` reads it again (Right now changes). Never
-     *  throws: a failure is `gError`, drawn as its reason with a Retry. */
-    async _loadGuide({ refresh = false } = {}) {
+     *  throws: a failure is `gError`, drawn as its reason with a Retry.
+     *  PAYAI DESK P3 — `entered`: the person just came (back) to this screen or
+     *  tab. A slow Right now is then counted again while a card shows it: what
+     *  it said before may have been fixed since. */
+    async _loadGuide({ refresh = false, entered = false } = {}) {
         if (!this.guideOn || !this.state.screen) {
             if (this.state.guide || this.state.gKey) {
                 this.state.guide = null;
@@ -2168,6 +2202,7 @@ export class CoachHost extends Component {
             this._startInfo();
         }
         if ((cached && !refresh) || this._gInflight === key) {
+            this._loadNow({ refresh: entered });
             return;
         }
         this._gInflight = key;
@@ -2175,13 +2210,21 @@ export class CoachHost extends Component {
         try {
             const raw = await this.orm.call("learn.guide", "rpc_guide", [screen, args],
                                             { context: { lang } });
-            const g = dropAccess(raw);
+            let g = dropAccess(raw);
+            // PAYAI DESK P1 — a slow Right now is asked for on its own
+            // (`_loadNow`). While a card shows it the last answer stays until
+            // the new one is here, so the strip does not blink.
+            const old = this._guideCache.get(key);
+            if (nowPending(g) && old && old.right_now.asked && this.state.gKey === key && this._nowWanted()) {
+                g = withNow(g, old);
+            }
             this._guideCache.set(key, g);
             if (this.state.gKey === key) {
                 this.state.guide = g;
                 this.state.gTick += 1;
                 this.state.gError = false;
                 this._startInfo();
+                this._loadNow({ refresh: true });
             }
         } catch {
             if (this.state.gKey === key && !this.state.guide) {
@@ -2193,6 +2236,59 @@ export class CoachHost extends Component {
             }
             if (this.state.gKey === key) {
                 this.state.gLoading = false;
+            }
+        }
+    }
+
+    /** Is a card that shows Right now on screen (drawer open, card live)? */
+    _nowWanted() {
+        return this.state.open && ["gcard", "gnow"].some((kind) => {
+            const turn = this._gLive[kind] ? this._findTurn(this._gLive[kind]) : null;
+            return !!turn && (turn.screen || "") === (this.state.screen || "");
+        });
+    }
+
+    /** PAYAI DESK P1 — read a slow Right now (manifest `right_now_lazy`), only
+     *  while a card shows it. Nothing waits for it: the strip appears when the
+     *  answer is here, and a failure is simply no strip. */
+    async _loadNow({ refresh = false } = {}) {
+        const rn = (this.state.guide || {}).right_now || {};
+        const key = this.state.gKey;
+        if (!rn.lazy || (rn.asked && !refresh) || this._nowInflight === key || !this._nowWanted()) {
+            return;
+        }
+        this._nowInflight = key;
+        if (rn.asked && !rn.ok) {
+            // Trying again after a failure: the old reason no longer holds.
+            const again = Object.assign({}, this.state.guide, { right_now: Object.assign({}, rn, { asked: false }) });
+            this._guideCache.set(key, again);
+            this.state.guide = again;
+            this.state.gTick += 1;
+        }
+        let answer = null;
+        try {
+            answer = await (this.orm.silent || this.orm).call("learn.guide", "rpc_right_now", [this.state.screen, this._guideArgs()],
+                { context: { lang: RT.lang === "vi" ? "vi_VN" : "en_US" } });
+        } catch {
+            answer = null;
+        }
+        if (this._nowInflight === key) {
+            this._nowInflight = "";
+        }
+        const known = this._guideCache.get(key);
+        if (!known) {
+            return;
+        }
+        const g = withNow(known, answer);
+        this._guideCache.set(key, g);
+        if (this.state.gKey === key) {
+            const el = document.activeElement;
+            this.state.guide = g;
+            this.state.gTick += 1;
+            // Redrawn in place: nothing slides in again, the focus stays.
+            this.state.gCard = Object.assign({}, this.state.gCard, { last: "now" });
+            if (el && el.dataset && el.dataset.act && el.closest(".lrn-drawer [data-turn]")) {
+                this._refocus(el);
             }
         }
     }
@@ -2233,6 +2329,10 @@ export class CoachHost extends Component {
             query: this._gQuery,
             expanded: this.state.gField,
             offers: (k, m) => this._offers(k, m),
+            canReach: (k) => this._canReachTask(k),
+            tab: this.onHub ? placeSub() || "" : "",
+            tabLine: this._ownTabLine(),
+            card: this.state.gCard,
             stations: (this.bundle && this.bundle.stations) || [],
             text: (pair) => tx(pair),
             watchFor: (card) => !!this._watchStep(card),
@@ -2241,6 +2341,60 @@ export class CoachHost extends Component {
             showFor: (card) => !!helpHeader(card && card.key),
             fillFor: (card) => canFillKey(card),
         };
+    }
+
+    /** The hub tab's one line, when the screen on show IS that tab: not for an
+     *  inner tab or a side panel that is a screen of its own. */
+    _ownTabLine() {
+        const s = this.screenInfo;
+        const p = this.place;
+        if (!this.onHub || !s || s.hub || p.detail) {
+            return "";
+        }
+        const here = `${p.tag}:${p.lens}`;
+        const places = s.places || [];
+        return places.includes(here) && !places.includes(`${here}/${placeSub()}`) ? this.tabLine(p.lens) : "";
+    }
+
+    /** May this person open every screen the walkthrough goes to? The same
+     *  answer the walkthrough itself would stop on; "not known" is a yes. */
+    _canReachTask(key) {
+        const sc = this.sc.get(key);
+        const screens = (this.bundle && this.bundle.screens) || [];
+        const entry = (sc && sc.entry) || {};
+        const refs = new Set([entry.screen || entry.nav, ...((sc && sc.steps) || []).map((st) => st.screen)]);
+        return [...refs].every((ref) => {
+            const screen = ref ? screenForRef(screens, ref) : null;
+            return !screen || screen.key === this.state.screen || reachable(screen) !== false;
+        });
+    }
+
+    /** Something in the Screen guide card was opened or closed. The card is
+     *  redrawn as a whole, so the pressed control is found again and keeps
+     *  the focus: Tab goes on from there. */
+    _setCard(patch, el) {
+        this.state.gCard = Object.assign({}, this.state.gCard, patch);
+        this._refocus(el);
+    }
+
+    /** `el` is about to be redrawn: give its new copy the focus. */
+    _refocus(el) {
+        const { act, key } = el.dataset;
+        const holder = el.closest("[data-turn]");
+        const where = `.lrn-drawer [data-turn="${holder ? holder.dataset.turn : ""}"] [data-act="${act}"]${key ? `[data-key="${key}"]` : ""}`;
+        let tries = 0;
+        const refocus = () => {
+            tries += 1;
+            if (el.isConnected && tries < 12) {
+                setTimeout(refocus, 25);
+                return;
+            }
+            const now = document.activeElement;
+            if (!el.isConnected && (!now || now === document.body)) {
+                document.querySelector(where)?.focus({ preventScroll: true });
+            }
+        };
+        setTimeout(refocus, 25);
     }
 
     /** A guide card was asked for (pill, choice, link, Library, ⌘K). Opens
@@ -2273,8 +2427,10 @@ export class CoachHost extends Component {
         if (opts.field !== undefined) {
             this.state.gField = opts.field || "";
         }
-        if (kind === "gnow") {
-            // As opening the drawer always did: Right now is read afresh.
+        const lazy = !!((this.state.guide || {}).right_now || {}).lazy;
+        if (!lazy && (kind === "gnow" || (kind === "gcard" && hasProvider(this.state.guide)))) {
+            // As opening the drawer always did: Right now is read afresh
+            // (the Screen guide card's strip says a number from it).
             this._loadGuide({ refresh: true });
         }
         const liveId = this._gLive[kind];
@@ -2282,6 +2438,7 @@ export class CoachHost extends Component {
         const lastTurn = liveId && last === liveId ? this._findTurn(liveId) : null;
         if (lastTurn && (lastTurn.screen || "") === (this.state.screen || "")) {
             this._revealTurn(liveId, { pulse: true, field: opts.field });
+            this._loadNow({ refresh: true });
             return lastTurn;
         }
         if (!this._hasConversation()) {
@@ -2291,10 +2448,16 @@ export class CoachHost extends Component {
                              label: { en: this._inLang("en", () => this.screenLabel),
                                       vi: this._inLang("vi", () => this.screenLabel) } });
         }
+        if (kind === "gcard") {
+            this.state.gCard = CARD_CLOSED;
+        }
         const turn = this._pushTurn({ kind, screen: this.state.screen, name: this._shortPlacePair() });
         if (turn && turn.id) {
             this._gLive[kind] = turn.id;
             this._revealTurn(turn.id, { field: opts.field });
+            if (kind !== "gfields") {
+                this._loadNow({ refresh: true });
+            }
         }
         return turn;
     }
@@ -2352,7 +2515,7 @@ export class CoachHost extends Component {
 
     /** A turn of the guide-only stream, as a stable Markup per turn (C1): a
      *  redraw for any other reason leaves a card's DOM — the find box's
-     *  focus, an open "More about this screen" — where it is. */
+     *  focus — where it is. */
     turnMarkup(t) {
         void this.state.lang;
         return this._stable(`turn:${t.id}`, this._turnHTML(t, {}));
@@ -2865,7 +3028,13 @@ export class CoachHost extends Component {
     /** A Right now button. */
     _guideAct(index) {
         const item = (((this.state.guide || {}).right_now || {}).items || [])[index];
-        const done = item ? runAction(item.action, {
+        let go = item && item.action;
+        if (go && go.focus === "this_week") {
+            // One press, one arrival: the Time screen applies this name once,
+            // however often it is mounted again (time_hub.js `_arrival`).
+            go = Object.assign({}, go, { focus: `this_week:${Date.now()}` });
+        }
+        const done = item ? runAction(go, {
             action: this.action, openHub, bus: this.env.bus,
             doAction: (act) => this.action.doAction(act),
         }) : null;
@@ -3244,7 +3413,7 @@ export class CoachHost extends Component {
             screen: this.shortPlace,
             moved: !!(opts && opts.moved),
             suggest,
-            live: !!(g && hasProvider(g)),
+            live: !!(g && hasProvider(g) && !nowPending(g)),
             canAct: !!(opts && opts.canAct),
             practise: this._screenTry().length > 0,
         });
@@ -3689,7 +3858,7 @@ export class CoachHost extends Component {
             this._toggleSimpler(turnId);
         } else if (act === "c-lesson") {
             const turn = this._findTurn(turnId);
-            this.openLesson(turn && turn.answer);
+            this.openLesson(turn && turn.answer, el.dataset.station);
         } else if (act === "c-lang") {
             // PAYAI CALM P1 — the language row in the More menu: the other
             // language flips everything; the current one is already on.
@@ -3767,6 +3936,14 @@ export class CoachHost extends Component {
             this._guideAct(Number(el.dataset.i));
         } else if (act === "c-gfield") {
             this.state.gField = this.state.gField === el.dataset.key ? "" : el.dataset.key;
+        } else if (act === "c-gpurpose") {
+            this._setCard({ purpose: !this.state.gCard.purpose, last: "purpose" }, el);
+        } else if (act === "c-gall") {
+            this._setCard({ all: !this.state.gCard.all, last: "all" }, el);
+        } else if (act === "c-gtask") {
+            this._setCard({ task: this.state.gCard.task === el.dataset.key ? "" : el.dataset.key, last: "task" }, el);
+        } else if (act === "c-gfold") {
+            this._setCard({ fold: this.state.gCard.fold === el.dataset.key ? "" : el.dataset.key, last: "fold" }, el);
         } else if (act === "c-gretry") {
             this._loadGuide({ refresh: true });
         } else if (act === "c-gdock") {

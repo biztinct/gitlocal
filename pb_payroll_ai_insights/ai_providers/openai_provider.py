@@ -142,6 +142,21 @@ class OpenAIProvider(BaseAIProvider):
             args = {}
         return {'tool_name': fn.name, 'arguments': args if isinstance(args, dict) else {}}
 
+    def generate_json(self, messages, model=None, max_tokens=400):
+        """PAYAI DESK P2 — one chat call, with the usage block kept."""
+        me = self._for_model(model)
+        response = me._get_client().chat.completions.create(
+            model=me.model,
+            messages=[{'role': m.get('role') if m.get('role') in ('system', 'assistant')
+                       else 'user', 'content': m.get('content', '')} for m in messages],
+            **me._chat_options(max_tokens, 0),
+        )
+        usage = getattr(response, 'usage', None)
+        details = getattr(usage, 'prompt_tokens_details', None)
+        return self._json_result(
+            response.choices[0].message.content, getattr(usage, 'prompt_tokens', 0),
+            getattr(usage, 'completion_tokens', 0), getattr(details, 'cached_tokens', None))
+
     # --- Vision (document OCR) — additive, C18.6 -------------------------
     def supports_vision(self):
         return True

@@ -175,6 +175,12 @@ def hub_screen(screens, tag):
     return None
 
 
+def task_entry(task):
+    """PAYAI DESK P1 - one entry of a manifest's `tasks`: a walkthrough key,
+    or `{'key': ..., 'tab': ...}` when it belongs to one inner tab."""
+    return task if isinstance(task, dict) else {'key': task}
+
+
 def parse_place(place):
     """`"pb_pay_hub:runs"` → `("pb_pay_hub", "runs")`; anything else → None."""
     if not isinstance(place, str) or ':' not in place:
@@ -214,6 +220,20 @@ class LearnGuide(models.AbstractModel):
     def rpc_guide(self, screen_key, args=None):
         """The public door the panel calls. Same answer as `guide()`."""
         return self.guide(screen_key, args=args)
+
+    @api.model
+    def rpc_right_now(self, screen_key, args=None):
+        """PAYAI DESK P1 - the live list alone, for a screen whose manifest
+        says `right_now_lazy`: `{right_now, missing}` in the person's language.
+        The drawer asks for it when a card that shows it is on screen, so a
+        slow count never holds the Guide or the field help back."""
+        man = self.manifest(screen_key)
+        missing = []
+        if not man:
+            return {'right_now': {'ok': False, 'items': [], 'provider': False},
+                    'missing': [NO_MANIFEST]}
+        now = self._right_now(man, dict(args or {}), self._lang(), missing)
+        return rebrand_payload(self.env, {'right_now': now, 'missing': missing})
 
     @api.model
     def rpc_index(self):
@@ -292,6 +312,11 @@ class LearnGuide(models.AbstractModel):
                 'key': screen_key,
                 'name': text(screen.get('name'), lang) or screen_key,
                 'purpose': text(man.get('purpose'), lang),
+                # PAYAI DESK P1 - the one line the card opens with, and the
+                # names of the inner tabs in BOTH languages (the drawer names
+                # the place in either).
+                'line': text(man.get('line'), lang),
+                'tabs': dict(man.get('tabs') or {}),
                 'path': self._path(man, screen, lang, missing),
                 'before': self._neighbours(man.get('before'), lang),
                 'after': self._neighbours(man.get('after'), lang),
@@ -299,7 +324,11 @@ class LearnGuide(models.AbstractModel):
                 # company's for a lesson played beside this screen.
                 'country': self._scheme_country(args),
             },
-            'right_now': self._right_now(man, args, lang, missing),
+            # PAYAI DESK P1 - a slow list is only announced here; the drawer
+            # asks for it on its own (`rpc_right_now`).
+            'right_now': ({'ok': False, 'items': [], 'provider': True, 'lazy': True}
+                          if man.get('right_now') and man.get('right_now_lazy')
+                          else self._right_now(man, args, lang, missing)),
             'fields': self._field_cards(man, lang, missing),
             'actions': [self._action(a, lang) for a in man.get('actions') or ()],
             'doors': self._doors(man, screen_key, lang),
@@ -429,6 +458,8 @@ class LearnGuide(models.AbstractModel):
                     'columns': [c for c in (text(col, 'en_US'), text(col, 'vi_VN')) if c],
                     'anchor': f.get('anchor') or '',
                     'if_changed': text(f.get('if_changed'), lang)}
+            if f.get('tab'):
+                card['tab'] = f['tab']
             card.update(self._place_keys(f))
             card.update(self._help_keys(f, lang))
             if f.get('derived'):
@@ -627,19 +658,25 @@ class LearnGuide(models.AbstractModel):
                 'lesson': lessons[0]['key'] if lessons else None}
 
     @api.model
-    def _task(self, scenario, lang):
-        return {'key': scenario['key'], 'name': text(scenario.get('name'), lang),
-                'modes': list(scenario.get('modes') or [])}
+    def _task(self, scenario, lang, tab=None):
+        out = {'key': scenario['key'], 'name': text(scenario.get('name'), lang),
+               'line': text(scenario.get('tagline'), lang),
+               'modes': list(scenario.get('modes') or [])}
+        if scenario.get('duration_min'):
+            out['minutes'] = scenario['duration_min']
+        if tab:
+            out['tab'] = tab
+        return out
 
     @api.model
     def _doors(self, man, screen_key, lang):
         content = self.env['learn.content']
         doors = self._station_door(man.get('station') or screen_key, lang)
         tasks = []
-        for key in man.get('tasks') or ():
-            scenario = content.scenario(key)
+        for task in map(task_entry, man.get('tasks') or ()):
+            scenario = content.scenario(task['key'])
             if scenario and not scenario.get('retired'):
-                tasks.append(self._task(scenario, lang))
+                tasks.append(self._task(scenario, lang, task.get('tab')))
         glossary = {g['key']: g for g in content.glossary()}
         terms = []
         for key in man.get('terms') or ():

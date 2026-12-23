@@ -4,7 +4,7 @@
 # so it is a USER-VISIBLE string and carries no programme code
 # (ledger GR7, TIDY T10). Built as RIZE phase P5.
     'name': 'Payobook Probation',
-    'summary': 'The trial period — when it ends, who is asked, what was '
+    'summary': 'The probation period — when it ends, who is asked, what was '
                'decided, and the letter that says so',
     'description': """
 Everything between somebody's first day and the day their
@@ -12,7 +12,7 @@ employment is confirmed.
 
 WHAT THIS MODULE IS
 
-  * **A policy, per country.** `pb.probation.policy` says how long a trial
+  * **A policy, per country.** `pb.probation.policy` says how long a probation
     period lasts where somebody works, how far ahead the review starts, how
     long peers get to answer and how much a deadline may be stretched. Read
     first-match, exactly as the notice policy is: the country's own beats the
@@ -23,14 +23,14 @@ WHAT THIS MODULE IS
     question "is this person confirmed" is answered, and P3's buddy check now
     reads it instead of reading a date. Every employee already on the database
     gets one at install (see `hooks.py`).
-  * **The review machine.** `pb.probation.review` walks one trial period from
+  * **The review machine.** `pb.probation.review` walks one probation period from
     "the date is coming" to "here is the letter": the manager is asked for
     three to five peers, each peer gets a private link with a window on it, the
     answers are consolidated with the 30/60/90 notes beside them, the manager
     has the conversation, and the verdict writes the state, the letter and —
-    when the trial is extended — the new end date.
+    when the probation is extended — the new end date.
   * **A training gate.** A job may require a course to be finished before the
-    trial can be passed. The verdict is REFUSED, in plain English, naming the
+    probation period can be passed. The verdict is REFUSED, in plain English, naming the
     item that is outstanding, rather than passing somebody who has not done it.
   * **The Probation lens** on the Lifecycle hub, and a card on `/my/journey` so
     the person themselves knows where they stand.
@@ -46,7 +46,7 @@ letter, and puts a button in front of a human. That button reuses P4's own
 `setup_offboarding()` rather than growing a second way to open a leaving
 checklist.
 """,
-    'version': '19.0.1.6.1',
+    'version': '19.0.1.6.2',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

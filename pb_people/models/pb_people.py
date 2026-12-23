@@ -373,7 +373,7 @@ class PbPeople(models.AbstractModel):
             {'key': 'contract_type', 'label': _('Contract type'), 'icon': 'file',
              'group': 'contract', 'type': 'many2one', 'path': 'contract_id.contract_type_id',
              'none_label': _('Not set')},
-            {'key': 'probation', 'label': _('Trial period'), 'icon': 'hourglass',
+            {'key': 'probation', 'label': _('Probation period'), 'icon': 'hourglass',
              'group': 'contract', 'type': 'selection', 'path': 'pb_probation_state',
              'none_label': _('Not recorded')},
             {'key': 'ends', 'label': _('Contract ends'), 'icon': 'calendarClock',
@@ -408,7 +408,7 @@ class PbPeople(models.AbstractModel):
              'filters': {'status': ['open'], 'ends': {'preset': 'next_30'}}},
             {'key': 'joined', 'label': _('Joined this month'),
              'filters': {'joined': {'preset': 'this_month'}}},
-            {'key': 'trial', 'label': _('On trial period'),
+            {'key': 'trial', 'label': _('On probation'),
              'filters': {'probation': ['extended', 'in_probation']}},
         ]
 

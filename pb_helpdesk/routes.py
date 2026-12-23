@@ -43,6 +43,7 @@ class HelpDesk(http.Controller):
             raise Forbidden()
         page = Path(__file__).with_name('desk.html').read_text(encoding='utf-8')
         page = page.replace('__TOKEN__', request.csrf_token()).replace('__COMPANY__', str(rights['company'])).replace('__USER__', str(request.env.uid))
+        page = page.replace('__LANG__', 'vi' if (request.env.user.lang or '').startswith('vi') else 'en')
         return request.make_response(page, headers=HEADERS + [
             ('Content-Type', 'text/html; charset=utf-8'),
             ('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; "

@@ -34,7 +34,7 @@ msgstr "%s yêu cầu đang chờ bạn quyết định."
 #. module: pb_me_team
 #. odoo-python
 #: code:addons/pb_me_team/models/pb_me_home.py:0
-msgid "%s trial periods end soon"
+msgid "%s probation periods end soon"
 msgstr "%s kỳ thử việc sắp kết thúc"
 
 #. module: pb_me_team
@@ -91,7 +91,7 @@ msgstr "1 người báo cáo cho họ"
 #. module: pb_me_team
 #. odoo-python
 #: code:addons/pb_me_team/models/pb_me_home.py:0
-msgid "1 trial period ends soon"
+msgid "1 probation period ends soon"
 msgstr "1 kỳ thử việc sắp kết thúc"
 
 #. module: pb_me_team
@@ -735,7 +735,7 @@ msgstr "Ngày mai"
 
 #. module: pb_me_team
 #: model_terms:ir.ui.view,arch_db:pb_me_team.portal_my_team
-msgid "Trial periods ending"
+msgid "Probation periods ending"
 msgstr "Kỳ thử việc sắp kết thúc"
 
 #. module: pb_me_team

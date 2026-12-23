@@ -62,3 +62,12 @@ class TestReviewJourney(TransactionCase):
         preview = self.review.verdict_preview('pass')
         self.assertEqual(preview['label'], 'Submit recommendation')
         self.assertIn('HR lead', preview['lines'][0])
+
+    def test_buddy_check_uses_state_even_with_a_future_end_date(self):
+        self.employee.write({'trial_date_end': date(2090, 1, 31)})
+        buddy = self.env['pb.buddy.nomination']
+        for state, expected in [('passed', []), ('extended', ['Their own probation period has been extended.'])]:
+            self.employee._pb_set_probation_state(state)
+            result = buddy.check_candidate(False, self.employee)
+            self.assertEqual([r['text'] for r in result['reasons']
+                              if 'probation' in r['text'].lower()], expected)

@@ -20,12 +20,48 @@ import re
 NON_PROSE = ('retired_labels',)
 ODOO_RE = re.compile(r'odoo', re.IGNORECASE)
 TAG_RE = re.compile(r'<[^>]+>')
+WORD_PAIR = re.compile(r'\{\s*en:\s*"([^"]+)",\s*vi:\s*"([^"]+)"')
 
 #: PLAINWORDS P1 (S1) — the plain-help keys a manifest field may carry. Each
 #: one, when present, is a `{en, vi}` pair with BOTH languages written (a plain
 #: string would slip past `pairs()`, so it is checked by name here too).
 HELP_KEYS = ('plain', 'example', 'example_short', 'note')
 NOTE_KINDS = ('mistake', 'know', 'do')
+
+
+#: PAYAI DESK P1 - the most words the card's one line may have.
+LINE_WORDS = 14
+
+
+def task_keys(man):
+    """The walkthrough keys of a manifest: an entry is a key, or `{key, tab}`."""
+    return [t['key'] if isinstance(t, dict) else t for t in man.get('tasks') or ()]
+
+
+def card_key_errors(man):
+    """PAYAI DESK P1 - `line` is one short sentence in both languages; `tabs`
+    names each inner tab in both; a field's or a task's `tab` is one of them."""
+    out = []
+    pairs_ = [('tab %s' % k, v) for k, v in (man.get('tabs') or {}).items()]
+    if 'line' in man:
+        pairs_.append(('line', man['line']))
+    for what, pair in pairs_:
+        for lang in ('en', 'vi'):
+            v = pair.get(lang) if isinstance(pair, dict) else None
+            if not isinstance(v, str) or not v.strip():
+                out.append('%s has no %s text' % (what, lang))
+            elif ODOO_RE.search(v):
+                out.append('%s (%s) says "Odoo"' % (what, lang))
+            elif what == 'line' and len(re.findall(r'[.!?](?:\s|$)', v)) != 1:
+                out.append('line (%s) is not one sentence' % lang)
+    line = man.get('line')
+    if isinstance(line, dict) and len((line.get('en') or '').split()) > LINE_WORDS:
+        out.append('line is longer than %d words' % LINE_WORDS)
+    for item in list(man.get('fields') or ()) + list(man.get('tasks') or ()):
+        tab = item.get('tab') if isinstance(item, dict) else None
+        if tab and tab not in (man.get('tabs') or {}):
+            out.append('%s names the tab %r, which `tabs` does not have' % (item.get('key'), tab))
+    return out
 
 
 def help_key_errors(f):
@@ -303,7 +339,14 @@ def check_files(screen_key, man, read, content, anchors, po_for):
     tpl_raw = raw_text('\n'.join(tpl_text.values()))
     tpl_modules = sorted({rel.split('/', 1)[0] for rel in templates})
 
+    # PAYAI DESK P5: a script may hold its words as `{ en: "…", vi: "…" }` pairs
+    # (they follow the drawer's own language switch, so they are in no .po file).
+    word_pairs = {norm(en): norm(vi) for rel, src in tpl_text.items() if rel.endswith('.js')
+                  for en, vi in WORD_PAIR.findall(src)}
+
     def vi_on_screen(english, label_source=None):
+        if label_source and label_source.endswith('.js') and norm(english) in word_pairs:
+            return word_pairs[norm(english)]
         for module in ([label_source.split('/')[0]] if label_source else tpl_modules):
             hit = po_lookup(po_for(module), english)
             if hit:
@@ -361,7 +404,7 @@ def check_files(screen_key, man, read, content, anchors, po_for):
     station = man.get('station')
     if station and station not in stations:
         err('station %s does not exist' % station)
-    for key in man.get('tasks') or ():
+    for key in task_keys(man):
         if key not in scenarios:
             err('task %s does not exist' % key)
         elif scenarios[key].get('retired'):
@@ -374,6 +417,11 @@ def check_files(screen_key, man, read, content, anchors, po_for):
             if item.get('screen') not in screens:
                 err('%s names screen %s, which does not exist'
                     % (side, item.get('screen')))
+
+    for msg in card_key_errors(man):
+        err(msg)
+    for key, pair in (man.get('tabs') or {}).items():
+        on_screen('tab %s' % key, 'name', pair)
 
     # -- the path ------------------------------------------------------------------
     p = man.get('path') or {}
@@ -518,6 +566,8 @@ def replica_region(src, screen_key):
 #: list is the decision, written down; a column missing for any other reason
 #: fails. (Generating the replicas from the screen definitions is P5.)
 REPLICA_ABSENT = {
+    'approvals': dict.fromkeys(('PayAI Desk', 'Ask PayAI Desk', 'Looking at', 'Raise a ticket'),
+                               'PayAI Desk works on real records only; the practice inbox has none'),
     'contracts': dict.fromkeys(('Terms', 'Components', 'History', 'Agreement details'),
                               'The Contracts practice board lists contracts. The employee lesson opens the separate contract panel.'),
     'results': dict.fromkeys(('Status', 'Year', 'Period'),
@@ -678,7 +728,7 @@ def screen_texts(screen_key, man, content, anchors, hub_tab_line=None):
                 yield from emit(sc.get(k), 'screen %s %s' % (screen_key, k))
     if hub_tab_line:
         yield from emit(hub_tab_line, 'hub tab line of %s' % screen_key)
-    wanted = set(man.get('tasks') or ())
+    wanted = set(task_keys(man))
     for s in content.get('scenarios') or ():
         if s['key'] not in wanted and screen_key not in (s.get('screens') or ()):
             continue

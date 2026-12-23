@@ -14,16 +14,18 @@
  * The lenses themselves are the EXISTING cockpit components mounted with
  * `embedded="true"` (W17). Nothing about their logic is re-implemented here.
  */
-import { Component, useState, useEffect, onWillStart, onWillUnmount } from "@odoo/owl";
+import { Component, useState, useEffect, onMounted, onWillStart, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
+import { setPlaceSub } from "@pb_hub/js/hub_place";
 import { WfContextBar } from "@pb_wf_kit/js/wf_context_bar";
 import { WfDrawer } from "@pb_wf_kit/js/wf_drawer";
 import { WfPersonWeek } from "@pb_wf_kit/js/wf_person_week";
 import { WfRibbon } from "@pb_wf_kit/js/wf_ribbon";
 import { dayLabel } from "@pb_wf_kit/js/wf_time_picker";
+import { isoLocal } from "@pb_wf_kit/js/wf_context_service";
 import { AttendanceWeekGrid } from "@pb_hr_workforce/js/attendance_weekgrid";
 import { PbAttendanceFlow } from "@pb_attendance_flow/js/pb_attendance_flow";
 import { TimeReview } from "./time_review";
@@ -31,6 +33,17 @@ import { TimelineLens } from "./timeline_lens";
 
 const MODEL = "pb.time.hub";
 const LENS_KEY = "pbth.lens.v1";
+// PAYAI DESK P1: the last "this week" press already applied. Kept for the
+// browser tab, because a reload opens the same action again.
+const PRESS_KEY = "pbth.press.v1";
+let takenPress = "";
+function lastPress() {
+    try { return window.sessionStorage.getItem(PRESS_KEY) || takenPress; } catch { return takenPress; }
+}
+function usePress(press) {
+    takenPress = press;
+    try { window.sessionStorage.setItem(PRESS_KEY, press); } catch { /* private mode */ }
+}
 // The four lenses this module mounts itself. Other modules add lenses through
 // the "pb_time_hub.lenses" registry (CLOCK-1): each entry is
 // { key, label, icon, Component, props?, sequence } and is shown AFTER these,
@@ -126,6 +139,21 @@ export class PbTimeHub extends Component {
             onOpenLens: (key, seed) => this.openLens(key, seed),
         };
 
+        // PAYAI DESK P1: tell the learning helper which tab is showing (Time
+        // clocks tells it itself). Effects run once the last tab has gone and
+        // said goodbye, so its "" never wipes this one.
+        useEffect((lens) => { this._publishTab(lens); }, () => [this.state.lens]);
+        onWillUnmount(() => {
+            this._gone = true;
+            if (this.props.embedded) { setPlaceSub("pb_workforce", "time", ""); }
+        });
+        if (arrival.thisWeek) {
+            // The guide's "4 entries need fixing this week": show exactly
+            // those, whatever week, department or person was picked before.
+            // After the mount, so no write ever lands inside a render (W21).
+            onMounted(() => this._takeThisWeek(arrival));
+        }
+
         // Ribbon follows the context week/department, like every lens.
         // stages 4 + 5 merged: the strip waits for the badge's answer, so it
         // shows that same "to fix" without running the engine a second time
@@ -144,6 +172,25 @@ export class PbTimeHub extends Component {
             await this._loadSummary();
             // the strip is a READ that never holds the page back (not awaited)
             this._loadPath();
+        });
+    }
+
+    /** The tab on screen, for the learning helper. Not on the standalone
+     *  page, which is no hub tab. */
+    _publishTab(lens) {
+        if (!this.props.embedded) { return; }
+        if (!BUILTIN_LENSES.includes(lens)) {
+            // A registered tab speaks for itself (Time clocks does, right
+            // after this); one that does not must not keep the last tab's name.
+            setPlaceSub("pb_workforce", "time", "");
+            return;
+        }
+        // The Workforce shell takes ownership after its children mount, and
+        // forgets what was said before: speak after that.
+        queueMicrotask(() => {
+            if (!this._gone && this.state.lens === lens) {
+                setPlaceSub("pb_workforce", "time", lens);
+            }
         });
     }
 
@@ -403,13 +450,32 @@ export class PbTimeHub extends Component {
      *              drawer to open": the Today board pins the person so the
      *              Exceptions lens narrows to them, and popping the drawer on
      *              arrival would cover the queue it just filtered.
+     *              "this_week:<press>" means "everybody, this week": the
+     *              Screen guide counted exactly that, so the pins are cleared
+     *              on arrival. ONCE per press: Workforce hands the same props
+     *              over each time it shows this tab again, and Back or a reload
+     *              does too, so a press already taken asks for nothing.
      *
      * Read once, in setup, from props — never written back anywhere.
      */
     _arrival() {
         const ctx = (this.props.action && this.props.action.context) || {};
+        const press = String(ctx.pb_focus || "").startsWith("this_week:") ? ctx.pb_focus : "";
+        if (press && lastPress() === press) {
+            return { lens: null, thisWeek: false, hideDrawer: false };
+        }
         const lens = this.lensKeys.includes(ctx.pb_lens) ? ctx.pb_lens : null;
-        return { lens, hideDrawer: ctx.pb_focus === "queue" && !!lens };
+        const thisWeek = !!press && !!lens;
+        return { lens, thisWeek, press, hideDrawer: thisWeek || (ctx.pb_focus === "queue" && !!lens) };
+    }
+
+    /** Everybody, this week, on the tab asked for; then the press is used up.
+     *  The tab is remembered as if it had been clicked, so coming back later
+     *  finds the screen as it was left. */
+    _takeThisWeek({ press, lens }) {
+        usePress(press);
+        try { window.localStorage.setItem(LENS_KEY, lens); } catch { /* private mode */ }
+        this.ctxSvc.set({ departmentId: false, personId: false, day: isoLocal(new Date()) });
     }
 
     _restoreLens() {

@@ -22,3 +22,4 @@ from . import test_one_session
 from . import test_plainwords_prompt
 # SETTINGSFLOW P5 — the onboarding prompt knows First time.
 from . import test_settingsflow_p5
+from . import test_payai_desk_settings

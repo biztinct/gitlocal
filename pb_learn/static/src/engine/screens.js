@@ -3119,7 +3119,7 @@ export const SCREENS = {
                 <h3>${ic(icon)}${esc(tx(label))}${SP}<span class="lrn-sub2">${esc(N(cards.length))}</span></h3>
                 <div class="lrn-grid g3">${cards.map(card).join("")}</div>
             </section>`).join("");
-        const chips = [[B("All", "Tất cả"), 10], [B("Hiring", "Tuyển dụng"), 1], [B("Joining", "Gia nhập"), 2], [B("Trial period", "Thử việc"), 3],
+        const chips = [[B("All", "Tất cả"), 10], [B("Hiring", "Tuyển dụng"), 1], [B("Joining", "Gia nhập"), 2], [B("Probation period", "Thử việc"), 3],
                        [B("Leaving", "Nghỉ việc"), 2], [B("Certificates", "Giấy xác nhận"), 1], [B("Other", "Khác"), 1]]
             .map(([l, n], i) => `<span class="lrn-chip ${i === 0 ? "b" : ""}">${esc(tx(l))}${SP}<b>${esc(N(n))}</b></span>`).join("");
         return `
@@ -3216,7 +3216,7 @@ export const SCREENS = {
                             <div class="lrn-ddcols"><div>Thời hạn: từ 01/01/2026 đến 31/12/2026.</div>
                                 <div>Term: from 01/01/2026 to 31/12/2026.</div></div>
                             <div class="lrn-ddcols"><div>Thử việc đến 28/02/2026.</div>
-                                <div>Trial period until 28/02/2026.</div></div>
+                                <div>Probation period until 28/02/2026.</div></div>
                         </div>
                     </div>
                 </div>
@@ -3955,7 +3955,7 @@ export const SCREENS = {
                  Filters button that opens the left panel, the search, and the
                  applied filters as chips. The numbers and steps still filter. -->
             <div class="lrn-strip" data-coach="pr-filters">
-                <span class="lrn-chip b">${esc(tx(B("All in trial", "Tất cả đang thử việc")))}</span>
+                <span class="lrn-chip b">${esc(tx(B("All on probation", "Tất cả đang thử việc")))}</span>
                 <span class="lrn-chip">${esc(tx(B("Ending within 7 days", "Kết thúc trong 7 ngày")))}</span>
                 <span class="lrn-chip">${esc(tx(B("Waiting on a decision", "Đang chờ quyết định")))}</span>
                 <span class="lrn-chip">${ic("sliders")}${esc(tx(B("Filters", "Bộ lọc")))}</span>

@@ -170,7 +170,7 @@ class PbJourneyCaseProbationAutomation(models.Model):
             for review in reviews:
                 try:
                     left = (review.trial_end - today).days
-                    summary = _("Trial period ends in %(days)s days: %(who)s",
+                    summary = _("Probation period ends in %(days)s days: %(who)s",
                                 days=max(left, 0),
                                 who=review.employee_id.name or '')
                     existing = Activity.search([
@@ -181,7 +181,7 @@ class PbJourneyCaseProbationAutomation(models.Model):
                         review.activity_schedule(
                             act_type_xmlid='mail.mail_activity_data_todo',
                             summary=summary,
-                            note=_("%(who)s's trial period ends on %(when)s "
+                            note=_("%(who)s's probation period ends on %(when)s "
                                    "and the review is at \"%(state)s\".",
                                    who=review.employee_id.name or '',
                                    when=review.trial_end,

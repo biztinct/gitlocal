@@ -124,6 +124,24 @@ class AnthropicProvider(BaseAIProvider):
                         'arguments': args if isinstance(args, dict) else {}}
         return None
 
+    # ---------------------------------------------------------------- json
+    def generate_json(self, messages, model=None, max_tokens=400):
+        """PAYAI DESK P2 — one message, with the usage block kept."""
+        me = self._for_model(model)
+        system = '\n\n'.join(m.get('content') or '' for m in messages
+                             if m.get('role') == 'system')
+        kw = {'model': me.model, 'max_tokens': max_tokens, 'messages': [
+            {'role': 'assistant' if m.get('role') == 'assistant' else 'user',
+             'content': m.get('content', '')}
+            for m in messages if m.get('role') != 'system']}
+        if system:
+            kw['system'] = system
+        resp = me._get_client().messages.create(**kw)
+        usage = getattr(resp, 'usage', None)
+        return self._json_result(
+            self._text_from(resp), getattr(usage, 'input_tokens', 0),
+            getattr(usage, 'output_tokens', 0), getattr(usage, 'cache_read_input_tokens', None))
+
     # -------------------------------------------------------------- vision
     def generate_vision(self, prompt, images, max_tokens=1500, **kwargs):
         client = self._get_client()

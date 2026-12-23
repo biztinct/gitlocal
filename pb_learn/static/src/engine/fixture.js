@@ -2032,17 +2032,17 @@ const PRACTICE = {
   /* ----------------------------------------------- People › Probation
      Nam's two-month trial, in its last week. */
   probation: {
-    numbers: [[B("In a trial period", "Đang thử việc"), 4], [B("Reviews running", "Đánh giá đang chạy"), 2],
+    numbers: [[B("In a probation period", "Đang thử việc"), 4], [B("Reviews running", "Đánh giá đang chạy"), 2],
               [B("Waiting on a decision", "Đang chờ quyết định"), 1], [B("Answers overdue", "Câu trả lời quá hạn"), 1],
               [B("Ending within a week", "Kết thúc trong vòng một tuần"), 1]],
     steps: [[B("Choose peers", "Chọn đồng nghiệp"), 1], [B("Gather perspectives", "Thu thập ý kiến"), 1],
             [B("Manager conversation", "Trao đổi với quản lý"), 1], [B("HR & leadership review", "Nhân sự và lãnh đạo xem xét"), 1],
             [B("Share the outcome", "Thông báo kết quả"), 0]],
     rows: [
-      { name: LATER.name, sub: B("Trial ends 30/09/2026 · Colleagues asked: 3 of 4 answered", "Thử việc kết thúc 30/09/2026 · Đồng nghiệp được hỏi: 3/4 đã trả lời"), step: 3 },
-      { name: "Đinh Thị Yến", sub: B("Trial ends 02/10/2026", "Thử việc kết thúc 02/10/2026"), step: 1 },
+      { name: LATER.name, sub: B("Probation ends 30/09/2026 · Colleagues asked: 3 of 4 answered", "Thử việc kết thúc 30/09/2026 · Đồng nghiệp được hỏi: 3/4 đã trả lời"), step: 3 },
+      { name: "Đinh Thị Yến", sub: B("Probation ends 02/10/2026", "Thử việc kết thúc 02/10/2026"), step: 1 },
     ],
-    verdicts: [B("Confirm them", "Xác nhận chính thức"), B("Extend the trial", "Kéo dài thử việc"), B("Do not confirm", "Không xác nhận")],
+    verdicts: [B("Confirm them", "Xác nhận chính thức"), B("Extend probation", "Kéo dài thử việc"), B("Do not confirm", "Không xác nhận")],
   },
 
   /* ----------------------------------------------- Talent › Growth */

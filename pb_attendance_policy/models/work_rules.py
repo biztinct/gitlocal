@@ -505,6 +505,22 @@ class WorkRoster(models.Model):
         pauses = [b for a, b in breaks if start < a < b < boundary]
         return pauses[0] if len(pauses) == 1 and start.hour < 12 and boundary.date() == start.date() else None
 
+    def _pb_planned_after_leave(self, rules, rule, leaves, start, expected, end, inside, cluster):
+        """The planned shift as a match candidate for somebody who comes in
+        after approved leave over its start, or None. Any other shift, and any
+        day without such leave, is matched by the punches alone."""
+        if len(inside) < 2 or cluster[inside[0]] == cluster[inside[-1]] or inside[-1]-start > timedelta(hours=24):
+            return None
+        breaks = self._policy_breaks(rule, start)
+        windows = self._pb_leave_windows(leaves, start, start+timedelta(hours=rule.normal_end_offset), end, breaks)
+        leave_end = self._pb_leave_end(expected, end, windows, breaks)
+        tolerance = timedelta(minutes=rules.values['match_minutes'])
+        if leave_end <= expected or not expected-tolerance <= inside[0] <= leave_end+tolerance:
+            return None
+        score = min(abs((inside[0]-at).total_seconds())/60 for at in (expected, leave_end))
+        finish = abs((inside[-1]-end).total_seconds())/60
+        return (score, finish, rule.template_id.id, start, max(end, inside[-1]), inside[0], inside[-1])
+
     def _work_match(self, rules):
         """A conservative match for an existing published work date.
 
@@ -567,6 +583,7 @@ class WorkRoster(models.Model):
             points = {p for p in points if p < min(arrivals)}
         afternoon = self._approved_afternoon()
         repeat = timedelta(minutes=rules.values.get('exit_repeat_minutes', 0))
+        leaves, planned = self._pb_part_day_leaves(), None
         candidates = []
         for rule in policy.shift_ids.filtered(lambda r: r.template_id.id in rules.values.get('match_templates', [])):
             template = rule.template_id
@@ -600,6 +617,8 @@ class WorkRoster(models.Model):
                         else:
                             inside = []
                         break
+            if leaves and template == self.shift_template_id:
+                planned = self._pb_planned_after_leave(rules, rule, leaves, start, expected, end, inside, cluster)
             if (len(inside) < 2 or cluster[inside[0]] == cluster[inside[-1]]
                     or abs((inside[0]-expected).total_seconds())/60 > rules.values['match_minutes']):
                 continue
@@ -608,6 +627,8 @@ class WorkRoster(models.Model):
             score = abs((inside[0]-expected).total_seconds())/60
             finish = abs((inside[-1]-end).total_seconds())/60
             candidates.append((score, finish, template.id, start, max(end, inside[-1]), inside[0], inside[-1]))
+        if not candidates and planned and not any(midnight <= p < planned[5] for p in points):
+            candidates = [planned]
         if not candidates:
             return {'error': _('No clear shift match. Check the punches and choose the shift in Review roster.')}
         # Compare starts against the same first punch. A day shift's last
@@ -631,6 +652,10 @@ class WorkRoster(models.Model):
         if len(best_by_start) > 1 and best_by_start[1][0]-best_by_start[0][0] < rules.values['tie_minutes']:
             return {'error': _('More than one shift could fit. Choose the shift in Review roster.')}
         best = best_by_start[0]
+        # The planned shift wins only when it fits this arrival and this finish
+        # at least as well as the shift the punches alone point to.
+        if planned and planned[5] == best[5] and planned[0] <= best[0] and planned[1] <= best[1]:
+            best = planned
         return {'shift_template_id': best[2], 'start_datetime': best[3].astimezone(pytz.utc).replace(tzinfo=None),
                 'end_datetime': best[4].astimezone(pytz.utc).replace(tzinfo=None)}
 
@@ -753,6 +778,9 @@ class WorkRoster(models.Model):
         effective = datetime.fromisoformat(result['afternoon_start']) if result.get('afternoon_start') else start
         if effective != start and (short or early):
             return dict(result, error='Check the shorter day or early work setting for this afternoon.')
+        if result.get('leave_start'):
+            effective = self._pb_counted_from(effective, datetime.fromisoformat(result['leave_start']),
+                                              datetime.fromisoformat(result['first']))
         result = apply_rules(result, group, effective, start+timedelta(hours=rule.normal_end_offset), breaks, arrangement, week_used)
         change = rows.filtered(lambda r: r.kind == 'ot_change')[:1]
         if change:

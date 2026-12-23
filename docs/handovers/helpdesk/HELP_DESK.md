@@ -3,13 +3,14 @@
 ## Start here
 
 - Open **Tickets** on the employee portal to check progress. Select **New ticket** to describe a problem. People can add a message to their own open tickets from the same form.
-- In the back office, open **Help → Report a problem** on the screen where the issue occurred. Review the module, screen, company and name. The server adds the time when the report is sent. **Help → New ticket** opens the full form.
-- Choose **Take screenshot** to capture the visible page. Review the preview. **Edit → Hide details** covers private information. **Crop** keeps only the area you select. **Save changes** replaces the original in the draft. Retake or remove the image before submitting if needed. A page drawn by the browser can look different from the screen. If local capture fails, compatible browsers can verify the current tab before taking a single frame. Upload and paste also work.
+- In the back office, open **Helpdesk → Add Ticket** on the screen where the issue occurred. The form fills in the module, screen, company and name. The server adds the time when the ticket is sent.
+- A new ticket takes up to four pictures. Choose **Take screenshot** to capture the visible page, or upload or paste a picture. **Edit → Black out an area** covers private information. **Crop** keeps only the area you select. **Save changes** replaces the original in the draft. Retake or remove a picture before sending if needed. A page drawn by the browser can look different from the screen. If local capture fails, compatible browsers can verify the current tab before taking a single frame.
+- **Raise a ticket** in PayAI Desk opens the same form with the question, the record and PayAI's answer filled in. The person can remove the PayAI block and put it back. Nothing is sent until they press **Create ticket**. The suggested set-up fix goes only to the support inbox.
 - For a solved request, select **Yes** or **No** to rate the answer. Replying to a resolved ticket reopens it.
 
 ## Company administration
 
-Use **Ticket access** on the portal or **Help → Ticket access** in the back office. This screen follows the [guided studio standard](../../design/GUIDED_STUDIO_STANDARD.md).
+Use **Ticket access** on the portal or **Helpdesk → Ticket access** in the back office. This screen follows the [guided studio standard](../../design/GUIDED_STUDIO_STANDARD.md).
 
 | Role | Raise tickets | View all tickets | Manage access |
 | --- | --- | --- | --- |
@@ -25,7 +26,7 @@ Raising tickets gives access to personal requests and replies. Company access in
 
 ## Support inbox
 
-Platform system administrators open **Help → Support inbox** on the main Payobook site. The inbox includes local companies and the live and trial clients listed in Tenant Mission Control. A client administrator cannot open it. Check the company alongside the ticket number because numbers are local to each site.
+Platform system administrators open **Helpdesk → Support inbox** on the main Payobook site. The inbox includes local companies and the live and trial clients listed in Tenant Mission Control. A client administrator cannot open it. Check the company alongside the ticket number because numbers are local to each site.
 
 Choose **Import → WhatsApp** to paste and review a conversation. For **Import → Excel**, copy columns for subject, details and priority for one requester, up to 100 rows. Review duplicates and untick any rows to skip. These are manual imports. The app does not connect to an external inbox or send email alerts.
 

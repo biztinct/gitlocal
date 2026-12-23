@@ -68,7 +68,7 @@ msgstr "Hợp đồng xác định thời hạn trước đây (trước hệ th
 
 #. module: pb_contract_rules
 #: model:pb.contract.rule,counts_note:pb_contract_rules.rule_vn
-msgid "Every fixed-term labour contract with this employer counts, also the ones signed before this system: type their number on the person. A trial (probation) agreement does not count."
+msgid "Every fixed-term labour contract with this employer counts, also the ones signed before this system: type their number on the person. A probation agreement does not count."
 msgstr "Mọi hợp đồng lao động xác định thời hạn với người sử dụng lao động này đều được tính, kể cả các hợp đồng ký trước hệ thống này: nhập số lượng trên hồ sơ nhân viên. Hợp đồng thử việc không được tính."
 
 #. module: pb_contract_rules

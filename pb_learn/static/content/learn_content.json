@@ -27,7 +27,7 @@
     },
     "askAnyNoAct": {
       "en": "Ask about this screen or your pay figures…",
-      "vi": "Hỏi về màn hình này hoặc số liệu lương của bạn…"
+      "vi": "Hỏi về màn hình hoặc số liệu lương…"
     },
     "askPayData": {
       "en": "Ask about your pay data",
@@ -292,6 +292,10 @@
     "designPage": {
       "en": "Design the page",
       "vi": "Thiết kế trang"
+    },
+    "deskAsked": {
+      "en": "You asked PayAI Desk about a record.",
+      "vi": "Bạn đã hỏi PayAI Desk về một hồ sơ."
     },
     "doItForMe": {
       "en": "Do it for me",
@@ -581,6 +585,10 @@
       "en": "Before this",
       "vi": "Trước đó"
     },
+    "gCanDo": {
+      "en": "What you can do here",
+      "vi": "Bạn làm được gì ở đây"
+    },
     "gChoices": {
       "en": "Choices",
       "vi": "Các lựa chọn"
@@ -593,6 +601,10 @@
       "en": "The guide for this screen could not load just now.",
       "vi": "Chưa tải được hướng dẫn cho màn hình này lúc này."
     },
+    "gFieldHelp": {
+      "en": "Open field help",
+      "vi": "Mở trợ giúp các trường"
+    },
     "gFilled": {
       "en": "How it is filled",
       "vi": "Cách được điền"
@@ -604,6 +616,10 @@
     "gFirstOn": {
       "en": "First time on {screen}?",
       "vi": "Lần đầu ở {screen}?"
+    },
+    "gFits": {
+      "en": "Where this fits",
+      "vi": "Nằm ở đâu"
     },
     "gFix": {
       "en": "Fix",
@@ -633,13 +649,25 @@
       "en": "If you change it",
       "vi": "Nếu bạn thay đổi"
     },
+    "gLess": {
+      "en": "Less",
+      "vi": "Thu gọn"
+    },
+    "gLesson": {
+      "en": "Lesson",
+      "vi": "Bài học"
+    },
     "gLoading": {
       "en": "Loading the board…",
       "vi": "Đang tải bảng…"
     },
     "gMistakes": {
-      "en": "Mistakes this prevents",
-      "vi": "Những lỗi cần tránh"
+      "en": "Common mistakes",
+      "vi": "Lỗi hay gặp"
+    },
+    "gMore": {
+      "en": "More",
+      "vi": "Xem thêm"
     },
     "gNextLine": {
       "en": "Next: {path}",
@@ -689,6 +717,10 @@
       "en": "Playing · step {n} of {m}",
       "vi": "Đang chạy · bước {n} / {m}"
     },
+    "gPlusMore": {
+      "en": "+{n} more",
+      "vi": "+{n} việc nữa"
+    },
     "gReadFailed": {
       "en": "The live list could not be read just now.",
       "vi": "Chưa đọc được danh sách trực tiếp lúc này."
@@ -705,13 +737,17 @@
       "en": "Show",
       "vi": "Hiện"
     },
+    "gShowAll": {
+      "en": "Show all ({n})",
+      "vi": "Xem tất cả ({n})"
+    },
     "gStop": {
       "en": "Stop",
       "vi": "Dừng"
     },
     "gTerms": {
-      "en": "Words on this screen",
-      "vi": "Thuật ngữ trên màn hình này"
+      "en": "Words used here",
+      "vi": "Từ dùng ở đây"
     },
     "gThanks": {
       "en": "Thanks, noted.",
@@ -1372,10 +1408,6 @@
     "more": {
       "en": "More",
       "vi": "Thêm"
-    },
-    "moreAboutScreen": {
-      "en": "More about this screen",
-      "vi": "Thêm về màn hình này"
     },
     "motionOn": {
       "en": "Motion on",
@@ -5700,15 +5732,15 @@
     },
     {
       "definition": {
-        "en": "The trial at the start of a job. It ends with one decision: confirm them, extend the trial, or do not confirm.",
+        "en": "The first period in a new job. It ends with one decision: confirm them, extend probation, or do not confirm.",
         "vi": "Giai đoạn làm thử khi mới vào làm. Nó kết thúc bằng một quyết định: xác nhận chính thức, kéo dài thử việc, hoặc không xác nhận."
       },
       "key": "probation",
       "match": {
         "en": [
-          "trial period",
-          "probation",
-          "the trial"
+          "probation period",
+          "probation review",
+          "probation"
         ],
         "vi": [
           "thời gian thử việc",
@@ -5984,7 +6016,7 @@
         },
         {
           "body": {
-            "en": "The Country of work you pick fills in the person's own pay scheme, and the currency and the trial period follow from it. You can pick another pay scheme of that country. The other four steps already hold sensible answers, so you only change what is different.",
+            "en": "The Country of work you pick fills in the person's own pay scheme, and the currency and the probation period follow from it. You can pick another pay scheme of that country. The other four steps already hold sensible answers, so you only change what is different.",
             "vi": "Quốc gia làm việc bạn chọn điền sẵn chương trình lương riêng của người đó, rồi tiền tệ và thời gian thử việc đi theo đó. Bạn có thể chọn một chương trình lương khác của quốc gia đó. Bốn bước còn lại đã có sẵn câu trả lời hợp lý, nên bạn chỉ sửa những gì khác."
           },
           "capability": "any",
@@ -6490,6 +6522,155 @@
       "simpler": "",
       "try": "",
       "watch": "sc_wftime"
+    },
+    {
+      "blocks": [
+        {
+          "body": {
+            "en": "Use <b>PayAI Desk</b>. You point at one record, such as a request in your Inbox, and ask why. PayAI reads only what you are allowed to see. It changes nothing.",
+            "vi": "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ, ví dụ một yêu cầu trong Hộp thư, và hỏi vì sao. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "desk-switch",
+              "text": {
+                "en": "Turn on the PayAI Desk switch in the top bar, next to Helpdesk",
+                "vi": "Bật công tắc PayAI Desk trên thanh trên cùng, cạnh Helpdesk"
+              }
+            },
+            {
+              "anchor": "desk-row",
+              "text": {
+                "en": "Press the round button at the end of a row",
+                "vi": "Bấm nút tròn ở cuối một dòng"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Under Looking at, check that it is the right record",
+                "vi": "Ở mục Đang xem, kiểm tra xem đã đúng hồ sơ chưa"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press a question, or type your own. Then read the answer",
+                "vi": "Bấm một câu hỏi, hoặc tự nhập câu hỏi. Sau đó đọc câu trả lời"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "If PayAI says the support team must make a change, press Raise a ticket",
+                "vi": "Nếu PayAI nói đội hỗ trợ cần thay đổi, hãy bấm Gửi yêu cầu hỗ trợ"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Look at the pictures. Press Black out an area and drag over anything you do not want to share",
+                "vi": "Xem lại các ảnh. Bấm Bôi đen một vùng rồi kéo qua những gì bạn không muốn chia sẻ"
+              }
+            },
+            {
+              "anchor": "helpdesk-menu",
+              "text": {
+                "en": "Press Create ticket. The reply will be in Helpdesk, under Tickets",
+                "vi": "Bấm Tạo yêu cầu. Câu trả lời sẽ có trong Helpdesk, ở mục Yêu cầu"
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "Lan sees a leave request that is still waiting. She presses its round button, then Who is this waiting for? PayAI answers: This request is waiting for Minh.",
+            "vi": "Lan thấy một đơn nghỉ vẫn đang chờ. Lan bấm nút tròn của đơn đó, rồi bấm Yêu cầu này đang chờ ai? PayAI trả lời: Yêu cầu này đang chờ Minh."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Set-up changes are made by the support team. PayAI tells you the reason and offers a ticket. You do not have to find or change anything yourself.",
+            "vi": "Việc thay đổi phần thiết lập do đội hỗ trợ làm. PayAI cho bạn biết lý do và đề nghị gửi yêu cầu hỗ trợ. Bạn không phải tự tìm hay tự thay đổi gì."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Pictures are sent as you see them. If you do not want to send one, press Remove.",
+            "vi": "Ảnh được gửi đúng như bạn thấy. Nếu không muốn gửi ảnh nào, hãy bấm Bỏ."
+          },
+          "capability": "any",
+          "kind": "warn",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "The PayAI Desk switch, its cards in PayAI, and the Add Ticket form.",
+            "vi": "Công tắc PayAI Desk, các thẻ của nó trong PayAI, và biểu mẫu Thêm yêu cầu."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "askdesk",
+      "label": {
+        "en": "How do I ask PayAI about one record?",
+        "vi": "Làm sao để hỏi PayAI về một hồ sơ?"
+      },
+      "offer": true,
+      "phrases": [
+        "ask payai about one record",
+        "ask payai about this record",
+        "ask about one record",
+        "ask about a row",
+        "what is payai desk",
+        "how do i use payai desk",
+        "how does payai desk work",
+        "what is the round button",
+        "round button on a row",
+        "raise a ticket from payai",
+        "hỏi payai về hồ sơ",
+        "hoi payai ve ho so",
+        "payai desk là gì",
+        "payai desk la gi",
+        "cách dùng payai desk",
+        "cach dung payai desk",
+        "nút tròn trên dòng",
+        "nut tron tren dong",
+        "How do I ask PayAI about one record?",
+        "Làm sao để hỏi PayAI về một hồ sơ?"
+      ],
+      "practice_key": "",
+      "screens": "approvals,wftimeoff,hub_home,hub_workforce",
+      "show_me": [
+        "desk-switch",
+        "desk-row"
+      ],
+      "simpler": "",
+      "try": "",
+      "watch": ""
     },
     {
       "blocks": [
@@ -7667,6 +7848,137 @@
       "blocks": [
         {
           "body": {
+            "en": "An administrator does this in Settings › <b>AI providers</b>. Each company has its own choice.",
+            "vi": "Quản trị viên làm việc này ở Cài đặt › <b>Nhà cung cấp AI</b>. Mỗi công ty có lựa chọn riêng."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "",
+              "text": {
+                "en": "Open Settings, then AI providers",
+                "vi": "Mở Cài đặt, rồi Nhà cung cấp AI"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Under AI Insights, press Edit settings. If there is no key yet, the button says Set up",
+                "vi": "Ở mục Thông tin chi tiết về AI, bấm Sửa cài đặt. Nếu chưa có khóa, nút ghi Thiết lập"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Under PayAI Desk, turn on Use PayAI Desk",
+                "vi": "Ở phần PayAI Desk, bật Dùng PayAI Desk"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Choose the Everyday model. It answers most questions, so a low-cost one is enough",
+                "vi": "Chọn Mô hình dùng hằng ngày. Nó trả lời phần lớn câu hỏi, nên loại chi phí thấp là đủ"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Choose the Model for hard questions. It is used only when the everyday model is not sure",
+                "vi": "Chọn Mô hình cho câu hỏi khó. Nó chỉ được dùng khi mô hình hằng ngày chưa chắc"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Set Questions per person per month. 0 means no limit",
+                "vi": "Đặt Số câu hỏi mỗi người mỗi tháng. 0 là không giới hạn"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Save settings",
+                "vi": "Bấm Lưu cài đặt"
+              }
+            }
+          ]
+        },
+        {
+          "body": {
+            "en": "The number is 100. Hoa has asked 100 questions this month. PayAI Desk still answers her from its ready-made checks. It uses AI for her again next month.",
+            "vi": "Con số là 100. Tháng này Hoa đã hỏi 100 câu. PayAI Desk vẫn trả lời Hoa bằng các bước kiểm tra có sẵn. Sang tháng sau PayAI Desk lại dùng AI cho Hoa."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "After it is on, each person still turns on their own switch in the top bar.",
+            "vi": "Sau khi bật, mỗi người vẫn tự bật công tắc của mình trên thanh trên cùng."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Settings › AI providers, the PayAI Desk part.",
+            "vi": "Cài đặt › Nhà cung cấp AI, phần PayAI Desk."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "desksettings",
+      "label": {
+        "en": "How do I turn on PayAI Desk for my company?",
+        "vi": "Làm sao để bật PayAI Desk cho công ty tôi?"
+      },
+      "offer": true,
+      "phrases": [
+        "turn on payai desk for my company",
+        "turn off payai desk for my company",
+        "payai desk settings",
+        "payai desk limit",
+        "questions per person per month",
+        "everyday model",
+        "model for hard questions",
+        "bật payai desk cho công ty",
+        "bat payai desk cho cong ty",
+        "cài đặt payai desk",
+        "cai dat payai desk",
+        "giới hạn payai desk",
+        "gioi han payai desk",
+        "How do I turn on PayAI Desk for my company?",
+        "Làm sao để bật PayAI Desk cho công ty tôi?"
+      ],
+      "practice_key": "",
+      "screens": "hub_settings",
+      "show_me": [],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
             "en": "First check whether the configuration is active and whether your company requires someone to approve changes to pay rules. A change to a live formula can affect the amounts produced the next time those rules are used.",
             "vi": "Trước hết, bạn kiểm tra cấu hình có đang hoạt động hay không và công ty có yêu cầu duyệt thay đổi quy tắc lương không. Sửa công thức đang dùng có thể làm thay đổi kết quả ở lần tính lương tiếp theo dùng bộ quy tắc đó."
           },
@@ -7747,6 +8059,105 @@
       "blocks": [
         {
           "body": {
+            "en": "Sign in on your phone. Tap More, then Put on home screen. Follow the steps for your phone. Next time, tap the new icon on your home screen.",
+            "vi": "Đăng nhập trên điện thoại. Chạm Khác, rồi chạm Thêm vào màn hình chính. Làm theo các bước dành cho điện thoại của bạn. Lần sau, chạm biểu tượng mới trên màn hình chính."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "On Home, tap Clock in when you start work. Tap Clock out when you finish, then confirm. If your company uses the clock, you can see your time on Home.",
+            "vi": "Trên trang chủ, chạm Vào ca khi bắt đầu làm việc. Khi làm xong, chạm Ra ca rồi xác nhận. Nếu công ty dùng chấm công, bạn có thể xem giờ làm trên trang chủ."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Use the five icons at the bottom: Home, Payslips, Leave, Requests (or Approvals if you are a manager), and More. Tap Show amounts to see your pay.",
+            "vi": "Dùng năm biểu tượng ở dưới cùng: Trang chủ, Phiếu lương, Nghỉ phép, Yêu cầu (hoặc Phê duyệt nếu bạn là quản lý) và Khác. Chạm Hiện số tiền để xem tiền lương."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "If alerts are available, tap the bell, then Turn on. Allow alerts when your phone asks. On iPhone, add the app to your home screen first.",
+            "vi": "Nếu có thông báo, chạm biểu tượng chuông rồi chạm Bật. Cho phép thông báo khi điện thoại hỏi. Trên iPhone, hãy đưa ứng dụng lên màn hình chính trước."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "If you have no signal, the app can save your clock time on this phone if you have opened Home before. Open the app with signal within 24 hours to send it. Wait until you see that it was sent. HR can see that it was sent late.",
+            "vi": "Nếu mất sóng, ứng dụng có thể lưu giờ chấm công trên điện thoại này nếu bạn đã mở trang chủ trước đó. Hãy mở ứng dụng khi có sóng trong vòng 24 giờ để gửi. Chờ đến khi thấy giờ chấm công đã được gửi. Nhân sự có thể thấy giờ đó được gửi muộn."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
+            "en": "Home, Payslips, More and Alerts on the employee pages.",
+            "vi": "Trang chủ, Phiếu lương, Khác và Thông báo trên các trang nhân viên."
+          },
+          "capability": "any",
+          "kind": "source",
+          "live_fallback": "",
+          "steps": []
+        }
+      ],
+      "dynamic": "none",
+      "key": "employeephone",
+      "label": {
+        "en": "Use the employee pages on your phone",
+        "vi": "Dùng các trang nhân viên trên điện thoại"
+      },
+      "library_search": [
+        "phone",
+        "home screen",
+        "alert",
+        "điện thoại",
+        "màn hình chính",
+        "thông báo",
+        "ponsel",
+        "layar utama",
+        "notifikasi"
+      ],
+      "offer": true,
+      "phrases": [
+        "employee pages on your phone",
+        "add employee app to home screen",
+        "clock in or out without signal",
+        "employee phone alerts",
+        "chấm công khi mất sóng",
+        "ứng dụng nhân viên trên điện thoại",
+        "đưa ứng dụng lên màn hình chính",
+        "Use the employee pages on your phone",
+        "Dùng các trang nhân viên trên điện thoại"
+      ],
+      "practice_key": "",
+      "screens": "employees",
+      "show_me": [],
+      "simpler": "",
+      "try": "",
+      "watch": ""
+    },
+    {
+      "blocks": [
+        {
+          "body": {
             "en": "People › <b>Probation</b>. Colleagues are asked, the manager decides, HR and leadership review, then the outcome is shared.",
             "vi": "Con người › <b>Thử việc</b>. Đồng nghiệp được hỏi, quản lý quyết định, nhân sự và lãnh đạo xem xét, rồi kết quả được thông báo."
           },
@@ -7778,7 +8189,7 @@
             {
               "anchor": "pr-verdict",
               "text": {
-                "en": "Decide: Confirm them, Extend the trial, or Do not confirm",
+                "en": "Decide: Confirm them, Extend probation, or Do not confirm",
                 "vi": "Quyết định: Xác nhận chính thức, Kéo dài thử việc, hoặc Không xác nhận"
               }
             }
@@ -7786,7 +8197,7 @@
         },
         {
           "body": {
-            "en": "A trial that ends with nobody deciding becomes a yes by default.",
+            "en": "A probation period that ends with nobody deciding becomes a yes by default.",
             "vi": "Thử việc kết thúc mà không ai quyết định sẽ mặc nhiên thành đồng ý."
           },
           "capability": "any",
@@ -7815,7 +8226,7 @@
       "phrases": [
         "confirm after probation",
         "end of probation",
-        "trial ends",
+        "probation ends",
         "extend probation",
         "xac nhan sau thu viec",
         "hết thử việc",
@@ -10991,8 +11402,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Sign in on your phone. Tap More, then Put on home screen. Follow the steps for your phone. Next time, tap the new icon on your home screen.",
-            "vi": "Đăng nhập trên điện thoại. Chạm Khác, rồi chạm Thêm vào màn hình chính. Làm theo các bước dành cho điện thoại của bạn. Lần sau, chạm biểu tượng mới trên màn hình chính."
+            "en": "Use <b>Add Ticket</b> in the Helpdesk menu. You can send up to 4 pictures with a new ticket.",
+            "vi": "Dùng <b>Thêm yêu cầu</b> trong trình đơn Helpdesk. Bạn có thể gửi tối đa 4 ảnh với một yêu cầu mới."
           },
           "capability": "any",
           "kind": "p",
@@ -11000,49 +11411,72 @@
           "steps": []
         },
         {
+          "body": "",
+          "capability": "any",
+          "kind": "steps",
+          "live_fallback": "",
+          "steps": [
+            {
+              "anchor": "helpdesk-menu",
+              "text": {
+                "en": "Open the screen with the problem. Press Helpdesk, then Add Ticket",
+                "vi": "Mở màn hình đang gặp vấn đề. Bấm Helpdesk, rồi Thêm yêu cầu"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Write what you tried and what happened",
+                "vi": "Viết bạn đã làm gì và điều gì đã xảy ra"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Take screenshot or Upload image, or paste a picture",
+                "vi": "Bấm Chụp màn hình hoặc Tải ảnh lên, hoặc dán một ảnh"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Black out an area. Drag over what you do not want to share, then press Done",
+                "vi": "Bấm Bôi đen một vùng. Kéo qua những gì bạn không muốn chia sẻ, rồi bấm Xong"
+              }
+            },
+            {
+              "anchor": "",
+              "text": {
+                "en": "Press Create ticket",
+                "vi": "Bấm Tạo yêu cầu"
+              }
+            }
+          ]
+        },
+        {
           "body": {
-            "en": "On Home, tap Clock in when you start work. Tap Clock out when you finish, then confirm. If your company uses the clock, you can see your time on Home.",
-            "vi": "Trên trang chủ, chạm Vào ca khi bắt đầu làm việc. Khi làm xong, chạm Ra ca rồi xác nhận. Nếu công ty dùng chấm công, bạn có thể xem giờ làm trên trang chủ."
+            "en": "Hoa sends a picture of a payslip. The bank account number is on it. She blacks out the number first, so support sees the payslip without it.",
+            "vi": "Hoa gửi ảnh một phiếu lương. Trên ảnh có số tài khoản ngân hàng. Hoa bôi đen số đó trước, nên đội hỗ trợ thấy phiếu lương mà không thấy số tài khoản."
           },
           "capability": "any",
-          "kind": "p",
+          "kind": "eg",
           "live_fallback": "",
           "steps": []
         },
         {
           "body": {
-            "en": "Use the five icons at the bottom: Home, Payslips, Leave, Requests (or Approvals if you are a manager), and More. Tap Show amounts to see your pay.",
-            "vi": "Dùng năm biểu tượng ở dưới cùng: Trang chủ, Phiếu lương, Nghỉ phép, Yêu cầu (hoặc Phê duyệt nếu bạn là quản lý) và Khác. Chạm Hiện số tiền để xem tiền lương."
+            "en": "A ticket from PayAI Desk is already filled in. You can press Remove on What PayAI Desk found, or Put back to add it again. Leave it in if you can. It helps support.",
+            "vi": "Yêu cầu gửi từ PayAI Desk đã được điền sẵn. Bạn có thể bấm Bỏ ở phần PayAI Desk đã tìm thấy gì, hoặc Thêm lại để đưa vào lại. Nếu được, hãy giữ phần này. Nó giúp đội hỗ trợ."
           },
           "capability": "any",
-          "kind": "p",
+          "kind": "ok",
           "live_fallback": "",
           "steps": []
         },
         {
           "body": {
-            "en": "If alerts are available, tap the bell, then Turn on. Allow alerts when your phone asks. On iPhone, add the app to your home screen first.",
-            "vi": "Nếu có thông báo, chạm biểu tượng chuông rồi chạm Bật. Cho phép thông báo khi điện thoại hỏi. Trên iPhone, hãy đưa ứng dụng lên màn hình chính trước."
-          },
-          "capability": "any",
-          "kind": "p",
-          "live_fallback": "",
-          "steps": []
-        },
-        {
-          "body": {
-            "en": "If you have no signal, the app can save your clock time on this phone if you have opened Home before. Open the app with signal within 24 hours to send it. Wait until you see that it was sent. HR can see that it was sent late.",
-            "vi": "Nếu mất sóng, ứng dụng có thể lưu giờ chấm công trên điện thoại này nếu bạn đã mở trang chủ trước đó. Hãy mở ứng dụng khi có sóng trong vòng 24 giờ để gửi. Chờ đến khi thấy giờ chấm công đã được gửi. Nhân sự có thể thấy giờ đó được gửi muộn."
-          },
-          "capability": "any",
-          "kind": "p",
-          "live_fallback": "",
-          "steps": []
-        },
-        {
-          "body": {
-            "en": "Home, Payslips, More and Alerts on the employee pages.",
-            "vi": "Trang chủ, Phiếu lương, Khác và Thông báo trên các trang nhân viên."
+            "en": "The Helpdesk menu and its Add Ticket form.",
+            "vi": "Trình đơn Helpdesk và biểu mẫu Thêm yêu cầu."
           },
           "capability": "any",
           "kind": "source",
@@ -11051,37 +11485,39 @@
         }
       ],
       "dynamic": "none",
-      "key": "employeephone",
+      "key": "sendticket",
       "label": {
-        "en": "Use the employee pages on your phone",
-        "vi": "Dùng các trang nhân viên trên điện thoại"
+        "en": "How do I send a ticket with pictures?",
+        "vi": "Làm sao để gửi yêu cầu hỗ trợ kèm ảnh?"
       },
-      "library_search": [
-        "phone",
-        "home screen",
-        "alert",
-        "điện thoại",
-        "màn hình chính",
-        "thông báo",
-        "ponsel",
-        "layar utama",
-        "notifikasi"
-      ],
       "offer": true,
       "phrases": [
-        "employee pages on your phone",
-        "add employee app to home screen",
-        "clock in or out without signal",
-        "employee phone alerts",
-        "chấm công khi mất sóng",
-        "ứng dụng nhân viên trên điện thoại",
-        "đưa ứng dụng lên màn hình chính",
-        "Use the employee pages on your phone",
-        "Dùng các trang nhân viên trên điện thoại"
+        "send a ticket",
+        "add a ticket",
+        "add ticket",
+        "create a ticket",
+        "how do i raise a ticket",
+        "contact support",
+        "report a problem",
+        "black out an area",
+        "hide something in a picture",
+        "blur a picture",
+        "gửi yêu cầu hỗ trợ",
+        "gui yeu cau ho tro",
+        "tạo yêu cầu hỗ trợ",
+        "liên hệ hỗ trợ",
+        "lien he ho tro",
+        "báo lỗi",
+        "bôi đen một vùng",
+        "boi den mot vung",
+        "How do I send a ticket with pictures?",
+        "Làm sao để gửi yêu cầu hỗ trợ kèm ảnh?"
       ],
       "practice_key": "",
-      "screens": "employees",
-      "show_me": [],
+      "screens": "approvals,wftimeoff,hub_home,hub_workforce",
+      "show_me": [
+        "helpdesk-menu"
+      ],
       "simpler": "",
       "try": "",
       "watch": ""
@@ -16796,7 +17232,7 @@
         {
           "act": "click",
           "affects": {
-            "en": "The currency, the trial period, the contract letter and the papers follow the country, and the Pay scheme box shows the pay scheme that will pay this person.",
+            "en": "The currency, the probation period, the contract letter and the papers follow the country, and the Pay scheme box shows the pay scheme that will pay this person.",
             "vi": "Tiền tệ, thời gian thử việc, thư hợp đồng và giấy tờ đi theo quốc gia, và ô Chương trình lương cho thấy chương trình lương sẽ trả lương cho người này."
           },
           "anchor": "rep-newemp-team",
@@ -21030,20 +21466,20 @@
         "watch"
       ],
       "name": {
-        "en": "End a trial with a decision",
+        "en": "Decide the outcome of probation",
         "vi": "Kết thúc thử việc bằng một quyết định"
       },
       "phrases": [
-        "end a trial",
+        "end probation",
         "probation",
-        "trial period",
+        "probation period",
         "kết thúc thử việc",
         "hết thử việc",
         "đánh giá thử việc",
         "ket thuc thu viec",
         "het thu viec",
         "danh gia thu viec",
-        "End a trial with a decision",
+        "Decide the outcome of probation",
         "Kết thúc thử việc bằng một quyết định"
       ],
       "retired": false,
@@ -21054,7 +21490,7 @@
         {
           "act": "observe",
           "affects": {
-            "en": "A trial counted under Ending within a week needs a decision before its end date.",
+            "en": "A probation period listed under Ending within a week needs a decision before its end date.",
             "vi": "Đợt thử việc nằm trong Kết thúc trong vòng một tuần cần có quyết định trước ngày kết thúc."
           },
           "anchor": "pr-numbers",
@@ -21066,11 +21502,11 @@
             "vi": "Con người › Thử việc"
           },
           "look": {
-            "en": "The numbers at the top: In a trial period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
+            "en": "The numbers at the top: In a probation period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
             "vi": "Các con số ở trên cùng: Đang thử việc, Đánh giá đang chạy, Đang chờ quyết định, Câu trả lời quá hạn và Kết thúc trong vòng một tuần."
           },
           "means": {
-            "en": "Each number counts trials in that state. Ending within a week is the one that cannot wait.",
+            "en": "Each number counts probation periods in that state. Ending within a week is the one that cannot wait.",
             "vi": "Mỗi con số đếm các đợt thử việc ở tình trạng đó. Kết thúc trong vòng một tuần là mục không thể chờ."
           },
           "modes": [
@@ -21124,7 +21560,7 @@
         {
           "act": "observe",
           "affects": {
-            "en": "The decision is Confirm them, Extend the trial or Do not confirm, recorded after the required approvals. With nobody on a trial, the board says so here.",
+            "en": "The decision is Confirm them, Extend probation or Do not confirm, recorded after the required approvals. With nobody on probation, the board says so here.",
             "vi": "Quyết định là Xác nhận chính thức, Kéo dài thử việc hoặc Không xác nhận, được ghi nhận sau các phê duyệt cần thiết. Khi không ai đang thử việc, bảng nói điều đó tại đây."
           },
           "anchor": "pr-list",
@@ -21155,7 +21591,7 @@
         }
       ],
       "tagline": {
-        "en": "Every trial running, colleagues' answers, and the decision before the end date.",
+        "en": "Every open probation review, colleagues' answers, and the decision before the end date.",
         "vi": "Mọi đợt thử việc đang chạy, câu trả lời của đồng nghiệp, và quyết định trước ngày kết thúc."
       }
     },
@@ -21342,14 +21778,14 @@
         {
           "act": "observe",
           "affects": {
-            "en": "Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.",
-            "vi": "Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý."
+            "en": "Pick the right clock-in and clock-out on the row and press Save times. If you work in HR or payroll, a fix to someone else's day applies at once and the row leaves the list. A team manager's fix for their team goes to HR, unless it moves the time by less than 15 minutes. A fix to your own day always waits for approval, however small: it goes to your manager, or to HR when you have no manager. The row then says who must approve it, for example Waiting for approval · HR, and the recorded hours stay as they were until then. Your own fixes from the last 10 minutes are listed at the top of the tab, each with Undo.",
+            "vi": "Chọn đúng giờ vào và giờ ra ngay trên dòng rồi bấm Lưu giờ. Nếu bạn làm nhân sự hoặc tiền lương, bản sửa cho ngày của người khác có hiệu lực ngay và dòng đó rời khỏi danh sách. Bản sửa của quản lý nhóm cho người trong nhóm sẽ được gửi cho nhân sự duyệt, trừ khi nó chỉ dời giờ chưa tới 15 phút. Bản sửa cho ngày của chính bạn luôn phải chờ duyệt, dù nhỏ đến đâu: nó được gửi cho quản lý của bạn, hoặc cho nhân sự nếu bạn không có quản lý. Khi đó dòng ghi rõ ai cần duyệt, ví dụ Đang chờ duyệt · Nhân sự, và giờ đã ghi nhận giữ nguyên cho đến lúc ấy. Các bản sửa của bạn trong 10 phút qua được liệt kê ở đầu tab, mỗi bản có nút Hoàn tác."
           },
           "anchor": "wf-time",
           "body": "",
           "eg": {
-            "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 and Giang punches in at 08:40. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card, so you press File correction on his row and ask for 08:00 to 17:00. When the correction is approved, the number goes down to 1.",
-            "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 và Giang chấm vào lúc 08:40. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ, nên bạn bấm nút \"Chỉnh sửa tập tin\" (gửi đề nghị chỉnh sửa) trên dòng của Dũng và xin 08:00 đến 17:00. Khi đề nghị được duyệt, con số giảm xuống 1."
+            "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 AM and Giang punches in at 08:40 AM. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card. On his row you press Use shift times, which fills 08:00 AM and 05:00 PM, pick Forgot to clock and press Save times. If you work in HR, the row leaves and the number goes down to 1 straight away. If you are his manager, the row says Waiting for approval · HR until someone in HR approves it.",
+            "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 AM và Giang chấm vào lúc 08:40 AM. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ. Trên dòng của Dũng, bạn bấm Dùng giờ của ca để điền 08:00 AM và 05:00 PM, chọn Quên chấm công rồi bấm Lưu giờ. Nếu bạn làm nhân sự, dòng đó rời đi và con số giảm xuống 1 ngay. Nếu bạn là quản lý của Dũng, dòng ghi Đang chờ duyệt · Nhân sự cho đến khi nhân sự duyệt."
           },
           "field": "wftime.exceptions",
           "guard": false,
@@ -21363,8 +21799,8 @@
             "vi": "Tab Ngoại lệ, bên cạnh Dòng thời gian, Bảng giờ làm, Nhập và Máy chấm công."
           },
           "means": {
-            "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 to 17:00. A punch is a tap on the time clock when someone arrives or leaves.",
-            "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 đến 17:00. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
+            "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 AM to 05:00 PM. A punch is a tap on the time clock when someone arrives or leaves.",
+            "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 AM đến 05:00 PM. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
           },
           "modes": [
             "watch"
@@ -23816,17 +24252,17 @@
           }
         },
         {
+          "key": "askdesk",
+          "label": {
+            "en": "How do I ask PayAI about one record?",
+            "vi": "Làm sao để hỏi PayAI về một hồ sơ?"
+          }
+        },
+        {
           "key": "stuckwaiting",
           "label": {
             "en": "Why is my run stuck waiting?",
             "vi": "Vì sao đợt lương của tôi cứ nằm chờ?"
-          }
-        },
-        {
-          "key": "howmanyslips",
-          "label": {
-            "en": "How many payslips should I read?",
-            "vi": "Tôi nên đọc bao nhiêu phiếu lương?"
           }
         }
       ]
@@ -25316,7 +25752,7 @@
     {
       "action_tags": "pb_probation_board",
       "blurb": {
-        "en": "Probation: every trial that is running, colleagues' views, and the decision each one needs.",
+        "en": "Probation: every open probation review, colleagues' views, and the decision each one needs.",
         "vi": "Thử việc: mọi đợt thử việc đang chạy, ý kiến đồng nghiệp, và quyết định mỗi đợt cần."
       },
       "hub": null,
@@ -26697,7 +27133,7 @@
           },
           "probation": {
             "line": {
-              "en": "Trial periods: when each one ends and who has to decide.",
+              "en": "Probation periods: when each one ends and who has to decide.",
               "vi": "Thời gian thử việc: khi nào kết thúc và ai phải quyết định."
             },
             "name": {
@@ -27854,8 +28290,8 @@
           },
           "company": {
             "line": {
-              "en": "Your company, AI providers and Group (and Companies & Tenants, for platform administrators).",
-              "vi": "Công ty của bạn, Nhà cung cấp AI và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng)."
+              "en": "Your company, AI providers (PayAI Desk is turned on here) and Group (and Companies & Tenants, for platform administrators).",
+              "vi": "Công ty của bạn, Nhà cung cấp AI (nơi bật PayAI Desk) và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng)."
             },
             "name": {
               "en": "Company",
@@ -32527,12 +32963,12 @@
         {
           "duration_min": 7,
           "goal": {
-            "en": "Read the Probation board, gather colleagues' views in time, and make one of the three decisions before the trial ends.",
+            "en": "Read the Probation board, gather colleagues' views in time, and make one of the three decisions before the probation ends.",
             "vi": "Đọc bảng Thử việc, thu thập ý kiến đồng nghiệp kịp lúc, và đưa ra một trong ba quyết định trước khi thử việc kết thúc."
           },
           "key": "L19",
           "name": {
-            "en": "End a trial with a decision",
+            "en": "Decide the outcome of probation",
             "vi": "Kết thúc thử việc bằng một quyết định"
           },
           "quizzes": [
@@ -32568,13 +33004,13 @@
                     "vi": "Hãy nghĩ lại một chút. Kéo dài là một quyết định thật với lý do riêng, không phải cách để trì hoãn."
                   },
                   "label": {
-                    "en": "Extend the trial to buy time",
+                    "en": "Extend probation to buy time",
                     "vi": "Kéo dài thử việc để có thêm thời gian"
                   }
                 }
               ],
               "prompt": {
-                "en": "Nam's trial ends on Friday. One colleague has not answered and nobody has decided. What do you do today?",
+                "en": "Nam's probation ends on Friday. One colleague has not answered and nobody has decided. What do you do today?",
                 "vi": "Thử việc của Nam kết thúc vào thứ Sáu. Một đồng nghiệp chưa trả lời và chưa ai quyết định. Hôm nay bạn làm gì?"
               }
             }
@@ -32582,7 +33018,7 @@
           "steps": [
             {
               "affects": {
-                "en": "A trial counted under Ending within a week needs a decision before its end date.",
+                "en": "A probation period listed under Ending within a week needs a decision before its end date.",
                 "vi": "Đợt thử việc nằm trong Kết thúc trong vòng một tuần cần có quyết định trước ngày kết thúc."
               },
               "anchor": "pr-numbers",
@@ -32594,11 +33030,11 @@
               },
               "lines": [],
               "look": {
-                "en": "The numbers at the top: In a trial period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
+                "en": "The numbers at the top: In a probation period, Reviews running, Waiting on a decision, Answers overdue and Ending within a week.",
                 "vi": "Các con số ở trên cùng: Đang thử việc, Đánh giá đang chạy, Đang chờ quyết định, Câu trả lời quá hạn và Kết thúc trong vòng một tuần."
               },
               "means": {
-                "en": "Each number counts trials in that state. Ending within a week is the one that cannot wait.",
+                "en": "Each number counts probation periods in that state. Ending within a week is the one that cannot wait.",
                 "vi": "Mỗi con số đếm các đợt thử việc ở tình trạng đó. Kết thúc trong vòng một tuần là mục không thể chờ."
               },
               "moment_chain": "",
@@ -32606,20 +33042,20 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "Ending within a week, to see only those trials.",
+                "en": "Ending within a week, to see only those probation periods.",
                 "vi": "Kết thúc trong vòng một tuần, để chỉ xem những đợt thử việc đó."
               },
               "screen": "probation",
               "tip": "",
               "title": {
-                "en": "Every trial that is running",
+                "en": "Every open probation review",
                 "vi": "Mọi đợt thử việc đang chạy"
               },
               "visual": "none"
             },
             {
               "affects": {
-                "en": "Nam's trial is at the fourth step, so his outcome is not recorded yet.",
+                "en": "Nam's probation review is at the fourth step, so his outcome is not recorded yet.",
                 "vi": "Đợt thử việc của Nam đang ở bước thứ tư, nên kết quả của anh chưa được ghi nhận."
               },
               "anchor": "pr-steps",
@@ -32643,7 +33079,7 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "A step, to see only the trials at it.",
+                "en": "A step, to see only the probation reviews at that step.",
                 "vi": "Một bước, để chỉ xem các đợt thử việc đang ở bước đó."
               },
               "screen": "probation",
@@ -32672,7 +33108,7 @@
                 "vi": "Năm chặng trên một thẻ: Đồng nghiệp, Phản hồi, Trao đổi, Phê duyệt và Kết quả."
               },
               "means": {
-                "en": "They are the five steps above, so a card and the steps always agree. The date says when the trial ends.",
+                "en": "They are the five steps above, so a card and the steps always agree. The date says when the probation ends.",
                 "vi": "Đó chính là năm bước ở trên, nên thẻ và các bước luôn khớp nhau. Ngày ghi trên thẻ cho biết thử việc kết thúc khi nào."
               },
               "moment_chain": "",
@@ -32680,7 +33116,7 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "A card, to open that trial.",
+                "en": "A card, to open that probation review.",
                 "vi": "Một thẻ, để mở đợt thử việc đó."
               },
               "screen": "probation",
@@ -32741,7 +33177,7 @@
               },
               "lines": [],
               "look": {
-                "en": "The three choices when deciding: Confirm them, Extend the trial and Do not confirm.",
+                "en": "The three choices when deciding: Confirm them, Extend probation and Do not confirm.",
                 "vi": "Ba lựa chọn khi quyết định: Xác nhận chính thức, Kéo dài thử việc và Không xác nhận."
               },
               "means": {
@@ -32755,7 +33191,7 @@
               "screen": "probation",
               "tip": "",
               "title": {
-                "en": "Confirm them, extend the trial, or do not confirm",
+                "en": "Confirm them, extend probation, or do not confirm",
                 "vi": "Xác nhận chính thức, kéo dài thử việc, hoặc không xác nhận"
               },
               "visual": "none"
@@ -32784,15 +33220,15 @@
           "vi": "Quyền mở tab Thử việc trong Con người. Quản lý quyết định trước, rồi nhân sự và lãnh đạo xem xét."
         },
         "what": {
-          "en": "People › Probation. Five steps from Choose peers to Share the outcome, and a card per person with their trial's end date.",
+          "en": "People › Probation. Five steps from Choose peers to Share the outcome, and a card per person with their probation end date.",
           "vi": "Con người › Thử việc. Năm bước từ Chọn đồng nghiệp tới Thông báo kết quả, và mỗi người một thẻ với ngày kết thúc thử việc."
         },
         "when": {
-          "en": "Two weeks before a trial ends, and whenever colleagues' answers are overdue.",
+          "en": "Two weeks before a probation period ends, and whenever colleagues' answers are overdue.",
           "vi": "Hai tuần trước khi thử việc kết thúc, và bất cứ khi nào câu trả lời của đồng nghiệp bị quá hạn."
         },
         "why": {
-          "en": "A trial that ends with no decision becomes a yes by default. The board makes sure somebody decides in time.",
+          "en": "A probation period that ends with no decision becomes a yes by default. The board makes sure somebody decides in time.",
           "vi": "Một đợt thử việc kết thúc mà không có quyết định sẽ mặc nhiên thành đồng ý. Bảng đảm bảo có người quyết định kịp lúc."
         }
       },
@@ -32801,7 +33237,7 @@
         "hr"
       ],
       "search": {
-        "en": "probation, trial ends, confirm after probation, extend the trial",
+        "en": "probation, probation ends, confirm after probation, extend probation",
         "vi": "thử việc, hết thử việc, xác nhận chính thức, kéo dài thử việc"
       },
       "section": "payroll",
@@ -32809,7 +33245,7 @@
       "sidebar_key": "",
       "star": false,
       "summary": {
-        "en": "Every trial that is running: colleagues asked, the manager's view, and one decision — confirm, extend or do not confirm.",
+        "en": "Every open probation review: colleagues asked, the manager's view, and one decision — confirm, extend or do not confirm.",
         "vi": "Mọi đợt thử việc đang chạy: ý kiến đồng nghiệp, nhận xét của quản lý, và một quyết định — xác nhận, kéo dài hoặc không xác nhận."
       }
     },
@@ -34799,8 +35235,8 @@
               "body": "",
               "consequence": "",
               "eg": {
-                "en": "Home shows People paid as 40. Open the guide and look for People paid to see why a second payslip can leave the count at 40.",
-                "vi": "Trang chủ hiện 40 người được trả lương. Bạn mở hướng dẫn và tìm mục Số người được trả lương để xem vì sao có thêm phiếu lương mà số người vẫn có thể là 40."
+                "en": "Home shows People paid as 40. Open the guide, press Fields and find People paid. It says why a second payslip can leave the count at 40.",
+                "vi": "Trang chủ hiện 40 người được trả lương. Bạn mở hướng dẫn, bấm Các trường rồi tìm Số người được trả lương. Ở đó giải thích vì sao có thêm phiếu lương mà số người vẫn có thể là 40."
               },
               "kicker": {
                 "en": "How to get help",
@@ -34812,8 +35248,8 @@
                 "vi": "Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."
               },
               "means": {
-                "en": "The guide explains the screen you opened it from. It can help you read a label or find a lesson about that screen.",
-                "vi": "Hướng dẫn giải thích màn hình bạn vừa mở. Bạn có thể dùng hướng dẫn để hiểu một nhãn hoặc tìm bài học về màn hình đó."
+                "en": "The guide starts with one line about the screen. What you can do here comes next. Press Lesson, Fields or Where this fits to open more.",
+                "vi": "Hướng dẫn bắt đầu bằng một câu về màn hình. Tiếp theo là Bạn làm được gì ở đây. Bấm Bài học, Các trường hoặc Nằm ở đâu để mở thêm."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -37316,7 +37752,7 @@
               "lines": [],
               "look": {
                 "en": "On the validation step, check the figures and read the final button. Its wording depends on the approval route for this batch.",
-                "vi": "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình duyệt áp dụng cho đợt nhập này."
+                "vi": "Ở bước kiểm tra, bạn xem số liệu rồi đọc tên nút cuối cùng. Tên nút phụ thuộc vào quy trình phê duyệt áp dụng cho đợt nhập này."
               },
               "means": {
                 "en": "Some imports can be processed straight away. Others need someone to approve them. When the import is waiting, the result shows that approval is pending.",
@@ -38984,7 +39420,7 @@
               },
               "means": {
                 "en": "The system checks the changes. Pay changes can go for approval when a route is in place. A change waiting for approval still needs a decision.",
-                "vi": "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."
+                "vi": "Hệ thống kiểm tra các thay đổi. Nếu đã thiết lập quy trình phê duyệt, thay đổi về lương có thể được gửi đi duyệt. Thay đổi đang chờ duyệt vẫn cần có người quyết định."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -41058,7 +41494,7 @@
             },
             {
               "affects": {
-                "en": "Paragraphs follow the contract: a fixed term or open-ended, and the trial period only with a trial end date.",
+                "en": "Paragraphs follow the contract: a fixed term or open-ended, and the probation period only with a probation end date.",
                 "vi": "Các đoạn đi theo hợp đồng: có thời hạn hay không xác định thời hạn, và phần thử việc chỉ có khi có ngày kết thúc thử việc."
               },
               "anchor": "dc-paper",
@@ -46571,15 +47007,15 @@
             },
             {
               "affects": {
-                "en": "Sending a correction asks someone to check a change. The recorded hours stay as they were while the request is waiting. Once the correction is approved and applied, the issue drops out of the count if it has been resolved.",
-                "vi": "Gửi yêu cầu điều chỉnh là nhờ người phụ trách kiểm tra thay đổi. Giờ đã ghi nhận vẫn giữ nguyên trong thời gian chờ. Khi yêu cầu được duyệt và áp dụng, trường hợp đó sẽ ra khỏi số đếm nếu vấn đề đã được xử lý."
+                "en": "Pick the right clock-in and clock-out on the row and press Save times. If you work in HR or payroll, a fix to someone else's day applies at once and the row leaves the list. A team manager's fix for their team goes to HR, unless it moves the time by less than 15 minutes. A fix to your own day always waits for approval, however small: it goes to your manager, or to HR when you have no manager. The row then says who must approve it, for example Waiting for approval · HR, and the recorded hours stay as they were until then. Your own fixes from the last 10 minutes are listed at the top of the tab, each with Undo.",
+                "vi": "Chọn đúng giờ vào và giờ ra ngay trên dòng rồi bấm Lưu giờ. Nếu bạn làm nhân sự hoặc tiền lương, bản sửa cho ngày của người khác có hiệu lực ngay và dòng đó rời khỏi danh sách. Bản sửa của quản lý nhóm cho người trong nhóm sẽ được gửi cho nhân sự duyệt, trừ khi nó chỉ dời giờ chưa tới 15 phút. Bản sửa cho ngày của chính bạn luôn phải chờ duyệt, dù nhỏ đến đâu: nó được gửi cho quản lý của bạn, hoặc cho nhân sự nếu bạn không có quản lý. Khi đó dòng ghi rõ ai cần duyệt, ví dụ Đang chờ duyệt · Nhân sự, và giờ đã ghi nhận giữ nguyên cho đến lúc ấy. Các bản sửa của bạn trong 10 phút qua được liệt kê ở đầu tab, mỗi bản có nút Hoàn tác."
               },
               "anchor": "rep-wf-exc",
               "body": "",
               "consequence": "",
               "eg": {
-                "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 and Giang punches in at 08:40. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card, so you press File correction on his row and ask for 08:00 to 17:00. When the correction is approved, the number goes down to 1.",
-                "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 và Giang chấm vào lúc 08:40. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ, nên bạn bấm nút \"Chỉnh sửa tập tin\" (gửi đề nghị chỉnh sửa) trên dòng của Dũng và xin 08:00 đến 17:00. Khi đề nghị được duyệt, con số giảm xuống 1."
+                "en": "In the week of 7 December 2026, Giang's shift on Tuesday starts at 08:00 AM and Giang punches in at 08:40 AM. Dũng has a shift on Thursday and no punch at all. The tab shows 2. Dũng says he forgot his card. On his row you press Use shift times, which fills 08:00 AM and 05:00 PM, pick Forgot to clock and press Save times. If you work in HR, the row leaves and the number goes down to 1 straight away. If you are his manager, the row says Waiting for approval · HR until someone in HR approves it.",
+                "vi": "Trong tuần bắt đầu ngày 7/12/2026, ca làm thứ Ba của Giang bắt đầu lúc 08:00 AM và Giang chấm vào lúc 08:40 AM. Dũng có ca làm thứ Năm nhưng không có lượt chấm nào. Tab hiện số 2. Dũng cho biết anh quên mang thẻ. Trên dòng của Dũng, bạn bấm Dùng giờ của ca để điền 08:00 AM và 05:00 PM, chọn Quên chấm công rồi bấm Lưu giờ. Nếu bạn làm nhân sự, dòng đó rời đi và con số giảm xuống 1 ngay. Nếu bạn là quản lý của Dũng, dòng ghi Đang chờ duyệt · Nhân sự cho đến khi nhân sự duyệt."
               },
               "field": "wftime.exceptions",
               "kicker": {
@@ -46592,8 +47028,8 @@
                 "vi": "Bạn mở Ngoại lệ và đọc tên nhân viên, ngày cùng lý do. Số bên cạnh mục này cho biết trong tuần có bao nhiêu trường hợp cần kiểm tra."
               },
               "means": {
-                "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 to 17:00. A punch is a tap on the time clock when someone arrives or leaves.",
-                "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 đến 17:00. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
+                "en": "An exception is a day that does not look right. The system finds them by putting each person's shift next to their punches. A shift is the planned working time for a day, for example 08:00 AM to 05:00 PM. A punch is a tap on the time clock when someone arrives or leaves.",
+                "vi": "Ngoại lệ là một ngày có điều gì đó không đúng. Hệ thống tìm ra chúng bằng cách đặt ca làm của mỗi người cạnh các lượt chấm của họ. Ca làm là giờ làm đã lên lịch cho một ngày, ví dụ 08:00 AM đến 05:00 PM. Lượt chấm là một lần quẹt máy chấm công khi ai đó đến hoặc về."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -47164,5 +47600,5 @@
       }
     }
   ],
-  "version": "f7ec9630f608"
+  "version": "1c37425e54e1"
 }

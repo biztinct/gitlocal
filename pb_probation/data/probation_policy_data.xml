@@ -26,7 +26,7 @@
         <field name="extension_grace_days">1</field>
         <field name="default_extension_months">1</field>
         <field name="company_id" eval="False"/>
-        <field name="note">The usual trial period for a permanent role in Vietnam.</field>
+        <field name="note">The usual probation period for a permanent role in Vietnam.</field>
     </record>
 
     <record id="policy_in" model="pb.probation.policy">

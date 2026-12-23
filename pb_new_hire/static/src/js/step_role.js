@@ -352,7 +352,7 @@ export class StepRole extends Component {
             return { cls: "is-set", value: _t("%(n)s months, to %(day)s", { n: dec.trial.months, day: fmtDay(dec.trial.ends) }),
                      sub: dec.trial.policy_name || "" };
         }
-        return { cls: "is-set", value: _t("No trial period"), sub: dec.trial_none || "" };
+        return { cls: "is-set", value: _t("No probation period"), sub: dec.trial_none || "" };
     }
     /** P2: the contract letter that will be used for this country. */
     get letterTile() {

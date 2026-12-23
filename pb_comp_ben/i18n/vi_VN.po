@@ -1890,7 +1890,7 @@ msgstr "Mọi người, từ ngày vào làm"
 
 #. module: pb_comp_ben
 #: model:ir.model.fields.selection,name:pb_comp_ben.selection__pb_benefit_plan__auto_cover__probation
-msgid "Everyone, once the trial period is passed"
+msgid "Everyone, once the probation period is passed"
 msgstr "Mọi người, sau khi qua thời gian thử việc"
 
 #. module: pb_comp_ben
@@ -1932,7 +1932,7 @@ msgstr ""
 msgid ""
 "Payobook can put people on this plan by itself: everyone in the plan's "
 "company (and its country, if it has one) from the day they join, or once "
-"their trial period is passed. People who are here already are added with "
+"their probation period is passed. People who are here already are added with "
 "\"Cover everyone who qualifies now\"."
 msgstr ""
 "Payobook có thể tự đưa người vào gói này: mọi người trong công ty của gói "

@@ -337,7 +337,7 @@ class PbContractReview(models.Model):
             ]
         elif decision == 'convert':
             lines = [
-                _('%(who)s is evaluated the same way a trial period is: their '
+                _('%(who)s is evaluated the same way a probation period is: their '
                   'manager names three to five colleagues, each gets a private '
                   'link, and the answers come back together.', who=who),
                 _('If the evaluation is passed, a NEW contract with NO end '

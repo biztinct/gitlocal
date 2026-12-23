@@ -17,9 +17,10 @@ P5 (probation) reads the same two fields.
 import logging
 from datetime import date
 
-from odoo import api, fields, models, _
+from odoo import SUPERUSER_ID, api, fields, models, _
+from odoo.exceptions import AccessError, ValidationError
 
-from .onboarding_common import initials
+from .onboarding_common import hr_partner_domain, initials, is_hr_partner
 
 _logger = logging.getLogger(__name__)
 
@@ -46,9 +47,14 @@ class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
     # ------------------------------------------------------- the two people
+    pb_hr_partner = fields.Boolean(
+        string='List this employee as an HR business partner',
+        help='HR can select this person as a contact for other employees. '
+             'This does not give them any extra access. Turning it off keeps existing assignments.',
+        groups='hr.group_hr_user,base.group_system', copy=False, tracking=True)
     hrbp_user_id = fields.Many2one(
         'res.users', string='HR business partner', tracking=True, index=True,
-        ondelete='set null',
+        ondelete='set null', domain=hr_partner_domain,
         help='The person in HR who looks after this employee. Filled in '
              'automatically from the HR partner rules when someone joins.')
     buddy_id = fields.Many2one(
@@ -75,6 +81,35 @@ class HrEmployee(models.Model):
         compute='_compute_profile_complete', string='Record complete (%)')
     profile_missing = fields.Char(
         compute='_compute_profile_complete', string='Still missing')
+
+    @api.constrains('pb_hr_partner')
+    def _check_partner_designation(self):
+        # Constraints run elevated. Check the original actor, not the sudo flag.
+        if not (self.env.uid == SUPERUSER_ID or self.env.user.has_group('hr.group_hr_manager')
+                or self.env.user.has_group('base.group_system')):
+            raise AccessError(_('Only an HR manager or administrator can change the HR partner list.'))
+        for employee in self.filtered('pb_hr_partner'):
+            user = employee.sudo().user_id
+            if not (employee.active and user.active and not user.share
+                    and employee.company_id in user.company_ids):
+                raise ValidationError(_('Link this employee to an active staff login for this company first.'))
+
+    def write(self, vals):
+        # The designation belongs to this login in this company. Never transfer it.
+        if 'user_id' in vals or 'company_id' in vals:
+            for employee in self.sudo().filtered('pb_hr_partner'):
+                if (vals.get('user_id', employee.user_id.id) != employee.user_id.id or
+                        vals.get('company_id', employee.company_id.id) != employee.company_id.id):
+                    raise ValidationError(_('Remove this employee from the HR partner list before changing their login or company.'))
+        return super().write(vals)
+
+    @api.constrains('hrbp_user_id')
+    def _check_hr_partner_choice(self):
+        if self.env.uid == SUPERUSER_ID:
+            return  # System imports can retain historical assignments.
+        for employee in self.filtered('hrbp_user_id'):
+            if not is_hr_partner(employee.hrbp_user_id, employee.company_id):
+                raise ValidationError(_('Choose a listed HR business partner for this company.'))
 
     # ------------------------------------------------------------- computes
     @api.depends('buddy_for_ids')

@@ -165,7 +165,7 @@
         <!-- Trial periods -->
         <section t-if="probation" class="pbmt-sec" id="probation" aria-labelledby="pbmt-prob-h">
           <div class="pbmt-sec-head">
-            <h2 class="pbmt-sec-h" id="pbmt-prob-h">Trial periods ending</h2>
+            <h2 class="pbmt-sec-h" id="pbmt-prob-h">Probation periods ending</h2>
             <p class="pbmt-sec-note">Give your decision before the date: confirm, extend, or end.</p>
           </div>
           <ul class="pbmt-list">

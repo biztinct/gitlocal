@@ -143,6 +143,10 @@
 
               <div class="pbdy-more" t-if="state.open[r.key]">
                 <div>
+                  <a t-if="r.can_manage_day" class="pbim-btn outline mb-2" target="_blank" rel="noopener"
+                     t-attf-href="/my/team/attendance?person={{r.id}}&amp;date={{r.date}}&amp;shifts=1">
+                    <t t-out="ic('clock', 14)"/> <t t-if="r.shift">Manage shift</t><t t-else="">Assign shift</t> ↗
+                  </a>
                   <h4>Clock records</h4>
                   <p class="pbdy-muted" t-if="!r.events.length">No clock records on this day.</p>
                   <div class="pbdy-punch" t-foreach="r.events" t-as="e" t-key="e.key" t-att-class="{ 'is-unused': !e.used }">

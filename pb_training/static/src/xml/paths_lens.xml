@@ -312,7 +312,7 @@
             </t>
             <label class="pbpt-f pbpt-f--wide pbpt-check">
               <input type="checkbox" t-att-checked="state.form.counts_for_probation" t-on-change="(ev) => this.setField('counts_for_probation', ev, 'bool')"/>
-              <span>Their trial period waits for every course on it</span>
+              <span>All courses are required to pass probation</span>
             </label>
           </div>
           <div class="pbpt-drawer-foot">

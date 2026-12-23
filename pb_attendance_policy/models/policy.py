@@ -11,6 +11,7 @@ from odoo.addons.pb_attendance_flow.models.hr_attendance import PB_ATT_CORRECTIO
 from odoo.addons.pb_clock.models import clock_code
 from odoo.addons.pb_hr_workforce.models.attendance_weekentry import OT_COLORS
 from ..engine import calculate
+from ..work_rules_engine import interval_hours
 
 _SWEEP_SIZE = 200  # routine checks per rolling 15 minutes, shared across cron retries
 _STATE_TOKEN = object()
@@ -235,6 +236,8 @@ class Roster(models.Model):
                     ('Payable normal (hours)', round(data.get('normal_hours', 0), 4)),
                     ('Payable overtime (hours)', round(data.get('overtime_hours', 0), 4)),
                     ('Night premium overlap (hours)', round(data.get('night_hours', 0), 4))]
+            if data.get('leave_start'):
+                rows.insert(2, ('Approved time off until', datetime.fromisoformat(data['leave_start']).strftime('%H:%M')))
             r.pb_calculation_summary = Markup('<table class="table table-sm">%s</table>') % Markup('').join(
                 Markup('<tr><th>%s</th><td>%s</td></tr>') % (escape(k), escape(v)) for k, v in rows)
 
@@ -312,6 +315,197 @@ class Roster(models.Model):
     def _policy_breaks(self, rule, start):
         return [(start+timedelta(hours=o), start+timedelta(hours=o+h)) for o, h in rule._break_offsets()]
 
+    # ------------------------------------------------- part-day leave (V3-D)
+    def _pb_leave_clock(self, leave, period=None):
+        """(from, to) of a leave on the clock of this shift.
+
+        The leave form holds clock times (or a half day of the work calendar).
+        They are read in the attendance rules' zone, the zone pay reads every
+        clock time in (`attendance_zone`): the zone saved on the person may
+        only be where a browser signed in, and the leave record stored its
+        moments with that one. The leave form cannot hold 24:00, so 23:59
+        means the next midnight, and 00:01 the midnight before."""
+        zone = pytz.timezone(self.pb_policy_id.tz)
+        if period:
+            first = last = self.date
+            low, high = leave._get_hour_from_to(first, last, period)
+        else:
+            first, last = leave.request_date_from, leave.request_date_to
+            low, high = leave.request_hour_from, leave.request_hour_to
+            if not low or not high:
+                # the leave record's own reading of an empty time
+                start, stop = leave._get_hour_from_to(first, last)
+                low, high = low or start, high or stop
+
+        def at(day, hour):
+            minutes = round(hour * 60)
+            if minutes >= 24 * 60 - 1:
+                day, minutes = day + timedelta(days=1), 0
+            elif minutes <= 1:
+                minutes = 0
+            return zone.localize(datetime.combine(day, time(minutes // 60, minutes % 60)))
+        return at(first, low), at(last, high)
+
+    def _pb_whole_day_leave(self, leave):
+        """Does this request cover the whole of this shift? Hours are read on
+        the shift's clock; every other kind as `_pb_leave_covers` does."""
+        self.ensure_one()
+        if not leave.request_unit_hours or not self.pb_policy_id:
+            return self._pb_leave_covers(leave, self)
+        low, high = self._pb_leave_clock(leave)
+        return low <= pytz.utc.localize(self.start_datetime) and high >= pytz.utc.localize(self.end_datetime)
+
+    def _pb_part_day_leaves(self):
+        """Approved leave over PART of this day. Leave over the whole day is a
+        clash with clock records and never changes the calculation; waiting
+        leave changes nothing until it is approved. Leave is not counted on a
+        public holiday, in pay or here: a worked holiday stays as it is, also
+        when its overtime is decided and it cannot be calculated again."""
+        self.ensure_one()
+        leaves = self.env['hr.leave'].sudo().search([
+            ('employee_id', '=', self.employee_id.id), ('state', '=', 'validate'),
+            ('request_date_from', '<=', self.date), ('request_date_to', '>=', self.date)])
+        leaves = leaves.filtered(lambda leave: not self._pb_whole_day_leave(leave))
+        if leaves and self.date in self.env['pb.clock.payroll'].sudo()._holidays(
+                self.employee_id.sudo(), self.date, self.date).get(self.employee_id.id, ()):
+            return leaves.browse()
+        return leaves
+
+    def _pb_leave_span(self, leave):
+        """(from, to) of a part-day leave on this day, on the shift's clock."""
+        if leave.request_unit_hours:
+            return self._pb_leave_clock(leave)
+        morning = self.date == leave.request_date_to and leave.request_date_to_period == 'am'
+        return self._pb_leave_clock(leave, 'morning' if morning else 'afternoon')
+
+    def _pb_worked_normal(self):
+        """(start, end of the normal hours, breaks) of this shift."""
+        zone = pytz.timezone(self.pb_policy_id.tz)
+        start = pytz.utc.localize(self.start_datetime).astimezone(zone)
+        end = pytz.utc.localize(self.end_datetime).astimezone(zone)
+        rule = self.pb_policy_id.shift_ids.filtered(lambda r: r.template_id == self.shift_template_id)[:1]
+        if not rule:
+            return start, end, []
+        # An automatic match stretches the end to the last clock-out, so the
+        # end of the normal hours is the one that counts.
+        return start, min(end, start+timedelta(hours=rule.normal_end_offset)), self._policy_breaks(rule, start)
+
+    def _pb_leave_problem(self, leave):
+        """Why part-day leave on these worked shifts of one day cannot be paid
+        without a person looking at it, as a blocker code; None when it can.
+
+        * `leave_hours`: the leave module counted no hours, or fewer than the
+          leave lasts without the breaks in it (2 minutes are allowed), so part
+          of it is outside the work calendar;
+        * `leave_outside`: the leave does not touch any of the shifts."""
+        shifts = [(row._pb_leave_span(leave), row._pb_worked_normal()) for row in self]
+        if leave.request_unit_hours:
+            counted = leave.number_of_hours or 0.0
+            due = min((interval_hours(low, high, breaks) for (low, high), (_start, _end, breaks) in shifts), default=0.0)
+            if counted <= 0 or counted < due - 2 / 60 - 1e-6:
+                return 'leave_hours'
+        if not any(low < end and high > start for (low, high), (start, end, _breaks) in shifts):
+            return 'leave_outside'
+        return None
+
+    def _pb_leave_windows(self, leaves, start, boundary, end, breaks):
+        """[(from, to)] of the part-day leaves that overlap this shift.
+
+        A half day is first the morning or the afternoon of the work calendar:
+        one that does not overlap the shift is not leave from this shift. On a
+        day shift with one clear break it is then cut where the approved
+        afternoon is cut, at the end of that break."""
+        windows = []
+        for leave in leaves:
+            low, high = self._pb_leave_span(leave)
+            if not leave.request_unit_hours:
+                morning = self.date == leave.request_date_to and leave.request_date_to_period == 'am'
+                if low >= end or high <= start:
+                    continue
+                middle = self._afternoon_start(start, boundary, breaks)
+                if morning:
+                    low, high = min(low, start), middle or high
+                elif middle:
+                    low, high = middle, end
+            if low < end and high > max(low, start):
+                windows.append((low, high))
+        return windows
+
+    def _pb_leave_start_now(self):
+        """The `leave_start` a calculation would save today, or None."""
+        self.ensure_one()
+        rule = self.pb_policy_id.shift_ids.filtered(lambda r: r.template_id == self.shift_template_id)
+        if len(rule) != 1:
+            return None
+        zone = pytz.timezone(self.pb_policy_id.tz)
+        start = pytz.utc.localize(self.start_datetime).astimezone(zone)
+        end = pytz.utc.localize(self.end_datetime).astimezone(zone)
+        boundary = start+timedelta(hours=rule.normal_end_offset)
+        breaks = self._policy_breaks(rule, start)
+        windows = self._pb_leave_windows(self._pb_part_day_leaves(), start, boundary, end, breaks)
+        if self._approved_afternoon():
+            start = self._afternoon_start(start, boundary, breaks) or start
+        leave_end = self._pb_leave_end(start, end, windows, breaks)
+        return leave_end.isoformat() if leave_end > start else None
+
+    def _pb_day_used(self, proof):
+        """The part of a day that work has used up: paid hours, hours taken
+        off, and working hours missed by coming in late. Leave may only pay
+        what is left, so it never gives back a late deduction or late time."""
+        self.ensure_one()
+        rule = self.env['pb.attendance.policy.shift'].sudo().browse(proof.get('shift_rule_id') or 0).exists()
+        if not rule or rule.normal_hours <= 0:
+            return 1.0
+        start = pytz.utc.localize(self.start_datetime).astimezone(pytz.timezone(self.pb_policy_id.tz))
+        due = max([start] + [datetime.fromisoformat(proof[k]) for k in ('afternoon_start', 'leave_start') if proof.get(k)])
+        first = min(datetime.fromisoformat(proof['first']), start+timedelta(hours=rule.normal_end_offset))
+        late = max(0., interval_hours(due, first, self._policy_breaks(rule, start)) - float(proof.get('grace_hours') or 0.0))
+        # a rest-day or holiday shift is paid as overtime
+        paid = proof.get('normal_hours') if (proof.get('day_kind') or 'weekday') == 'weekday' else proof.get('overtime_hours')
+        return (float(paid or 0.0) + float(proof.get('penalty_hours') or 0.0) + late) / rule.normal_hours
+
+    @staticmethod
+    def _pb_leave_end(start, end, windows, breaks):
+        """When the leave over the start of the shift is over; `start` itself
+        when no leave sits there. A break that follows straight on is not
+        working time either: leave until 11:30 before a break until 12:30
+        means the person is due at 12:30."""
+        due = start
+        while True:
+            later = max([high for low, high in windows if low <= due < high], default=due)
+            if later > start:
+                later = max([high for low, high in breaks if low <= later < high], default=later)
+            if later <= due:
+                return min(due, end)
+            due = later
+
+    @staticmethod
+    def _pb_counted_from(start, leave_end, first):
+        """The start the calculation uses. Coming in before the leave is over is
+        not late, and that time is worked time: count from the clock-in, never
+        from before the shift."""
+        return min(leave_end, max(start, first))
+
+    def _pb_day_closed(self):
+        try:
+            self._assert_unfrozen()
+        except UserError:
+            return True
+        return False
+
+    def _pb_leave_changed(self):
+        """A day whose times come from an applied correction is not calculated
+        again by the routine check. Leave decided afterwards must still reach
+        it: the corrected times are kept, only the leave is read again."""
+        if not (self.pb_corrected_in and self.pb_corrected_out and self.pb_attendance_id) or self._pb_day_closed():
+            return False
+        if self.env['hr.attendance.correction'].sudo().search_count([
+                ('employee_id', '=', self.employee_id.id), ('date', '=', self.date),
+                ('state', 'not in', ['approved', 'refused'])], limit=1):
+            return False
+        saved = self.pb_attendance_id._pb_policy_values()
+        return self._pb_leave_start_now() != saved.get('leave_start')
+
     def _policy_calculate(self):
         self.ensure_one()
         policy = self.pb_policy_id
@@ -376,6 +570,15 @@ class Roster(models.Model):
                 b = midnight + timedelta(hours=policy.night_end, days=1 if policy.night_end < policy.night_start else 0)
                 night_intervals.append((zone.localize(a, is_dst=None), zone.localize(b, is_dst=None)))
         boundary = start+timedelta(hours=rule.normal_end_offset)
+        # Approved leave over the start of the shift: lateness counts from the
+        # end of the leave. `_pb_policy_valid` hands in the saved time for a
+        # closed day, sealed so no caller can choose it.
+        sealed = self.env.context.get('_pb_saved_leave_start')
+        if isinstance(sealed, tuple) and sealed[0] is _CALC_TOKEN:
+            windows, leave_end = [], datetime.fromisoformat(sealed[1]) if sealed[1] else None
+        else:
+            leaves = self._pb_part_day_leaves()
+            windows, leave_end = self._pb_leave_windows(leaves, start, boundary, end, breaks), None
         afternoon = self._approved_afternoon()
         if afternoon:
             resume = self._afternoon_start(start, boundary, breaks)
@@ -384,7 +587,15 @@ class Roster(models.Model):
             if points and min(points) < resume-timedelta(hours=before):
                 return {'error': 'Check the morning punch against the approved afternoon.'}
             start = resume
-        result = calculate(points, start, boundary, end, breaks, bands, category, self.pb_day_kind, night_intervals)
+        # With an approved afternoon as well, the later of the two starts wins.
+        leave_end = leave_end or self._pb_leave_end(start, end, windows, breaks)
+        counted = self._pb_counted_from(start, leave_end, min(points)) if points and leave_end > start else start
+        if counted >= boundary:
+            result = {'error': _('Approved time off covers all the normal hours of this shift. Check the clock times.')}
+        else:
+            result = calculate(points, counted, boundary, end, breaks, bands, category, self.pb_day_kind, night_intervals)
+        if leave_end > start:
+            result['leave_start'] = leave_end.isoformat()
         if afternoon:
             result['afternoon_start'] = start.isoformat()
         result.update(policy_id=policy.id, shift_rule_id=rule.id, roster_id=self.id, employee_id=self.employee_id.id,
@@ -421,7 +632,7 @@ class Roster(models.Model):
         sanctioned = self.env.context.get(PB_ATT_CORRECTION_CTX) is _CORR_TOKEN
         if sanctioned:
             self._assert_unfrozen()
-        if guard and not sanctioned:
+        if guard and not sanctioned and not self._pb_leave_changed():
             return False
         result = self._policy_calculate()
         if result.get('error'):
@@ -659,6 +870,11 @@ class Attendance(models.Model):
             return False
         live = r._policy_calculate()
         saved = self._pb_policy_values()
+        # Leave decided after the week or day was closed leaves the closed
+        # result and its stamp as they were. The clock pay figures stop on that
+        # day instead (`leave_closed`) until it is reopened and updated.
+        if live.get('leave_start') != saved.get('leave_start') and r._pb_day_closed():
+            live = r.with_context(_pb_saved_leave_start=(_CALC_TOKEN, saved.get('leave_start')))._policy_calculate()
         for d in (live, saved):
             d.pop('source_event_ids', None)
             d.pop('source_punch_ids', None)
