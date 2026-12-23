@@ -31,3 +31,33 @@ Open:
   (no draft pay scheme; several rule sets; no company route) — covered by tests only.
 - The guided screens show only before go-live (existing rule).
 - Owner decisions: see the orchestrator's report of 23 December.
+
+## Stage 1b — owner decisions of 23 December 2026 (brief: CLIENTSETUP_GUIDED_S1B_HANDOVER.md)
+
+Owner agreed: (1) the administrator may switch on "Use approval paths" from the draft with a tick;
+(2) payday keeps its save rule and is asked only after pay set-up has started; (3) server clone
+check now, release only on the owner's word.
+
+| Task | Who | Model, effort | When (Sydney, 23 Dec) | Checked how | Sent back |
+|---|---|---|---|---|---|
+| B1 + B2 build | Codex (resumed Task 1 session) | gpt-6.3-astra, high | 12:17–12:28 | Opus 5.6 high checker; local suite | Round 1: shared kind changes a neighbour not on paths (must-fix), payday turned "Later" after scheme activation, check examples, workbook, created path left by undo, 2 test errors. Round 2: undo left a shared kind's approval setting changed, neighbour on paths without a main row, sign-off with only deferred checks, removed payday question |
+| Browser walk 3 | Claude | Sonnet, medium | 13:28–13:35 | Chrome, local copy cs_g1 | No undo when the company had no leave route; untitled card; stale "What the client said" → Codex |
+| Undo check | Claude | Opus 5.6, medium | 13:53 | code read | Undo while leave sent since the save is waiting → orchestrator fix (refuse undo, one string, one test) |
+| Browser walk 4 | Claude | Sonnet, medium | 13:50–13:56 | Chrome, local copy cs_g1 | none: tick, save, read back, undo, save, undo, save all pass |
+| Orchestrator fixes | Orchestrator | — | | two tests activate the scheme under the SCHEME_APPLY context; undo refusal above | — |
+
+Results on the final code, rebased on origin/19.1 1c0ab17cc (commit 84ba23e89 + this log):
+- Local, fresh copy: pb_client_setup + biz_approval_workflow 269 tests, 0 failed, 0 errors.
+- pb_leave_setup full suite (stage 1 code; the module is unchanged in 1b): 157 tests, the same two
+  failures as on the base commit (TestPortalHttp.test_p4_the_page, TestStarters.test_r2_nothing_on_install).
+- Server clone (claude_clone from p0clone, 23 Dec 02:49–02:55 UTC): upgrade of pb_client_setup,
+  pb_leave_setup, biz_approval_workflow clean in 2 min 5 s, 0 ERROR/CRITICAL lines in all four logs,
+  versions 19.0.11.1.0 / 19.0.1.9.1 / 19.0.1.15.2, backend and frontend bundles build, four packs
+  load, the extracted engine helpers accept all 65 published routes. Clone removed by hand (the
+  cleanup tool refused because of an older registry record; registry left untouched).
+
+Not done: signed-in browser walk on the server clone (no test login there); true 390 px width;
+Vietnamese and Indonesian screens opened in a browser. Payday and lateness saves seen in tests only.
+Notes kept from the checks (not fixed): the HR lead role filled by the switch-on stays after undo;
+client's own words are hidden when any already-set part of the answer changes; Leave set-up's own
+preview wording ("Nobody notices a difference") is shown unchanged in the tick.
