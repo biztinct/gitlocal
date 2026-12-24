@@ -1,6 +1,5 @@
 """Translate reviewed form answers to the same operations the settings screens use."""
 from contextlib import contextmanager
-from copy import deepcopy
 from datetime import date
 import math
 
@@ -411,7 +410,17 @@ class ShiftPolicy(Workforce):
             changes['rates'] = {'night': int(row['3'].strip().removesuffix('%'))}
         return changes
 
+    def first_rule_issue(self):
+        if 'pb.workforce.setup' not in self.env:
+            return self.env._('Workforce setup is not available.')
+        if self.studio.rules()['state'] == 'new':
+            return self.env._('Confirm the late-arrival answer first.')
+        return False
+
     def _save(self, payload):
+        reason = self.first_rule_issue()
+        if reason:
+            raise UserError(reason)
         changes = self._changes(payload['rows'])
         state = self.studio.rules()['state']
         if state in ('draft', 'revision'):
@@ -423,44 +432,6 @@ class ShiftPolicy(Workforce):
         if result['problems']:
             raise UserError(self.env._('Check the missing shift or arrival details in Workforce.'))
         return [self.env.company.id]
-
-
-class Overtime(SettingAdapter):
-    ref = 'work_overtime/work_rules'
-    review = True
-
-    @property
-    def label(self):
-        return self.env._('Settings › Overtime rules')
-
-    def _save(self, payload):
-        service = self.env['pb.work.rules']
-        current = service.load_settings()
-        values = deepcopy(current['values'])
-        dates = set()
-        updated = set()
-        for row in payload['rows']:
-            group_name = row.get('0', '').strip().casefold()
-            matches = [g for g in values['groups'] if group_name in (g['name'].casefold(), g['key'].casefold())
-                       or not group_name and len(values['groups']) == 1]
-            if len(matches) != 1 or matches[0]['key'] in updated:
-                raise UserError(self.env._('Choose one existing staff group per row.'))
-            group = matches[0]
-            updated.add(group['key'])
-            mode = row.get('1', '').strip().casefold()
-            if mode in ('blocks', 'full blocks', 'complete blocks', 'trọn khối', 'blok penuh'):
-                group.update(method='blocks', block=int(row.get('2') or 0), grace=int(row.get('3') or 0))
-            elif mode in ('exact', 'exact minutes', 'từng phút', 'menit tepat'):
-                group.update(method='exact', grace=0)
-            else:
-                raise UserError(self.env._('Choose exact minutes or full blocks.'))
-            dates.add(date.fromisoformat(row.get('4') or '').isoformat())
-        if len(dates) != 1 or current['id'] and (
-                current['state'] == 'draft' or current['date_from'] > min(dates)):
-            raise UserError(self.env._('Use one start date and finish any existing overtime draft first.'))
-        result = service.save_settings(current['company_id'], current['revision'],
-            {'name': current['name'], 'date_from': dates.pop(), 'values': values}, activate=True)
-        return [result['id']]
 
 
 class Ceilings(SettingAdapter):
@@ -488,66 +459,6 @@ class Ceilings(SettingAdapter):
             raise UserError(self.env._('Enter the maximum hours for at least one period.'))
         self.env['pb.settings'].ot_ceiling_save(changes)
         return self.env.company.ids
-
-
-class DatedAttendance(Overtime):
-    needs_date = True
-
-    def preview(self, payload):
-        text = super().preview(payload)
-        if payload.get('start'):
-            return self.env._('%(text)s · From %(day)s', text=text, day=payload['start'])
-        return text
-
-    def validate(self, payload):
-        try:
-            date.fromisoformat(payload.get('start') or '')
-        except (ValueError, TypeError):
-            return [self.env._('Choose Edit and enter the day this rule starts.')]
-        return super().validate(payload)
-
-    def _save(self, payload):
-        service = self.env['pb.work.rules']
-        current = service.load_settings()
-        if current['id'] and (current['state'] == 'draft' or current['date_from'] > payload['start']):
-            raise UserError(self.env._('Check the existing dates and drafts in Overtime rules first.'))
-        values = deepcopy(current['values'])
-        if self.key == 'AT-02':
-            values['absence'] = {'absence': 'unpaid', 'check': 'review'}[payload['choice']]
-        elif self.key == 'AT-04':
-            values['holiday_base_when_worked'] = {'yes': True, 'no': False}[payload['choice']]
-        elif self.key == 'AT-01':
-            if len(payload['rows']) != 1:
-                raise UserError(self.env._('This rule applies to every shift. Enter one row for the whole company.'))
-            row = payload['rows'][0]
-            names = [part.strip() for part in row.get('0', '').split(',')]
-            if names[0].casefold() in ('roster', 'rota', 'lịch làm việc', 'jadwal') and len(names) == 1:
-                values['shift_choice'] = 'roster'
-            else:
-                ids = []
-                for name in names:
-                    shifts = self.env['hr.shift.template'].search([
-                        ('company_id', '=', self.env.company.id), ('name', '=', name)], limit=2)
-                    if len(shifts) != 1 or shifts.id in ids:
-                        raise UserError(self.env._('Check each shift name against the saved shifts.'))
-                    ids.append(shifts.id)
-                values.update(shift_choice='auto', match_templates=ids,
-                              match_minutes=int(row['1']), tie_minutes=int(row['2']))
-        elif self.key == 'WF-14':
-            if len(values['groups']) != 1 or len(payload['rows']) != 1:
-                raise UserError(self.env._('Choose one existing staff group per row.'))
-            row = payload['rows'][0]
-            how = row.get('1', '').strip().casefold()
-            late = row.get('2', '').strip().casefold()
-            modes = {'all': 'all', 'all time': 'all', 'excess': 'above', 'tất cả': 'all', 'phần vượt': 'above',
-                     'semua': 'all', 'kelebihan': 'above'}
-            if how not in modes or late not in ('yes', 'no', 'có', 'không', 'ya', 'tidak'):
-                raise UserError(self.env._('Choose all time or excess, then say yes or no for late arrivals.'))
-            values['groups'][0].update(minimum=int(row['0']), minimum_mode=modes[how],
-                                        allow_late=late in ('yes', 'có', 'ya'))
-        result = service.save_settings(current['company_id'], current['revision'],
-            {'name': current['name'], 'date_from': payload['start'], 'values': values}, activate=True)
-        return [result['id']]
 
 
 class Payday(SettingAdapter):
@@ -925,14 +836,13 @@ MORE = {
 
 
 ADAPTERS = {
-    'WF-12': Ceilings, 'WF-14': DatedAttendance, 'AT-01': DatedAttendance,
-    'AT-02': DatedAttendance, 'AT-04': DatedAttendance,
+    'WF-12': Ceilings,
     'WF-06': ShiftPolicy, 'WF-09': ShiftPolicy, 'WF-10': ShiftPolicy, 'WF-11': ShiftPolicy,
     'WF-04': People, 'WF-08': People, 'WF-30': WorkforceMenu,
     'CO-01': Company, 'CO-02': Company, 'CO-03': Company, 'CO-04': Company,
     'WS-19': Access, 'CO-05': Section, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
     'WF-02': Weeks, 'WF-05': Holidays,
-    'WF-15': Overtime, 'PY-03': Payday,
+    'PY-03': Payday,
 }
 
 

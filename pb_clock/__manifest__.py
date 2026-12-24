@@ -54,7 +54,7 @@ the later one gives back exactly what the earlier one left. An undo that
 would leave another file's or machine's punch counted on a record that is
 gone is refused, naming the person and the day.
 """,
-    'version': '19.0.1.7.2',
+    'version': '19.0.1.7.3',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -22,6 +22,8 @@ _logger = logging.getLogger(__name__)
 
 _OFFICER = 'hr_attendance.group_hr_attendance_officer'
 _MANAGER = 'hr_attendance.group_hr_attendance_manager'
+SPAN_HOURS = (8, 36)
+DOUBLE_TAP_MINUTES = (0, 30)
 _RECENT_PAGE = 200
 _QUIET_AFTER = timedelta(hours=2)
 _BACKFILL_MIN = 200     # waiting punches on one machine before "Receiving history" shows
@@ -752,9 +754,9 @@ class PbClockLens(models.AbstractModel):
             tap = int(double_tap_min)
         except (TypeError, ValueError):
             return {'error': _("Use numbers for the hours and the minutes.")}
-        if not 8 <= span <= 36:
+        if not SPAN_HOURS[0] <= span <= SPAN_HOURS[1]:
             return {'error': _("The longest work day must be between 8 and 36 hours.")}
-        if not 0 <= tap <= 30:
+        if not DOUBLE_TAP_MINUTES[0] <= tap <= DOUBLE_TAP_MINUTES[1]:
             return {'error': _("The double-tap window must be between 0 and 30 minutes.")}
         vals = {'pb_clock_max_span_h': span, 'pb_clock_double_tap_min': tap,
                 'pb_clock_trust_direction': bool(trust_direction)}

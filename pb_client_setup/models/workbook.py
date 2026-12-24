@@ -71,6 +71,8 @@ class Excel(models.Model):
         return {}
 
     def _sheet_hint(self, q):
+        if q.adapter_key == 'overtime_rules':
+            return self.env._('Use the overtime page in Answers. Leave this cell blank.')
         if q.shape == 'choice':
             return ' / '.join(opt['label'] for opt in q._choices())
         if q.shape == 'file':
@@ -140,7 +142,8 @@ class Excel(models.Model):
         clean = pack.from_answer if pack else q._clean_answer
         if q.shape == 'choice':
             options = {item['label'].casefold(): item['key'] for item in q._choices()}
-            return clean({'choice': options.get(text.casefold())})
+            key = options.get(text.casefold())
+            return pack.sheet_choice(key) if pack else clean({'choice': key})
         if q.shape == 'words':
             return q._clean_answer({'words': text})
         columns = self._sheet_columns(q)

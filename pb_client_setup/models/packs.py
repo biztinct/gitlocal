@@ -123,6 +123,9 @@ class Pack(SettingAdapter):
     def confirmation(self, payload, company):
         return []
 
+    def undo_confirmation(self, snapshot, company):
+        return self.confirmation(snapshot['value'], company)
+
     def review_link(self, company, payload):
         return self.link()
 
@@ -175,6 +178,9 @@ class Pack(SettingAdapter):
 
     def added_bands(self, raw, value, previous=None):
         return {}
+
+    def sheet_choice(self, key):
+        return self.from_answer({'choice': key})
 
     def sheet_choices(self):
         return []
@@ -615,6 +621,11 @@ class WorkforcePack(Pack):
         return (super().can_open(company, payload) and self.studio._can_read()
                 and self._has_access(self.env['hr.shift.template'], 'read'))
 
+    def review_access(self, company):
+        if self.model in self.env and not self.can_open(company):
+            return _('You need Attendance manager access to change Workforce settings.')
+        return False
+
     def save_access(self, company, payload, undo=False):
         if not self.can_open(company, payload) or not self.studio._can_edit():
             return _('You need Attendance manager access to change Workforce settings.')
@@ -906,14 +917,105 @@ class Shifts(WorkforcePack):
         return _text(lines)
 
 
-class Late(WorkforcePack):
-    name = 'late'
+class TimeChecks:
+    confirmations = ()
+
+    def _checked(self, result):
+        if isinstance(result, dict) and result.get('error'):
+            message = str(result['error'])
+            if '_' in message or 'odoo' in message.lower() or 'Traceback' in message:
+                message = _('Check the settings and try again.')
+            raise UserError(message)
+        return result
+
+    def _check_confirmations(self, value):
+        # Recount on both save and undo. Bulk saves never carry ticks.
+        for warning in self.confirmation(value, self.env.company):
+            if warning['code'] not in self.confirmations:
+                raise UserError(warning['message'])
+
+    def _save_reviewed(self, value, snapshot):
+        self._check_confirmations(value)
+        return self._save(value)
+
+
+class RuleSetPack(TimeChecks, WorkforcePack):
     step = 'rules'
-    fields = ('mode', 'groups')
+    starts_rules = False
+
+    @property
+    def studio(self):
+        return self.env[self.model].with_context(allowed_company_ids=self.env.company.ids)
 
     @property
     def label(self):
         return _('Workforce › Settings › Workforce setup › Late and overtime rules')
+
+    def blocked(self, company, payload=None):
+        reason = super().blocked(company)
+        if reason:
+            return reason
+        state = self.studio._rules_state()[0]
+        if state == 'new' and not self.starts_rules:
+            return _('Confirm the late-arrival answer first.')
+        if state == 'new' and not self.studio._rule_shifts()[1]:
+            return self._blocked_at(_('A working week with at least one shift is needed.'))
+        if state == 'advanced':
+            return self._blocked_at(_('This company uses more than one set of rules.'))
+        if state in ('draft', 'revision'):
+            return self._blocked_at(_('Finish the current draft before confirming new rules.'))
+        return False
+
+    def can_open(self, company, payload=None):
+        return (super().can_open(company, payload)
+                and self._has_access(self.env['pb.attendance.policy'], 'read'))
+
+    def save_access(self, company, payload, undo=False):
+        reason = super().save_access(company, payload, undo)
+        if reason:
+            return reason
+        state, policy, active = self.studio._rules_state()
+        models = ('pb.attendance.policy', 'pb.attendance.policy.shift')
+        if (not all(self._has_access(self.env[model], 'read', 'create', 'write') for model in models)
+                or not self._has_access(self.env['pb.attendance.policy.band'], 'read', 'create', 'write', 'unlink')
+                or (active and not self._has_access(active, 'read', 'write'))
+                or not self._has_access(self.env['hr.shift.planning'], 'read', 'write')):
+            return _('You need Attendance manager access to save these rules.')
+        return False
+
+    def not_set_yet(self, company):
+        return self.model in self.env and self.studio._rules_state()[0] == 'new'
+
+    def confirmation(self, payload, company):
+        people = self.studio.rules()['people']
+        ticks = []
+        if people['total']:
+            message = (_('This applies to one person from today.') if people['total'] == 1 else
+                       _('This applies to %s people from today.', people['total']))
+            ticks.append(dict(code='people', message=message))
+        if people['no_group']:
+            message = (_('One person without a group will be treated as Worker.') if people['no_group'] == 1 else
+                       _('%s people without a group will be treated as Worker.', people['no_group']))
+            ticks.append(dict(code='worker', message=message))
+        return ticks
+
+    def _save(self, payload):
+        if self.studio._rules_state()[0] == 'active':
+            self._checked(self.studio.change_rules())
+        self._checked(self.studio.save_rules(self._changes(payload)))
+        result = self._checked(self.studio.confirm_rules())
+        if result['problems']:
+            self._checked({'error': result['problems'][0]})
+        return [self.env.company.id]
+
+
+class Late(RuleSetPack):
+    name = 'late'
+    starts_rules = True
+    fields = ('mode', 'groups')
+
+    def _changes(self, payload):
+        return {'late': self._groups(payload)}
 
     def choices(self, company):
         from odoo.addons.pb_workforce_setup.models import rules
@@ -1083,39 +1185,6 @@ class Late(WorkforcePack):
             return {k: self._none() for k in self.choices(self.env.company)['groups'] if k != 'all'}
         return payload['groups']
 
-    def blocked(self, company, payload=None):
-        reason = super().blocked(company)
-        if reason:
-            return reason
-        state = self.studio._rules_state()[0]
-        if state == 'new' and not self.studio._rule_shifts()[1]:
-            return self._blocked_at(_('A working week with at least one shift is needed.'))
-        if state == 'advanced':
-            return self._blocked_at(_('This company uses more than one set of rules.'))
-        if state in ('draft', 'revision'):
-            return self._blocked_at(_('Finish the current draft before confirming new rules.'))
-        return False
-
-    def can_open(self, company, payload=None):
-        return (super().can_open(company, payload)
-                and self._has_access(self.env['pb.attendance.policy'], 'read'))
-
-    def save_access(self, company, payload, undo=False):
-        reason = super().save_access(company, payload, undo)
-        if reason:
-            return reason
-        state, policy, active = self.studio._rules_state()
-        models = ('pb.attendance.policy', 'pb.attendance.policy.shift')
-        if (not all(self._has_access(self.env[model], 'read', 'create', 'write') for model in models)
-                or not self._has_access(self.env['pb.attendance.policy.band'], 'read', 'create', 'write', 'unlink')
-                or (active and not self._has_access(active, 'read', 'write'))
-                or not self._has_access(self.env['hr.shift.planning'], 'read', 'write')):
-            return _('You need Attendance manager access to save late-arrival rules.')
-        return False
-
-    def not_set_yet(self, company):
-        return self.model in self.env and self.studio._rules_state()[0] == 'new'
-
     def unreadable(self, company, payload):
         if self.not_set_yet(company) and not self.blocked(company, payload):
             return [('', _('No late-arrival rules have been set yet.'))]
@@ -1164,15 +1233,6 @@ class Late(WorkforcePack):
             return self.clean({'mode': 'bands', 'groups': groups})
         except UserError:
             return None
-
-    def _save(self, payload):
-        if self.studio._rules_state()[0] == 'active':
-            self.studio.change_rules()
-        self.studio.save_rules({'late': self._groups(payload)})
-        result = self.studio.confirm_rules()
-        if result['problems']:
-            raise UserError(result['problems'][0])
-        return [self.env.company.id]
 
     def lines(self, payload, company, added=None):
         if payload['mode'] == 'none':

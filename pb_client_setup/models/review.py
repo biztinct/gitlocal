@@ -1,4 +1,5 @@
 """The administrator reviews a snapshot of the answers that still belong to this plan."""
+from contextlib import contextmanager
 import hashlib
 import json
 import logging
@@ -9,9 +10,9 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_datetime
 
-from .packs import Pack, _text
+from .packs import Pack, RuleSetPack, TimeChecks, _text
 from .question_editor import APPROVERS, LATE
-from .setting_adapters import adapter_for
+from .setting_adapters import ShiftPolicy, adapter_for
 
 _logger = logging.getLogger(__name__)
 
@@ -86,9 +87,8 @@ class Review(models.Model):
             'CO-05': self.env._('Branding'), 'WF-01': self.env._('Shifts'),
             'WF-02': self.env._('Working weeks'), 'WF-04': self.env._('Who works what'),
             'WF-05': self.env._('Holidays'), 'WF-07': self.env._('Late rules'),
-            'WF-12': self.env._('Overtime limits'), 'WF-14': self.env._('Minimum overtime'),
-            'AT-01': self.env._('Matching clock times'), 'AT-02': self.env._('Missing clock times'),
-            'AT-04': self.env._('Holiday pay'), 'WF-08': self.env._('Late rules by person'), 'WF-15': self.env._('Overtime'),
+            'WF-12': self.env._('Overtime limits'), 'WF-13': self.env._('Overtime rules'),
+            'WF-08': self.env._('Late rules by person'),
             'WF-24': self.env._('Self-service'), 'WF-30': self.env._('Workforce menu'),
             'LV-01': self.env._('Leave by country'), 'LV-02': self.env._('Kinds of leave'),
             'PY-02': self.env._('Pay day'), 'AT-05': self.env._('Hours for pay'),
@@ -321,6 +321,10 @@ class Review(models.Model):
             if requirement.reviewed:
                 row['after_lines'] = (pack.lines(requirement.reviewed, company)
                                       + pack.extra_lines(company, requirement.reviewed, snapshot))
+                if isinstance(pack, TimeChecks):
+                    # Use the prior snapshot for undo notes, even after the rates
+                    # now match or the very first version has become active.
+                    row['summary'] = display(row['after_lines'])
             row['read_back'] = row['after_lines'] if requirement.reviewed and snapshot else []
         elif info['already'] and not info['blocked'] and row['kind'] == 'draft':
             row.update(kind='updated', text=self.env._('Already set this way'),
@@ -336,7 +340,7 @@ class Review(models.Model):
                     if key == 'after_lines':
                         row['change_notes'] = notes
         if row['can_undo']:
-            row['confirmations'] = pack.confirmation(snapshot['value'], company)
+            row['confirmations'] = pack.undo_confirmation(snapshot, company)
         elif row['kind'] == 'draft' and not row['blocked']:
             row['confirmations'] = pack.confirmation(payload, company)
 
@@ -554,8 +558,8 @@ class Review(models.Model):
                     break
                 # This review grants read access to the selected company's examples.
                 # The owning services validate the inputs and do not save anything.
-                # Approval Matrix checks the signed-in reviewer's rights itself.
-                if pack.name != 'approval_route':
+                # Approval Matrix and time settings use the signed-in reviewer's rights.
+                if pack.name != 'approval_route' and not isinstance(pack, TimeChecks):
                     pack = adapter_for(self.sudo().env, answer.question_id)
                 controls = pack.example_fields(row['value'], self.env.company)
                 if 'search' in inputs:
@@ -594,7 +598,14 @@ class Review(models.Model):
                     lines, key=lambda line: priority.get(line[1].question_id.bank_key, 0)):
                 if row['id'] not in ready:
                     continue
+                if isinstance(adapter, RuleSetPack) and not adapter.starts_rules:
+                    # A preceding late-arrival save may have activated the rules.
+                    # Recheck access, blockers and ticks against that policy.
+                    row = dict(row, confirmations=[])
+                    self._pack_review(row, answer, requirement, adapter)
                 reason = row.get('blocked') or '\n'.join(w['message'] for w in row.get('confirmations', []))
+                if not reason and isinstance(adapter, ShiftPolicy):
+                    reason = adapter.first_rule_issue()
                 if reason:
                     skipped_reasons[row['id']] = reason
                 else:
@@ -698,10 +709,22 @@ class Review(models.Model):
         requirement.write(changes)
         return requirement
 
+    @contextmanager
+    def _setting_savepoint(self, adapter):
+        try:
+            with self.env.cr.savepoint():
+                yield
+        except Exception:
+            # A read-back can cache a parameter from inside the rolled-back
+            # savepoint. The record cache reset does not clear this registry cache.
+            if getattr(adapter, 'name', None) == 'self_service_time':
+                self.env.registry.clear_cache('stable')
+            raise
+
     @api.model
     def _apply_answer(self, answer, requirement, adapter):
         try:
-            with self.env.cr.savepoint():
+            with self._setting_savepoint(adapter):
                 if isinstance(adapter, Pack):
                     self._apply_pack(answer, requirement, adapter)
                     return
@@ -795,7 +818,7 @@ class Review(models.Model):
         reason = pack.save_access(company, before, undo=True)
         if reason:
             raise UserError(reason)
-        with self.env.cr.savepoint():
+        with self._setting_savepoint(pack):
             pack.restore_snapshot(company, saved, requirement.records, snapshot)
             self.env['pb.settings.source'].sudo().create({
                 'company_id': company.id, 'step_ref': pack.ref, 'origin': 'manual',

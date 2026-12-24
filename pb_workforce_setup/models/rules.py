@@ -45,6 +45,9 @@ from .setup import COLOUR_NAME, DEFAULT_COLOUR
 
 GROUPS = ('worker', 'manager')
 RATE_TYPES = (('normal', 'weekday'), ('rest_day', 'weekend'), ('holiday', 'holiday'), ('night', 'night'))
+CLOCK_HOURS = (0, 6)
+NIGHT_EXTRA = (0, 500)
+OVERTIME_PERCENT = (100, 1000)
 DEFAULT_RATES = {'normal': 150, 'rest_day': 200, 'holiday': 300, 'night': 30}
 DEFAULT_LATE = {
     'worker': [{'from': 1, 'to': 9, 'hours': 0.0}, {'from': 10, 'to': 29, 'hours': 0.5},
@@ -348,12 +351,27 @@ class WorkforceSetupRules(models.AbstractModel):
                 continue
             value = self._int(rates.get(key), -1)
             if key == 'night':
-                if not 0 <= value <= 500:
+                if not NIGHT_EXTRA[0] <= value <= NIGHT_EXTRA[1]:
                     raise UserError(_("Night work extra is a percentage from 0 to 500."))
-            elif not 100 <= value <= 1000:
+            elif not OVERTIME_PERCENT[0] <= value <= OVERTIME_PERCENT[1]:
                 raise UserError(_("An overtime rate is a percentage from 100 to 1000."))
             out[key] = value
         return out
+
+    @api.model
+    def _rate_targets(self, kind):
+        """Company rows the screen would update and whether it would create one."""
+        company = self.env.company.sudo()
+        Config = self.env['hr.overtime.config']
+        countries = [company.country_id, False] if company.country_id else [False]
+        own, need_row = Config.browse(), False
+        for country in countries:
+            picked = Config.sudo()._pb_pick(kind, country, company)
+            if picked and picked.company_id == company:
+                own |= Config.browse(picked.id)
+            else:
+                need_row = True
+        return own, need_row
 
     @api.model
     def _write_rates(self, rates):
@@ -373,18 +391,11 @@ class WorkforceSetupRules(models.AbstractModel):
         Config = self.env['hr.overtime.config']          # as the caller (manager ACL)
         labels = {'normal': _("Overtime"), 'rest_day': _("Rest-day overtime"),
                   'holiday': _("Public holiday overtime"), 'night': _("Night work extra")}
-        countries = [company.country_id, False] if company.country_id else [False]
         for key, kind in RATE_TYPES:
             if key not in rates:
                 continue
             multiplier = (100 + rates[key]) / 100.0 if key == 'night' else rates[key] / 100.0
-            own, need_row = Config.browse(), False
-            for country in countries:
-                picked = Config.sudo()._pb_pick(kind, country, company)
-                if picked and picked.company_id == company:
-                    own |= Config.browse(picked.id)
-                else:
-                    need_row = True
+            own, need_row = self._rate_targets(kind)
             for row in own:
                 if abs((row.rate_multiplier or 0.0) - multiplier) > 1e-9:
                     row.write({'rate_multiplier': multiplier})
@@ -595,7 +606,7 @@ class WorkforceSetupRules(models.AbstractModel):
                         value = float(vals['clock'][key])
                     except (TypeError, ValueError):
                         value = -1
-                    if not 0 <= value <= 6:
+                    if not CLOCK_HOURS[0] <= value <= CLOCK_HOURS[1]:
                         raise UserError(_("Clock-ins and clock-outs are counted up to 6 hours before or after a shift."))
                     write[field] = value
         write = {k: v for k, v in write.items() if policy[k] != v}

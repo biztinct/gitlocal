@@ -509,19 +509,14 @@ class TestDocument(TransactionCase):
         self.admin.change_plan('include_question', q.id, True)
         self.assertEqual(self.client._answer_for(q.id)[-1], row)
 
-    def test_one_detail_blocks_incomplete_configuration(self):
-        q = self.env.ref('pb_client_setup.q_wf_15')
-        row = {'0': 'Standard', '1': 'Full blocks', '4': '2027-01-01'}
-        self.assertEqual(q._next_detail({'rows': [row]})['field'], '2')
-        row['2'] = '30'
-        self.assertEqual(q._next_detail({'rows': [row]})['field'], '3')
-        answer = self.client._save_answer(q.id, 0, 'save', {'rows': [row]})
-        review = self.admin.review_settings()
-        with self.assertRaises(UserError):
-            self.admin.change_review(review['token'], 'accept', answer.id)
-        row['3'] = '0'
-        self.assertFalse(q._next_detail({'rows': [row]}))
-        self.assertFalse(q._next_detail({'rows': [{'1': 'Exact minutes', '4': '2027-01-01'}]}))
+    def test_old_overtime_rows_are_history_only(self):
+        question = self.env.ref('pb_client_setup.q_wf_15')
+        self.assertEqual(question.retired_into, self.env.ref('pb_client_setup.q_wf_13'))
+        value = {'rows': [{'0': 'Standard', '1': 'Full blocks', '4': '2027-01-01'}]}
+        self.assertIn('Full blocks', question._summary(value))
+        with self.assertRaises(AccessError):
+            self.client._save_answer(question.id, 0, 'save', value)
+        self.assertNotIn(question, self.plan._question_scope(self.main))
 
     def test_guided_clarification_to_draft_or_todo(self):
         q = self.env.ref('pb_client_setup.q_py_02')

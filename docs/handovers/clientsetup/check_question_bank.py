@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from render_question_bank import GUIDE, HISTORY_ONLY, PROTOTYPE, questions, render, update_prototype
+from render_question_bank import GUIDE, HISTORY_ONLY, OVERTIME_HISTORY, PROTOTYPE, questions, render, update_prototype
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -110,8 +110,24 @@ class QuestionBankCoverage(unittest.TestCase):
         self.assertIn("AP-66", keys)
         self.assertEqual(keys - history, set(re.findall(r'<article id="(A[PR]-[0-9]+)"', GUIDE.read_text())))
 
+    def test_time_questions(self):
+        records = ElementTree.parse(ROOT / "pb_client_setup/data/questions.xml")
+        for topic, key, name, example, detail in questions(BANK):
+            if key in ("WF-12", "WF-13", "WF-20", "WF-23"):
+                record = records.find(f"record[@id='q_{key.lower().replace('-', '_')}']")
+                self.assertEqual([name, example, detail],
+                                 [record.findtext(f"field[@name='{k}']") for k in ("name", "example", "detail")])
+        self.assertEqual(records.find("record[@id='q_op_14']/field[@name='retired_into']").get("ref"), "q_wf_23")
+        self.assertNotIn('<article id="OP-14"', GUIDE.read_text())
+
+        for key in OVERTIME_HISTORY:
+            record = records.find(f"record[@id='q_{key.lower().replace('-', '_')}']")
+            self.assertEqual(record.find("field[@name='retired_into']").get("ref"), "q_wf_13")
+            self.assertNotIn(f'<article id="{key}"', GUIDE.read_text())
+        self.assertIn('<article id="WF-13"', GUIDE.read_text())
+
     def test_known_limits(self):
-        overtime = next(row for row in QUESTIONS if row[0].strip() == "WF-15")
+        overtime = next(row for row in QUESTIONS if row[0].strip() == "WF-13")
         self.assertIn("pb.work.rules.save_settings", overtime[3])
         self.assertIn("administrator reviews", overtime[3])
         for key in ("CO-06", "EX-04", "PE-01"):

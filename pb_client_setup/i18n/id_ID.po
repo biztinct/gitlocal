@@ -3443,12 +3443,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_12
-msgid ""
-"Give the number of hours, the period it covers and who the limit applies to."
-" Mention who handles an exception."
-msgstr ""
-"Berikan jumlah jam, periode yang dicakup, dan siapa yang dikenai batas itu. "
-"Sebutkan siapa yang menangani pengecualian."
+msgid "Hours above the limit are paid as bonus hours. They are not stopped. Enter zero for no limit."
+msgstr "Jam di atas batas tetap dibayar sebagai jam bonus. Masukkan 0 jika tidak ada batas."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_10
@@ -3486,8 +3482,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_12
-msgid "How much overtime is allowed in each period?"
-msgstr "Berapa batas jam lembur untuk setiap periode?"
+msgid "How many overtime hours count towards each limit?"
+msgstr "Berapa jam lembur yang dihitung dalam setiap batas?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_08
@@ -3554,12 +3550,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_12
-msgid ""
-"The weekly limit for our packing team is eight extra hours. The supervisor "
-"checks before anyone goes over it."
-msgstr ""
-"Batas tim pengemasan kami delapan jam lembur per minggu. Atasan memeriksa "
-"sebelum seseorang melewatinya."
+msgid "With a weekly limit of eight hours, the ninth hour counts as a bonus hour."
+msgstr "Jika batas mingguan delapan jam, jam kesembilan dihitung sebagai jam bonus."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_07
@@ -3640,12 +3632,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_20
-msgid ""
-"A clock can report extra time even when the pay rule gives a different "
-"result. Say whether the team needs to see both numbers."
-msgstr ""
-"Jam tambahan yang dilaporkan mesin bisa berbeda dari hasil aturan "
-"penggajian. Tentukan apakah tim perlu melihat kedua angka."
+msgid "Turning this off removes the built-in rules that count extra hours. Turning it back on restores saved rules. Other companies can share these rules."
+msgstr "Jika dinonaktifkan, aturan bawaan untuk menghitung jam tambahan akan dihapus. Aktifkan kembali untuk memulihkan aturan yang disimpan. Perusahaan lain mungkin memakai aturan yang sama."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_25
@@ -3710,8 +3698,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_20
-msgid "Do you want the time clock's extra hours shown as well?"
-msgstr "Apakah jam lembur dari mesin absensi juga perlu ditampilkan?"
+msgid "Should attendance records use the built-in extra hours count?"
+msgstr "Gunakan aturan bawaan untuk menghitung jam tambahan pada catatan kehadiran?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_19
@@ -3751,12 +3739,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_23
-msgid ""
-"Give one example of an accidental repeat and one of a missing clock-out. Say"
-" when a person should check them."
-msgstr ""
-"Berikan satu contoh pencatatan ganda yang tidak disengaja dan satu contoh "
-"lupa mencatat jam pulang. Jelaskan kapan seseorang perlu memeriksanya."
+msgid "Choose the longest day and how close two taps can be. Decide whether to use the clock’s in and out buttons, require encryption and send email alerts."
+msgstr "Tentukan lama maksimum hari kerja dan jarak waktu antarketukan. Pilih apakah mesin menggunakan tombol masuk dan keluar, mewajibkan enkripsi, dan mengirim peringatan lewat email."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_29
@@ -3816,10 +3800,8 @@ msgstr "Berapa orang dan keterampilan apa yang diperlukan pada setiap sif?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_23
-msgid "How should repeated taps and long gaps between taps be handled?"
-msgstr ""
-"Bagaimana menangani catatan kehadiran ganda atau jeda panjang antara dua "
-"catatan?"
+msgid "How should clocks send readings and count taps?"
+msgstr "Bagaimana mesin absensi mengirim data dan menghitung ketukan?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_22
@@ -3931,12 +3913,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_20
-msgid ""
-"Show the hours reported by the clock next to the hours payroll accepted so a"
-" supervisor can check differences."
-msgstr ""
-"Tampilkan jam dari mesin di samping jam yang diterima penggajian agar atasan"
-" dapat memeriksa selisihnya."
+msgid "We turn off the extra hours count on attendance records. Payroll still uses our overtime rules."
+msgstr "Kami menonaktifkan hitungan jam tambahan pada catatan kehadiran. Penggajian tetap memakai aturan lembur kami."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_16
@@ -3950,13 +3928,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_13
-msgid ""
-"Tell us what must happen before time counts as extra: a shift ends, a daily "
-"total is reached, or a weekly total is reached."
-msgstr ""
-"Jelaskan kapan waktu mulai dihitung sebagai lembur. Misalnya, setelah sif "
-"selesai, setelah jumlah jam harian tercapai, atau setelah jumlah jam "
-"mingguan tercapai."
+msgid "Choose one start date for all groups. Set how overtime counts, when unpaid breaks start and what to do about missing clock readings."
+msgstr "Pilih satu tanggal mulai untuk semua kelompok. Tentukan cara menghitung lembur, waktu istirahat tanpa upah, dan tindakan jika catatan kehadiran tidak ada."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_15
@@ -3988,12 +3961,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_23
-msgid ""
-"Treat two taps within one minute as one tap. Send an open shift longer than "
-"14 hours to the supervisor."
-msgstr ""
-"Dua catatan dalam satu menit dihitung sebagai satu. Jika sif masih terbuka "
-"setelah 14 jam, teruskan kepada atasan."
+msgid "Use encrypted connections. Count two taps within one minute as one. A working day can last up to 16 hours."
+msgstr "Gunakan koneksi terenkripsi. Hitung dua ketukan dalam satu menit sebagai satu ketukan. Satu hari kerja bisa berlangsung hingga 16 jam."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_27
@@ -4028,8 +3997,8 @@ msgstr "Kapan pekerja beristirahat saat lembur atau mulai bekerja lebih awal?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_13
-msgid "When does overtime start for each group?"
-msgstr "Kapan lembur mulai dihitung untuk setiap kelompok?"
+msgid "How does your company count overtime?"
+msgstr "Bagaimana perusahaan menghitung lembur?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_21
@@ -4070,12 +4039,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_13
-msgid ""
-"Workshop overtime starts after the scheduled shift. Office overtime starts "
-"after 40 worked hours in the week."
-msgstr ""
-"Di bengkel, lembur dimulai setelah sif terjadwal berakhir. Di kantor, lembur"
-" dimulai setelah 40 jam kerja dalam seminggu."
+msgid "Workshop staff earn full 30-minute blocks after their shift. Office staff count every minute after 40 hours in a week."
+msgstr "Staf bengkel mendapat kredit untuk setiap 30 menit penuh setelah giliran kerja berakhir. Bagi staf kantor, setiap menit setelah 40 jam kerja seminggu dihitung."
 
 #. module: pb_client_setup
 #. odoo-python

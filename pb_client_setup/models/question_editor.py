@@ -1,5 +1,3 @@
-from datetime import date
-
 from odoo import models
 from odoo.exceptions import UserError
 
@@ -205,17 +203,4 @@ class QuestionEditor(models.Model):
                     return ask('0', self.env._('Is this for a workday, rest day or public holiday?'))
                 if not field('1').removesuffix('%').isdigit():
                     return ask('1', self.env._('What percentage of normal pay applies? For example, enter 150% for time and a half.'))
-            if self.bank_key == 'WF-15':
-                method = field('1').casefold()
-                if method in ('blocks', 'full blocks', 'complete blocks', 'trọn khối', 'blok penuh'):
-                    if not field('2').isdigit() or not field('2').lstrip('0'):
-                        return ask('2', self.env._('How many minutes make up one full block?'))
-                    if not field('3').isdigit():
-                        return ask('3', self.env._('How many minutes short can a block be? Enter 0 for a full block.'))
-                elif method not in ('exact', 'exact minutes', 'từng phút', 'menit tepat'):
-                    return ask('1', self.env._('Do you count exact minutes or full blocks?'))
-                try:
-                    date.fromisoformat(field('4'))
-                except ValueError:
-                    return ask('4', self.env._('When does this rule start? Use YYYY-MM-DD.'))
         return {}

@@ -3382,12 +3382,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_12
-msgid ""
-"Give the number of hours, the period it covers and who the limit applies to."
-" Mention who handles an exception."
-msgstr ""
-"Ghi số giờ, khoảng thời gian và những người áp dụng giới hạn. Cho biết ai xử"
-" lý trường hợp ngoại lệ."
+msgid "Hours above the limit are paid as bonus hours. They are not stopped. Enter zero for no limit."
+msgstr "Giờ vượt hạn mức vẫn được trả dưới dạng giờ thưởng. Nhập số 0 nếu không giới hạn."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_10
@@ -3424,8 +3420,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_12
-msgid "How much overtime is allowed in each period?"
-msgstr "Mỗi kỳ được làm thêm tối đa bao nhiêu giờ?"
+msgid "How many overtime hours count towards each limit?"
+msgstr "Mỗi hạn mức tính bao nhiêu giờ làm thêm?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_08
@@ -3492,12 +3488,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_12
-msgid ""
-"The weekly limit for our packing team is eight extra hours. The supervisor "
-"checks before anyone goes over it."
-msgstr ""
-"Nhóm đóng gói được làm thêm tối đa tám giờ mỗi tuần. Quản lý kiểm tra trước "
-"khi có người vượt mức."
+msgid "With a weekly limit of eight hours, the ninth hour counts as a bonus hour."
+msgstr "Nếu giới hạn là tám giờ mỗi tuần, giờ thứ chín được tính là giờ thưởng."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_07
@@ -3573,12 +3565,8 @@ msgstr "Ai làm theo từng lịch tuần hoặc lịch lặp lại, bắt đầ
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_20
-msgid ""
-"A clock can report extra time even when the pay rule gives a different "
-"result. Say whether the team needs to see both numbers."
-msgstr ""
-"Máy có thể ghi số giờ làm thêm khác với kết quả tính theo quy định tiền "
-"lương. Cho biết nhóm của bạn có cần xem cả hai con số không."
+msgid "Turning this off removes the built-in rules that count extra hours. Turning it back on restores saved rules. Other companies can share these rules."
+msgstr "Tắt tùy chọn này sẽ xóa các quy tắc có sẵn để tính giờ làm thêm. Bật lại để khôi phục các quy tắc đã lưu. Các công ty khác có thể dùng chung các quy tắc này."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_25
@@ -3642,8 +3630,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_20
-msgid "Do you want the time clock's extra hours shown as well?"
-msgstr "Bạn có muốn xem cả số giờ làm thêm do máy chấm công ghi nhận không?"
+msgid "Should attendance records use the built-in extra hours count?"
+msgstr "Có dùng quy tắc có sẵn để tính giờ làm thêm trên bảng chấm công không?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_19
@@ -3682,12 +3670,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_23
-msgid ""
-"Give one example of an accidental repeat and one of a missing clock-out. Say"
-" when a person should check them."
-msgstr ""
-"Cho một ví dụ về chấm nhầm hai lần và một ví dụ về quên chấm ra. Nêu khi nào"
-" cần có người kiểm tra."
+msgid "Choose the longest day and how close two taps can be. Decide whether to use the clock’s in and out buttons, require encryption and send email alerts."
+msgstr "Chọn độ dài tối đa của ngày làm việc và khoảng cách giữa hai lần chấm công. Chọn có dùng nút vào và ra, yêu cầu mã hóa và gửi email cảnh báo hay không."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_29
@@ -3746,9 +3730,8 @@ msgstr "Mỗi ca cần bao nhiêu người và cần những kỹ năng nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_23
-msgid "How should repeated taps and long gaps between taps be handled?"
-msgstr ""
-"Cần xử lý thế nào khi chấm công lặp hoặc hai lần chấm cách nhau quá lâu?"
+msgid "How should clocks send readings and count taps?"
+msgstr "Máy chấm công gửi dữ liệu và đếm số lần chấm công như thế nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_22
@@ -3859,12 +3842,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_20
-msgid ""
-"Show the hours reported by the clock next to the hours payroll accepted so a"
-" supervisor can check differences."
-msgstr ""
-"Hiển thị giờ do máy ghi bên cạnh giờ bộ phận tiền lương chấp nhận để quản lý"
-" đối chiếu."
+msgid "We turn off the extra hours count on attendance records. Payroll still uses our overtime rules."
+msgstr "Chúng tôi tắt tính năng đếm giờ làm thêm trên bảng chấm công. Bảng lương vẫn dùng quy tắc làm thêm của chúng tôi."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_16
@@ -3877,12 +3856,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_13
-msgid ""
-"Tell us what must happen before time counts as extra: a shift ends, a daily "
-"total is reached, or a weekly total is reached."
-msgstr ""
-"Cho biết điều kiện để tính làm thêm. Có thể là hết ca, làm đủ số giờ trong "
-"ngày hoặc làm đủ số giờ trong tuần."
+msgid "Choose one start date for all groups. Set how overtime counts, when unpaid breaks start and what to do about missing clock readings."
+msgstr "Chọn một ngày bắt đầu cho tất cả các nhóm. Chọn cách tính giờ làm thêm, giờ nghỉ không lương và cách xử lý khi thiếu dữ liệu chấm công."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_15
@@ -3914,12 +3889,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_23
-msgid ""
-"Treat two taps within one minute as one tap. Send an open shift longer than "
-"14 hours to the supervisor."
-msgstr ""
-"Hai lần chấm trong vòng một phút được tính là một. Nếu ca chưa có giờ ra sau"
-" 14 giờ, gửi cho quản lý kiểm tra."
+msgid "Use encrypted connections. Count two taps within one minute as one. A working day can last up to 16 hours."
+msgstr "Dùng kết nối được mã hóa. Hai lần chấm công trong vòng một phút chỉ tính là một lần. Một ngày làm việc có thể kéo dài tới 16 giờ."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_27
@@ -3953,8 +3924,8 @@ msgstr "Người làm thêm hoặc đến làm sớm được nghỉ giữa gi�
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_13
-msgid "When does overtime start for each group?"
-msgstr "Mỗi nhóm bắt đầu tính giờ làm thêm từ khi nào?"
+msgid "How does your company count overtime?"
+msgstr "Công ty tính giờ làm thêm như thế nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_21
@@ -3988,12 +3959,8 @@ msgstr "Ai được sửa một lần quên chấm công hoặc mở lại một
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_13
-msgid ""
-"Workshop overtime starts after the scheduled shift. Office overtime starts "
-"after 40 worked hours in the week."
-msgstr ""
-"Ở xưởng, tính làm thêm sau khi hết ca. Ở văn phòng, bắt đầu tính làm thêm "
-"khi đã làm đủ 40 giờ trong tuần."
+msgid "Workshop staff earn full 30-minute blocks after their shift. Office staff count every minute after 40 hours in a week."
+msgstr "Nhân viên xưởng được tính từng khối 30 phút trọn vẹn sau khi hết ca. Nhân viên văn phòng được tính từng phút sau 40 giờ làm việc trong tuần."
 
 #. module: pb_client_setup
 #. odoo-python

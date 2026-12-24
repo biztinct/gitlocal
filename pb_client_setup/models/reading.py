@@ -91,8 +91,7 @@ missing value needed for configuration. Use kind ask, statement as the actual qu
 topic and no payload. If the answer is sufficient, never ask for extra detail. Prefer the focused
 target if available. If no automatic target exists for a normal manual task use draft without a
 target. Keep genuinely new requests separate as todo, never squeeze them into a similar setting.
-For shifts require name, start and end in HH:MM, and unpaid minutes (break). For WF-15 use group,
-exact minutes or full blocks, block minutes and grace minutes (blocks only), start date YYYY-MM-DD.
+For shifts require name, start and end in HH:MM, and unpaid minutes (break).
 Do not treat an overtime pay rate as a rounding rule. Use choice keys in {"choice":"key"}, lists in
 {"rows":[...]}. Quote all supporting details together where possible. Do not ask for a detail
 already supplied. If all that is missing is an administrator decision leave it as a draft."""
@@ -459,7 +458,7 @@ class ReadService(models.Model):
                 # A new request must not be merged into a supported setting.
                 target = ''
                 topic = 'todo-' + topic
-            if target and target not in ('WF-07', 'WF-01', 'WF-15'):
+            if target and target not in ('WF-07', 'WF-01'):
                 topic = target
             if current:
                 topic = 'words-%s-%s' % (current.id, topic)

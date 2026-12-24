@@ -1,0 +1,725 @@
+"""Time settings through a real administrator's review, without demo data."""
+from contextlib import closing
+from datetime import timedelta
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+from unittest.mock import patch
+
+from odoo import Command, fields
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+from ..models.setting_adapters import ShiftPolicy, adapter_for
+
+
+@tagged('post_install', '-at_install')
+class TestTimePacks(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
+        cls.company, cls.other = cls.env['res.company'].create([
+            {'name': 'Example workshop'}, {'name': 'Example office'}])
+        groups = ['base.group_system', 'hr_attendance.group_hr_attendance_manager',
+                  'hr.group_hr_manager']
+        admin = cls.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Setup administrator', 'login': 'time-admin@example.invalid',
+            'company_id': cls.company.id, 'company_ids': [Command.set((cls.company | cls.other).ids)],
+            'group_ids': [Command.set([cls.env.ref(g).id for g in groups if cls.env.ref(g, False)])]})
+        cls.service = cls.env['pb.cs.plan'].with_user(admin).with_context(
+            allowed_company_ids=[cls.company.id, cls.other.id], lang='en_US')
+        cls.plan = cls.service._admin_plan()
+        cls.plan.area_ids.write({'enabled': True})
+
+    def week(self):
+        if 'pb.workforce.setup' not in self.env:
+            self.skipTest('Workforce is optional.')
+        studio = self.service.env['pb.workforce.setup']
+        self.shift = studio.save_shift(dict(name='Day', start='08:00', end='16:00', break_minutes=30))['id']
+        self.week_id = studio.save_week(dict(name='Week', weeks=[[self.shift] * 7]))['id']
+        return studio
+
+    def test_first_window_cannot_turn_on_default_deductions(self):
+        studio = self.week()
+        question = self.env.ref('pb_client_setup.q_wf_09')
+        legacy = ShiftPolicy(self.service.env, question)
+        self.assertEqual(studio.rules()['state'], 'new')
+        self.assertTrue(any(line['hours'] for line in studio.rules()['late']['worker']))
+        payload = {'rows': [{'1': '1', '2': '3'}]}
+        with self.assertRaisesRegex(UserError, 'Confirm the late-arrival answer first'):
+            legacy._save(payload)
+        self.assertEqual(studio.rules()['state'], 'new')
+
+    def test_approved_requests_follow_only_the_actual_rate_row(self):
+        studio = self.week()
+        self.env['hr.overtime.config'].search([]).active = False
+        shared = self.env['hr.overtime.config'].create(dict(
+            name='Standard', company_id=False, country_id=False, overtime_type='weekday', rate_multiplier=1.5))
+        person = self.env['hr.employee'].create(dict(name='Example worker', company_id=self.company.id))
+
+        def approved():
+            return self.env['hr.overtime.request'].create(dict(
+                employee_id=person.id, company_id=self.company.id, state='approved',
+                planned_hours=1, approved_hours=1, reason='Extra work', overtime_type='weekday'))
+
+        first = approved()
+        self.assertEqual(first.overtime_config_id, shared)
+        studio.save_rules({'rates': {'normal': 160}})
+        self.assertFalse(studio.confirm_rules()['problems'])
+        second = approved()
+        self.assertEqual(second.rate_multiplier, 1.6)
+        self.assertEqual(second.overtime_config_id.company_id, self.company)
+        pack = self.pack('wf_11')
+        value = dict(pack.current(self.company), normal=175)
+        answer = self.confirm(pack, value)
+        warnings = pack.confirmation(value, self.company)
+        affected = next(w for w in warnings if w['code'] == 'earlier')
+        self.assertEqual(affected['message'], 'One earlier overtime request will also use the new rate.')
+        self.assertTrue(self.change(answer, omit='earlier')['save_failed'])
+        self.assertEqual(second.rate_multiplier, 1.6)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.env.flush_all()
+        self.assertEqual(first.rate_multiplier, 1.5)
+        self.assertEqual(second.rate_multiplier, 1.75)
+        self.assertEqual(second.state, 'approved')
+
+    def pack(self, key):
+        question = self.service.env.ref('pb_client_setup.q_' + key)
+        pack = adapter_for(self.service.env, question)
+        self.assertEqual(pack.name, question.adapter_key)
+        self.assertFalse(pack.env.su)
+        if pack.model not in self.env:
+            self.skipTest('The owning app is optional.')
+        return pack
+
+    def confirm(self, pack, value):
+        return self.service._save_answer(pack.question.id, 0, 'confirm', value)
+
+    def change(self, answer, action='apply', omit=None):
+        review = self.service.review_settings()
+        row = next(r for r in review['rows'] if r['id'] == answer.id)
+        accepted = [w['code'] for w in row.get('confirmations', []) if w['code'] != omit]
+        result = self.service.change_review(review['token'], action, answer.id, {'confirm': accepted})
+        return next(r for r in result['rows'] if r['id'] == answer.id)
+
+    def round_trip(self, pack, payload, bad, *, shared=False):
+        company = self.company
+        value = pack.clean(payload)
+        self.assertEqual(pack.clean(value), value)
+        self.assertTrue(pack.choices(company))
+        self.assertIsNone(pack.next_step(value))
+        self.assertIsNotNone(pack.next_step({}))
+        for invalid in [bad, dict(value, unknown=True)]:
+            with self.assertRaises(UserError) as failure:
+                pack.clean(invalid)
+            self.assertNotIn('_', str(failure.exception))
+        before = pack.current(company, value)
+        self.assertIsNotNone(before)
+        self.assertNotEqual(before, value)
+        other = adapter_for(self.service.with_context(allowed_company_ids=self.other.ids).env, pack.question)
+        untouched = other.current(self.other)
+        if pack.name.startswith('rule_'):
+            self.assertIsNotNone(untouched)
+        answer = self.confirm(pack, value)
+        self.assertEqual(pack.current(company, value), before)
+        review = self.service.review_settings()
+        row = next(r for r in review['rows'] if r['id'] == answer.id)
+        self.assertFalse(row['blocked'], row)
+        self.assertEqual(row['kind'], 'draft')
+        ticks = row['confirmations']
+        if ticks:
+            batch = self.service.change_review(review['token'], 'update', value=[answer.id])
+            self.assertEqual(batch['batch_summary'], dict(saved=0, not_saved=1))
+            for tick in ticks:
+                failed = self.change(answer, omit=tick['code'])
+                self.assertTrue(failed['save_failed'], failed)
+                self.assertEqual(pack.current(company, value), before)
+        verify = type(pack).verify
+
+        def mismatch(instance, *args):
+            with patch.object(instance, 'equal', return_value=False):
+                return verify(instance, *args)
+
+        with patch.object(type(pack), 'verify', autospec=True, side_effect=mismatch) as check:
+            failed = self.change(answer)
+            check.assert_called_once()
+            self.assertTrue(failed['save_failed'], failed)
+            self.assertIn('Nothing was saved', failed['issue'])
+        self.assertEqual(pack.current(company, value), before)
+        saved = self.change(answer)
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertEqual(pack.current(company, value), value)
+        self.assertEqual(saved['read_back'][:len(pack.lines(value, company))], pack.lines(value, company))
+        if not shared:
+            self.assertEqual(other.current(self.other), untouched)
+        else:
+            self.assertFalse(self.other.pb_wfs_extra_hours_saved)
+            self.assertTrue(company.pb_wfs_extra_hours_saved)
+        if saved['confirmations']:
+            with self.assertRaises(UserError):
+                self.change(answer, 'undo', omit=saved['confirmations'][0]['code'])
+            self.assertEqual(pack.current(company, value), value)
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertEqual(pack.current(company, value), before)
+        self.assertEqual(other.current(self.other), untouched)
+        self.assertTrue(self.change(answer)['can_undo'])
+        pack.confirmations = tuple(w['code'] for w in pack.confirmation(before, company))
+        pack.apply(before, company)
+        with self.assertRaisesRegex(UserError, 'This setting has been changed since'):
+            self.change(answer, 'undo')
+
+    def rule_cases(self):
+        line = dict(shift_id=self.shift, overtime_from='15:30', break_start='11:00', break_minutes=20,
+                    second_break_start='14:00', second_break_minutes=10)
+        night = {'on': True, 'from': '21:00', 'to': '05:00', 'extra': 25}
+        rates = dict(normal=175, rest_day=225, holiday=325)
+        return [('wf_06', dict(rows=[line]), dict(rows=[dict(line, break_minutes=21)])),
+                ('wf_09', dict(before=0.5, after=3), dict(before=-1, after=7)),
+                ('wf_10', night, dict(night, extra=501)),
+                ('wf_11', rates, dict(rates, normal=99))]
+
+    def test_each_rule_waits_for_late_including_selected_update(self):
+        studio = self.week()
+        keys = []
+        for key, value, bad in self.rule_cases():
+            pack = self.pack(key)
+            keys.append(self.confirm(pack, value).id)
+            self.assertEqual(pack.blocked(self.company, value), 'Confirm the late-arrival answer first.')
+            with self.assertRaisesRegex(UserError, 'late-arrival'):
+                pack.apply(value, self.company)
+        late = self.confirm(self.pack('wf_07'), dict(mode='none'))
+        review = self.service.review_settings()
+        result = self.service.change_review(review['token'], 'update', value=keys)
+        self.assertEqual(result['batch_summary'], dict(saved=0, not_saved=4))
+        self.assertEqual(studio.rules()['state'], 'new')
+        review = self.service.review_settings()
+        result = self.service.change_review(review['token'], 'update', value=keys + [late.id])
+        self.assertEqual(result['batch_summary'], dict(saved=5, not_saved=0), result)
+        self.assertEqual(studio.rules()['clock'], dict(before=.5, after=3))
+        self.assertFalse(any(line['hours'] for line in studio.rules()['late']['worker']))
+        for key, value, bad in self.rule_cases():
+            self.assertFalse(self.pack(key).blocked(self.company, value))
+
+    def test_legacy_update_all_without_selected_late(self):
+        studio = self.week()
+        self.confirm(self.pack('wf_07'), dict(mode='none'))
+        question = self.env.ref('pb_client_setup.q_wf_09')
+        question.adapter_key = 'wf_09'
+        raw = {'rows': [{'1': '1', '2': '2'}]}
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=question.id,
+            state='answered', revision=1, value=raw))
+        self.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1, decision='accepted', reviewed=raw))
+        result = self.service.change_review(self.service.review_settings()['token'], 'update')
+        self.assertEqual(result['batch_summary'], dict(saved=0, not_saved=1))
+        self.assertIn('late-arrival', result['batch_skipped'][0]['reason'])
+        self.assertEqual(studio.rules()['state'], 'new')
+
+    def test_each_rule_with_real_people_and_independent_undo(self):
+        studio = self.week()
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        other = studio.with_context(allowed_company_ids=self.other.ids)
+        shift = other.save_shift(dict(name='Office', start='09:00', end='17:00', break_minutes=0))['id']
+        other.save_week(dict(name='Office week', weeks=[[shift] * 7]))
+        other.save_rules({'clock': {'before': 2, 'after': 2}, 'rates': {'normal': 180, 'holiday': 350, 'night': 40}})
+        self.assertFalse(other.confirm_rules()['problems'])
+        other_rules = other.rules()
+        self.assertEqual(other_rules['rates']['holiday'], 350)
+        # The reversible case has one company-wide rate for each nationality.
+        self.night_rate()
+        self.env['hr.overtime.config'].create(dict(name='Holiday', company_id=self.company.id,
+            country_id=False, overtime_type='holiday', rate_multiplier=2.5))
+        person = self.env['hr.employee'].create(dict(name='Example staff member', company_id=self.company.id))
+        person.pb_attendance_category = False
+        for key, value, bad in self.rule_cases():
+            with self.subTest(key=key), closing(self.env.cr.savepoint()):
+                pack = self.pack(key)
+                self.assertEqual([w['code'] for w in pack.confirmation(value, self.company)], ['people', 'worker'])
+                self.round_trip(pack, value, bad)
+                self.assertEqual(other.rules(), other_rules)
+                self.assertFalse(any(line['hours'] for line in studio.rules()['late']['worker']))
+                studio.change_rules()
+                self.assertIn('draft', pack.blocked(self.company, value))
+
+    def night_rate(self):
+        self.env['hr.overtime.config'].create(dict(name='Night', company_id=self.company.id,
+            country_id=False, overtime_type='night', rate_multiplier=1.30))
+
+    def test_undo_keeps_later_answers_and_example_is_read_only(self):
+        studio = self.week()
+        self.night_rate()
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        person = self.env['hr.employee'].create(dict(name='Sample worker', company_id=self.company.id))
+        studio.assign_week(person.ids, self.week_id, fields.Date.to_string(studio._today()))
+        window = self.pack('wf_09')
+        before = window.current(self.company)
+        answer = self.confirm(window, dict(before=1, after=4))
+        rules = studio.rules()
+        token = self.service.review_settings()['token']
+        sample = self.service.review_example(token, answer.id, dict(employee_id=person.id, out_minutes=180))
+        self.assertIn('Overtime', sample['text'])
+        self.assertEqual(studio.rules(), rules)
+        self.assertTrue(self.change(answer)['can_undo'])
+        night = self.pack('wf_10')
+        value = {'on': True, 'from': '20:00', 'to': '05:30', 'extra': 33}
+        self.assertTrue(self.change(self.confirm(night, value))['can_undo'])
+        self.change(answer, 'undo')
+        self.assertEqual(window.current(self.company), before)
+        self.assertEqual(night.current(self.company), value)
+
+    def test_platform_administrator_cannot_borrow_attendance_rights(self):
+        self.week()
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        answer = self.confirm(self.pack('wf_09'), dict(before=1, after=3))
+        restricted = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Review only', 'login': 'time-review@example.invalid', 'company_id': self.company.id,
+            'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_system').ids)]})
+        service = self.service.with_user(restricted).with_context(allowed_company_ids=self.company.ids)
+        review = service.review_settings()
+        self.assertTrue(review['rows'][0]['blocked'])
+        with self.assertRaises(UserError):
+            service.change_review(review['token'], 'apply', answer.id)
+
+    def test_shift_scope_later_times_and_bounds(self):
+        pack = self.pack('wf_06')
+        self.assertTrue(pack.later(self.company))
+        with self.assertRaises(AccessError):
+            self.confirm(pack, {})
+        studio = self.week()
+        self.assertFalse(pack.later(self.company))
+        self.assertEqual([r['shift_id'] for r in pack.choices(self.company)['rows']], [self.shift])
+        row = self.rule_cases()[0][1]['rows'][0]
+        outside = studio.save_shift(dict(name='Evening', start='16:00', end='23:00', break_minutes=30))['id']
+        for bad in [dict(row, overtime_from='08:00'), dict(row, overtime_from='16:01'),
+                    dict(row, second_break_start='11:10'), dict(row, break_start='15:55'),
+                    dict(row, shift_id=outside), dict(row, break_minutes=True)]:
+            with self.assertRaises(UserError):
+                pack.clean(dict(rows=[bad]))
+        from odoo.addons.pb_workforce_setup.models import rules
+        for key, field, constant in [('wf_09', 'before', 'CLOCK_HOURS'), ('wf_10', 'extra', 'NIGHT_EXTRA'),
+                                     ('wf_11', 'holiday', 'OVERTIME_PERCENT')]:
+            with patch.object(rules, constant, (0, 123)):
+                self.assertEqual(self.pack(key).choices(self.company)[field]['max'], 123)
+        night = self.pack('wf_10')
+        with self.assertRaises(UserError):
+            night.clean({'on': True, 'from': '06:00', 'to': '06:00', 'extra': 0})
+
+    def test_limits_use_real_caps_and_keep_own_copy(self):
+        pack = self.pack('wf_12')
+        if 'pb.ot.ceiling' not in self.env:
+            self.skipTest('Overtime limits are optional.')
+        from odoo.addons.pb_settings.models import inplace_settings
+        with patch.dict(inplace_settings.OT_MAX, weekly_cap=140):
+            self.assertEqual(pack.choices(self.company)['weekly_cap']['max'], 140)
+        caps = dict(pack.current(self.company), weekly_cap=17, annual_cap_special=280)
+        self.assertEqual(pack.confirmation(caps, self.company)[0]['code'], 'bonus')
+        self.round_trip(pack, caps, dict(caps, weekly_cap=169))
+        self.assertTrue(pack.hidden(self.company, caps)['own'])
+
+    def test_extra_hours_shared_warning_and_empty_restore(self):
+        pack = self.pack('wf_20')
+        state = pack.current(self.company)
+        if not state:
+            self.skipTest('Extra hours are optional.')
+        self.assertTrue(state['on'])
+        self.assertEqual(pack.confirmation(dict(on=False), self.company)[0]['code'], 'shared')
+        self.round_trip(pack, dict(on=False), dict(on=1), shared=True)
+        pack.service(self.company).extra_hours_off()
+        other = self.pack('wf_20')
+        self.assertIn('no saved', other.blocked(self.other, dict(on=True)))
+
+    def test_clocks_later_reversed_switch_and_error_response(self):
+        pack = self.pack('wf_23')
+        self.assertTrue(pack.later(self.company))
+        with self.assertRaises(AccessError):
+            self.confirm(pack, {})
+        device = self.env['pb.clock.device'].create(dict(name='Entry', company_id=self.company.id,
+            kind='terminal', serial='TEST-CLOCK-1'))
+        self.assertTrue(pack.later(self.company))
+        device.allowed_at = fields.Datetime.now()
+        self.assertFalse(pack.later(self.company))
+        device.state = 'blocked'
+        self.assertTrue(pack.later(self.company))
+        self.env['pb.clock.connector'].create(dict(name='Office', company_id=self.company.id,
+                                                  source_group='Office', state='connected'))
+        self.assertFalse(pack.later(self.company))
+        from odoo.addons.pb_clock.models import clock_lens
+        with patch.object(clock_lens, 'SPAN_HOURS', (9, 32)):
+            self.assertEqual(pack.choices(self.company)['max_span_h']['min'], 9)
+        value = dict(max_span_h=16.5, double_tap_min=3, trust_direction=True, encrypted=False, alert_mail=False)
+        self.assertFalse(self.company.pb_clock_allow_plain)
+        self.assertEqual(pack.confirmation(value, self.company)[0]['code'], 'plain')
+        pack.confirmations = ('plain',)
+        with patch.object(type(pack.service(self.company)), 'save_settings', return_value={'error': 'bad_field'}):
+            with self.assertRaisesRegex(UserError, 'Check the settings'):
+                pack.apply(value, self.company)
+        pack.apply(value, self.company)
+        self.assertTrue(self.company.pb_clock_allow_plain)
+        pack.apply(dict(value, encrypted=True), self.company)
+        self.assertFalse(self.company.pb_clock_allow_plain)
+        self.round_trip(pack, value, dict(value, double_tap_min=31))
+
+    def test_self_service_and_both_pay_switches(self):
+        pack = self.pack('wf_24')
+        if not pack.can_open(self.company):
+            self.skipTest('Self-service is optional.')
+        self.assertIn('immediately', pack.confirmation({}, self.company)[0]['message'])
+        self.assertEqual(pack.sheet_choice('both'), dict.fromkeys(pack.fields, True))
+        self.round_trip(pack, {k: not v for k, v in pack.current(self.company).items()}, {pack.fields[0]: True})
+
+    def test_pay_switches_and_no_follow_up_when_off(self):
+        pack = self.pack('at_05')
+        if not pack.can_open(self.company):
+            self.skipTest('Pay approvals are optional.')
+        pack.confirmations = ('pay',)
+        pack.apply(dict(pb_timesheet_payroll=False), self.company)
+        before = pack.current(self.company)
+        value = dict(pb_timesheet_payroll=True, pb_timesheet_block_run=not before['pb_timesheet_block_run'])
+        self.round_trip(pack, value, dict(pb_timesheet_payroll=True))
+        for block in (False, True):
+            pack.apply(dict(pb_timesheet_payroll=True, pb_timesheet_block_run=block), self.company)
+            off = dict(pb_timesheet_payroll=False)
+            self.assertIsNone(pack.next_step(off))
+            self.assertEqual(len(pack.steps(off)), 1)
+            pack.apply(off, self.company)
+            self.assertFalse(self.company.pb_timesheet_payroll)
+            self.assertEqual(self.company.pb_timesheet_block_run, block)
+
+    def test_analyst_can_read_all_time_answers_without_settings_rights(self):
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Time analyst', 'login': 'time-analyst@example.invalid', 'company_id': self.company.id,
+            'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+        self.plan.write({'mode': 'analyst', 'analyst_id': user.id})
+        cases = dict(wf_24=dict(pb_ess_portal_clock=True, pb_me_project_time_enabled=False),
+                     at_05=dict(pb_timesheet_payroll=False))
+        if 'pb.workforce.setup' in self.env:
+            self.week()
+            cases.update({key: value for key, value, bad in self.rule_cases()})
+            cases.update(wf_01=dict(rows=[dict(name='Day', start='08:00', end='16:00', break_minutes=30)]),
+                         wf_07=dict(mode='none'), wf_20=dict(on=False), wf_30=dict(on=True))
+        if 'pb.work.rules' in self.env:
+            cases['wf_13'] = self.pack('wf_13').prefill(self.company)
+        if 'pb.ot.ceiling' in self.env:
+            cases['wf_12'] = dict.fromkeys(self.pack('wf_12').fields, 0)
+        if 'pb.clock.lens' in self.env:
+            self.env['pb.clock.connector'].create(dict(name='Office', company_id=self.company.id,
+                source_group='Office', state='connected'))
+            cases['wf_23'] = dict(max_span_h=16, double_tap_min=1, trust_direction=False, encrypted=True, alert_mail=True)
+        for key, value in cases.items():
+            question = self.env.ref('pb_client_setup.q_' + key)
+            self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=question.id,
+                state='answered', value=value, revision=1))
+        review = self.service.with_user(user).with_context(allowed_company_ids=self.company.ids).review_settings()
+        self.assertEqual(len(review['rows']), len(cases))
+        for row in review['rows']:
+            self.assertTrue(row['text'] and row['blocked'], row)
+            self.assertFalse(row['can_undo'] or row['link']['action'] or row.get('confirmations'), row)
+
+    def test_rates_by_nationality_are_shown_and_undo_is_refused(self):
+        self.week()
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        self.company.country_id = self.env.ref('base.vn')
+        config = self.env['hr.overtime.config']
+        config.search([('overtime_type', '=', 'holiday')]).active = False
+        for local in (False, True):
+            with self.subTest(local=local), closing(self.env.cr.savepoint()):
+                config.create(dict(name='General', company_id=False, country_id=False,
+                                   overtime_type='holiday', rate_multiplier=2.5))
+                config.create(dict(name='Country', company_id=self.company.id if local else False,
+                                   country_id=self.company.country_id.id, overtime_type='holiday', rate_multiplier=3))
+                pack = self.pack('wf_11')
+                value = dict(pack.current(self.company), holiday=325)
+                answer = self.confirm(pack, value)
+                row = self.service.review_settings()['rows'][0]
+                self.assertFalse(row['undo_available'])
+                for text in ('250%', '300%', 'You cannot undo this change here.'):
+                    self.assertIn(text, row['summary'])
+                self.assertNotIn('Undo restores', row['summary'])
+                saved = self.change(answer)
+                self.assertFalse(saved['can_undo'])
+                self.assertIn('You cannot undo this change here.', saved['summary'])
+                self.assertEqual(pack.current(self.company), value)
+                with self.assertRaises(UserError):
+                    self.change(answer, 'undo')
+        general = config.create(dict(name='Company', company_id=self.company.id, country_id=False,
+                                     overtime_type='holiday', rate_multiplier=2.5))
+        config.create(dict(name='Country', company_id=self.company.id, country_id=self.company.country_id.id,
+                           overtime_type='holiday', rate_multiplier=3))
+        self.assertIn('rates differ', pack.blocked(self.company, value))
+        general.rate_multiplier = 2.125
+        self.assertIn('fraction', pack.blocked(self.company, value))
+
+    def test_unstored_defaults_need_a_real_save(self):
+        studio = self.week()
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        ident = studio.save_shift(dict(name='Short', start='08:00', end='12:00', break_minutes=0))['id']
+        studio.save_week(dict(name='Short week', weeks=[[ident] * 7]))
+        pack = self.pack('wf_06')
+        value = pack.clean(dict(rows=[dict(shift_id=ident, overtime_from='12:00', break_minutes=0)]))
+        self.assertIsNone(pack.current(self.company, value))
+        self.assertIn('Day', pack.preview(value))
+        answer = self.confirm(pack, value)
+        self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'draft')
+        self.assertFalse(self.change(answer)['can_undo'])
+        self.assertEqual(pack.current(self.company, value), value)
+        self.assertTrue(next(r['stored'] for r in studio.rules()['shifts'] if r['shift_id'] == ident))
+
+    def test_shared_only_week_and_draft_and_advanced_rules(self):
+        studio = self.week()
+        pack = self.pack('wf_06')
+        with closing(self.env.cr.savepoint()):
+            self.env['hr.shift.template'].browse(self.shift).company_id = False
+            self.assertTrue(pack.later(self.company))
+            with self.assertRaises(UserError):
+                pack.clean(self.rule_cases()[0][1])
+        studio.save_rules({'clock': {'before': 1}})
+        self.assertEqual(studio.rules()['state'], 'draft')
+        for key, value, bad in self.rule_cases():
+            self.assertIn('draft', self.pack(key).blocked(self.company, value))
+        self.assertFalse(studio.confirm_rules()['problems'])
+        policy = self.env['pb.attendance.policy'].create(dict(name='Another policy', company_id=self.company.id,
+            tz='UTC', shift_ids=[Command.create(dict(template_id=self.shift, normal_end_offset=8,
+                break_start_offset=4, break_hours=.5))], band_ids=[Command.create(dict(category=c, minimum=0,
+                open_ended=True, hours=0, confirmed=True)) for c in ('worker', 'manager')]))
+        policy.action_activate()
+        for key, value, bad in self.rule_cases():
+            self.assertIn('more than one', self.pack(key).blocked(self.company, value))
+
+    def test_short_answers_and_history(self):
+        self.week()
+        for key in ('wf_09', 'wf_12'):
+            self.assertIn('3', self.pack(key).preview({'rows': [{'1': '1', '2': '3'}]}))
+        self.assertEqual(self.pack('wf_09').lines(dict(before=1.0, after=.5), self.company)[0][1], '1')
+        self.assertEqual(self.pack('wf_20').sheet_choice('yes'), dict(on=True))
+        night = self.pack('wf_10')
+        self.assertEqual(night.clean(dict(on='no')), dict(on=False))
+        self.assertIsNone(night.next_step(dict(on=False)))
+        self.assertEqual(len(night.steps(dict(on=False))), 1)
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        night.apply(self.rule_cases()[2][1], self.company)
+        before = night.current(self.company)
+        answer = self.confirm(night, dict(on=False))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(night.current(self.company), dict(before, on=False))
+        self.change(answer, 'undo')
+        self.assertEqual(night.current(self.company), before)
+
+    def test_workforce_menu(self):
+        pack = self.pack('wf_30')
+        self.round_trip(pack, dict(on=not self.company.pb_workforce_workspace_enabled), dict(on='sometimes'))
+
+    def test_migration_keeps_clock_history_and_reopens_old_drafts_once(self):
+        old = self.env.ref('pb_client_setup.q_op_14')
+        owner = self.env.ref('pb_client_setup.q_wf_23')
+        self.assertEqual(old.retired_into, owner)
+        self.assertNotIn(old, self.plan._assigned_questions(False))
+        history, draft = self.env['pb.cs.answer'].create([
+            dict(plan_id=self.plan.id, question_id=old.id, state='answered', value=dict(choice='yes')),
+            dict(plan_id=self.plan.id, question_id=owner.id, state='answered', value={'rows': [{'0': '3'}]})])
+        path = Path(__file__).parents[1] / 'migrations/19.0.14.0.0/post-migrate.py'
+        spec = spec_from_file_location('time_migration', path)
+        module = module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for run in range(2):
+            module.migrate(self.env.cr, '19.0.13.2.3')
+            self.assertEqual(history.state, 'answered')
+            self.assertEqual(history.value, dict(choice='yes'))
+            self.assertEqual(draft.state, 'open')
+            self.assertEqual(draft.value, {'rows': [{'0': '3'}]})
+        notices = self.service.review_settings()['later']
+        self.assertTrue(any(r['id'] == old.id and 'Now asked under' in r['reason'] for r in notices))
+
+    def overtime(self):
+        pack = self.pack('wf_13')
+        self.assertTrue(pack.later(self.company))
+        if 'pb.workforce.setup' in self.env:
+            self.week()
+        else:
+            self.shift = self.env['hr.shift.template'].create(dict(name='Day', code='OT', company_id=self.company.id,
+                start_hour=8, end_hour=16, break_duration=0)).id
+        self.assertFalse(pack.later(self.company))
+        self.assertTrue(pack.can_open(self.company))
+        return pack, pack._service(self.company), pack.prefill(self.company)['rules']
+
+    def test_overtime_one_version_ticks_preview_rollback_and_undo(self):
+        pack, service, page = self.overtime()
+        self.assertEqual(len(pack.steps({})), 1)
+        self.assertEqual(page['date_from'], pack._suggested())
+        self.assertTrue(page['date_from'].endswith('-01'))
+        self.assertGreater(page['date_from'], str(pack._today()))
+        self.assertTrue(pack.choices(self.company)['auto_later'])
+        self.assertTrue(pack.choices(self.company)['allowance_later'])
+        page.update(date_from=str(pack._today() - timedelta(days=1)), absence='review',
+                    overtime_breaks=[dict(start='18:00', minutes=20)], holiday_base_when_worked=True)
+        page['groups'][0].update(method='blocks', block=30, minimum=15, allow_late=False)
+        page['groups'].append(dict(key='office', name='Office', basis='weekly', threshold=40))
+        self.env['hr.employee'].create(dict(name='New worker', company_id=self.company.id))
+        self.env['hr.employee'].create(dict(name='Other worker', company_id=self.other.id))
+        value = pack.clean(dict(rules=page))
+        self.assertEqual(pack.clean(value), value)
+        answer = self.confirm(pack, value)
+        review = self.service.review_settings()
+        ticks = review['rows'][0]['confirmations']
+        self.assertEqual([t['code'] for t in ticks], ['past', 'groups', 'review'])
+        self.assertIn('One person', ticks[1]['message'])
+        sample = self.service.review_example(review['token'], answer.id, dict(shift=self.shift, extra=44))
+        self.assertIn('30 minutes of overtime', sample['text'])
+        self.assertFalse(service.load_settings()['id'])
+        result = self.service.change_review(review['token'], 'update', value=[answer.id])
+        self.assertEqual(result['batch_summary'], dict(saved=0, not_saved=1))
+        for warning in ticks:
+            self.assertTrue(self.change(answer, omit=warning['code'])['save_failed'])
+            self.assertFalse(service.load_settings()['id'])
+        with patch.object(type(pack), 'verify', side_effect=UserError('Nothing was saved.')):
+            self.assertTrue(self.change(answer)['save_failed'])
+        self.assertFalse(service.load_settings()['id'])
+        saved = self.change(answer)
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertEqual([w['code'] for w in saved['confirmations']], ['past'])
+        self.assertIn('default rules', saved['summary'])
+        data = service.load_settings()
+        self.assertEqual(len(data['history']), 1)
+        self.assertEqual(pack.current(self.company), value)
+        self.assertFalse(pack._service(self.other).load_settings()['id'])
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo', omit='past')
+        self.assertEqual(service.load_settings()['id'], data['id'])
+        self.change(answer, 'undo')
+        restored = service.load_settings()
+        self.assertEqual(len(restored['history']), 2)
+        self.assertEqual(restored['date_from'], page['date_from'])
+        from odoo.addons.pb_attendance_policy.models.work_rules import defaults
+        self.assertEqual(restored['values'], defaults())
+
+    def test_overtime_undo_only_owned_keys_and_same_date(self):
+        pack, service, page = self.overtime()
+
+        def version(day, activate=True, **changes):
+            current = service.load_settings()
+            values = dict(current['values'], **changes)
+            return service.save_settings(self.company.id, current['revision'],
+                dict(name='Example', date_from=day, values=values), activate=activate)
+
+        earlier = version(str(pack._today() - timedelta(days=7)), exit_repeat_minutes=3, absence='review')
+        answer = self.confirm(pack, dict(rules=dict(page, holiday_base_when_worked=True)))
+        saved = self.change(answer)
+        self.assertTrue(saved['can_undo'])
+        self.assertEqual([w['code'] for w in saved['confirmations']], ['review'])
+        self.assertEqual(service.load_settings()['values']['exit_repeat_minutes'], 3)
+        version(page['date_from'], exit_repeat_minutes=7, capture_after_hours=5)
+        self.change(answer, 'undo')
+        restored = service.load_settings()
+        self.assertEqual(restored['date_from'], page['date_from'])
+        self.assertEqual(restored['values'], dict(earlier['values'], exit_repeat_minutes=7, capture_after_hours=5))
+        self.assertTrue(self.change(answer)['can_undo'])
+        version(page['date_from'], absence='review')
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo')
+        later = str(pack._date(page['date_from']) + timedelta(days=1))
+        version(later)
+        with self.assertRaisesRegex(UserError, 'on or after'):
+            pack.apply(dict(rules=page), self.company)
+        version(later, activate=False)
+        with self.assertRaisesRegex(UserError, 'draft'):
+            pack.apply(dict(rules=dict(page, date_from=later)), self.company)
+
+    def test_overtime_shift_offsets_and_real_preview(self):
+        pack, service, page = self.overtime()
+        page.update(shift_choice='auto', match_templates=[self.shift])
+        self.assertIn('Confirm', pack.blocked(self.company, dict(rules=page)))
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        self.assertFalse(pack.choices(self.company)['auto_later'])
+        self.pack('wf_06').apply(self.rule_cases()[0][1], self.company)
+        band = {'shift_id': self.shift, 'from': '16:00', 'to': '17:00', 'count': '16:00'}
+        page['groups'][0].update(method='bands', bands=[band])
+        value = pack.clean(dict(rules=page))
+        self.assertEqual(value['rules']['groups'][0]['bands'], [
+            {'templates': [self.shift], 'from': 30, 'to': 90, 'count': 30}])
+        self.assertIn('16:00', pack.preview(value))
+        self.assertEqual(pack.read_answer(value)['rules']['groups'][0]['bands'], [band])
+        self.assertEqual(pack.clean(pack.read_answer(value)), value)
+        self.assertEqual(pack._offset('00:15', 23 * 60 + 30), 45)
+        self.assertIn('30 minutes', pack.example(value, self.company, dict(shift=self.shift, extra=45)))
+        self.assertFalse(service.load_settings()['id'])
+        self.assertTrue(self.change(self.confirm(pack, value))['can_undo'])
+        self.assertEqual(pack.current(self.company), value)
+        other = self.env['hr.shift.template'].create(dict(name='Other', code='OTHER', company_id=self.other.id,
+            start_hour=8, end_hour=16, break_duration=0))
+        with self.assertRaises(UserError):
+            pack.clean(dict(rules=dict(page, match_templates=[other.id])))
+        with self.assertRaises(UserError):
+            pack.example(value, self.company, dict(shift=other.id))
+
+    def test_overtime_invalid_groups_dates_and_breaks(self):
+        pack, service, page = self.overtime()
+        group = page['groups'][0]
+        band = {'shift_id': self.shift, 'from': '16:30', 'to': '17:00', 'count': '16:30'}
+        bad = [dict(groups=[]), dict(groups=[group] * 31), dict(groups=[group, group]),
+               dict(date_from='2026-02-29'), dict(date_from=''), dict(capture_after_hours=5),
+               dict(shift_choice='auto', match_templates=[]), dict(holiday_base_when_worked='no'),
+               dict(match_minutes=361), dict(tie_minutes=0), dict(allowance_days=32),
+               dict(overtime_breaks=[dict(start='18:00', minutes=30, paid=True)]),
+               dict(overtime_breaks=[dict(start='18:00', minutes=30, shift_id=self.shift)]),
+               dict(overtime_breaks=[dict(start='18:00', minutes=30)] * 9),
+               dict(overtime_breaks=[dict(start='24:00', minutes=5)]),
+               dict(overtime_breaks=[dict(start='18:00', minutes=361)])]
+        for change in [dict(basis='weekly', threshold=0), dict(threshold=169), dict(allow_late=1),
+                       dict(method='blocks', block=0), dict(minimum=1441), dict(required_normal=25),
+                       dict(grace=61), dict(method='bands', basis='daily', bands=[band]),
+                       dict(method='bands', bands=[band, band]), dict(method='bands', bands=[]),
+                       dict(method='bands', bands=[dict(band, count='16:45')])]:
+            bad.append(dict(groups=[dict(group, **change)]))
+        for change in bad:
+            with self.subTest(change=change):
+                with self.assertRaises(UserError) as failure:
+                    pack.clean(dict(rules=dict(page, **change)))
+                self.assertNotIn('_', str(failure.exception))
+        allowance = dict(rules=dict(page, allowance_late='day', allowance_absence='month', allowance_days=22))
+        with self.assertRaisesRegex(UserError, 'allowance'):
+            pack.apply(allowance, self.company)
+        self.assertFalse(service.load_settings()['id'])
+        with patch.object(type(pack), '_has_allowance', return_value=True):
+            self.assertFalse(pack.choices(self.company)['allowance_later'])
+            self.assertTrue(self.change(self.confirm(pack, allowance))['can_undo'])
+            self.assertEqual(service.load_settings()['values']['allowance_days'], 22)
+
+    def test_overtime_dated_assignment_prevents_group_removal(self):
+        pack, service, page = self.overtime()
+        person = self.env['hr.employee'].create(dict(name='Office worker', company_id=self.company.id))
+        self.env['pb.work.arrangement'].with_company(self.company).create(dict(employee_id=person.id, kind='group',
+            group_key='office', date_from=page['date_from'], reason='Office team'))
+        with self.assertRaisesRegex(UserError, 'before removing'):
+            pack.apply(dict(rules=page), self.company)
+        page['groups'].append(dict(key='office', name='Office'))
+        self.assertFalse(pack.confirmation(dict(rules=page), self.company))
+        self.assertFalse(self.change(self.confirm(pack, dict(rules=page)))['can_undo'])
+
+    def test_overtime_migration_preserves_all_nine_answers(self):
+        owner = self.env.ref('pb_client_setup.q_wf_13')
+        keys = ['wf_14', 'wf_15', 'wf_16', 'wf_17', 'at_01', 'at_02', 'at_03', 'at_04']
+        questions = [self.env.ref('pb_client_setup.q_' + k) for k in keys]
+        rows = {'rows': [{'0': 'Earlier answer', '1': '20'}]}
+        history = self.env['pb.cs.answer'].create([dict(plan_id=self.plan.id, question_id=q.id, revision=1,
+            state='answered', value=dict(choice='check' if q.bank_key == 'AT-02' else 'yes')
+            if q.shape == 'choice' else rows) for q in questions + [owner]])
+        old = history.mapped('value')
+        path = Path(__file__).parents[1] / 'migrations/19.0.14.1.0/post-migrate.py'
+        spec = spec_from_file_location('overtime_migration', path)
+        migration = module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        for run in range(2):
+            migration.migrate(self.env.cr, '19.0.14.0.0')
+            self.assertEqual(history.mapped('value'), old)
+            self.assertEqual(history[-1].state, 'open')
+            self.assertEqual(set(history[:-1].mapped('state')), {'answered'})
+            self.assertEqual(history[:-1].question_id.retired_into, owner)
+            self.assertIn('Earlier answer', owner._summary(rows))
+            self.assertFalse(owner._pack().read_answer(rows))
+            self.assertTrue(owner._pack().validate(rows))
+            review = self.service.review_settings()
+            self.assertFalse(review['rows'])
+            notices = {r['id']: r['reason'] for r in review['later']}
+            for q in questions:
+                self.assertIn('Now asked under', notices[q.id])
+                self.assertIsNone(adapter_for(self.service.env, q))

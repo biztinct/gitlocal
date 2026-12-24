@@ -275,7 +275,8 @@ class SetupAnswers(models.Model):
                       complete=complete, lines=[], example=pack.client_help()[1], status='',
                       request_option=pack.client_request_option())
         if not complete and source.value:
-            result['lines'] = pack.client_partial_lines(value)
+            previous = pack.previous_text(source.value) if not value else ''
+            result['lines'] = [('', previous)] if previous else pack.client_partial_lines(value)
         if complete:
             payload = pack.confirmed_cover(value) if historical_cover else pack.from_answer(value)
             result['lines'] = pack.client_lines(payload, company, added)

@@ -108,14 +108,15 @@ class TestReview(TransactionCase):
     def test_t7_overtime_needs_review(self):
         if 'pb.work.rules' not in self.env:
             self.skipTest('Dated rules are optional.')
-        row = self.answer('wf_15', {'rows': [{'0': 'Standard', '1': 'Full blocks', '2': '30',
-                                               '3': '0', '4': '2027-01-01'}]})
+        self.env['hr.shift.template'].create(dict(name='Office', code='T7', company_id=self.company.id,
+                                                   start_hour=8, end_hour=16, break_duration=0))
+        start = self.env.ref('pb_client_setup.q_wf_13')._pack()._suggested()
+        row = self.answer('wf_13', dict(rules=dict(date_from=start, groups=[
+            dict(key='standard', name='Standard', method='blocks', block=30)])))
         self.assertEqual(self.change()['rows'][0]['kind'], 'draft')
         rules = self.env['pb.work.rules'].with_company(self.company)
         self.assertFalse(rules.load_settings()['id'])
-        self.change('accept', row)
-        self.assertFalse(rules.load_settings()['id'])
-        result = self.change()
+        result = self.change('apply', row)
         self.assertEqual(result['rows'][0]['kind'], 'updated', result)
         actual = rules.load_settings()
         self.assertEqual(actual['state'], 'active')
@@ -233,12 +234,11 @@ class TestReview(TransactionCase):
         late = self.answer('wf_07', {'rows': [{'who': 'all', 'from': '5', 'outcome': 'minutes'}]})
         result = self.change('apply', late)
         self.assertEqual(result['rows'][-1]['kind'], 'updated', result)
-        times = self.answer('wf_06', {'rows': [
-            {'0': 'Dusk', '1': '21:00', '2': '17:30', '3': '30', '4': '19:00', '5': '15'}]})
-        night = self.answer('wf_10', {'rows': [{'0': 'yes', '1': '20:00', '2': '06:00', '3': '20%'}]})
-        self.change('accept', times)
-        self.change('accept', night)
-        result = self.change()
+        ident = self.env['pb.workforce.setup'].with_company(self.company).rules()['shifts'][0]['shift_id']
+        times = self.answer('wf_06', {'rows': [dict(shift_id=ident, overtime_from='21:00', break_start='17:30',
+            break_minutes=30, second_break_start='19:00', second_break_minutes=15)]})
+        night = self.answer('wf_10', {'on': True, 'from': '20:00', 'to': '06:00', 'extra': 20})
+        result = self.change(value=[times.id, night.id])
         self.assertTrue(all(r['kind'] == 'updated' for r in result['rows']), result)
         saved = self.env['pb.workforce.setup'].with_company(self.company).rules()
         self.assertEqual(saved['rates']['night'], 20)
@@ -248,16 +248,15 @@ class TestReview(TransactionCase):
     def test_dated_attendance_and_caps(self):
         if 'pb.work.rules' not in self.env:
             self.skipTest('Dated rules are optional.')
-        absence = self.answer('at_02', {'choice': 'check'})
-        with self.assertRaisesRegex(UserError, 'day this rule starts'):
-            self.change('accept', absence)
-        self.change('accept', absence, dict(absence.value, start='2027-01-01'))
-        holiday = self.answer('at_04', {'choice': 'yes'})
-        self.change('accept', holiday, dict(holiday.value, start='2027-01-01'))
-        minimum = self.answer('wf_14', {'rows': [{'0': '45', '1': 'excess', '2': 'no'}]})
-        self.change('accept', minimum, dict(minimum.value, start='2027-01-01'))
-        cap = self.answer('wf_12', {'rows': [{'1': '3', '2': '12', '5': '180, 220'}]})
-        self.change('accept', cap)
+        self.env['hr.shift.template'].create(dict(name='Day', code='DT', company_id=self.company.id,
+                                                   start_hour=8, end_hour=16, break_duration=0))
+        start = self.env.ref('pb_client_setup.q_wf_13')._pack()._suggested()
+        page = self.answer('wf_13', dict(rules=dict(date_from=start, absence='review', holiday_base_when_worked=True,
+            groups=[dict(key='standard', name='Standard', minimum=45, minimum_mode='above', allow_late=False)])))
+        self.change('apply', page, {'confirm': ['review']})
+        caps = self.env['pb.settings'].with_company(self.company).ot_ceiling()['caps']
+        cap = self.answer('wf_12', dict(caps, daily_cap=3, weekly_cap=12, annual_cap=180, annual_cap_special=220))
+        self.change('apply', cap, {'confirm': ['bonus']})
         result = self.change()
         self.assertTrue(all(r['kind'] == 'updated' for r in result['rows']), result)
         saved = self.env['pb.work.rules'].with_company(self.company).load_settings()['values']

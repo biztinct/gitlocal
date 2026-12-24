@@ -8,8 +8,10 @@ async function checkQuestionHelp() {
     if (examples) {
         const details = document.querySelector("#details");
         const rows = [...document.querySelectorAll("article")];
-        const history = ["AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"];
-        check(document.getElementById("AP-66") && history.every(key => !document.getElementById(key)), "Approval questions");
+        const history = ["WF-14", "WF-15", "WF-16", "WF-17", "AT-01", "AT-02", "AT-03", "AT-04",
+            "OP-14", "AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"];
+        check(document.getElementById("AP-66") && document.getElementById("WF-13")
+            && history.every(key => !document.getElementById(key)), "Current questions");
         const panels = kind => [...document.querySelectorAll(`details[data-kind="${kind}"]`)];
         function count(kind) { return panels(kind).filter(item => item.open).length; }
         check(rows.length > 0 && !count("example") && !count("detail"), "Initial state");
