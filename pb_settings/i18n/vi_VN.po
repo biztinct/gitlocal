@@ -6757,3 +6757,28 @@ msgstr "ai đó"
 #: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
 msgid "· Only for trips to"
 msgstr "· Chỉ dành cho các chuyến đi tới"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Including https://"
+msgstr "Bao gồm https://"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "PAYSLIP"
+msgstr "PHIẾU LƯƠNG"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "access"
+msgstr "quyền truy cập"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid ""
+"That does not look like an email address. It needs an @ in it and no spaces."
+msgstr "Địa chỉ email phải có ký tự @ và không được có khoảng trắng."

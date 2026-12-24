@@ -99,9 +99,10 @@ class TestWallLanguages(TransactionCase):
         from odoo.tools.translate import code_translations
 
         # The website override asks for the active HTTP request's registry.
+        from types import SimpleNamespace
         from unittest.mock import patch
-        with patch('odoo.addons.website.models.ir_http.request') as request:
-            request.registry = self.env.registry
+        request = SimpleNamespace(registry=self.env.registry)
+        with patch('odoo.addons.website.models.ir_http.request', request):
             self.assertIn('pb_me_portal_comm',
                           self.env['ir.http']._get_translation_frontend_modules_name())
         for language, heading in [('vi_VN', 'Bảng tin'), ('id_ID', 'Dinding')]:
