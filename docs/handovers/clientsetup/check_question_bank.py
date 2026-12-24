@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from render_question_bank import GUIDE, PROTOTYPE, questions, render, update_prototype
+from render_question_bank import GUIDE, HISTORY_ONLY, PROTOTYPE, questions, render, update_prototype
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -86,6 +86,29 @@ class QuestionBankCoverage(unittest.TestCase):
                     keys.add(key)
         rows = [r[2].strip().strip("`") for r in QUESTIONS if r[0].strip().startswith("AP-")]
         self.assertCountEqual(sorted(keys), rows)
+
+    def test_approval_help_and_history(self):
+        records = ElementTree.parse(ROOT / "pb_client_setup/data/questions.xml")
+        bank = {key: (name, example, detail) for _, key, name, example, detail in questions(BANK)
+                if key.startswith(("AP-", "AR-"))}
+        keys, history = set(), set()
+        for record in records.findall("record"):
+            def field(name):
+                return record.findtext(f"field[@name='{name}']")
+            key = field("bank_key")
+            if not key or not key.startswith(("AP-", "AR-")):
+                continue
+            keys.add(key)
+            if field("retired_into") is not None or field("hidden_from_client") is not None:
+                history.add(key)
+            if key.startswith("AP-"):
+                self.assertEqual(bank[key], (field("name"), field("example"), field("detail")), key)
+                row = next(row for row in QUESTIONS if row[0].strip() == key)
+                self.assertEqual(row[2].strip().strip("`"), field("process_key"), key)
+        self.assertEqual(keys, set(bank))
+        self.assertEqual(history, HISTORY_ONLY)
+        self.assertIn("AP-66", keys)
+        self.assertEqual(keys - history, set(re.findall(r'<article id="(A[PR]-[0-9]+)"', GUIDE.read_text())))
 
     def test_known_limits(self):
         overtime = next(row for row in QUESTIONS if row[0].strip() == "WF-15")

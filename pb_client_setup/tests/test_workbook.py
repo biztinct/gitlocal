@@ -132,19 +132,24 @@ class TestSheets(TransactionCase):
         rows = self.rows(book)
         q = self.env.ref('pb_client_setup.q_wf_01')
         rows[q.name, q.example][1].value = 'Day | 07:30 | 16:30 | 60\nNight | 19:30 | 04:30 | 60'
-        path = self.plan._question_scope(False).filtered('process_key')[0]
-        rows[path.name, path.example][1].value = 'Their manager\nOnly above an amount | | 500 | USD'
+        path = self.service.env.ref('pb_client_setup.q_ap_17')
+        rows[path.name, path.example][1].value = 'Their manager\nManager’s manager\nOnly above an amount | | 500 | ' + self.company.currency_id.name
         result = self.service.import_questions(self.encoded(book))
         self.assertEqual(result['matched'], 2)
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)]):
-            self.assertEqual(len(answer.value['rows']), 2)
+            if answer.question_id == path:
+                self.assertEqual(answer.value['steps'], [{'who': 'manager'}])
+                self.assertEqual(answer.value['limit'], dict(fact='amount', value=500, step={'who': 'manager2'}))
+                self.assertTrue(self.service.review_settings()['rows'][-1]['needs_confirmation'])
+            else:
+                self.assertEqual(len(answer.value['rows']), 2)
 
     def test_t17_t19_catalogue_and_translated_sheet(self):
         questions = self.env['pb.cs.question'].search([])
         records = questions.get_external_id()
         bank = questions.filtered(lambda q: records[q.id].startswith('pb_client_setup.q_'))
-        self.assertEqual(len(set(bank.mapped('bank_key'))), 352)
-        self.assertEqual(set(bank.mapped('sequence')), set(range(1, 353)))
+        self.assertEqual(len(set(bank.mapped('bank_key'))), 353)
+        self.assertEqual(set(bank.mapped('sequence')), set(range(1, 354)))
         self.plan.area_ids.write({'enabled': True})
         for code in ('en_US', 'vi_VN', 'id_ID'):
             if code not in dict(self.env['res.lang'].get_installed()):

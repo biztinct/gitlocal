@@ -889,7 +889,9 @@ def adapter_for(env, question):
     pack = pack_for(env, question)
     if pack:
         return pack
-    adapter = Approval if question.process_key else ADAPTERS.get(question.bank_key)
+    # Recruiter cover belongs to Hiring. Never fall back to rewriting a
+    # company route while its separate question is waiting for that pack.
+    adapter = ADAPTERS.get(question.bank_key)
     if question.bank_key in MORE:
         model, adapter = MORE[question.bank_key]
         if model not in env:

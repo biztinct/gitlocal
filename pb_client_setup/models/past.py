@@ -33,7 +33,7 @@ class PastExamples(models.Model):
             'roster': [self.env._('Week pattern'), day, self.env._('Shift before')],
             'leave': [self.env._('Type of time off'), self.env._('Allowed with no balance before')],
             'expenses': [self.env._('Allowed above the yearly limit before')],
-            'approvals': [self.env._('Approval question'), self.env._('Amount'), self.env._('Approval steps before')],
+            'approvals': [self.env._('Approval question'), self.env._('Value to check'), self.env._('Approval steps before')],
             'payroll': [self.env._('Month'), self.env._('Pay date before')],
         }[key]
 
@@ -124,13 +124,13 @@ class PastExamples(models.Model):
             candidates = [(k, item) for k, item in saved.items() if item.answer_id.question_id.process_key
                           and item.answer_id.question_id.name == inputs[0]]
             (topic, item), = candidates
-            amount = float(inputs[1])
-            if not math.isfinite(amount) or amount < 0:
+            value = float(inputs[1])
+            if not math.isfinite(value) or value < 0:
                 raise ValueError()
-            result = self._cases_approvals({topic: item}, 0, amounts_override=[amount])
+            result = self._cases_approvals({topic: item}, 0, values_override=[value])
             if len(result) != 1 or result[0]['rule'] == self.env._('No matching rule'):
                 raise ValueError()
-            return result[0]['outcome'], topic, inputs[0]
+            return result[0]['outcome'], topic, inputs[0] + ' · ' + result[0]['detail']
         if key == 'payroll':
             proof = saved.get('PY-02') or saved['PY-03']
             scheme = self.env['pb.formula.blueprint'].search([

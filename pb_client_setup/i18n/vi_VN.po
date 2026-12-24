@@ -1688,11 +1688,6 @@ msgid "Who should sign off on back pay for past months?"
 msgstr "Ai cần duyệt khoản lương trả bù cho những tháng trước?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ap_45
-msgid "Who should sign off on bank details from Records and Updates?"
-msgstr "Ai cần duyệt thông tin ngân hàng gửi từ trang cập nhật hồ sơ?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_29
 msgid "Who should sign off on bringing past pay records into Payobook?"
 msgstr "Ai cần duyệt việc nhập hồ sơ lương cũ vào Payobook?"
@@ -1717,11 +1712,6 @@ msgstr "Ai cần duyệt việc thay đổi mục tiêu?"
 #: model:pb.cs.question,name:pb_client_setup.q_ap_44
 msgid "Who should sign off on changing several staff records together?"
 msgstr "Ai cần duyệt việc sửa cùng lúc hồ sơ của nhiều nhân viên?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ap_35
-msgid "Who should sign off on closing or reopening a payroll month?"
-msgstr "Ai cần duyệt việc khóa hoặc mở lại kỳ lương tháng?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_49
@@ -1830,11 +1820,6 @@ msgid "Who should sign off on pay scale rises?"
 msgstr "Ai cần duyệt việc tăng lương theo thang lương?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ap_26
-msgid "Who should sign off on payroll journal and funding?"
-msgstr "Ai cần duyệt bút toán tiền lương và nguồn tiền trả lương?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_43
 msgid "Who should sign off on recognition?"
 msgstr "Ai cần duyệt việc tuyên dương nhân viên?"
@@ -1863,11 +1848,6 @@ msgstr "Ai cần duyệt việc mở lại kỳ lương đã duyệt?"
 #: model:pb.cs.question,name:pb_client_setup.q_ap_02
 msgid "Who should sign off on requests for equipment?"
 msgstr "Ai cần duyệt yêu cầu cấp thiết bị?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ap_48
-msgid "Who should sign off on resignations and contract extensions?"
-msgstr "Ai cần duyệt đơn xin thôi việc và việc gia hạn hợp đồng?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_08
@@ -4608,33 +4588,6 @@ msgstr ""
 "và tài chính duyệt trả bù trong tháng 4."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_15
-msgid ""
-"Payroll checks the contributions due. Treasury approves paying the total to "
-"the named fund before its due date."
-msgstr ""
-"Bộ phận tiền lương kiểm tra số tiền phải đóng. Bộ phận ngân quỹ duyệt chuyển"
-" tổng số tiền cho quỹ được chỉ định trước hạn."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_14
-msgid ""
-"Payroll prepares the last payslip. HR confirms the leaving date and Finance "
-"approves the final amount."
-msgstr ""
-"Bộ phận tiền lương chuẩn bị phiếu lương cuối cùng. Nhân sự xác nhận ngày "
-"nghỉ việc và tài chính duyệt số tiền cuối cùng."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_07
-msgid ""
-"Payroll prepares the salary payment file. Treasury checks the total and "
-"approves creating the file for the bank."
-msgstr ""
-"Bộ phận tiền lương chuẩn bị tệp trả lương. Bộ phận ngân quỹ kiểm tra tổng số"
-" tiền và duyệt lập tệp gửi ngân hàng."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_10
 msgid ""
 "Practice records are made-up people or transactions. Say who may authorise "
@@ -4787,15 +4740,6 @@ msgstr ""
 "tuyển dụng duyệt gửi thư cho ứng viên."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_02
-msgid ""
-"The team lead confirms the need for a laptop. IT approves the equipment and "
-"Finance checks purchases over the team limit."
-msgstr ""
-"Trưởng nhóm xác nhận cần máy tính xách tay. Bộ phận công nghệ duyệt thiết "
-"bị. Bộ phận tài chính kiểm tra khoản mua vượt hạn mức của nhóm."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_19
 msgid ""
 "Think about the first time the whole list of goals is agreed. Name who "
@@ -4868,15 +4812,6 @@ msgstr ""
 "kiểm tra toàn bộ kết quả trước khi chốt?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_26
-msgid ""
-"A payroll journal records wage costs in the books. Funding means making sure"
-" the money is available. Say who checks each part."
-msgstr ""
-"Bút toán tiền lương ghi chi phí lương vào sổ kế toán. Chuẩn bị nguồn tiền là"
-" bảo đảm đủ tiền để trả. Ai kiểm tra từng phần?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_33
 msgid ""
 "A salary certificate is a letter confirming earnings. Tell us who verifies "
@@ -4931,15 +4866,6 @@ msgstr ""
 "khi cập nhật hồ sơ, hãy ghi người đó."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_35
-msgid ""
-"Closing a month stops ordinary edits. Give the approver for closing it and "
-"the approver for opening it again if a correction is needed."
-msgstr ""
-"Khi khóa tháng, người dùng không thể sửa như thường. Ai duyệt khóa tháng và "
-"ai duyệt mở lại khi cần sửa?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_24
 msgid ""
 "Communications drafts the office closure notice. The site manager checks the"
@@ -4983,15 +4909,6 @@ msgid ""
 msgstr ""
 "Nhân sự đề xuất sửa chức danh trong hồ sơ nhân viên. Quản lý xác nhận công "
 "việc và trưởng phòng nhân sự duyệt sửa."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_37
-msgid ""
-"HR proposes moving a team under a new manager. Both department heads review "
-"the move and the HR director approves the new reporting line."
-msgstr ""
-"Nhân sự đề xuất chuyển một nhóm sang quản lý mới. Hai trưởng bộ phận xem xét"
-" và giám đốc nhân sự duyệt thay đổi người quản lý."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_31
@@ -5076,24 +4993,6 @@ msgstr ""
 " lương duyệt nhập lịch sử vào Payobook."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_41
-msgid ""
-"Payroll completes the monthly calculation. A second payroll officer checks "
-"the totals and the finance director approves the run."
-msgstr ""
-"Bộ phận tiền lương tính xong lương tháng. Một nhân viên tiền lương khác kiểm"
-" tra tổng số và giám đốc tài chính duyệt kỳ lương."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_26
-msgid ""
-"Payroll prepares the wage totals. The accountant checks the entries and "
-"Treasury confirms enough money is available."
-msgstr ""
-"Bộ phận tiền lương tổng hợp chi phí lương. Kế toán kiểm tra các bút toán và "
-"bộ phận ngân quỹ xác nhận có đủ tiền trả."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_31
 msgid ""
 "Say who checks that the right information will travel to the right place "
@@ -5155,15 +5054,6 @@ msgid ""
 msgstr ""
 "Trưởng nhóm tuyển dụng xác nhận ứng viên đã nhận lời. Nhân sự kiểm tra ngày "
 "bắt đầu và người được quyền ký duyệt hợp đồng đầu tiên."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_35
-msgid ""
-"The payroll lead requests reopening March to fix an error. Finance approves "
-"reopening and checks the new totals before closing it again."
-msgstr ""
-"Trưởng nhóm tiền lương xin mở lại tháng 3 để sửa sai. Tài chính duyệt mở lại"
-" và kiểm tra tổng mới trước khi khóa lại."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_38
@@ -5246,15 +5136,6 @@ msgstr ""
 "và tài chính duyệt hoàn tiền."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_50
-msgid ""
-"A manager asks for temporary payroll cover. The payroll owner approves the "
-"role and IT checks its end date."
-msgstr ""
-"Quản lý xin người tạm thời làm thay công việc tiền lương. Người phụ trách "
-"tiền lương duyệt vai trò và bộ phận công nghệ kiểm tra ngày hết quyền."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_64
 msgid ""
 "A manager requests reopening Monday’s approved hours. The timekeeping lead "
@@ -5280,16 +5161,6 @@ msgid ""
 msgstr ""
 "Thang lương là bảng tiền lương cho từng cấp và bậc. Ai duyệt thay đổi bảng "
 "đó và bảng mới áp dụng từ khi nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_45
-msgid ""
-"A records officer receives three bank-detail updates in a staff sheet. "
-"Finance verifies each request before approving those rows."
-msgstr ""
-"Người phụ trách hồ sơ nhận ba thay đổi thông tin ngân hàng trong một bảng "
-"cập nhật nhân viên. Tài chính xác minh từng yêu cầu trước khi duyệt các dòng"
-" đó."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_62
@@ -5319,24 +5190,6 @@ msgstr ""
 "duyệt chỗ học."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_45
-msgid ""
-"Describe the approval when bank changes arrive through a batch of staff "
-"updates. Say whether each row needs its own check."
-msgstr ""
-"Khi thay đổi ngân hàng được gửi cùng nhiều cập nhật nhân viên, ai duyệt? Có "
-"cần kiểm tra riêng từng dòng không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_48
-msgid ""
-"Describe the route for each event. The people who accept someone’s departure"
-" may differ from those who extend their contract."
-msgstr ""
-"Mô tả các bước cho từng trường hợp. Người chấp nhận việc thôi việc có thể "
-"khác người duyệt gia hạn hợp đồng."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_60
 msgid ""
 "Describe who may agree to move a course deadline and whether the length of "
@@ -5346,31 +5199,14 @@ msgstr ""
 "trình tự duyệt có đổi không?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_48
-msgid ""
-"For a resignation the manager confirms the last day and HR accepts it. For "
-"an extension HR checks the new end date and the director signs."
-msgstr ""
-"Khi có đơn xin thôi việc, quản lý xác nhận ngày làm cuối và nhân sự tiếp "
-"nhận. Khi gia hạn, nhân sự kiểm tra ngày kết thúc mới và giám đốc ký."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_57
-msgid ""
-"Give separate decision makers for changing a plan, pausing access and "
-"closing the workspace. Say who confirms the effective date."
-msgstr ""
-"Ghi riêng ai quyết định đổi gói, tạm dừng truy cập và đóng nơi làm việc. Ai "
-"xác nhận ngày hiệu lực?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_65
 msgid ""
-"Give the people who agree the result of a probation period or development plan. "
-"Mention any extra approval for an extension or an unsuccessful result."
+"Give one set of steps for extending probation or a growth plan, or ending it"
+" without a pass. A pass needs no approval."
 msgstr ""
-"Ai thống nhất kết quả thử việc hoặc kế hoạch phát triển? Nếu gia hạn hoặc "
-"không đạt, có cần thêm người duyệt không?"
+"Ghi một quy trình chung khi gia hạn thời gian thử việc hoặc kế hoạch phát "
+"triển, hoặc khi kết thúc với kết quả không đạt. Kết quả đạt không cần phê "
+"duyệt."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_54
@@ -5389,15 +5225,6 @@ msgid ""
 msgstr ""
 "Nhân sự đề xuất tăng số tiền cho từng bậc lương từ tháng 7. Tài chính kiểm "
 "tra chi phí và giám đốc duyệt thang lương sửa đổi."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_56
-msgid ""
-"Our IT lead checks the support request, approves a two-hour visit and "
-"records who requested it."
-msgstr ""
-"Trưởng bộ phận công nghệ kiểm tra yêu cầu hỗ trợ, duyệt cho truy cập hai giờ"
-" và ghi lại người yêu cầu."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_47
@@ -5424,24 +5251,6 @@ msgid ""
 "and who reviews it again afterwards."
 msgstr ""
 "Ai được cho phép sửa ngày đã kiểm tra và khóa? Sau khi sửa, ai kiểm tra lại?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_56
-msgid ""
-"Say who can approve a support person entering the workspace, what reason "
-"they need and how long permission lasts."
-msgstr ""
-"Ai được cho phép người hỗ trợ vào Payobook của công ty? Cần lý do gì và được"
-" truy cập bao lâu?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_50
-msgid ""
-"Say who can approve giving someone new permissions or handing existing "
-"permissions to a colleague and for how long."
-msgstr ""
-"Ai được duyệt cấp quyền mới hoặc bàn giao quyền hiện có cho đồng nghiệp? "
-"Quyền đó có hiệu lực bao lâu?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_59
@@ -5516,15 +5325,6 @@ msgstr ""
 "tính lương hoặc xuất hóa đơn?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_65
-msgid ""
-"The manager records the result of a probation review. HR checks the evidence"
-" and the department head approves confirmation or an extension."
-msgstr ""
-"Quản lý ghi kết quả đánh giá thử việc. Nhân sự kiểm tra căn cứ và trưởng bộ "
-"phận duyệt nhận chính thức hoặc gia hạn."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_53
 msgid ""
 "The payroll lead proposes a new shift allowance formula. Finance checks "
@@ -5541,15 +5341,6 @@ msgid ""
 msgstr ""
 "Chuyên viên tiền lương nhập mức mới theo thông báo chính thức. Người phụ "
 "trách tuân thủ kiểm tra nguồn và tài chính duyệt ngày áp dụng."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_57
-msgid ""
-"The workspace owner requests a plan change. Finance approves a price change,"
-" and a director must approve closing the workspace."
-msgstr ""
-"Người phụ trách Payobook yêu cầu đổi gói sử dụng. Tài chính duyệt phần thay "
-"đổi giá. Nếu đóng nơi làm việc, cần giám đốc duyệt."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_53
@@ -5590,20 +5381,12 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_46
 msgid ""
-"This is the decision to send money. List the authorised roles, whether both "
-"must agree and any amount limit."
+"Say who checks the payment first and who approves it next. If a larger "
+"payment needs another check, give the amount and the next person."
 msgstr ""
-"Đây là quyết định cho phép chuyển tiền thật. Ghi các vai trò được quyền ký, "
-"có cần cả hai người đồng ý và hạn mức tiền nếu có."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_46
-msgid ""
-"Treasury prepares the payment batch. Two authorised bank signers must agree "
-"before the money is sent."
-msgstr ""
-"Bộ phận ngân quỹ chuẩn bị một đợt thanh toán. Hai người được quyền ký giao "
-"dịch ngân hàng phải cùng đồng ý trước khi chuyển tiền."
+"Cho biết ai kiểm tra khoản thanh toán trước và ai duyệt tiếp theo. Nếu khoản"
+" tiền lớn hơn cần được kiểm tra thêm, hãy ghi số tiền và người kiểm tra tiếp"
+" theo."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_lv_08
@@ -19475,3 +19258,516 @@ msgstr "tích lũy một phần mỗi tháng"
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "all at once each year"
 msgstr "cấp toàn bộ mỗi năm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Approval Matrix"
+msgstr "Ma trận phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "hours"
+msgstr "giờ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "minutes"
+msgstr "phút"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "months"
+msgstr "tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "people"
+msgstr "người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "rows"
+msgstr "dòng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "goals"
+msgstr "mục tiêu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "changes"
+msgstr "thay đổi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "pay runs"
+msgstr "kỳ tính lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "payslips"
+msgstr "phiếu lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "A responsibility"
+msgstr "Một vai trò phụ trách"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Who should check this request?"
+msgstr "Ai kiểm tra yêu cầu này?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "What is the person’s full name?"
+msgstr "Họ tên đầy đủ của người này là gì?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Which approval option do you want?"
+msgstr "Bạn muốn chọn cách phê duyệt nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Who should check this request first?"
+msgstr "Ai kiểm tra yêu cầu này trước?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Which four people should check this request?"
+msgstr "Bốn người nào sẽ kiểm tra yêu cầu này?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "This pays money. Who is the second person to check it?"
+msgstr "Yêu cầu này có chi tiền. Ai là người thứ hai kiểm tra?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "We could not find this person. Choose them here."
+msgstr "Không tìm thấy người này. Hãy chọn họ tại đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Check the company approval steps for this request."
+msgstr "Kiểm tra các bước phê duyệt của công ty cho yêu cầu này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "The approval steps did not match. Nothing was changed."
+msgstr "Các bước phê duyệt không khớp. Không có thay đổi nào."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "No approval needed"
+msgstr "Không cần phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Their manager’s manager"
+msgstr "Quản lý cấp trên của quản lý trực tiếp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Keep what is set now"
+msgstr "Giữ thiết lập hiện tại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Choose who approves"
+msgstr "Chọn người duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Which responsibility should check this request?"
+msgstr "Vai trò nào sẽ kiểm tra yêu cầu này?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Who else should check the next step?"
+msgstr "Ai khác sẽ kiểm tra ở bước tiếp theo?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Can you choose a limit this request can use, or leave it out?"
+msgstr "Bạn có thể chọn ngưỡng phù hợp với yêu cầu này hoặc bỏ qua không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "What number must the request be more than?"
+msgstr "Yêu cầu phải vượt quá số nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(what)s is more than %(value)s %(unit)s"
+msgstr "%(what)s lớn hơn %(value)s %(unit)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"Undo puts the old steps back for new requests. Requests sent in between keep"
+" the steps they started with."
+msgstr ""
+"Hoàn tác sẽ khôi phục các bước cũ cho yêu cầu mới. Yêu cầu gửi trong thời "
+"gian đó vẫn theo các bước ban đầu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(count)s parts of the business keep their own steps."
+msgstr "%(count)s bộ phận vẫn giữ các bước riêng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"People without a sign-in cannot be found this way. Their request will wait."
+msgstr ""
+"Cách này không tìm được người không có tài khoản đăng nhập. Yêu cầu của họ "
+"sẽ phải chờ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Nobody holds %(role)s. Open %(question)s to choose someone."
+msgstr ""
+"Chưa có ai giữ vai trò %(role)s. Mở %(question)s để chọn người phụ trách."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Nobody yet"
+msgstr "Chưa có ai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "No change"
+msgstr "Không thay đổi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(count)s requests already waiting keep the old steps."
+msgstr "%(count)s yêu cầu đang chờ vẫn theo các bước cũ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "This replaces steps that only apply sometimes. %(old)s"
+msgstr ""
+"Thao tác này thay thế các bước chỉ áp dụng trong một số trường hợp. %(old)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Payments of this kind will go through with nobody checking them."
+msgstr ""
+"Các khoản thanh toán loại này sẽ được thực hiện mà không có ai kiểm tra."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Value to check"
+msgstr "Giá trị cần kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Approval steps"
+msgstr "Các bước phê duyệt"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_02
+msgid ""
+"A worker asks for a laptop. Their manager checks the need and the equipment "
+"team approves the request."
+msgstr ""
+"Nhân viên xin cấp máy tính xách tay. Quản lý kiểm tra nhu cầu và nhóm thiết "
+"bị duyệt yêu cầu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_07
+msgid ""
+"The payroll manager checks the total. The finance approver then agrees to "
+"create the bank file."
+msgstr ""
+"Quản lý tiền lương kiểm tra tổng số tiền. Sau đó người duyệt tài chính đồng "
+"ý tạo tệp ngân hàng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_14
+msgid ""
+"The HR lead checks the last working day. The finance approver checks the "
+"final pay."
+msgstr ""
+"Trưởng bộ phận nhân sự kiểm tra ngày làm việc cuối cùng. Người duyệt tài "
+"chính kiểm tra khoản lương cuối cùng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_15
+msgid ""
+"The payroll manager checks the tax due. The finance approver agrees to pay "
+"it."
+msgstr ""
+"Quản lý tiền lương kiểm tra số thuế phải nộp. Người duyệt tài chính đồng ý "
+"thanh toán."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_26
+msgid "Who should sign off on payroll entries in the accounts?"
+msgstr "Ai duyệt các bút toán tiền lương?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_26
+msgid ""
+"The payroll manager checks the wage costs. The finance approver agrees to "
+"record them."
+msgstr ""
+"Quản lý tiền lương kiểm tra chi phí lương. Người duyệt tài chính đồng ý ghi "
+"sổ."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_26
+msgid "Say who checks wage costs before they go into the accounts."
+msgstr "Cho biết ai kiểm tra chi phí lương trước khi ghi sổ."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_35
+msgid "Who can approve reopening a closed pay month?"
+msgstr "Ai có thể duyệt mở lại tháng lương đã đóng?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_35
+msgid ""
+"Payroll finds a mistake in March. The payroll manager approves reopening "
+"March to fix it."
+msgstr ""
+"Bộ phận tiền lương phát hiện sai sót trong tháng 3. Quản lý tiền lương duyệt"
+" mở lại tháng 3 để sửa."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_35
+msgid ""
+"A closed month cannot be edited. Say who checks a request to open it again."
+msgstr ""
+"Không thể sửa tháng đã đóng. Cho biết ai kiểm tra yêu cầu mở lại tháng đó."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_37
+msgid ""
+"The HR lead checks a change to who manages a team. The country director "
+"approves it."
+msgstr ""
+"Trưởng bộ phận nhân sự kiểm tra việc đổi quản lý nhóm. Giám đốc quốc gia "
+"duyệt thay đổi này."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_41
+msgid ""
+"The payroll manager checks the totals. The finance approver checks the pay "
+"run before anyone is paid."
+msgstr ""
+"Quản lý tiền lương kiểm tra tổng số tiền. Người duyệt tài chính kiểm tra kỳ "
+"tính lương trước khi trả lương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_45
+msgid "Who should approve changes to bank details?"
+msgstr "Ai duyệt thay đổi thông tin ngân hàng?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_45
+msgid ""
+"The HR lead checks a request to change bank details. The finance approver "
+"gives the final approval."
+msgstr ""
+"Trưởng bộ phận nhân sự kiểm tra yêu cầu thay đổi thông tin ngân hàng. Người "
+"duyệt tài chính duyệt lần cuối."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_45
+msgid ""
+"The same steps apply when someone changes their own bank details or HR sends"
+" several changes together."
+msgstr ""
+"Các bước giống nhau khi nhân viên tự đổi thông tin ngân hàng hoặc nhân sự "
+"gửi nhiều thay đổi cùng lúc."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_46
+msgid ""
+"The finance approver checks the payment list. The bank signatory then "
+"approves sending the money."
+msgstr ""
+"Người duyệt tài chính kiểm tra danh sách thanh toán. Sau đó người có quyền "
+"ký tại ngân hàng duyệt chuyển tiền."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_48
+msgid "Who should sign off on resignations?"
+msgstr "Ai duyệt đơn xin nghỉ việc?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_48
+msgid ""
+"An employee resigns. Their manager checks the last day and the HR lead "
+"approves the resignation."
+msgstr ""
+"Nhân viên xin nghỉ việc. Quản lý kiểm tra ngày cuối cùng và trưởng bộ phận "
+"nhân sự duyệt đơn."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_48
+msgid "Say who checks the notice and agrees to the last working day."
+msgstr ""
+"Cho biết ai kiểm tra thông báo nghỉ việc và đồng ý với ngày làm việc cuối "
+"cùng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_50
+msgid ""
+"A manager requests access for a new colleague. The access team approves the "
+"request."
+msgstr ""
+"Quản lý xin quyền truy cập cho đồng nghiệp mới. Nhóm quản lý quyền truy cập "
+"duyệt yêu cầu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_50
+msgid "Say who can approve new access or a handover to another person."
+msgstr ""
+"Cho biết ai duyệt quyền truy cập mới hoặc việc bàn giao cho người khác."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_56
+msgid ""
+"A support person asks to look into a problem. The access team checks the "
+"reason and approves the visit."
+msgstr ""
+"Nhân viên hỗ trợ xin kiểm tra một sự cố. Nhóm quản lý quyền truy cập kiểm "
+"tra lý do và duyệt yêu cầu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_56
+msgid "Say who checks a request from support to enter your workspace."
+msgstr "Cho biết ai kiểm tra yêu cầu vào không gian làm việc của nhóm hỗ trợ."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_57
+msgid ""
+"The workspace owner requests a change of plan. The platform owner checks the"
+" request."
+msgstr ""
+"Chủ không gian làm việc yêu cầu đổi gói. Chủ nền tảng kiểm tra yêu cầu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_57
+msgid ""
+"The same steps apply to changing a plan, pausing access and closing a "
+"workspace."
+msgstr ""
+"Các bước giống nhau khi đổi gói, tạm dừng truy cập và đóng không gian làm "
+"việc."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_65
+msgid ""
+"A manager asks to extend probation. The HR lead checks the reasons and "
+"approves the extension."
+msgstr ""
+"Quản lý xin gia hạn thử việc. Trưởng bộ phận nhân sự kiểm tra lý do và duyệt"
+" gia hạn."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_66
+msgid "Who should approve a request to work remotely?"
+msgstr "Ai duyệt yêu cầu làm việc từ xa?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_66
+msgid ""
+"An employee asks to work from home on Friday. Their manager checks team "
+"cover and approves the request."
+msgstr ""
+"Nhân viên xin làm việc tại nhà vào thứ Sáu. Quản lý kiểm tra nhân sự thay "
+"thế và duyệt yêu cầu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_66
+msgid ""
+"Say who checks the dates and place when someone asks to work away from the "
+"office."
+msgstr ""
+"Cho biết ai kiểm tra ngày và địa điểm khi có người xin làm việc ngoài văn "
+"phòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "One part of the business keeps its own steps."
+msgstr "Một bộ phận vẫn giữ các bước phê duyệt riêng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "One request already waiting keeps the old steps."
+msgstr "Một yêu cầu đang chờ vẫn theo các bước phê duyệt cũ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Who else checks requests over a limit?"
+msgstr "Ai kiểm tra thêm khi yêu cầu vượt mức quy định?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Another screen controls these approval steps."
+msgstr "Các bước phê duyệt này được thiết lập ở màn hình khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Part of the business already uses this no-approval route."
+msgstr "Một bộ phận đã dùng quy trình không cần phê duyệt này."

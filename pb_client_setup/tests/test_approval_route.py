@@ -1,0 +1,625 @@
+"""Guided approval routes on a new company's seeded Other request."""
+import json
+from copy import deepcopy
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+from unittest.mock import patch
+
+from odoo import Command, fields
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+from ..models.approval_route import ApprovalRoute
+
+
+def steps(*who, **extra):
+    return dict(mode='steps', steps=[dict(who=w) if isinstance(w, str) else w for w in who], **extra)
+
+
+@tagged('post_install', '-at_install')
+class TestApprovalRoute(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
+        cls.company = cls.env['res.company'].with_context(pb_lp_keep_legacy=True).create(
+            {'name': 'Sample workshop'})
+        cls.env.user.write({'company_ids': [Command.link(cls.company.id)]})
+        cls.service = cls.env['pb.cs.plan'].with_company(cls.company).with_context(lang='en_US')
+        cls.plan = cls.service._admin_plan()
+        cls.plan.area_ids.write({'enabled': True})
+        cls.question = cls.service.env.ref('pb_client_setup.q_ap_17')
+        cls.pack = cls.question._pack()
+
+    def setUp(self):
+        super().setUp()
+        if self.pack.model not in self.env:
+            self.skipTest('Approval Matrix is optional.')
+        self.binding = self.pack._route(self.company)
+        self.workflow = self.binding.workflow_id
+        self.initial = self.pack.current(self.company)
+        self.assertTrue(self.initial)
+
+    def person(self, login, name='Sample approver'):
+        return self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': name, 'login': login + '@example.invalid', 'company_id': self.company.id,
+            'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+
+    def confirm(self, value):
+        return self.service._save_answer(self.question.id, 0, 'confirm', value)
+
+    def review(self):
+        return self.service.review_settings()['rows'][0]
+
+    def change(self, action='apply', omit=None):
+        review = self.service.review_settings()
+        row, = review['rows']
+        codes = [w['code'] for w in row.get('confirmations', []) if w['code'] != omit]
+        return self.service.change_review(review['token'], action, row['id'], {'confirm': codes})['rows'][0]
+
+    def publish(self, definition):
+        matrix = self.service.env['pb.approval.matrix']
+        draft = matrix.get_workflow(self.workflow.id)['draft']
+        saved = matrix.save_draft(draft['version_id'], draft['draft_revision'], definition)
+        self.assertFalse(saved['errors'])
+        warnings = self.pack.engine.validate_for_publish(draft['version_id'])['warnings']
+        matrix.publish(draft['version_id'], saved['draft_revision'], confirmations=[w['code'] for w in warnings])
+
+    def test_choices_follow_capabilities_and_manager_exceptions(self):
+        self.assertIsInstance(self.pack, ApprovalRoute)
+        options = self.pack.choices(self.company)
+        self.assertIn('manager2', options['who'])
+        self.assertNotIn('platform_owner', options['roles'])
+        self.assertEqual(options['facts']['amount']['unit'], self.company.currency_id.name)
+        self.assertEqual(self.pack.link()['label'], 'Approval Matrix')
+        self.assertFalse(self.pack.link()['context'])
+        self.assertFalse(self.workflow.draft_version_id)
+        with patch.object(type(self.pack.engine), '_capabilities_of', return_value={
+                'manager_mode': False, 'facts': {'amount': {'type': 'float', 'label': 'Cost'}}}):
+            self.assertNotIn('manager', self.pack.choices(self.company)['who'])
+            self.assertFalse(self.pack.choices(self.company)['facts'])
+            with self.assertRaises(UserError):
+                self.pack.clean(steps('manager'))
+        for num, missing in [(22, 'manager2'), (37, 'manager'), (40, 'manager2')]:
+            pack = self.service.env.ref('pb_client_setup.q_ap_%s' % num)._pack()
+            with patch.object(type(pack.engine), '_capabilities_of', return_value={'manager_mode': True}):
+                options = pack.choices(self.company)
+                self.assertNotIn(missing, options['who'])
+                self.assertEqual('manager' in options['who'], num == 22)
+                with self.assertRaises(UserError):
+                    pack.clean(steps(missing))
+        for bad in [steps(), steps('manager', 'manager'), steps(*(['manager', 'manager2'] * 3)),
+                    steps(dict(who='role', role='platform_owner')), dict(mode='none', steps=[{}]),
+                    steps('manager', limit=dict(fact='hours', value=1, step=dict(who='manager2')))]:
+            with self.assertRaises(UserError):
+                self.pack.clean(bad)
+
+    def test_keep_counts_without_a_save_row(self):
+        self.assertEqual(self.pack.prefill(self.company), {'mode': 'keep'})
+        self.assertEqual(self.pack.edit(steps('manager'), {'mode': 'keep'}), {'mode': 'keep'})
+        answer = self.confirm({'mode': 'keep'})
+        self.assertEqual(answer.state, 'answered')
+        self.assertIn(self.question, self.plan._question_scope(False))
+        review = self.service.review_settings()
+        self.assertFalse(review['rows'])
+        self.assertIn('No change', [r['reason'] for r in review['later']])
+        self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)]))
+        self.assertEqual(self.initial, self.pack.current(self.company))
+
+    def test_one_decider_ticks_save_read_back_and_undo(self):
+        answer = self.confirm(steps('manager'))
+        review = self.service.review_settings()
+        self.assertIn('single_person', [w['code'] for w in self.review()['confirmations']])
+        self.service.change_review(review['token'], 'update', value=[answer.id])
+        self.assertEqual(self.initial, self.pack.current(self.company))
+        self.assertTrue(self.change(omit='single_person')['issue'])
+        self.assertFalse(self.workflow.draft_version_id)
+        self.assertEqual(self.initial, self.pack.current(self.company))
+        row = self.change()
+        self.assertTrue(row['can_undo'], row)
+        self.assertIn('Their manager', str(row['read_back']))
+        saved = self.plan._check_inputs(self.question.area_id)[1]['AP-17']
+        self.assertEqual(saved.records, [self.workflow.id, self.workflow.published_version_id.id])
+        self.assertEqual(saved.before['value'], self.initial)
+        self.assertEqual(saved.reviewed, steps('manager'))
+        self.assertIn('single_person', [w['code'] for w in self.workflow.published_version_id.confirmations])
+        with self.assertRaises(UserError):
+            self.change('undo', omit='single_person')
+        self.assertEqual(self.change('undo')['kind'], 'draft')
+        self.assertEqual(self.workflow.published_version_id.definition, self.initial['definition'])
+        self.assertNotEqual(self.workflow.published_version_id.id, self.initial['version'])
+
+    def test_waiting_requests_keep_their_version_and_require_a_tick(self):
+        sender = self.person('sample-requester')
+        result = self.service.env['pb.approval.inbox'].with_user(sender).with_company(self.company).ask(
+            dict(name='Sample request', amount=10))
+        request = self.service.env['biz.approval.request'].browse(result['request_id'])
+        self.assertEqual(request.version_id.id, self.initial['version'])
+        self.confirm(steps('manager'))
+        waiting = next(w for w in self.review()['confirmations'] if w['code'] == 'waiting')
+        self.assertIn('One request', waiting['message'])
+        self.assertTrue(self.change(omit='waiting')['issue'])
+        self.assertEqual(self.initial, self.pack.current(self.company))
+        self.assertTrue(self.change()['can_undo'])
+        self.assertEqual(request.version_id.id, self.initial['version'])
+        self.assertNotEqual(request.version_id, self.workflow.published_version_id)
+
+    def test_matrix_permissions_apply_to_review_and_publish(self):
+        self.confirm(steps('manager'))
+        matrix = self.service.env['pb.approval.matrix']
+        with patch.object(type(matrix), '_can_publish', return_value=False):
+            self.assertIn('permission', self.review()['blocked'])
+            with self.assertRaises(UserError):
+                self.change()
+        with patch.object(type(matrix), '_can_config', return_value=False):
+            self.assertFalse(self.review()['link']['action'])
+            self.assertNotIn('before_lines', self.review())
+        self.assertEqual(self.initial, self.pack.current(self.company))
+
+    def test_money_requires_two_unconditional_deciders_and_fast_tick(self):
+        self.pack.process.write(dict(bulk_ok=False, money=True))
+        for value in [steps('manager'), steps('manager', limit=dict(fact='amount', value=10,
+                                                                    step=dict(who='manager2')))]:
+            with self.assertRaisesRegex(UserError, 'second person'):
+                self.pack.clean(value)
+        answer = self.confirm(dict(mode='none'))
+        review = self.service.review_settings()
+        batch = self.service.change_review(review['token'], 'update', value=[answer.id])
+        self.assertEqual(batch['batch_summary'], {'saved': 0, 'not_saved': 1})
+        self.assertEqual(self.initial, self.pack.current(self.company))
+        self.assertIn('money_fast', [w['code'] for w in self.review()['confirmations']])
+        self.assertTrue(self.change(omit='money_fast')['issue'])
+        self.assertEqual(self.initial, self.pack.current(self.company))
+        row = self.change()
+        self.assertTrue(row['can_undo'], row)
+        self.assertEqual(self.pack.current(self.company)['definition']['steps'][0]['kind'], 'fast')
+        self.assertFalse(self.binding.active)
+        self.change('undo')
+        self.assertTrue(self.binding.active)
+        self.assertEqual(self.pack.current(self.company)['version'], self.initial['version'])
+
+    def test_switching_off_preserves_exception_and_checks_ended_binding(self):
+        own = self.workflow.copy(dict(name='Steps for one division'))
+        exception = self.binding.copy(dict(scope_key='division:42', workflow_id=own.id))
+        self.confirm({'mode': 'none'})
+        self.assertIn('keeps its own steps', self.review()['summary'])
+        self.assertTrue(self.change()['can_undo'])
+        self.assertTrue(exception.active)
+        self.assertEqual(exception.workflow_id, own)
+        self.binding.write(dict(note='Changed after switching off'))
+        self.assertFalse(self.review()['can_undo'])
+        with self.assertRaisesRegex(UserError, 'changed since'):
+            self.change('undo')
+        self.assertFalse(self.binding.active)
+
+    def test_limits_and_preview_use_declared_fact(self):
+        real = self.pack.engine._capabilities_of(self.pack.process)
+        extra = dict(real, facts={'hours': dict(type='decimal', label='Hours asked for')})
+        with patch.object(type(self.service.env[self.pack.process.model_name]), '_approval_capabilities', return_value=extra):
+            value = steps('manager', limit=dict(fact='hours', value=5, step=dict(who='manager2')))
+            example = self.pack.example(value, self.company, {})
+            self.assertIn('4 hours', example)
+            self.assertIn('6 hours', example)
+            self.assertFalse(self.workflow.draft_version_id)
+            self.confirm(value)
+            self.assertTrue(self.change()['can_undo'])
+            last = self.workflow.published_version_id.definition['steps'][-1]
+            self.assertEqual(last['condition'], dict(fact='hours', op='gt', value=5))
+            saved = self.plan._check_inputs(self.question.area_id)[1]
+            cases = self.plan._cases_approvals(saved, 0)
+            self.assertIn('5 hours', cases[-2]['detail'])
+            self.assertNotEqual(cases[-2]['outcome'], cases[-1]['outcome'])
+            self.assertEqual(self.plan._past_results('approvals', saved, [
+                ['Sample', self.question.name, '6', cases[-1]['outcome']]])['same'], 1)
+        with self.assertRaises(UserError):
+            self.pack.clean(value)
+
+    def test_replacing_conditional_steps_requires_tick_and_restores_everything(self):
+        value = steps('manager', limit=dict(fact='amount', value=500, step=dict(who='manager2')))
+        old = self.pack._definition(value, self.initial['definition'])
+        old['safeguards']['due'].update(kind='working_days', days=4)
+        old['safeguards']['independent'] = False
+        self.publish(old)
+        self.confirm(steps('manager2'))
+        warning = next(w for w in self.review()['confirmations'] if w['code'] == 'replace')
+        self.assertIn('500', warning['message'])
+        self.assertTrue(self.change(omit='replace')['issue'])
+        self.assertEqual(self.workflow.published_version_id.definition, old)
+        self.assertTrue(self.change()['can_undo'])
+        self.assertEqual(self.workflow.published_version_id.definition['safeguards'], old['safeguards'])
+        self.change('undo')
+        self.assertEqual(self.workflow.published_version_id.definition, old)
+
+    def test_undo_after_later_publish_or_revised_binding(self):
+        self.confirm(steps('manager'))
+        self.assertTrue(self.change()['can_undo'])
+        self.publish(deepcopy(self.workflow.published_version_id.definition))
+        with self.assertRaisesRegex(UserError, 'changed since'):
+            self.change('undo')
+
+    def test_binding_revision_alone_blocks_undo(self):
+        self.confirm(steps('manager'))
+        self.assertTrue(self.change()['can_undo'])
+        self.binding.write(dict(note='Reviewed again'))
+        self.assertFalse(self.review()['can_undo'])
+        with self.assertRaisesRegex(UserError, 'changed since'):
+            self.change('undo')
+
+    def test_refuse_unfinished_shared_paused_pinned_dated_and_managed(self):
+        payload = steps('manager')
+        for vals in [dict(mode='paused'), dict(mode='pin', pinned_version_id=self.initial['version']),
+                     dict(mode='follow', date_from=fields.Datetime.now())]:
+            self.binding.write(vals)
+            self.assertTrue(self.pack.blocked(self.company, payload))
+        self.binding.write(dict(date_from=False, pinned_version_id=False))
+        self.workflow.write(dict(managed_by='another'))
+        self.assertIn('Another screen', self.pack.blocked(self.company, payload))
+        self.workflow.write(dict(managed_by=False))
+        other = self.binding.copy(dict(scope_key='division:42'))
+        self.assertIn('shared', self.pack.blocked(self.company, payload))
+        other.active = False
+        self.assertFalse(self.pack.blocked(self.company, payload))
+        self.service.env['pb.approval.matrix'].get_workflow(self.workflow.id)
+        self.assertIn('unfinished draft', self.pack.blocked(self.company, payload))
+        with self.assertRaises(UserError):
+            self.pack.apply(payload, self.company)
+
+    def test_missing_holder_and_language_independent_role(self):
+        role = dict(who='role', role='hr_lead')
+        value = steps(role)
+        holders = self.env['biz.approval.responsibility'].search([
+            ('company_id', '=', self.company.id), ('role_key', '=', 'hr_lead')])
+        holders.write(dict(active=False))
+        self.confirm(value)
+        self.assertIn(self.env.ref('pb_client_setup.q_ar_03').name, self.review()['blocked'])
+        self.assertEqual(self.pack.choices(self.company)['roles']['hr_lead']['note'], 'Nobody yet')
+        with self.assertRaises(UserError):
+            self.change()
+        user = self.person('sample-role')
+        self.service.env['pb.approval.matrix'].set_responsibility(self.company.id, 'hr_lead', '', user.id)
+        for lang, label in [('vi_VN', 'Trưởng nhóm nhân sự'), ('id_ID', 'Kepala SDM')]:
+            self.env['res.lang']._activate_lang(lang)
+            self.env.ref('pb_approval_config.role_hr_lead').with_context(lang=lang).name = label
+            translated = self.question.with_context(lang=lang)._pack()
+            self.assertEqual(translated.clean(value), value)
+            self.assertEqual(translated.choices(self.company)['roles']['hr_lead']['label'], label)
+        self.assertTrue(self.change()['can_undo'])
+        who = self.workflow.published_version_id.definition['steps'][0]['who']
+        self.assertEqual(who['role'], 'hr_lead')
+
+    def test_area_holder_and_pay_data_scope(self):
+        lead = self.person('sample-lead')
+        self.env['biz.approval.responsibility'].search([
+            ('company_id', '=', self.company.id), ('role_key', '=', 'hr_lead')]).write(dict(active=False))
+        self.service.env['pb.approval.matrix'].set_responsibility(self.company.id, 'hr_lead', 'division:42', lead.id)
+        self.assertTrue(self.pack.blocked(self.company, steps(dict(who='role', role='hr_lead'))))
+        old = deepcopy(self.initial['definition'])
+        old['steps'][0]['who'] = dict(mode='role', role='hr_lead', scope='area')
+        self.publish(old)
+        self.confirm(steps('manager', dict(who='role', role='hr_lead')))
+        self.assertTrue(self.change()['can_undo'])
+        self.assertEqual(self.workflow.published_version_id.definition['steps'][1]['who']['scope'], 'area')
+        for n, scope in [(29, 'company'), (44, 'area'), (41, 'area')]:
+            pack = self.service.env.ref('pb_client_setup.q_ap_%s' % n)._pack()
+            self.assertEqual(pack._role_who('hr_lead', self.initial['definition'])['scope'], scope)
+
+    def test_ambiguous_named_person_resolved_only_in_review(self):
+        user = self.person('sample-first')
+        other = self.person('sample-second')
+        value = steps(dict(who='person', person=user.name))
+        answer = self.confirm(value)
+        self.assertIn('could not find', self.review()['blocked'])
+        detail = self.service.review_settings(check_id=answer.id, person_search=user.name)['rows'][0]
+        self.assertEqual({r['id'] for r in detail['person_choices']}, {user.id, other.id})
+        other.active = False
+        self.assertIn('could not find', self.review()['blocked'])
+        token = self.service.review_settings()['token']
+        with self.assertRaises(AccessError):
+            self.service.with_user(user).change_review(token, 'resolve_people', answer.id, [user.id])
+        self.service.change_review(token, 'resolve_people', answer.id, [user.id])
+        self.assertEqual(answer.value, value)
+        self.assertEqual(self.pack.current(self.company), self.initial)
+        self.assertTrue(self.change()['can_undo'])
+        self.assertEqual(self.workflow.published_version_id.definition['steps'][0]['who']['user_ids'], user.ids)
+
+    def test_mismatch_rolls_back_publication(self):
+        self.confirm(steps('manager'))
+        matrix = type(self.service.env['pb.approval.matrix'])
+        save = matrix.save_draft
+
+        def different_steps(service, version, revision, definition, **kwargs):
+            changed = deepcopy(definition)
+            changed['steps'][0]['who'] = {'mode': 'skip'}
+            return save(service, version, revision, changed, **kwargs)
+
+        with patch.object(matrix, 'save_draft', different_steps):
+            self.assertIn('did not match', self.change()['issue'])
+        self.assertEqual(self.pack.current(self.company), self.initial)
+        self.assertFalse(self.workflow.draft_version_id)
+
+    def test_connected_and_covered_are_checked_on_each_plan_read(self):
+        answer = self.confirm(steps('manager'))
+        process = self.pack.process
+        original = process.model_name
+        other = self.env['res.company'].create({'name': 'Second workshop'})
+        self.env.user.write({'company_ids': [Command.link(other.id)]})
+        process.model_name = False
+        fresh = self.service.with_company(other)._admin_plan()
+        self.assertNotIn(self.question, fresh._question_scope(False))
+        self.assertNotIn(self.question, self.plan._question_scope(False))
+        self.assertEqual(answer.value, steps('manager'))
+        process.model_name = original
+        process.covered_by_key = 'leave'
+        self.assertNotIn(self.question, self.plan._question_scope(False))
+        process.covered_by_key = False
+        self.assertIn(self.question, fresh._question_scope(False))
+        self.assertIn(self.question, self.plan._question_scope(False))
+        self.assertEqual(self.service._answer_for(self.question.id)[-1], answer)
+        remote = self.service.env.ref('pb_client_setup.q_ap_66')
+        self.assertEqual(remote.process_key, 'remote_work')
+        self.assertIsInstance(remote._pack(), ApprovalRoute)
+        self.assertEqual(self.service.env.ref('pb_client_setup.q_ap_27')._pack().name, 'leave_approval')
+
+    def test_history_survives_migration_and_legacy_paths_need_confirmation(self):
+        old = {'rows': [{'kind': 'manager'}]}
+        answers = self.env['pb.cs.answer']
+        for source, dest in [('ap_06', 45), ('ap_21', 23), ('ap_47', 41), ('ap_49', 29),
+                             ('ar_01', 1), ('ar_02', 1), ('ap_10', 0), ('ap_26', 0), ('ap_57', 0)]:
+            q = self.service.env.ref('pb_client_setup.q_' + source)
+            self.assertNotIn(q, self.plan._question_scope(False))
+            if dest:
+                self.assertEqual(q.retired_into, self.service.env.ref('pb_client_setup.q_ap_%02d' % dest))
+            else:
+                self.assertTrue(q.hidden_from_client)
+            answers |= answers.create(dict(plan_id=self.plan.id, question_id=q.id, revision=2, state='answered',
+                value=old if source != 'ar_02' else {'rows': [{'0': '500'}]}))
+        legacy = answers.create(dict(plan_id=self.plan.id, question_id=self.question.id, revision=2,
+                                     state='answered', value=old))
+        self.assertEqual(self.pack.from_answer(old), steps('manager'))
+        self.assertTrue(self.review()['blocked'])
+        path = Path(__file__).parents[1] / 'migrations/19.0.13.0.0/post-migrate.py'
+        spec = spec_from_file_location('route_migration', path)
+        module = module_from_spec(spec)
+        spec.loader.exec_module(module)
+        before = answers.read(['state', 'revision', 'value', 'write_date'])
+        module.migrate(self.env.cr, '19.0.12.0.0')
+        module.migrate(self.env.cr, '19.0.12.0.0')
+        self.assertEqual(before, answers.read(['state', 'revision', 'value', 'write_date']))
+        self.assertEqual(legacy.state, 'open')
+        self.assertEqual(legacy.value, old)
+        review = self.service.review_settings()
+        self.assertFalse(review['rows'])
+        self.assertTrue(set(answers.question_id.ids) <= {r['id'] for r in review['later']})
+        self.assertEqual(self.initial, self.pack.current(self.company))
+
+        # The same old path, once saved, must not be reopened or rewritten.
+        legacy.state = 'answered'
+        decision = self.env['pb.cs.requirement'].create(dict(
+            answer_id=legacy.id, revision=legacy.revision, decision='updated', reviewed=old,
+            records=[self.initial['workflow'], self.initial['version']]))
+        legacy_before = legacy.read(['revision', 'state', 'value', 'write_date'])
+        prior = decision.read(['revision', 'decision', 'reviewed', 'records', 'write_date'])
+        module.migrate(self.env.cr, '19.0.12.0.0')
+        self.assertEqual(legacy_before, legacy.read(['revision', 'state', 'value', 'write_date']))
+        self.assertEqual(prior, decision.read(['revision', 'decision', 'reviewed', 'records', 'write_date']))
+
+    def test_units_and_signoff_follow_the_record_language(self):
+        self.env['res.lang']._activate_lang('vi_VN')
+        capabilities = dict(self.pack.engine._capabilities_of(self.pack.process),
+                            facts={'hours': {'type': 'decimal', 'label': 'Hours'}})
+        with patch.object(type(self.service.env[self.pack.process.model_name]), '_approval_capabilities',
+                          return_value=capabilities):
+            self.confirm(steps('manager', limit=dict(fact='hours', value=5, step=dict(who='manager2'))))
+            self.assertTrue(self.change()['can_undo'])
+            english = self.plan.with_context(lang='en_US')._check_page('approvals')
+            vietnamese = self.plan.with_context(lang='vi_VN')._check_page('approvals')
+            self.assertEqual(english['snapshot'], vietnamese['snapshot'])
+            self.assertIn('5 hours', english['rows'][-2]['detail'])
+            self.assertIn('5 giờ', vietnamese['rows'][-2]['detail'])
+
+    def test_large_and_zero_limits_in_examples_and_signed_cases(self):
+        currency = self.company.currency_id.name
+        old = {'rows': [dict(kind='manager'), dict(kind='manager2'),
+                        dict(kind='amount', amount='5000000', currency=currency)]}
+        value = self.pack.from_answer(old)
+        self.assertIn('5,000,000 ' + currency, self.pack.preview(old))
+        example = self.pack.example(value, self.company, {})
+        for number in ('4,999,999', '5,000,001'):
+            self.assertIn(number + ' ' + currency, example)
+        self.confirm(value)
+        self.assertTrue(self.change()['can_undo'])
+        details = [r['detail'] for r in self.plan._check_page('approvals')['rows']]
+        self.assertEqual(len(set(details)), 4)
+        self.assertIn('5,000,000 ' + currency, details[-2])
+        self.assertNotIn('e+', str(details))
+        value['limit']['value'] = 0
+        zero = self.pack.example(value, self.company, {})
+        self.assertIn('0 ' + currency, zero)
+        self.assertNotIn('-1 ' + currency, zero)
+        value['limit']['value'] = 1.1
+        fractional = self.pack.example(value, self.company, {})
+        self.assertIn('0.1 ' + currency, fractional)
+        self.assertIn('2.1 ' + currency, fractional)
+
+    def test_undo_after_holder_leaves(self):
+        lead = self.person('departing-lead')
+        matrix = self.service.env['pb.approval.matrix']
+        matrix.set_responsibility(self.company.id, 'hr_lead', '', lead.id)
+        value = steps(dict(who='role', role='hr_lead'))
+        self.confirm(value)
+        self.assertTrue(self.change()['can_undo'])
+        self.pack._holders(self.company).filtered(lambda h: h.role_key == 'hr_lead').write({'active': False})
+        self.assertTrue(self.pack.blocked(self.company, value))
+        self.assertTrue(self.review()['can_undo'])
+        self.change('undo')
+        self.assertEqual(self.workflow.published_version_id.definition, self.initial['definition'])
+
+    def test_money_includes_wage_changes_pay_runs_and_final_pay(self):
+        person = self.person('sample-monetary')
+        for n, key in [(39, 'paychange'), (41, 'payrun'), (14, 'fnf')]:
+            pack = self.service.env.ref('pb_client_setup.q_ap_%s' % n)._pack()
+            self.assertEqual(pack.question.process_key, key)
+            self.assertTrue(pack.choices(self.company)['money'])
+            with self.assertRaisesRegex(UserError, 'second person'):
+                pack.clean(steps(dict(who='person', person=person.id)))
+
+    def test_money_cannot_count_one_person_under_multiple_names_or_roles(self):
+        self.pack.process.write(dict(bulk_ok=False, money=True))
+        first = self.person('sample-finance', 'Sample finance reviewer')
+        second = self.person('sample-other', 'Sample second reviewer')
+        matrix = self.service.env['pb.approval.matrix']
+        for key in ('finance', 'approver'):
+            matrix.set_responsibility(self.company.id, key, '', first.id)
+        finance = dict(who='role', role='finance')
+        named = dict(who='person', person=first.id)
+        for value in [steps(finance, finance), steps(named, named), steps(finance, named),
+                      steps(finance, dict(who='role', role='approver'), finance),
+                      steps(named, dict(who='person', person=first.name))]:
+            with self.assertRaises(UserError):
+                self.pack.clean(value)
+        value = steps(finance, dict(who='person', person=second.id))
+        self.assertEqual(self.pack.clean(value), value)
+        self.confirm(value)
+        matrix.set_responsibility(self.company.id, 'finance', '', second.id)
+        self.assertTrue(self.review()['blocked'])
+        self.assertEqual(self.initial, self.pack.current(self.company))
+
+    def test_replacement_warning_compares_special_decisions(self):
+        regular = self.pack._definition(steps('manager'), self.initial['definition'])
+        who = dict(mode='manager')
+        for label, change in [
+                ('condition', dict(condition=dict(fact='amount', op='gt', value=5))),
+                ('tier', dict(min_amount=25)),
+                ('tell', dict(kind='notify', who=dict(mode='preparer'))),
+                ('joint', dict(kind='joint', who=dict(mode='people', user_ids=[1, 2], all=True))),
+                ('any', dict(kind='any', who=dict(mode='team', user_ids=[1, 2]))),
+                ('any of', dict(who=dict(mode='people', user_ids=[1, 2], all=False))),
+                ('team', dict(who=dict(mode='team', user_ids=[1]))),
+                ('country', dict(who=dict(mode='country', countries={'VN': 1}))),
+                ('slot', dict(who=dict(mode='adapter', slot='head')))]:
+            with self.subTest(step=label):
+                special = deepcopy(regular)
+                special['steps'][0].update(change)
+                if label == 'tier':
+                    special['tiers'] = dict(enabled=True, fact='amount')
+                self.assertTrue(self.pack._loses_steps(special, regular))
+                self.assertFalse(self.pack._loses_steps(special, deepcopy(special)))
+        review = deepcopy(regular)
+        review['steps'][0].update(kind='review', who=who)
+        self.assertFalse(self.pack._loses_steps(review, regular))
+        self.publish(review)
+        self.assertNotIn('replace', [w['code'] for w in self.pack.confirmation(steps('manager'), self.company)])
+
+    def test_keep_preserves_previous_undo_and_shows_a_real_check(self):
+        answer = self.confirm(steps('manager'))
+        self.assertTrue(self.change()['can_undo'])
+        before_keep = self.pack.current(self.company)
+        self.service._save_answer(self.question.id, answer.revision, 'confirm', dict(mode='keep'))
+        self.assertEqual(self.pack.current(self.company), before_keep)
+        requirements = self.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)])
+        self.assertEqual(len(requirements), 1)
+        self.assertLess(requirements.revision, answer.revision)
+        page = self.plan._check_page('approvals')
+        self.assertTrue(page['signable'])
+        self.assertEqual([(r['topic'], r['rule']) for r in page['rows']], [('AP-17', 'No change')])
+        self.assertNotIn('No rule was given', str(page['rows']))
+        review = self.service.review_settings()
+        saved, = review['rows']
+        self.assertTrue(saved['can_undo'])
+        self.assertEqual(saved['kind'], 'updated')
+        codes = [w['code'] for w in saved['confirmations']]
+        result = self.service.change_review(review['token'], 'undo', answer.id, {'confirm': codes})
+        self.assertFalse(result['rows'])
+        self.assertEqual(answer.value, dict(mode='keep'))
+        self.assertEqual(self.workflow.published_version_id.definition, self.initial['definition'])
+
+    def test_scoped_fast_route_has_a_clear_block_before_saving(self):
+        fast = self.service.env['biz.approval.seed'].ensure_no_approval_workflow(self.company, 'generic')
+        exception = self.binding.copy(dict(scope_key='division:42', workflow_id=fast.id))
+        self.confirm(dict(mode='none'))
+        self.assertIn('already uses', self.review()['blocked'])
+        with self.assertRaises(UserError):
+            self.change()
+        self.assertEqual(self.pack.current(self.company), self.initial)
+        self.assertEqual(exception.workflow_id, fast)
+
+    def test_hidden_types_do_not_contribute_to_counts(self):
+        hidden = self.env['pb.cs.question'].search([('bank_key', 'in', ['AP-10', 'AP-26', 'AP-57'])])
+        self.assertEqual(len(hidden), 3)
+        self.assertTrue(all(hidden.mapped('hidden_from_client')))
+        # Make all three connected even without their optional apps.
+        hidden.write({'process_key': 'generic'})
+        def counts():
+            topic = next(row for row in self.plan._topics(editing=True) if row['approvals'])
+            return topic['count'], topic['paths']
+        count, paths = counts()
+        hidden.write({'hidden_from_client': False})
+        self.assertEqual(counts(), (count + 3, paths + 3))
+        hidden.write({'hidden_from_client': True})
+        self.assertEqual(counts(), (count, paths))
+
+    def test_real_pay_file_route_rejects_manager_and_saves_company_hr_lead(self):
+        question = self.service.env.ref('pb_client_setup.q_ap_29')
+        pack = question._pack()
+        if not pack.process.connected:
+            self.skipTest('Pay-data files are optional.')
+        self.assertNotIn('manager', pack.choices(self.company)['who'])
+        with self.assertRaises(UserError):
+            pack.clean(steps('manager'))
+        lead = self.person('sample-file-lead')
+        self.service.env['pb.approval.matrix'].set_responsibility(self.company.id, 'hr_lead', '', lead.id)
+        self.service._save_answer(question.id, 0, 'confirm', steps(dict(who='role', role='hr_lead')))
+        self.assertNotIn('replace', [w['code'] for w in self.review()['confirmations']])
+        self.assertTrue(self.change()['can_undo'])
+        saved = pack.current(self.company)['definition']['steps']
+        self.assertEqual(saved[0]['who'], dict(mode='role', role='hr_lead', scope='company'))
+
+    def test_client_has_no_admin_notes_and_guided_edits_can_change_limit(self):
+        def action(name, changes=None):
+            answer = self.service._answer_for(self.question.id)[-1]
+            edit = self.plan._pack_pending_edit(answer)
+            data = dict(edit_id=edit.id, edit_revision=edit.revision, changes=changes)
+            return self.service._change_pack_answer(self.question.id, answer.revision or 0, name, data)
+
+        action('pack_submit', {'mode': 'steps'})
+        action('pack_submit', {'steps': [dict(who='manager')]})
+        limit = dict(fact='amount', value=500, step=dict(who='manager2'))
+        action('pack_edit', {'limit': limit})
+        action('pack_submit', {'limit': limit})
+        answer = action('pack_confirm')
+        self.assertEqual(answer.value['limit'], limit)
+        view = self.plan._pack_client_view(self.question, answer)
+        self.assertNotIn('Undo puts', str(view))
+        row = self.review()
+        self.assertIn('Undo puts', str(row['change_notes']))
+        self.assertNotIn('Undo puts', str(row['comparison_after_lines']))
+        action('pack_change')
+        action('pack_edit_many', {'mode': 'keep'})
+        action('pack_submit_many', steps('manager', limit=dict(limit, value=800)))
+        answer = action('pack_confirm')
+        self.assertEqual(answer.value['limit']['value'], 800)
+
+    def test_reader_does_not_send_current_or_typed_approvers(self):
+        user = self.person('private-example', 'Marigold')
+        self.publish(self.pack._definition(steps(dict(who='person', person=user.id)), self.initial['definition']))
+        self.assertIn('Marigold', self.pack.choices(self.company)['current'])
+        value = steps(dict(who='person', person='Saffron'))
+        with patch.object(type(self.plan), '_connection', return_value=True), patch.object(
+                type(self.plan), '_request_reading', return_value=None) as request:
+            self.plan._read_pack_words(self.question, self.pack, value, 'Ask Marigold and Saffron first.')
+        body = json.loads(request.call_args.args[-1][-1]['content'])
+        self.assertNotIn('Marigold', str(body))
+        self.assertNotIn('Saffron', str(body))
+        self.assertIn('[person-', body['sources']['words'])
+        self.assertNotIn('current', body['allowed'])
+
+    def test_assigned_analyst_sees_holder_problem(self):
+        analyst = self.person('sample-analyst')
+        analyst.write({'group_ids': [Command.link(self.env.ref('biz_approval_workflow.group_approval_config').id)]})
+        self.pack._holders(self.company).filtered(lambda h: h.role_key == 'hr_lead').write({'active': False})
+        self.confirm(steps(dict(who='role', role='hr_lead')))
+        self.plan.write(dict(mode='analyst', analyst_id=analyst.id))
+        row = self.service.with_user(analyst).with_company(self.company).review_settings()['rows'][0]
+        self.assertIn(self.env.ref('pb_client_setup.q_ar_03').name, row['blocked'])
+        self.assertNotIn('answer this question again', row['blocked'])

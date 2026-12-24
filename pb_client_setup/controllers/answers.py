@@ -285,9 +285,6 @@ class ClientAnswers(http.Controller):
             except ValueError:
                 raise BadRequest() from None
             with request.env.cr.savepoint():
-                if action == 'copy_leave':
-                    service._copy_leave_steps(self._integer(question), self._integer(revision))
-                    return self._response({'reload': True})
                 row = (service._change_pack_answer(self._integer(question), self._integer(revision), action, value)
                        if action.startswith('pack_') else
                        service._save_answer(self._integer(question), self._integer(revision), action, value))

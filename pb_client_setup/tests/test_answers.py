@@ -209,22 +209,18 @@ class TestSetupAnswers(TransactionCase):
                                   translation.occurrences)
                     self.assertEqual(len(translation.msgstr.splitlines()), len(english.splitlines()))
 
-    def test_copy_new_leave_steps_to_other_requests(self):
+    def test_cannot_copy_leave_over_other_requests(self):
         self.plan.area_ids.write({'enabled': True})
         leave = self.env.ref('pb_client_setup.q_ap_27')
-        target = self.env.ref('pb_client_setup.q_ap_28')
-        steps = [{'kind': 'manager'}, {'kind': 'head'}, {'kind': 'hr'}, {'kind': 'payroll'}]
-        value = dict(steps=steps, scope='all', long_days=5)
+        target = self.env.ref('pb_client_setup.q_ap_17')
+        value = dict(steps=[{'kind': 'head'}], scope='all', long_days=5)
         source = self.service._save_answer(leave.id, 0, 'confirm', value)
-        self.service._copy_leave_steps(target.id, 0)
-        rows = self.service._answer_for(target.id)[-1].value['rows']
+        old = self.service._save_answer(target.id, 0, 'confirm', {'mode': 'keep'})
+        with self.assertRaises(UserError):
+            self.service._save_answer(target.id, old.revision, 'copy_leave', {})
+        self.assertFalse(hasattr(self.service, '_copy_leave_steps'))
+        self.assertEqual(old.value, {'mode': 'keep'})
         self.assertEqual(source.value, value)
-        roles = self.env['biz.approval.role']
-        self.assertEqual(rows, [{'kind': 'manager'},
-            {'kind': 'role', 'name': leave._pack().choices(self.company)['steps']['head']},
-            {'kind': 'role', 'name': roles.search([('key', '=', 'hr_lead')], limit=1).name},
-            {'kind': 'role', 'name': roles.search([('key', '=', 'payroll_mgr')], limit=1).name}])
-        self.assertEqual(target._clean_answer({'rows': rows}), {'rows': rows})
 
     def test_other_plan_contact_cannot_read_or_write_pack_answer(self):
         own = self.service._save_answer(self.payday.id, 0, 'confirm', {'rule': 'fixed', 'day': 25})

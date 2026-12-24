@@ -1234,32 +1234,6 @@ Reminder days</field>
     <field name="shape">words</field>
     <field name="answer_hint" eval="False" />
   </record>
-  <record id="q_ar_01" model="pb.cs.question">
-    <field name="area_id" ref="area_approvals" />
-    <field name="bank_key">AR-01</field>
-    <field name="sequence">227</field>
-    <field name="name">Who can approve each request, and in what order?</field>
-    <field name="example">For an expense claim, the team lead checks the reason first and Finance approves the amount second.</field>
-    <field name="detail">An approval path is the order people decide in. For each request type, give the roles in sequence, including the final decision maker.</field>
-    <field name="shape">path</field>
-    <field name="adapter_key">ar_01</field>
-    <field name="answer_hint" eval="False" />
-  </record>
-  <record id="q_ar_02" model="pb.cs.question">
-    <field name="area_id" ref="area_approvals" />
-    <field name="bank_key">AR-02</field>
-    <field name="sequence">228</field>
-    <field name="name">Which steps apply only above an amount or for a certain group?</field>
-    <field name="example">Claims over 500 in our payroll currency also need the division head. Claims of exactly 500 follow the ordinary route.</field>
-    <field name="detail">Give the amount, currency or staff group that changes the route. Say what happens exactly at the limit.</field>
-    <field name="shape">rules</field>
-    <field name="answer_hint">Amount
-Currency
-Condition
-Tiers
-Scope and order</field>
-    <field name="adapter_key">ar_02</field>
-  </record>
   <record id="q_ar_03" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AR-03</field>
@@ -1594,12 +1568,40 @@ Staff number</field>
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
   </record>
+  <record id="q_ar_02" model="pb.cs.question">
+    <field name="area_id" ref="area_approvals" />
+    <field name="bank_key">AR-02</field>
+    <field name="sequence">228</field>
+    <field name="name">Which steps apply only above an amount or for a certain group?</field>
+    <field name="example">Claims over 500 in our payroll currency also need the division head. Claims of exactly 500 follow the ordinary route.</field>
+    <field name="detail">Give the amount, currency or staff group that changes the route. Say what happens exactly at the limit.</field>
+    <field name="shape">rules</field>
+    <field name="answer_hint">Amount
+Currency
+Condition
+Tiers
+Scope and order</field>
+    <field name="adapter_key">ar_02</field>
+    <field name="retired_into" ref="q_ap_01" />
+  </record>
+  <record id="q_ar_01" model="pb.cs.question">
+    <field name="area_id" ref="area_approvals" />
+    <field name="bank_key">AR-01</field>
+    <field name="sequence">227</field>
+    <field name="name">Who can approve each request, and in what order?</field>
+    <field name="example">For an expense claim, the team lead checks the reason first and Finance approves the amount second.</field>
+    <field name="detail">An approval path is the order people decide in. For each request type, give the roles in sequence, including the final decision maker.</field>
+    <field name="shape">path</field>
+    <field name="adapter_key">ar_01</field>
+    <field name="answer_hint" eval="False" />
+    <field name="retired_into" ref="q_ap_01" />
+  </record>
   <record id="q_ap_02" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-02</field>
     <field name="sequence">289</field>
     <field name="name">Who should sign off on requests for equipment?</field>
-    <field name="example">The team lead confirms the need for a laptop. IT approves the equipment and Finance checks purchases over the team limit.</field>
+    <field name="example">A worker asks for a laptop. Their manager checks the need and the equipment team approves the request.</field>
     <field name="detail">Start with someone asking for an item. List the people who check the need, the cost and the decision to issue it.</field>
     <field name="shape">path</field>
     <field name="process_key">assets</field>
@@ -1646,25 +1648,12 @@ Staff number</field>
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
   </record>
-  <record id="q_ap_06" model="pb.cs.question">
-    <field name="area_id" ref="area_approvals" />
-    <field name="bank_key">AP-06</field>
-    <field name="sequence">293</field>
-    <field name="name">Who should sign off on a change to bank details?</field>
-    <field name="example">The employee asks for a change. A finance officer checks it with the employee and a second officer approves it.</field>
-    <field name="detail">Describe how your team verifies the request and who authorises the new payment details. Use roles in the example.</field>
-    <field name="shape">path</field>
-    <field name="process_key">bankchange</field>
-    <field name="applies_to_id" ref="area_pay" />
-    <field name="adapter_key">approval_path</field>
-    <field name="answer_hint" eval="False" />
-  </record>
   <record id="q_ap_07" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-07</field>
     <field name="sequence">294</field>
     <field name="name">Who should sign off on creating a bank payment file?</field>
-    <field name="example">Payroll prepares the salary payment file. Treasury checks the total and approves creating the file for the bank.</field>
+    <field name="example">The payroll manager checks the total. The finance approver then agrees to create the bank file.</field>
     <field name="detail">This approval covers preparing the file. Name the checker and final approver before anyone sends a payment instruction.</field>
     <field name="shape">path</field>
     <field name="process_key">bankfile</field>
@@ -1710,6 +1699,7 @@ Staff number</field>
     <field name="applies_to_id" ref="area_plat" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ap_11" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1755,7 +1745,7 @@ Staff number</field>
     <field name="bank_key">AP-14</field>
     <field name="sequence">301</field>
     <field name="name">Who should sign off on someone's final pay?</field>
-    <field name="example">Payroll prepares the last payslip. HR confirms the leaving date and Finance approves the final amount.</field>
+    <field name="example">The HR lead checks the last working day. The finance approver checks the final pay.</field>
     <field name="detail">Say who checks the final working day, unused leave, deductions and the amount the person will receive.</field>
     <field name="shape">path</field>
     <field name="process_key">fnf</field>
@@ -1768,7 +1758,7 @@ Staff number</field>
     <field name="bank_key">AP-15</field>
     <field name="sequence">302</field>
     <field name="name">Who should sign off on fund and tax payments?</field>
-    <field name="example">Payroll checks the contributions due. Treasury approves paying the total to the named fund before its due date.</field>
+    <field name="example">The payroll manager checks the tax due. The finance approver agrees to pay it.</field>
     <field name="detail">Say who checks the amount owed to each fund or authority and who authorises sending the actual money.</field>
     <field name="shape">path</field>
     <field name="process_key">fundpay</field>
@@ -1838,20 +1828,7 @@ Staff number</field>
     <field name="shape">path</field>
     <field name="process_key">hiring_cover</field>
     <field name="applies_to_id" ref="area_hire" />
-    <field name="adapter_key">approval_path</field>
-    <field name="answer_hint" eval="False" />
-  </record>
-  <record id="q_ap_21" model="pb.cs.question">
-    <field name="area_id" ref="area_approvals" />
-    <field name="bank_key">AP-21</field>
-    <field name="sequence">308</field>
-    <field name="name">Who should sign off on a job description?</field>
-    <field name="example">The hiring manager writes the job description. HR checks the grade and wording before the department head approves it.</field>
-    <field name="detail">List who checks the work described, its level and the final words before the description is used.</field>
-    <field name="shape">path</field>
-    <field name="process_key">hiring_jd</field>
-    <field name="applies_to_id" ref="area_hire" />
-    <field name="adapter_key">approval_path</field>
+    <field name="adapter_key">recruiter_cover</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_22" model="pb.cs.question">
@@ -1879,6 +1856,20 @@ Staff number</field>
     <field name="applies_to_id" ref="area_hire" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
+  </record>
+  <record id="q_ap_21" model="pb.cs.question">
+    <field name="area_id" ref="area_approvals" />
+    <field name="bank_key">AP-21</field>
+    <field name="sequence">308</field>
+    <field name="name">Who should sign off on a job description?</field>
+    <field name="example">The hiring manager writes the job description. HR checks the grade and wording before the department head approves it.</field>
+    <field name="detail">List who checks the work described, its level and the final words before the description is used.</field>
+    <field name="shape">path</field>
+    <field name="process_key">hiring_jd</field>
+    <field name="applies_to_id" ref="area_hire" />
+    <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
+    <field name="retired_into" ref="q_ap_23" />
   </record>
   <record id="q_ap_24" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1910,14 +1901,15 @@ Staff number</field>
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-26</field>
     <field name="sequence">313</field>
-    <field name="name">Who should sign off on payroll journal and funding?</field>
-    <field name="example">Payroll prepares the wage totals. The accountant checks the entries and Treasury confirms enough money is available.</field>
-    <field name="detail">A payroll journal records wage costs in the books. Funding means making sure the money is available. Say who checks each part.</field>
+    <field name="name">Who should sign off on payroll entries in the accounts?</field>
+    <field name="example">The payroll manager checks the wage costs. The finance approver agrees to record them.</field>
+    <field name="detail">Say who checks wage costs before they go into the accounts.</field>
     <field name="shape">path</field>
     <field name="process_key">journal</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ap_27" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2040,9 +2032,9 @@ Staff number</field>
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-35</field>
     <field name="sequence">322</field>
-    <field name="name">Who should sign off on closing or reopening a payroll month?</field>
-    <field name="example">The payroll lead requests reopening March to fix an error. Finance approves reopening and checks the new totals before closing it again.</field>
-    <field name="detail">Closing a month stops ordinary edits. Give the approver for closing it and the approver for opening it again if a correction is needed.</field>
+    <field name="name">Who can approve reopening a closed pay month?</field>
+    <field name="example">Payroll finds a mistake in March. The payroll manager approves reopening March to fix it.</field>
+    <field name="detail">A closed month cannot be edited. Say who checks a request to open it again.</field>
     <field name="shape">path</field>
     <field name="process_key">month</field>
     <field name="applies_to_id" ref="area_pay" />
@@ -2067,7 +2059,7 @@ Staff number</field>
     <field name="bank_key">AP-37</field>
     <field name="sequence">324</field>
     <field name="name">Who should sign off on org chart changes?</field>
-    <field name="example">HR proposes moving a team under a new manager. Both department heads review the move and the HR director approves the new reporting line.</field>
+    <field name="example">The HR lead checks a change to who manages a team. The country director approves it.</field>
     <field name="detail">An organisation chart shows who reports to whom. Say who must agree before a team or reporting line changes.</field>
     <field name="shape">path</field>
     <field name="process_key">orgplan</field>
@@ -2119,7 +2111,7 @@ Staff number</field>
     <field name="bank_key">AP-41</field>
     <field name="sequence">328</field>
     <field name="name">Who should sign off on a pay run?</field>
-    <field name="example">Payroll completes the monthly calculation. A second payroll officer checks the totals and the finance director approves the run.</field>
+    <field name="example">The payroll manager checks the totals. The finance approver checks the pay run before anyone is paid.</field>
     <field name="detail">A pay run calculates pay for a group and period. Say who checks the complete result before the team treats it as final.</field>
     <field name="shape">path</field>
     <field name="process_key">payrun</field>
@@ -2170,22 +2162,36 @@ Staff number</field>
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-45</field>
     <field name="sequence">332</field>
-    <field name="name">Who should sign off on bank details from Records and Updates?</field>
-    <field name="example">A records officer receives three bank-detail updates in a staff sheet. Finance verifies each request before approving those rows.</field>
-    <field name="detail">Describe the approval when bank changes arrive through a batch of staff updates. Say whether each row needs its own check.</field>
+    <field name="name">Who should approve changes to bank details?</field>
+    <field name="example">The HR lead checks a request to change bank details. The finance approver gives the final approval.</field>
+    <field name="detail">The same steps apply when someone changes their own bank details or HR sends several changes together.</field>
     <field name="shape">path</field>
     <field name="process_key">records_bank</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
   </record>
+  <record id="q_ap_06" model="pb.cs.question">
+    <field name="area_id" ref="area_approvals" />
+    <field name="bank_key">AP-06</field>
+    <field name="sequence">293</field>
+    <field name="name">Who should sign off on a change to bank details?</field>
+    <field name="example">The employee asks for a change. A finance officer checks it with the employee and a second officer approves it.</field>
+    <field name="detail">Describe how your team verifies the request and who authorises the new payment details. Use roles in the example.</field>
+    <field name="shape">path</field>
+    <field name="process_key">bankchange</field>
+    <field name="applies_to_id" ref="area_pay" />
+    <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
+    <field name="retired_into" ref="q_ap_45" />
+  </record>
   <record id="q_ap_46" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-46</field>
     <field name="sequence">333</field>
     <field name="name">Who should sign off on releasing payments?</field>
-    <field name="example">Treasury prepares the payment batch. Two authorised bank signers must agree before the money is sent.</field>
-    <field name="detail">This is the decision to send money. List the authorised roles, whether both must agree and any amount limit.</field>
+    <field name="example">The finance approver checks the payment list. The bank signatory then approves sending the money.</field>
+    <field name="detail">Say who checks the payment first and who approves it next. If a larger payment needs another check, give the amount and the next person.</field>
     <field name="shape">path</field>
     <field name="process_key">release</field>
     <field name="applies_to_id" ref="area_pay" />
@@ -2204,14 +2210,15 @@ Staff number</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
+    <field name="retired_into" ref="q_ap_41" />
   </record>
   <record id="q_ap_48" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-48</field>
     <field name="sequence">335</field>
-    <field name="name">Who should sign off on resignations and contract extensions?</field>
-    <field name="example">For a resignation the manager confirms the last day and HR accepts it. For an extension HR checks the new end date and the director signs.</field>
-    <field name="detail">Describe the route for each event. The people who accept someone’s departure may differ from those who extend their contract.</field>
+    <field name="name">Who should sign off on resignations?</field>
+    <field name="example">An employee resigns. Their manager checks the last day and the HR lead approves the resignation.</field>
+    <field name="detail">Say who checks the notice and agrees to the last working day.</field>
     <field name="shape">path</field>
     <field name="process_key">resign</field>
     <field name="applies_to_id" ref="area_ppl" />
@@ -2230,14 +2237,15 @@ Staff number</field>
     <field name="applies_to_id" ref="area_pay" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
+    <field name="retired_into" ref="q_ap_29" />
   </record>
   <record id="q_ap_50" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-50</field>
     <field name="sequence">337</field>
     <field name="name">Who should sign off on giving someone access or handing access over?</field>
-    <field name="example">A manager asks for temporary payroll cover. The payroll owner approves the role and IT checks its end date.</field>
-    <field name="detail">Say who can approve giving someone new permissions or handing existing permissions to a colleague and for how long.</field>
+    <field name="example">A manager requests access for a new colleague. The access team approves the request.</field>
+    <field name="detail">Say who can approve new access or a handover to another person.</field>
     <field name="shape">path</field>
     <field name="process_key">roles</field>
     <field name="applies_to_id" ref="area_plat" />
@@ -2314,8 +2322,8 @@ Staff number</field>
     <field name="bank_key">AP-56</field>
     <field name="sequence">343</field>
     <field name="name">Who should sign off on support access?</field>
-    <field name="example">Our IT lead checks the support request, approves a two-hour visit and records who requested it.</field>
-    <field name="detail">Say who can approve a support person entering the workspace, what reason they need and how long permission lasts.</field>
+    <field name="example">A support person asks to look into a problem. The access team checks the reason and approves the visit.</field>
+    <field name="detail">Say who checks a request from support to enter your workspace.</field>
     <field name="shape">path</field>
     <field name="process_key">support</field>
     <field name="applies_to_id" ref="area_plat" />
@@ -2327,13 +2335,14 @@ Staff number</field>
     <field name="bank_key">AP-57</field>
     <field name="sequence">344</field>
     <field name="name">Who should sign off on suspending a workspace, closing it or changing its plan?</field>
-    <field name="example">The workspace owner requests a plan change. Finance approves a price change, and a director must approve closing the workspace.</field>
-    <field name="detail">Give separate decision makers for changing a plan, pausing access and closing the workspace. Say who confirms the effective date.</field>
+    <field name="example">The workspace owner requests a change of plan. The platform owner checks the request.</field>
+    <field name="detail">The same steps apply to changing a plan, pausing access and closing a workspace.</field>
     <field name="shape">path</field>
     <field name="process_key">tenant</field>
     <field name="applies_to_id" ref="area_plat" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ap_58" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -2431,11 +2440,24 @@ Staff number</field>
     <field name="bank_key">AP-65</field>
     <field name="sequence">352</field>
     <field name="name">Who should sign off on the outcome of probation or a growth plan?</field>
-    <field name="example">The manager records the result of a probation review. HR checks the evidence and the department head approves confirmation or an extension.</field>
-    <field name="detail">Give the people who agree the result of a probation period or development plan. Mention any extra approval for an extension or an unsuccessful result.</field>
+    <field name="example">A manager asks to extend probation. The HR lead checks the reasons and approves the extension.</field>
+    <field name="detail">Give one set of steps for extending probation or a growth plan, or ending it without a pass. A pass needs no approval.</field>
     <field name="shape">path</field>
     <field name="process_key">verdict</field>
     <field name="applies_to_id" ref="area_talent" />
+    <field name="adapter_key">approval_path</field>
+    <field name="answer_hint" eval="False" />
+  </record>
+  <record id="q_ap_66" model="pb.cs.question">
+    <field name="area_id" ref="area_approvals" />
+    <field name="bank_key">AP-66</field>
+    <field name="sequence">353</field>
+    <field name="name">Who should approve a request to work remotely?</field>
+    <field name="example">An employee asks to work from home on Friday. Their manager checks team cover and approves the request.</field>
+    <field name="detail">Say who checks the dates and place when someone asks to work away from the office.</field>
+    <field name="shape">path</field>
+    <field name="process_key">remote_work</field>
+    <field name="applies_to_id" ref="area_time" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
   </record>

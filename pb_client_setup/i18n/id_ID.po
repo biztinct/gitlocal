@@ -1703,13 +1703,6 @@ msgstr ""
 "Siapa yang perlu menyetujui pembayaran kekurangan gaji bulan sebelumnya?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ap_45
-msgid "Who should sign off on bank details from Records and Updates?"
-msgstr ""
-"Siapa yang perlu menyetujui data bank yang diajukan lewat halaman pembaruan "
-"data?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_29
 msgid "Who should sign off on bringing past pay records into Payobook?"
 msgstr "Siapa yang perlu menyetujui pemasukan riwayat gaji ke Payobook?"
@@ -1737,13 +1730,6 @@ msgstr "Siapa yang perlu menyetujui perubahan sasaran kerja?"
 msgid "Who should sign off on changing several staff records together?"
 msgstr ""
 "Siapa yang perlu menyetujui perubahan beberapa data pegawai sekaligus?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ap_35
-msgid "Who should sign off on closing or reopening a payroll month?"
-msgstr ""
-"Siapa yang perlu menyetujui penutupan atau pembukaan kembali periode gaji "
-"bulanan?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_49
@@ -1859,11 +1845,6 @@ msgid "Who should sign off on pay scale rises?"
 msgstr "Siapa yang perlu menyetujui kenaikan gaji berdasarkan skala gaji?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ap_26
-msgid "Who should sign off on payroll journal and funding?"
-msgstr "Siapa yang perlu menyetujui pencatatan gaji dan penyediaan dana gaji?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_43
 msgid "Who should sign off on recognition?"
 msgstr "Siapa yang perlu menyetujui pemberian penghargaan kepada pegawai?"
@@ -1894,12 +1875,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_ap_02
 msgid "Who should sign off on requests for equipment?"
 msgstr "Siapa yang perlu menyetujui permintaan peralatan?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ap_48
-msgid "Who should sign off on resignations and contract extensions?"
-msgstr ""
-"Siapa yang perlu menyetujui pengunduran diri dan perpanjangan kontrak?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_08
@@ -4710,33 +4685,6 @@ msgstr ""
 " dan keuangan menyetujui pembayaran selisihnya pada April."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_15
-msgid ""
-"Payroll checks the contributions due. Treasury approves paying the total to "
-"the named fund before its due date."
-msgstr ""
-"Tim penggajian memeriksa iuran yang harus dibayar. Bagian kas menyetujui "
-"pembayaran total kepada dana yang dituju sebelum jatuh tempo."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_14
-msgid ""
-"Payroll prepares the last payslip. HR confirms the leaving date and Finance "
-"approves the final amount."
-msgstr ""
-"Tim penggajian menyiapkan slip gaji terakhir. SDM memastikan tanggal keluar "
-"dan keuangan menyetujui jumlah akhirnya."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_07
-msgid ""
-"Payroll prepares the salary payment file. Treasury checks the total and "
-"approves creating the file for the bank."
-msgstr ""
-"Tim penggajian menyiapkan berkas pembayaran gaji. Bagian kas memeriksa total"
-" lalu menyetujui pembuatan berkas bank."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_10
 msgid ""
 "Practice records are made-up people or transactions. Say who may authorise "
@@ -4890,15 +4838,6 @@ msgstr ""
 "direktur rekrutmen menyetujui pengiriman kepada calon pegawai."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_02
-msgid ""
-"The team lead confirms the need for a laptop. IT approves the equipment and "
-"Finance checks purchases over the team limit."
-msgstr ""
-"Ketua tim memastikan laptop diperlukan. TI menyetujui peralatannya. Keuangan"
-" memeriksa pembelian di atas batas tim."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_19
 msgid ""
 "Think about the first time the whole list of goals is agreed. Name who "
@@ -4971,15 +4910,6 @@ msgstr ""
 "memeriksa seluruh hasil sebelum dianggap final?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_26
-msgid ""
-"A payroll journal records wage costs in the books. Funding means making sure"
-" the money is available. Say who checks each part."
-msgstr ""
-"Jurnal penggajian mencatat biaya gaji dalam pembukuan. Penyediaan dana "
-"memastikan uang cukup untuk membayar. Siapa yang memeriksa masing-masing?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_33
 msgid ""
 "A salary certificate is a letter confirming earnings. Tell us who verifies "
@@ -5034,15 +4964,6 @@ msgstr ""
 " diperiksa sebelum disimpan, siapa pemeriksanya?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_35
-msgid ""
-"Closing a month stops ordinary edits. Give the approver for closing it and "
-"the approver for opening it again if a correction is needed."
-msgstr ""
-"Menutup bulan menghentikan perubahan biasa. Siapa yang menyetujui penutupan "
-"dan siapa yang mengizinkan pembukaan kembali jika perlu koreksi?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_24
 msgid ""
 "Communications drafts the office closure notice. The site manager checks the"
@@ -5086,15 +5007,6 @@ msgid ""
 msgstr ""
 "SDM mengusulkan koreksi jabatan dalam catatan pegawai. Atasan memastikan "
 "perannya dan kepala SDM menyetujui koreksi."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_37
-msgid ""
-"HR proposes moving a team under a new manager. Both department heads review "
-"the move and the HR director approves the new reporting line."
-msgstr ""
-"SDM mengusulkan agar tim berpindah ke atasan baru. Kedua kepala bagian "
-"meninjau dan direktur SDM menyetujui perubahan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_31
@@ -5179,24 +5091,6 @@ msgstr ""
 "ditandatangani. Kepala penggajian menyetujui pemasukan riwayat ke Payobook."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_41
-msgid ""
-"Payroll completes the monthly calculation. A second payroll officer checks "
-"the totals and the finance director approves the run."
-msgstr ""
-"Tim penggajian menyelesaikan perhitungan bulanan. Petugas penggajian kedua "
-"memeriksa total dan direktur keuangan menyetujui hasilnya."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_26
-msgid ""
-"Payroll prepares the wage totals. The accountant checks the entries and "
-"Treasury confirms enough money is available."
-msgstr ""
-"Tim penggajian menjumlahkan upah. Akuntan memeriksa pencatatannya dan bagian"
-" kas memastikan uang tersedia."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_31
 msgid ""
 "Say who checks that the right information will travel to the right place "
@@ -5258,16 +5152,6 @@ msgid ""
 msgstr ""
 "Kepala rekrutmen memastikan penawaran telah diterima. SDM memeriksa tanggal "
 "mulai dan penanda tangan yang berwenang menyetujui kontrak pertama."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_35
-msgid ""
-"The payroll lead requests reopening March to fix an error. Finance approves "
-"reopening and checks the new totals before closing it again."
-msgstr ""
-"Kepala penggajian meminta Maret dibuka kembali untuk memperbaiki kesalahan. "
-"Keuangan menyetujui pembukaan dan memeriksa total baru sebelum menutupnya "
-"kembali."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_38
@@ -5351,15 +5235,6 @@ msgstr ""
 " dan keuangan menyetujui penggantian biaya."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_50
-msgid ""
-"A manager asks for temporary payroll cover. The payroll owner approves the "
-"role and IT checks its end date."
-msgstr ""
-"Atasan meminta pengganti sementara untuk pekerjaan penggajian. Penanggung "
-"jawab penggajian menyetujui perannya dan TI memeriksa tanggal akhir akses."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_64
 msgid ""
 "A manager requests reopening Monday’s approved hours. The timekeeping lead "
@@ -5386,16 +5261,6 @@ msgid ""
 msgstr ""
 "Skala gaji adalah tabel jumlah gaji menurut tingkat dan jenjang. Siapa yang "
 "menyetujui perubahan tabel dan kapan perubahan berlaku?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_45
-msgid ""
-"A records officer receives three bank-detail updates in a staff sheet. "
-"Finance verifies each request before approving those rows."
-msgstr ""
-"Petugas data menerima tiga pembaruan rekening bank dalam satu lembar data "
-"pegawai. Keuangan memastikan setiap permintaan benar sebelum menyetujui "
-"baris tersebut."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_62
@@ -5426,24 +5291,6 @@ msgstr ""
 "kepala pelatihan menyetujui tempat kursusnya."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_45
-msgid ""
-"Describe the approval when bank changes arrive through a batch of staff "
-"updates. Say whether each row needs its own check."
-msgstr ""
-"Bagaimana persetujuannya jika perubahan rekening datang bersama banyak "
-"pembaruan pegawai? Sebutkan apakah setiap baris perlu diperiksa tersendiri."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_48
-msgid ""
-"Describe the route for each event. The people who accept someone’s departure"
-" may differ from those who extend their contract."
-msgstr ""
-"Jelaskan urutan untuk setiap kejadian. Orang yang menyetujui seseorang "
-"keluar dapat berbeda dari orang yang memperpanjang kontrak."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_60
 msgid ""
 "Describe who may agree to move a course deadline and whether the length of "
@@ -5453,34 +5300,14 @@ msgstr ""
 "jika tambahan waktunya lebih lama?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_48
-msgid ""
-"For a resignation the manager confirms the last day and HR accepts it. For "
-"an extension HR checks the new end date and the director signs."
-msgstr ""
-"Untuk pengunduran diri, atasan memastikan hari terakhir dan SDM menerimanya."
-" Untuk perpanjangan, SDM memeriksa tanggal akhir baru dan direktur "
-"menandatangani."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_57
-msgid ""
-"Give separate decision makers for changing a plan, pausing access and "
-"closing the workspace. Say who confirms the effective date."
-msgstr ""
-"Sebutkan pengambil keputusan untuk perubahan paket, penghentian akses "
-"sementara, dan penutupan ruang kerja. Siapa yang memastikan tanggal "
-"berlakunya?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_65
 msgid ""
-"Give the people who agree the result of a probation period or development plan. "
-"Mention any extra approval for an extension or an unsuccessful result."
+"Give one set of steps for extending probation or a growth plan, or ending it"
+" without a pass. A pass needs no approval."
 msgstr ""
-"Siapa yang menyepakati hasil masa percobaan atau rencana pengembangan? "
-"Sebutkan persetujuan tambahan untuk perpanjangan atau hasil yang tidak "
-"berhasil."
+"Tuliskan satu urutan persetujuan untuk perpanjangan masa percobaan atau "
+"rencana pengembangan, atau jika hasilnya tidak lulus. Hasil lulus tidak "
+"perlu persetujuan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_54
@@ -5499,15 +5326,6 @@ msgid ""
 msgstr ""
 "SDM mengusulkan jumlah lebih tinggi untuk setiap jenjang mulai Juli. "
 "Keuangan memeriksa biaya dan direktur menyetujui skala baru."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_56
-msgid ""
-"Our IT lead checks the support request, approves a two-hour visit and "
-"records who requested it."
-msgstr ""
-"Kepala TI memeriksa permintaan bantuan, menyetujui akses dua jam, dan "
-"mencatat siapa yang memintanya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_47
@@ -5537,24 +5355,6 @@ msgid ""
 msgstr ""
 "Siapa yang boleh mengizinkan perubahan pada hari yang sudah diperiksa dan "
 "ditutup? Siapa yang memeriksa kembali sesudahnya?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_56
-msgid ""
-"Say who can approve a support person entering the workspace, what reason "
-"they need and how long permission lasts."
-msgstr ""
-"Siapa yang boleh mengizinkan petugas bantuan masuk ke ruang kerja? Alasan "
-"apa yang diperlukan dan berapa lama izin berlaku?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ap_50
-msgid ""
-"Say who can approve giving someone new permissions or handing existing "
-"permissions to a colleague and for how long."
-msgstr ""
-"Siapa yang boleh menyetujui pemberian hak baru atau pengalihan hak yang "
-"sudah ada kepada rekan? Berapa lama hak itu berlaku?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_59
@@ -5629,15 +5429,6 @@ msgstr ""
 "menyatakan minggu itu siap untuk penggajian atau penagihan?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_65
-msgid ""
-"The manager records the result of a probation review. HR checks the evidence"
-" and the department head approves confirmation or an extension."
-msgstr ""
-"Atasan mencatat hasil tinjauan masa percobaan. SDM memeriksa buktinya dan "
-"kepala bagian menyetujui pengangkatan atau perpanjangan."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_53
 msgid ""
 "The payroll lead proposes a new shift allowance formula. Finance checks "
@@ -5655,15 +5446,6 @@ msgstr ""
 "Petugas penggajian memasukkan tarif baru dari pemberitahuan resmi. "
 "Penanggung jawab kepatuhan memeriksa sumber dan keuangan menyetujui tanggal "
 "berlakunya."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_57
-msgid ""
-"The workspace owner requests a plan change. Finance approves a price change,"
-" and a director must approve closing the workspace."
-msgstr ""
-"Pengelola ruang kerja meminta perubahan paket. Keuangan menyetujui perubahan"
-" harga dan direktur harus menyetujui penutupan ruang kerja."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_53
@@ -5704,20 +5486,12 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_46
 msgid ""
-"This is the decision to send money. List the authorised roles, whether both "
-"must agree and any amount limit."
+"Say who checks the payment first and who approves it next. If a larger "
+"payment needs another check, give the amount and the next person."
 msgstr ""
-"Ini keputusan untuk mengirim uang. Sebutkan peran yang berwenang, apakah "
-"keduanya harus setuju, dan batas jumlah jika ada."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ap_46
-msgid ""
-"Treasury prepares the payment batch. Two authorised bank signers must agree "
-"before the money is sent."
-msgstr ""
-"Bagian kas menyiapkan sekumpulan pembayaran. Dua penanda tangan bank yang "
-"berwenang harus sama-sama setuju sebelum uang dikirim."
+"Sebutkan siapa yang memeriksa pembayaran lebih dulu dan siapa yang "
+"menyetujuinya kemudian. Jika pembayaran yang lebih besar perlu diperiksa "
+"lagi, tulis batas jumlah dan pemeriksa berikutnya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_lv_08
@@ -19760,3 +19534,527 @@ msgstr "sebagian setiap bulan"
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "all at once each year"
 msgstr "sekaligus setiap tahun"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Approval Matrix"
+msgstr "Matriks Persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "hours"
+msgstr "jam"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "days"
+msgstr "hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "minutes"
+msgstr "menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "months"
+msgstr "bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "people"
+msgstr "orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "rows"
+msgstr "baris"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "goals"
+msgstr "sasaran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "changes"
+msgstr "perubahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "pay runs"
+msgstr "proses penggajian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "payslips"
+msgstr "slip gaji"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "A responsibility"
+msgstr "Penanggung jawab"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Who should check this request?"
+msgstr "Siapa yang perlu memeriksa permintaan ini?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "What is the person’s full name?"
+msgstr "Siapa nama lengkap orang ini?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Which approval option do you want?"
+msgstr "Pilihan persetujuan mana yang Anda inginkan?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Who should check this request first?"
+msgstr "Siapa yang perlu memeriksa permintaan ini terlebih dahulu?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Which four people should check this request?"
+msgstr "Siapa empat orang yang perlu memeriksa permintaan ini?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "This pays money. Who is the second person to check it?"
+msgstr ""
+"Permintaan ini melibatkan pembayaran. Siapa orang kedua yang memeriksanya?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "We could not find this person. Choose them here."
+msgstr "Kami tidak menemukan orang ini. Pilih orangnya di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Check the company approval steps for this request."
+msgstr "Periksa langkah persetujuan perusahaan untuk permintaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "The approval steps did not match. Nothing was changed."
+msgstr "Langkah persetujuan tidak cocok. Tidak ada yang diubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "No approval needed"
+msgstr "Tidak perlu persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Their manager’s manager"
+msgstr "Atasan dari atasan langsung"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Keep what is set now"
+msgstr "Pertahankan pengaturan saat ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Choose who approves"
+msgstr "Pilih pemberi persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Which responsibility should check this request?"
+msgstr "Penanggung jawab mana yang perlu memeriksa permintaan ini?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Who else should check the next step?"
+msgstr "Siapa lagi yang perlu memeriksa pada langkah berikutnya?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Can you choose a limit this request can use, or leave it out?"
+msgstr ""
+"Bisakah Anda memilih batas yang berlaku untuk permintaan ini atau "
+"mengosongkannya?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "What number must the request be more than?"
+msgstr "Nilai permintaan harus melebihi angka berapa?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(what)s is more than %(value)s %(unit)s"
+msgstr "%(what)s lebih dari %(value)s %(unit)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"Undo puts the old steps back for new requests. Requests sent in between keep"
+" the steps they started with."
+msgstr ""
+"Urungkan akan mengembalikan langkah lama untuk permintaan baru. Permintaan "
+"yang dikirim selama waktu itu tetap mengikuti langkah awalnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(count)s parts of the business keep their own steps."
+msgstr "%(count)s bagian perusahaan tetap menggunakan langkah masing-masing."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"People without a sign-in cannot be found this way. Their request will wait."
+msgstr ""
+"Orang tanpa akun masuk tidak dapat ditemukan dengan cara ini. Permintaannya "
+"akan menunggu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Nobody holds %(role)s. Open %(question)s to choose someone."
+msgstr ""
+"Belum ada yang memegang peran %(role)s. Buka %(question)s untuk memilih "
+"seseorang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Nobody yet"
+msgstr "Belum ada"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "No change"
+msgstr "Tidak ada perubahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(count)s requests already waiting keep the old steps."
+msgstr ""
+"%(count)s permintaan yang sudah menunggu tetap mengikuti langkah lama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "This replaces steps that only apply sometimes. %(old)s"
+msgstr ""
+"Ini menggantikan langkah yang hanya berlaku dalam kondisi tertentu. %(old)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Payments of this kind will go through with nobody checking them."
+msgstr "Pembayaran jenis ini akan diproses tanpa diperiksa siapa pun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Value to check"
+msgstr "Nilai yang diperiksa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "Approval steps"
+msgstr "Langkah persetujuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_02
+msgid ""
+"A worker asks for a laptop. Their manager checks the need and the equipment "
+"team approves the request."
+msgstr ""
+"Karyawan meminta laptop. Atasannya memeriksa kebutuhan dan tim peralatan "
+"menyetujui permintaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_07
+msgid ""
+"The payroll manager checks the total. The finance approver then agrees to "
+"create the bank file."
+msgstr ""
+"Manajer penggajian memeriksa jumlahnya. Lalu pemberi persetujuan keuangan "
+"menyetujui pembuatan file bank."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_14
+msgid ""
+"The HR lead checks the last working day. The finance approver checks the "
+"final pay."
+msgstr ""
+"Kepala SDM memeriksa hari kerja terakhir. Pemberi persetujuan keuangan "
+"memeriksa gaji terakhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_15
+msgid ""
+"The payroll manager checks the tax due. The finance approver agrees to pay "
+"it."
+msgstr ""
+"Manajer penggajian memeriksa pajak terutang. Pemberi persetujuan keuangan "
+"menyetujui pembayarannya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_26
+msgid "Who should sign off on payroll entries in the accounts?"
+msgstr "Siapa yang menyetujui pencatatan gaji dalam pembukuan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_26
+msgid ""
+"The payroll manager checks the wage costs. The finance approver agrees to "
+"record them."
+msgstr ""
+"Manajer penggajian memeriksa biaya gaji. Pemberi persetujuan keuangan "
+"menyetujui pencatatannya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_26
+msgid "Say who checks wage costs before they go into the accounts."
+msgstr "Sebutkan siapa yang memeriksa biaya gaji sebelum dibukukan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_35
+msgid "Who can approve reopening a closed pay month?"
+msgstr ""
+"Siapa yang dapat menyetujui pembukaan kembali bulan penggajian yang sudah "
+"ditutup?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_35
+msgid ""
+"Payroll finds a mistake in March. The payroll manager approves reopening "
+"March to fix it."
+msgstr ""
+"Tim penggajian menemukan kesalahan pada bulan Maret. Manajer penggajian "
+"menyetujui pembukaan kembali bulan Maret untuk memperbaikinya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_35
+msgid ""
+"A closed month cannot be edited. Say who checks a request to open it again."
+msgstr ""
+"Bulan yang sudah ditutup tidak dapat diubah. Sebutkan siapa yang memeriksa "
+"permintaan untuk membukanya kembali."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_37
+msgid ""
+"The HR lead checks a change to who manages a team. The country director "
+"approves it."
+msgstr ""
+"Kepala SDM memeriksa perubahan atasan tim. Direktur negara menyetujuinya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_41
+msgid ""
+"The payroll manager checks the totals. The finance approver checks the pay "
+"run before anyone is paid."
+msgstr ""
+"Manajer penggajian memeriksa jumlahnya. Pemberi persetujuan keuangan "
+"memeriksa hasil penggajian sebelum gaji dibayarkan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_45
+msgid "Who should approve changes to bank details?"
+msgstr "Siapa yang menyetujui perubahan data bank?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_45
+msgid ""
+"The HR lead checks a request to change bank details. The finance approver "
+"gives the final approval."
+msgstr ""
+"Kepala SDM memeriksa permintaan perubahan data bank. Pemberi persetujuan "
+"keuangan memberikan persetujuan akhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_45
+msgid ""
+"The same steps apply when someone changes their own bank details or HR sends"
+" several changes together."
+msgstr ""
+"Langkahnya sama saat karyawan mengubah data bank sendiri atau SDM mengirim "
+"beberapa perubahan sekaligus."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_46
+msgid ""
+"The finance approver checks the payment list. The bank signatory then "
+"approves sending the money."
+msgstr ""
+"Pemberi persetujuan keuangan memeriksa daftar pembayaran. Lalu penandatangan"
+" bank menyetujui pengiriman uang."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_48
+msgid "Who should sign off on resignations?"
+msgstr "Siapa yang menyetujui pengunduran diri?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_48
+msgid ""
+"An employee resigns. Their manager checks the last day and the HR lead "
+"approves the resignation."
+msgstr ""
+"Karyawan mengundurkan diri. Atasannya memeriksa hari terakhir dan kepala SDM"
+" menyetujui pengunduran diri."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_48
+msgid "Say who checks the notice and agrees to the last working day."
+msgstr ""
+"Sebutkan siapa yang memeriksa pemberitahuan dan menyetujui hari kerja "
+"terakhir."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_50
+msgid ""
+"A manager requests access for a new colleague. The access team approves the "
+"request."
+msgstr ""
+"Manajer meminta akses untuk rekan baru. Tim akses menyetujui permintaan itu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_50
+msgid "Say who can approve new access or a handover to another person."
+msgstr ""
+"Sebutkan siapa yang menyetujui akses baru atau pengalihannya ke orang lain."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_56
+msgid ""
+"A support person asks to look into a problem. The access team checks the "
+"reason and approves the visit."
+msgstr ""
+"Petugas dukungan meminta akses untuk menyelidiki masalah. Tim akses "
+"memeriksa alasan dan menyetujui kunjungan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_56
+msgid "Say who checks a request from support to enter your workspace."
+msgstr ""
+"Sebutkan siapa yang memeriksa permintaan tim dukungan untuk masuk ke ruang "
+"kerja Anda."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_57
+msgid ""
+"The workspace owner requests a change of plan. The platform owner checks the"
+" request."
+msgstr ""
+"Pemilik ruang kerja meminta perubahan paket. Pemilik platform memeriksa "
+"permintaan itu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_57
+msgid ""
+"The same steps apply to changing a plan, pausing access and closing a "
+"workspace."
+msgstr ""
+"Langkahnya sama untuk mengubah paket, menjeda akses, dan menutup ruang "
+"kerja."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_65
+msgid ""
+"A manager asks to extend probation. The HR lead checks the reasons and "
+"approves the extension."
+msgstr ""
+"Manajer meminta perpanjangan masa percobaan. Kepala SDM memeriksa alasan dan"
+" menyetujui perpanjangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ap_66
+msgid "Who should approve a request to work remotely?"
+msgstr "Siapa yang menyetujui permintaan kerja jarak jauh?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ap_66
+msgid ""
+"An employee asks to work from home on Friday. Their manager checks team "
+"cover and approves the request."
+msgstr ""
+"Karyawan meminta bekerja dari rumah pada hari Jumat. Atasannya memeriksa "
+"ketersediaan tim dan menyetujui permintaan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ap_66
+msgid ""
+"Say who checks the dates and place when someone asks to work away from the "
+"office."
+msgstr ""
+"Sebutkan siapa yang memeriksa tanggal dan lokasi saat seseorang meminta "
+"bekerja di luar kantor."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "One part of the business keeps its own steps."
+msgstr "Satu bagian perusahaan tetap memakai langkah persetujuannya sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "One request already waiting keeps the old steps."
+msgstr ""
+"Satu permintaan yang sedang menunggu tetap mengikuti langkah persetujuan "
+"lama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Who else checks requests over a limit?"
+msgstr "Siapa lagi yang memeriksa permintaan di atas batas?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Another screen controls these approval steps."
+msgstr "Langkah persetujuan ini diatur di layar lain."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Part of the business already uses this no-approval route."
+msgstr ""
+"Salah satu bagian perusahaan sudah memakai alur tanpa persetujuan ini."

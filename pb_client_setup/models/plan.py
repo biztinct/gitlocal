@@ -34,6 +34,7 @@ class SetupQuestion(models.Model):
                               ('path', 'Approval path'), ('file', 'File'), ('words', 'In your own words')],
                              required=True)
     adapter_key = fields.Char()
+    hidden_from_client = fields.Boolean()
     retired_into = fields.Many2one('pb.cs.question', ondelete='restrict')
     bank_key = fields.Char(index=True)
     answer_hint = fields.Text(translate=True)
@@ -44,12 +45,14 @@ class SetupQuestion(models.Model):
 
     @api.model
     def _in_plan(self, plan, areas):
-        questions = self.search([('area_id', 'in', areas.ids), ('retired_into', '=', False)])
+        questions = self.search([('area_id', 'in', areas.ids), ('retired_into', '=', False),
+                                 ('hidden_from_client', '=', False)])
         paths = questions.filtered('process_key')
         available = set()
         if paths and 'biz.approval.process' in self.env:
             available = set(self.env['biz.approval.process'].sudo().search([
-                ('key', 'in', paths.mapped('process_key'))]).mapped('key'))
+                ('key', 'in', paths.mapped('process_key')), ('covered_by_key', '=', False)
+            ]).filtered('connected').mapped('key'))
         enabled = plan.area_ids.filtered('enabled').area_id
         return questions.filtered(lambda q: not q.process_key or (q.process_key in available and
                                   (not q.applies_to_id or q.applies_to_id in enabled)))
@@ -259,7 +262,7 @@ class SetupPlan(models.Model):
             plan._remind_people()
         elif action == 'include_question':
             question = self.env['pb.cs.question'].search([('id', '=', key), ('area_id', 'in', plan.area_ids.area_id.ids)], limit=1)
-            if not question or question.retired_into:
+            if not question or question not in self.env['pb.cs.question']._in_plan(plan, plan.area_ids.area_id):
                 raise UserError(self.env._('This question is not on the plan.'))
             plan.omitted_ids = [Command.unlink(key) if value else Command.link(key)]
         elif action == 'mode' and value in ('client', 'analyst'):

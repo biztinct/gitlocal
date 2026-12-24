@@ -240,17 +240,58 @@ class ReadService(models.Model):
             result[key] = spec
         return result
 
+    def _approval_read_names(self, *values):
+        """Collect names locally, including single-word names missed by text heuristics."""
+        names = []
+        if 'biz.approval.binding' not in self.env:
+            return names
+        bindings = self.env['biz.approval.binding'].sudo().search([('company_id', '=', self.company_id.id)])
+        user_ids = set()
+        for version in bindings.workflow_id.published_version_id:
+            for step in version.definition.get('steps', []):
+                who = step.get('who') or {}
+                user_ids.update(who.get('user_ids') or [])
+                if who.get('mode') == 'country':
+                    user_ids.update((who.get('countries') or {}).values())
+        for value in values:
+            limit = value.get('limit')
+            steps = list(value.get('steps') or []) if isinstance(value.get('steps'), list) else []
+            if isinstance(limit, dict):
+                steps.append(limit.get('step'))
+            if isinstance(value.get('rows'), list):
+                steps.extend(value['rows'])
+            for step in steps:
+                if not isinstance(step, dict):
+                    continue
+                person = step.get('name') if step.get('kind') == 'person' else step.get('person')
+                if isinstance(person, str):
+                    names.append(person.strip())
+                elif type(person) is int and 0 < person <= 2147483647:
+                    user_ids.add(person)
+        users = self.env['res.users'].sudo().with_context(active_test=False).search([
+            ('id', 'in', list(user_ids)), ('company_ids', 'in', self.company_id.ids)])
+        return names + users.mapped('name')
+
     def _read_pack_words(self, question, pack, value, words, focus=None):
         """Use the existing focused reader and evidence guards for one answer."""
         self.ensure_one()
         config = self._connection()
         if not config or not self._remaining_reads():
             return value, False
-        safe, mapping = prepare(words, self.contact_ids.mapped('name') +
-                                [self.company_id.name, self.env.user.name])
+        names = self.contact_ids.mapped('name') + [self.company_id.name, self.env.user.name]
+        names += self._approval_read_names(value if pack.name == 'approval_route' else {})
         steps = pack.steps(value)
-        metadata, mapping = redact_names(dict(allowed=pack.choices(self.company_id), steps=steps, previous=value),
-                                         mapping=mapping)
+        allowed = pack.choices(self.company_id)
+        previous = value
+        if pack.name == 'approval_route':
+            # The route sentence also appears in the first hint and nested
+            # choices. The reader needs the allowed fields, never that sentence.
+            allowed = {k: v for k, v in allowed.items() if k not in ('current', 'fixed')}
+            steps = [dict(id=s['id'], question=s['question'], control=s['control']) for s in steps]
+            # Never provide account IDs or unvalidated free-form edits as context.
+            previous = {'mode': value['mode']} if value.get('mode') in ('steps', 'keep', 'none') else {}
+        safe, mapping = prepare(words, names)
+        metadata, mapping = redact_names(dict(allowed=allowed, steps=steps, previous=previous), mapping=mapping)
         evidence = {'words': dict(safe=safe, text=words, mapping=mapping)}
         body = dict(language=self.env.lang, focus=question.name, sources={'words': safe},
                     target=question.bank_key, step=focus, fields=list(dict.fromkeys([*pack.fields, *(step['id'] for step in steps)])), **metadata)
@@ -323,6 +364,8 @@ class ReadService(models.Model):
             raise UserError(self.env._('Add a file, message or note first.'))
         names = plan.contact_ids.mapped('name') + [plan.company_id.name, self.env.user.name]
         names += [record.name for key, (record, kind, _) in items.items() if kind.startswith('chat-')]
+        names += plan._approval_read_names(*(entry.value or {} for key, (entry, kind, _version) in items.items()
+                                             if key.startswith('w') and entry.question_id.adapter_key == 'approval_path'))
         evidence = {}
         skipped = {}
         left = 80000

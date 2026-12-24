@@ -204,7 +204,7 @@ class SetupAnswers(models.Model):
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id))
-        if pack and action == 'confirm' and not pack.blocked(plan.company_id, value):
+        if pack and action == 'confirm' and not pack.no_change(value) and not pack.blocked(plan.company_id, value):
             if pack.equal(pack.current(plan.company_id, value), value):
                 plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
         return answer
@@ -266,7 +266,9 @@ class SetupAnswers(models.Model):
                 result['example'] = pack.client_example(payload, company)
             except UserError:
                 pass
-            if result['confirmed']:
+            if result['confirmed'] and pack.no_change(payload):
+                result.update(status=self.env._('No change'), saved=True, before_lines=[], after_lines=result['lines'])
+            elif result['confirmed']:
                 before = pack.current(company, payload) if pack.model in self.env else None
                 matches = pack.equal(before, payload) and not pack.blocked(company, payload)
                 decision = self.env['pb.cs.requirement'].search([
@@ -286,7 +288,7 @@ class SetupAnswers(models.Model):
                 result.update(status=self.env._('Already set this way') if already else (
                     self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),
                     saved=bool(saved or already), before_lines=before_lines,
-                    after_lines=pack.client_lines(after, company, added) + pack.extra_lines(company, after, snapshot))
+                    after_lines=pack.client_lines(after, company, added) + pack.client_extra_lines(company, after, snapshot))
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
         return result
@@ -379,8 +381,10 @@ class SetupAnswers(models.Model):
             steps = pack.client_steps(value)
             if not isinstance(changes, dict) or any(key not in pack.fields for key in changes):
                 raise UserError(self.env._('Choose an answer and try again.'))
-            for step in steps:
-                field = step['id']
+            # A mode change can introduce the steps and optional limit
+            # in the very same edit. Use the pack's field order for this route.
+            fields_to_edit = pack.fields if pack.name == 'approval_route' else [step['id'] for step in steps]
+            for field in fields_to_edit:
                 if field in changes and field in {item['id'] for item in pack.client_steps(value)}:
                     value = pack.edit(value, {field: changes[field]})
             if action == 'pack_submit_many':
@@ -503,43 +507,6 @@ class SetupAnswers(models.Model):
             answer.flush_recordset(['active'])
             vals['prior_answer_id'] = answer.id
         plan.env['pb.cs.answer'].create(vals)
-
-    @api.model
-    def _copy_leave_steps(self, key, revision):
-        plan, person, questions, current, current_answer = self._answer_for(key, changing=True)
-        if not current or current.shape != 'path' or revision != (current_answer.revision or 0):
-            raise UserError(self.env._('Open the question again before copying the steps.'))
-        if current_answer.delegated_to:
-            raise AccessError(self.env._('You can answer this question on its own.'))
-        requests = questions.filtered('process_key')
-        leave = requests.filtered(lambda q: q.process_key == 'leave')
-        answers = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', requests.ids)])
-        source = answers.filtered(lambda a: a.question_id == leave and a.state == 'answered')
-        value = source.value or {}
-        if 'steps' in value:
-            from odoo.addons.pb_leave_setup.models.leave_path import TEAM_ROLES
-            roles = plan.env['biz.approval.role']
-            names = leave._pack().choices(plan.company_id)['steps']
-            rows = []
-            for step in value['steps']:
-                kind = step['kind']
-                if kind in ('manager', 'manager2'):
-                    rows.append({'kind': kind})
-                else:
-                    role = roles.search([('key', '=', TEAM_ROLES.get(kind, ''))], limit=1)
-                    rows.append({'kind': 'role', 'name': role.name or names[kind]})
-            value = {'rows': rows}
-        if not source or not value.get('rows'):
-            raise UserError(self.env._('Answer the time off approval question first.'))
-        saved = {a.question_id.id: a for a in answers}
-        for question in requests - leave:
-            answer = saved.get(question.id)
-            if answer and (answer.state in ('skipped', 'passed') or answer.delegated_to):
-                continue
-            if not answer:
-                answer = plan.env['pb.cs.answer'].create({'plan_id': plan.id, 'question_id': question.id})
-            answer.write({'value': value, 'state': 'answered', 'answered_by': self.env.uid,
-                          'revision': answer.revision + 1})
 
     @api.model
     def _attach_answer_file(self, key, revision, name, content):

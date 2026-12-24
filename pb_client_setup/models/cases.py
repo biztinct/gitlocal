@@ -5,6 +5,8 @@ from math import ceil
 from odoo import models
 from odoo.tools import format_date
 
+from .approval_route import display_number, example_context, limit_facts, limit_samples
+
 
 def edges(bands, extra=0):
     minutes = {1, 12}
@@ -74,7 +76,8 @@ class Cases(models.Model):
                 band = next((b for b in relevant if b['minimum'] <= minute and
                              (b['maximum'] is None or minute < b['maximum'])), None)
                 rule = (self.env._('From %(start)s minutes late. Extra deduction of %(hours)s hours.',
-                                   start='%g' % band['minimum'], hours='%g' % band['hours']) if band else
+                                   start=display_number(self.env, band['minimum']),
+                                   hours=display_number(self.env, band['hours'])) if band else
                         self.env._('On time'))
                 rows.append(self._case('WF-07', title, detail,
                                        self.env._('Paid time is %(hours)s hours.', hours=paid), rule))
@@ -161,10 +164,12 @@ class Cases(models.Model):
                     self.env._('Must stay within the limit.'), self.env._('Yearly limit')))
         return values or [self._gap('EX-07', self.env._('A claim has been approved'))]
 
-    def _cases_approvals(self, saved, extra, amounts_override=None):
+    def _cases_approvals(self, saved, extra, values_override=None):
         rows = []
         for key, item in saved.items():
-            q = item.answer_id.question_id
+            # The decision came from the reader's language. A signed comparison
+            # must use the language of this run for the question title too.
+            q = item.answer_id.question_id.with_env(self.env)
             if not q.process_key or not item.records or len(item.records) != 2:
                 continue
             workflow = self.env['biz.approval.workflow'].search([
@@ -174,23 +179,46 @@ class Cases(models.Model):
             if not version or version.id != item.records[1]:
                 rows.append(self._gap(key, q.name))
                 continue
-            amounts = {1}
-            for step in version.definition.get('steps', []):
-                condition = step.get('condition') or {}
-                if condition.get('fact') == 'amount':
-                    threshold = float(condition['value'])
-                    amounts.update([threshold, threshold + self.company_id.currency_id.rounding])
+            engine = self.env['biz.approval.engine']
+            facts = limit_facts(self.env, engine._capabilities_of(workflow.process_id), self.company_id)
+            # A guided route has at most one conditional step. Older routes
+            # may have several thresholds on the same fact.
+            conditions = [step['condition'] for step in version.definition.get('steps', [])
+                          if (step.get('condition') or {}).get('op') == 'gt']
+            keys = {c['fact'] for c in conditions}
+            if len(keys) > 1 or not keys.issubset(facts):
+                rows.append(self._gap(key, q.name))
+                continue
+            fact = next(iter(keys), 'amount' if 'amount' in facts else None)
+            spec = facts.get(fact)
+            values = {1}
+            for condition in conditions:
+                threshold = float(condition['value'])
+                delta = self.company_id.currency_id.rounding if spec['unit'] == self.company_id.currency_id.name else 1
+                values.add(threshold)
+                values.update(limit_samples(threshold, delta))
             for i in range(extra):
-                amounts.add(max(amounts) + 1)
-            for amount in sorted(amounts_override or amounts):
-                ctx = {'amount': amount, 'company_id': self.company_id.id,
-                       'currency_id': self.company_id.currency_id.id, 'process_key': q.process_key,
-                       'facts': {'amount': {'value': amount}}}
-                preview = self.env['biz.approval.engine'].preview(version.id, ctx)
+                values.add(limit_samples(max(values), 1)[1])
+            for number in sorted(values_override or values):
+                ctx = example_context(self.company_id, q.process_key, fact, number)
+                preview = engine.preview(version.id, ctx)
                 names = [s['title'] for s in preview['steps'] if s['included'] and s['kind'] == 'approve']
                 result = ' → '.join(names) or self.env._('No approval step applies.')
                 if preview['level'] == 'block':
                     result += ' ' + self.env._('Check who can approve this request.')
-                rows.append(self._case(key, q.name, '%g %s' % (amount, self.company_id.currency_id.name),
-                                       result, self.env._('Published approval steps')))
-        return rows or [self._gap('AR-01', self.env._('A request needs approval'))]
+                detail = ('%s · %s %s' % (spec['label'], display_number(self.env, number), spec['unit']) if spec
+                          else self.env._('Approval steps'))
+                rows.append(self._case(key, q.name, detail, result, self.env._('Published approval steps')))
+        if not rows and values_override is None:
+            # Keeping a route is a confirmed answer with no settings write.
+            # Include the current route in the signed example, in this env's language.
+            questions = self._question_scope(False).filtered(lambda q: q.adapter_key == 'approval_path')
+            answers = self.env['pb.cs.answer'].search([
+                ('plan_id', '=', self.id), ('question_id', 'in', questions.ids), ('state', '=', 'answered')])
+            for answer in answers.sorted(lambda a: a.question_id.sequence):
+                q = answer.question_id
+                pack = q._pack()
+                if pack.no_change(answer.value or {}):
+                    rows.append(self._case(q.bank_key, q.name, self.env._('Keep what is set now'),
+                                           pack.choices(self.company_id)['current'], self.env._('No change')))
+        return rows or [self._gap('AP-17', self.env._('A request needs approval'))]

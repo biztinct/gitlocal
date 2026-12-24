@@ -92,11 +92,12 @@ class Pack(SettingAdapter):
     review = True
     fields = ()
     later_group = None
+    resolve_people = None
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         if cls.__dict__.get('name'):
-            _PACKS[cls.name] = cls
+            _PACKS[cls.__dict__.get('adapter_key', cls.name)] = cls
 
     def later(self, company):
         """Return client, administrator and workbook messages while deferred."""
@@ -124,6 +125,9 @@ class Pack(SettingAdapter):
 
     def review_link(self, company, payload):
         return self.link()
+
+    def no_change(self, payload):
+        return False
 
     def review_access(self, company):
         """Reason the reviewer may see the answer but not the setting."""
@@ -315,6 +319,9 @@ class Pack(SettingAdapter):
     def review_payload(self, company, value, reviewed=None):
         return self.from_answer(value)
 
+    def saved_payload(self, company, value, reviewed):
+        return self.review_payload(company, value, reviewed)
+
     def review_cells(self, company, before, after):
         """Optional, read-only presentation of changed cells grouped by record."""
         return []
@@ -324,6 +331,9 @@ class Pack(SettingAdapter):
 
     def extra_lines(self, company, payload, snapshot=None):
         return []
+
+    def client_extra_lines(self, company, payload, snapshot=None):
+        return self.extra_lines(company, payload, snapshot)
 
     def compare(self, company, payload):
         reason = self.blocked(company, payload)
@@ -346,6 +356,9 @@ class Pack(SettingAdapter):
 
     def _save_reviewed(self, value, snapshot):
         return self._save(value)
+
+    def undo_blocked(self, company, saved):
+        return self.blocked(company, saved)
 
     def undo_issue(self, company, snapshot):
         return False

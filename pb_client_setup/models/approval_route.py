@@ -1,0 +1,743 @@
+"""One company approval route. Only the Matrix may change a published route."""
+from copy import deepcopy
+from decimal import Decimal
+from math import isfinite
+
+from odoo import _, fields
+from odoo.exceptions import UserError
+from odoo.tools.misc import get_lang
+
+from .packs import Pack, QuotedNumbers, _integer, _keys, _step
+from .setting_adapters import Approval
+
+
+# chain_shim.py:463 enables both managers even when the record cannot find one.
+# (unavailable, needs a login). Keep the exceptions together for choices and review.
+MANAGERS = {
+    'orgplan': (('manager', 'manager2'), ()),  # pb_orgchart_plan.py:45,85, no employee
+    'payreview': (('manager', 'manager2'), ()),  # pb_pay_approval.py:59, no employee
+    'hiring_offer': (('manager2',), ()),  # offer_approval.py:156 returns no second manager
+    # adapter.py:214 follows the subject's user account for these lookups.
+    'fnf': ((), ('manager', 'manager2')),
+    'letters': ((), ('manager', 'manager2')),
+    'contract': ((), ('manager2',)),
+    'verdict': ((), ('manager2',)),
+}
+
+
+def display_number(env, number):
+    """Preserve every significant digit, including near large currency limits."""
+    lang = get_lang(env)
+    whole, _point, fraction = format(Decimal(str(number)), ',f').partition('.')
+    fraction = fraction.rstrip('0')
+    return whole.replace(',', lang.thousands_sep or ' ') + (lang.decimal_point + fraction if fraction else '')
+
+
+def limit_samples(value, increment):
+    """Calculate in decimal before passing ordinary numbers to the preview engine."""
+    threshold, delta = Decimal(str(value)), Decimal(str(increment))
+    return float(max(0, threshold - delta)), float(threshold + delta)
+
+
+def limit_facts(env, capabilities, company):
+    """Units for known facts only. The adapter owns the label and numeric type."""
+    from odoo.addons.biz_approval_workflow.models import definition as D
+    units = {}
+    for unit, keys in (
+        (company.currency_id.name, 'amount control_total wage net_amount amount_total annual_total monthly_total '
+                                   'budget_cost new_wage budget proposed net_total gross_total award_amount '
+                                   'monthly_cost estimated_total advance'),
+        ('%', 'max_move_pct pay_rise_pct pct variance_pct rise_pct variance_vs_schedule_pct'),
+        (env._('hours'), 'hours total_hours reg_hours ot_hours year_to_date_hours time_difference'),
+        (env._('days'), 'days working_days days_with_hours days_asked days_late days_in_closed_payroll notice_days'),
+        (env._('minutes'), 'minutes'), (env._('months'), 'months tenure_months'),
+        (env._('people'), 'people headcount employees employees_moved new_employees beneficiaries'),
+        (env._('rows'), 'rows lines rows_changed row_count excluded_count blocked_rows budget_lines'),
+        (env._('goals'), 'goals'), (env._('changes'), 'changed_before values'),
+        (env._('pay runs'), 'runs_done_in_month'), (env._('payslips'), 'payslip_count slip_count'),
+    ):
+        units.update(dict.fromkeys(keys.split(), unit))
+    return {key: dict(label=spec['label'], unit=units[key], type=spec['type'])
+            for key, spec in capabilities.get('facts', {}).items()
+            if key in units and spec.get('type') in D.NUMERIC_TYPES and spec.get('label')
+            and '_' not in spec['label']}
+
+
+def example_context(company, process_key, fact=None, number=None):
+    ctx = dict(company_id=company.id, currency_id=company.currency_id.id,
+               process_key=process_key, facts={}, scope_keys=[''])
+    if fact:
+        ctx['facts'][fact] = {'value': number}
+        if fact == 'amount':
+            ctx['amount'] = number
+    return ctx
+
+
+class ApprovalRoute(Pack):
+    name = 'approval_route'
+    adapter_key = 'approval_path'
+    model = 'pb.approval.matrix'
+    action = Approval.action
+    ref = Approval.ref
+    fields = ('mode', 'steps', 'limit')
+    confirmations = ()
+
+    @property
+    def label(self):
+        return _('Approval Matrix')
+
+    @property
+    def process(self):
+        return self.env['biz.approval.process']._by_key(self.question.process_key)
+
+    @property
+    def engine(self):
+        return self.env['biz.approval.engine']
+
+    def _money(self):
+        return self.process.money or self.question.process_key in ('paychange', 'payrun', 'fnf')
+
+    def _bindings(self, company):
+        return self.env['biz.approval.binding'].sudo().search([
+            ('company_id', '=', company.id), ('process_id.key', '=', self.question.process_key),
+            ('active', '=', True)])
+
+    def _route(self, company):
+        return self._bindings(company).filtered(lambda b: not b.scope_key and b.kind_key == 'any')
+
+    def _holders(self, company):
+        today = fields.Date.context_today(self.engine)
+        holders = self.env['biz.approval.responsibility'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True)])
+        return holders.filtered(lambda r: r._covers(today) and any(
+            u._can_hold_approval_seat(company) for u in r._members()))
+
+    def _roles(self, company):
+        held = set(self._holders(company).mapped('role_key'))
+        roles = self.env['biz.approval.role'].sudo().search([('key', '!=', 'platform_owner')])
+        return {r.key: dict(label=r.name, held=r.key in held,
+                            note='' if r.key in held else _('Nobody yet')) for r in roles}
+
+    def _options(self, company):
+        capabilities = self.engine._capabilities_of(self.process)
+        who = {'role': _('A responsibility'), 'person': _('A named person')}
+        excluded, _login = MANAGERS.get(self.question.process_key, ((), ()))
+        if capabilities.get('manager_mode'):
+            for key, label in [('manager', _('Their manager')), ('manager2', _("Their manager’s manager"))]:
+                if key not in excluded:
+                    who[key] = label
+        return dict(who=who, roles=self._roles(company), facts=limit_facts(self.env, capabilities, company),
+                    money=self._money(), max_steps=4)
+
+    def _sentence(self, definition):
+        from odoo.addons.biz_approval_workflow.models import definition as D
+        roles, names = self.engine._naming(definition)
+        definition = deepcopy(definition)  # Format the sentence, never the saved definition.
+        capabilities = self.engine._capabilities_of(self.process)
+        facts = limit_facts(self.env, capabilities, self.env.company)
+        specs = capabilities.get('facts', {})
+        labels = {k: v['label'] for k, v in specs.items() if v.get('label')}
+        for step in definition['steps']:
+            fact = (step.get('condition') or {}).get('fact')
+            if fact:
+                labels.setdefault(fact, fact.replace('_', ' '))
+                value = step['condition'].get('value')
+                if fact in facts and type(value) in (float, int):
+                    step['condition']['value'] = '%s %s' % (display_number(self.env, value), facts[fact]['unit'])
+        return D.sentence(definition, roles, names, fact_labels=labels,
+                          money_fmt=lambda n: '%s %s' % (display_number(self.env, n), self.env.company.currency_id.name),
+                          grouping_names=self.engine._grouping_names(definition))
+
+    def choices(self, company):
+        current = self.current(company)
+        return dict(self._options(company), mode={'keep': _('Keep what is set now'),
+                    'steps': _('Choose who approves'), 'none': _('No approval needed')},
+                    current=self._sentence(current['definition']) if current else _('No company route is set for this request.'),
+                    default='keep', fixed=self.blocked(company))
+
+    def steps(self, payload):
+        choices = self.choices(self.env.company)
+        result = [_step('mode', self.question.name, 'one', choices['mode'], choices['current'])]
+        if payload.get('mode') == 'steps':
+            result.append(_step('steps', _('Who approves, in order?'), 'approval_route', choices))
+            if choices['facts']:
+                result.append(_step('limit', _('Who else checks requests over a limit?'), 'approval_limit', choices))
+        return result
+
+    def prefill(self, company):
+        return {'mode': 'keep'}
+
+    def edit(self, payload, changes):
+        result = super().edit(payload, changes)
+        if changes.get('mode') in ('keep', 'none'):
+            return {'mode': changes['mode']}
+        return result
+
+    def _answered(self, key, payload):
+        if key == 'mode':
+            return payload.get('mode') in ('keep', 'steps', 'none')
+        if key == 'steps':
+            payload = dict(payload, limit=None)
+        if key == 'limit' and not payload.get('limit'):
+            return True
+        return super()._answered(key, payload)
+
+    def supported(self, raw, quote):
+        if 'rows' in raw:
+            raw = self.from_answer(raw)
+        limit = raw.get('limit')
+        return not limit or (isinstance(limit, dict) and type(limit.get('value')) in (float, int)
+                             and QuotedNumbers(quote).has(limit['value']))
+
+    def _users(self, company, domain):
+        return self.env['res.users'].sudo().search([
+            ('active', '=', True), ('share', '=', False), ('company_ids', 'in', company.ids),
+            *domain], limit=2)
+
+    def _decider(self, row, options):
+        _keys(row, ('who', 'role', 'person'))
+        who = row.get('who')
+        if not isinstance(who, str) or who not in options['who']:
+            raise UserError(_('Who should check this request?'))
+        role, person = row.get('role'), row.get('person')
+        if (role and who != 'role') or (person and who != 'person'):
+            raise UserError(_('Who should check this request?'))
+        if who == 'role':
+            if not isinstance(role, str) or role not in options['roles']:
+                raise UserError(_('Which responsibility should check this request?'))
+            return dict(who=who, role=role)
+        if who == 'person':
+            if isinstance(person, str) and person.strip() and len(person) <= 200 and '\x00' not in person:
+                person = person.strip()
+                users = self._users(self.env.company, [('name', '=', person)])
+                return dict(who=who, person=users.id if len(users) == 1 else person)
+            if type(person) is int and 0 < person <= 2147483647 and self._users(self.env.company, [('id', '=', person)]):
+                return dict(who=who, person=person)
+            raise UserError(_('What is the person’s full name?'))
+        return dict(who=who)
+
+    def _two_deciders(self, steps):
+        """Reject a payment if one known person can fill every required step.
+
+        Manager slots depend on the requester. Unfilled roles and typed names
+        are checked again after the administrator supplies the missing people.
+        """
+        if len(steps) < 2:
+            return False
+        company = self.env.company
+        role_keys = {step['role'] for step in steps if step['who'] == 'role'}
+        members = {}
+        if role_keys:
+            base = (self.current(company) or {}).get('definition', {'steps': []})
+            holders = self._holders(company)
+            for key in role_keys:
+                scope = self._role_who(key, base).get('scope', 'company')
+                seats = holders.filtered(lambda h: h.role_key == key and (scope != 'company' or not h.scope_key))
+                eligible = {user.id for user in seats._members() if user._can_hold_approval_seat(company)}
+                members[key] = eligible or {('role', key)}
+        candidates = []
+        for step in steps:
+            if step['who'] == 'role':
+                candidates.append(members[step['role']])
+            elif step['who'] == 'person':
+                person = step['person']
+                candidates.append({person.casefold() if isinstance(person, str) else person})
+            else:
+                candidates.append({(step['who'],)})
+        return not set.intersection(*candidates)
+
+    def clean(self, payload):
+        _keys(payload, self.fields)
+        mode, rows, limit = payload.get('mode'), payload.get('steps'), payload.get('limit')
+        if mode in ('keep', 'none') and rows in (None, []) and limit in (None, False):
+            return dict(mode=mode)
+        if mode != 'steps':
+            raise UserError(_('Which approval option do you want?'))
+        if not isinstance(rows, list) or not rows:
+            raise UserError(_('Who should check this request first?'))
+        if len(rows) > 4:
+            raise UserError(_('Which four people should check this request?'))
+        options = self._options(self.env.company)
+        result = dict(mode=mode, steps=[])
+        for row in rows:
+            step = self._decider(row, options)
+            if result['steps'] and step == result['steps'][-1]:
+                raise UserError(_('Who else should check the next step?'))
+            result['steps'].append(step)
+        if options['money'] and not self._two_deciders(result['steps']):
+            raise UserError(_('This pays money. Who is the second person to check it?'))
+        if limit is not None and limit is not False:
+            _keys(limit, ('fact', 'value', 'step'))
+            fact, value = limit.get('fact'), limit.get('value')
+            if not isinstance(fact, str) or fact not in options['facts']:
+                raise UserError(_('Can you choose a limit this request can use, or leave it out?'))
+            if (type(value) not in (int, float) or not 0 <= value < 10**15 or not isfinite(value)
+                    or (options['facts'][fact]['type'] == 'int' and int(value) != value)):
+                raise UserError(_('What number must the request be more than?'))
+            step = self._decider(limit.get('step'), options)
+            if step == result['steps'][-1]:
+                raise UserError(_('Who else should check the next step?'))
+            result['limit'] = dict(fact=fact, value=value, step=step)
+        return result
+
+    def from_answer(self, value):
+        if not isinstance(value, dict) or 'rows' not in value:
+            return self.clean(value)
+        _keys(value, ('rows',))
+        if not isinstance(value['rows'], list):
+            raise UserError(_('Check the answer and try again.'))
+        steps = []
+        result = dict(mode='steps', steps=steps)
+        for row in value['rows']:
+            _keys(row, ('kind', 'name', 'amount', 'currency'))
+            kind = row.get('kind')
+            if kind == 'amount':
+                if (len(steps) < 2 or 'limit' in result
+                        or row.get('currency') != self.env.company.currency_id.name):
+                    raise UserError(_('Check the answer and try again.'))
+                try:
+                    amount = float(row.get('amount'))
+                except (ValueError, TypeError, OverflowError):
+                    raise UserError(_('What number must the request be more than?')) from None
+                result['limit'] = dict(fact='amount', value=amount, step=steps.pop())
+                continue
+            if 'limit' in result:
+                raise UserError(_('Check the answer and try again.'))
+            step = dict(who=kind)
+            if kind == 'person':
+                step['person'] = row.get('name')
+            if kind == 'role':
+                matches = [k for k, r in self._roles(self.env.company).items() if r['label'] == row.get('name')]
+                if len(matches) != 1:
+                    raise UserError(_('Which responsibility should check this request?'))
+                step['role'] = matches[0]
+            steps.append(step)
+        return self.clean(result)
+
+    def review_payload(self, company, value, reviewed=None):
+        # Old paths can be displayed and edited, never promoted by a batch.
+        if 'rows' in value:
+            raise UserError(_('Ask the client to confirm this answer first.'))
+        result = self.clean(reviewed or value)
+        # A name stored as text did not identify a unique person at confirmation.
+        # A later account change must never silently choose someone for the client.
+        if not reviewed:
+            steps = self._all_steps(result)
+            for item in self.unresolved(value):
+                steps[item['index']]['person'] = item['name']
+        return result
+
+    def no_change(self, payload):
+        return payload.get('mode') == 'keep'
+
+    def saved_payload(self, company, value, reviewed):
+        # A saved route is a historical decision. Today's holders only
+        # determine whether a new proposal may be published.
+        return reviewed or self.review_payload(company, value)
+
+    def compare(self, company, payload):
+        result = super().compare(company, payload)
+        result['revision_key'] = self.hidden(company, payload)
+        return result
+
+    def unresolved(self, payload):
+        return [dict(index=i, name=step['person']) for i, step in enumerate(self._all_steps(payload))
+                if isinstance(step.get('person'), str)]
+
+    def person_choices(self, term):
+        # The Matrix may also offer portal supervisors for responsibilities.
+        # A named route step must be an internal user.
+        rows = self.env[self.model].user_options(term=term, company_id=self.env.company.id,
+                                                process_key=self.question.process_key)
+        internal = self.env['res.users'].sudo().browse([r['id'] for r in rows]).filtered(
+            lambda user: not user.share)
+        allowed = set(internal.ids)
+        return [row for row in rows if row['id'] in allowed]
+
+    def resolve_people(self, payload, selections):
+        result = deepcopy(payload)
+        missing = self.unresolved(result)
+        if not isinstance(selections, list) or len(selections) != len(missing):
+            raise UserError(_('We could not find this person. Choose them here.'))
+        steps = self._all_steps(result)
+        for item, uid in zip(missing, selections):
+            steps[item['index']]['person'] = _integer(uid, _('Choose one staff member by their full name.'))
+        return self.clean(result)
+
+    def _all_steps(self, payload):
+        limit = payload.get('limit')
+        return (payload.get('steps') or []) + ([limit['step']] if limit else [])
+
+    def _label(self, step, options):
+        if step['who'] == 'role':
+            return options['roles'][step['role']]['label']
+        if step['who'] == 'person':
+            person = step['person']
+            return person if isinstance(person, str) else self.env['res.users'].sudo().browse(person).name
+        return options['who'][step['who']]
+
+    def lines(self, payload, company):
+        if 'definition' in payload:
+            return [('', self._sentence(payload['definition']))]
+        if payload['mode'] != 'steps':
+            return [('', _('No change') if payload['mode'] == 'keep' else _('No approval needed'))]
+        options = self._options(company)
+        lines = [('', ' → '.join(self._label(s, options) for s in payload['steps']))]
+        if payload.get('limit'):
+            limit = payload['limit']
+            fact = options['facts'][limit['fact']]
+            lines.append((_('%(what)s is more than %(value)s %(unit)s', what=fact['label'],
+                            value=display_number(self.env, limit['value']), unit=fact['unit']), self._label(limit['step'], options)))
+        return lines
+
+    def review_notes(self, payload, after_lines):
+        return after_lines[2 if payload.get('limit') else 1:]
+
+    def client_extra_lines(self, company, payload, snapshot=None):
+        return []
+
+    def extra_lines(self, company, payload, snapshot=None):
+        notes = []
+        if not snapshot:
+            notes.append(('', _('Undo puts the old steps back for new requests. Requests sent in between keep the steps they started with.')))
+        exceptions = set(self._bindings(company).filtered('scope_key').mapped('scope_key'))
+        if len(exceptions) == 1:
+            notes.append(('', _('One part of the business keeps its own steps.')))
+        elif exceptions:
+            notes.append(('', _('%(count)s parts of the business keep their own steps.', count=len(exceptions))))
+        _excluded, login = MANAGERS.get(self.question.process_key, ((), ()))
+        if any(step['who'] in login for step in self._all_steps(payload)):
+            notes.append(('', _('People without a sign-in cannot be found this way. Their request will wait.')))
+        return notes
+
+    def current(self, company, payload=None):
+        route = self._route(company)
+        if len(route) != 1 or not route.workflow_id.published_version_id:
+            return None
+        version = route.workflow_id.published_version_id
+        return dict(binding=route.id, revision=route.revision, workflow=route.workflow_id.id,
+                    version=version.id, definition=version.definition)
+
+    def hidden(self, company, payload):
+        current = self.current(company)
+        if not current:
+            return {}
+        current.pop('definition')
+        current['name'] = self._route(company).workflow_id.name
+        return current
+
+    def target_ids(self, company, payload):
+        current = self.current(company)
+        return [current['workflow'], current['version']] if current else []
+
+    def same_target(self, company, saved, records):
+        return self.target_ids(company, saved) == records
+
+    def _role_who(self, key, definition):
+        for step in definition['steps']:
+            who = step.get('who') or {}
+            if who.get('mode') == 'role' and who.get('role') == key:
+                return deepcopy(who)  # Keep the grouping reference with its scope.
+        # Seed exceptions: pb_payruns/approval_seed.py:54, pb_pay_delivery/approval_seed.py:110,
+        # records_approval.py:1205 and pb_timesheet_approval/approval_seed.py:42.
+        # Pay-data files use company even for HR (payroll_import_approval.py:345-353).
+        area = key == 'hr_lead' and self.question.process_key in ('payrun', 'payslips', 'records', 'timesheet')
+        return dict(mode='role', role=key, scope='area' if area else 'company')
+
+    def _definition(self, payload, base):
+        from odoo.addons.biz_approval_workflow.models import definition as D
+        from odoo.addons.biz_approval_workflow.models.seed_helper import fast_lane_definition
+        if 'definition' in payload:
+            return D.normalise(payload['definition'])
+        if payload['mode'] == 'none':
+            return D.normalise(fast_lane_definition())
+        if payload['mode'] == 'keep':
+            return base
+        options = self._options(self.env.company)
+        steps = []
+        for row in self._all_steps(payload):
+            kind = row['who']
+            if kind == 'role':
+                who = self._role_who(row['role'], base)
+            elif kind == 'person':
+                who = dict(mode='people', user_ids=[row['person']], all=False)
+            else:
+                who = dict(mode='manager' if kind == 'manager' else 'skip')
+            steps.append(dict(kind='approve', who=who, title=self._label(row, options)))
+        if payload.get('limit'):
+            limit = payload['limit']
+            steps[-1]['condition'] = dict(fact=limit['fact'], op='gt', value=limit['value'])
+        return D.normalise(dict(base, steps=steps, tiers=dict(enabled=False, fact=None)))
+
+    def equal(self, a, b):
+        if not a or not b:
+            return False
+        if 'definition' in b and 'definition' not in a:
+            a, b = b, a
+        if 'definition' not in a or 'definition' in b:
+            return a == b
+        if b.get('mode') == 'keep' or any(isinstance(s.get('person'), str) for s in self._all_steps(b)):
+            return False
+        from odoo.addons.biz_approval_workflow.models import definition as D
+        current = D.normalise(a['definition'])
+        proposed = self._definition(b, current)
+        # Titles are translated and keys are local to a version. The decision
+        # and every condition must match. Full read-back is stricter below.
+        for definition in (current, proposed):
+            for step in definition['steps']:
+                step.pop('title', None)
+                step.pop('key', None)
+        return current == proposed
+
+    def can_open(self, company, payload=None):
+        return self.model in self.env and self.env[self.model]._can_config()
+
+    def review_access(self, company):
+        if not self.can_open(company):
+            return _('You need permission to set up and publish routes in Approvals.')
+        return False
+
+    def save_access(self, company, payload, undo=False):
+        if (not self.can_open(company) or not self.env[self.model]._can_publish()
+                or not self._has_access(self.env['biz.approval.workflow.version'], 'create', 'write')
+                or not self._has_access(self._route(company).workflow_id, 'read')):
+            return _('You need permission to set up and publish routes in Approvals.')
+        return False
+
+    def undo_blocked(self, company, saved):
+        # Holders may have changed. Only check the route and binding here.
+        return self.blocked(company)
+
+    def blocked(self, company, payload=None):
+        if payload and payload.get('mode') == 'keep':
+            return False
+        reason = super().blocked(company, payload)
+        if reason:
+            return reason
+        bindings = self._bindings(company)
+        defaults = bindings.filtered(lambda b: not b.scope_key)
+        if (not self.process.connected or self.process.covered_by_key or len(defaults) != 1
+                or defaults.kind_key != 'any' or defaults.mode != 'follow' or defaults.date_from
+                or defaults.date_to or not defaults.workflow_id.active or not defaults.workflow_id.published_version_id):
+            return self._blocked_at(_('Check the company approval steps for this request.'))
+        workflow = defaults.workflow_id
+        if workflow.managed_by:
+            return self._blocked_at(_('Another screen controls these approval steps.'))
+        if (workflow.process_id != self.process
+                or self.env['biz.approval.binding'].sudo().search_count([('workflow_id', '=', workflow.id)]) != 1):
+            return self._blocked_at(_('This route is shared with other requests.'))
+        if workflow.draft_version_id:
+            return self._blocked_at(_('There is an unfinished draft.'))
+        if payload and payload.get('mode') == 'none':
+            from odoo.addons.biz_approval_workflow.models.seed_helper import NO_APPROVAL_NAME
+            if any(b.scope_key and b.workflow_id.name == NO_APPROVAL_NAME and not b.workflow_id.managed_by
+                   for b in bindings):
+                return self._blocked_at(_('Part of the business already uses this no-approval route.'))
+        if payload:
+            if self.unresolved(payload):
+                return _('We could not find this person. Choose them here.')
+            keys = {s['role'] for s in self._all_steps(payload) if s.get('role')}
+            holders = self._holders(company) if keys else None
+            for key in sorted(keys):
+                scope = self._role_who(key, workflow.published_version_id.definition).get('scope', 'company')
+                if not any(h.role_key == key and (scope != 'company' or not h.scope_key) for h in holders):
+                    return _('Nobody holds %(role)s. Open %(question)s to choose someone.',
+                             role=self._roles(company)[key]['label'], question=self.env.ref('pb_client_setup.q_ar_03').sudo().name)
+        return False
+
+    @staticmethod
+    def _loses_steps(old, new):
+        tiers = (old.get('tiers') or {}).get('enabled')
+        if tiers and old.get('tiers') != new.get('tiers'):
+            return True
+
+        def special(step):
+            who = step.get('who') or {}
+            kind = step.get('kind')
+            if (step.get('condition') or kind in ('notify', 'joint', 'any')
+                    or who.get('mode') in ('adapter', 'team', 'country')
+                    or (who.get('mode') == 'people' and len(who.get('user_ids') or []) > 1)
+                    or (tiers and step.get('min_amount'))):
+                # A review and an approval both require this decider. Ignore
+                # display titles and version-specific step keys.
+                return ('approve' if kind == 'review' else kind, who, step.get('condition'),
+                        step.get('min_amount', 0) if tiers else 0)
+            return None
+
+        remaining = [special(step) for step in new['steps']]
+        for step in old['steps']:
+            required = special(step)
+            if required:
+                if required not in remaining:
+                    return True
+                remaining.remove(required)
+        return False
+
+    def _checks(self, company, payload):
+        binding = self._route(company)
+        workflow = binding.workflow_id.with_env(self.env)
+        old = workflow.published_version_id.definition
+        definition = self._definition(payload, old)
+        checks = self.engine._validate_definition_for_publish(workflow, definition)
+        warnings = list(checks['warnings'])
+        # Match the Matrix's publication preview, excluding separate routes
+        # for divisions and schemes that this change leaves alone.
+        waiting = self.env['biz.approval.request'].sudo().search_count([
+            ('workflow_id', '=', workflow.id), ('state', 'in', ('pending', 'blocked'))])
+        if waiting:
+            message = (_('One request already waiting keeps the old steps.') if waiting == 1 else
+                       _('%(count)s requests already waiting keep the old steps.', count=waiting))
+            warnings.append(dict(code='waiting', message=message))
+        if 'definition' not in payload and self._loses_steps(old, definition):
+            warnings.append(dict(code='replace', message=_('This replaces steps that only apply sometimes. %(old)s',
+                                                          old=self._sentence(old))))
+        if self._money() and any(s['kind'] == 'fast' for s in definition['steps']):
+            warnings.append(dict(code='money_fast',
+                                 message=_('Payments of this kind will go through with nobody checking them.')))
+        return definition, warnings, checks['errors']
+
+    def confirmation(self, payload, company):
+        if payload.get('mode') == 'keep' or self.blocked(company, payload):
+            return []
+        return self._checks(company, payload)[1]
+
+    def _checked(self, company, payload):
+        definition, warnings, errors = self._checks(company, payload)
+        if errors:
+            raise UserError(_('Check the steps and the people in Approvals.'))
+        for warning in warnings:
+            if warning['code'] not in self.confirmations:
+                raise UserError(warning['message'])
+        return definition
+
+    def _publish(self, company, definition, restore_name=None):
+        from odoo.addons.biz_approval_workflow.models.seed_helper import NO_APPROVAL_NAME
+        matrix = self.env[self.model]
+        workflow = self._route(company).workflow_id.with_env(self.env)
+        draft = matrix.get_workflow(workflow.id)['draft']
+        # The bulk service looks up its fast route by name. Never leave an
+        # ordinary route under that reserved name after re-enabling checks.
+        meta = {}
+        if restore_name:
+            meta['name'] = restore_name
+        elif workflow.name == NO_APPROVAL_NAME:
+            meta['name'] = workflow.process_id.name
+        result = matrix.save_draft(draft['version_id'], draft['draft_revision'], definition, meta=meta)
+        if result['errors']:
+            raise UserError(_('Check the steps and the people in Approvals.'))
+        matrix.publish(draft['version_id'], result['draft_revision'],
+                       reason=_('Reviewed during client set-up'), confirmations=list(self.confirmations))
+        return [workflow.id, draft['version_id']]
+
+    def _assert_published(self, company, definition, records):
+        from odoo.addons.biz_approval_workflow.models import definition as D
+        current = self.current(company)
+        if (not current or [current['workflow'], current['version']] != records
+                or D.canonical(current['definition']) != D.canonical(definition)):
+            raise UserError(_('The approval steps did not match. Nothing was changed.'))
+
+    def _save_reviewed(self, value, snapshot):
+        if value['mode'] == 'keep':
+            return []
+        company = self.env.company
+        with self.env.cr.savepoint():
+            definition = self._checked(company, value)
+            route = self._route(company)
+            if value['mode'] == 'none':
+                result = self.env[self.model].set_no_approval_bulk(
+                    [self.question.process_key], company_id=company.id, include_exceptions=False,
+                    reason=_('Reviewed during client set-up'), confirmations=list(self.confirmations))
+                if not result['done'] or len(result['undo']) != 1:
+                    raise UserError(_('Check the company approval steps for this request.'))
+                if snapshot is not None:
+                    snapshot.update(bulk=result['undo'], ended_revision=route.revision)
+                records = self.target_ids(company, value)
+                if self._route(company).id != result['undo'][0]['fast_binding'] or self.blocked(company, value):
+                    raise UserError(_('The approval steps did not match. Nothing was changed.'))
+            else:
+                from odoo.addons.biz_approval_workflow.models.seed_helper import NO_APPROVAL_NAME
+                if snapshot is not None and route.workflow_id.name == NO_APPROVAL_NAME:
+                    snapshot['name'] = route.workflow_id.name
+                records = self._publish(company, definition)
+            self._assert_published(company, definition, records)
+            return records
+
+    def verify(self, company, expected, scope):
+        super().verify(company, expected, scope)
+        return expected
+
+    def undo_issue(self, company, snapshot):
+        if snapshot.get('bulk'):
+            old = snapshot['value']
+            binding = self.env['biz.approval.binding'].sudo().with_context(active_test=False).browse(
+                old['binding']).exists()
+            if (not binding or binding.active or binding.revision != snapshot['ended_revision']
+                    or binding.workflow_id.id != old['workflow'] or binding.workflow_id.draft_version_id
+                    or binding.workflow_id.published_version_id.id != old['version']):
+                return _('This setting has been changed since. Open it in settings to change it.')
+        return False
+
+    def restore_snapshot(self, company, saved, records, snapshot):
+        before = snapshot['value']
+        definition = self._checked(company, before)
+        if snapshot.get('bulk'):
+            result = self.env[self.model].undo_no_approval_bulk(snapshot['bulk'], company_id=company.id)
+            if result['restored'] != 1 or self._route(company).id != before['binding']:
+                raise UserError(_('The earlier value could not be restored. Nothing was changed.'))
+            restored = [before['workflow'], before['version']]
+        else:
+            restored = self._publish(company, definition, snapshot.get('name'))
+        self._assert_published(company, definition, restored)
+
+    def client_example(self, payload, company):
+        return ''
+
+    def example_fields(self, payload, company):
+        if self.engine._capabilities_of(self.process).get('manager_mode'):
+            return [dict(key='employee_id', label=_('Who is asking?'), type='person', required=False)]
+        return []
+
+    def example_people(self, term):
+        route = self._route(self.env.company)
+        return self.env[self.model].example_people(route.workflow_id.published_version_id.id, term=term)
+
+    def example(self, payload, company, inputs):
+        value = self.clean(payload)
+        current = self.current(company)
+        reason = self.blocked(company, value)
+        if reason or not current:
+            raise UserError(reason or _('No company route is set for this request.'))
+        definition = self._definition(value, current['definition'])
+        employee = self.env['hr.employee']
+        if self.example_fields(value, company):
+            if inputs.get('employee_id'):
+                uid = _integer(inputs['employee_id'], _('Choose who is asking.'))
+                employee = self.env[self.model]._example_employee(company, dict(employee_id=uid))
+            else:
+                employee = employee.sudo().search([('company_id', '=', company.id), ('active', '=', True)],
+                                                  order='id', limit=1)
+        limit = value.get('limit')
+        fact, samples = None, [None]
+        if limit:
+            fact = limit['fact']
+            spec = self._options(company)['facts'][fact]
+            delta = 1 if spec['type'] == 'int' else min(1, limit['value'] or 1)
+            samples = limit_samples(limit['value'], delta)
+        lines = []
+        for number in samples:
+            ctx = example_context(company, self.question.process_key, fact, number)
+            if employee:
+                ctx.update(manager_uids=employee.parent_id.user_id.ids,
+                           skip_manager_uids=employee.parent_id.parent_id.user_id.ids,
+                           subject_uids=employee.user_id.ids)
+                ctx['facts'].update(self.engine._grouping_unit_facts(definition, employee))
+            preview = self.engine.preview(definition, ctx)
+            names = [' + '.join(p['name'] for p in s['people']) or s['title']
+                     for s in preview['steps'] if s['included'] and s['kind'] not in ('notify', 'fast')]
+            result = ' → '.join(names) or _('No approval needed')
+            if preview['level'] == 'block':
+                result += ' ' + _('Check who can approve this request.')
+            if fact:
+                result = '%s · %s %s → %s' % (spec['label'], display_number(self.env, number), spec['unit'], result)
+            lines.append(result)
+        return '\n'.join(lines)

@@ -253,9 +253,6 @@
                 <button t-else="" type="button" class="pbgs-btn cs-add-row" data-add-row=""><t t-if="current.editor == 'shifts'">Add a shift</t><t t-elif="current.shape == 'rules'">Add a rule</t><t t-else="">Add a row</t></button>
               </t>
               <a t-if="current.editor == 'late' and words_id" data-question-link="" class="cs-link" t-att-href="'/client-setup/answers?question=%s' % words_id">Easier to explain in words?</a>
-              <details t-if="not answer.delegated_to and current.process_key and current.process_key != 'leave'"><summary>Make all the same as Time off</summary>
-                <p>This replaces the steps for the requests assigned to you. Skipped requests stay as they are.</p>
-                <button type="button" class="pbgs-btn" data-action="copy_leave">Use the time off steps</button></details>
               <div t-att-hidden="not gap" class="cs-copy" role="status" data-gap="">
                 <strong>One more detail</strong>
                 <p data-gap-text="" t-out="gap.get('text', '')"/>

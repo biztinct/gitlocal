@@ -83,11 +83,10 @@ class TestReview(TransactionCase):
                 'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
 
         first, second, sender = map(make_user, ('Ivy Willow', 'Juniper Field', 'Pearl Hill'))
-        row = self.answer('ap_17', {'rows': [
-            {'kind': 'person', 'name': first.name}, {'kind': 'person', 'name': second.name},
-            {'kind': 'amount', 'amount': '500', 'currency': self.company.currency_id.name}]})
-        self.change('accept', row)
-        result = self.change()
+        row = self.answer('ap_17', dict(mode='steps', steps=[dict(who='person', person=first.id)],
+            limit=dict(fact='amount', value=500, step=dict(who='person', person=second.id))))
+        warnings = self.service.review_settings()['rows'][0]['confirmations']
+        result = self.change('apply', row, {'confirm': [w['code'] for w in warnings]})
         self.assertEqual(result['rows'][0]['kind'], 'updated', result)
         cases = self.plan._check_page('approvals')['rows']
         self.assertGreaterEqual(len(cases), 3)
