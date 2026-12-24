@@ -614,7 +614,7 @@
 .cs-leave-table .cs-leave-fixed select:disabled { opacity: 1; color: var(--pbgs-ink); background: var(--pbgs-canvas); }
 .cs-leave-table .cs-leave-select select:disabled { opacity: 0; cursor: default; }
 
-/* Guided approvals 13.2.2 — the same per-kind grid as leave. */
+/* Guided approvals 13.2.3 — the same per-kind grid as leave. */
 .pbim.pbgs.cs-answers, .pbim.pbgs.cs-review {
     --pbgs-muted: #50566f;
     --pbgs-display: 'Inter', system-ui, sans-serif;

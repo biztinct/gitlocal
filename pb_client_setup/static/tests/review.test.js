@@ -62,7 +62,7 @@ test("each warning must be ticked before the individual save", async () => {
     await check();
     expect(".cs-ack").toHaveCount(2);
     expect(".cs-draft-check button:contains('Confirm and save to settings')").toHaveAttribute("aria-disabled", "true");
-    expect(".cs-tick-help").toHaveText("Tick the box above first.");
+    expect(".cs-tick-help").toHaveText("Tick the boxes above first.");
     expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeDisabled();
     await contains(".cs-ack:contains('First warning') input").click();
     expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeDisabled();
@@ -274,6 +274,19 @@ test("an administrator resolves a typed name without publishing the draft", asyn
     await control("Use these people in the draft").click();
     expect(".cs-match").toHaveCount(0);
     expect(".cs-draft-check").toHaveText(/Confirm and save to settings/);
+});
+
+test("a new limit stays in the same Before and After comparison", async () => {
+    const before = "Their manager approves.";
+    const after = before + " If the amount is more than 2,000,000 VND, then the country director approves.";
+    await openReview([draft(1, {
+        pack: "approval_route", before_lines: [["", before]], comparison_after_lines: [["", after]],
+    })]);
+    await check();
+    expect(".cs-draft-check .cs-draft-line").toHaveCount(1);
+    expect(".cs-draft-line.cs-draft-changed .cs-sentence").toHaveCount(2);
+    expect(".cs-draft-line > div:first-of-type .cs-sentence").toHaveText(before);
+    expect(".cs-draft-line > div:last-of-type .cs-sentence").toHaveText(after);
 });
 
 test("a missing holder opens its review row and undo is explained before saving", async () => {

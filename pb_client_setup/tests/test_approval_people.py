@@ -242,8 +242,12 @@ class TestApprovalPeople(TransactionCase):
                         target.clean(rows(item))
             with self.assertRaises(UserError):
                 pack.clean(dict(mode='steps', steps=[dict(who='person', person=user.id)]))
-            named = pack.clean(dict(mode='steps', steps=[dict(who='person', person=user.name)]))
-            self.assertTrue(pack.unresolved(named))
+            route = dict(mode='steps', steps=[dict(who='person', person=user.name)])
+            if user == portal:
+                with self.assertRaisesRegex(UserError, 'has an employee sign-in only'):
+                    pack.clean(route)
+            else:
+                self.assertTrue(pack.unresolved(pack.clean(route)))
         self.matrix.set_responsibility(self.company.id, 'finance', '', support.id)
         answer = self.confirm(self.holders, rows(self.single))
         view = self.plan._pack_client_view(self.holders.question, answer)
@@ -257,6 +261,17 @@ class TestApprovalPeople(TransactionCase):
         self.change('undo')
         self.assertEqual(self.seat().user_id, support)
         self.assertFalse(self.seat().backup_user_id)
+
+    def test_previous_members_do_not_bypass_permission_or_staff_checks(self):
+        ordinary = self.matrix.with_user(self.first).with_company(self.company)
+        with self.assertRaises(AccessError):
+            ordinary._set_responsibility(self.company.id, 'finance', '', SUPERUSER_ID,
+                                         previous_members=[SUPERUSER_ID])
+        self.second.active = False
+        with self.assertRaises(UserError):
+            self.matrix._set_responsibility(self.company.id, 'finance', '', self.second.id,
+                                            previous_members=self.second.ids)
+        self.assertFalse(self.seat())
 
     def test_undo_restores_the_system_placeholder_without_offering_it(self):
         role = self.env.ref('pb_approval_config.role_finance')
@@ -300,6 +315,43 @@ class TestApprovalPeople(TransactionCase):
         self.assertEqual(self.cover.clean(rows(dict(self.away, principal=self.first.name))), rows(self.away))
         self.assertEqual(self.holders.clean(rows(dict(self.pool, people=[self.third.id, name]))),
                          rows(dict(self.pool, scope='')))
+
+    def test_unlinked_employee_does_not_hide_a_staff_sign_in(self):
+        self.first.email = 'approval-team@example.invalid'
+        self.service.env['hr.employee'].create(dict(name=self.first.name, company_id=self.company.id))
+        for value in (self.first.name.upper(), self.first.email.upper(), self.first.login):
+            with self.subTest(value=value):
+                step = self.route._pack().clean(dict(mode='steps', steps=[dict(who='person', person=value)]))
+                self.assertEqual(step['steps'][0]['person'], self.first.id)
+                self.assertEqual(self.holders.clean(rows(dict(self.single, holder=value))),
+                                 rows(dict(self.single, scope='')))
+                self.assertEqual(self.cover.clean(rows(dict(self.away, principal=value))), rows(self.away))
+
+    def test_employee_sign_in_explained_and_supervisor_shown_consistently(self):
+        portal = self.person('supervisor')
+        portal.write({'group_ids': [Command.set(self.env.ref('base.group_portal').ids)],
+                      'approval_supervisor_company_ids': [Command.set(self.company.ids)]})
+        self.service.env['hr.employee'].create(dict(
+            name=portal.name, company_id=self.company.id, user_id=portal.id))
+        route = self.route._pack()
+        for value in (portal.name, portal.login, portal.id):
+            for pack, payload in [
+                    (route, dict(mode='steps', steps=[dict(who='person', person=value)])),
+                    (self.holders, rows(dict(self.single, holder=value))),
+                    (self.holders, rows(dict(self.single, backup=value))),
+                    (self.holders, rows(dict(self.pool, people=[value]))),
+                    (self.cover, rows(dict(self.away, principal=value))),
+                    (self.cover, rows(dict(self.away, delegate=value)))]:
+                with self.subTest(value=value, payload=payload), self.assertRaises(UserError) as refusal:
+                    pack.clean(payload)
+                self.assertIn(portal.name + ' has an employee sign-in only. Approvers need a staff sign-in.',
+                              str(refusal.exception))
+        self.matrix.set_responsibility(self.company.id, 'finance', '', portal.id)
+        today = self.holders.client_steps({})[0]['choices']['roles']['finance']['today']['']
+        self.assertEqual(today, ['Nobody yet'])
+        self.assertEqual(route.choices(self.company)['roles']['finance']['note'], today[0])
+        pool = rows(dict(self.pool, scope='', people=[portal.id, self.first.id]))
+        self.assertEqual(self.holders.lines(pool, self.company)[0][1], self.first.name)
 
     def test_employee_without_login_refusal_identifies_line_and_box(self):
         name = 'Sample worker without access'
@@ -708,6 +760,8 @@ class TestApprovalPeople(TransactionCase):
 
     def test_confirmed_cover_stays_answered_after_end_date(self):
         answer = self.confirm(self.cover, rows(self.away))
+        self.second.active = False
+        self.assertFalse(self.plan._pack_confirmed(answer, self.cover))
         future = fields.Date.to_date(self.away['date_to']) + timedelta(days=1)
         with patch.object(fields.Date, 'context_today', return_value=future):
             view = self.plan._pack_client_view(self.cover.question, answer)
@@ -716,5 +770,6 @@ class TestApprovalPeople(TransactionCase):
             self.assertNotIn(self.away['date_to'], str(view['lines']))
             self.assertIn(format_date(self.service.env, future - timedelta(days=1), date_format='d MMM y'),
                           str(view['lines']))
-            with self.assertRaisesRegex(UserError, 'today or later'):
+            with self.assertRaisesRegex(UserError, 'today or later') as refusal:
                 self.cover.clean(answer.value)
+            self.assertEqual(refusal.exception.approval_box, dict(row=0, field='date_to'))

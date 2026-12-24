@@ -423,12 +423,12 @@ class ApprovalHolders(ApprovalPeople):
                 text = _('Nobody yet')
             elif 'people' in row:
                 members = self.env['res.users'].sudo().browse(row['people']).exists()
-                visible = members.filtered(lambda u: not support_account(self.env, u))
+                visible = members.filtered(lambda u: not u.share and not support_account(self.env, u))
                 text = ', '.join(self._name(company, uid) for uid in (visible.ids or row['people'][:1]))
             else:
                 text = self._name(company, row['holder'])
                 pair = [row['holder'], row['backup']] if row.get('backup') else []
-                if pair and not any(support_account(self.env, user)
+                if pair and not any(user.share or support_account(self.env, user)
                                     for user in self.env['res.users'].sudo().browse(pair).exists()):
                     text = _('%(holder)s, with %(backup)s as backup', holder=text,
                              backup=self._name(company, row['backup']))
@@ -518,15 +518,11 @@ class ApprovalCover(ApprovalPeople):
                     date_from=row.get('3'), date_to=row.get('4'), reason=row.get('5'))
 
     @staticmethod
-    def _dates(row):
+    def _cover_date(value):
         try:
-            start = date.fromisoformat(row['date_from'])
-            end = date.fromisoformat(row['date_to'])
-        except (ValueError, TypeError, KeyError):
+            return date.fromisoformat(value)
+        except (ValueError, TypeError):
             raise UserError(_('Enter the start and end dates.')) from None
-        if end < start:
-            raise UserError(_('The end date must be on or after the start date.'))
-        return start.isoformat(), end.isoformat()
 
     @staticmethod
     def _overlap(a, b):
@@ -557,6 +553,7 @@ class ApprovalCover(ApprovalPeople):
         rows = self._rows(payload)
         from odoo.addons.pb_approval_config.models.matrix_facade import MAX_TEXT
         allowed = self.choices(self.env.company)['roles']
+        today = fields.Date.context_today(self.env['biz.approval.delegation'])
         result = []
         for index, row in enumerate(rows):
             _keys(row, ('principal', 'delegate', 'roles', 'date_from', 'date_to', 'reason'))
@@ -564,16 +561,32 @@ class ApprovalCover(ApprovalPeople):
             def box(field, label):
                 return approval_box(self.env, _('Cover %s', index + 1), label, field, row=index)
 
+            # Check a supplied end date before looking up people. An incomplete
+            # row without dates can still identify a problem in a person box.
+            with box('date_to', _('Cover dates')):
+                end = self._cover_date(row['date_to']) if row.get('date_to') else None
+                expired = end is not None and end < today
+                if expired and not historical:
+                    raise UserError(_('Cover must end today or later.'))
+
+            def person(uid):
+                # A completed, confirmed period is history, even if someone has since left.
+                if historical and expired and type(uid) is int and 0 < uid <= 2147483647:
+                    return uid
+                return approval_person(self.env, self.env.company, uid)
+
             with box('principal', _('Who will be away?')):
-                principal = approval_person(self.env, self.env.company, row.get('principal'))
+                principal = person(row.get('principal'))
             with box('delegate', _('Who will cover for them?')):
-                delegate = approval_person(self.env, self.env.company, row.get('delegate'))
+                delegate = person(row.get('delegate'))
                 if principal == delegate:
                     raise UserError(_('A person cannot cover for themselves.'))
             with box('date_to' if row.get('date_from') else 'date_from', _('Cover dates')):
-                start, end = self._dates(row)
-                if not historical and date.fromisoformat(end) < fields.Date.context_today(self.env['biz.approval.delegation']):
-                    raise UserError(_('Cover must end today or later.'))
+                start = self._cover_date(row.get('date_from'))
+                if end is None:
+                    raise UserError(_('Enter the start and end dates.'))
+                if end < start:
+                    raise UserError(_('The end date must be on or after the start date.'))
             with box('reason', _('Reason for cover')):
                 reason = row.get('reason')
                 if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > MAX_TEXT or '\x00' in reason:
@@ -586,8 +599,8 @@ class ApprovalCover(ApprovalPeople):
                             or len(set(roles)) != len(roles)):
                         raise UserError(_('Choose the responsibilities or select all of them.'))
                     roles = sorted(roles)
-            item = dict(principal=principal, delegate=delegate, roles=roles, date_from=start,
-                        date_to=end, reason=reason.strip())
+            item = dict(principal=principal, delegate=delegate, roles=roles, date_from=start.isoformat(),
+                        date_to=end.isoformat(), reason=reason.strip())
             with box('date_to', _('Cover dates')):
                 for other in result:
                     if self._overlap(item, other) and (self._chain(item, other) or self._same_work(item, other)):

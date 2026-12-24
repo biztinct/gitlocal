@@ -167,6 +167,13 @@ class TestApprovalRoute(TransactionCase):
         self.assertTrue(self.change()['can_undo'])
         self.assertEqual(request.version_id.id, self.initial['version'])
         self.assertNotEqual(request.version_id, self.workflow.published_version_id)
+        undo = next(w for w in self.review()['confirmations'] if w['code'] == 'waiting')
+        self.assertEqual(undo['message'], 'Requests already waiting keep the steps they started with.')
+        for index in range(2):
+            self.service.env['pb.approval.inbox'].with_user(sender).with_company(self.company).ask(
+                dict(name='After the save %s' % index, amount=10))
+        undo = next(w for w in self.review()['confirmations'] if w['code'] == 'waiting')
+        self.assertEqual(undo['message'], '2 requests sent since the save keep the steps they started with.')
 
     def test_matrix_permissions_apply_to_review_and_publish(self):
         self.confirm(steps('manager'))
@@ -215,6 +222,22 @@ class TestApprovalRoute(TransactionCase):
         with self.assertRaisesRegex(UserError, 'changed since'):
             self.change('undo')
         self.assertFalse(self.binding.active)
+
+    def test_limit_only_change_is_in_the_same_review_row(self):
+        self.publish(self.pack._definition(steps('manager'), self.initial['definition']))
+        value = steps('manager', limit=dict(fact='amount', value=2000000, step=dict(who='manager2')))
+        self.confirm(value)
+        row = self.review()
+        before, = row.get('comparison_before_lines', row['before_lines'])
+        after, = row['comparison_after_lines']
+        self.assertEqual(before[0], after[0])
+        self.assertNotEqual(before[1], after[1])
+        self.assertTrue(after[1].startswith(before[1]))
+        self.assertIn("more than 2,000,000 %s, then their manager's manager approves." %
+                      self.company.currency_id.name, after[1])
+        self.assertNotIn(' · ', after[1])
+        self.assertNotIn('2,000,000', str(row['change_notes']))
+        self.assertEqual(self.pack.preview(value), after[1])
 
     def test_limits_and_preview_use_declared_fact(self):
         real = self.pack.engine._capabilities_of(self.pack.process)

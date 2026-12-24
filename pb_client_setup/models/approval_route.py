@@ -516,7 +516,7 @@ class ApprovalRoute(Pack):
             return approval_words.actor(self.env, who, roles, {}, groups, scoped)
 
         parts = [approval_words.action(self.env, subject(step), 'approve') for step in payload['steps']]
-        lines = [('', approval_words.join_steps(self.env, parts))]
+        sentence = approval_words.join_steps(self.env, parts)
         if payload.get('limit'):
             limit = payload['limit']
             fact = options['facts'].get(limit['fact'])
@@ -524,14 +524,14 @@ class ApprovalRoute(Pack):
                 fact = self._historical_fact(limit['fact'], company)
             if limit.get('currency') and limit['fact'] in MONEY_FACTS:
                 fact = dict(fact, unit=limit['currency'])
-            lines.append((_('%(what)s is more than %(value)s %(unit)s', what=fact['label'],
-                            value=display_number(self.env, limit['value']), unit=fact['unit']),
-                          approval_words.join_steps(self.env, [approval_words.action(
-                              self.env, subject(limit['step']), 'approve')])))
-        return lines
+            sentence += ' ' + _('If %(what)s is more than %(value)s %(unit)s, then %(extra)s.',
+                                what=approval_words.lower_first(fact['label']),
+                                value=display_number(self.env, limit['value']), unit=fact['unit'],
+                                extra=approval_words.action(self.env, subject(limit['step']), 'approve'))
+        return [('', sentence)]
 
     def review_notes(self, payload, after_lines):
-        return after_lines[2 if payload.get('limit') else 1:]
+        return after_lines[1:]
 
     def client_extra_lines(self, company, payload, snapshot=None):
         return []
@@ -761,11 +761,23 @@ class ApprovalRoute(Pack):
                     if item['code'] == 'independence_off' else item for item in checks['warnings']]
         # Match the Matrix's publication preview, excluding separate routes
         # for divisions and schemes that this change leaves alone.
-        waiting = self.env['biz.approval.request'].sudo().search_count([
-            ('workflow_id', '=', workflow.id), ('state', 'in', ('pending', 'blocked'))])
+        requests = self.env['biz.approval.request'].sudo()
+        domain = [('workflow_id', '=', workflow.id), ('state', 'in', ('pending', 'blocked'))]
+        waiting = requests.search_count(domain)
         if waiting:
-            message = (_('One request already waiting keeps the old steps.') if waiting == 1 else
-                       _('%(count)s requests already waiting keep the old steps.', count=waiting))
+            if 'definition' in payload:
+                # Undo still needs the tick for all waiting requests. Only the
+                # current version was used for requests sent since this save.
+                recent = requests.search_count(domain + [('version_id', '=', workflow.published_version_id.id)])
+                if not recent:
+                    message = _('Requests already waiting keep the steps they started with.')
+                elif recent == 1:
+                    message = _('One request sent since the save keeps the steps it started with.')
+                else:
+                    message = _('%(count)s requests sent since the save keep the steps they started with.', count=recent)
+            else:
+                message = (_('One request already waiting keeps the old steps.') if waiting == 1 else
+                           _('%(count)s requests already waiting keep the old steps.', count=waiting))
             warnings.append(dict(code='waiting', message=message))
         if 'definition' not in payload and self._loses_steps(old, definition):
             warnings.append(dict(code='replace', message=_('This replaces steps that only apply sometimes. %(old)s',

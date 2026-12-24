@@ -59,7 +59,7 @@ class ClientAnswers(http.Controller):
             'extra': request.env._('Extra approver'),
             'find': request.env._('Find a request'),
             'from': request.env._('From'),
-            'fullName': request.env._('Full name'),
+            'fullName': request.env._('Full name or email'),
             'holder': request.env._('Who approves?'),
             'measure': request.env._('What should we check?'),
             'member': request.env._('Group member'),

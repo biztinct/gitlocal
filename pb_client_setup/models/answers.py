@@ -403,7 +403,11 @@ class SetupAnswers(models.Model):
             # in the very same edit. Use the pack's field order for this route.
             fields_to_edit = pack.fields if pack.name == 'approval_route' else [step['id'] for step in steps]
             for field in fields_to_edit:
-                if field in changes and field in {item['id'] for item in pack.client_steps(value)}:
+                if field not in changes:
+                    continue
+                # The last available limit may have disappeared since the draft.
+                clear_limit = pack.name == 'approval_route' and field == 'limit' and changes[field] is False
+                if clear_limit or field in {item['id'] for item in pack.client_steps(value)}:
                     value = pack.edit(value, {field: changes[field]})
             if action == 'pack_submit_many':
                 if pack.name in ('approval_holders', 'approval_cover'):
@@ -474,9 +478,14 @@ class SetupAnswers(models.Model):
         if action == 'pack_request':
             library = plan.env['pb.cs.line']
             subject = 'guided-request-%s' % row.id
-            existing = library.search([('plan_id', '=', plan.id), ('subject', '=', subject),
-                                       ('quote', '=', words), ('dropped', '=', False)], limit=1)
-            if not existing:
+            requests = library.search([
+                ('plan_id', '=', plan.id), ('subject', '=', subject), ('from_question_id', '=', question.id),
+                ('source', '=', 'own'), ('kind', '=', 'todo'), ('dropped', '=', False)])
+            matching = requests.filtered(lambda entry: entry.quote == words)[:1]
+            if pack.name == 'approval_route':
+                for previous in requests - matching:
+                    previous.write({'dropped': True, 'revision': previous.revision + 1})
+            if not matching:
                 library.create(dict(plan_id=plan.id, area_id=question.area_id.id, author_id=self.env.uid,
                     statement=words, quote=words, source='own', kind='todo', subject=subject,
                     from_question_id=question.id, confirmed=True,

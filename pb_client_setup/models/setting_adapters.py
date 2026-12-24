@@ -18,15 +18,19 @@ def _support_logins(env):
     return {RECOVERY_LOGIN_DEFAULT, recovery_login(env), (extra or '').strip().lower()}
 
 
-def approval_staff(env, company, domain):
+def _approval_accounts(env, company, domain):
     """Shared eligibility for approval and hiring choices, even in a sudo plan."""
     users = env['res.users'].search([
         ('id', '!=', SUPERUSER_ID), ('company_ids', 'in', company.ids),
-        ('active', '=', True), ('share', '=', False), *domain])
+        ('active', '=', True), *domain])
     if users:
         hidden = _support_logins(env)
         users = users.filtered(lambda u: (u.sudo().login or '').strip().lower() not in hidden)
     return users
+
+
+def approval_staff(env, company, domain):
+    return _approval_accounts(env, company, [('share', '=', False), *domain])
 
 
 def support_account(env, user):
@@ -38,41 +42,50 @@ def approval_name(env, company, uid, *, administrator=False):
     if user and (uid == SUPERUSER_ID or company in user.company_ids):
         if support_account(env, user):
             return env._('Held by Payobook support for now') if administrator else env._('Nobody yet')
-        if user.active and not user.share:
+        if user.active and user.share:
+            return env._('Nobody yet')
+        if user.active:
             return user.name
     return env._('Unavailable person')
 
 
 def approval_person(env, company, value, *, unresolved=False, restoring=False):
-    """Match an exact employee or account name, within this company only."""
+    """Resolve the sign-in. An employee link supplies an alias, never a prerequisite."""
     env = env(su=True)
+    name = None
     if type(value) is int and 0 < value <= 2147483647:
-        users = approval_staff(env, company, [('id', '=', value)])
-        if users:
-            return users.id
         if restoring:
             user = env['res.users'].browse(value).exists()
             if user and (user.id == SUPERUSER_ID or company in user.company_ids) and support_account(env, user):
                 return user.id
+        domain = [('id', '=', value)]
     elif isinstance(value, str) and value.strip() and len(value) <= 200 and '\x00' not in value:
         name = value.strip()
-        # Do not let a LIKE wildcard turn a partial name into an appointment.
         pattern = name.replace('\\', '\\\\').replace('%', r'\%').replace('_', r'\_')
         employees = env['hr.employee'].search([
-            ('company_id', '=', company.id), ('active', '=', True), ('name', '=ilike', pattern)])
-        users = approval_staff(env, company, ['|', ('name', '=ilike', pattern),
-                                              ('id', 'in', employees.user_id.ids)])
-        if employees and not employees.user_id and not users:
-            raise UserError(env._('%(name)s has no sign-in yet. Approvers need a sign-in.', name=name))
-        if len(users) == 1 and not employees.filtered(lambda e: e.user_id != users):
-            return users.id
-        if unresolved:  # An administrator must still resolve an unrecognised or ambiguous route name.
-            return name
-    if unresolved:
-        if type(value) is int:
-            raise UserError(env._('This person is no longer available. Choose someone else.'))
+            ('company_id', '=', company.id), ('active', '=', True),
+            '|', ('name', '=ilike', pattern), ('work_email', '=ilike', pattern)])
+        domain = ['|', '|', '|', ('name', '=ilike', pattern), ('email', '=ilike', pattern),
+                  ('login', '=ilike', pattern), ('id', 'in', employees.user_id.ids)]
+    else:
         raise UserError(env._('What is the person’s full name?'))
-    raise UserError(env._('Choose one person who works in this company.'))
+
+    accounts = _approval_accounts(env, company, domain)
+    staff = accounts.filtered(lambda user: not user.share)
+    if len(staff) == 1:
+        return staff.id
+    if accounts and not staff:
+        raise UserError(env._('%(name)s has an employee sign-in only. Approvers need a staff sign-in.',
+                              name=accounts[0].name))
+    if not name:
+        raise UserError(env._('This person is no longer available. Choose someone else.'))
+    if not accounts and employees and not employees.user_id:
+        raise UserError(env._('%(name)s has no sign-in yet. Approvers need a sign-in.', name=name))
+    if unresolved:  # An administrator resolves unknown or ambiguous route names.
+        return name
+    if staff:
+        raise UserError(env._('More than one person has this name. Enter their email address.'))
+    raise UserError(env._('Enter the full name or email of someone with a staff sign-in in this company.'))
 
 
 @contextmanager

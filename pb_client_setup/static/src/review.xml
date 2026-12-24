@@ -279,7 +279,10 @@
       <div class="cs-controls">
         <button t-if="row.kind === 'draft' and !row.blocked and !readOnly" class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy || confirmationsIncomplete(row)" t-att-aria-disabled="state.busy || confirmationsIncomplete(row) ? 'true' : 'false'" t-on-click="() => this.saveDraft(row, 'apply')">Confirm and save to settings</button>
         <button t-if="row.can_undo and !readOnly" class="pbgs-btn" t-att-disabled="state.busy || confirmationsIncomplete(row)" t-att-aria-disabled="state.busy || confirmationsIncomplete(row) ? 'true' : 'false'" t-on-click="() => this.saveDraft(row, 'undo')">Undo this change</button>
-        <span class="cs-tick-help" role="status" t-if="!readOnly and (row.can_undo || (row.kind === 'draft' and !row.blocked)) and confirmationsIncomplete(row)">Tick the box above first.</span>
+        <span class="cs-tick-help" role="status" t-if="!readOnly and (row.can_undo || (row.kind === 'draft' and !row.blocked)) and confirmationsIncomplete(row)">
+          <t t-if="row.confirmations.length > 1">Tick the boxes above first.</t>
+          <t t-else="">Tick the box above first.</t>
+        </span>
         <button t-if="row.kind === 'draft' and !readOnly" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id)">Send back to the client</button>
         <button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)">Open in settings <t t-out="icon('arrow', 14)"/></button>
       </div>

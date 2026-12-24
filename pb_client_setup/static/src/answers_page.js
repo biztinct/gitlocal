@@ -391,6 +391,7 @@ export function limitHelp(template, raw, spec, language) {
             const name = names[person] || person || "";
             const field = input({type: "text"}, name);
             field.maxLength = 200;
+            field.placeholder = labels.fullName;
             field.autocomplete = "off";
             field.addEventListener("input", () => update(field.value === name ? person : field.value.trim()));
             return field;
@@ -793,6 +794,7 @@ export function limitHelp(template, raw, spec, language) {
                     if (line === target) continue;
                     const options = target.options;
                     let reason = target.fixed;
+                    if (!reason && target.value.mode === "attention") reason = target.error || labels.attention;
                     if (!reason && target.value.mode !== "keep") reason = labels.existing;
                     if (!reason && [...steps, ...(limit ? [limit.step] : [])].some(step =>
                         !options.who[step.who] || (step.role && !options.roles[step.role]))) reason = labels.unavailable;

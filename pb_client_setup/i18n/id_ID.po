@@ -19911,12 +19911,6 @@ msgstr "Nilai permintaan harus melebihi angka berapa?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
-msgid "%(what)s is more than %(value)s %(unit)s"
-msgstr "%(what)s lebih dari %(value)s %(unit)s"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid ""
 "Undo puts the old steps back for new requests. Requests sent in between keep"
 " the steps they started with."
@@ -20327,13 +20321,6 @@ msgstr "Pilih setidaknya satu orang untuk kelompok ini."
 #: code:addons/pb_client_setup/models/approval_people.py:0
 msgid "Choose one holder and at most one backup."
 msgstr "Pilih satu penanggung jawab dan paling banyak satu pengganti."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/approval_people.py:0
-#: code:addons/pb_client_setup/models/setting_adapters.py:0
-msgid "Choose one person who works in this company."
-msgstr "Pilih satu orang yang bekerja di perusahaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -20880,12 +20867,6 @@ msgstr "Penyetuju tambahan"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Find a request"
 msgstr "Cari permintaan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "Full name"
-msgstr "Nama lengkap"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -21515,3 +21496,69 @@ msgstr "Masukkan tanggal mulai dan tanggal selesai."
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "%(person)s cannot approve this request"
 msgstr "%(person)s tidak dapat menyetujui permintaan ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Full name or email"
+msgstr "Nama lengkap atau email"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "%(name)s has an employee sign-in only. Approvers need a staff sign-in."
+msgstr ""
+"%(name)s hanya memiliki akun karyawan. Pemberi persetujuan perlu akun staf."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "More than one person has this name. Enter their email address."
+msgstr ""
+"Ada beberapa orang dengan nama ini. Masukkan alamat email orang yang "
+"dimaksud."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid ""
+"Enter the full name or email of someone with a staff sign-in in this "
+"company."
+msgstr ""
+"Masukkan nama lengkap atau email orang yang memiliki akun staf di perusahaan"
+" ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "If %(what)s is more than %(value)s %(unit)s, then %(extra)s."
+msgstr "Jika %(what)s lebih dari %(value)s %(unit)s, maka %(extra)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Requests already waiting keep the steps they started with."
+msgstr "Permintaan yang sedang menunggu tetap mengikuti langkah awalnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "One request sent since the save keeps the steps it started with."
+msgstr ""
+"Satu permintaan yang dikirim sejak perubahan disimpan tetap mengikuti "
+"langkah awalnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"%(count)s requests sent since the save keep the steps they started with."
+msgstr ""
+"%(count)s permintaan yang dikirim sejak perubahan disimpan tetap mengikuti "
+"langkah awalnya."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Tick the boxes above first."
+msgstr "Centang kotak-kotak di atas terlebih dahulu."

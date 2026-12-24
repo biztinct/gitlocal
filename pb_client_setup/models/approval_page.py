@@ -46,7 +46,8 @@ class ApprovalPage(models.Model):
             answer = answers.get(q.id, self.env['pb.cs.answer'])
             if answer.state == 'skipped':
                 continue
-            if answer.state == 'open' and answer.clarification_revision == answer.revision and answer._pack_request_sent():
+            if (answer.state == 'open' and answer.clarification_revision == answer.revision
+                    and not (answer.guided_input or {}).get('draft_words') and answer._pack_request_sent()):
                 continue
             pack = q._pack()
             if not self._pack_confirmed(answer, pack) and not pack.blocked(self.company_id):
@@ -209,6 +210,12 @@ class ApprovalPage(models.Model):
                     else:
                         summary.append((short_name(q), _text(pack.lines(value, plan.company_id))))
             except UserError as exc:
+                # Currency can change while the table is open. Only skip the
+                # exact stored draft, never an invalid new submission.
+                if (action != 'routes_draft' and edit and row.get('value') == edit.value
+                        and pack._currency_issue(plan.company_id, edit.value)):
+                    summary.append((short_name(q), self.env._('Still needs an answer.')))
+                    continue
                 if hasattr(exc, 'approval_box'):
                     raise
                 raise UserError(self.env._('%(request)s — %(reason)s', request=short_name(q), reason=str(exc))) from None
@@ -221,8 +228,10 @@ class ApprovalPage(models.Model):
             revision = answer.revision or 0
             if not edit and confirmed and value == answer.value:
                 continue
-            if words and (edit or answer) and (edit or answer).clarification == words and (
-                    (edit and (edit.guided_input or {}).get('sent')) or (not edit and answer._pack_request_sent())):
+            source = edit or answer
+            guided = source.guided_input or {}
+            if (words and source.clarification == words and not guided.get('draft_words')
+                    and (guided.get('sent') if edit else answer._pack_request_sent())):
                 continue
             if confirmed and not edit:
                 self._change_pack_answer(q.id, revision, 'pack_change', {}, locked_scope=scope)

@@ -8,6 +8,7 @@ from lxml import html
 from odoo import Command
 from odoo.tests import HttpCase, tagged
 
+from ..models import approval_currency
 from ..models.approval_page import short_name
 from .common import start_pay_scheme
 
@@ -1239,6 +1240,81 @@ class TestGuidedClient(HttpCase):
             line = next(r for r in view['routes'] if r['id'] == self.q.id)
             self.assertFalse(line['words'] or line['sent'])
             rows = self.route_answers(view['routes'])
+
+    def test_replacing_and_retyping_sent_route_words(self):
+        routes = self.approval_table()
+        domain = [('plan_id', '=', self.plan.id), ('from_question_id', '=', self.q.id),
+                  ('source', '=', 'own'), ('kind', '=', 'todo'), ('dropped', '=', False)]
+
+        def send(routes, words, draft=False):
+            rows = self.route_answers(routes)
+            line = next(r for r in rows if r['id'] == self.q.id)
+            line.pop('value')
+            line['words'] = words
+            if draft:
+                self.post_routes([line], 'routes_draft')
+            else:
+                self.post_routes(rows)
+            self.env.invalidate_all()
+            return self.reopen()
+
+        first = 'Both directors check together.'
+        second = 'Ask the local director first.'
+        view = send(routes, first)
+        original, = self.env['pb.cs.line'].search(domain)
+        view = send(view['routes'], second, draft=True)
+        self.assertFalse(view['confirmed'])
+        self.assertFalse(original.dropped)
+        view = send(view['routes'], first)
+        self.assertTrue(view['confirmed'])
+        self.assertEqual(self.env['pb.cs.line'].search(domain), original)
+        line = next(r for r in view['routes'] if r['id'] == self.q.id)
+        self.assertTrue(line['sent'])
+        self.assertEqual(line['words'], first)
+        view = send(view['routes'], second)
+        self.assertTrue(view['confirmed'])
+        self.assertTrue(original.dropped)
+        self.assertEqual(self.env['pb.cs.line'].search(domain).mapped('quote'), [second])
+
+    def test_pending_money_limit_can_be_skipped_and_replaced_after_currency_change(self):
+        rows = self.route_answers(self.approval_table())
+        line = next(r for r in rows if r['id'] == self.q.id)
+        line['value'] = dict(mode='steps', steps=[dict(who='manager')])
+        self.post_routes(rows)
+        line = next(r for r in self.route_answers(self.reopen()['routes']) if r['id'] == self.q.id)
+        line['value']['limit'] = dict(fact='amount', value=500, step=dict(who='manager2'))
+        self.post_routes([line], 'routes_draft')
+        loaded = self.reopen()['routes']
+        pending = next(r for r in loaded if r['id'] == self.q.id)
+        self.assertTrue(pending['token'][1])
+        self.assertEqual(pending['value']['limit']['value'], 500)
+        currency = self.plan.company_id.currency_id
+        other = self.env.ref('base.SGD') if currency != self.env.ref('base.SGD') else self.env.ref('base.USD')
+        with patch.object(approval_currency, '_currencies', return_value=currency | other):
+            stale = self.route_answers(loaded)
+            self.assertIn('Still needs an answer.', str(self.post_routes(stale, 'routes_preview')))
+            next(r for r in stale if r['id'] == self.q.id)['value']['limit']['value'] = 600
+            self.post_routes(stale, 'routes_preview', status=409)
+            view = self.reopen()
+            invalid = next(r for r in view['routes'] if r['id'] == self.q.id)
+            self.assertEqual(invalid['value'], dict(mode='attention'))
+            self.assertIn('more than one currency', invalid['error'])
+            rows = self.route_answers(view['routes'])
+            other_line = next(r for r in rows if r['id'] != self.q.id)
+            other_line['value'] = dict(mode='none')
+            self.assertIn('Still needs an answer.', str(self.post_routes(rows, 'routes_preview')))
+            self.post_routes(rows)
+            view = self.reopen()
+            self.assertFalse(view['confirmed'])
+            self.assertEqual(next(r for r in view['routes'] if r['id'] == other_line['id'])['value'], other_line['value'])
+            rows = self.route_answers(view['routes'])
+            line = next(r for r in rows if r['id'] == self.q.id)
+            self.assertEqual(line['token'], pending['token'])
+            line['value'] = dict(mode='steps', steps=[dict(who='manager2')])
+            self.post_routes(rows)
+            view = self.reopen()
+            self.assertTrue(view['confirmed'])
+            self.assertEqual(next(r for r in view['routes'] if r['id'] == self.q.id)['value'], line['value'])
 
     def test_departed_approver_and_pending_edit_do_not_block_other_requests(self):
         rows = self.route_answers(self.approval_table())
