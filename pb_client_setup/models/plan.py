@@ -43,19 +43,22 @@ class SetupQuestion(models.Model):
     applies_to_id = fields.Many2one('pb.cs.area', ondelete='restrict')
     _bank_key_once = models.Constraint('unique(bank_key)', 'Each catalogue question needs its own place.')
 
+    def _unavailable_paths(self):
+        paths = self.filtered('process_key')
+        if not paths or 'biz.approval.process' not in self.env:
+            return paths
+        available = set(self.env['biz.approval.process'].sudo().search([
+            ('key', 'in', paths.mapped('process_key')), ('covered_by_key', '=', False)
+        ]).filtered('connected').mapped('key'))
+        return paths.filtered(lambda q: q.process_key not in available)
+
     @api.model
     def _in_plan(self, plan, areas):
         questions = self.search([('area_id', 'in', areas.ids), ('retired_into', '=', False),
                                  ('hidden_from_client', '=', False)])
-        paths = questions.filtered('process_key')
-        available = set()
-        if paths and 'biz.approval.process' in self.env:
-            available = set(self.env['biz.approval.process'].sudo().search([
-                ('key', 'in', paths.mapped('process_key')), ('covered_by_key', '=', False)
-            ]).filtered('connected').mapped('key'))
+        questions -= questions._unavailable_paths()
         enabled = plan.area_ids.filtered('enabled').area_id
-        return questions.filtered(lambda q: not q.process_key or (q.process_key in available and
-                                  (not q.applies_to_id or q.applies_to_id in enabled)))
+        return questions.filtered(lambda q: not q.process_key or not q.applies_to_id or q.applies_to_id in enabled)
 
 
 class SetupContact(models.Model):

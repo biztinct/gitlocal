@@ -123,13 +123,15 @@ class ReadService(models.Model):
             for entry in self.env['pb.cs.source'].search(self._library(person) + [('kind', '!=', 'picture')]):
                 records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
         for item in self._topic_files(person):
+            if item.answer_id.question_id.adapter_key in ('approval_holders', 'approval_cover'):
+                continue
             if not question or item.answer_id.question_id == question:
                 records['f%s' % item.id] = (item, 'files', item.answer_id.revision)
         questions = question or self._question_scope(person)
         words = questions if question or lookup else questions.filtered(lambda q: q.bank_key == 'IN-16')
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', 'in', words.ids),
                                                        ('state', 'in', ['answered', 'talk'] if question or lookup else ['answered'])]):
-            if answer._explanation():
+            if answer.question_id.adapter_key not in ('approval_holders', 'approval_cover') and answer._explanation():
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
         return records
 
@@ -222,7 +224,7 @@ class ReadService(models.Model):
     def _targets(self, person):
         targets = {}
         for q in self._question_scope(person).with_context(lang='en_US'):
-            if q.bank_key in ('WS-19', 'CO-04') or not adapter_for(self.env, q):
+            if q.bank_key in ('WS-19', 'CO-04', 'AR-03', 'AR-04') or not adapter_for(self.env, q):
                 continue
             if q.shape in ('file', 'words'):
                 continue
@@ -246,7 +248,9 @@ class ReadService(models.Model):
         if 'biz.approval.binding' not in self.env:
             return names
         bindings = self.env['biz.approval.binding'].sudo().search([('company_id', '=', self.company_id.id)])
-        user_ids = set()
+        holders = self.env['biz.approval.responsibility'].sudo().with_context(active_test=False).search([
+            ('company_id', '=', self.company_id.id)])
+        user_ids = set((holders._members() | holders.user_id | holders.backup_user_id).ids)
         for version in bindings.workflow_id.published_version_id:
             for step in version.definition.get('steps', []):
                 who = step.get('who') or {}
@@ -274,6 +278,8 @@ class ReadService(models.Model):
 
     def _read_pack_words(self, question, pack, value, words, focus=None):
         """Use the existing focused reader and evidence guards for one answer."""
+        if pack.name in ('approval_holders', 'approval_cover'):
+            return value, False
         self.ensure_one()
         config = self._connection()
         if not config or not self._remaining_reads():
@@ -287,11 +293,16 @@ class ReadService(models.Model):
             # The route sentence also appears in the first hint and nested
             # choices. The reader needs the allowed fields, never that sentence.
             allowed = {k: v for k, v in allowed.items() if k not in ('current', 'fixed')}
+            # These fixed translations are not names, even if a holder is
+            # literally called Manager. Scrub all user-defined labels below.
+            who_labels = allowed.pop('who')
             steps = [dict(id=s['id'], question=s['question'], control=s['control']) for s in steps]
             # Never provide account IDs or unvalidated free-form edits as context.
             previous = {'mode': value['mode']} if value.get('mode') in ('steps', 'keep', 'none') else {}
         safe, mapping = prepare(words, names)
         metadata, mapping = redact_names(dict(allowed=allowed, steps=steps, previous=previous), mapping=mapping)
+        if pack.name == 'approval_route':
+            metadata['allowed']['who'] = who_labels
         evidence = {'words': dict(safe=safe, text=words, mapping=mapping)}
         body = dict(language=self.env.lang, focus=question.name, sources={'words': safe},
                     target=question.bank_key, step=focus, fields=list(dict.fromkeys([*pack.fields, *(step['id'] for step in steps)])), **metadata)

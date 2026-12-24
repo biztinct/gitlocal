@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 GUIDE = HERE / "CLIENTSETUP_QUESTIONS.html"
 PROTOTYPE = HERE.parents[1] / "design/client-onboarding-poc.html"
 # The catalogue keeps history, the client reading copy omits retired and hidden approvals.
-HISTORY_ONLY = {"AR-01", "AR-02", "AP-06", "AP-10", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"}
+HISTORY_ONLY = {"AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"}
 HELP = re.compile(r"([^<]+)\?<br><details><summary>Example</summary>([^<]+)</details>"
                   r"<details><summary>Details</summary>([^<]+)</details>")
 

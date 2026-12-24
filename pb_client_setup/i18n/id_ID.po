@@ -1090,6 +1090,7 @@ msgstr "Ditambahkan oleh"
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Amount"
 msgstr "Jumlah uang"
 
@@ -1176,6 +1177,8 @@ msgstr "Ubah jam dan nama sif. Tambahkan semua sif yang ada."
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Check the answer and try again."
 msgstr "Periksa jawaban Anda lalu coba lagi."
 
@@ -1570,8 +1573,10 @@ msgid "Usual"
 msgstr "Umum"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__value
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__value
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Value"
 msgstr "Nilai"
 
@@ -2198,6 +2203,7 @@ msgstr "Bonus kehadiran hari itu tidak diberikan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Their manager"
 msgstr "Atasan langsung"
 
@@ -2216,6 +2222,7 @@ msgstr "Pemegang peran tertentu"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "A named person"
 msgstr "Orang tertentu"
 
@@ -4192,11 +4199,11 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ar_04
 msgid ""
-"From 5 to 12 May, the assistant manager may approve leave for the workshop "
-"team only."
+"The finance manager is on leave from 5 to 12 May. The deputy will approve "
+"payments during those dates."
 msgstr ""
-"Dari 5 hingga 12 Mei, asisten manajer hanya boleh menyetujui cuti untuk tim "
-"bengkel."
+"Manajer keuangan cuti dari 5 hingga 12 Mei. Wakilnya akan menyetujui "
+"pembayaran selama periode tersebut."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_at_07
@@ -4237,11 +4244,12 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_04
 msgid ""
-"Give the start and end dates, the person standing in and which requests they"
-" may decide during that time."
+"Say who is away, who will cover, which decisions they can make, the dates "
+"and the reason. Cover cannot be passed on."
 msgstr ""
-"Berikan tanggal mulai dan selesai, orang yang menggantikan, serta permintaan"
-" yang boleh diputuskan selama periode itu."
+"Sebutkan siapa yang tidak hadir, siapa penggantinya, keputusan yang boleh "
+"diambil, tanggal dan alasannya. Pengganti tidak boleh meneruskan tugas ini "
+"kepada orang lain."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_op_13
@@ -4302,11 +4310,12 @@ msgstr "Apakah mesin absensi harus memakai sambungan terenkripsi?"
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_03
 msgid ""
-"Name the person or role that normally decides, their backup and which team "
-"or company they cover."
+"Enter the holder first, then the backup if there is one. Separate names with"
+" commas. For a group, list everyone who can approve. Groups have no backup."
 msgstr ""
-"Sebutkan orang atau peran yang biasa memutuskan, penggantinya, dan tim atau "
-"perusahaan yang menjadi tanggung jawab mereka."
+"Masukkan nama penanggung jawab terlebih dahulu, lalu penggantinya jika ada. "
+"Pisahkan nama dengan koma. Untuk kelompok, cantumkan semua orang yang dapat "
+"menyetujui. Kelompok tidak memiliki pengganti."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_op_14
@@ -4391,11 +4400,11 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ar_03
 msgid ""
-"The site manager approves overtime. The deputy site manager covers while the"
-" manager is away."
+"The finance manager approves payments. The deputy is the backup. Either of "
+"the two HR leads can approve HR requests."
 msgstr ""
-"Kepala lokasi menyetujui lembur. Wakil kepala lokasi menggantikannya ketika "
-"ia tidak masuk."
+"Manajer keuangan menyetujui pembayaran. Wakilnya menjadi pengganti. Salah "
+"satu dari dua kepala SDM dapat menyetujui permintaan SDM."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_at_06
@@ -6526,12 +6535,12 @@ msgid ""
 "Company\n"
 "Scope\n"
 "Role\n"
-"Holder and cover"
+"Holder, backup or group members (separate names with commas)"
 msgstr ""
 "Perusahaan\n"
 "Cakupan\n"
 "Peran\n"
-"Penanggung jawab dan pengganti"
+"Penanggung jawab, pengganti, atau anggota kelompok (pisahkan nama dengan koma)"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_co_02
@@ -7160,17 +7169,19 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ar_04
 msgid ""
-"Person giving cover\n"
-"Person taking over\n"
-"Which decisions\n"
+"Person away\n"
+"Person providing cover\n"
+"Responsibilities\n"
 "Start date\n"
-"End date"
+"End date\n"
+"Reason"
 msgstr ""
-"Orang yang menggantikan\n"
-"Orang yang mengambil alih\n"
-"Keputusan apa saja\n"
+"Orang yang tidak hadir\n"
+"Pengganti\n"
+"Tanggung jawab\n"
 "Tanggal mulai\n"
-"Tanggal akhir"
+"Tanggal akhir\n"
+"Alasan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ar_05
@@ -7846,12 +7857,14 @@ msgstr "Alur ini digunakan bersama. Periksa permintaan lain di Persetujuan."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Check the steps and the people in Approvals."
 msgstr "Periksa langkah dan orang yang terlibat di Persetujuan."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Reviewed during client set-up"
 msgstr "Diperiksa saat pengaturan klien"
 
@@ -7940,6 +7953,7 @@ msgstr "Pilih ya atau tidak untuk mengaktifkan jenis cuti ini."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Choose one staff member by their full name."
 msgstr "Pilih satu staf dengan nama lengkapnya."
 
@@ -8391,6 +8405,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
 msgid "The end date must be on or after the start date."
 msgstr "Tanggal selesai tidak boleh sebelum tanggal mulai."
 
@@ -15934,6 +15949,7 @@ msgstr "Batas tahunan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Check who can approve this request."
 msgstr "Periksa siapa yang dapat menyetujui permintaan ini."
 
@@ -17041,6 +17057,7 @@ msgstr "Minta klien menjawab ulang pertanyaan ini."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Ask the client to confirm this answer first."
 msgstr "Minta klien mengonfirmasi jawaban ini terlebih dahulu."
 
@@ -17224,6 +17241,7 @@ msgstr "Pilih siapa yang menyetujui cuti."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Choose who is asking."
 msgstr "Pilih siapa yang mengajukan."
 
@@ -17578,6 +17596,7 @@ msgstr "Pilih aturan yang Anda gunakan setiap bulan."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Please answer this question again."
 msgstr "Silakan jawab ulang pertanyaan ini."
 
@@ -17743,6 +17762,8 @@ msgstr "Pengaturan saat ini tidak dapat ditampilkan dengan andal. Anda tidak dap
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "The earlier value could not be restored. Nothing was changed."
 msgstr "Nilai sebelumnya tidak dapat dipulihkan. Tidak ada yang diubah."
 
@@ -17829,6 +17850,7 @@ msgstr "Skema ini sudah memiliki slip gaji. Pilih draf tanpa slip gaji di Atur g
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "This setting has been changed since. Open it in settings to change it."
 msgstr "Pengaturan ini telah berubah sejak saat itu. Buka di pengaturan untuk mengubahnya."
 
@@ -17907,12 +17929,14 @@ msgstr "Jenis cuti apa yang mengikuti aturan ini?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Who approves, in order?"
 msgstr "Siapa yang menyetujui, sesuai urutan?"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Who is asking?"
 msgstr "Siapa yang mengajukan?"
 
@@ -18210,6 +18234,7 @@ msgstr "Anda memerlukan akses manajer cuti untuk menyimpan alur persetujuan cuti
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "You need permission to set up and publish routes in Approvals."
 msgstr "Anda memerlukan izin untuk menyiapkan dan menerbitkan alur di Persetujuan."
 
@@ -18301,18 +18326,21 @@ msgstr "Selesaikan draf saat ini sebelum mengonfirmasi aturan baru."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "No company route is set for this request."
 msgstr "Belum ada alur perusahaan untuk permintaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "There is an unfinished draft."
 msgstr "Ada draf yang belum selesai."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "This route is shared with other requests."
 msgstr "Alur ini digunakan bersama oleh permintaan lain."
 
@@ -19207,6 +19235,7 @@ msgstr "Jawab pertanyaan pembayaran"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Earlier answer"
 msgstr "Jawaban sebelumnya"
 
@@ -19538,6 +19567,7 @@ msgstr "sekaligus setiap tahun"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
 msgid "Approval Matrix"
 msgstr "Matriks Persetujuan"
 
@@ -19677,6 +19707,7 @@ msgstr "Atasan dari atasan langsung"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "Keep what is set now"
 msgstr "Pertahankan pengaturan saat ini"
 
@@ -19762,6 +19793,7 @@ msgstr "Belum ada"
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "No change"
 msgstr "Tidak ada perubahan"
 
@@ -20058,3 +20090,286 @@ msgstr "Langkah persetujuan ini diatur di layar lain."
 msgid "Part of the business already uses this no-approval route."
 msgstr ""
 "Salah satu bagian perusahaan sudah memakai alur tanpa persetujuan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#, python-format
+msgid "%(delegate)s covers for %(principal)s"
+msgstr "%(delegate)s menggantikan %(principal)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#, python-format
+msgid "%(holder)s, with %(backup)s as backup"
+msgstr "%(holder)s, dengan %(backup)s sebagai pengganti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "A person cannot cover for themselves."
+msgstr "Seseorang tidak bisa menggantikan dirinya sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Add at least one row."
+msgstr "Tambahkan setidaknya satu baris."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "All responsibilities"
+msgstr "Semua tanggung jawab"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Ask someone who can set up approvals to check this."
+msgstr "Minta orang yang berwenang mengatur persetujuan untuk memeriksa ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Check the current cover in Approval Matrix."
+msgstr "Periksa pengganti saat ini di Matriks Persetujuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Check the dates and notes for this responsibility."
+msgstr "Periksa tanggal dan catatan untuk tanggung jawab ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose a responsibility and an area from the list."
+msgstr "Pilih tanggung jawab dan bagian dari daftar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose at least one person for this group."
+msgstr "Pilih setidaknya satu orang untuk kelompok ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose one holder and at most one backup."
+msgstr "Pilih satu penanggung jawab dan paling banyak satu pengganti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose one person who works in this company."
+msgstr "Pilih satu orang yang bekerja di perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose someone else as the backup."
+msgstr "Pilih orang lain sebagai pengganti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose the responsibilities or select all of them."
+msgstr "Pilih tanggung jawab tertentu atau pilih semuanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover cannot be deleted, only ended early."
+msgstr ""
+"Penugasan pengganti tidak dapat dihapus, hanya bisa diakhiri lebih awal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover cannot be passed on or assigned twice for the same dates."
+msgstr ""
+"Tugas pengganti tidak dapat diteruskan atau diberikan dua kali pada tanggal "
+"yang sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover could not be checked. Nothing was changed."
+msgstr "Pengaturan pengganti tidak dapat diperiksa. Tidak ada yang diubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Enter both dates, for example 2027-05-01 and 2027-05-10."
+msgstr "Masukkan kedua tanggal, misalnya 2027-05-01 dan 2027-05-10."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#, python-format
+msgid "Give a reason in up to %(count)s characters."
+msgstr "Tulis alasan dalam maksimal %(count)s karakter."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "List each person only once."
+msgstr "Cantumkan setiap orang hanya satu kali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "No cover arranged."
+msgstr "Belum ada pengganti yang ditunjuk."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Nobody"
+msgstr "Belum ada"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Part of the business"
+msgstr "Bagian perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Requests already waiting can move to these people straight away."
+msgstr ""
+"Permintaan yang sudah menunggu bisa langsung dialihkan kepada orang-orang "
+"ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Responsibility"
+msgstr "Tanggung jawab"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Someone already covers this work on those dates."
+msgstr "Sudah ada pengganti untuk tugas ini pada tanggal tersebut."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Someone providing cover cannot pass it on during the same dates."
+msgstr ""
+"Orang yang sedang menggantikan tidak dapat mengalihkan tugas itu kepada "
+"orang lain pada tanggal yang sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "The appointment could not be checked. Nothing was changed."
+msgstr "Penugasan tidak dapat diperiksa. Tidak ada yang diubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Use one row for each responsibility in the same area."
+msgstr "Gunakan satu baris untuk setiap tanggung jawab di bagian yang sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#, python-format
+msgid ""
+"The same person holds both roles. Put a different person in one of them. "
+"Open %(question)s."
+msgstr ""
+"Kedua peran dipegang orang yang sama. Pilih orang lain untuk salah satu "
+"peran. Buka %(question)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "This kind of request is not switched on here."
+msgstr "Jenis permintaan ini belum diaktifkan di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid ""
+"Someone changed this responsibility after you saved it. Check it in Approval"
+" Matrix."
+msgstr ""
+"Seseorang mengubah tanggung jawab ini setelah Anda menyimpannya. Periksa di "
+"Matriks Persetujuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid ""
+"The previous holder or backup is no longer available. Choose someone in "
+"Approval Matrix."
+msgstr ""
+"Penanggung jawab atau pengganti sebelumnya tidak lagi tersedia. Pilih orang "
+"lain di Matriks Persetujuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover must end today or later."
+msgstr "Penggantian harus berakhir hari ini atau setelahnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#, python-format
+msgid "Needed for %(requests)s"
+msgstr "Diperlukan untuk %(requests)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid ""
+"You cannot undo this change here because a previous holder or backup is "
+"unavailable."
+msgstr ""
+"Anda tidak dapat membatalkan perubahan ini di sini karena penanggung jawab "
+"atau pengganti sebelumnya tidak lagi tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"Requests of this kind can be in more than one currency, so a single limit "
+"cannot be used."
+msgstr ""
+"Permintaan jenis ini dapat menggunakan lebih dari satu mata uang sehingga "
+"satu batas tidak dapat digunakan untuk semuanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "The currency has changed. Check the limit again."
+msgstr "Mata uang telah berubah. Periksa kembali batasnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Unavailable person"
+msgstr "Orang tidak tersedia"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Platform support"
+msgstr "Dukungan platform"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid ""
+"You cannot undo this change here because Approval Matrix cannot restore the "
+"group’s old backup."
+msgstr ""
+"Anda tidak dapat membatalkan perubahan ini di sini karena Matriks "
+"Persetujuan tidak dapat memulihkan pengganti lama grup."

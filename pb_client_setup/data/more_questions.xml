@@ -847,21 +847,6 @@ How to pay</field>
     <field name="shape">path</field>
     <field name="adapter_key">ex_08</field>
   </record>
-  <record id="q_hi_01" model="pb.cs.question">
-    <field name="area_id" ref="area_hire" />
-    <field name="bank_key">HI-01</field>
-    <field name="sequence">156</field>
-    <field name="name">Who looks after hiring and who covers the recruiter in each country?</field>
-    <field name="example">Our Singapore recruiter handles new roles there. The regional hiring lead covers when that recruiter is away.</field>
-    <field name="detail">Name the person responsible for hiring in each country and who can take over their work.</field>
-    <field name="answer_hint">Country
-Recruiter
-Lead
-Stand-in
-Dates</field>
-    <field name="shape">list</field>
-    <field name="adapter_key">hi_01</field>
-  </record>
   <record id="q_hi_02" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-02</field>

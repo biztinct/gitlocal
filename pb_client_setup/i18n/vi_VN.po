@@ -1084,6 +1084,7 @@ msgstr "Người thêm"
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Amount"
 msgstr "Số tiền"
 
@@ -1170,6 +1171,8 @@ msgstr "Bạn có thể đổi giờ, đổi tên và thêm đủ các ca làm."
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Check the answer and try again."
 msgstr "Kiểm tra câu trả lời rồi thử lại."
 
@@ -1561,8 +1564,10 @@ msgid "Usual"
 msgstr "Thường dùng"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__value
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__value
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Value"
 msgstr "Giá trị"
 
@@ -2165,6 +2170,7 @@ msgstr "Mất tiền thưởng chuyên cần của ngày đó"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Their manager"
 msgstr "Quản lý trực tiếp"
 
@@ -2183,6 +2189,7 @@ msgstr "Người giữ một vai trò"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "A named person"
 msgstr "Một người cụ thể"
 
@@ -4110,11 +4117,11 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ar_04
 msgid ""
-"From 5 to 12 May, the assistant manager may approve leave for the workshop "
-"team only."
+"The finance manager is on leave from 5 to 12 May. The deputy will approve "
+"payments during those dates."
 msgstr ""
-"Từ ngày 5 đến 12 tháng 5, trợ lý quản lý được duyệt đơn nghỉ riêng cho nhóm "
-"xưởng."
+"Trưởng phòng tài chính nghỉ phép từ ngày 5 đến 12 tháng 5. Phó phòng sẽ "
+"duyệt các khoản thanh toán trong thời gian này."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_at_07
@@ -4154,11 +4161,11 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_04
 msgid ""
-"Give the start and end dates, the person standing in and which requests they"
-" may decide during that time."
+"Say who is away, who will cover, which decisions they can make, the dates "
+"and the reason. Cover cannot be passed on."
 msgstr ""
-"Ghi ngày bắt đầu và kết thúc, người duyệt thay và những loại yêu cầu người "
-"đó được quyết định trong thời gian này."
+"Cho biết ai vắng mặt, ai làm thay, họ được quyết định những gì, thời gian và"
+" lý do. Người làm thay không được chuyển việc cho người khác."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_op_13
@@ -4217,11 +4224,12 @@ msgstr "Máy chấm công tại các cơ sở có phải dùng kết nối đư�
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_03
 msgid ""
-"Name the person or role that normally decides, their backup and which team "
-"or company they cover."
+"Enter the holder first, then the backup if there is one. Separate names with"
+" commas. For a group, list everyone who can approve. Groups have no backup."
 msgstr ""
-"Ghi người hoặc vai trò thường quyết định, người dự phòng và nhóm hoặc công "
-"ty họ phụ trách."
+"Nhập tên người phụ trách trước, sau đó là người dự phòng nếu có. Dùng dấu "
+"phẩy để ngăn cách các tên. Với nhóm, hãy liệt kê tất cả những người có thể "
+"phê duyệt. Nhóm không có người dự phòng."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_op_14
@@ -4305,11 +4313,11 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ar_03
 msgid ""
-"The site manager approves overtime. The deputy site manager covers while the"
-" manager is away."
+"The finance manager approves payments. The deputy is the backup. Either of "
+"the two HR leads can approve HR requests."
 msgstr ""
-"Quản lý cơ sở duyệt làm thêm giờ. Phó quản lý cơ sở thay khi quản lý vắng "
-"mặt."
+"Trưởng phòng tài chính duyệt các khoản thanh toán. Phó phòng là người dự "
+"phòng. Một trong hai trưởng nhóm nhân sự có thể duyệt yêu cầu nhân sự."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_at_06
@@ -6400,12 +6408,12 @@ msgid ""
 "Company\n"
 "Scope\n"
 "Role\n"
-"Holder and cover"
+"Holder, backup or group members (separate names with commas)"
 msgstr ""
 "Công ty\n"
 "Phạm vi áp dụng\n"
 "Vai trò\n"
-"Người phụ trách và người thay"
+"Người phụ trách, người dự phòng hoặc thành viên nhóm (ngăn cách các tên bằng dấu phẩy)"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_co_02
@@ -7034,17 +7042,19 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ar_04
 msgid ""
-"Person giving cover\n"
-"Person taking over\n"
-"Which decisions\n"
+"Person away\n"
+"Person providing cover\n"
+"Responsibilities\n"
 "Start date\n"
-"End date"
+"End date\n"
+"Reason"
 msgstr ""
+"Người vắng mặt\n"
 "Người làm thay\n"
-"Người nhận bàn giao\n"
-"Những quyết định nào\n"
+"Trách nhiệm\n"
 "Ngày bắt đầu\n"
-"Ngày kết thúc"
+"Ngày kết thúc\n"
+"Lý do"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ar_05
@@ -7713,12 +7723,14 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Check the steps and the people in Approvals."
 msgstr "Kiểm tra các bước và người tham gia trong phần Phê duyệt."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Reviewed during client set-up"
 msgstr "Đã kiểm tra khi thiết lập cho khách hàng"
 
@@ -7804,6 +7816,7 @@ msgstr "Chọn có hoặc không để bật loại nghỉ phép này."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Choose one staff member by their full name."
 msgstr "Chọn một nhân viên bằng họ tên đầy đủ."
 
@@ -8248,6 +8261,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
 msgid "The end date must be on or after the start date."
 msgstr "Ngày kết thúc không được trước ngày bắt đầu."
 
@@ -15691,6 +15705,7 @@ msgstr "Hạn mức năm"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Check who can approve this request."
 msgstr "Kiểm tra ai có thể duyệt yêu cầu này."
 
@@ -16793,6 +16808,7 @@ msgstr "Yêu cầu khách hàng trả lời lại câu hỏi này."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Ask the client to confirm this answer first."
 msgstr "Yêu cầu khách hàng xác nhận câu trả lời này trước."
 
@@ -16976,6 +16992,7 @@ msgstr "Chọn người phê duyệt nghỉ phép."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Choose who is asking."
 msgstr "Chọn người xin nghỉ."
 
@@ -17330,6 +17347,7 @@ msgstr "Chọn quy định bạn dùng mỗi tháng."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Please answer this question again."
 msgstr "Vui lòng trả lời lại câu hỏi này."
 
@@ -17495,6 +17513,8 @@ msgstr "Không thể hiển thị chính xác cài đặt hiện tại. Bạn kh
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "The earlier value could not be restored. Nothing was changed."
 msgstr "Không thể khôi phục giá trị trước đó. Không có gì thay đổi."
 
@@ -17581,6 +17601,7 @@ msgstr "Phương án này đã có phiếu lương. Chọn bản nháp chưa có
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "This setting has been changed since. Open it in settings to change it."
 msgstr "Cài đặt này đã được thay đổi kể từ đó. Mở trong cài đặt để thay đổi."
 
@@ -17659,12 +17680,14 @@ msgstr "Những loại nghỉ phép nào theo quy định này?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Who approves, in order?"
 msgstr "Ai phê duyệt, theo thứ tự nào?"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Who is asking?"
 msgstr "Ai đang xin nghỉ?"
 
@@ -17962,6 +17985,7 @@ msgstr "Bạn cần quyền quản lý nghỉ phép để lưu quy trình phê d
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "You need permission to set up and publish routes in Approvals."
 msgstr "Bạn cần quyền thiết lập và công bố quy trình trong Phê duyệt."
 
@@ -18052,18 +18076,21 @@ msgstr "Hoàn tất bản nháp hiện tại trước khi xác nhận quy tắc 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "No company route is set for this request."
 msgstr "Chưa thiết lập quy trình của công ty cho yêu cầu này."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "There is an unfinished draft."
 msgstr "Có bản nháp chưa hoàn tất."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "This route is shared with other requests."
 msgstr "Quy trình này được dùng chung với các yêu cầu khác."
 
@@ -18947,6 +18974,7 @@ msgstr "Trả lời câu hỏi về lương"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Earlier answer"
 msgstr "Câu trả lời trước"
 
@@ -19262,6 +19290,7 @@ msgstr "cấp toàn bộ mỗi năm"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
 msgid "Approval Matrix"
 msgstr "Ma trận phê duyệt"
 
@@ -19400,6 +19429,7 @@ msgstr "Quản lý cấp trên của quản lý trực tiếp"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "Keep what is set now"
 msgstr "Giữ thiết lập hiện tại"
 
@@ -19482,6 +19512,7 @@ msgstr "Chưa có ai"
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "No change"
 msgstr "Không thay đổi"
 
@@ -19771,3 +19802,282 @@ msgstr "Các bước phê duyệt này được thiết lập ở màn hình kh�
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Part of the business already uses this no-approval route."
 msgstr "Một bộ phận đã dùng quy trình không cần phê duyệt này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#, python-format
+msgid "%(delegate)s covers for %(principal)s"
+msgstr "%(delegate)s thay cho %(principal)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#, python-format
+msgid "%(holder)s, with %(backup)s as backup"
+msgstr "%(holder)s phụ trách, %(backup)s dự phòng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "A person cannot cover for themselves."
+msgstr "Không thể chọn chính mình làm người thay thế."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Add at least one row."
+msgstr "Thêm ít nhất một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "All responsibilities"
+msgstr "Tất cả trách nhiệm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Ask someone who can set up approvals to check this."
+msgstr "Nhờ người có quyền thiết lập phê duyệt kiểm tra việc này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Check the current cover in Approval Matrix."
+msgstr "Kiểm tra người làm thay hiện tại trong Ma trận phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Check the dates and notes for this responsibility."
+msgstr "Kiểm tra ngày và ghi chú của trách nhiệm này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose a responsibility and an area from the list."
+msgstr "Chọn trách nhiệm và phạm vi trong danh sách."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose at least one person for this group."
+msgstr "Chọn ít nhất một người cho nhóm này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose one holder and at most one backup."
+msgstr "Chọn một người phụ trách và tối đa một người dự phòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose one person who works in this company."
+msgstr "Chọn một người làm việc tại công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose someone else as the backup."
+msgstr "Chọn người khác làm người dự phòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose the responsibilities or select all of them."
+msgstr "Chọn từng trách nhiệm hoặc chọn tất cả."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover cannot be deleted, only ended early."
+msgstr "Không thể xóa việc làm thay, chỉ có thể kết thúc sớm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover cannot be passed on or assigned twice for the same dates."
+msgstr ""
+"Không thể chuyển việc làm thay cho người khác hoặc phân công hai lần "
+"trong cùng thời gian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover could not be checked. Nothing was changed."
+msgstr "Không thể kiểm tra việc làm thay. Chưa có thay đổi nào."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Enter both dates, for example 2027-05-01 and 2027-05-10."
+msgstr "Nhập cả hai ngày, ví dụ 2027-05-01 và 2027-05-10."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#, python-format
+msgid "Give a reason in up to %(count)s characters."
+msgstr "Nêu lý do trong tối đa %(count)s ký tự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "List each person only once."
+msgstr "Chỉ ghi tên mỗi người một lần."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "No cover arranged."
+msgstr "Chưa có người làm thay."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Nobody"
+msgstr "Chưa có ai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Part of the business"
+msgstr "Một bộ phận của công ty"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Requests already waiting can move to these people straight away."
+msgstr "Các yêu cầu đang chờ có thể chuyển ngay cho những người này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Responsibility"
+msgstr "Trách nhiệm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Someone already covers this work on those dates."
+msgstr "Đã có người làm thay công việc này vào những ngày đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Someone providing cover cannot pass it on during the same dates."
+msgstr ""
+"Người đang làm thay không thể chuyển việc cho người khác trong cùng thời gian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "The appointment could not be checked. Nothing was changed."
+msgstr "Không thể kiểm tra việc phân công. Chưa có thay đổi nào."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Use one row for each responsibility in the same area."
+msgstr "Mỗi trách nhiệm trong cùng phạm vi chỉ dùng một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#, python-format
+msgid ""
+"The same person holds both roles. Put a different person in one of them. "
+"Open %(question)s."
+msgstr ""
+"Cả hai vai trò đều do một người đảm nhiệm. Hãy chọn người khác cho một trong"
+" hai vai trò. Mở %(question)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "This kind of request is not switched on here."
+msgstr "Loại yêu cầu này chưa được bật ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid ""
+"Someone changed this responsibility after you saved it. Check it in Approval"
+" Matrix."
+msgstr ""
+"Ai đó đã thay đổi trách nhiệm này sau khi bạn lưu. Hãy kiểm tra trong Ma "
+"trận phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid ""
+"The previous holder or backup is no longer available. Choose someone in "
+"Approval Matrix."
+msgstr ""
+"Người phụ trách hoặc người dự phòng trước đây không còn khả dụng. Hãy chọn "
+"người khác trong Ma trận phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover must end today or later."
+msgstr "Ngày kết thúc thay thế phải là hôm nay hoặc sau hôm nay."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#, python-format
+msgid "Needed for %(requests)s"
+msgstr "Cần cho %(requests)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid ""
+"You cannot undo this change here because a previous holder or backup is "
+"unavailable."
+msgstr ""
+"Bạn không thể hoàn tác thay đổi này tại đây vì người phụ trách hoặc người dự"
+" phòng trước đây không còn khả dụng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"Requests of this kind can be in more than one currency, so a single limit "
+"cannot be used."
+msgstr ""
+"Các yêu cầu loại này có thể dùng nhiều loại tiền tệ nên không thể áp dụng "
+"một hạn mức chung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "The currency has changed. Check the limit again."
+msgstr "Đơn vị tiền tệ đã thay đổi. Hãy kiểm tra lại hạn mức."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Unavailable person"
+msgstr "Người không còn khả dụng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Platform support"
+msgstr "Bộ phận hỗ trợ nền tảng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid ""
+"You cannot undo this change here because Approval Matrix cannot restore the "
+"group’s old backup."
+msgstr ""
+"Bạn không thể hoàn tác thay đổi này tại đây vì Ma trận phê duyệt không thể "
+"khôi phục người dự phòng cũ của nhóm."

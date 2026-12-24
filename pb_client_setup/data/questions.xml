@@ -1239,29 +1239,30 @@ Reminder days</field>
     <field name="bank_key">AR-03</field>
     <field name="sequence">229</field>
     <field name="name">Who holds each approval role and who is their backup?</field>
-    <field name="example">The site manager approves overtime. The deputy site manager covers while the manager is away.</field>
-    <field name="detail">Name the person or role that normally decides, their backup and which team or company they cover.</field>
+    <field name="example">The finance manager approves payments. The deputy is the backup. Either of the two HR leads can approve HR requests.</field>
+    <field name="detail">Enter the holder first, then the backup if there is one. Separate names with commas. For a group, list everyone who can approve. Groups have no backup.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Company
 Scope
 Role
-Holder and cover</field>
-    <field name="adapter_key">ar_03</field>
+Holder, backup or group members (separate names with commas)</field>
+    <field name="adapter_key">approval_holders</field>
   </record>
   <record id="q_ar_04" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AR-04</field>
     <field name="sequence">230</field>
     <field name="name">Who may stand in, and for which dates and decisions?</field>
-    <field name="example">From 5 to 12 May, the assistant manager may approve leave for the workshop team only.</field>
-    <field name="detail">Give the start and end dates, the person standing in and which requests they may decide during that time.</field>
+    <field name="example">The finance manager is on leave from 5 to 12 May. The deputy will approve payments during those dates.</field>
+    <field name="detail">Say who is away, who will cover, which decisions they can make, the dates and the reason. Cover cannot be passed on.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Person giving cover
-Person taking over
-Which decisions
+    <field name="answer_hint">Person away
+Person providing cover
+Responsibilities
 Start date
-End date</field>
-    <field name="adapter_key">ar_04</field>
+End date
+Reason</field>
+    <field name="adapter_key">approval_cover</field>
   </record>
   <record id="q_ar_05" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
@@ -1818,6 +1819,22 @@ Scope and order</field>
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
   </record>
+  <!-- Load the successor before linking the historical recruiter question. -->
+  <record id="q_hi_01" model="pb.cs.question">
+    <field name="area_id" ref="area_hire" />
+    <field name="bank_key">HI-01</field>
+    <field name="sequence">156</field>
+    <field name="name">Who looks after hiring and who covers the recruiter in each country?</field>
+    <field name="example">Our Singapore recruiter handles new roles there. The regional hiring lead covers when that recruiter is away.</field>
+    <field name="detail">Name the person responsible for hiring in each country and who can take over their work.</field>
+    <field name="answer_hint">Country
+Recruiter
+Lead
+Stand-in
+Dates</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">hi_01</field>
+  </record>
   <record id="q_ap_20" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-20</field>
@@ -1828,7 +1845,8 @@ Scope and order</field>
     <field name="shape">path</field>
     <field name="process_key">hiring_cover</field>
     <field name="applies_to_id" ref="area_hire" />
-    <field name="adapter_key">recruiter_cover</field>
+    <field name="adapter_key" eval="False" />
+    <field name="retired_into" ref="q_hi_01" />
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ap_22" model="pb.cs.question">

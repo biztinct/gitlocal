@@ -794,6 +794,21 @@ class TestGuidedClient(HttpCase):
             ('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)]))
         self.assertEqual(leave.get_kind(kind)['max_balance'], 0)
 
+    def test_retired_recruiter_cover_has_no_copy_leave_button(self):
+        retired = self.env.ref('pb_client_setup.q_ap_20')
+        self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=retired.id,
+            state='answered', value={'rows': [dict(kind='manager')]}))
+        generic = self.env.ref('pb_client_setup.q_ap_17')
+        self.q = (generic if generic in self.plan._question_scope(self.contact)
+                  else self.env.ref('pb_client_setup.q_wf_01'))
+        self.open_question()
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        history = doc.xpath('//nav//*[@class="cs-later"]')
+        self.assertTrue(any(retired.name in entry.text_content() and retired.retired_into.name in entry.text_content()
+                            for entry in history))
+        self.assertFalse(doc.xpath('//button[contains(., "Use the time off steps")] | //*[@value="copy_leave"]'))
+        self.assertEqual(self.url_open('/client-setup/answers?question=%s' % retired.id).status_code, 403)
+
     def test_leave_later_and_retired_answer_read_only(self):
         if 'pb.leave.setup' not in self.env:
             self.skipTest('Leave set-up is optional.')

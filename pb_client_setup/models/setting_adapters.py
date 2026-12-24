@@ -3,7 +3,39 @@ from copy import deepcopy
 from datetime import date
 import math
 
+from odoo import SUPERUSER_ID
 from odoo.exceptions import UserError
+
+
+def _support_logins(env):
+    if 'pb.approval.matrix' in env:
+        from odoo.addons.pb_approval_config.models.setup_rails import recovery_logins
+        return recovery_logins(env)
+    # Hiring and Access also work without Approval Matrix installed.
+    from odoo.addons.biz_access.models.access_common import RECOVERY_LOGIN_DEFAULT, recovery_login
+    extra = env['ir.config_parameter'].sudo().get_param('pb_tenants.break_glass_login')
+    return {RECOVERY_LOGIN_DEFAULT, recovery_login(env), (extra or '').strip().lower()}
+
+
+def approval_staff(env, company, domain):
+    """Shared eligibility for approval and hiring choices, even in a sudo plan."""
+    users = env['res.users'].search([
+        ('id', '!=', SUPERUSER_ID), ('company_ids', 'in', company.ids),
+        ('active', '=', True), ('share', '=', False), *domain])
+    if users:
+        hidden = _support_logins(env)
+        users = users.filtered(lambda u: (u.sudo().login or '').strip().lower() not in hidden)
+    return users
+
+
+def approval_name(env, company, uid):
+    user = env['res.users'].sudo().browse(uid).exists()
+    if user and company in user.company_ids:
+        if uid == SUPERUSER_ID or (user.login or '').strip().lower() in _support_logins(env):
+            return env._('Platform support')
+        if user.active and not user.share:
+            return user.name
+    return env._('Unavailable person')
 
 
 class SettingAdapter:
@@ -141,8 +173,7 @@ class Access(SettingAdapter):
     def apply(self, payload):
         row = payload['rows'][0]
         self.company_matches(row.get('2'))
-        users = self.env['res.users'].search([('company_ids', 'in', self.env.company.ids),
-            ('share', '=', False), ('name', '=', row.get('0', '').strip())], limit=2)
+        users = approval_staff(self.env, self.env.company, [('name', '=', row.get('0', '').strip())])
         roles = self.env['pb.role.profile'].search([('name', '=', row.get('1', '').strip())], limit=2)
         if len(users) != 1 or users == self.env.user or users.company_ids != self.env.company or len(roles) != 1:
             raise UserError(self.env._('Choose one role and another staff member who works only for this company.'))
@@ -529,8 +560,7 @@ class Approval(SettingAdapter):
             return {'mode': 'manager' if kind == 'manager' else 'skip'}
         name = row.get('name', '').strip()
         if kind == 'person':
-            users = self.env['res.users'].search([('company_ids', 'in', self.env.company.ids),
-                ('share', '=', False), ('name', '=', name)], limit=2)
+            users = approval_staff(self.env, self.env.company, [('name', '=', name)])
             if len(users) != 1:
                 raise UserError(self.env._('Choose one staff member by their full name.'))
             return {'mode': 'people', 'user_ids': users.ids, 'all': False}
@@ -600,44 +630,6 @@ class Approval(SettingAdapter):
         return [workflow.id, draft['version_id']]
 
 
-class ApprovalPeople(Approval):
-    def preview(self, payload):
-        return SettingAdapter.preview(self, payload)
-
-    def _save(self, payload):
-        matrix = self.env['pb.approval.matrix']
-        ids = []
-        for row in payload['rows']:
-            name = row.get('2', '').strip()
-            role = self.env['biz.approval.role'].search([('name', '=', name)], limit=2)
-            if len(role) != 1 or role.is_pool:
-                raise UserError(self.env._('Check the responsibility name in Approvals.'))
-
-            def staff(label):
-                return self._who({'kind': 'person', 'name': label})['user_ids'][0]
-
-            if self.key == 'AR-03':
-                self.company_matches(row.get('0'))
-                self.company_matches(row.get('1'))
-                people = [part.strip() for part in row.get('3', '').split(',')]
-                if len(people) > 2:
-                    raise UserError(self.env._('Enter the holder and optional backup separated by a comma.'))
-                result = matrix.set_responsibility(self.env.company.id, role.key, '', staff(people[0]),
-                    backup_user_id=staff(people[1]) if len(people) == 2 else None)
-            else:
-                first = date.fromisoformat(row.get('3', ''))
-                last = date.fromisoformat(row.get('4', ''))
-                if last < first:
-                    raise UserError(self.env._('The end date must be on or after the start date.'))
-                result = matrix.set_delegation({
-                    'company_id': self.env.company.id,
-                    'principal_user_id': staff(row.get('0', '')), 'delegate_user_id': staff(row.get('1', '')),
-                    'role_ids': role.ids, 'date_from': first.isoformat(), 'date_to': last.isoformat(),
-                    'reason': self.env._('Reviewed during client set-up')})
-            ids.append(result['id'])
-        return ids
-
-
 class Reviewed(SettingAdapter):
     """Require a person even for a complete answer. Never infer missing values."""
     review = True
@@ -663,9 +655,7 @@ class Reviewed(SettingAdapter):
         raise UserError(self.env._('Enter Yes or No.'))
 
     def staff(self, name):
-        users = self.env['res.users'].search([
-            ('company_ids', 'in', self.env.company.ids), ('share', '=', False), ('active', '=', True),
-            '|', ('name', '=', name), ('login', '=', name)], limit=2)
+        users = approval_staff(self.env, self.env.company, ['|', ('name', '=', name), ('login', '=', name)])
         if not name or len(users) != 1:
             raise UserError(self.env._('Enter the work login of one staff member in this company.'))
         return users.id
@@ -876,7 +866,6 @@ ADAPTERS = {
     'AT-02': DatedAttendance, 'AT-04': DatedAttendance,
     'WF-06': ShiftPolicy, 'WF-09': ShiftPolicy, 'WF-10': ShiftPolicy, 'WF-11': ShiftPolicy,
     'WF-04': People, 'WF-08': People, 'WF-30': WorkforceMenu,
-    'AR-03': ApprovalPeople, 'AR-04': ApprovalPeople,
     'CO-01': Company, 'CO-02': Company, 'CO-03': Company, 'CO-04': Company,
     'WS-19': Access, 'CO-05': Section, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
     'WF-02': Weeks, 'WF-05': Holidays,
@@ -889,8 +878,6 @@ def adapter_for(env, question):
     pack = pack_for(env, question)
     if pack:
         return pack
-    # Recruiter cover belongs to Hiring. Never fall back to rewriting a
-    # company route while its separate question is waiting for that pack.
     adapter = ADAPTERS.get(question.bank_key)
     if question.bank_key in MORE:
         model, adapter = MORE[question.bank_key]

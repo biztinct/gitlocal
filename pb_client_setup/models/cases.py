@@ -5,6 +5,7 @@ from math import ceil
 from odoo import models
 from odoo.tools import format_date
 
+from .setting_adapters import approval_name
 from .approval_route import display_number, example_context, limit_facts, limit_samples
 
 
@@ -180,7 +181,7 @@ class Cases(models.Model):
                 rows.append(self._gap(key, q.name))
                 continue
             engine = self.env['biz.approval.engine']
-            facts = limit_facts(self.env, engine._capabilities_of(workflow.process_id), self.company_id)
+            facts = limit_facts(self.env, engine._capabilities_of(workflow.process_id), self.company_id, q.process_key)
             # A guided route has at most one conditional step. Older routes
             # may have several thresholds on the same fact.
             conditions = [step['condition'] for step in version.definition.get('steps', [])
@@ -197,12 +198,18 @@ class Cases(models.Model):
                 delta = self.company_id.currency_id.rounding if spec['unit'] == self.company_id.currency_id.name else 1
                 values.add(threshold)
                 values.update(limit_samples(threshold, delta))
-            for i in range(extra):
-                values.add(limit_samples(max(values), 1)[1])
+            if spec:
+                for i in range(extra):
+                    values.add(limit_samples(max(values), 1)[1])
+            # A stored title can be the name of a former or support account.
+            named = {step['key']: ' + '.join(approval_name(self.env, self.company_id, uid)
+                                             for uid in step['who'].get('user_ids', []))
+                     for step in version.definition['steps'] if step.get('who', {}).get('mode') == 'people'}
             for number in sorted(values_override or values):
-                ctx = example_context(self.company_id, q.process_key, fact, number)
+                ctx = example_context(self.company_id, q.process_key, fact, number, spec and spec['unit'])
                 preview = engine.preview(version.id, ctx)
-                names = [s['title'] for s in preview['steps'] if s['included'] and s['kind'] == 'approve']
+                names = [named.get(s['key'], s['title']) for s in preview['steps']
+                         if s['included'] and s['kind'] == 'approve']
                 result = ' → '.join(names) or self.env._('No approval step applies.')
                 if preview['level'] == 'block':
                     result += ' ' + self.env._('Check who can approve this request.')

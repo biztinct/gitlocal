@@ -138,14 +138,46 @@ class Review(models.Model):
         return {'action': action, 'label': label, 'context': context}
 
     @api.model
+    def _unavailable_approval_answers(self, plan):
+        """Only the administrator review can see these. Keep normal plan counts unchanged."""
+        answers = plan.env['pb.cs.answer']
+        if not self.env.user.has_group('base.group_system'):
+            return answers, answers
+        answers = answers.search([
+            ('plan_id', '=', plan.id), ('question_id.process_key', '!=', False),
+            ('question_id.retired_into', '=', False), ('question_id.hidden_from_client', '=', False)])
+        inactive = answers.question_id._unavailable_paths()
+        history = answers.filtered(lambda a: a.question_id in inactive)
+        if not history:
+            return history, history
+        published = plan.env['pb.cs.requirement'].search([
+            ('answer_id', 'in', history.ids), ('decision', '=', 'updated')])
+        # Keep can expose a previous publication under the normal revision
+        # guards. Other earlier revisions must never gain a new Undo.
+        saved = published.filtered(lambda r: (
+            r.answer_id.state == 'answered'
+            and (r.before or {}).get('value') is not None
+            and (r.revision == r.answer_id.revision or (r.answer_id.value or {}).get('mode') == 'keep')
+        )).answer_id
+        return saved, history - saved
+
+    @api.model
     def _review_lines(self, plan, *, record_matches=True):
         if not plan:
             return [], []
-        rows, skipped = self._form_lines(plan, plan._question_scope(plan.main_contact_id), include_undo=True)
+        disconnected, _history = self._unavailable_approval_answers(plan)
+        questions = plan._question_scope(plan.main_contact_id) | disconnected.question_id
+        rows, skipped = self._form_lines(plan, questions, include_undo=True)
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected'):
                 self._pack_review(row, answer, requirement, adapter)
+                if answer in disconnected:
+                    # Block new saves and examples. Undo has its own checks
+                    # against the two snapshots, binding and published version.
+                    # The client question is outside scope, so it has no working link.
+                    row.update(question=False, blocked=self.env._('This kind of request is not switched on here.'))
+                    continue
                 # A live blocker is the current state, not a failed attempt.
                 # Clear the old attempt on an administrator's normal review;
                 # read-only examples must never write to the decision history.
@@ -427,6 +459,15 @@ class Review(models.Model):
         # Reuse the read-only notices. History never enters the actionable
         # rows, their counters, the review token or a batch selection.
         items = []
+        _saved, history = self._unavailable_approval_answers(plan)
+        for answer in history:
+            q = answer.question_id
+            if not (answer.value or answer.clarification or answer.file_ids):
+                continue
+            reason = self.env._('This kind of request is not switched on here.')
+            details = [answer._explanation(), *answer.file_ids.mapped('name')]
+            items.append(dict(id=q.id, name=q.name, link=False,
+                              reason=' · '.join(filter(None, [reason, *details]))))
         for answer in plan.env['pb.cs.answer'].search([
                 ('plan_id', '=', plan.id), '|', ('question_id.retired_into', '!=', False),
                 ('question_id.hidden_from_client', '=', True)]):

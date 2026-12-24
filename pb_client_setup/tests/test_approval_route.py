@@ -9,7 +9,8 @@ from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
-from ..models.approval_route import ApprovalRoute
+from ..models import approval_currency
+from ..models.approval_route import ApprovalRoute, limit_facts
 
 
 def steps(*who, **extra):
@@ -361,6 +362,55 @@ class TestApprovalRoute(TransactionCase):
         self.assertIsInstance(remote._pack(), ApprovalRoute)
         self.assertEqual(self.service.env.ref('pb_client_setup.q_ap_27')._pack().name, 'leave_approval')
 
+    def test_disconnected_answer_remains_in_read_only_history(self):
+        answer = self.confirm(steps('manager'))
+        self.pack.process.model_name = False
+        self.assertNotIn(self.question, self.plan._question_scope(False))
+        review = self.service.review_settings()
+        self.assertFalse(review['rows'])
+        notice, = [item for item in review['later'] if item['id'] == self.question.id]
+        self.assertIn('This kind of request is not switched on here.', notice['reason'])
+        self.assertIn('Their manager', notice['reason'])
+        self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)]))
+
+    def test_disconnected_saved_limit_remains_visible_and_undoable(self):
+        value = steps('manager', limit=dict(fact='amount', value=500, step=dict(who='manager2')))
+        answer = self.confirm(value)
+        self.assertTrue(self.change()['can_undo'])
+        self.pack.process.model_name = False
+        self.assertNotIn(self.question, self.plan._question_scope(False))
+        self.assertNotIn('AP-17', self.plan._check_inputs(self.question.area_id)[1])
+        with self.assertRaises(AccessError):
+            self.service._answer_for(self.question.id)
+        review = self.service.review_settings()
+        row, = review['rows']
+        self.assertEqual(row['blocked'], 'This kind of request is not switched on here.')
+        self.assertFalse(row['question'])
+        self.assertTrue(row['can_undo'], row)
+        self.assertIn('500', str(row['read_back']))
+        with self.assertRaises(UserError):
+            self.service.change_review(review['token'], 'apply', answer.id)
+        ticks = [item['code'] for item in row['confirmations']]
+        self.assertIn('coverage_not_run', ticks)
+        with self.assertRaises(UserError):
+            self.service.change_review(review['token'], 'undo', answer.id, {'confirm': []})
+        self.assertFalse(self.workflow.draft_version_id)
+        result = self.service.change_review(review['token'], 'undo', answer.id, {'confirm': ticks})
+        self.assertEqual(self.workflow.published_version_id.definition, self.initial['definition'])
+        self.assertIn(self.question.id, [notice['id'] for notice in result['later']])
+        self.assertFalse(result['rows'])
+
+    def test_unconnected_keep_still_checks_snapshot_before_undo(self):
+        answer = self.confirm(steps('manager'))
+        self.assertTrue(self.change()['can_undo'])
+        self.service._save_answer(self.question.id, answer.revision, 'confirm', dict(mode='keep'))
+        self.pack.process.covered_by_key = 'leave'
+        self.assertTrue(self.review()['can_undo'])
+        self.binding.write(dict(note='Changed in settings'))
+        self.assertFalse(self.review()['can_undo'])
+        with self.assertRaises(UserError):
+            self.change('undo')
+
     def test_history_survives_migration_and_legacy_paths_need_confirmation(self):
         old = {'rows': [{'kind': 'manager'}]}
         answers = self.env['pb.cs.answer']
@@ -418,10 +468,113 @@ class TestApprovalRoute(TransactionCase):
             self.assertIn('5 hours', english['rows'][-2]['detail'])
             self.assertIn('5 giờ', vietnamese['rows'][-2]['detail'])
 
+    def test_mixed_currency_blocks_only_money_and_rechecks_at_save(self):
+        # The generic adapter exercises the real client and review actions
+        # even on a database without the payroll or travel apps.
+        value = steps('manager', limit=dict(fact='amount', value=500, step=dict(who='manager2')))
+        answer = self.confirm(value)
+        ready = self.service.review_settings()
+        other = self.env.ref('base.SGD') if self.company.currency_id != self.env.ref('base.SGD') else self.env.ref('base.USD')
+        with patch.object(approval_currency, '_currencies', return_value=self.company.currency_id | other):
+            warning = 'Requests of this kind can be in more than one currency, so a single limit cannot be used.'
+            options = self.pack.choices(self.company)
+            self.assertEqual(options['currency_warning'], warning)
+            self.assertNotIn('amount', options['facts'])
+            self.assertIn(warning, self.pack.steps(value)[0]['hint'])
+            self.assertTrue(self.pack.client_request_option())
+            with self.assertRaisesRegex(UserError, 'more than one currency'):
+                self.pack.clean(value)
+            with self.assertRaisesRegex(UserError, 'more than one currency'):
+                self.pack.apply(value, self.company)
+            self.assertEqual(self.pack.blocked(self.company, value), warning)
+            self.assertIn(warning, self.review()['blocked'])
+            with self.assertRaises(UserError):
+                self.service.change_review(ready['token'], 'apply', answer.id)
+            with self.assertRaises(UserError):
+                self.change()
+            self.assertFalse(self.workflow.draft_version_id)
+            self.assertEqual(self.pack.current(self.company), self.initial)
+            self.assertEqual(self.pack.clean(steps('manager')), steps('manager'))
+            words = 'Please use a separate limit for each currency.'
+            self.service._change_pack_answer(self.question.id, answer.revision, 'pack_request', dict(words=words))
+            wish = self.env['pb.cs.line'].search([('plan_id', '=', self.plan.id),
+                                                  ('from_question_id', '=', self.question.id)])
+            self.assertEqual((wish.kind, wish.quote), ('todo', words))
+            self.assertEqual(self.pack.current(self.company), self.initial)
+            for process, fact in [('trip', 'advance'), ('hiring_offer', 'annual_total'),
+                                  ('jobchange', 'new_wage'), ('scaleraise', 'monthly_cost'),
+                                  ('bankfile', 'control_total'), ('newhire', 'wage')]:
+                specs = {key: dict(label='Example', type='decimal') for key in (fact, 'hours', 'pct')}
+                options = limit_facts(self.service.env, dict(facts=specs), self.company, process)
+                self.assertEqual(set(options), {'hours', 'pct'})
+
+    def test_payroll_amounts_follow_this_company_schemes(self):
+        if 'hr.formula.config' not in self.env:
+            self.skipTest('Pay schemes are optional.')
+        configs = self.env['hr.formula.config']
+        self.company.currency_id = self.env.ref('base.VND')
+        sg = configs.create(dict(name='Sample Singapore', code='CSROUTESG', company_id=self.company.id,
+                                 country_code='SG', state='active'))
+        self.assertEqual(sg.currency_id.name, 'SGD')
+        other = self.env['res.company'].create(dict(name='Other scheme owner'))
+        configs.create(dict(name='Other employer', code='CSROUTEOTHER', company_id=other.id,
+                            country_code='VN', state='active'))
+        payrun = self.service.env.ref('pb_client_setup.q_ap_41')._pack()
+        facts = dict(net_total=dict(type='decimal', label='Net'), payslip_count=dict(type='int', label='Slips'))
+        for key in ('payrun', 'fundpay', 'backpay', 'bankfile', 'release'):
+            self.assertEqual(approval_currency.money_unit(self.service.env, self.company, key), 'SGD', key)
+        self.assertEqual(approval_currency.money_unit(self.service.env, self.company, 'loads'), 'VND')
+        with patch.object(type(payrun.engine), '_capabilities_of', return_value=dict(facts=facts)):
+            a, b, c = [dict(who='person', person=self.person('scheme-' + suffix).id) for suffix in 'abc']
+            value = steps(a, b, limit=dict(fact='net_total', value=500, step=c))
+            checked = payrun.clean(value)
+            self.assertEqual(checked['limit']['currency'], 'SGD')
+            self.assertIn('500 SGD', payrun.preview(checked) if payrun.process.connected else str(payrun.lines(checked, self.company)))
+            configs.create(dict(name='Sample Vietnam', code='CSROUTEVN', company_id=self.company.id,
+                                country_code='VN', state='active'))
+            self.assertEqual(set(payrun.choices(self.company)['facts']), {'payslip_count'})
+            with self.assertRaisesRegex(UserError, 'more than one currency'):
+                payrun.clean(checked)
+            with self.assertRaisesRegex(UserError, 'more than one currency'):
+                payrun.apply(checked, self.company)
+            sg.active = False
+            with self.assertRaisesRegex(UserError, 'currency has changed'):
+                payrun.clean(checked)
+
+    def test_same_person_in_one_area_cannot_borrow_another_areas_pool(self):
+        self.pack.process.write(dict(bulk_ok=False, money=True))
+        first, second = self.person('area-one'), self.person('area-two')
+        matrix = self.service.env['pb.approval.matrix']
+        matrix.set_responsibility(self.company.id, 'finance', '', first.id)
+        for number, user in [(1, first), (2, second)]:
+            matrix.set_responsibility(self.company.id, 'hr_lead', 'division:%s' % number, user.id)
+        old = deepcopy(self.initial['definition'])
+        old['steps'][0]['who'] = dict(mode='role', role='hr_lead', scope='area')
+        self.publish(old)
+        value = steps(dict(who='role', role='hr_lead'), dict(who='role', role='finance'))
+        self.confirm(value)
+        self.assertIn('same person', self.review()['blocked'])
+        with self.assertRaises(UserError):
+            self.change()
+        matrix.set_responsibility(self.company.id, 'hr_lead', 'division:1', first.id,
+                                  pool_user_ids=[first.id, second.id])
+        self.assertFalse(self.review()['blocked'])
+
+    def test_more_cases_without_a_numeric_fact_does_not_repeat_a_route(self):
+        self.confirm(steps('manager'))
+        self.assertTrue(self.change()['can_undo'])
+        saved = self.plan._check_inputs(self.question.area_id)[1]
+        capabilities = dict(self.pack.engine._capabilities_of(self.pack.process), facts={})
+        with patch.object(type(self.service.env[self.pack.process.model_name]), '_approval_capabilities',
+                          return_value=capabilities):
+            once = self.plan._cases_approvals(saved, 0)
+            self.assertEqual(len(once), 1)
+            self.assertEqual(once, self.plan._cases_approvals(saved, 4))
+
     def test_large_and_zero_limits_in_examples_and_signed_cases(self):
         currency = self.company.currency_id.name
         old = {'rows': [dict(kind='manager'), dict(kind='manager2'),
-                        dict(kind='amount', amount='5000000', currency=currency)]}
+                        dict(kind='amount', amount='5000000', currency=self.company.currency_id.name)]}
         value = self.pack.from_answer(old)
         self.assertIn('5,000,000 ' + currency, self.pack.preview(old))
         example = self.pack.example(value, self.company, {})
@@ -464,7 +617,24 @@ class TestApprovalRoute(TransactionCase):
             with self.assertRaisesRegex(UserError, 'second person'):
                 pack.clean(steps(dict(who='person', person=person.id)))
 
-    def test_money_cannot_count_one_person_under_multiple_names_or_roles(self):
+    def test_money_counts_the_deciders_as_answered_without_reading_holders(self):
+        self.pack.process.write(dict(bulk_ok=False, money=True))
+        first = self.person('finance-first', 'Sample first reviewer')
+        second = self.person('finance-second', 'Sample second reviewer')
+        finance = dict(who='role', role='finance')
+        approver = dict(who='role', role='approver')
+        named = dict(who='person', person=first.id)
+        with patch.object(ApprovalRoute, '_holders', side_effect=AssertionError('No holder lookups in clean')):
+            for value in [steps(finance, finance), steps(named, named),
+                          steps(named, dict(who='person', person=first.name)),
+                          steps(dict(who='person', person='Unknown'), dict(who='person', person='unknown'))]:
+                with self.assertRaises(UserError):
+                    self.pack.clean(value)
+            for value in [steps(finance, approver), steps(finance, named), steps('manager', named),
+                          steps('manager', 'manager2'), steps(named, dict(who='person', person=second.id))]:
+                self.assertEqual(self.pack.clean(value), value)
+
+    def test_money_holder_changes_block_only_the_save(self):
         self.pack.process.write(dict(bulk_ok=False, money=True))
         first = self.person('sample-finance', 'Sample finance reviewer')
         second = self.person('sample-other', 'Sample second reviewer')
@@ -472,23 +642,43 @@ class TestApprovalRoute(TransactionCase):
         for key in ('finance', 'approver'):
             matrix.set_responsibility(self.company.id, key, '', first.id)
         finance = dict(who='role', role='finance')
-        named = dict(who='person', person=first.id)
-        for value in [steps(finance, finance), steps(named, named), steps(finance, named),
-                      steps(finance, dict(who='role', role='approver'), finance),
-                      steps(named, dict(who='person', person=first.name))]:
-            with self.assertRaises(UserError):
-                self.pack.clean(value)
-        value = steps(finance, dict(who='person', person=second.id))
-        self.assertEqual(self.pack.clean(value), value)
-        self.confirm(value)
-        matrix.set_responsibility(self.company.id, 'finance', '', second.id)
-        self.assertTrue(self.review()['blocked'])
+        value = steps(finance, dict(who='role', role='approver'))
+        answer = self.confirm(value)
+        message = 'The same person holds both roles. Put a different person in one of them.'
+        self.assertIn(message, self.review()['blocked'])
+        self.assertIn(self.service.env.ref('pb_client_setup.q_ar_03').name, self.review()['blocked'])
+        with self.assertRaises(UserError):
+            self.change()
         self.assertEqual(self.initial, self.pack.current(self.company))
+        self.assertIn(message, self.pack.blocked(self.company, steps(finance, dict(who='person', person=first.id))))
+        matrix.set_responsibility(self.company.id, 'approver', '', second.id)
+        self.assertFalse(self.review()['blocked'])
+        matrix.set_responsibility(self.company.id, 'finance', '', second.id)
+        self.assertTrue(self.plan._pack_confirmed(answer, self.pack))
+        self.assertIn(message, self.review()['blocked'])
+        self.assertEqual(answer.value, value)
+        matrix.set_responsibility(self.company.id, 'finance', '', first.id)
+        self.assertTrue(self.change()['can_undo'])
+
+    def test_money_pool_with_second_eligible_member(self):
+        self.pack.process.write(dict(bulk_ok=False, money=True))
+        first = self.person('pool-one')
+        second = self.person('pool-two')
+        matrix = self.service.env['pb.approval.matrix']
+        matrix.set_responsibility(self.company.id, 'finance', '', first.id)
+        matrix.set_responsibility(self.company.id, 'hr_lead', '', first.id,
+                                  pool_user_ids=[first.id, second.id])
+        value = steps(dict(who='role', role='hr_lead'), dict(who='role', role='finance'))
+        self.confirm(value)
+        self.assertFalse(self.review()['blocked'])
+        matrix.set_responsibility(self.company.id, 'hr_lead', '', first.id, pool_user_ids=[first.id])
+        self.assertIn('same person', self.review()['blocked'])
 
     def test_replacement_warning_compares_special_decisions(self):
         regular = self.pack._definition(steps('manager'), self.initial['definition'])
         who = dict(mode='manager')
         for label, change in [
+                ('optional manager', dict(kind='review', who=dict(mode='manager', missing_manager='next'))),
                 ('condition', dict(condition=dict(fact='amount', op='gt', value=5))),
                 ('tier', dict(min_amount=25)),
                 ('tell', dict(kind='notify', who=dict(mode='preparer'))),
@@ -510,6 +700,19 @@ class TestApprovalRoute(TransactionCase):
         self.assertFalse(self.pack._loses_steps(review, regular))
         self.publish(review)
         self.assertNotIn('replace', [w['code'] for w in self.pack.confirmation(steps('manager'), self.company)])
+
+    def test_replacing_optional_manager_needs_the_tick(self):
+        value = steps('manager', dict(who='role', role='approver'))
+        self.service.env['pb.approval.matrix'].set_responsibility(
+            self.company.id, 'approver', '', self.person('manager-fallback').id)
+        definition = self.pack._definition(value, self.initial['definition'])
+        definition['steps'][0].update(kind='review', who=dict(mode='manager', missing_manager='next'))
+        self.publish(definition)
+        self.confirm(value)
+        self.assertIn('replace', [item['code'] for item in self.review()['confirmations']])
+        self.assertTrue(self.change(omit='replace')['issue'])
+        self.assertEqual(self.workflow.published_version_id.definition['steps'][0]['who']['missing_manager'], 'next')
+        self.assertTrue(self.change()['can_undo'])
 
     def test_keep_preserves_previous_undo_and_shows_a_real_check(self):
         answer = self.confirm(steps('manager'))
@@ -602,17 +805,42 @@ class TestApprovalRoute(TransactionCase):
 
     def test_reader_does_not_send_current_or_typed_approvers(self):
         user = self.person('private-example', 'Marigold')
+        holder = self.person('private-holder', 'Linh')
+        self.service.env['pb.approval.matrix'].set_responsibility(self.company.id, 'hr_lead', '', holder.id)
         self.publish(self.pack._definition(steps(dict(who='person', person=user.id)), self.initial['definition']))
         self.assertIn('Marigold', self.pack.choices(self.company)['current'])
         value = steps(dict(who='person', person='Saffron'))
         with patch.object(type(self.plan), '_connection', return_value=True), patch.object(
                 type(self.plan), '_request_reading', return_value=None) as request:
-            self.plan._read_pack_words(self.question, self.pack, value, 'Ask Marigold and Saffron first.')
+            self.plan._read_pack_words(self.question, self.pack, value, 'ask Marigold, Saffron and Linh first.')
         body = json.loads(request.call_args.args[-1][-1]['content'])
         self.assertNotIn('Marigold', str(body))
         self.assertNotIn('Saffron', str(body))
+        self.assertNotIn('Linh', str(body))
+        self.assertEqual(body['allowed']['who']['manager'], 'Their manager')
+        self.assertEqual(body['allowed']['who']['person'], 'A named person')
         self.assertIn('[person-', body['sources']['words'])
         self.assertNotIn('current', body['allowed'])
+
+    def test_reader_accepts_steps_and_limit_separately_with_evidence(self):
+        def read(value, words, parts):
+            reply = json.dumps({'requirements': [dict(source='words', quote=words, statement=words,
+                topic='approvals', target=self.question.bank_key, kind='draft', payload=parts)]})
+            with patch.object(type(self.plan), '_connection', return_value=True), patch.object(
+                    type(self.plan), '_reading_model', return_value='example'), patch.object(
+                    type(self.plan), '_request_reading', return_value=reply):
+                return self.plan._read_pack_words(self.question, self.pack, value, words, focus=next(iter(parts)))
+
+        value, ok = read(dict(mode='steps'), 'their manager approves', dict(steps=[dict(who='manager')]))
+        self.assertTrue(ok)
+        self.assertEqual(value, steps('manager'))
+        limit = dict(fact='amount', value=500, step=dict(who='manager2'))
+        words = "their manager's manager checks amounts over 500"
+        result, ok = read(value, words, dict(limit=limit))
+        self.assertTrue(ok)
+        self.assertEqual(result, steps('manager', limit=limit))
+        self.assertEqual(read(value, words, dict(limit=dict(limit, value=900))), (value, False))
+        self.assertEqual(self.pack.current(self.company), self.initial)
 
     def test_assigned_analyst_sees_holder_problem(self):
         analyst = self.person('sample-analyst')

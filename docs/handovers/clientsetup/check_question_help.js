@@ -8,7 +8,7 @@ async function checkQuestionHelp() {
     if (examples) {
         const details = document.querySelector("#details");
         const rows = [...document.querySelectorAll("article")];
-        const history = ["AR-01", "AR-02", "AP-06", "AP-10", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"];
+        const history = ["AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"];
         check(document.getElementById("AP-66") && history.every(key => !document.getElementById(key)), "Approval questions");
         const panels = kind => [...document.querySelectorAll(`details[data-kind="${kind}"]`)];
         function count(kind) { return panels(kind).filter(item => item.open).length; }
