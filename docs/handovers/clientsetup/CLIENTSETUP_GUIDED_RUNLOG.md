@@ -92,3 +92,30 @@ Not done: signed-in browser walk on the server clone; Vietnamese and Indonesian 
 browser; "Later" items seen on screen (the demo company has kinds and approval paths); the
 country-list save was seen, its undo does not exist by design. Open for the owner: carry-forward
 limit, which days count, policy dates need new settings in Leave set-up / a leave-policy pack.
+
+## Stage 3 — Who approves what (24–25 Dec 2026)
+
+Route Fable + Codex. Owner go-ahead 24 Dec 1:44 pm ("yes start"); decisions D1–D8 in the S3 handover.
+
+| Task | Who (model, effort) | When (Sydney) | Checked by | Sent back |
+|---|---|---|---|---|
+| Facts study of AP-01…AP-65 | Claude Opus, high | 24 Dec 1:46–1:55 pm | orchestrator read | – |
+| Task 1: `approval_route` pack, connected filter, retirement, AP-35/AP-66 | Codex gpt-6.3-astra, high (session 01a2a649…) | 3:23–3:45 pm | Opus high ×2; local DB tests | 1: `_` shadowing (15 errors), 3 must-fix (limit units by request language, `%g`, undo with a missing holder) + 10; 2: money rule resolved holders in clean, answers of unconnected types vanished + 5 |
+| Task 2: `approval_holders`, `approval_cover`, AP-20 → HI-01 | same session | 5:33–5:52 pm | Opus high; local DB tests | holders answer invalidated by other answers; money limit currency (pay run etc.) + 7 |
+| Task 3: one-table client page, administrator review, translations | same session | 8:40–9:03 pm | Opus high ×2; Chrome walks ×3 (Sonnet medium) | check: own words not withdrawable, one stale line blocks the page, currency for loads/runonly/fnf, holders page unchanged submit; walk 1: 16 defects; check 2 + walk 2: person matcher, 7 small; final cover-date order |
+
+Results: local `/pb_client_setup,/biz_approval_workflow` 408 tests, 0 failed (before the final rebase);
+after rebasing onto origin/19.1 `46f7d6652` (two conflicts with main's per-route safeguards:
+`engine._validate_definition_for_publish`, `leave_path_adapter._lp_facts` — both joined by hand),
+wide run `/pb_client_setup,/biz_approval_workflow,/pb_approval_config,/pb_leave_setup` on the rebase
+onto `4407facd2`: 778 tests, 10 failed = the 8 pb_approval_config and 2 pb_leave_setup failures the base
+also has (verified on base for pb_approval_config: 8 of 199). The later rebase onto `46f7d6652` brought
+only translation commits; no local rerun after it. Chrome walk 3: all retest items fixed, save / read
+back / undo for a route, a holder and a cover, no console errors; admin review checked at 500 px, not
+390 px. Server clone 25 Dec 4:45 am at `4753fb06a`: upgrade 2 min 8 s, 0 ERROR/CRITICAL in five logs,
+versions pb_client_setup 19.0.13.2.3, pb_approval_config 19.0.1.18.5, pb_leave_setup 19.0.1.9.2,
+biz_approval_workflow 19.0.1.15.2, pb_training 19.0.1.15.4, bundles build, 79 packs load and read
+choices, 65 routes validate, 0 active crons, 0 mail servers; clone removed by hand.
+Not seen: Vietnamese/Indonesian screens in a browser; a signed-in walk on the server clone.
+Open: bulk save skips ticked rows by design; AR-05/AR-06 and WF-25 unchanged; pre-existing
+pb_approval_config test failures (8) are not ours.
