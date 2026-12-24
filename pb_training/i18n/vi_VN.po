@@ -13496,7 +13496,7 @@ msgstr "Mọi thứ đều được cập nhật và không ai cần phải theo
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 msgid "Everything you have been put on, how far through it you are, and what is left."
-msgstr "Tất cả những gì bạn đã mặc, bạn đã vượt qua được bao xa và những gì còn lại."
+msgstr "Xem các khóa học được giao, tiến độ học tập và những việc bạn còn cần hoàn thành."
 
 #. module: pb_training
 #. odoo-python
@@ -13838,7 +13838,7 @@ msgstr "Thêm thời gian · %(who)s · %(course)s"
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_team
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
 msgid "My team's training"
-msgstr "Buổi tập luyện của đội tôi"
+msgstr "Đào tạo của nhóm tôi"
 
 #. module: pb_training
 #. odoo-javascript
@@ -14062,7 +14062,7 @@ msgstr "Chưa đặt"
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 msgid "Nothing assigned to you yet"
-msgstr "Chưa có gì được giao cho bạn"
+msgstr "Bạn chưa được giao khóa học nào"
 
 #. module: pb_training
 #. odoo-python
@@ -14537,7 +14537,7 @@ msgstr "Hãy xem nó như một người học"
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 msgid "See my team's training"
-msgstr "Xem buổi tập luyện của đội tôi"
+msgstr "Xem chương trình đào tạo của nhóm tôi"
 
 #. module: pb_training
 #. odoo-python
@@ -15254,12 +15254,12 @@ msgstr "Khi ai đó không thể hoàn thành khóa học trước ngày khóa h
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 msgid "When the training team puts you on a course it appears here, with\n            its lessons, how far through you are and the test at the end. There\n            is nothing for you to sign up to and nothing to look for."
-msgstr "Khi nhóm đào tạo đưa bạn vào một khóa học, nó sẽ xuất hiện ở đây cùng với các bài học, mức độ hoàn thành của bạn và bài kiểm tra ở cuối khóa học. Không có gì để bạn đăng ký và không có gì để tìm kiếm."
+msgstr "Khi bộ phận đào tạo giao khóa học, bạn sẽ thấy các bài học, tiến độ và bài kiểm tra cuối khóa tại đây. Bạn không cần tìm hay tự đăng ký khóa học."
 
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
 msgid "When your company sets one, the figure appears here and you can\n              claim a course back against it. Ask your training team — it is\n              one number and it takes them a minute."
-msgstr "Khi công ty của bạn thiết lập một con số, con số này sẽ xuất hiện ở đây và bạn có thể yêu cầu một khóa học chống lại nó. Hãy hỏi nhóm đào tạo của bạn - đó là một con số và họ phải mất một phút."
+msgstr "Khi công ty cấp ngân sách, số tiền sẽ hiển thị ở đây và bạn có thể đề nghị hoàn học phí trong hạn mức đó. Hãy liên hệ bộ phận đào tạo để thiết lập ngân sách."
 
 #. module: pb_training
 #. odoo-javascript
@@ -15425,12 +15425,12 @@ msgstr "Người quản lý của bạn quyết định. Không có gì đuổi 
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
 msgid "Your team's training"
-msgstr "Đội của bạn đang tập luyện"
+msgstr "Hoạt động đào tạo của nhóm bạn"
 
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 msgid "Your training"
-msgstr "đào tạo của bạn"
+msgstr "Khóa học của bạn"
 
 #. module: pb_training
 #. odoo-javascript

@@ -163,7 +163,7 @@ msgstr "<span class=\"pbtr-next-eyebrow\">Perjalanan Anda berikutnya</span>"
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
 msgid "<span class=\"pbtr-sec-n\">1</span>Where are you going?"
-msgstr "<span class=\"pbtr-sec-n\">1</span>Kemana kamu pergi?"
+msgstr "<span class=\"pbtr-sec-n\">1</span>Ke mana Anda akan pergi?"
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
@@ -173,7 +173,7 @@ msgstr "<span class=\"pbtr-sec-n\">2</span>Kapan?"
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
 msgid "<span class=\"pbtr-sec-n\">3</span>Why are you going?"
-msgstr "<span class=\"pbtr-sec-n\">3</span>Mengapa kamu pergi?"
+msgstr "<span class=\"pbtr-sec-n\">3</span>Apa tujuan perjalanan Anda?"
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
@@ -183,7 +183,7 @@ msgstr "<span class=\"pbtr-sec-n\">4</span>Berapa biayanya? <span class=\"pbtr-o
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
 msgid "<span class=\"pbtr-sec-n\">5</span>Do you need cash before you go? <span class=\"pbtr-opt\">optional</span>"
-msgstr "<span class=\"pbtr-sec-n\">5</span>Apakah Anda memerlukan uang tunai sebelum pergi? <span class=\"pbtr-opt\">opsional</span>"
+msgstr "<span class=\"pbtr-sec-n\">5</span>Apakah Anda perlu uang muka sebelum berangkat? <span class=\"pbtr-opt\">opsional</span>"
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_row
@@ -225,7 +225,7 @@ msgstr "<span class=\"visually-hidden\">Untuk keperluan</span>"
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
 msgid "<span>Your attendance is marked automatically while you are away.</span>"
-msgstr "<span>Kehadiran Anda ditandai secara otomatis saat Anda pergi.</span>"
+msgstr "<span>Kehadiran Anda dicatat otomatis selama perjalanan dinas.</span>"
 
 #. module: pb_me_trip
 #. odoo-python
@@ -476,7 +476,7 @@ msgstr "Masukkan biaya dalam"
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
 msgid "Enter in a line adds the next one"
-msgstr "Masukkan dalam satu baris, tambahkan yang berikutnya"
+msgstr "Tekan Enter di baris ini untuk menambahkan baris berikutnya"
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
@@ -673,7 +673,7 @@ msgstr "Pilih hari pertama dan terakhir; jumlah hari dihitung dengan sendirinya.
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
 msgid "Pick your dates"
-msgstr "Pilih tanggal Anda"
+msgstr "Pilih tanggal perjalanan"
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
@@ -883,7 +883,7 @@ msgstr "Perjalanan · %(where)s · %(when)s"
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
 msgid "Update the card"
-msgstr "Perbarui kartunya"
+msgstr "Perbarui kartu perjalanan"
 
 #. module: pb_me_trip
 #. odoo-python

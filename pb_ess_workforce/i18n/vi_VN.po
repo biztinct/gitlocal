@@ -871,7 +871,7 @@ msgstr "Câu trả lời của bạn là ẩn danh — không bao giờ gắn v�
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Your balances and your requests, in the same approval flow HR uses."
-msgstr "Số ngày phép và các đơn của bạn, đi qua đúng quy trình duyệt mà nhân sự dùng."
+msgstr "Xem số ngày phép còn lại và theo dõi đơn nghỉ phép theo quy trình duyệt của công ty."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_home_work
@@ -944,7 +944,7 @@ msgstr "ví dụ: máy quét thẻ không ghi nhận lúc tôi đến"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "h"
-msgstr "h"
+msgstr "giờ"
 
 #. module: pb_ess_workforce
 #. odoo-python

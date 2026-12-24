@@ -118,3 +118,22 @@ msgstr ""
 "          </div>\n"
 "        </div>\n"
 "      "
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Their manager"
+msgstr "Atasan langsung"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Finance approver"
+msgstr "Pemberi persetujuan keuangan"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "HR lead"
+msgstr "Kepala HR"

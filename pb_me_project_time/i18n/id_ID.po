@@ -70,7 +70,7 @@ msgstr "1 hari kerja kosong sekarang memiliki 8 jam."
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
 msgid "<b>Some hours did not save.</b>"
-msgstr "<b>Beberapa jam tidak menghemat.</b>"
+msgstr "<b>Sebagian jam kerja gagal disimpan.</b>"
 
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_ring
@@ -85,12 +85,12 @@ msgstr "<span class=\"pbpt-note-hint pbpt-jsonly\"><kbd>Masuk</kbd> menyimpan ca
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
 msgid "<span data-pbpt-word=\"offline\">That did not save. Check your connection and try again.</span>\n            <span data-pbpt-word=\"saving\">Saving…</span>\n            <span data-pbpt-word=\"saved\">Every cell saves as you type</span>\n            <span data-pbpt-word=\"removed\">Row removed.</span>"
-msgstr "<span data-pbpt-word=\"offline\">Itu tidak menyelamatkan. Periksa koneksi Anda dan coba lagi.</span>\n            <span data-pbpt-word=\"saving\">Menyimpan…</span>\n            <span data-pbpt-word=\"saved\">Setiap sel disimpan saat Anda mengetik</span>\n            <span data-pbpt-word=\"removed\">Baris dihapus.</span>"
+msgstr "<span data-pbpt-word=\"offline\">Gagal menyimpan. Periksa koneksi Anda dan coba lagi.</span>\n            <span data-pbpt-word=\"saving\">Menyimpan…</span>\n            <span data-pbpt-word=\"saved\">Setiap sel disimpan saat Anda mengetik</span>\n            <span data-pbpt-word=\"removed\">Baris dihapus.</span>"
 
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
 msgid "<span>Arrow keys move, <kbd>Enter</kbd> saves and goes down, <kbd>Tab</kbd> goes right, <kbd>Esc</kbd> undoes, <kbd>N</kbd> adds a note. Type 7.5 or 7:30.</span>"
-msgstr "<span>Tombol panah bergerak, <kbd>Masuk</kbd> menyimpan dan turun, <kbd>tab</kbd> berjalan ke kanan, <kbd>Esc</kbd> membatalkan, <kbd>N</kbd> menambahkan catatan. Ketik 7.5 atau 7:30.</span>"
+msgstr "<span>Gunakan tombol panah untuk berpindah, <kbd>Enter</kbd> untuk menyimpan dan turun, <kbd>Tab</kbd> untuk ke kanan, <kbd>Esc</kbd> untuk membatalkan, dan <kbd>N</kbd> untuk menambah catatan. Ketik 7.5 atau 7:30.</span>"
 
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
@@ -131,7 +131,7 @@ msgstr "Tambahkan proyek"
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
 msgid "Add a project and type your hours — they save as you go."
-msgstr "Tambahkan proyek dan ketik jam kerja Anda — jam tersebut akan disimpan seiring berjalannya waktu."
+msgstr "Tambahkan proyek dan masukkan jam kerja Anda. Perubahan disimpan otomatis saat Anda mengetik."
 
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
@@ -358,7 +358,7 @@ msgstr "Opsi baris"
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
 msgid "Save week"
-msgstr "Hemat minggu"
+msgstr "Simpan minggu ini"
 
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
@@ -375,13 +375,13 @@ msgstr "Hari itu bukanlah tanggal sebenarnya."
 #. odoo-python
 #: code:addons/pb_me_project_time/controllers/portal.py:0
 msgid "That did not save. Try again in a moment."
-msgstr "Itu tidak menyelamatkan. Coba lagi sebentar lagi."
+msgstr "Gagal menyimpan. Coba lagi sebentar."
 
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
 msgid "That is My Timesheet."
-msgstr "Itu adalah Daftar Waktu Saya."
+msgstr "Lihat Lembar waktu saya."
 
 #. module: pb_me_project_time
 #. odoo-python
@@ -463,7 +463,7 @@ msgstr "Jam kerja Anda berdasarkan proyek, minggu demi minggu"
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
 msgid "Your hours on each project, one week at a time."
-msgstr "Jam kerja Anda pada setiap proyek, satu minggu setiap kalinya."
+msgstr "Jam kerja mingguan Anda untuk setiap proyek."
 
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_no_employee
@@ -523,3 +523,10 @@ msgstr "dari"
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_ring
 msgid "plus"
 msgstr "ditambah"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_ring
+msgid "h"
+msgstr "jam"

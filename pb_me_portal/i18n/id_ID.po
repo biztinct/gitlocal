@@ -1087,7 +1087,7 @@ msgstr "Kosong"
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
 msgid "Every pay period, with a themed PDF to download."
-msgstr "Setiap periode pembayaran, dengan PDF bertema untuk diunduh."
+msgstr "Unduh slip gaji dalam format PDF untuk setiap periode penggajian."
 
 #. module: pb_me_portal
 #. odoo-python
@@ -1099,7 +1099,7 @@ msgstr "Semua pengajuan Anda beserta statusnya"
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
 msgid "Everything you have asked for, in one place, with where it is now."
-msgstr "Segala sesuatu yang Anda minta, di satu tempat, dengan tempatnya sekarang."
+msgstr "Lihat semua pengajuan Anda beserta status terbarunya di sini."
 
 #. module: pb_me_portal
 #. odoo-python
@@ -1182,7 +1182,7 @@ msgstr "Gaji terakhir"
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
 msgid "Leave, a timesheet fix, a profile change, a question for HR: everything you ask for lands here, with where it is now."
-msgstr "Cuti, perbaikan lembar waktu, perubahan profil, pertanyaan untuk HR: semua yang Anda minta ada di sini, di tempatnya sekarang."
+msgstr "Pantau status pengajuan cuti, koreksi lembar waktu, perubahan profil, dan pertanyaan Anda kepada HR di sini."
 
 #. module: pb_me_portal
 #. odoo-python

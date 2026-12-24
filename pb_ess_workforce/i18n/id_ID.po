@@ -1057,7 +1057,7 @@ msgstr "Tidak ada minggu untuk ditampilkan"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "Not clocked in yet. Your first tap starts today's count."
-msgstr "Belum masuk jam kerja. Ketukan pertama Anda memulai penghitungan hari ini."
+msgstr "Anda belum absen masuk. Ketuk untuk mulai mencatat jam kerja hari ini."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_schedule
@@ -1257,7 +1257,7 @@ msgstr "Mulailah dan akhiri hari Anda"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "Start and end your day here. Your hours reach your timesheet straight away."
-msgstr "Mulailah dan akhiri hari Anda di sini. Jam kerja Anda langsung mencapai lembar waktu Anda."
+msgstr "Catat jam masuk dan pulang di sini. Jam kerja Anda langsung muncul di lembar waktu."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1562,7 +1562,7 @@ msgstr "Jawaban Anda bersifat anonim — tidak pernah dikaitkan dengan nama Anda
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Your balances and your requests, in the same approval flow HR uses."
-msgstr "Saldo dan permintaan Anda, dalam alur persetujuan yang sama dengan yang digunakan HR."
+msgstr "Lihat saldo cuti dan pantau proses persetujuan pengajuan Anda oleh HR."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_home_work
@@ -1698,3 +1698,22 @@ msgstr "Cuti berbayar"
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Unpaid"
 msgstr "Cuti tanpa gaji"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
+msgid "h"
+msgstr "jam"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
+msgid "m"
+msgstr "menit"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/controllers/ack.py:0
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "%(hours)s h"
+msgstr "%(hours)s jam"

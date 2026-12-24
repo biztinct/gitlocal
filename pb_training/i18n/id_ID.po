@@ -505,7 +505,7 @@ msgstr "Minta untuk bergabung"
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training_l5
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
 msgid "Ask to take a course"
-msgstr "Mintalah untuk mengambil kursus"
+msgstr "Ajukan kursus"
 
 #. module: pb_training
 #. odoo-python
@@ -705,7 +705,7 @@ msgstr "Semuanya sudah ada tanggalnya."
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 msgid "Everything you have been put on, how far through it you are, and what is left."
-msgstr "Segala sesuatu yang telah Anda kenakan, seberapa jauh Anda telah melewatinya, dan apa yang tersisa."
+msgstr "Lihat pelatihan yang ditugaskan kepada Anda, kemajuan belajar, dan materi yang masih perlu diselesaikan."
 
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
@@ -802,7 +802,7 @@ msgstr "Tidak dapat dilakukan pemindaian lagi. Beri tahu pelatih jika Anda ada d
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
 msgid "It counts on your training record when the trainer closes the session."
-msgstr "Ini bergantung pada catatan latihan Anda saat pelatih menutup sesi."
+msgstr "Kehadiran Anda tercatat dalam riwayat pelatihan setelah instruktur menutup sesi."
 
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
@@ -898,7 +898,7 @@ msgstr "Lebih banyak waktu tidak disepakati"
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
 msgid "My certificates"
-msgstr "Surat keterangan saya"
+msgstr "Sertifikat saya"
 
 #. module: pb_training
 #. odoo-javascript
@@ -1110,7 +1110,7 @@ msgstr "Belum mulai"
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 msgid "Nothing assigned to you yet"
-msgstr "Belum ada yang ditugaskan kepada Anda"
+msgstr "Belum ada pelatihan yang ditugaskan kepada Anda"
 
 #. module: pb_training
 #. odoo-javascript
@@ -1501,7 +1501,7 @@ msgstr "Mata kuliah itu bukan milik Anda. Jika menurut Anda seharusnya demikian,
 #. odoo-python
 #: code:addons/pb_training/controllers/portal.py:0
 msgid "That did not save. Try again, and tell the training team if it keeps happening."
-msgstr "Itu tidak menyelamatkan. Coba lagi, dan beri tahu tim pelatihan jika hal itu terus terjadi."
+msgstr "Perubahan gagal disimpan. Coba lagi. Jika masalah berlanjut, hubungi tim pelatihan."
 
 #. module: pb_training
 #. odoo-javascript
@@ -1815,7 +1815,7 @@ msgstr "Jika hal ini memerlukan biaya, pimpinan HR akan mengambil keputusan sete
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
 msgid "When the training team puts you on a course it appears here, with\n            its lessons, how far through you are and the test at the end. There\n            is nothing for you to sign up to and nothing to look for."
-msgstr "Ketika tim pelatihan menempatkan Anda pada suatu kursus, hal itu akan muncul di sini, dengan pelajarannya, seberapa jauh Anda telah melewatinya, dan ujian di akhir. Tidak ada yang perlu Anda daftarkan dan tidak ada yang perlu dicari."
+msgstr "Saat tim pelatihan memberi Anda tugas belajar, materi, kemajuan, dan ujian akhir akan muncul di sini. Anda tidak perlu mencari kursus atau mendaftar sendiri."
 
 #. module: pb_training
 #. odoo-javascript
@@ -1826,7 +1826,7 @@ msgstr "Kapan kamu akan mengambilnya"
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
 msgid "When your company sets one, the figure appears here and you can\n              claim a course back against it. Ask your training team — it is\n              one number and it takes them a minute."
-msgstr "Ketika perusahaan Anda menetapkannya, angka tersebut akan muncul di sini dan Anda dapat mengklaim tindakan balasan terhadapnya. Tanyakan kepada tim pelatihan Anda - ini adalah satu nomor dan membutuhkan waktu satu menit."
+msgstr "Setelah perusahaan menetapkan anggaran, jumlahnya akan muncul di sini. Anda dapat mengajukan penggantian biaya kursus sesuai anggaran tersebut. Hubungi tim pelatihan untuk menetapkan jumlahnya."
 
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_team

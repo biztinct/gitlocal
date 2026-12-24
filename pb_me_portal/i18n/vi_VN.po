@@ -335,7 +335,7 @@ msgstr ""
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
 msgid "Every pay period, with a themed PDF to download."
-msgstr "Mỗi kỳ thanh toán đều có bản PDF theo chủ đề để tải xuống."
+msgstr "Tải phiếu lương của từng kỳ dưới dạng PDF."
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
@@ -820,7 +820,7 @@ msgstr ""
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
 msgid "Your payslips will appear here once payroll is run."
-msgstr "Phiếu lương của bạn sẽ xuất hiện ở đây sau khi bảng lương được chạy."
+msgstr "Phiếu lương sẽ hiển thị ở đây sau khi công ty tính lương."
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
