@@ -195,3 +195,72 @@ behaviour for existing callers unchanged). You cannot run database tests in your
 them anyway and run every offline check you can (python compile, the bank check scripts, the JS
 checks). Report in at most 300 words: done / partly / not done per numbered item, files changed,
 assumptions, anything in the facts file you found to be wrong.
+
+## 4. Task 3 in detail (the one-table page, administrator view, wording, translations)
+
+Tasks 1 and 2 are built (models/approval_route.py and the people packs; see the ledger). Do not
+change saving rules; if a screen needs a value a pack does not expose, add a read-only helper and
+say so. Follow stage 1's guided layout and stage 2's per-kind table control (reuse its styles and
+behaviour: sticky header below the page bar, greyed fixed cells with a one-line reason, stacked
+cards at ≤ 500 px, no horizontal scroll at desktop width).
+
+**Client page — one table "Who approves what" (owner decision D1)**
+- All approval-route questions of the plan appear as ONE page in the approvals area: one line per
+  kind of request, grouped under plain headings in the order of the plan's areas (for example
+  Time and leave, Pay, People and records, Hiring, Claims and travel, Learning, Access). The
+  group of a line comes from data (the request type's own category if it has one, else the
+  question's area), never from a hard-coded customer list.
+- Each line: the request in everyday words (the question's short name, not the catalogue name —
+  facts T10), "Today: <current route in words>", and one control whose first choice is "Keep what
+  is set now" (already selected). Other choices come from the pack's `choices()`: ready-made
+  shortcuts the type really allows (for example "Their manager", "Their manager, then HR lead"),
+  "Choose the steps…" (opens an in-line editor on the same line, up to 4 steps, each: Their
+  manager / Their manager's manager / a role by its real label with "Nobody yet" where empty / a
+  named person typed in words), "Add another approver for more than [value] [unit]" only where the
+  pack offers a limit (with the sentence "More than 500 means 501 and up."), and "No approval
+  needed".
+- Money lines: when fewer than two different approvers are chosen, the line asks in place "This
+  pays money. Who is the second person to check it?" and Submit stays disabled for that line's
+  change (the server refuses too).
+- Lines the pack reports as fixed or refused are shown greyed with the pack's one-line reason.
+  Types that are not connected are not shown at all.
+- "Copy to other lines": copies one line's steps only to lines whose type offers every chosen
+  step; lists which lines were skipped and why. It replaces "Make all the same as Time off".
+- A filter box ("Find a request") and a "Show only lines I changed" switch. 60 lines must stay
+  usable: no layout jump when an editor opens, keyboard reachable, visible focus.
+- One primary Submit for the page. "Is this right?" reads back ONLY the changed lines as
+  sentences, then "Everything else stays as it is today (N requests)." Submitting stores `keep`
+  for every untouched line so the area counts as answered. Edit reopens the table with the
+  choices kept. "None of these fit" is available per line (free words → held for the
+  administrator) rather than for the whole page.
+- Progress counts the table as one item for the client ("Who approves what — done"), while the
+  administrator still gets one row per changed request.
+- The people questions (holders, cover while away, recruiter cover) follow the table as their own
+  pages using the same table control; the holders page lists only responsibilities that some
+  route of this company or some line of the client's draft uses, and marks the ones the draft
+  needs ("Needed for: Expense claims, Pay run").
+- AP-27 (leave) keeps its own stage 1 page; the table shows its line read-only with "Answered
+  under Who should sign off on leave" and a link.
+- Later items and retired questions as in stages 1b and 2.
+
+**Administrator review**
+- `keep` answers are collapsed into one quiet line "N requests: no change" (expandable); only
+  changed requests get a row. Each row: Before / After in sentences, the pack's ticks in its own
+  words (engine warnings, waiting requests, replaced conditional steps with the old route in
+  words, money with no approval), the person picker where a typed name could not be matched, the
+  "missing holder" block with a link to the holders row on the same page, "Try an example", the
+  undo sentence BEFORE the save, and "Open in settings" to the approval list (real screen title).
+- Rows with ticks stay out of "save all" (existing rule). Add "Tick the same warning on all
+  rows" ONLY for the single identical engine warning "only one person signs this off", as an
+  explicit administrator action that lists the rows it will tick; never for money, waiting
+  requests or replaced steps. The server still checks every row's own ticks.
+
+**Wording and translations**: very easy English; never "Odoo"; no customer names; no catalogue
+or technical names; error and refusal texts without "_". Every new or changed user-visible string
+(Tasks 1 and 2 included) gets `vi_VN.po` and `id_ID.po` entries with matching placeholders.
+
+**Tests**: extend tests/test_guided_client.py (table renders only connected types; untouched
+lines post `keep`; a fixed line cannot be posted; money line with one approver refused; copy
+skips lines that do not offer a step; AP-27 line read-only; progress counts) and
+static/tests/review.test.js (collapsed no-change line, ticks, tick-all only for the one warning).
+Bump the script and style version labels. Ledger rows for decisions. Report in at most 300 words.
