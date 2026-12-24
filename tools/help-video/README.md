@@ -48,3 +48,10 @@ with `langs[lang].passed === true`. A null result means no recording yet.
 - R9 Keep the forbidden brand out of everything viewers can see.
 - R10 Keep passwords only in the ignored local accounts file.
 - R11 Keep recordings out of Git and serve them privately to signed-in users.
+
+## Before a recording session (read this)
+
+- **Seed and snapshot on the same day you record.** The cases work out their dates from today. Run `seed/seed.py`, stop the local server, `dropdb hv_seeded; createdb -T hv_demo hv_seeded`, start the server, then record. `reset.sh` restores `hv_demo` from `hv_seeded` before each language; it does not reseed.
+- **Known limit: `time.fix-a-clock-time` cannot be recorded on a Monday (Vietnam time).** The missing day is then last Friday and Home only counts the current week, so the first check stops the run.
+- `HV_NO_PDF_MAKER=1` lets the payslip case finish on a machine without the PDF maker. The PDF check is then written to `run.json` and `catalog.json` as **unchecked**, never as a pass. Record that case on a machine with the PDF maker before it is published.
+- A server error (HTTP 500) or page error during a run is logged but does not fail the run yet.
