@@ -2472,3 +2472,135 @@ msgstr "pengaturan rekrutmen, tahapan, kolom, formulir lamaran, kartu skor, emai
 #: code:addons/pb_learn/static/src/engine/runtime.js:0
 msgid "hiring, open a role, hiring request, ask a manager, new job, request agreed, sign-off, set up a role"
 msgstr "rekrutmen, membuka posisi, permintaan rekrutmen, bertanya kepada manajer, pekerjaan baru, permintaan disetujui, persetujuan, menyiapkan posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Was this helpful?"
+msgstr "Apakah ini membantu?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "No, this did not help"
+msgstr "Tidak, ini tidak membantu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Yes, this helped"
+msgstr "Ya, ini membantu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It affects"
+msgstr "Dampaknya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Back to the real screen"
+msgstr "Kembali ke layar sebenarnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Lesson done"
+msgstr "Pelajaran selesai"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Your progress is saved in Help."
+msgstr "Kemajuan Anda disimpan di Bantuan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Lesson"
+msgstr "Pelajaran"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The screen is still loading."
+msgstr "Layar masih dimuat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Look at"
+msgstr "Perhatikan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It means"
+msgstr "Artinya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "That control is not on this screen right now. The lines above say what it does."
+msgstr "Kontrol tersebut sedang tidak ditampilkan. Penjelasan di atas menerangkan fungsinya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open the practice copy"
+msgstr "Buka versi latihan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "This step shows the practice copy."
+msgstr "Langkah ini menggunakan versi latihan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Press"
+msgstr "Tekan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Start the lesson"
+msgstr "Mulai pelajaran"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You can't open this screen, so this step plays on the practice copy."
+msgstr "Anda tidak dapat membuka layar ini. Langkah ini akan ditampilkan di versi latihan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Opening practice: {name} — on the practice company, nothing real changes."
+msgstr "Membuka latihan {name}. Tindakan di perusahaan latihan tidak mengubah data asli."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Opening the walkthrough: {name}. You watch; nothing is pressed."
+msgstr "Membuka panduan {name}. Anda hanya menonton dan tidak ada tombol yang ditekan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Play this step again"
+msgstr "Putar ulang langkah ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Retry"
+msgstr "Coba lagi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Try again"
+msgstr "Coba lagi"
