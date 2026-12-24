@@ -3499,11 +3499,6 @@ msgstr "Gợi ý các nhóm"
 #. module: pb_group
 #. odoo-javascript
 #: code:addons/pb_group/static/src/xml/group_room.xml:0
-msgid "Add a unit"
-msgstr "Thêm một nhóm"
-
-#. module: pb_group
-#. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
 msgid "Add a unit"
 msgstr "Thêm một nhóm"
@@ -3623,11 +3618,6 @@ msgstr ""
 #. module: pb_group
 #. odoo-python
 #: code:addons/pb_group/models/pb_group_visibility.py:0
-msgid "One unit"
-msgstr "Một nhóm"
-
-#. module: pb_group
-#. odoo-python
 #: code:addons/pb_group/models/pb_group_room.py:0
 msgid "One unit"
 msgstr "Một nhóm"

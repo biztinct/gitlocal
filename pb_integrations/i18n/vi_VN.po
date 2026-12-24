@@ -368,16 +368,6 @@ msgstr "Không thể tải bảng này."
 
 #. module: pb_integrations
 #. odoo-javascript
-#: code:addons/pb_integrations/static/src/js/rule_composer.js:0
-msgid ""
-"Counting needs no field: the answer is how many records are left after the conditions "
-"above."
-msgstr ""
-"Đếm không cần trường: câu trả lời là có bao nhiêu bản ghi còn lại sau các điều kiện "
-"trên."
-
-#. module: pb_integrations
-#. odoo-javascript
 #: code:addons/pb_integrations/static/src/xml/integration_onboarding.xml:0
 msgid "Credentials"
 msgstr "Thông tin xác thực"
@@ -1065,14 +1055,6 @@ msgid "That step could not be completed."
 msgstr "Bước đó không thể hoàn thành được."
 
 #. module: pb_integrations
-#. odoo-javascript
-#: code:addons/pb_integrations/static/src/js/rule_composer.js:0
-msgid ""
-"The assistant is not configured, so these steps were matched from the words you used."
-msgstr ""
-"Trợ lý chưa được định cấu hình nên các bước này khớp với những từ bạn đã sử dụng."
-
-#. module: pb_integrations
 #. odoo-python
 #: code:addons/pb_integrations/models/rule_composer.py:0
 msgid ""
@@ -1137,16 +1119,6 @@ msgstr ""
 "động cho đến khi một cột được đổi tên."
 
 #. module: pb_integrations
-#. odoo-javascript
-#: code:addons/pb_integrations/static/src/js/rule_composer.js:0
-msgid ""
-"These rows are illustrations of what this source will send. They are not records that "
-"were received."
-msgstr ""
-"Những hàng này là minh họa về những gì nguồn này sẽ gửi. Chúng không phải là hồ sơ đã "
-"được nhận."
-
-#. module: pb_integrations
 #. odoo-python
 #: code:addons/pb_integrations/models/pb_integrations.py:0
 msgid "These rules compute a value that no pay component takes: %s"
@@ -1163,16 +1135,6 @@ msgstr "Thiết lập kết nối này đã hết hạn. Bắt đầu lại."
 #: code:addons/pb_integrations/models/rule_composer.py:0
 msgid "This connector is not available to you."
 msgstr "Trình kết nối này không có sẵn cho bạn."
-
-#. module: pb_integrations
-#. odoo-javascript
-#: code:addons/pb_integrations/static/src/js/rule_composer.js:0
-msgid ""
-"This feed has not sent anything yet, so there is nothing to pick from — type the field"
-" name exactly as the source spells it."
-msgstr ""
-"Nguồn cấp dữ liệu này chưa gửi bất kỳ thứ gì nên không có gì để chọn - hãy nhập tên "
-"trường chính xác như nguồn đánh vần."
 
 #. module: pb_integrations
 #. odoo-javascript
@@ -1203,16 +1165,6 @@ msgstr "Quy tắc này không thể được thử. Các chi tiết có trong nh
 #: code:addons/pb_integrations/static/src/xml/rule_composer.xml:0
 msgid "This rule has not been saved."
 msgstr "Quy tắc này chưa được lưu."
-
-#. module: pb_integrations
-#. odoo-javascript
-#: code:addons/pb_integrations/static/src/js/rule_composer.js:0
-msgid ""
-"This rule is maintained in the backend form by an administrator, so it opens here as a"
-" summary you can read but not change."
-msgstr ""
-"Quy tắc này được quản trị viên duy trì ở dạng phụ trợ nên nó sẽ mở ra ở đây dưới dạng "
-"bản tóm tắt mà bạn có thể đọc nhưng không thể thay đổi."
 
 #. module: pb_integrations
 #. odoo-python
@@ -1299,16 +1251,6 @@ msgstr "Viết công thức hoặc quay lại các bước."
 #: code:addons/pb_integrations/models/pb_integrations.py:0
 msgid "Yes — remembers “%s”"
 msgstr "Có - ghi nhớ “%s”"
-
-#. module: pb_integrations
-#. odoo-javascript
-#: code:addons/pb_integrations/static/src/js/rule_composer.js:0
-msgid ""
-"You can read every step of this rule. Changing a transformation rule is a payroll "
-"manager's job."
-msgstr ""
-"Bạn có thể đọc từng bước của quy tắc này. Thay đổi quy tắc chuyển đổi là công việc của"
-" người quản lý tiền lương."
 
 #. module: pb_integrations
 #. odoo-python

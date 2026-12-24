@@ -15349,16 +15349,6 @@ msgstr "Kỳ lương này đang dùng"
 
 #. module: pb_hr_payroll_formula
 #. odoo-python
-#: code:addons/pb_hr_payroll_formula/models/hr_payslip_run.py:0
-msgid ""
-"Not set, so this run is paid against %s working days — the Monday-to-Friday "
-"days in its own period."
-msgstr ""
-"Chưa đặt, nên kỳ lương này được tính theo %s ngày công — số ngày thứ Hai đến "
-"thứ Sáu trong kỳ của chính nó."
-
-#. module: pb_hr_payroll_formula
-#. odoo-python
 #: code:addons/pb_hr_payroll_formula/models/formula_rule.py:0
 msgid "Pay month"
 msgstr "Tháng trả lương"
