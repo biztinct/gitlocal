@@ -98,8 +98,12 @@ class TestWallLanguages(TransactionCase):
     def test_wall_browser_dictionary(self):
         from odoo.tools.translate import code_translations
 
-        self.assertIn('pb_me_portal_comm',
-                      self.env['ir.http']._get_translation_frontend_modules_name())
+        # The website override asks for the active HTTP request's registry.
+        from unittest.mock import patch
+        with patch('odoo.addons.website.models.ir_http.request') as request:
+            request.registry = self.env.registry
+            self.assertIn('pb_me_portal_comm',
+                          self.env['ir.http']._get_translation_frontend_modules_name())
         for language, heading in [('vi_VN', 'Bảng tin'), ('id_ID', 'Dinding')]:
             bundle = code_translations.get_web_translations('pb_me_portal_comm', language)
             messages = {row['id']: row['string'] for row in bundle['messages']}

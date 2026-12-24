@@ -2084,3 +2084,8 @@ msgstr "Dữ liệu chấm công đã thay đổi từ khi bạn mở trang này
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Your clock page has been updated. Check the current status below and try again."
 msgstr "Trang chấm công đã được cập nhật. Kiểm tra trạng thái bên dưới rồi thử lại."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
+msgid "s"
+msgstr "giây"

@@ -1657,3 +1657,8 @@ msgstr "sejak"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "to"
 msgstr "sampai"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
+msgid "s"
+msgstr "dtk"

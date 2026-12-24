@@ -360,7 +360,7 @@
           <div class="pbme-tile">
             <div class="pbme-tile-l">Under way</div>
             <div class="pbme-tile-v"><t t-esc="me['in_progress']"/></div>
-            <div class="pbme-tile-y">course<t t-if="me['in_progress'] != 1">s</t> still to finish</div>
+            <div class="pbme-tile-y"><t t-if="me['in_progress'] == 1">course still to finish</t><t t-else="">courses still to finish</t></div>
           </div>
           <div class="pbme-tile">
             <div class="pbme-tile-l">Finished</div>
@@ -370,7 +370,7 @@
           <div class="pbme-tile">
             <div class="pbme-tile-l">Tests passed</div>
             <div class="pbme-tile-v"><t t-esc="me['passed']"/></div>
-            <div class="pbme-tile-y">certificate<t t-if="me['passed'] != 1">s</t> you can download</div>
+            <div class="pbme-tile-y"><t t-if="me['passed'] == 1">certificate you can download</t><t t-else="">certificates you can download</t></div>
           </div>
         </div>
 
@@ -718,10 +718,10 @@
             <!-- ready -->
             <t t-if="course['test']['state'] == 'ready'">
               <p class="pbtr-muted">
-                <t t-esc="course['test']['questions']"/> question<t t-if="course['test']['questions'] != 1">s</t>.
+                <t t-esc="course['test']['questions']"/> <t t-if="course['test']['questions'] == 1">question.</t><t t-else="">questions.</t>
                 Pass mark <t t-esc="course['test']['pass_mark']"/>%.<t t-if="course['test']['time_limit']"> You have <t t-esc="course['test']['time_limit']"/> minutes.</t>
                 <t t-if="course['test']['attempts_left'] != None">
-                  <t t-esc="course['test']['attempts_left']"/> go<t t-if="course['test']['attempts_left'] != 1">es</t> left.
+                  <t t-esc="course['test']['attempts_left']"/> <t t-if="course['test']['attempts_left'] == 1">go left.</t><t t-else="">goes left.</t>
                 </t>
               </p>
             </t>
@@ -738,7 +738,7 @@
               <p class="pbtr-muted">You scored
                  <b><t t-esc="course['test']['score']"/>%</b> and the pass mark
                  is <t t-esc="course['test']['pass_mark']"/>%.<t t-if="course['test']['attempts_left'] != None">
-                 <t t-esc="course['test']['attempts_left']"/> go<t t-if="course['test']['attempts_left'] != 1">es</t> left.</t></p>
+                 <t t-esc="course['test']['attempts_left']"/> <t t-if="course['test']['attempts_left'] == 1">go left.</t><t t-else="">goes left.</t></t></p>
             </t>
           </div>
 

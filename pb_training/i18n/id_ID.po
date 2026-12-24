@@ -2211,3 +2211,43 @@ msgstr "Anda dapat mengunduh"
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
 msgid "· <span>No.</span>"
 msgstr "· <span>Tidak.</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "course still to finish"
+msgstr "kursus yang belum selesai"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "courses still to finish"
+msgstr "kursus yang belum selesai"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "certificate you can download"
+msgstr "sertifikat yang dapat diunduh"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "certificates you can download"
+msgstr "sertifikat yang dapat diunduh"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "question."
+msgstr "pertanyaan."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "questions."
+msgstr "pertanyaan."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "go left."
+msgstr "kesempatan tersisa."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "goes left."
+msgstr "kesempatan tersisa."

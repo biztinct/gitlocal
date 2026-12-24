@@ -1534,3 +1534,13 @@ msgstr "← Lịch"
 #: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
 msgid "← Newer posts"
 msgstr "← Bài viết mới hơn"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span class=\"pbnb-avatar\" aria-hidden=\"true\">✦</span>"
+msgstr "<span class=\"pbnb-avatar\" aria-hidden=\"true\">✦</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span class=\"pbnb-empty-mark\" aria-hidden=\"true\">✦</span>"
+msgstr "<span class=\"pbnb-empty-mark\" aria-hidden=\"true\">✦</span>"

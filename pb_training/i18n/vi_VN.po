@@ -15874,3 +15874,43 @@ msgstr "· chứng chỉ"
 #: code:addons/pb_training/static/src/xml/training_board.xml:0
 msgid "· pass"
 msgstr "· vượt qua"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "course still to finish"
+msgstr "khóa học cần hoàn thành"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "courses still to finish"
+msgstr "khóa học cần hoàn thành"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "certificate you can download"
+msgstr "chứng chỉ có thể tải xuống"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "certificates you can download"
+msgstr "chứng chỉ có thể tải xuống"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "question."
+msgstr "câu hỏi."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "questions."
+msgstr "câu hỏi."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "go left."
+msgstr "lượt làm bài còn lại."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "goes left."
+msgstr "lượt làm bài còn lại."
