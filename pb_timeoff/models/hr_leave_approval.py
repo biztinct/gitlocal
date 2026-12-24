@@ -39,6 +39,7 @@ from odoo.addons.biz_approval_workflow.models.chain_shim import (
 
 _logger = logging.getLogger(__name__)
 _PORTAL_ROUTE_APPLIED = object()
+_HOLIDAY_CHECK = object()
 
 LEAVE_PROCESS_KEY = 'leave'
 
@@ -188,6 +189,52 @@ class HrLeaveApproval(models.Model):
             ('slip_ids.company_id', '=', company.id),
         ], limit=1))
 
+    def _leave_revision(self, days):
+        return self._approval_revision_of({
+            'days': days, 'from': str(self.request_date_from or ''),
+            'to': str(self.request_date_to or ''), 'type': self.holiday_status_id.id,
+        })
+
+    def _holiday_recount(self, request):
+        """Prove that newly added holidays alone explain a smaller charge.
+
+        Reconstruct both counts with the same working calendar. Never edit
+        the submitted snapshot or extend this exception to part days.
+        """
+        self.ensure_one()
+        old = ((request.facts or {}).get('days') or {}).get('value')
+        current = self._leave_days()
+        if (request.state != 'approved' or not request.submitted_at
+                or request.company_id != self.company_id
+                or not self.employee_id.user_id
+                or request.subject_uids != self.employee_id.user_id.ids
+                or self.state not in ('confirm', 'validate1')
+                or not self.resource_calendar_id or self.request_unit_half
+                or self.request_unit_hours or self.leave_type_request_unit != 'day'
+                or self.holiday_status_id.include_public_holidays_in_duration
+                or not isinstance(old, (int, float)) or not 0 < current < old
+                or self._leave_revision(float(old)) != request.source_revision
+                or self.approval_request_id != request):
+            return False
+        domain = [('company_id', '=', self.company_id.id), ('time_type', '=', 'leave'),
+                  '|', ('holiday_id', '=', False), ('holiday_id', '!=', self.id)]
+        added = self.env['resource.calendar.leaves'].search(domain + [
+            ('calendar_id', 'in', [False, self.resource_calendar_id.id]),
+            ('resource_id', '=', False), ('holiday_id', '=', False),
+            ('create_date', '>', request.submitted_at),
+            ('date_from', '<', self.date_to), ('date_to', '>', self.date_from),
+        ])
+        if not added:
+            return False
+
+        def count(filters):
+            work = self.employee_id.with_context(compute_leaves=True)._list_work_time_per_day(
+                self.date_from, self.date_to, calendar=self.resource_calendar_id,
+                domain=filters)
+            return len(work[self.employee_id.id])
+
+        return count(domain) == current and count(domain + [('id', 'not in', added.ids)]) == old
+
     def _approval_context(self):
         self.ensure_one()
         employee = self.employee_id.sudo()
@@ -217,7 +264,7 @@ class HrLeaveApproval(models.Model):
             'validation_type': {
                 'value': leave_type.leave_validation_type or 'hr', 'unit': ''},
         }
-        return {
+        result = {
             'company_id': company.id,
             'title': _("%(what)s · %(who)s",
                        what=leave_type.name or _('Time off'),
@@ -232,14 +279,20 @@ class HrLeaveApproval(models.Model):
             'maker_uids': sorted(makers),
             'submitter_uid': self.env.uid,
             'subject_uids': employee.user_id.ids,
-            'source_revision': self._approval_revision_of({
-                'days': self._leave_days(),
-                'from': str(self.request_date_from or ''),
-                'to': str(self.request_date_to or ''),
-                'type': leave_type.id,
-            }),
+            'source_revision': self._leave_revision(self._leave_days()),
             'evidence': [],
         }
+
+        # Only the engine's apply pass can supply this marker. New requests
+        # always use today's count, even when an older attempt exists.
+        check = self.env.context.get('_pb_holiday_check')
+        if (isinstance(check, tuple) and len(check) == 3
+                and check[0] is _HOLIDAY_CHECK and check[1] == self.id):
+            request = self.env['biz.approval.request'].sudo().browse(check[2])
+            if (result['source_revision'] != request.source_revision
+                    and self.sudo()._holiday_recount(request)):
+                result['source_revision'] = request.source_revision
+        return result
 
     @api.model
     def _approval_capabilities(self):
@@ -530,6 +583,10 @@ class HrLeaveApproval(models.Model):
         # by trying is the only way to get that answer; what this adds is the
         # sentence the person reads when it says no, because "You cannot
         # approve this leave" on a screen they never opened is not one.
+        # A retry runs with the operator's ordinary leave permissions. Keep
+        # the decision makers in the leave fields and the operator in the
+        # engine's applied event. A retry must never create a decision.
+        retry = request.sudo().block_reason and self.sudo()._holiday_recount(request.sudo())
         leave = self.with_context(**{ENGINE_APPLY: True})
         try:
             if leave.state == 'confirm':
@@ -544,6 +601,19 @@ class HrLeaveApproval(models.Model):
                 "off role.",
                 who=self.env.user.name,
                 why=(exc.args and exc.args[0]) or ''))
+        if retry and leave.state == 'validate':
+            decisions = request.sudo().decision_ids.filtered(
+                lambda d: d.action == 'approve').sorted('id')
+            if decisions:
+                for field, decision in [('first_approver_id', decisions[0]),
+                                        ('second_approver_id', decisions[-1])]:
+                    if field == 'second_approver_id' and leave.validation_type != 'both':
+                        continue
+                    approver = self.env['hr.employee'].sudo().search([
+                        ('company_id', '=', leave.company_id.id),
+                        ('user_id', '=', decision.user_id.id)], limit=1)
+                    if approver:
+                        leave[field] = approver
         return True
 
     def _approval_reject(self, request, reason):
@@ -882,3 +952,14 @@ class BizApprovalRequestSeatLeave(models.Model):
                 leave.with_context(**{ENGINE_APPLY: True}).write({
                     'seat_user_ids': [(4, uid) for uid in sorted(people)]})
         return seats
+
+
+class LeaveApprovalEngine(models.AbstractModel):
+    _inherit = 'biz.approval.engine'
+
+    def _run_apply(self, request, record=None):
+        if request.res_model == 'hr.leave':
+            record = record if record is not None else request._record()
+            record = record.with_context(
+                _pb_holiday_check=(_HOLIDAY_CHECK, request.res_id, request.id))
+        return super()._run_apply(request, record)

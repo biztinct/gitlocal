@@ -113,10 +113,13 @@ class HrEmployee(models.Model):
         if not self.env.user.has_group('base.group_system'):
             raise AccessError(_('Only an administrator can manage user accounts.'))
         self.env['res.users'].check_access('write')
+        # Use the Job picker rule, including active companies and named partners.
+        field = self.fields_get(['hrbp_user_id'], attributes=['domain']).get('hrbp_user_id')
+        domain = (field or {}).get('domain') or [('id', '=', False)]
         return {'type': 'ir.actions.act_window', 'name': _('Manage HR partner users'),
                 'res_model': 'res.users', 'view_mode': 'list,form',
                 'views': [(False, 'list'), (False, 'form')],
-                'domain': ['|', ('share', '=', False), ('id', '=', self.hrbp_user_id.id if 'hrbp_user_id' in self._fields else False)],
+                'domain': domain, 'context': {'create': False},
                 'target': 'current'}
 
     @api.model

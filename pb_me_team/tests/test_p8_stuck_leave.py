@@ -111,6 +111,14 @@ class TestP8StuckLeave(TransactionCase):
         turns = self.env['biz.approval.outbox'].sudo().search([
             ('request_id', '=', request.id), ('kind', '=', 'your_turn')])
         self.assertEqual(turns.user_id, self.portal_boss)
+        self.staff.name = 'Demo <Staff> & Co'
+        body = str(turns._body())
+        self.assertIn('Hello DEMO P8 Portal Boss', body)
+        self.assertIn('Demo &lt;Staff&gt; &amp; Co', body)
+        self.assertIn('DEMO P8 manager leave', body)
+        self.assertIn('/my/team/approvals/%d' % request.id, body)
+        self.assertNotIn('<br/>', body)
+        self.assertNotIn('<Staff>', body)
         # a second run sends nothing more
         self.assertEqual(Engine._cron_retry_stuck(), 0)
         self.assertEqual(self.env['biz.approval.outbox'].sudo().search_count([

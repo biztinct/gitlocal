@@ -64,6 +64,12 @@ class TestWorkspaceCompletion(TransactionCase):
         action = employee.action_pb_manage_hr_users()
         self.assertEqual(action['res_model'], 'res.users')
         self.assertEqual(action['target'], 'current')
+        self.assertNotIn(officer, self.env['res.users'].search(action['domain']))
+        if 'pb_hr_partner' in employee._fields:
+            employee.write({'user_id': officer.id, 'pb_hr_partner': True})
+            self.assertIn(officer, self.env['res.users'].search(action['domain']))
+            employee.pb_hr_partner = False
+            self.assertNotIn(officer, self.env['res.users'].search(action['domain']))
 
     def test_bank_behaviour_and_country_rules_are_preserved(self):
         model = self.env['hr.employee']

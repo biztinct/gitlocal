@@ -9,6 +9,7 @@ two out; "sent back" is time off's own since WF2 P5a (D28).
 """
 
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo.tests import TransactionCase, tagged
 
@@ -175,3 +176,63 @@ class TestWf2p2bTimeOff(SingleNoticeMixin, TransactionCase):
         # history written before the rename is still read as that status
         former = self.env['hr.leave']._workflow_former_labels
         self.assertIn('To Approve', former['confirm'])
+
+    def _holiday_leave(self):
+        self.sn_route('leave', self.boss_user)
+        start = date.today() + timedelta(weeks=9)
+        start -= timedelta(days=start.weekday())
+        end = start + timedelta(days=2)
+        leave = self.env['hr.leave'].with_user(self.staff_user).create({
+            'holiday_status_id': self.ltype.id, 'employee_id': self.staff.id,
+            'request_date_from': start, 'request_date_to': end}).sudo()
+        self.sn_settle()
+        request = leave.approval_request_id
+        original = request.source_revision
+        self.assertEqual(leave.number_of_days, 3)
+        # Transactions have one create timestamp, so backdate submission.
+        self.env.cr.execute("UPDATE biz_approval_request SET submitted_at = "
+                            "now() - interval '1 day' WHERE id=%s", (request.id,))
+        request.invalidate_recordset()
+        holiday = start + timedelta(days=1)
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Demo holiday', 'calendar_id': leave.resource_calendar_id.id,
+            'date_from': str(holiday) + ' 00:00:00',
+            'date_to': str(holiday) + ' 23:59:59'})
+        self.assertEqual(leave.number_of_days, 2)
+        self.assertNotEqual(leave._approval_context()['source_revision'], original)
+        return leave, request, original
+
+    def test_new_holiday_keeps_the_approved_dates(self):
+        leave, request, original = self._holiday_leave()
+        leave.with_user(self.boss_user).action_approve()
+        self.assertEqual(request.state, 'applied', request.block_reason)
+        self.assertEqual(leave.state, 'validate')
+        self.assertEqual(leave.number_of_days, 2)
+        self.assertEqual(request.source_revision, original)
+        self.assertEqual(request.facts['days']['value'], 3)
+        self.assertEqual(len(request.decision_ids), 1)
+
+    def test_holiday_retry_preserves_approver_and_rejects_other_changes(self):
+        leave, request, original = self._holiday_leave()
+        # Reproduce an approval blocked by the former strict comparison.
+        with patch.object(type(leave), '_holiday_recount', return_value=False):
+            leave.with_user(self.boss_user).action_approve()
+        self.assertEqual(request.state, 'approved')
+        self.assertTrue(request.block_reason)
+        self.assertTrue(leave._holiday_recount(request))
+        for column, value in [('number_of_days', 4), ('number_of_days', 1),
+                              ('request_date_to', leave.request_date_to + timedelta(days=1)),
+                              ('holiday_status_id', self.ltype.copy().id)]:
+            before = leave[column]
+            self.env.cr.execute('UPDATE hr_leave SET ' + column + '=%s WHERE id=%s',
+                                (value, leave.id))
+            leave.invalidate_recordset()
+            self.assertFalse(leave._holiday_recount(request), column)
+            self.env.cr.execute('UPDATE hr_leave SET ' + column + '=%s WHERE id=%s',
+                                (getattr(before, 'id', before), leave.id))
+            leave.invalidate_recordset()
+        self.env['biz.approval.engine'].retry_apply(request.id)
+        self.assertEqual(request.state, 'applied', request.block_reason)
+        self.assertEqual(leave.first_approver_id, self.boss)
+        self.assertEqual(len(request.decision_ids), 1)
+        self.assertEqual(request.source_revision, original)
