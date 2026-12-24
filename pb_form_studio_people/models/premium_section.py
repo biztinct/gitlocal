@@ -117,8 +117,9 @@ class HrEmployee(models.Model):
         field = self.fields_get(['hrbp_user_id'], attributes=['domain']).get('hrbp_user_id')
         domain = (field or {}).get('domain') or [('id', '=', False)]
         return {'type': 'ir.actions.act_window', 'name': _('Manage HR partner users'),
-                'res_model': 'res.users', 'view_mode': 'list,form',
-                'views': [(False, 'list'), (False, 'form')],
+                'res_model': 'res.users', 'view_mode': 'list,kanban,form',
+                'mobile_view_mode': 'kanban',
+                'views': [(False, 'list'), (False, 'kanban'), (False, 'form')],
                 'domain': domain, 'context': {'create': False},
                 'target': 'current'}
 
