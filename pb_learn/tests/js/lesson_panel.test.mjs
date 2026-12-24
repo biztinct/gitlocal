@@ -365,7 +365,9 @@ function contentSuite() {
           "L9 step 1 is the hero: the amber Pay role cell, Taken off net pay");
     const field = L9.steps.find((s) => s.field === "treatment.rollup");
     const html = lp.lessonCardHTML(lp.stepView(field, "VN"), { index: 1, total: L9.steps.length, text });
-    check(field && (field.uses || []).length === 3 && html.includes("Pay run totals: Gross, Deductions, Net"),
+    check(field && (field.uses || []).length === 3
+          && field.uses.every((reader) => text(reader).trim()
+              && html.includes(`<span class="lrn-fc-chip use">${runtime.esc(text(reader))}</span>`)),
           "a field step shows the field's real readers (Used by) as chips");
     check(html.includes(runtime.esc(T("lpPress"))) && html.includes(runtime.esc(T("lpAffects"))),
           "… with It affects and Press");
