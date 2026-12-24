@@ -266,7 +266,9 @@ export class ScenarioOverlay extends Component {
         if (this.ui.card.docked) {
             return `top:${this.ui.card.top}px;left:12px;width:calc(100vw - 24px);`;
         }
-        return `top:${this.ui.card.top}px;left:${this.ui.card.left}px;width:${CARD_W}px;`;
+        const limit = this.ui.card.maxHeight;
+        const height = limit == null ? "" : `max-height:min(78vh, ${limit}px);`;
+        return `top:${this.ui.card.top}px;left:${this.ui.card.left}px;width:${CARD_W}px;${height}`;
     }
 
     // =====================================================================
@@ -541,7 +543,8 @@ export class ScenarioOverlay extends Component {
         };
         this._setUi("hole", hole);
 
-        const ch = (this.cardRef.el && this.cardRef.el.offsetHeight) || 260;
+        const card = this.cardRef.el;
+        const ch = (card && card.offsetHeight) || 260;
         if (vw <= DOCK_BELOW) {
             this._setUi("card", { top: Math.max(12, vh - ch - 12), left: 12, docked: true });
             return;
@@ -549,10 +552,15 @@ export class ScenarioOverlay extends Component {
         // right -> left -> below -> above: the same rule the lessons use
         // (engine/spotlight.js placeCard, tested never to cover the control),
         // with the Guide's strip kept clear.
+        // Use the full content height for placement. Measuring only the capped
+        // box would drop its height limit every other frame on a long step.
+        const naturalHeight = card ? card.scrollHeight + card.offsetHeight - card.clientHeight : ch;
         const p = placeCard({ top: hole.top, left: hole.left, width: hole.w, height: hole.h,
                               right: hole.left + hole.w, bottom: hole.top + hole.h },
-                            { W, H: vh, cw: CARD_W, ch, guard: 12, dock: guideW });
-        this._setUi("card", { top: Math.round(p.top), left: Math.round(p.left) });
+                            { W, H: vh, cw: CARD_W, ch: Math.min(naturalHeight, vh * 0.78), guard: 12, dock: guideW });
+        this._setUi("card", {
+            top: Math.round(p.top), left: Math.round(p.left), maxHeight: p.maxHeight,
+        });
     }
 
     /** Write a geometry box into `ui` ONLY when it moved.
