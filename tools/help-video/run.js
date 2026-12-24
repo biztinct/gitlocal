@@ -1,32 +1,53 @@
-// Record one acceptance test as video evidence.
-// usage: node run.js CT-01 [--out <dir>]
-const path = require('path');
-const fs = require('fs');
-const { Kit, safeName } = require('./kit');
-const CFG = require('./config');
+const { execFileSync } = require('node:child_process');
+const { parseArgs } = require('node:util');
+const path = require('node:path');
+const cfg = require('./config');
+const { Kit } = require('./kit');
 
-(async () => {
-  const id = process.argv[2];
-  const oi = process.argv.indexOf('--out');
-  const root = oi > 0 ? process.argv[oi + 1] : CFG.evidenceRoot;
-  const tc = require(`./cases/${id}.js`);
-  const outDir = path.join(root, safeName(`${tc.meta.id} ${tc.meta.title}`));
-  fs.mkdirSync(outDir, { recursive: true });
-  const kit = new Kit(tc.meta, outDir);
-  kit._proofVi = tc.proofVi || {};
-  const started = Date.now();
-  await kit.start();
+async function record({ meta, run }, lang, root) {
+  const kit = new Kit(meta, { lang, outDir: path.join(root, meta.key, lang) });
+  const [program, ...args] = cfg.resetCmd || [];
+  if (program) execFileSync(program, args, { cwd: __dirname, stdio: 'inherit' });
   try {
-    await kit.titleCard();
-    await tc.run(kit);
-  } catch (e) {
-    console.log('  STEP ERROR:', e.message.split('\n')[0]);
-    await kit.page.screenshot({ path: path.join(outDir, 'error.png') }).catch(() => {});
-    kit.proofs.push({ label: 'Script reached the end', ok: false, detail: e.message.split('\n')[0] });
+    await kit.start();
+  } catch (error) {
+    await kit.close();
+    throw error;
   }
-  const file = await kit.finish();
-  const mb = (fs.statSync(file).size / 1048576).toFixed(1);
-  console.log(`${tc.meta.id}: ${kit.passed ? 'PASS' : 'FAIL'} · ${mb} MB · ${((Date.now() - started) / 1000).toFixed(0)}s · ${file}`);
-  console.log('  records:', JSON.stringify(kit.records));
-  process.exit(kit.passed ? 0 : 1);
-})();
+  try {
+    await run(kit, { lang, t: (en, vi) => lang === 'vi' ? vi : en });
+  } catch (error) {
+    await kit.check(`Complete case at step ${kit.chapters.length}`, async () => { throw error; });
+  }
+  const result = await kit.finish();
+  console.log(`${meta.key} ${lang}: ${result.passed ? 'PASS' : 'FAIL'} (${result.seconds}s) ${kit.outDir}`);
+  return result.passed;
+}
+
+async function main() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { lang: { type: 'string', default: 'en' }, out: { type: 'string', default: cfg.outRoot } },
+  });
+  const [key] = positionals;
+  if (positionals.length !== 1 || !/^[a-z0-9][a-z0-9.-]*$/.test(key) ||
+      ![...Object.keys(cfg.langs), 'all'].includes(values.lang)) {
+    throw new Error(`Expected node run.js <key> [--lang en|vi|all] [--out <dir>], saw ${process.argv.slice(2).join(' ')}`);
+  }
+  const scenario = require(`./cases/${key}.js`);
+  if (scenario.meta?.key !== key) throw new Error(`Expected case key ${key}, saw ${scenario.meta?.key}`);
+  const languages = values.lang === 'all' ? Object.keys(cfg.langs) : [values.lang];
+  for (const lang of languages) {
+    try {
+      if (!await record(scenario, lang, path.resolve(values.out))) process.exitCode = 1;
+    } catch (error) {
+      console.error(`${key} ${lang}: expected a complete recording, saw ${error.message}`);
+      process.exitCode = 1;
+    }
+  }
+}
+
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

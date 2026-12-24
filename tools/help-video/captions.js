@@ -1,0 +1,26 @@
+const { subs } = require('./config');
+
+function minimumMs(title, lang) {
+  const lengths = subs[lang].map(sub => {
+    if (typeof title[sub] !== 'string' || !title[sub].trim()) {
+      throw new Error(`Expected a ${sub} caption for ${lang}, saw an empty or missing caption`);
+    }
+    return Array.from(title[sub]).length;
+  });
+  return Math.max(2500, Math.ceil(Math.max(...lengths) * 1000 / 15));
+}
+
+function timestamp(seconds) {
+  return new Date(Math.round(seconds * 1000)).toISOString().slice(11, 23);
+}
+
+function vtt(chapters, seconds, sub) {
+  const cues = chapters.map(({ start, title }, i) => {
+    const end = chapters[i + 1]?.start ?? seconds;
+    const text = title[sub].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    return `${timestamp(start)} --> ${timestamp(end)} line:88% position:50% align:center size:90%\n${text}\n`;
+  });
+  return 'WEBVTT\n\n' + cues.join('\n');
+}
+
+module.exports = { minimumMs, vtt };
