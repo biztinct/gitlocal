@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payobook help videos</title>
+<meta name="claude:search" content="A plan for a library of short how-to videos for an HR and payroll product. It opens with a working sample phone player with subtitles in three languages, then lists every planned video by group with filters, how each one is tested and recorded, where people will find it, and what is not ready yet. A video tutorial plan, training library outline or content roadmap.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14122a);--ink:light-dark(#1b1733,#f1effa);--mut:light-dark(#56607a,#b3aecb);--line:light-dark(#dedbea,#37325a);--pri:light-dark(#5a4bb0,#b3a8f5);--deep:light-dark(#3a2f80,#241d52);--soft:light-dark(#f1eefb,#1f1b3f);--hot:light-dark(#b4430f,#ffb287)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.025em;margin:0 0 18px;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}p{margin:0 0 12px;max-width:68ch}
+.soft{background:var(--soft)}
+.hero{background:var(--deep);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(28px,6vw,90px);align-items:center}
+.hero p{font-size:18px;color:#e3def9}
+.hero .scr p{font-size:14px;color:#1b1733}
+.nums{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:28px}.nums b{display:block;font-size:38px;line-height:1.1}.nums span{color:#d3ccf4;font-size:15px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:#5a4bb0;color:#fff;border-color:#5a4bb0}
+:focus-visible{outline:3px solid #f59e6b;outline-offset:2px}
+.phone{background:#0e0b22;border-radius:42px;padding:11px;width:300px;margin:auto}
+.scr{background:#f5f6fa;color:#1b1733;border-radius:32px;height:500px;position:relative;overflow:hidden;font-size:14px}
+.bar{background:#fff;padding:18px 18px 12px;font-weight:700;font-size:17px;border-bottom:1px solid #e2e8f0}
+.pad{padding:14px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.f{border:1px solid #cfd6e2;border-radius:9px;padding:7px 10px;margin:3px 0 9px;background:#fff}
+.lab{font-size:13px;color:#56607a}.go{background:#5a4bb0;color:#fff;text-align:center;border-radius:10px;padding:10px;font-weight:600}
+.big{font-size:30px;font-weight:700;line-height:1.1}
+.ring{position:relative}.ring::after{content:"";position:absolute;inset:-5px;border:3px solid #e8590c;border-radius:14px}
+.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e2e8f0;padding:12px 4px 14px;font-size:13px;color:#56607a}.tabs span{flex:1;text-align:center}.tabs .on{color:#5a4bb0;font-weight:700}
+.cap{min-height:78px;margin:12px 0 0;color:#fff;font-size:16px;line-height:1.4;text-align:center;font-weight:500}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ctl button{background:transparent;color:#fff;border-color:#8d80d6}.ctl button[aria-pressed=true]{background:#fff;color:#3a2f80}
+.dots{display:flex;gap:5px;margin:10px 0}.dots i{height:4px;flex:1;background:#6f62b8;border-radius:2px}.dots .d{background:#fff}
+.note{font-size:14px;color:var(--mut)}.hero .note{color:#d3ccf4;font-size:14px;text-align:center;margin:12px auto 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.grp{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 32px;border-top:1px solid var(--line);padding:20px 0}
+.grp ul{list-style:none;margin:0;padding:0;columns:2;column-gap:36px}.grp li{break-inside:avoid;padding:5px 0}
+.grp small{display:block;font-size:14px;color:var(--mut)}
+.first{color:var(--pri);font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:24px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;margin-top:24px}
+ol{padding-left:22px;margin:0}ol li{padding:4px 0 4px 4px}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line)}th{font-size:14px;color:var(--mut);font-weight:600}
+td:first-child{font-weight:600}
+.lang{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 18px;align-items:center;margin:9px 0}.lang div{background:var(--line);border-radius:5px;height:24px;overflow:hidden}.lang i{display:block;height:100%;background:#5a4bb0}.lang.low i{background:#d9560f}
+@media(max-width:820px){.hero .in,.three,.two{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grp ul{columns:1}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+</style></head><body>
+
+<section class="band hero"><div class="in">
+<div><h1>Short videos that show people how to do things in Payobook</h1>
+<p>Each video answers one question, such as “How do I ask for a day off?”, and lasts about a minute. We start with the employee pages, because those people need help first.</p>
+<p>Every video is also a test. If the screen does not do what the video says, we fix the screen before we record.</p>
+<div class="nums"><div><b id="n1"></b><span>videos in the first set</span></div><div><b id="n2"></b><span>more for employees</span></div><div><b id="n3"></b><span>for managers</span></div></div></div>
+<div><div class="phone"><div class="scr" id="scr"></div></div>
+<div class="dots" id="dots"></div><p class="cap" id="cap" aria-live="polite"></p>
+<div class="ctl"><button id="play">Play</button><button data-l="en">English</button><button data-l="vi">Tiếng Việt</button><button data-l="id">Indonesia</button></div>
+<p class="note">A drawn sample with an invented person. Real videos show the real screens.</p></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What we keep from health19, and what we do better</h2>
+<p>The health19 learning library has 58 videos with English and Vietnamese subtitles. The method works. The recordings were first made as test evidence and reused for learning, and it shows.</p>
+<table class="stack"><thead><tr><th>In health19</th><th>In Payobook</th></tr></thead><tbody>
+<tr><td>Subtitles you can switch, chapters, written steps under each video</td><td>Keep all three.</td></tr>
+<tr><td>Most run over 3 minutes. The longest is 7 and a half.</td><td>About one minute. One question, one video.</td></tr>
+<tr><td>In the two I opened, a dark box covers the old test captions and part of the screen.</td><td>Recorded clean for learning. Nothing covers a button.</td></tr>
+<tr><td>Phone pages are stretched across a wide screen.</td><td>Employee videos are recorded in the shape of a phone.</td></tr>
+<tr><td>Subtitles are translated, but the screen stays in English.</td><td>Vietnamese viewers see Vietnamese screens too.</td></tr>
+</tbody></table></div></section>
+
+<section class="band soft"><div class="in">
+<h2>The videos for employees and their managers</h2>
+<p>This list follows the pages in My Payobook today. A person only sees videos for pages their company has switched on.</p>
+<div class="chips" id="chips"></div><div id="list"></div></div></section>
+
+<section class="band"><div class="in">
+<h2>One video, from test to finished</h2>
+<div class="two"><div><h3>Example: ask for several days off</h3>
+<ol><li><b>Person:</b> Lan, an invented employee with 9 days of annual leave.</li>
+<li><b>Steps:</b> open Leave, choose the type and the two dates, read the days left, press Send for approval.</li>
+<li><b>Must be true at the end:</b> the request is in My requests, it is waiting for approval, and the days left are correct.</li>
+<li><b>If not:</b> no video. We fix the screen, then record.</li>
+<li><b>Afterwards:</b> Lan is reset, so the next recording starts the same way.</li></ol></div>
+<div><h3>How the recording is made</h3>
+<ol><li>I write the test and the subtitles in simple words.</li>
+<li>A script does the steps in a private practice copy. No live site and no real person is used.</li>
+<li>The script records the screen, marks each tap, and checks the result.</li>
+<li>The same script runs again for each screen language.</li>
+<li>I watch the finished video at phone size before it goes in the library.</li></ol></div></div>
+<p style="margin-top:22px">When a screen changes later, we run the script again and get a new video. If a button has moved, the script stops and tells us which video is out of date.</p>
+</div></section>
+
+<section class="band soft"><div class="in">
+<h2>Where people will find them</h2>
+<div class="three">
+<div><h3>On the page itself</h3><p>A small “Show me how” link on Leave, Payslips, Timesheet and the rest. It opens the right video without leaving the page.</p></div>
+<div><h3>In More, under Help videos</h3><p>All the videos for that person, with a search box. “Day off”, “nghỉ phép” and “cuti” all find the leave video.</p></div>
+<div><h3>In PayAI and Learning, for office staff</h3><p>PayAI answers “How do I…?” with the steps and the video. The same videos appear beside the lessons in Learning.</p></div></div>
+<p style="margin-top:22px"><b>One thing to know:</b> PayAI’s how-to help is only for office staff today. On the employee pages, PayAI answers questions about company policies and nothing else. So the first two places have to be built. Search there will match prepared questions, so it works even when a company has PayAI switched off.</p>
+<p>Videos will sit in a private folder on the server. Only signed-in people can play them.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Indonesian screens are not ready for recording</h2>
+<p>I compared the fixed words on 13 employee page files with their translations. This is the share that is translated on the pages the first set uses most.</p>
+<div class="two"><div><h3>Vietnamese</h3><div id="lv"></div></div><div><h3>Indonesian</h3><div id="li"></div></div></div>
+<p style="margin-top:20px">My advice: record in English and Vietnamese now. Give the English recording Indonesian subtitles. Record Indonesian screens once the missing words are translated. That translation is a separate small job.</p>
+<p class="note">Counts are from the page files on 25 December 2026. They are close, not exact, because some words come from other places.</p>
+</div></section>
+
+<section class="band soft"><div class="in">
+<h2>After that: the office side, one area at a time</h2>
+<p>Same method, recorded on a computer-size screen. The basic jobs in each area come first.</p>
+<div id="office"></div>
+<h3 style="margin-top:30px">Harder cases, once all the basics are done</h3>
+<p>A pay rise in the middle of a month. Back pay. Leave across a public holiday. An approver who is away. Overtime on a public holiday. A leaver with unused leave and a loan. An expense claim that is refused and sent again. Pay in two currencies.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The order of work</h2>
+<table class="stack"><thead><tr><th>Step</th><th>What you get</th></tr></thead><tbody>
+<tr><td>1. Practice company</td><td>Lan, her manager and an HR person, with leave, three payslips, shifts and a timesheet with one missing clock-out.</td></tr>
+<tr><td>2. Three sample videos</td><td>Ask for days off, open your payslip, fix a missing clock time. You watch them and tell me what to change. Nothing else is recorded before you are happy.</td></tr>
+<tr><td>3. The rest of the first set</td><td>All the first-set videos, plus a list of any screen faults found and fixed.</td></tr>
+<tr><td>4. Help videos in My Payobook</td><td>The “Show me how” links and the Help videos page, ready for release.</td></tr>
+<tr><td>5. Remaining employee and manager videos</td><td>Added to the same place.</td></tr>
+<tr><td>6. Office side</td><td>Area by area, shown in PayAI and Learning.</td></tr>
+<tr><td>7. Harder cases</td><td>We agree the list together first.</td></tr></tbody></table>
+<p class="note" style="margin-top:18px">Two limits. Putting the app on a phone’s home screen happens in the phone’s own menus, so that video will use drawings for those taps. Videos will show the Payobook name, not each client’s logo.</p>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i);
+const V=[
+['Start here',1,['Sign in and look round your Home page','Put Payobook on your phone','Turn on alerts']],
+['Leave',1,['See how many days you have left','Ask for one or more days off','Ask for half a day','Add a sick note or other document','See where your request is','Withdraw or cancel a request','See public holidays and who is away']],
+['Pay',1,['Open and download your payslip','Understand your payslip','See your tax for each pay period']],
+['Time',1,['Clock in and clock out','See your shifts and confirm them','Read your timesheet','Ask to fix a wrong or missing clock time','Ask for overtime']],
+['Get an answer',1,['See everything you have asked for','Ask HR a question and read the reply','Read the company policies']],
+['My details',2,['Change your personal details','Add a family member','Update an ID paper','Change your photo','Change your bank account','Change your tax details','Upload a document','Ask for a work or salary certificate','Get your year-end tax certificate','Read the privacy notice and answer it','Change your password and language']],
+['Money and travel',2,['Claim back an expense','Follow a claim until it is paid','Ask for a business trip','Ask for cash before a trip','See what is left on your loan']],
+['More about time',2,['Ask for a few hours off','Enter your hours by project','Copy last week’s project hours','Ask to work from another place']],
+['Growth',2,['Write your goals','Update how a goal is going','Do your end-of-year review','Read your growth plan','Finish a course and its test','Book a training session','Ask for training money back','Say thank you to a colleague']],
+['People and company',2,['Find someone on the org chart','Read company notices','Use the wall','Your buddy and your first weeks','Refer someone for a job','Apply for a job inside the company','Answer a survey without your name','Confirm the things you were given','Read a letter from HR','See your whole pay package','Hand in your notice','Ask PayAI about a policy']],
+['For managers',3,['See your team today','Approve a request','Send a request back or turn it down','Check your team’s attendance','Hand over your approvals while you are away','See who still has training to finish','See your interviews and the roles you asked for']]];
+const N={1:0,2:0,3:0};V.forEach(g=>N[g[1]]+=g[2].length);[1,2,3].forEach(i=>$('n'+i).textContent=N[i]);
+const F=[[0,'All '+(N[1]+N[2]+N[3])],[1,'First set'],[2,'Next for employees'],[3,'Managers']];
+const W={1:'First set',2:'Next',3:'Next, managers'};
+const show=k=>{$('chips').innerHTML=F.map(f=>`<button data-k="${f[0]}" aria-pressed="${f[0]==k}">${f[1]}</button>`).join('');
+$('list').innerHTML=V.filter(g=>!k||g[1]==k).map(g=>`<div class="grp"><div><h3>${g[0]}</h3><small class="${g[1]==1?'first':''}">${W[g[1]]}, ${g[2].length} videos</small></div><ul>${g[2].map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.k)};show(0);
+const O=[['People',['Add an employee','Change a contract','Give someone a new manager','Change many people at once']],
+['Workforce',['Set up leave','Choose who approves leave','Approve overtime','Close the week','A time clock stops sending']],
+['Payroll',['Load the month’s pay data','Run a pay run','Check payslips','Send for approval','Fix a run that came back','Send payslips']],
+['Hiring',['Open a role','Move a candidate on','Send an offer','Get ready for a new joiner','Confirm after probation','See someone out']],
+['Expenses',['Check a claim','Pay claims back','Approve a trip']],
+['Insights and Compliance',['Find a number in Explorer','Build your own report','File the monthly insurance report']],
+['Talent',['Start a goals year','Put people on a course','Run a pay review']],
+['Settings',['Set up a new company','Change an approval route','Give and hand over access','Add your own fields','Set exchange rates']],
+['Help',['Ask PayAI how to do something','Send a support ticket with pictures']]];
+$('office').innerHTML=O.map(g=>`<div class="grp"><h3>${g[0]}</h3><ul>${g[1].map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('');
+const L=[['Leave, clock, timesheet',153,1,104],['Home, payslips, details',244,6,184],['Ask HR',82,0,78],['Business trips',145,13,140],['Expenses',98,5,5],['My team',169,0,0]];
+const bars=(id,c)=>$(id).innerHTML=L.map(r=>{const p=Math.round((r[1]-r[c])/r[1]*100);return `<div class="lang ${p<50?'low':''}"><span>${r[0]}</span><span style="display:flex;gap:10px;align-items:center"><div style="flex:1"><i style="width:${p}%"></i></div><b style="width:46px">${p}%</b></span></div>`}).join('');
+bars('lv',2);bars('li',3);
+const T={en:{home:'Home',pay:'Payslips',lv:'Leave',rq:'Requests',more:'More',my:'My Leave',av:'Available now',d:'days',ask:'Request time off',ty:'Type',al:'Annual leave',f:'First day',l:'Last day',left:'Left after this request',send:'Send for approval',mr:'My requests',w:'Waiting for approval'},
+vi:{home:'Trang chủ',pay:'Phiếu lương',lv:'Nghỉ phép',rq:'Yêu cầu',more:'Khác',my:'Nghỉ phép của tôi',av:'Còn dùng được bây giờ',d:'ngày',ask:'Xin nghỉ phép',ty:'Loại',al:'Nghỉ phép năm',f:'Ngày đầu',l:'Ngày cuối',left:'Còn lại sau đơn này',send:'Gửi duyệt',mr:'Đơn của tôi',w:'Đang chờ duyệt'}};
+const C={en:['Tap Leave at the bottom of the screen.','You have 9 days. Now go to Request time off.','Choose the type, then your first and last day.','Check the days you will have left. Tap Send for approval.','Done. Your request is waiting for approval.'],
+vi:['Chạm Nghỉ phép ở cuối màn hình.','Bạn còn 9 ngày. Bây giờ hãy đến phần Xin nghỉ phép.','Chọn loại nghỉ, rồi chọn ngày đầu và ngày cuối.','Xem số ngày còn lại. Chạm Gửi duyệt.','Xong. Đơn của bạn đang chờ duyệt.'],
+id:['Ketuk Leave di bagian bawah layar.','Anda punya 9 hari. Sekarang buka Request time off.','Pilih jenis cuti, lalu hari pertama dan hari terakhir.','Periksa sisa hari Anda. Ketuk Send for approval.','Selesai. Permintaan Anda menunggu persetujuan.']};
+let s=1,l='en',tm=0;
+const draw=()=>{const t=T[l]||T.en,r=n=>s==n?' ring':'';
+const tabs=`<div class="tabs"><span class="${s?'':'on'}">${t.home}</span><span>${t.pay}</span><span class="${s?'on':''}${r(0)}">${t.lv}</span><span>${t.rq}</span><span>${t.more}</span></div>`;
+const bal=`<div class="card"><div class="lab">${t.al} · ${t.av}</div><div class="big">9 ${t.d}</div></div>`;
+const form=`<div class="card"><b>${t.ask}</b><div class="${r(2)}" style="margin-top:8px"><div class="lab">${t.ty}</div><div class="f">${s>1?t.al:'&nbsp;'}</div><div class="lab">${t.f}</div><div class="f">${s>1?'11/01/2027':'&nbsp;'}</div><div class="lab">${t.l}</div><div class="f" style="margin-bottom:0">${s>1?'13/01/2027':'&nbsp;'}</div></div>${s>2?`<p style="margin:12px 0 8px">${t.left}: <b>6 ${t.d}</b></p>`:'<div style="height:12px"></div>'}<div class="go${r(3)}">${t.send}</div></div>`;
+$('scr').innerHTML=s==0?`<div class="bar">Lan</div><div class="pad"><div class="card"><div class="lab">${t.pay}</div><div class="big">••••••</div></div>${bal}</div>${tabs}`
+:s<4?`<div class="bar">${t.my}</div><div class="pad" style="${s>1?'margin-top:-6px':''}">${s<2?bal:''}<div class="${r(1)}">${form}</div></div>${tabs}`
+:`<div class="bar">${t.my}</div><div class="pad">${bal}<b>${t.mr}</b><div class="card ring" style="margin-top:12px"><b>${t.al}</b><div>11/01/2027 – 13/01/2027 · 3 ${t.d}</div><div style="color:#9a4a06;font-weight:600;margin-top:4px">${t.w}</div></div></div>${tabs}`;
+$('cap').textContent=C[l][s];$('cap').lang=l;$('dots').innerHTML=C.en.map((_,i)=>`<i class="${i<=s?'d':''}"></i>`).join('');
+document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l))};
+const stop=()=>{clearInterval(tm);tm=0;$('play').textContent='Play'};
+$('play').onclick=()=>{if(tm)return stop();s=0;draw();$('play').textContent='Pause';tm=setInterval(()=>{if(s<4){s++;draw()}if(s==4)stop()},2600)};
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{l=b.dataset.l;draw()});
+s=3;draw();
+}</script></body></html>
