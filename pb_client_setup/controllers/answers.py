@@ -5,6 +5,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from werkzeug.exceptions import BadRequest, Forbidden
 
+from ..models.approval_page import routes
 from ..models.question_editor import APPROVERS, LATE
 from ..models.setting_adapters import adapter_for
 
@@ -29,6 +30,61 @@ class ClientAnswers(http.Controller):
 
     def _pack_labels(self):
         return {
+            'attention': request.env._('Choose an answer again'),
+            'restore': request.env._('Put it back'),
+            'incomplete': request.env._('Finish this request before you submit: %s'),
+            'showIt': request.env._('Show it'),
+            'routeLead': request.env._('Change only the requests that need different steps.'),
+            'addArea': request.env._('Add another area'),
+            'addCover': request.env._('Add another period of cover'),
+            'addLimit': request.env._('Add another approver above a limit'),
+            'addMember': request.env._('Add another person'),
+            'area': request.env._('Part of the business'),
+            'assign': request.env._('Choose people'),
+            'away': request.env._('Who will be away?'),
+            'backup': request.env._('Backup (optional)'),
+            'checkLimit': request.env._('Choose what to check, a limit and an extra approver.'),
+            'copyCount': request.env._('Copy to %s lines'),
+            'willChange': request.env._('Lines to change (%s)'),
+            'undoCopy': request.env._('Undo copy'),
+            'cancelCopy': request.env._('Cancel'),
+            'copied': request.env._('Copied to %s requests.'),
+            'copy': request.env._('Copy to other lines'),
+            'cover': request.env._('Who will cover for them?'),
+            'custom': request.env._('Choose the steps…'),
+            'decision': request.env._('Who should approve?'),
+            'different': request.env._('Who else should check the next step?'),
+            'done': request.env._('Who approves what — done'),
+            'existing': request.env._('You already changed this line.'),
+            'extra': request.env._('Extra approver'),
+            'find': request.env._('Find a request'),
+            'from': request.env._('From'),
+            'fullName': request.env._('Full name'),
+            'holder': request.env._('Who approves?'),
+            'measure': request.env._('What should we check?'),
+            'member': request.env._('Group member'),
+            'more': request.env._('More than %(limit)s means %(next)s and up.'),
+            'noChange': request.env._('Keep what is set now'),
+            'noLimit': request.env._('This request uses a different limit or unit.'),
+            'noResults': request.env._('No requests match these filters.'),
+            'noRoles': request.env._('No responsibilities are needed yet. Choose the approval steps first.'),
+            'nobody': request.env._('Nobody yet'),
+            'onlyChanged': request.env._('Show only lines I changed'),
+            'over': request.env._('More than'),
+            'people': request.env._('Who can approve'),
+            'pickRoles': request.env._('Choose responsibilities'),
+            'pickStep': request.env._('Choose someone for each step.'),
+            'reason': request.env._('Reason for cover'),
+            'request': request.env._('Kind of request'),
+            'role': request.env._('Responsibility'),
+            'second': request.env._('This pays money. Who is the second person to check it?'),
+            'skipped': request.env._('Skipped requests (%s)'),
+            'step': request.env._('Step %s'),
+            'tell': request.env._('Tell us what should happen instead.'),
+            'then': request.env._('Their manager, then %s'),
+            'to': request.env._('To'),
+            'today': request.env._('Today: %s'),
+            'unavailable': request.env._('This kind of request does not offer that step.'),
             'words': request.env._('Or tell us in your own words'),
             'submit': request.env._('Submit'),
             'none': request.env._('None of these fit'),
@@ -83,7 +139,8 @@ class ClientAnswers(http.Controller):
         if pack:
             value = pack.read_answer(row.value or {})
             added = pack.added_bands(row.value or {}, value, (row.guided_input or {}).get('auto_bands'))
-            lines = (pack.client_lines(value, plan.company_id, added) if not pack.validate(value)
+            complete = (pack.name == 'approval_cover' and plan._pack_confirmed(row, pack)) or not pack.validate(value)
+            lines = (pack.client_lines(value, plan.company_id, added) if complete
                      else pack.client_partial_lines(value) if row.value else [])
         else:
             lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
@@ -110,6 +167,16 @@ class ClientAnswers(http.Controller):
         rows = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
         by_question = {row.question_id.id: row for row in rows}
         progress = plan._progress(questions) if plan._is_live() else {}
+        paths = routes(questions) if not plan._is_live() else questions.browse()
+        if not question and paths and current.area_id == paths[:1].area_id:
+            current = paths[:1]
+            answer = by_question.get(current.id, plan.env['pb.cs.answer'])
+        table = current in paths if current else False
+        anchor = current if table else paths[:1]
+        table_title = request.env._('Who approves what')
+        table_help = (request.env._('Change only the requests that need different steps.'),
+                      request.env._('For example, choose a manager first and an HR lead next.'))
+        done = bool(paths) and plan._routes_done(paths, by_question)
         rail = []
         theme_icons = {'shield': 'shield-check', 'banknote': 'credit-card', 'fileText': 'file-text',
                        'briefcase': 'id-card', 'graduationCap': 'book-open', 'link': 'globe'}
@@ -130,7 +197,17 @@ class ClientAnswers(http.Controller):
             and (row.value or row.clarification or row.file_ids))
         for area in (assigned.area_id | historical.question_id.area_id).sorted('sequence'):
             entries = []
-            for q in assigned.filtered(lambda q: q.area_id == area).sorted('sequence'):
+            group = assigned.filtered(lambda q: q.area_id == area).sorted('sequence')
+            if paths and anchor in group:
+                group = group - paths
+                people = group.filtered(lambda q: q.adapter_key in ('approval_holders', 'approval_cover'))
+                group = anchor | people | (group - people)
+            for q in group:
+                if q in paths:
+                    entries.append(dict(id=q.id, name=table_title, state='answered' if done else 'open',
+                                        status=request.env._('Done') if done else request.env._('Not answered'),
+                                        detail=table_help[0], example=table_help[1]))
+                    continue
                 if q.id in later:
                     entries.append(dict(id=q.id, name=q.name, later=later[q.id]['client'],
                                         status=request.env._('Later')))
@@ -161,24 +238,29 @@ class ClientAnswers(http.Controller):
                                              number=index, total=len(ready), area=topic['name'])
         languages = plan.env['res.lang'].search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
         own_words = questions.filtered(lambda q: q.bank_key == 'IN-16')
-        data = {'journey': plan._journey('answers', person), 'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'question_position': position, 'current': current, 'answer': answer,
+        data = {'route_table': table, 'table_title': table_title,
+                'journey': plan._journey('answers', person), 'words_id': own_words.id, 'page_title': request.env._('Answers') + ' · Payobook', 'plan': plan, 'person': person, 'topics': rail, 'question_position': position, 'current': current, 'answer': answer,
                 'lang': request.env.lang, 'languages': languages, 'live': plan._is_live(),
                 'admin': not person and request.env.user.has_group('base.group_system'),
                 'locked': plan._is_live() or bool(person and plan.mode == 'analyst' and answer.delegated_to != person) or bool(answer.delegated_to and answer.delegated_to != person),
                 'with_colleague': bool(answer.delegated_to and answer.delegated_to != person),
                 'colleagues': [(p.id, p.name) for p in plan.contact_ids if p != person] if not answer.delegated_to else [],
-                'help_keys': ','.join(str(q.id) for q in questions), 'reader_id': request.env.uid,
+                'help_keys': ','.join(str(q.id) for q in questions if q not in paths or q == anchor), 'reader_id': request.env.uid,
                 'understood': [self._answer_summary(row, plan, person) for row in rows.sorted(lambda row: row.question_id.sequence)
-                               if row.state in ('answered', 'talk')],
+                               if row.state in ('answered', 'talk') and row.question_id not in paths],
                 'files': answer.file_ids if answer else [], 'pack': False, 'pack_view': False, 'pack_readonly': False, 'choices': [], 'columns': [], 'rows': [],
                 'outcomes': [(k, request.env._(v)) for k, v in LATE],
                 'steps': [(k, request.env._(v)) for k, v in APPROVERS]}
+        if done:
+            data['understood'].append(dict(id=anchor.id, name=table_title, state='answered',
+                lines=[('', request.env._('Done'))], edit_label=request.env._('View answer'),
+                href='/client-setup/answers?question=%s' % anchor.id))
         prior = answer.prior_answer_id if answer and answer.passed_by.id == request.env.uid else None
         data['prior_text'] = current._summary(prior.value or {}) if prior else ''
         data['prior_files'] = prior.file_ids if prior else []
         if current and not data['live']:
             data.update(plan._read_status(person))
-            data['gap'] = current._next_detail(answer.value or {})
+            data['gap'] = {} if table else current._next_detail(answer.value or {})
             data['clarification'] = answer.clarification if answer and answer.clarification_revision == answer.revision else ''
             data['workbooks'] = plan._department_files(person) if current.bank_key == 'PE-01' else {}
             data['can_add'] = current.area_id in plan._line_scope(person)
@@ -195,7 +277,7 @@ class ClientAnswers(http.Controller):
                     'manual': request.env._('We can do this: draft ready for checking')}[line.kind]})
         if current:
             ids = [entry['id'] for topic in rail for entry in topic['entries'] if not entry.get('later')]
-            if current.process_key:
+            if current.process_key and not current._pack():
                 path_questions = questions.filtered('process_key')
                 processes = plan.env['biz.approval.process'].search([('key', 'in', path_questions.mapped('process_key'))])
                 names = {process.key: process.name for process in processes}
@@ -219,8 +301,13 @@ class ClientAnswers(http.Controller):
                 data['pack_help'] = pack.client_help()
                 data['pack_labels'] = self._pack_labels()
                 data['pack_labels_json'] = json.dumps(data['pack_labels'], ensure_ascii=False)
-                if answer.state != 'skipped' and not data['with_colleague']:
+                if table:
+                    data['pack_help'] = table_help
+                    data['pack_view'] = json.dumps(plan._approval_page(person, questions, by_question), ensure_ascii=False)
+                elif answer.state != 'skipped' and not data['with_colleague']:
                     view = plan._pack_client_view(current, answer, include_edit=not data['locked'])
+                    if view['confirmed']:
+                        data['gap'] = {}
                     view['question_ids'] = questions.ids
                     if data['locked']:
                         data['pack_readonly'] = view
@@ -271,6 +358,8 @@ class ClientAnswers(http.Controller):
             return request.env._('Sent to your administrator')
         if answer.state in labels:
             return labels[answer.state]
+        if question.adapter_key == 'approval_cover' and answer.state == 'answered':
+            return request.env._('Answered')
         words = question._summary(answer.value or {})
         return words if words and len(words) <= 48 else request.env._('Answered')
 
@@ -285,6 +374,16 @@ class ClientAnswers(http.Controller):
             except ValueError:
                 raise BadRequest() from None
             with request.env.cr.savepoint():
+                if action in ('routes_preview', 'routes_confirm', 'routes_draft', 'routes_restore'):
+                    return self._response(service._post_approval_page(self._integer(question), action, value))
+                # A stale single-question tab cannot submit a fixed table line.
+                if action in ('confirm', 'save', 'pack_confirm', 'pack_submit', 'pack_submit_many', 'pack_edit', 'pack_edit_many'):
+                    q = service.env['pb.cs.question'].sudo().browse(self._integer(question)).exists()
+                    if q and q.adapter_key == 'approval_path':
+                        plan, person, questions, target, answer = service._answer_for(q.id)
+                        reason = plan._route_fixed(person, answer, target._pack())
+                        if reason:
+                            raise UserError(reason)
                 row = (service._change_pack_answer(self._integer(question), self._integer(revision), action, value)
                        if action.startswith('pack_') else
                        service._save_answer(self._integer(question), self._integer(revision), action, value))
@@ -304,6 +403,8 @@ class ClientAnswers(http.Controller):
         except AccessError:
             raise Forbidden() from None
         except UserError as error:
+            if hasattr(error, 'approval_box'):
+                return self._response({'error': str(error), 'box': error.approval_box}, 409)
             return self._response({'error': str(error)}, 409)
 
     @http.route('/client-setup/answers/departments', type='http', auth='user', methods=['POST'], sitemap=False)

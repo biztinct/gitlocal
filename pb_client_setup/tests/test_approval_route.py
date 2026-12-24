@@ -96,6 +96,28 @@ class TestApprovalRoute(TransactionCase):
             with self.assertRaises(UserError):
                 self.pack.clean(bad)
 
+    def test_seeded_conditions_and_steps_use_the_same_verbs_in_review(self):
+        route = dict(steps=[
+            dict(kind='review', who=dict(mode='manager'), condition=dict(fact='has_manager', op='eq', value=True)),
+            dict(kind='approve', who=dict(mode='role', role='finance'),
+                 condition=dict(fact='touches_pay', op='eq', value=True)),
+            dict(kind='approve', who=dict(mode='skip'))])
+        line = self.pack._sentence(route)
+        self.assertIn('Their manager checks it (only if they have a sign-in)', line)
+        self.assertIn('then Finance approves, only when the change affects pay', line)
+        self.assertIn("then their manager's manager approves", line)
+        self.assertNotIn('whole company', line)
+        self.assertNotIn('is yes', line)
+        matrix = self.service.env['pb.approval.matrix']
+        matrix.set_responsibility(self.company.id, 'finance', 'division:42', self.person('scoped').id)
+        self.assertIn('Finance for the whole company', self.pack._sentence(route))
+
+    def test_example_names_the_actual_decider(self):
+        user = self.person('example-reviewer', 'Sample example reviewer')
+        result = self.pack.example(steps(dict(who='person', person=user.id)), self.company, {})
+        self.assertIn('would go to: 1. ' + user.name + '.', result)
+        self.assertNotIn('Check who can approve', result)
+
     def test_keep_counts_without_a_save_row(self):
         self.assertEqual(self.pack.prefill(self.company), {'mode': 'keep'})
         self.assertEqual(self.pack.edit(steps('manager'), {'mode': 'keep'}), {'mode': 'keep'})
@@ -476,7 +498,7 @@ class TestApprovalRoute(TransactionCase):
         ready = self.service.review_settings()
         other = self.env.ref('base.SGD') if self.company.currency_id != self.env.ref('base.SGD') else self.env.ref('base.USD')
         with patch.object(approval_currency, '_currencies', return_value=self.company.currency_id | other):
-            warning = 'Requests of this kind can be in more than one currency, so a single limit cannot be used.'
+            warning = 'A money limit cannot be used here because requests can be in more than one currency.'
             options = self.pack.choices(self.company)
             self.assertEqual(options['currency_warning'], warning)
             self.assertNotIn('amount', options['facts'])
@@ -521,9 +543,8 @@ class TestApprovalRoute(TransactionCase):
                             country_code='VN', state='active'))
         payrun = self.service.env.ref('pb_client_setup.q_ap_41')._pack()
         facts = dict(net_total=dict(type='decimal', label='Net'), payslip_count=dict(type='int', label='Slips'))
-        for key in ('payrun', 'fundpay', 'backpay', 'bankfile', 'release'):
+        for key in ('payrun', 'fundpay', 'backpay', 'bankfile', 'release', 'loads', 'runonly', 'fnf'):
             self.assertEqual(approval_currency.money_unit(self.service.env, self.company, key), 'SGD', key)
-        self.assertEqual(approval_currency.money_unit(self.service.env, self.company, 'loads'), 'VND')
         with patch.object(type(payrun.engine), '_capabilities_of', return_value=dict(facts=facts)):
             a, b, c = [dict(who='person', person=self.person('scheme-' + suffix).id) for suffix in 'abc']
             value = steps(a, b, limit=dict(fact='net_total', value=500, step=c))
@@ -532,7 +553,12 @@ class TestApprovalRoute(TransactionCase):
             self.assertIn('500 SGD', payrun.preview(checked) if payrun.process.connected else str(payrun.lines(checked, self.company)))
             configs.create(dict(name='Sample Vietnam', code='CSROUTEVN', company_id=self.company.id,
                                 country_code='VN', state='active'))
-            self.assertEqual(set(payrun.choices(self.company)['facts']), {'payslip_count'})
+            options = payrun.choices(self.company)
+            self.assertEqual(set(options['facts']), {'payslip_count'})
+            self.assertIn('A money limit cannot be used here because', options['currency_warning'])
+            count = payrun.clean(steps(a, b, limit=dict(fact='payslip_count', value=500, step=c)))
+            self.assertNotIn('currency', count['limit'])
+            self.assertIn('500 payslips', str(payrun.lines(count, self.company)))
             with self.assertRaisesRegex(UserError, 'more than one currency'):
                 payrun.clean(checked)
             with self.assertRaisesRegex(UserError, 'more than one currency'):
@@ -791,7 +817,7 @@ class TestApprovalRoute(TransactionCase):
         action('pack_edit', {'limit': limit})
         action('pack_submit', {'limit': limit})
         answer = action('pack_confirm')
-        self.assertEqual(answer.value['limit'], limit)
+        self.assertEqual(answer.value['limit'], dict(limit, currency=self.company.currency_id.name))
         view = self.plan._pack_client_view(self.question, answer)
         self.assertNotIn('Undo puts', str(view))
         row = self.review()
@@ -838,7 +864,7 @@ class TestApprovalRoute(TransactionCase):
         words = "their manager's manager checks amounts over 500"
         result, ok = read(value, words, dict(limit=limit))
         self.assertTrue(ok)
-        self.assertEqual(result, steps('manager', limit=limit))
+        self.assertEqual(result, steps('manager', limit=dict(limit, currency=self.company.currency_id.name)))
         self.assertEqual(read(value, words, dict(limit=dict(limit, value=900))), (value, False))
         self.assertEqual(self.pack.current(self.company), self.initial)
 
@@ -851,3 +877,51 @@ class TestApprovalRoute(TransactionCase):
         row = self.service.with_user(analyst).with_company(self.company).review_settings()['rows'][0]
         self.assertIn(self.env.ref('pb_client_setup.q_ar_03').name, row['blocked'])
         self.assertNotIn('answer this question again', row['blocked'])
+
+    def test_all_monetary_limits_pin_currency_and_nonmoney_limits_do_not(self):
+        value = steps('manager', limit=dict(fact='amount', value=500, step=dict(who='manager2')))
+        answer = self.confirm(value)
+        self.assertEqual(answer.value['limit']['currency'], self.company.currency_id.name)
+        other = self.env.ref('base.SGD') if self.company.currency_id != self.env.ref('base.SGD') else self.env.ref('base.USD')
+        with patch.object(approval_currency, '_currencies', return_value=other):
+            with self.assertRaisesRegex(UserError, 'currency has changed'):
+                self.pack.clean(answer.value)
+            self.assertIn('currency has changed', self.review()['blocked'])
+        for process, keys in [('tripadvance', ['amount', 'claimed', 'unspent']),
+                              ('training_request', ['amount', 'allowance_left']),
+                              ('fundpay', ['amount', 'employee_share', 'employer_share']),
+                              ('loads', ['amount_total']), ('runonly', ['amount_total']), ('fnf', ['net_amount'])]:
+            specs = {key: dict(type='decimal', label='Value') for key in keys + ['hours']}
+            with patch.object(approval_currency, '_currencies', return_value=self.company.currency_id):
+                options = limit_facts(self.service.env, dict(facts=specs), self.company, process)
+                for key in keys:
+                    self.assertEqual(options[key]['unit'], self.company.currency_id.name)
+                self.assertEqual(options['hours']['unit'], 'hours')
+            with patch.object(approval_currency, '_currencies', return_value=self.company.currency_id | other):
+                self.assertEqual(set(limit_facts(self.service.env, dict(facts=specs), self.company, process)), {'hours'})
+
+    def test_sign_off_groups_kept_requests_alongside_saved_steps(self):
+        for index in range(2):
+            other = self.question.copy(dict(bank_key='TEST-KEEP-%s' % index))
+            self.service._save_answer(other.id, 0, 'confirm', dict(mode='keep'))
+        cases = self.plan._check_page('approvals')['rows']
+        self.assertEqual([r['outcome'] for r in cases], ['2 requests: no change'])
+        self.confirm(steps('manager'))
+        self.change()
+        cases = self.plan._check_page('approvals')['rows']
+        self.assertEqual([r['outcome'] for r in cases if r['rule'] == 'No change'], ['2 requests: no change'])
+        self.assertTrue(any(r['rule'] == 'Published approval steps' for r in cases))
+
+    def test_omitted_holders_question_has_no_link_and_conditions_use_display_words(self):
+        holders = self.env.ref('pb_client_setup.q_ar_03')
+        self.pack._holders(self.company).filtered(lambda h: h.role_key == 'hr_lead').write({'active': False})
+        self.confirm(steps(dict(who='role', role='hr_lead')))
+        self.assertEqual(self.review()['holders_question'], holders.id)
+        self.plan.omitted_ids = [Command.link(holders.id)]
+        self.assertNotIn('holders_question', self.review())
+        old = self.pack._definition(steps('manager'), self.initial['definition'])
+        old['steps'][0]['condition'] = dict(fact='internal_code', op='in', value=['old_type', 'another_kind'])
+        for lang in ['en_US', 'vi_VN', 'id_ID']:
+            sentence = self.question.with_context(lang=lang)._pack()._sentence(old)
+            self.assertNotIn('_', sentence)
+            self.assertIn('old type', sentence)

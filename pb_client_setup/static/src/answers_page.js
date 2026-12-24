@@ -1,3 +1,25 @@
+/** @odoo-module **/
+
+// The saved form contains steps, even when a shortcut was used.
+export function approvalChoice(value, options) {
+    const {mode, steps, limit} = value;
+    if (mode === "steps" && !limit && steps[0]?.who === "manager" && options.who.manager) {
+        if (steps.length === 1 && !options.money) return "manager";
+        if (steps.length === 2 && steps[1].who === "role" && steps[1].role === "hr_lead" && options.roles.hr_lead) return "hr";
+    }
+    return mode;
+}
+
+export function limitHelp(template, raw, spec, language) {
+    if (!raw || !spec || !Number.isFinite(Number(raw)) || Number(raw) < 0) return "";
+    const value = Number(raw);
+    if (spec.type === "int" && !Number.isInteger(value)) return "";
+    const digits = (String(value).split(".")[1] || "").length;
+    const format = new Intl.NumberFormat(language || undefined, {maximumFractionDigits: Math.min(20, digits)});
+    const amount = n => format.format(n) + " " + spec.unit;
+    return template.replace("%(limit)s", () => amount(value)).replace("%(next)s", () => amount(value + 10 ** -digits));
+}
+
 (() => {
     "use strict";
     const page = document.querySelector(".cs-answers");
@@ -6,11 +28,16 @@
     const all = selector => Array.from(page.querySelectorAll(selector));
     const topBar = find(".pbgs-top");
     if (topBar) {
-        const updateHeaderOffset = () => page.style.setProperty("--cs-answer-top",
-            getComputedStyle(topBar).position === "sticky" ? topBar.getBoundingClientRect().height + "px" : "0px");
+        const updateHeaderOffset = () => {
+            const bounds = topBar.getBoundingClientRect();
+            const visible = getComputedStyle(topBar).position === "sticky"
+                ? Math.max(0, Math.min(bounds.height, bounds.bottom)) : 0;
+            page.style.setProperty("--cs-answer-top", visible + "px");
+        };
         updateHeaderOffset();
         new ResizeObserver(updateHeaderOffset).observe(topBar);
         window.addEventListener("resize", updateHeaderOffset);
+        window.addEventListener("scroll", updateHeaderOffset, {passive: true, capture: true});
     }
     const question = page.dataset.question;
     const ids = page.dataset.helpKeys.split(",").filter(Boolean);
@@ -88,15 +115,48 @@
         }
         return {};
     }
+    function showBoxError({box, error}) {
+        const card = find(box.route ? `[data-route-id="${box.route}"]` : `[data-people-row="${box.row}"]`);
+        const target = card?.querySelector(`[data-approval-field="${box.field}"]`);
+        if (!target) return false;
+        notice("");
+        card.dispatchEvent(new Event("reveal"));
+        const field = target.querySelector('input[type="text"]') || target.querySelector("summary,select,textarea,input") || target;
+        const message = document.createElement("p");
+        message.setAttribute("role", "alert");
+        message.className = "cs-route-error cs-box-error";
+        message.textContent = error;
+        find(".cs-box-error")?.remove();
+        for (const previous of all('[aria-errormessage="cs-box-error"]')) {
+            previous.removeAttribute("aria-invalid");
+            previous.removeAttribute("aria-errormessage");
+        }
+        message.id = "cs-box-error";
+        field.setAttribute("aria-errormessage", message.id);
+        field.setAttribute("aria-invalid", "true");
+        field.closest("label,details")?.after(message);
+        if (!message.isConnected) target.after(message);
+        card.addEventListener("input", () => {
+            message.remove();
+            field.removeAttribute("aria-invalid");
+            field.removeAttribute("aria-errormessage");
+        }, {once: true});
+        requestAnimationFrame(() => {
+            field.focus({preventScroll: true});
+            message.scrollIntoView({block: "center"});
+        });
+        return true;
+    }
     async function request(path, data, onRetry) {
         data.set("csrf_token", csrf);
         data.set("question", question);
         data.set("revision", revision);
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), data.get("action") === "pack_read" ? 90000 : 25000);
+        const timeout = setTimeout(() => controller.abort(), /^(pack_read|routes_)/.test(data.get("action")) ? 90000 : 25000);
         try {
             const response = await fetch(path, { method: "POST", body: data, credentials: "same-origin", signal: controller.signal });
             const result = await response.json();
+            if (result.box && showBoxError(result)) return false;
             if (!response.ok || result.error) throw new Error(result.error || networkMessage);
             revision = result.revision;
             if (result.gap && find("[data-gap]")) {
@@ -301,11 +361,661 @@
             } else target.append(add);
             return () => Array.from(entries.children, row => row.read());
         }
-        function leaveTable(target, choices, value) {
+        // All per-kind controls share the same sticky columns, card layout and
+        // native picker. Use a wrapping label for long translated choices.
+        function kindTable(target, headings, widths) {
             const table = element("div", undefined, "cs-leave-table");
+            const header = element("div", undefined, "cs-leave-header");
+            const minimum = widths.reduce((total, width) => total + width, 0) + 8 * (widths.length - 1) + 22;
+            table.style.setProperty("--cs-leave-grid", widths.map(width => `minmax(${width}px, ${width}fr)`).join(" "));
+            const resize = () => table.classList.toggle("cs-leave-stacked", table.clientWidth < minimum);
+            table.resizeObserver = new ResizeObserver(resize);
+            table.resizeObserver.observe(table);
+            for (const title of headings) header.append(element("strong", title));
+            table.append(header);
+            target.append(table);
+            return table;
+        }
+        function picker(field) {
+            const wrapper = element("span", undefined, "cs-leave-select");
+            const chosen = element("span", undefined, "cs-leave-selected");
+            chosen.setAttribute("aria-hidden", "true");
+            const update = () => { chosen.textContent = field.selectedOptions[0]?.textContent || labels.pick; };
+            update();
+            field.addEventListener("input", update);
+            field.addEventListener("change", update);
+            wrapper.append(chosen, field);
+            return wrapper;
+        }
+        function personInput(person, names, update) {
+            const name = names[person] || person || "";
+            const field = input({type: "text"}, name);
+            field.maxLength = 200;
+            field.autocomplete = "off";
+            field.addEventListener("input", () => update(field.value === name ? person : field.value.trim()));
+            return field;
+        }
+        function peopleTable(target, choices, value, holders) {
+            const rows = [...(value || [])].map(row => structuredClone(row));
+            const table = kindTable(target, holders ? [labels.role, labels.people] : [labels.away, labels.cover],
+                [185, 260]);
+            const names = choices.names;
+            const cards = new Map();
+            function append(row, info) {
+                const card = element("section", undefined, "cs-leave-row cs-people-row");
+                const name = element("div", undefined, "cs-leave-name");
+                const body = element("div", undefined, "cs-leave-cell");
+                card.append(name, body);
+                table.append(card);
+                cards.set(row, card);
+                function person(label, key, parent = body) {
+                    const field = personInput(row[key], names, v => row[key] = v);
+                    field.dataset.approvalField = key;
+                    parent.append(labelField(label, field));
+                }
+                function remove() {
+                    rows.splice(rows.indexOf(row), 1);
+                    card.remove();
+                    markControl();
+                }
+                if (holders) {
+                    name.append(element("strong", info.label), element("small", info.note));
+                    const area = select(choices.scopes, row.scope || "");
+                    area.dataset.approvalField = "scope";
+                    area.options[0].remove();
+                    area.value = row.scope || "";
+                    const today = element("small");
+                    const showToday = () => {
+                        row.scope = area.value;
+                        const holders = info.today?.[row.scope]?.join(" · ") || labels.nobody;
+                        today.textContent = labels.today.replace("%s", () => holders);
+                    };
+                    area.addEventListener("input", showToday);
+                    showToday();
+                    name.append(today);
+                    name.append(labelField(labels.area, picker(area)));
+                    const mode = select({keep: labels.noChange, assign: labels.assign, clear: labels.nobody},
+                        row.clear ? "clear" : row.keep ? "keep" : "assign");
+                    mode.options[0].remove();
+                    body.append(labelField(labels.people, picker(mode)));
+                    const fields = element("div", undefined, "cs-route-fields");
+                    body.append(fields);
+                    const update = () => {
+                        row.keep = mode.value === "keep";
+                        row.clear = mode.value === "clear";
+                        fields.hidden = row.keep || row.clear;
+                        if (row.keep) delete card.dataset.peopleRow;
+                    };
+                    update();
+                    mode.addEventListener("input", update);
+                    if (info.pool) {
+                        const list = element("div", undefined, "cs-route-fields");
+                        list.dataset.approvalField = "people";
+                        const members = (row.people || [""]).map(person => ({person}));
+                        const member = item => {
+                            const entry = element("div", undefined, "cs-route-pair");
+                            entry.append(labelField(labels.member, personInput(item.person, names, v => item.person = v)),
+                                button(labels.remove, () => {
+                                    members.splice(members.indexOf(item), 1);
+                                    entry.remove();
+                                    markControl();
+                                }));
+                            list.append(entry);
+                        };
+                        members.forEach(member);
+                        row.members = members;
+                        fields.append(list, button(labels.addMember, () => {
+                            const item = {};
+                            members.push(item);
+                            member(item);
+                            list.lastChild.querySelector("input").focus();
+                        }));
+                    } else {
+                        person(labels.holder, "holder", fields);
+                        person(labels.backup, "backup", fields);
+                    }
+                    if (Object.keys(choices.scopes).length > 1) {
+                        name.append(button(labels.addArea, () => {
+                            const extra = {role: row.role, scope: "", keep: true};
+                            rows.push(extra);
+                            const next = append(extra, info);
+                            card.after(next);
+                            next.querySelector("select").focus();
+                        }));
+                    }
+                } else {
+                    person(labels.away, "principal", name);
+                    person(labels.cover, "delegate", name);
+                    const dates = element("div", undefined, "cs-route-pair");
+                    for (const [key, text] of [["date_from", labels.from], ["date_to", labels.to]]) {
+                        const field = input({type: "date"}, row[key]);
+                        field.dataset.approvalField = key;
+                        field.addEventListener("input", () => row[key] = field.value);
+                        dates.append(labelField(text, field));
+                    }
+                    const roles = element("details");
+                    roles.dataset.approvalField = "roles";
+                    const title = element("summary");
+                    roles.append(title);
+                    const boxes = [];
+                    const allRoles = input({type: "checkbox"}, row.roles === "all");
+                    roles.append(labelField(choices.all, allRoles));
+                    for (const [key, label] of Object.entries(choices.roles)) {
+                        const check = input({type: "checkbox"}, Array.isArray(row.roles) && row.roles.includes(key));
+                        boxes.push({check, key});
+                        roles.append(labelField(label, check));
+                    }
+                    function update() {
+                        for (const {check} of boxes) check.disabled = allRoles.checked;
+                        row.roles = allRoles.checked ? "all" : boxes.filter(b => b.check.checked).map(b => b.key);
+                        title.textContent = allRoles.checked ? choices.all :
+                            row.roles.map(k => choices.roles[k]).join(", ") || labels.pickRoles;
+                    }
+                    update();
+                    roles.addEventListener("input", update);
+                    const reason = element("textarea");
+                    reason.dataset.approvalField = "reason";
+                    reason.rows = 2;
+                    reason.value = row.reason || "";
+                    reason.addEventListener("input", () => row.reason = reason.value);
+                    body.append(dates, roles, labelField(labels.reason, reason), button(labels.remove, remove));
+                }
+                return card;
+            }
+            if (holders) {
+                for (const [role, info] of Object.entries(choices.roles)) {
+                    const matches = rows.filter(row => row.role === role);
+                    for (const scope of new Set(["", ...Object.keys(info.today || {})])) {
+                        if (matches.some(row => (row.scope || "") === scope)) continue;
+                        const row = {role, scope, keep: true};
+                        matches.push(row);
+                        rows.push(row);
+                    }
+                    for (const row of matches) append(row, info);
+                }
+                if (!Object.keys(choices.roles).length) target.append(element("p", labels.noRoles));
+            } else {
+                if (!rows.length) rows.push({});
+                rows.forEach(row => append(row));
+                target.append(button(labels.addCover, () => {
+                    const row = {};
+                    rows.push(row);
+                    append(row).querySelector("input").focus();
+                    markControl();
+                }));
+            }
+            return () => rows.filter(row => !row.keep).map((row, index) => {
+                const card = cards.get(row);
+                if (card) {
+                    card.dataset.peopleRow = index;
+                    card.querySelectorAll('[data-approval-field="people"] input').forEach((field, position) => {
+                        field.dataset.approvalField = "member-" + position;
+                    });
+                }
+                if (!holders || !choices.roles[row.role]) return row;
+                const base = {role: row.role, scope: row.scope || ""};
+                if (row.clear) return {...base, clear: true};
+                if (row.members) return {...base, people: row.members.map(item => item.person)};
+                return {...base, holder: row.holder, backup: row.backup || false};
+            });
+        }
+
+        function routeTable() {
+            const editable = view.routes.filter(line => !line.fixed);
+            const dirtyRows = new Set();
+            const incomplete = new Set();
+            const fields = new Map();
+            const groups = new Map();
+            const editor = element("div", undefined, "cs-route-editor");
+            const summary = element("section");
+            let reviewing = false;
+            none.hidden = keep.hidden = find("[data-pack-words-box]").hidden = true;
+            content.append(editor, summary);
+            const filters = element("div", undefined, "cs-route-tools");
+            const search = input({type: "search"});
+            const changedOnly = input({type: "checkbox"});
+            changedOnly.setAttribute("role", "switch");
+            filters.append(labelField(labels.find, search), labelField(labels.onlyChanged, changedOnly));
+            editor.append(element("p", labels.routeLead), filters);
+            const table = kindTable(editor, [labels.request, labels.decision], [210, 256]);
+            const empty = element("p", labels.noResults);
+            editor.append(empty);
+            const warning = element("div", undefined, "cs-route-warning");
+            warning.setAttribute("role", "status");
+            const message = element("span");
+            const firstIncomplete = () => incomplete.values().next().value;
+            warning.append(message, button(labels.showIt, () => reveal(firstIncomplete())));
+            submit.before(warning);
+            function reveal(line) {
+                if (!line) return;
+                if (questionList?.open) questionList.close();
+                search.value = "";
+                changedOnly.checked = false;
+                filter();
+                const {error, choice} = fields.get(line);
+                choice.focus({preventScroll: true});
+                error.scrollIntoView({block: "center"});
+            }
+            function checkSubmit() {
+                const first = firstIncomplete();
+                submit.disabled = busy || !!first;
+                warning.hidden = !first;
+                const reason = first ? labels.incomplete.replace("%s", () => first.name) : "";
+                if (message.textContent !== reason) message.textContent = reason;
+            }
+            function filter() {
+                const term = search.value.trim().toLocaleLowerCase();
+                let visible = 0;
+                for (const {title, items} of groups.values()) {
+                    let count = 0;
+                    for (const line of items) {
+                        const show = [line.name, line.group, line.current].join(" ").toLocaleLowerCase().includes(term) &&
+                            (!changedOnly.checked || (!line.fixed && line.value.mode !== "keep"));
+                        fields.get(line).card.hidden = !show;
+                        if (show) count++;
+                    }
+                    title.hidden = !count;
+                    visible += count;
+                }
+                empty.hidden = !!visible;
+            }
+            filters.addEventListener("input", filter);
+            function problem(line) {
+                const {mode, steps, limit} = line.value;
+                if (mode === "words") return line.words.trim() ? "" : labels.tell;
+                if (mode !== "steps") return "";
+                const valid = s => s?.who && (s.who !== "person" || s.person) && (s.who !== "role" || s.role);
+                const key = s => {
+                    let person = s.person;
+                    if (typeof person === "string") {
+                        const matches = Object.entries(line.names).filter(([, name]) =>
+                            name.toLocaleLowerCase() === person.toLocaleLowerCase());
+                        if (matches.length === 1) person = Number(matches[0][0]);
+                    }
+                    return JSON.stringify([s.who, s.role, person]).toLowerCase();
+                };
+                if (line.options.money && new Set(steps.filter(valid).map(key)).size < 2) return labels.second;
+                if (!steps.length || !steps.every(valid)) return labels.pickStep;
+                const allSteps = limit ? [...steps, limit.step] : steps;
+                if (limit && (!valid(limit.step) || !line.options.facts[limit.fact] || limit.value == null ||
+                    limit.value >= 1e15 || limit.value < 0 || (line.options.facts[limit.fact].type === "int" && !Number.isInteger(limit.value)))) return labels.checkLimit;
+                if (allSteps.some((s, i) => i && key(s) === key(allSteps[i - 1]))) return labels.different;
+                return "";
+            }
+            function check(line) {
+                const {card, error, copy} = fields.get(line);
+                const issue = problem(line);
+                error.textContent = issue;
+                error.hidden = !issue;
+                card.classList.toggle("cs-route-changed", line.value.mode !== "keep");
+                copy.hidden = line.value.mode !== "steps";
+                copy.disabled = !!issue;
+                if (issue) incomplete.add(line);
+                else incomplete.delete(line);
+                checkSubmit();
+            }
+            let copyReport;
+            let undoReport;
+            function clearCopy() {
+                copyReport?.replaceChildren();
+                undoReport?.remove();
+                copyReport = undoReport = null;
+            }
+            function touch(line) {
+                clearCopy();
+                syncChoice(line);
+                check(line);
+                dirtyRows.add(line);
+                clearTimeout(draftTimer);
+                draftTimer = setTimeout(flush, 750);
+            }
+            function syncChoice(line) {
+                const {choice} = fields.get(line);
+                choice.value = approvalChoice(line.value, line.options);
+                choice.dispatchEvent(new Event("change"));
+            }
+            function stepField(line, step, title, key) {
+                const box = element("div", undefined, "cs-route-fields");
+                box.dataset.approvalField = key;
+                const {who, roles} = line.options;
+                const options = {...who};
+                delete options.role;
+                for (const [key, role] of Object.entries(roles)) {
+                    options["role:" + key] = [role.label, role.note].filter(Boolean).join(" · ");
+                }
+                const field = select(options, step.role ? "role:" + step.role : step.who);
+                const name = element("div");
+                function person() {
+                    name.replaceChildren();
+                    name.hidden = step.who !== "person";
+                    if (!name.hidden) {
+                        const text = personInput(step.person, line.names, v => step.person = v);
+                        const missing = element("small", [line.name, title, labels.fullName].join(" — "), "cs-route-error");
+                        const validate = () => {
+                            missing.hidden = !!text.value.trim();
+                            text.setAttribute("aria-invalid", String(!missing.hidden));
+                        };
+                        validate();
+                        text.addEventListener("input", validate);
+                        name.append(labelField(labels.fullName, text), missing);
+                    }
+                }
+                field.addEventListener("input", () => {
+                    delete step.person;
+                    delete step.role;
+                    if (field.value.startsWith("role:")) {
+                        step.who = "role";
+                        step.role = field.value.slice(5);
+                    } else step.who = field.value;
+                    person();
+                });
+                person();
+                box.append(labelField(title, picker(field)), name);
+                return box;
+            }
+            function draw(line) {
+                const {body} = fields.get(line);
+                const {steps, limit, mode} = line.value;
+                body.replaceChildren();
+                syncChoice(line);
+                if (mode === "words") {
+                    const text = element("textarea");
+                    text.rows = 3;
+                    text.maxLength = 12000;
+                    text.value = line.words;
+                    text.addEventListener("input", () => line.words = text.value);
+                    body.append(labelField(labels.tell, text));
+                    if (line.sent) body.append(element("small", labels.sent));
+                } else if (mode === "steps") {
+                    steps.forEach((step, index) => {
+                        const entry = stepField(line, step, labels.step.replace("%s", index + 1), "step-" + index);
+                        if (steps.length > 1) entry.append(button(labels.remove, () => {
+                            steps.splice(index, 1);
+                            draw(line);
+                            touch(line);
+                            body.querySelector("select").focus();
+                        }));
+                        body.append(entry);
+                    });
+                    if (steps.length < line.options.max_steps) body.append(button(labels.add_step, () => {
+                        steps.push({});
+                        draw(line);
+                        touch(line);
+                        body.children[steps.length - 1].querySelector("select").focus();
+                    }));
+                    const facts = line.options.facts;
+                    if (Object.keys(facts).length) {
+                        const enable = input({type: "checkbox"}, !!limit);
+                        enable.addEventListener("input", () => {
+                            if (enable.checked) line.value.limit = {fact: Object.keys(facts)[0], step: {}};
+                            else delete line.value.limit;
+                            draw(line);
+                            body.querySelector("input[type=checkbox]").focus();
+                            touch(line);
+                        });
+                        body.append(labelField(labels.addLimit, enable));
+                        if (limit) {
+                            const fact = select(facts, limit.fact);
+                            const number = input({type: "number", min: 0}, limit.value);
+                            number.dataset.approvalField = "limit";
+                            const unit = element("span");
+                            const help = element("small");
+                            function setUnit() {
+                                const spec = facts[limit.fact];
+                                unit.textContent = spec?.unit || "";
+                                help.textContent = limitHelp(labels.more, number.value, spec, document.documentElement.lang);
+                                help.hidden = !help.textContent;
+                                number.step = spec?.type === "int" ? "1" : "any";
+                                if (spec?.currency) limit.currency = spec.unit;
+                                else delete limit.currency;
+                            }
+                            setUnit();
+                            fact.addEventListener("input", () => { limit.fact = fact.value; setUnit(); });
+                            number.addEventListener("input", () => {
+                                limit.value = number.value === "" ? null : Number(number.value);
+                                setUnit();
+                            });
+                            const pair = element("div", undefined, "cs-route-pair");
+                            pair.append(labelField(labels.over, number), unit);
+                            body.append(labelField(labels.measure, picker(fact)), pair, help,
+                                stepField(line, limit.step, labels.extra, "extra"));
+                        }
+                    }
+                }
+                check(line);
+            }
+            function copy(line) {
+                const {steps, limit} = line.value;
+                clearCopy();
+                const skipped = [];
+                const targets = [];
+                for (const target of view.routes) {
+                    if (line === target) continue;
+                    const options = target.options;
+                    let reason = target.fixed;
+                    if (!reason && target.value.mode !== "keep") reason = labels.existing;
+                    if (!reason && [...steps, ...(limit ? [limit.step] : [])].some(step =>
+                        !options.who[step.who] || (step.role && !options.roles[step.role]))) reason = labels.unavailable;
+                    if (!reason && limit) {
+                        const spec = options.facts[limit.fact];
+                        if (!spec || spec.unit !== line.options.facts[limit.fact].unit ||
+                            (spec.type === "int" && !Number.isInteger(limit.value))) reason = labels.noLimit;
+                    }
+                    if (!reason) reason = problem({...target, value: line.value, names: line.names});
+                    if (reason) skipped.push(target.name + " — " + reason);
+                    else targets.push(target);
+                }
+                const {report, copy: trigger} = fields.get(line);
+                copyReport = report;
+                const count = targets.length;
+                report.append(element("strong", labels.willChange.replace("%s", count)));
+                const names = element("ul");
+                for (const target of targets) names.append(element("li", target.name));
+                report.append(names);
+                if (skipped.length) {
+                    const details = element("details");
+                    details.open = true;
+                    details.append(element("summary", labels.skipped.replace("%s", skipped.length)));
+                    for (const text of skipped) details.append(element("p", text));
+                    report.append(details);
+                }
+                const cancel = () => { report.replaceChildren(); trigger.focus(); };
+                if (count) report.append(button(labels.copyCount.replace("%s", count), () => {
+                    const previous = targets.map(target => [target, target.value, target.names]);
+                    for (const target of targets) {
+                        target.value = structuredClone(line.value);
+                        target.names = {...target.names, ...line.names};
+                        draw(target);
+                        touch(target);
+                    }
+                    filter();
+                    undoReport = element("div");
+                    undoReport.setAttribute("role", "status");
+                    report.before(undoReport);
+                    const undo = button(labels.undoCopy, () => {
+                        for (const [target, value, names] of previous) {
+                            Object.assign(target, {value, names});
+                            draw(target);
+                            touch(target);
+                        }
+                        filter();
+                        cancel();
+                    });
+                    undoReport.append(element("p", labels.copied.replace("%s", count)), undo);
+                    undo.focus();
+                }));
+                report.append(button(labels.cancelCopy, cancel));
+            }
+            for (const line of view.routes) {
+                if (!groups.has(line.group)) {
+                    const title = element("h3", line.group, "cs-route-group");
+                    groups.set(line.group, {title, items: []});
+                    table.append(title);
+                }
+                groups.get(line.group).items.push(line);
+                const card = element("section", undefined, "cs-leave-row");
+                card.dataset.routeId = line.id;
+                const name = element("div", undefined, "cs-leave-name");
+                name.append(element("strong", line.name));
+                if (!line.leave) name.append(element("span", labels.today.replace("%s", () => line.current)));
+                const cell = element("div", undefined, "cs-leave-cell");
+                card.append(name, cell);
+                table.append(card);
+                if (line.fixed) {
+                    card.classList.add("cs-leave-fixed");
+                    const reason = element(line.leave ? "a" : "p", line.fixed);
+                    if (line.leave) {
+                        reason.textContent = labels.today.replace("%s", () => line.fixed);
+                        reason.href = "/client-setup/answers?question=" + line.id;
+                        reason.className = "cs-link";
+                        reason.dataset.questionLink = "";
+                    }
+                    cell.append(reason);
+                    if (line.restore) {
+                        const restore = button(labels.restore, async () => {
+                            if (!await beforeLeaving()) return;
+                            editor.inert = busy = true;
+                            try {
+                                if (await post("routes_restore", [line])) location.reload();
+                            } finally {
+                                editor.inert = busy = false;
+                            }
+                        });
+                        cell.append(restore);
+                    }
+                    fields.set(line, {card});
+                    continue;
+                }
+                if (line.words) line.value = {mode: "words"};
+                else if (!line.value.mode) line.value = {mode: "steps", steps: [{}]};
+                else if (line.value.mode === "steps" && !line.value.steps?.length) line.value.steps = [{}];
+                const {who, mode, roles, money} = line.options;
+                const choices = {keep: mode.keep};
+                if (line.error) choices.attention = labels.attention;
+                if (who.manager && !money) choices.manager = who.manager;
+                if (who.manager && roles.hr_lead) choices.hr = labels.then.replace("%s", () => roles.hr_lead.label);
+                Object.assign(choices, {steps: labels.custom, none: mode.none, words: labels.none});
+                const choice = select(choices, line.value.mode);
+                choice.options[0].remove();
+                if (line.error) choice.querySelector('[value="attention"]').disabled = true;
+                choice.setAttribute("aria-label", line.name);
+                const body = element("div", undefined, "cs-route-fields");
+                const error = element("p", "", "cs-route-error");
+                error.setAttribute("role", "status");
+                const report = element("div", undefined, "cs-copy-report");
+                report.setAttribute("role", "status");
+                const copyButton = button(labels.copy, () => copy(line));
+                fields.set(line, {card, body, choice, error, copy: copyButton, report});
+                if (line.error) cell.append(element("p", line.error, "cs-route-error"));
+                cell.append(picker(choice), body, error, copyButton, report);
+                if (line.options.currency_warning) cell.append(element("small", line.options.currency_warning));
+                card.addEventListener("reveal", () => {
+                    if (reviewing) showEditor();
+                    if (card.hidden) reveal(line);
+                });
+                choice.addEventListener("input", () => {
+                    const mode = choice.value;
+                    if (mode !== "words") {
+                        line.words = "";
+                        line.sent = false;
+                    }
+                    if (["manager", "hr", "steps"].includes(mode)) {
+                        const steps = mode === "steps" ? [{}] : [{who: "manager"}];
+                        if (mode === "hr") steps.push({who: "role", role: "hr_lead"});
+                        line.value = {mode: "steps", steps};
+                    } else line.value = {mode};
+                    draw(line);
+                });
+                card.addEventListener("input", () => {
+                    if (line.error) { cell.firstChild.remove(); delete line.error; }
+                    touch(line);
+                    if (changedOnly.checked && line.value.mode === "keep") filter();
+                });
+                draw(line);
+            }
+            function posted(line) {
+                const data = {id: line.id, token: line.token};
+                if (line.restore) return data;
+                return line.value.mode === "words" ? {...data, words: line.words} : {...data, value: line.value};
+            }
+            async function post(action, items) {
+                const form = new FormData();
+                form.set("action", action);
+                form.set("value", JSON.stringify({rows: items.map(posted)}));
+                saving(true);
+                const retry = action === "routes_restore" ? () => fields.get(items[0]).card.querySelector("button").click()
+                    : action === "routes_draft" ? flush : () => submit.click();
+                const result = await request("/client-setup/answers/save", form, retry);
+                if (result?.tokens) for (const item of items) item.token = result.tokens[item.id] || item.token;
+                saving(false);
+                if (!result && !find("[data-error]").hidden) find("[data-error]").scrollIntoView({block: "center"});
+                return result;
+            }
+            async function flush() {
+                clearTimeout(draftTimer);
+                queue = queue.then(async () => {
+                    const items = [...dirtyRows].filter(item => !problem(item));
+                    if (!items.length) return true;
+                    items.forEach(item => dirtyRows.delete(item));
+                    if (await post("routes_draft", items)) return true;
+                    items.forEach(item => dirtyRows.add(item));
+                    return false;
+                });
+                return queue;
+            }
+            function showEditor() {
+                reviewing = false;
+                editor.hidden = false;
+                summary.hidden = change.hidden = true;
+                submit.hidden = !editable.length;
+                submit.textContent = labels.submit;
+                filter();
+            }
+            change.addEventListener("click", () => { showEditor(); search.focus(); });
+            submit.addEventListener("click", async () => {
+                if (busy || incomplete.size) return;
+                busy = submit.disabled = true;
+                clearTimeout(draftTimer);
+                editor.inert = change.disabled = true;
+                try {
+                    if (!await flush()) return;
+                    const result = await post(reviewing ? "routes_confirm" : "routes_preview", editable);
+                    if (!result) return;
+                    if (reviewing) {
+                        location.reload();
+                        return;
+                    }
+                    reviewing = editor.hidden = true;
+                    summary.hidden = change.hidden = false;
+                    summary.replaceChildren(element("h2", labels.review));
+                    lines(result.lines, summary);
+                    submit.textContent = labels.confirm;
+                    summary.tabIndex = -1;
+                    summary.focus();
+                } finally {
+                    busy = submit.disabled = editor.inert = change.disabled = false;
+                }
+            });
+            showEditor();
+            if (view.confirmed && location.hash !== "#cs-edit-answer") {
+                editor.hidden = submit.hidden = true;
+                summary.hidden = change.hidden = false;
+                summary.append(element("h2", labels.done, "cs-pack-status"));
+                lines(view.summary, summary);
+            }
+            async function beforeLeaving() {
+                if (busy || !await flush()) return false;
+                // A partial line cannot be saved by the route pack. Show it
+                // before following a link, even if a filter has hidden it.
+                if (!incomplete.size) return true;
+                reveal(firstIncomplete());
+                return false;
+            }
+            return {flush: beforeLeaving};
+        }
+        function leaveTable(target, choices, value) {
             const columns = choices.columns.filter(column => !choices.new || column.key !== "name");
             const extras = columns.filter(column => column.advanced);
-            const header = element("div", undefined, "cs-leave-header");
             const regular = columns.filter(column => !column.advanced);
             const measure = document.createElement("canvas").getContext("2d");
             measure.font = getComputedStyle(root).font;
@@ -320,19 +1030,7 @@
                 return Math.max(105, Math.min(245, Math.max(...options.map(option =>
                     textWidth(labels.current_value.replace("%s", () => option))), textWidth(labels.not_decided)) + 40));
             })];
-            const minimum = widths.reduce((total, width) => total + width, 0) + 8 * (widths.length - 1) + 22;
-            table.style.setProperty("--cs-leave-grid", widths.map(width => `minmax(${width}px, ${width}fr)`).join(" "));
-            const resize = () => table.classList.toggle("cs-leave-stacked", table.clientWidth < minimum);
-            const observer = new ResizeObserver(resize);
-            observer.observe(table);
-            // The guided renderer replaces its content on navigation and edit.
-            table.resizeObserver = observer;
-            header.append(element("strong", labels.leave_kind));
-            for (const column of columns.filter(column => !column.advanced)) {
-                header.append(element("strong", column.label));
-            }
-            table.append(header);
-            target.append(table);
+            const table = kindTable(target, [labels.leave_kind, ...regular.map(column => column.label)], widths);
             const readers = [];
             const rows = Array.isArray(value) ? value.filter(row => row && typeof row === "object") : [];
             function addRow(info, previous = {}) {
@@ -398,18 +1096,7 @@
                     field.addEventListener("change", () => dirty.add(key));
                     const label = element(column.type === "list" ? "div" : "label", undefined, "cs-leave-field");
                     label.append(element("span", column.label, "cs-leave-cell-label"));
-                    if (field.tagName === "SELECT") {
-                        // Native select retains keyboard, pointer and mobile picker behaviour.
-                        // Render its selected label separately so long translations can wrap.
-                        const wrapper = element("span", undefined, "cs-leave-select");
-                        const chosen = element("span", undefined, "cs-leave-selected");
-                        const update = () => { chosen.textContent = field.selectedOptions[0]?.textContent || labels.pick; };
-                        update();
-                        field.addEventListener("input", update);
-                        field.addEventListener("change", update);
-                        wrapper.append(chosen, field);
-                        label.append(wrapper);
-                    } else label.append(field);
+                    label.append(field.tagName === "SELECT" ? picker(field) : field);
                     if (column.type !== "list" && !isNew) field.setAttribute("aria-label", info.name + " · " + column.label);
                     box.append(label);
                     const note = element("small");
@@ -547,6 +1234,9 @@
         function control(step, target) {
             const choices = step.choices;
             const value = view.value[step.id] ?? view.initial[step.id];
+            if (["approval_holders", "approval_cover"].includes(step.control)) {
+                return peopleTable(target, choices, value, step.control === "approval_holders");
+            }
             if (step.control === "leave_table") return leaveTable(target, choices, value);
             if (step.control === "leave_starters") return starterChoices(target, choices, value);
             if (step.control === "one" || step.control === "several") {
@@ -685,7 +1375,9 @@
                 }
                 details.append(element("h3", view.before_lines?.length ? labels.after : labels.your_answer));
                 lines(view.after_lines, details);
-                content.append(details);
+                if (view.before_lines?.length || !["approval_holders", "approval_cover"].includes(view.steps?.[0]?.control)) {
+                    content.append(details);
+                }
             } else if (view.editing && !reviewingEdit) {
                 active = view.step || view.steps[0];
                 for (const step of view.steps.filter(step => step.row === undefined)) {
@@ -707,6 +1399,7 @@
                 }
             } else {
                 for (const part of reviewingEdit ? [] : view.parts) {
+                    if (["approval_holders", "approval_cover"].includes(part.control)) continue;
                     if (part.id === active?.id) continue;
                     const row = element("div", undefined, "cs-pack-part");
                     const info = element("div");
@@ -837,6 +1530,7 @@
             requestWords = "";
             render();
         }
+        if (view.routes) return routeTable();
         words.addEventListener("input", () => { if (!askingPerson) { changedWords = true; schedule(); } });
         submit.addEventListener("click", async () => {
             if (busy) return;

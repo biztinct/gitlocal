@@ -187,9 +187,12 @@ class SetupPlan(models.Model):
             area = row.area_id
             items = grouped.get(area, questions.browse())
             selected = items.filtered(lambda item: item.id not in omitted)
+            count = len(selected)
+            if not editing and not self._is_live():
+                count -= max(0, len(selected.filtered(lambda q: q.adapter_key == 'approval_path')) - 1)
             owner = self.analyst_id if self.mode == 'analyst' else row.owner_id
             topic = {'id': area.id, 'name': area.name, 'description': area.description, 'icon': area.icon,
-                     'count': len(selected), 'approvals': area == approvals,
+                     'count': count, 'approvals': area == approvals,
                      'paths': len(selected.filtered('process_key')),
                      'owner': owner.name or '', 'enabled': row.enabled}
             if editing:

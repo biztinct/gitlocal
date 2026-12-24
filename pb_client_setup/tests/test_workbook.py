@@ -133,13 +133,22 @@ class TestSheets(TransactionCase):
         q = self.env.ref('pb_client_setup.q_wf_01')
         rows[q.name, q.example][1].value = 'Day | 07:30 | 16:30 | 60\nNight | 19:30 | 04:30 | 60'
         path = self.service.env.ref('pb_client_setup.q_ap_17')
-        rows[path.name, path.example][1].value = 'Their manager\nManager’s manager\nOnly above an amount | | 500 | ' + self.company.currency_id.name
+        currency = self.company.currency_id.name
+        route = 'Their manager\nManager’s manager\nOnly above an amount | | 500 | ' + currency
+        rows[path.name, path.example][1].value = route
         result = self.service.import_questions(self.encoded(book))
         self.assertEqual(result['matched'], 2)
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)]):
             if answer.question_id == path:
+                answer.invalidate_recordset(['value'])
                 self.assertEqual(answer.value['steps'], [{'who': 'manager'}])
-                self.assertEqual(answer.value['limit'], dict(fact='amount', value=500, step={'who': 'manager2'}))
+                self.assertEqual(answer.value['limit'], dict(fact='amount', value=500, currency=currency,
+                                                             step={'who': 'manager2'}))
+                self.assertIs(type(answer.value['limit']['value']), int)
+                self.assertIn('500 ' + currency, path._pack().preview(answer.value))
+                fractional = self.service._sheet_value(path, route.replace('500', '500.25'))
+                self.assertEqual(fractional['limit']['value'], 500.25)
+                self.assertIn('500.25 ' + currency, path._pack().preview(fractional))
                 self.assertTrue(self.service.review_settings()['rows'][-1]['needs_confirmation'])
             else:
                 self.assertEqual(len(answer.value['rows']), 2)

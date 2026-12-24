@@ -172,6 +172,8 @@ class Review(models.Model):
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected'):
                 self._pack_review(row, answer, requirement, adapter)
+                if row.get('holders_question') and row['holders_question'] not in questions.ids:
+                    row.pop('holders_question')
                 if answer in disconnected:
                     # Block new saves and examples. Undo has its own checks
                     # against the two snapshots, binding and published version.
@@ -214,6 +216,8 @@ class Review(models.Model):
     @api.model
     def _pack_review(self, row, answer, requirement, pack):
         company = self.env.company
+        if pack.name in ('approval_holders', 'approval_cover', 'approval_route'):
+            pack.administrator = True
         row.update(pack=pack.name, can_undo=False, already=False, blocked=False,
                    question_name=answer.question_id.name,
                    words=answer.clarification if answer.clarification_revision == answer.revision else '',
@@ -265,11 +269,23 @@ class Review(models.Model):
             blocked = self.env._('Ask the client to confirm this answer first.')
         elif not saved and not info['already'] and not blocked and self.env.user.has_group('base.group_system'):
             blocked = pack.save_access(company, payload)
-        row.update(value=payload, before=_text(info['before_lines']), before_lines=info['before_lines'],
-                   after_lines=info['after_lines'], summary=_text(info['after_lines']), blocked=blocked,
+
+        def display(lines):
+            if pack.name in ('approval_holders', 'approval_cover'):
+                lines = pack.display_lines(lines)
+            return _text(lines)
+
+        row.update(value=payload, before=display(info['before_lines']), before_lines=info['before_lines'],
+                   after_lines=info['after_lines'], summary=display(info['after_lines']), blocked=blocked,
                    undo_available=info.get('undo_available', before is not None), already=info['already'] and not saved)
         if row.get('needs_confirmation') and not saved:
             return
+        if pack.name == 'approval_route':
+            row['name'] = answer.question_id.name
+            row['money'] = pack._money()
+            holders = self.env.ref('pb_client_setup.q_ar_03').sudo()
+            if blocked and holders.name in blocked:
+                row['holders_question'] = holders.id
         if not saved and pack.resolve_people and self.env.user.has_group('base.group_system'):
             row['people_to_choose'] = pack.unresolved(payload)
         if not saved and not info['already']:
@@ -277,7 +293,7 @@ class Review(models.Model):
             if cells:
                 row['change_cells'] = cells
         if saved:
-            row.update(current_lines=info['before_lines'], current_text=_text(info['before_lines']))
+            row.update(current_lines=info['before_lines'], current_text=display(info['before_lines']))
         if saved and snapshot.get('already'):
             row.update(already=info['already'], undo_available=False, issue='',
                        saved_at=self._review_datetime(requirement.write_date))
@@ -300,7 +316,7 @@ class Review(models.Model):
                     row['can_undo'] = False
             row['before_lines'] = (pack.lines(previous, company) if previous is not None
                                    else snapshot.get('lines', []))
-            row['before'] = _text(row['before_lines'])
+            row['before'] = display(row['before_lines'])
             row['value'] = requirement.reviewed or payload
             if requirement.reviewed:
                 row['after_lines'] = (pack.lines(requirement.reviewed, company)
@@ -308,7 +324,7 @@ class Review(models.Model):
             row['read_back'] = row['after_lines'] if requirement.reviewed and snapshot else []
         elif info['already'] and not info['blocked'] and row['kind'] == 'draft':
             row.update(kind='updated', text=self.env._('Already set this way'),
-                       current_lines=info['before_lines'], current_text=_text(info['before_lines']))
+                       current_lines=info['before_lines'], current_text=display(info['before_lines']))
         elif row['blocked']:
             row['issue'] = row['blocked']
         display_before = snapshot.get('value') if saved and not snapshot.get('already') else before
@@ -482,11 +498,12 @@ class Review(models.Model):
                                   reason=' · '.join(filter(None, [reason, *history]))))
         for answer in plan.env['pb.cs.answer'].search([
                 ('plan_id', '=', plan.id), ('state', '=', 'answered'),
-                ('question_id', 'in', questions.filtered('process_key').ids)]):
+                ('question_id', 'in', questions.filtered(
+                    lambda q: q.process_key or q.adapter_key == 'approval_holders').ids)]):
             pack = answer.question_id._pack()
             if pack and pack.no_change(answer.value or {}):
                 items.append(dict(id=answer.question_id.id, name=answer.question_id.name,
-                                  link=False, reason=self.env._('No change')))
+                                  link=False, kept_route=pack.name == 'approval_route', reason=self.env._('No change')))
         for question in questions.browse(list(later)):
             pack = adapter_for(self.env, question)
             link = pack.review_link(plan.company_id, None)

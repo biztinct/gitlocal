@@ -8,6 +8,7 @@ from lxml import html
 from odoo import Command
 from odoo.tests import HttpCase, tagged
 
+from ..models.approval_page import short_name
 from .common import start_pay_scheme
 
 
@@ -997,3 +998,460 @@ class TestGuidedClient(HttpCase):
                 console.log('test successful');
             })();
         """ % (json.dumps(starter['name']), json.dumps(starter['name'])), cookies={'session_id': cookie})
+
+    def approval_table(self):
+        self.q = self.env.ref('pb_client_setup.q_ap_17')
+        if self.q not in self.plan._question_scope(self.contact):
+            self.skipTest('Approval Matrix is optional.')
+        return self.open_question()['routes']
+
+    @staticmethod
+    def route_answers(routes):
+        return [dict(id=line['id'], token=line['token'], value=line['value']) for line in routes if not line['fixed']]
+
+    def post_routes(self, rows, action='routes_confirm', status=200):
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': action, 'value': json.dumps(dict(rows=rows))})
+        self.assertEqual(response.status_code, status, response.text[:500])
+        return response.json()
+
+    def test_route_table_scope_leave_link_and_progress(self):
+        routes = self.approval_table()
+        scope = self.plan._question_scope(self.contact)
+        paths = scope.filtered(lambda q: q.adapter_key == 'approval_path')
+        self.assertEqual({r['id'] for r in routes if not r.get('leave')}, set(paths.ids))
+        self.assertFalse(paths._unavailable_paths())
+        self.assertNotIn(self.env.ref('pb_client_setup.q_ap_20').id, [r['id'] for r in routes])
+        self.assertEqual(self.plan._welcome(self.contact)['total'], len(scope - paths) + 1)
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        links = doc.xpath('//nav//a[@data-question-link]')
+        self.assertEqual(sum(a.xpath('string(.//b)') == 'Who approves what' for a in links), 1)
+        leave = self.env.ref('pb_client_setup.q_ap_27')
+        if leave in scope:
+            line, = [r for r in routes if r.get('leave')]
+            self.assertEqual(line['id'], leave.id)
+            self.assertEqual(line['fixed'], "answered under '%s'" % leave.name)
+            self.assertNotIn('options', line)
+            self.post_routes([dict(id=leave.id, token=[0, False, False], value=dict(mode='none'))],
+                             'routes_draft', 409)
+        other = (paths - self.q)[:1]
+        if other:
+            other._pack().process.model_name = False
+            self.assertNotIn(other.id, [r['id'] for r in self.reopen()['routes']])
+
+    def test_table_preview_keep_confirm_edit_and_stale_revision(self):
+        rows = self.route_answers(self.approval_table())
+        self.assertTrue(rows)
+        self.assertTrue(all(r['value'] == dict(mode='keep') for r in rows))
+        change = next(r for r in rows if r['id'] == self.q.id)
+        change['value'] = dict(mode='steps', steps=[dict(who='manager')])
+        preview = self.post_routes(rows, 'routes_preview')['lines']
+        self.assertEqual(len(preview), 2)
+        self.assertIn('Their manager', preview[0][1])
+        self.assertIn('(%s requests)' % (len(rows) - 1), preview[1][1])
+        domain = [('plan_id', '=', self.plan.id), ('question_id', 'in', [r['id'] for r in rows])]
+        self.assertFalse(self.env['pb.cs.answer'].search(domain))
+        self.post_routes(rows)
+        self.env.invalidate_all()
+        saved = self.env['pb.cs.answer'].search(domain)
+        self.assertEqual(len(saved), len(rows))
+        self.assertEqual(set(saved.mapped('state')), {'answered'})
+        kept = saved.filtered(lambda a: a.question_id != self.q)
+        self.assertTrue(all(a.value == dict(mode='keep') for a in kept))
+        self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', 'in', kept.ids)]))
+        self.post_routes(rows, status=409)
+        view = self.reopen()
+        self.assertTrue(view['confirmed'])
+        self.assertEqual(next(r for r in view['routes'] if r['id'] == self.q.id)['value'], change['value'])
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        self.assertEqual(doc.xpath('//nav//*[@data-status-id=$q]/text()', q=str(self.q.id)), ['Done'])
+        updated = self.route_answers(view['routes'])
+        line = next(r for r in updated if r['id'] == self.q.id)
+        line['value'] = dict(mode='keep')
+        result = self.post_routes([line], 'routes_draft')
+        self.assertTrue(result['tokens'][str(self.q.id)][1])
+        self.env.invalidate_all()
+        self.assertEqual((saved - kept).value, change['value'])
+        self.post_routes(self.route_answers(self.reopen()['routes']))
+        self.env.invalidate_all()
+        self.assertEqual((saved - kept).value, dict(mode='keep'))
+        self.assertTrue(all(a.revision == 1 for a in kept))
+
+    def test_table_fixed_and_money_lines_refused_before_any_answer(self):
+        routes = self.approval_table()
+        pack = self.q._pack()
+        rows = self.route_answers(routes)
+        line = next(r for r in rows if r['id'] == self.q.id)
+        line['value'] = dict(mode='steps', steps=[dict(who='manager')])
+        pack.process.write(dict(bulk_ok=False, money=True))
+        for action in ('routes_preview', 'routes_confirm'):
+            self.assertIn('second person', self.post_routes(rows, action, 409)['error'])
+        original = type(pack).blocked
+
+        def fixed(adapter, company, payload=None):
+            return 'Finish the draft first.' if adapter.question.id == self.q.id else original(adapter, company, payload)
+
+        with patch.object(type(pack), 'blocked', fixed):
+            locked = next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)
+            self.assertEqual(locked['fixed'], 'Finish the draft first.')
+            self.assertNotIn('options', locked)
+            self.assertEqual(self.post_routes(rows, status=409)['error'], locked['fixed'])
+        self.assertFalse(self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)]))
+
+    def test_table_wish_stays_with_one_request(self):
+        rows = self.route_answers(self.approval_table())
+        line = next(r for r in rows if r['id'] == self.q.id)
+        line.pop('value')
+        line['words'] = 'Ask two team leaders at the same time.'
+        self.post_routes(rows)
+        self.env.invalidate_all()
+        answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)])
+        self.assertTrue(answer._pack_request_sent())
+        self.assertEqual(answer.clarification, line['words'])
+        self.assertNotEqual(answer.state, 'answered')
+        self.assertTrue(next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)['sent'])
+
+    def test_browser_copy_only_compatible_requests_and_leave_readonly(self):
+        routes = self.approval_table()
+        if not any(r.get('leave') for r in routes):
+            self.skipTest('Leave is optional.')
+        # Keep the real page and server-generated options. Remove manager
+        # from one destination so the test does not depend on optional apps.
+        pack = self.q._pack()
+        original = type(pack).choices
+        target = next((r['id'] for r in routes if not r['fixed'] and r['id'] != self.q.id), None)
+        if not target:
+            self.skipTest('Copy needs another editable request.')
+
+        def choices(adapter, company):
+            result = original(adapter, company)
+            if adapter.question.id == target:
+                result['who'].pop('manager', None)
+            return result
+
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        with patch.object(type(pack), 'choices', choices):
+            self.browser_js(self.page_url, """
+                (async () => {
+                    const line = id => document.querySelector('[data-route-id="' + id + '"]');
+                    for (let i = 0; i < 100 && !line(%s); i++) await new Promise(r => setTimeout(r, 100));
+                    const source = line(%s), target = line(%s), leave = line(%s);
+                    if (leave.querySelector("select") || !leave.querySelector("a[href]")) throw Error("Leave link");
+                    const pick = source.querySelector("select");
+                    if (pick.value !== "keep") throw Error("Default");
+                    pick.value = "manager";
+                    pick.dispatchEvent(new Event("input", {bubbles: true}));
+                    if (pick.value !== "manager") throw Error("Shortcut lost");
+                    source.querySelector(".cs-leave-cell > button").click();
+                    if (target.querySelector("select").value !== "keep") throw Error("Copied an unavailable step");
+                    const result = source.querySelector("details").textContent;
+                    if (!result.includes(target.querySelector("strong").textContent) ||
+                        !result.includes("does not offer that step")) throw Error("Missing reason");
+                    if (!document.querySelector(".cs-route-changed")) throw Error("Missing changed line");
+                    console.log("test successful");
+                })();
+            """ % (self.q.id, self.q.id, target, self.env.ref('pb_client_setup.q_ap_27').id),
+                cookies={'session_id': cookie})
+
+    def test_client_people_tables_show_draft_roles_and_explicit_cover(self):
+        routes = self.approval_table()
+        rows = self.route_answers(routes)
+        line = next(r for r in rows if r['id'] == self.q.id)
+        role = self.env['biz.approval.role'].create(dict(key='sample_needed', name='Sample checker'))
+        unused = self.env['biz.approval.role'].create(dict(key='sample_unused', name='Spare checker'))
+        line['value'] = dict(mode='steps', steps=[dict(who='role', role=role.key)])
+        self.post_routes([line], 'routes_draft')
+        self.q = self.env.ref('pb_client_setup.q_ar_03')
+        holders = self.open_question()['step']
+        self.assertEqual(holders['control'], 'approval_holders')
+        roles = holders['choices']['roles']
+        self.assertNotIn(unused.key, roles)
+        self.assertTrue(all(info['needed_for'] for info in roles.values()))
+        self.assertIn(next(r for r in routes if r['id'] == line['id'])['name'], roles[role.key]['note'])
+        self.q = self.env.ref('pb_client_setup.q_ar_04')
+        cover = self.open_question()['step']
+        self.assertEqual(cover['control'], 'approval_cover')
+        self.assertEqual(cover['choices']['all'], 'All responsibilities')
+        self.assertNotIn('platform_owner', cover['choices']['roles'])
+
+    def test_refused_names_are_addressed_to_the_submitted_box(self):
+        routes = self.approval_table()
+        name = 'Workshop person with no account'
+        self.env['hr.employee'].with_company(self.plan.company_id).create(
+            dict(name=name, company_id=self.plan.company_id.id))
+        line = next(r for r in self.route_answers(routes) if r['id'] == self.q.id)
+        line['value'] = dict(mode='steps', steps=[dict(who='person', person=name)])
+        result = self.post_routes([line], 'routes_draft', 409)
+        self.assertEqual(result['box'], dict(route=self.q.id, field='step-0'))
+        self.assertIn('Step 1', result['error'])
+        self.q = self.env.ref('pb_client_setup.q_ar_04')
+        self.open_question()
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_submit', 'value': json.dumps(dict(changes=dict(rows=[dict(principal=name)])))})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()['box'], dict(row=0, field='principal'))
+        self.assertIn('Cover 1 — Who will be away?', response.json()['error'])
+        self.assertIn('has no sign-in yet', response.json()['error'])
+
+    def test_approval_table_translates_the_controls(self):
+        self.approval_table()
+        for lang, label in [('vi_VN', 'Tìm yêu cầu'), ('id_ID', 'Cari permintaan')]:
+            self.env['res.lang']._activate_lang(lang)
+            response = self.url_open('/client-setup/language', data={
+                'csrf_token': self.csrf, 'lang': lang, 'stage': 'answers', 'question': self.q.id})
+            doc = html.fromstring(response.content)
+            controls = json.loads(doc.xpath('//*[@data-pack-labels]/@data-labels')[0])
+            self.assertEqual(controls['find'], label)
+            self.assertNotEqual(controls['second'], 'This pays money. Who is the second person to check it?')
+            routes = json.loads(doc.xpath('//*[@data-pack-view]/@data-pack-view')[0])['routes']
+            self.assertNotIn('After it is sent in', next(r for r in routes if r['id'] == self.q.id)['current'])
+            for number in (45, 48, 66):
+                q = self.env.ref('pb_client_setup.q_ap_%s' % number).with_context(lang=lang)
+                self.assertNotIn('?', short_name(q))
+            self.csrf = doc.xpath('//input[@name="csrf_token"]/@value')[0]
+
+    def test_withdraw_route_words_after_keep_and_before_first_confirmation(self):
+        rows = self.route_answers(self.approval_table())
+        for replacement in [dict(mode='keep'), dict(mode='keep'), dict(mode='steps', steps=[dict(who='manager')])]:
+            line = next(r for r in rows if r['id'] == self.q.id)
+            line.pop('value')
+            line['words'] = 'Two different leaders should check together.'
+            self.post_routes(rows)
+            self.env.invalidate_all()
+            domain = [('plan_id', '=', self.plan.id), ('from_question_id', '=', self.q.id), ('dropped', '=', False)]
+            self.assertTrue(self.env['pb.cs.line'].search(domain))
+            view = self.reopen()
+            self.assertTrue(next(r for r in view['routes'] if r['id'] == self.q.id)['sent'])
+            rows = self.route_answers(view['routes'])
+            line = next(r for r in rows if r['id'] == self.q.id)
+            line['value'] = replacement
+            self.post_routes([line], 'routes_draft')
+            self.post_routes(self.route_answers(self.reopen()['routes']))
+            self.env.invalidate_all()
+            answer = self.env['pb.cs.answer'].search([
+                ('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)])
+            self.assertEqual(answer.value, replacement)
+            self.assertFalse(answer.clarification)
+            self.assertFalse(self.env['pb.cs.line'].search(domain))
+            view = self.reopen()
+            line = next(r for r in view['routes'] if r['id'] == self.q.id)
+            self.assertFalse(line['words'] or line['sent'])
+            rows = self.route_answers(view['routes'])
+
+    def test_departed_approver_and_pending_edit_do_not_block_other_requests(self):
+        rows = self.route_answers(self.approval_table())
+        company = self.plan.company_id
+        staff = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Past reviewer', 'login': 'past-reviewer@example.invalid',
+            'company_id': company.id, 'company_ids': [Command.set(company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+        target = next(r for r in rows if r['id'] == self.q.id)
+        target['value'] = dict(mode='steps', steps=[dict(who='person', person=staff.id)])
+        self.post_routes(rows)
+        target = next(r for r in self.route_answers(self.reopen()['routes']) if r['id'] == self.q.id)
+        target['value'] = dict(mode='none')
+        self.assertTrue(self.post_routes([target], 'routes_draft')['tokens'][str(self.q.id)][1])
+        staff.active = False
+        view = self.reopen()
+        invalid = next(r for r in view['routes'] if r['id'] == self.q.id)
+        self.assertFalse(invalid['token'][1])
+        self.assertIn('Please check', invalid['error'])
+        self.assertNotIn(str(staff.name), str(invalid))
+        rows = self.route_answers(view['routes'])
+        other = next(r for r in rows if r['id'] != self.q.id)
+        other['value'] = dict(mode='none')
+        self.assertIn('Still needs an answer.', str(self.post_routes(rows, 'routes_preview')))
+        self.post_routes(rows)
+        view = self.reopen()
+        self.assertFalse(view['confirmed'])
+        self.assertEqual(next(r for r in view['routes'] if r['id'] == other['id'])['value'], other['value'])
+        rows = self.route_answers(view['routes'])
+        next(r for r in rows if r['id'] == self.q.id)['value'] = dict(mode='keep')
+        self.post_routes(rows)
+        self.assertTrue(self.reopen()['confirmed'])
+
+    def test_restore_skipped_route_and_read_legacy_rows(self):
+        self.approval_table()
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+            state='skipped', revision=7, value=dict(rows=[dict(kind='manager')])))
+        line = next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)
+        self.assertTrue(line['restore'])
+        restore = [dict(id=self.q.id, token=line['token'])]
+        self.post_routes(restore, 'routes_restore')
+        self.post_routes(restore, 'routes_restore', 409)
+        answer.invalidate_recordset()
+        self.assertEqual(answer.state, 'open')
+        line = next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)
+        self.assertFalse(line['fixed'])
+        self.assertEqual(line['value'], dict(mode='steps', steps=[dict(who='manager')]))
+        answer.write(dict(value=dict(rows=[dict(kind='unknown')])))
+        self.assertTrue(next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)['error'])
+
+    def test_route_scope_rejects_retired_hidden_later_omitted_and_foreign_ids(self):
+        self.approval_table()
+        hidden = self.q.copy(dict(bank_key='TEST-HIDDEN', hidden_from_client=True))
+        omitted = self.q.copy(dict(bank_key='TEST-OMITTED'))
+        self.plan.omitted_ids = [Command.link(omitted.id)]
+        other = self.env['res.company'].create(dict(name='Other approval company'))
+        foreign = self.env['pb.cs.plan'].with_company(other)._admin_plan()
+        foreign.area_ids.write(dict(enabled=True))
+        self.assertIn(omitted, foreign._question_scope(False))
+        for question in [self.env.ref('pb_client_setup.q_ap_20'), hidden, self.env.ref('pb_client_setup.q_py_02'),
+                         omitted, self.env.ref('pb_client_setup.q_ar_03')]:
+            row = dict(id=question.id, token=[0, False, False], value=dict(mode='keep'))
+            self.post_routes([row], 'routes_draft', 409)
+        outsider = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Another company reviewer', 'login': 'another-reviewer@example.invalid',
+            'company_id': other.id, 'company_ids': [Command.set(other.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+        row = dict(id=self.q.id, token=[0, False, False],
+                   value=dict(mode='steps', steps=[dict(who='person', person=outsider.id)]))
+        self.assertIn('no longer available', self.post_routes([row], 'routes_draft', 409)['error'])
+        bad = dict(id=self.q.id, token=[0, False, False], value=dict(mode='attention'))
+        self.post_routes([bad], 'routes_draft', 409)
+        self.assertFalse(self.env['pb.cs.answer'].search([('plan_id', 'in', [foreign.id, self.plan.id])]))
+
+    def test_delegated_and_analyst_routes_cannot_be_changed_by_main_contact(self):
+        rows = self.route_answers(self.approval_table())
+        line = next(r for r in rows if r['id'] == self.q.id)
+        colleague = self.env['pb.cs.contact'].create(dict(plan_id=self.plan.id, name='Another client',
+                                                          email='another-client@example.invalid'))
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+                                                       delegated_to=colleague.id, state='passed'))
+        self.assertIn('colleague', self.post_routes([line], 'routes_draft', 409)['error'])
+        self.assertIn('colleague', next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)['fixed'])
+        answer.delegated_to = False
+        company = self.plan.company_id
+        analyst = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Setup analyst', 'login': 'setup-analyst@example.invalid',
+            'company_id': company.id, 'company_ids': [Command.set(company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+        self.plan.write(dict(mode='analyst', analyst_id=analyst.id))
+        self.assertIn('analyst', self.post_routes([line], 'routes_draft', 409)['error'])
+        answer.delegated_to = self.contact
+        line = next(r for r in self.route_answers(self.reopen()['routes']) if r['id'] == self.q.id)
+        self.post_routes([line], 'routes_draft')
+        answer.invalidate_recordset()
+        self.assertEqual(answer.value, dict(mode='keep'))
+
+    def test_holders_can_keep_every_row_without_any_assignments(self):
+        self.approval_table()
+        self.q = self.env.ref('pb_client_setup.q_ar_03')
+        with patch.object(type(self.q._pack()), '_needed', return_value={}):
+            self.assertFalse(self.open_question()['step']['choices']['roles'])
+            view = self.change('pack_submit', changes=dict(rows=[]))
+            self.assertTrue(view['complete'])
+            self.assertEqual(view['lines'], [['', 'Keep what is set now']])
+            self.assertFalse(view['example'])
+            self.assertEqual(self.change('pack_confirm')['status'], 'No change')
+            self.assertTrue(self.reopen()['confirmed'])
+        self.assertFalse(self.env['pb.cs.requirement'].search([
+            ('answer_id.plan_id', '=', self.plan.id), ('answer_id.question_id', '=', self.q.id)]))
+
+    def test_browser_sixty_requests_filter_copy_money_and_durable_preview_at_386(self):
+        self.approval_table()
+        # Real per-question revisions, even on a clone with few optional apps.
+        template = self.q.copy_data()[0]
+        sample = self.env['pb.cs.question'].create([
+            dict(template, name='Sample request %02d' % i, bank_key='TEST-PAGE-%02d' % i) for i in range(59)])
+        money, dest = sample[0], sample[1]
+        route_type = type(self.q._pack())
+        original = route_type._money
+
+        def is_money(adapter):
+            return adapter.question.id == money.id or original(adapter)
+
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        with patch.object(route_type, '_money', is_money):
+            self.browser_js(self.page_url, """
+                (async () => {
+                    const assert = (ok, reason) => { if (!ok) throw Error(reason); };
+                    const wait = async test => {
+                        for (let i = 0; i < 300; i++) {
+                            if (test()) return;
+                            await new Promise(r => setTimeout(r, 100));
+                        }
+                        throw Error("Approval page timed out");
+                    };
+                    const frame = document.createElement("iframe");
+                    frame.style.cssText = "position:fixed;top:0;left:0;width:386px;height:800px;border:0";
+                    frame.src = location.href;
+                    document.body.append(frame);
+                    const get = s => frame.contentDocument?.querySelector(s);
+                    await wait(() => get(".cs-route-editor .cs-leave-row"));
+                    const doc = frame.contentDocument;
+                    const request = id => get('[data-route-id="' + id + '"]');
+                    const source = request(%s), money = request(%s), dest = request(%s);
+                    const cards = [...doc.querySelectorAll("[data-route-id]")];
+                    const submit = get("[data-pack-submit]");
+                    const enter = (field, value) => {
+                        field.value = value;
+                        field.dispatchEvent(new frame.contentWindow.Event("input", {bubbles: true}));
+                    };
+                    assert(cards.length >= 60, "Missing requests");
+                    assert(frame.contentWindow.innerWidth === 386, "Check phone size");
+                    assert(doc.documentElement.scrollWidth <= 387, "Phone overflow");
+                    assert(source.lastElementChild.getBoundingClientRect().top >=
+                        source.firstElementChild.getBoundingClientRect().bottom - 1, "Cards must stack");
+                    enter(money.querySelector("select"), "steps");
+                    enter(money.querySelector(".cs-route-fields select"), "manager");
+                    assert(submit.disabled && money.textContent.includes("second person"), "Two checkers");
+                    enter(get(".cs-route-tools input[type=search]"), "no such request");
+                    assert(money.hidden && get(".cs-route-warning").textContent.includes("Sample request 00"), "Hidden error");
+                    get(".cs-route-warning button").click();
+                    assert(!money.hidden && money.contains(doc.activeElement), "Show it");
+                    money.querySelector(".cs-route-fields button").click();
+                    enter(money.querySelectorAll(".cs-route-fields select")[1], "manager2");
+                    assert(!submit.disabled, "Second approver");
+                    enter(source.querySelector("select"), "manager");
+                    source.querySelector("input[type=checkbox]").click();
+                    const limit = source.querySelector("input[type=number]");
+                    assert(!source.textContent.includes("means"), "Help without a limit");
+                    enter(limit, "500");
+                    const unit = source.querySelector(".cs-route-pair > span").textContent;
+                    assert(source.textContent.includes("500 " + unit + " means 501 " + unit), "Wrong limit help");
+                    enter([...source.querySelectorAll("select")].pop(), "manager2");
+                    const copy = () => source.querySelector(".cs-leave-cell > button").click();
+                    const action = text => [...source.querySelectorAll('[role="status"] button')].find(b => b.textContent.startsWith(text));
+                    copy();
+                    assert(source.textContent.includes("Sample request 01"), "Copy preview missing");
+                    assert(dest.querySelector("select").value === "keep", "Copied before confirming");
+                    action("Cancel").click();
+                    assert(dest.querySelector("select").value === "keep", "Cancel changed a line");
+                    enter(money.querySelector("select"), "keep");
+                    copy();
+                    assert(source.querySelector("details").textContent.includes("second person"), "Must skip money");
+                    action("Copy to ").click();
+                    assert(money.querySelector("select").value === "keep", "Conditional step counted on money");
+                    action("Undo copy").click();
+                    assert(dest.querySelector("select").value === "keep" && !action("Undo copy"), "Undo failed");
+                    copy();
+                    action("Copy to ").click();
+                    assert(dest.querySelector("input[type=number]").value === "500", "Copied limit");
+                    const otherField = dest.querySelector("input[type=number]");
+                    for (let n = 501; n <= 520; n++) enter(limit, String(n));
+                    assert(!action("Undo copy"), "Undo survived another edit");
+                    assert(cards.every(card => card.isConnected) && otherField.isConnected, "Rebuilt unrelated controls");
+                    assert(doc.documentElement.scrollWidth <= 387, "Open editor overflow");
+                    submit.click();
+                    await wait(() => !get("[data-pack-change]").hidden && !submit.disabled);
+                    assert(get("[data-pack-content]").textContent.includes("520"), "Preview missed last choice");
+                    get("[data-pack-change]").click();
+                    assert(limit.isConnected && limit.value === "520", "Edit lost a choice");
+                    frame.style.width = "1440px";
+                    const header = get(".cs-leave-header");
+                    await wait(() => header.offsetHeight && frame.contentWindow.innerWidth === 1440);
+                    cards[30].scrollIntoView({block: "center"});
+                    await new Promise(resolve => frame.contentWindow.requestAnimationFrame(resolve));
+                    const bar = get(".pbgs-top").getBoundingClientRect();
+                    assert(Math.abs(header.getBoundingClientRect().top - Math.max(0, bar.bottom)) < 1,
+                        "Rows can show between page bar and header");
+                    frame.remove();
+                    console.log("test successful");
+                })();
+            """ % (self.q.id, money.id, dest.id), cookies={'session_id': cookie}, timeout=120)
+        saved = next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)
+        self.assertEqual(saved['value']['limit']['value'], 520)
+        self.assertEqual(saved['value']['limit']['currency'], self.plan.company_id.currency_id.name)

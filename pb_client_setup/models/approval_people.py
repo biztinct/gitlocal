@@ -5,9 +5,11 @@ import json
 
 from odoo import _, fields
 from odoo.exceptions import UserError
+from odoo.tools.misc import format_date
 
+from .approval_page import short_name
 from .packs import Pack, _keys, _step, _text
-from .setting_adapters import Approval, approval_name, approval_staff
+from .setting_adapters import Approval, approval_box, approval_name, approval_person, support_account
 
 
 class ApprovalPeople(Pack):
@@ -16,6 +18,7 @@ class ApprovalPeople(Pack):
     ref = Approval.ref
     fields = ('rows',)
     confirmations = ()
+    administrator = False
 
     @property
     def label(self):
@@ -34,6 +37,34 @@ class ApprovalPeople(Pack):
     def steps(self, payload):
         return [_step('rows', self.question.name, self.name, self.choices(self.env.company))]
 
+    def client_steps(self, payload):
+        steps = self.steps(payload)
+        choices = steps[0]['choices']
+        if self.name == 'approval_holders':
+            questions = self.env['pb.cs.question'].sudo().search([
+                ('process_key', '!=', False), ('retired_into', '=', False), ('hidden_from_client', '=', False)])
+            labels = {q.name: short_name(q) for q in questions}
+            if 'biz.approval.process' in self.env:
+                by_key = {q.process_key: short_name(q) for q in questions}
+                for process in self.env['biz.approval.process'].sudo().search([('key', 'in', list(by_key))]):
+                    labels[process.name] = by_key[process.key]
+            choices['roles'] = {key: role for key, role in choices['roles'].items() if role['needed_for']}
+            for role in choices['roles'].values():
+                needed = sorted({labels.get(name, name) for name in role['needed_for']})
+                role.update(needed_for=needed, note=_('Needed for: %(requests)s', requests=', '.join(needed)))
+        # Keep a selected account's id when two people have the same name.
+        # Only send labels for this answer, never a list of staff.
+        names = {}
+        for row in payload.get('rows') or []:
+            if isinstance(row, dict):
+                people = row.get('people') or []
+                for uid in [row.get(k) for k in ('holder', 'backup', 'principal', 'delegate')] + (
+                        people if isinstance(people, list) else []):
+                    if type(uid) is int and 0 < uid <= 2147483647:
+                        names[uid] = self._name(self.env.company, uid)
+        choices['names'] = names
+        return steps
+
     def _rows(self, payload):
         _keys(payload, self.fields)
         rows = payload.get('rows')
@@ -43,22 +74,18 @@ class ApprovalPeople(Pack):
             raise UserError(self.blocked(self.env.company))
         return rows
 
-    def _person(self, value):
-        # Opaque ids or a unique full name. Never send a staff directory to the client.
-        domain = []
-        if type(value) is int and 0 < value <= 2147483647:
-            domain.append(('id', '=', value))
-        elif isinstance(value, str) and value.strip() and len(value) <= 200 and '\x00' not in value:
-            domain.append(('name', '=', value.strip()))
-        else:
-            raise UserError(_('Choose one person who works in this company.'))
-        users = approval_staff(self.env(su=True), self.env.company, domain)
-        if len(users) != 1:
-            raise UserError(_('Choose one person who works in this company.'))
-        return users.id
+    def client_example(self, payload, company):
+        return ''
+
+    @staticmethod
+    def display_lines(lines):
+        return [('', '%s: %s' % (label, text) if label else text) for label, text in lines]
+
+    def client_lines(self, payload, company, added=None):
+        return self.display_lines(self.lines(payload, company))
 
     def _name(self, company, uid):
-        return approval_name(self.env, company, uid) if uid else _('Nobody')
+        return approval_name(self.env, company, uid, administrator=self.administrator) if uid else _('Nobody yet')
 
     def _roles(self, keys=None):
         from odoo.addons.pb_approval_config.models import setup_rails
@@ -81,6 +108,8 @@ class ApprovalPeople(Pack):
     def from_answer(self, value):
         # The workbook uses numbered columns and translated labels. Never
         # treat a blank or unknown label as permission to use a wider scope.
+        if self.no_change(value):
+            return self.clean(value)
         rows = self._rows(value)
         if not isinstance(rows[0], dict) or '0' not in rows[0]:
             return self.clean(value)
@@ -113,6 +142,27 @@ class ApprovalPeople(Pack):
 
 class ApprovalHolders(ApprovalPeople):
     name = 'approval_holders'
+
+    def no_change(self, payload):
+        # An explicit submission of the all-keep table. An absent answer
+        # and a blank row in an assignment are still incomplete.
+        return payload == {'rows': []}
+
+    def client_steps(self, payload):
+        steps = super().client_steps(payload)
+        choices = steps[0]['choices']
+        if not choices['roles']:
+            return steps
+        company = self.env.company
+        today = fields.Date.context_today(self.env['biz.approval.responsibility'])
+        current = []
+        for (role, scope), seats in self._seats(company, None).items():
+            if role in choices['roles'] and scope in choices['scopes']:
+                current.extend(self._row((role, scope), seat) for seat in seats if seat._covers(today))
+        for row, (label, text) in zip(current, self.lines(dict(rows=current), company)):
+            by_area = choices['roles'][row['role']].setdefault('today', {})
+            by_area.setdefault(row['scope'], []).append(text)
+        return steps
 
     def _needed(self, company):
         # Unlike the Matrix's capped decision list, include tell-only steps too.
@@ -195,39 +245,59 @@ class ApprovalHolders(ApprovalPeople):
         return dict(role=role, scope=scope, holder=people[0], backup=people[1] if len(people) == 2 else False)
 
     def clean(self, payload):
+        return self._clean_rows(payload, restoring=False)
+
+    def _clean_rows(self, payload, *, restoring):
+        if self.no_change(payload):
+            return dict(rows=[])
         rows = self._rows(payload)
-        roles = {r.key: r.is_pool for r in self._roles()}
+        roles = {r.key: r for r in self._roles()}
         scopes = self._scopes(self.env.company)
         result = {}
-        for row in rows:
+        for index, row in enumerate(rows):
             _keys(row, ('role', 'scope', 'holder', 'backup', 'people', 'clear'))
             key, scope = row.get('role'), row.get('scope', '')
             if (not isinstance(key, str) or key not in roles
                     or not isinstance(scope, str) or scope not in scopes):
                 raise UserError(_('Choose a responsibility and an area from the list.'))
-            if (key, scope) in result:
-                raise UserError(_('Use one row for each responsibility in the same area.'))
+
+            def box(field, label):
+                return approval_box(self.env, roles[key].name, label, field, row=index)
+
+            def person(value):
+                return approval_person(self.env, self.env.company, value, restoring=restoring)
+
+            with box('scope', _('Part of the business')):
+                if (key, scope) in result:
+                    raise UserError(_('Use one row for each responsibility in the same area.'))
             item = dict(role=key, scope=scope)
             if row.get('clear') is True:
                 _keys(row, ('role', 'scope', 'clear'))
                 item['clear'] = True
-            elif roles[key]:
+            elif roles[key].is_pool:
                 _keys(row, ('role', 'scope', 'people'))
                 people = row.get('people')
-                if not isinstance(people, list) or not people:
-                    raise UserError(_('Choose at least one person for this group.'))
-                ids = [self._person(uid) for uid in people]
-                if len(ids) != len(set(ids)):
-                    raise UserError(_('List each person only once.'))
+                with box('people', _('Group member')):
+                    if not isinstance(people, list) or not people:
+                        raise UserError(_('Choose at least one person for this group.'))
+                ids = []
+                for position, uid in enumerate(people):
+                    with box('member-%s' % position, _('Group member %s', position + 1)):
+                        matched = person(uid)
+                        if matched in ids:
+                            raise UserError(_('List each person only once.'))
+                        ids.append(matched)
                 # The Matrix retains the first named member separately.
                 item['people'] = [ids[0], *sorted(ids[1:])]
             else:
                 _keys(row, ('role', 'scope', 'holder', 'backup'))
-                item['holder'] = self._person(row.get('holder'))
-                backup = row.get('backup')
-                item['backup'] = False if backup is None or backup is False else self._person(backup)
-                if item['holder'] == item['backup']:
-                    raise UserError(_('Choose someone else as the backup.'))
+                with box('holder', _('Who approves?')):
+                    item['holder'] = person(row.get('holder'))
+                with box('backup', _('Backup (optional)')):
+                    backup = row.get('backup')
+                    item['backup'] = False if backup is None or backup is False else person(backup)
+                    if item['holder'] == item['backup']:
+                        raise UserError(_('Choose someone else as the backup.'))
             result[key, scope] = item
         return dict(rows=[result[key] for key in sorted(result)])
 
@@ -318,7 +388,7 @@ class ApprovalHolders(ApprovalPeople):
             if warning:
                 return warning
             try:
-                self.clean(old)
+                self._clean_rows(old, restoring=True)
             except UserError:
                 return _('The previous holder or backup is no longer available. Choose someone in Approval Matrix.')
         return False
@@ -331,7 +401,7 @@ class ApprovalHolders(ApprovalPeople):
                 if warning:
                     return [('', warning)]
             try:
-                self.clean(self.current(company, payload))
+                self._clean_rows(self.current(company, payload), restoring=True)
             except UserError:
                 return [('', _('You cannot undo this change here because a previous holder or backup is unavailable.'))]
         return []
@@ -340,6 +410,8 @@ class ApprovalHolders(ApprovalPeople):
         return after_lines[len(payload['rows']):]
 
     def lines(self, payload, company):
+        if self.no_change(payload):
+            return [('', _('Keep what is set now'))]
         roles = {role.key: role.name for role in self._roles()}
         scopes = self._scopes(company)
         lines = []
@@ -348,12 +420,16 @@ class ApprovalHolders(ApprovalPeople):
             if row['scope']:
                 label += ' · ' + scopes.get(row['scope'], _('Part of the business'))
             if row.get('clear'):
-                text = _('Nobody')
+                text = _('Nobody yet')
             elif 'people' in row:
-                text = ', '.join(self._name(company, uid) for uid in row['people'])
+                members = self.env['res.users'].sudo().browse(row['people']).exists()
+                visible = members.filtered(lambda u: not support_account(self.env, u))
+                text = ', '.join(self._name(company, uid) for uid in (visible.ids or row['people'][:1]))
             else:
                 text = self._name(company, row['holder'])
-                if row.get('backup'):
+                pair = [row['holder'], row['backup']] if row.get('backup') else []
+                if pair and not any(support_account(self.env, user)
+                                    for user in self.env['res.users'].sudo().browse(pair).exists()):
                     text = _('%(holder)s, with %(backup)s as backup', holder=text,
                              backup=self._name(company, row['backup']))
             lines.append((label, text))
@@ -363,7 +439,7 @@ class ApprovalHolders(ApprovalPeople):
         return [dict(code='waiting', message=_('Requests already waiting can move to these people straight away.'))]
 
     def restore_snapshot(self, company, saved, records, snapshot):
-        before = self.clean(snapshot['value'])
+        before = self._clean_rows(snapshot['value'], restoring=True)
         issue = self.blocked(company, before)
         if issue:
             raise UserError(issue)
@@ -403,9 +479,15 @@ class ApprovalHolders(ApprovalPeople):
                 start = (fields.Date.to_date(prior['start']) if prior and prior['start']
                          else seat.date_from if seat else False)
                 dates = (start, seat.date_to if seat else False, prior['note'] if prior else '')
-                result = matrix.set_responsibility(company.id, *key, people[0] if people else row['holder'],
-                                                   backup_user_id=row.get('backup'), pool_user_ids=people,
-                                                   date_from=start, note=dates[2])
+                setter = matrix.set_responsibility
+                restore = {}
+                if prior and any(support_account(self.env, user) and not user._can_hold_approval_seat(company)
+                                 for user in self.env['res.users'].sudo().browse(prior['people']).exists()):
+                    setter = matrix._set_responsibility
+                    restore = dict(previous_members=prior['people'])
+                result = setter(company.id, *key, people[0] if people else row['holder'],
+                                backup_user_id=row.get('backup'), pool_user_ids=people,
+                                date_from=start, note=dates[2], **restore)
                 saved = self._seats(company, dict(rows=[row])).get(key, [])
                 if (len(saved) != 1 or saved[0].id != result['id'] or (seat and saved[0] != seat)
                         or (saved[0].date_from, saved[0].date_to, saved[0].note or '') != dates):
@@ -441,7 +523,7 @@ class ApprovalCover(ApprovalPeople):
             start = date.fromisoformat(row['date_from'])
             end = date.fromisoformat(row['date_to'])
         except (ValueError, TypeError, KeyError):
-            raise UserError(_('Enter both dates, for example 2027-05-01 and 2027-05-10.')) from None
+            raise UserError(_('Enter the start and end dates.')) from None
         if end < start:
             raise UserError(_('The end date must be on or after the start date.'))
         return start.isoformat(), end.isoformat()
@@ -464,34 +546,52 @@ class ApprovalCover(ApprovalPeople):
         return row['date_from'], row['principal'], tuple(row['roles']), row['delegate'], row['date_to'], row['reason']
 
     def clean(self, payload):
+        return self._checked_cover(payload, historical=False)
+
+    def confirmed_cover(self, payload):
+        # Only for displaying a previously confirmed answer. The save and
+        # review paths must still refuse a new period ending in the past.
+        return self._checked_cover(payload, historical=True)
+
+    def _checked_cover(self, payload, *, historical):
         rows = self._rows(payload)
         from odoo.addons.pb_approval_config.models.matrix_facade import MAX_TEXT
         allowed = self.choices(self.env.company)['roles']
         result = []
-        for row in rows:
+        for index, row in enumerate(rows):
             _keys(row, ('principal', 'delegate', 'roles', 'date_from', 'date_to', 'reason'))
-            principal = self._person(row.get('principal'))
-            delegate = self._person(row.get('delegate'))
-            if principal == delegate:
-                raise UserError(_('A person cannot cover for themselves.'))
-            start, end = self._dates(row)
-            if date.fromisoformat(end) < fields.Date.context_today(self.env['biz.approval.delegation']):
-                raise UserError(_('Cover must end today or later.'))
-            reason = row.get('reason')
-            if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > MAX_TEXT or '\x00' in reason:
-                raise UserError(_('Give a reason in up to %(count)s characters.', count=MAX_TEXT))
-            roles = row.get('roles')
-            if roles != 'all':
-                if (not isinstance(roles, list) or not roles or len(roles) > len(allowed)
-                        or any(not isinstance(k, str) or k not in allowed for k in roles)
-                        or len(set(roles)) != len(roles)):
-                    raise UserError(_('Choose the responsibilities or select all of them.'))
-                roles = sorted(roles)
+
+            def box(field, label):
+                return approval_box(self.env, _('Cover %s', index + 1), label, field, row=index)
+
+            with box('principal', _('Who will be away?')):
+                principal = approval_person(self.env, self.env.company, row.get('principal'))
+            with box('delegate', _('Who will cover for them?')):
+                delegate = approval_person(self.env, self.env.company, row.get('delegate'))
+                if principal == delegate:
+                    raise UserError(_('A person cannot cover for themselves.'))
+            with box('date_to' if row.get('date_from') else 'date_from', _('Cover dates')):
+                start, end = self._dates(row)
+                if not historical and date.fromisoformat(end) < fields.Date.context_today(self.env['biz.approval.delegation']):
+                    raise UserError(_('Cover must end today or later.'))
+            with box('reason', _('Reason for cover')):
+                reason = row.get('reason')
+                if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > MAX_TEXT or '\x00' in reason:
+                    raise UserError(_('Give a reason in up to %(count)s characters.', count=MAX_TEXT))
+            with box('roles', _('Choose responsibilities')):
+                roles = row.get('roles')
+                if roles != 'all':
+                    if (not isinstance(roles, list) or not roles or len(roles) > len(allowed)
+                            or any(not isinstance(k, str) or k not in allowed for k in roles)
+                            or len(set(roles)) != len(roles)):
+                        raise UserError(_('Choose the responsibilities or select all of them.'))
+                    roles = sorted(roles)
             item = dict(principal=principal, delegate=delegate, roles=roles, date_from=start,
                         date_to=end, reason=reason.strip())
-            for other in result:
-                if self._overlap(item, other) and (self._chain(item, other) or self._same_work(item, other)):
-                    raise UserError(_('Cover cannot be passed on or assigned twice for the same dates.'))
+            with box('date_to', _('Cover dates')):
+                for other in result:
+                    if self._overlap(item, other) and (self._chain(item, other) or self._same_work(item, other)):
+                        raise UserError(_('Cover cannot be passed on or assigned twice for the same dates.'))
             result.append(item)
         return dict(rows=sorted(result, key=self._order))
 
@@ -551,8 +651,9 @@ class ApprovalCover(ApprovalPeople):
                      ', '.join(options['roles'].get(key, _('Responsibility')) for key in row['roles']))
             label = _('%(delegate)s covers for %(principal)s', delegate=self._name(company, row['delegate']),
                       principal=self._name(company, row['principal']))
-            lines.append((label, ' · '.join([roles or options['all'], row['date_from'] + ' – ' + row['date_to'],
-                                             row['reason']])))
+            dates = ' – '.join(format_date(self.env, fields.Date.to_date(row[key]), date_format='d MMM y')
+                               for key in ('date_from', 'date_to'))
+            lines.append((label, ' · '.join([roles or options['all'], dates, row['reason']])))
         return lines or [('', _('No cover arranged.'))]
 
     def extra_lines(self, company, payload, snapshot=None):

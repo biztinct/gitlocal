@@ -23,7 +23,7 @@ from the business object's own `_approval_scope_options`.
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.biz_approval_workflow.models import definition as D
@@ -1784,6 +1784,17 @@ class PbApprovalMatrix(models.AbstractModel):
                            backup_user_id=None, date_from=None, note=None,
                            pool_user_ids=None):
         """Name the person who holds one responsibility, in one place."""
+        return self._set_responsibility(company_id, role_key, scope_key, user_id,
+                                        backup_user_id, date_from, note, pool_user_ids)
+
+    @api.model
+    def _set_responsibility(self, company_id, role_key, scope_key, user_id,
+                            backup_user_id=None, date_from=None, note=None, pool_user_ids=None,
+                            *, previous_members=()):
+        """Only server-side Undo may supply the old seat's members. The system
+        user can be inactive, so a historical placeholder is not a new pick.
+        Keep the ordinary rights checks, audit event and waiting-seat updates.
+        """
         self._require_config()
         company = self._company(company_id)
         role = self.env['biz.approval.role'].sudo().search(
@@ -1792,9 +1803,14 @@ class PbApprovalMatrix(models.AbstractModel):
             raise UserError(_("That responsibility is no longer in the list."))
         R.check_role(self.env, role)
         user = self.env['res.users'].sudo().browse(int(user_id or 0)).exists()
-        if not role.is_pool and (not user or not user._can_hold_approval_seat(company)):
+
+        def previous_support(member):
+            return (member.id in previous_members and R.is_platform_person(self.env)
+                    and (member.id == SUPERUSER_ID or (company in member.company_ids and R.is_recovery(self.env, member))))
+
+        if not role.is_pool and (not user or not (user._can_hold_approval_seat(company) or previous_support(user))):
             raise UserError(_("That person cannot hold a responsibility."))
-        if user and company.id not in user.company_ids.ids:
+        if user and company.id not in user.company_ids.ids and not previous_support(user):
             raise UserError(_("%s does not work in this company.", user.name))
         pool_ids = [int(u) for u in (pool_user_ids or []) if u] \
             if role.is_pool else []
@@ -1811,7 +1827,7 @@ class PbApprovalMatrix(models.AbstractModel):
             # that cannot hold a seat in this company cannot be in the group.
             for member in self.env['res.users'].sudo().browse(
                     pool_ids).exists():
-                if not member._can_hold_approval_seat(company):
+                if not member._can_hold_approval_seat(company) and not previous_support(member):
                     raise UserError(_(
                         "%s cannot hold a responsibility here: they need an "
                         "active staff login in this company.", member.name))

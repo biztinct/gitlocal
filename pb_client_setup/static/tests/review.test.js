@@ -3,6 +3,7 @@ import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
+import { approvalChoice, limitHelp } from "@pb_client_setup/answers_page";
 import { SetupReview } from "@pb_client_setup/review";
 
 describe.current.tags("desktop");
@@ -60,10 +61,14 @@ test("each warning must be ticked before the individual save", async () => {
     const ui = await openReview([row]);
     await check();
     expect(".cs-ack").toHaveCount(2);
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").toHaveAttribute("aria-disabled", "true");
+    expect(".cs-tick-help").toHaveText("Tick the box above first.");
     expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeDisabled();
     await contains(".cs-ack:contains('First warning') input").click();
     expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeDisabled();
     await contains(".cs-ack:contains('Second warning') input").click();
+    expect(".cs-tick-help").toHaveCount(0);
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").toHaveAttribute("aria-disabled", "false");
     ui.orm = { call: async (_model, _method, args) => {
         expect(args[3]).toEqual({ confirm: ["single_person", "independence_off"] });
         return review([draft(1, { kind: "updated" })]);
@@ -207,4 +212,125 @@ test("leave kinds show undo notes outside change cards and the read-back banner 
     expect(".cs-read-back > .pbgs-hint-t").toHaveCount(1);
     expect(".cs-read-back > .pbgs-hint-t p").toHaveCount(1);
     expect(".cs-read-back").toHaveText(/Saved and read back.*Sample leave.*Switched off/s);
+});
+
+test("kept requests collapse into a single line and Later stays separate", async () => {
+    const ui = await openReview([]);
+    ui.state.data.later = [
+        {id: 1, name: "First request", kept_route: true}, {id: 2, name: "Second request", kept_route: true},
+        {id: 3, name: "Payday", reason: "After pay set-up"},
+    ];
+    await animationFrame();
+    expect(".cs-kept summary").toHaveText("2 requests: no change");
+    expect(".cs-kept[open]").toHaveCount(0);
+    expect(".cs-review").toHaveText(/After pay set-up/);
+    await contains(".cs-kept summary").click();
+    expect(".cs-kept[open] li").toHaveCount(2);
+    expect(".cs-draft-row").toHaveCount(0);
+});
+
+test("shared tick follows only the exact single-person warning, with separate saves", async () => {
+    const single = {code: "single_person", message: "Only one person signs this off."};
+    const route = (id, confirmations, extra = {}) => draft(id, {pack: "approval_route", confirmations, ...extra});
+    const rows = [route(1, [single]), route(2, [single, {code: "waiting", message: "Waiting requests"}]),
+        route(3, [{code: "replace", message: single.message}]), route(4, [single], {money: true}),
+        route(5, [{...single, message: "A different warning"}]), route(6, [single], {blocked: "Choose a holder"})];
+    const ui = await openReview(rows);
+    await ui.checkDraft(rows[0]);
+    await animationFrame();
+    await contains(".cs-shared summary").click();
+    expect(".cs-shared li").toHaveCount(2);
+    await contains(".cs-shared button").click();
+    expect(".cs-ack input").toBeChecked();
+    expect(ui.confirmationsIncomplete(rows[1])).toBe(true);
+    await ui.checkDraft(rows[1]);
+    await animationFrame();
+    expect(".cs-ack:contains('Only one') input").toBeChecked();
+    expect(".cs-ack:contains('Waiting') input").not.toBeChecked();
+    expect(".cs-draft-check button:contains('Confirm and save')").toBeDisabled();
+    for (const item of rows.slice(2)) expect(ui.confirmationsIncomplete(item)).toBe(true);
+    expect(ui.confirmationsIncomplete({...rows[0], revision: 2})).toBe(true);
+    expect(ui.state.checked).toEqual([]);
+    await contains(".cs-ack:contains('Waiting') input").click();
+    ui.orm = {call: async (_model, _method, args) => {
+        expect(args.slice(1)).toEqual(["apply", 2, {confirm: ["single_person", "waiting"]}]);
+        return review(rows.filter(row => row.id !== 2));
+    }};
+    await control("Confirm and save to settings").click();
+    expect(ui.confirmationsIncomplete(rows[0])).toBe(false);
+});
+
+test("an administrator resolves a typed name without publishing the draft", async () => {
+    const row = draft(1, {pack: "approval_route", blocked: "Choose them here.",
+        people_to_choose: [{name: "Sample reviewer", index: 1}], person_choices: [{id: 12, name: "Sample reviewer"}]});
+    const ui = await openReview([row]);
+    await check();
+    expect(".cs-match").toHaveText(/Sample reviewer/);
+    await contains(".cs-match select").select("12");
+    ui.orm = {call: async (_model, _method, args) => {
+        expect(args.slice(1)).toEqual(["resolve_people", 1, [12]]);
+        return review([draft(1, {pack: "approval_route"})]);
+    }};
+    await control("Use these people in the draft").click();
+    expect(".cs-match").toHaveCount(0);
+    expect(".cs-draft-check").toHaveText(/Confirm and save to settings/);
+});
+
+test("a missing holder opens its review row and undo is explained before saving", async () => {
+    const route = draft(1, {pack: "approval_route", holders_question: 33, blocked: "Choose a holder."});
+    const holders = draft(2, {pack: "approval_holders", question: 33});
+    const undo = "Undo puts the old steps back for new requests.";
+    const ready = draft(3, {pack: "approval_route", change_notes: [["", undo]]});
+    const ui = await openReview([route, holders, ready]);
+    await ui.checkDraft(route);
+    await animationFrame();
+    await control("Check who holds this responsibility").click();
+    expect(ui.state.selected).toBe(2);
+    await ui.checkDraft(ready);
+    await animationFrame();
+    expect(".cs-review-notes").toHaveText(undo);
+    expect(".cs-draft-check button:contains('Confirm and save')").toBeEnabled();
+    expect(".cs-read-back").toHaveCount(0);
+});
+
+test("ready-made choices follow the actual steps on edit and reopen", () => {
+    const options = {who: {manager: "Their manager"}, roles: {hr_lead: {label: "HR lead"}}};
+    const value = {mode: "steps", steps: [{who: "manager"}]};
+    expect(approvalChoice(value, options)).toBe("manager");
+    expect(approvalChoice(value, {...options, money: true})).toBe("steps");
+    value.steps.push({who: "role", role: "hr_lead"});
+    expect(approvalChoice(structuredClone(value), options)).toBe("hr");
+    expect(approvalChoice({...value, limit: {}}, options)).toBe("steps");
+    value.steps[1].role = "finance";
+    expect(approvalChoice(value, options)).toBe("steps");
+});
+
+test("limits wait for a number and include the current unit and grouping", () => {
+    const text = "More than %(limit)s means %(next)s and up.";
+    const help = (raw, unit) => limitHelp(text, raw, {unit}, "en-US");
+    expect(help("", "VND")).toBe("");
+    expect(help("5000000", "VND")).toBe("More than 5,000,000 VND means 5,000,001 VND and up.");
+    for (const unit of ["hours", "days", "people"]) {
+        expect(help("0", unit)).toBe("More than 0 " + unit + " means 1 " + unit + " and up.");
+    }
+});
+
+test("holder undo explains the required tick and has no empty example", async () => {
+    await openReview([draft(1, {kind: "updated", pack: "approval_holders", can_undo: true,
+        confirmations: [{code: "waiting", message: "Requests already waiting can move to these people straight away."}]})]);
+    await contains("button:contains('View saved answer')").click();
+    const undo = ".cs-draft-check button:contains('Undo this change')";
+    expect(undo).toBeDisabled();
+    expect(undo).toHaveAttribute("aria-disabled", "true");
+    expect(".cs-tick-help").toHaveText("Tick the box above first.");
+    expect(".cs-example-review").toHaveCount(0);
+    await contains(".cs-ack input").click();
+    expect(undo).toHaveAttribute("aria-disabled", "false");
+    expect(".cs-tick-help").toHaveCount(0);
+});
+
+test("cover drafts have no example", async () => {
+    await openReview([draft(1, {pack: "approval_cover"})]);
+    await check();
+    expect(".cs-example-review").toHaveCount(0);
 });

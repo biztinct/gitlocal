@@ -14,7 +14,7 @@ export class SetupReview extends Component {
         this.action = useService("action");
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
-        this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, acknowledged: [], checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
+        this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
         this.exampleError = useRef("exampleError");
         this.searchError = useRef("searchError");
         this.actionError = useRef("actionError");
@@ -42,6 +42,15 @@ export class SetupReview extends Component {
     }
     get packDrafts() {
         return this.rows("draft").filter(row => row.pack);
+    }
+    get keptRoutes() {
+        return (this.state.data.later || []).filter(item => item.kept_route);
+    }
+    get keptLabel() {
+        return _t("%s requests: no change", this.keptRoutes.length);
+    }
+    get notices() {
+        return (this.state.data.later || []).filter(item => !item.kept_route);
     }
     get selectable() {
         return [...this.rows("set"), ...this.packDrafts];
@@ -163,11 +172,70 @@ export class SetupReview extends Component {
         this.state.errorArea = area;
         this.state.checkError = message;
     }
+    async findPerson(row, index) {
+        if (this.locked) return;
+        this.state.busy = true;
+        this.state.checkError = "";
+        try {
+            const data = await this.orm.call("pb.cs.plan", "review_settings", [row.id, this.state.queries[index] || ""]);
+            if (data.token !== this.state.data.token) {
+                this.showCheckError(_t("These answers have changed. Open the review again."), "action");
+                return;
+            }
+            this.state.matches[index] = data.rows.find(item => item.id === row.id)?.person_choices || [];
+            this.state.people[index] = "";
+        } catch (error) {
+            this.showCheckError(this.errorText(error), "action");
+        } finally {
+            this.state.busy = false;
+        }
+    }
+    resolvePeople(row) {
+        const ids = row.people_to_choose.map(item => Number(this.state.people[item.index]));
+        if (ids.every(Boolean)) return this.load("resolve_people", row.id, ids);
+    }
+    holderRow(row) {
+        return this.state.data.rows.find(item => item.question === row.holders_question && item.pack === "approval_holders");
+    }
+    async openHolders(row) {
+        const target = this.holderRow(row);
+        this.state.count = Math.max(this.state.count, this.settings.indexOf(target) + 1);
+        await this.checkDraft(target);
+        requestAnimationFrame(() => {
+            const section = document.querySelector(".cs-review .cs-draft-check");
+            section?.scrollIntoView({block: "center"});
+            section?.querySelector("button")?.focus({preventScroll: true});
+        });
+    }
+    // Only the engine's single-person tick may travel. Bind it to the
+    // reviewed version of each row, never to its position in the list.
+    singleWarning(row) {
+        if (row?.kind !== "draft" || row.pack !== "approval_route" || row.money || row.blocked) return;
+        return row.confirmations?.find(w => w.code === "single_person");
+    }
+    sameWarningRows(row) {
+        const warning = this.singleWarning(row);
+        return warning?.message ? this.packDrafts.filter(item => this.singleWarning(item)?.message === warning.message) : [];
+    }
+    warningKey(row) {
+        return JSON.stringify([row.revision, row.revision_key, row.before_lines, row.value, row.confirmations]);
+    }
+    acknowledged(row, index) {
+        return (row.id === this.state.selected && this.state.acknowledged.includes(index)) ||
+            (this.singleWarning(row) === row.confirmations[index] &&
+            this.state.shared[row.id] === this.warningKey(row));
+    }
+    shareWarning(row) {
+        if (this.locked) return;
+        for (const item of this.sameWarningRows(row)) this.state.shared[item.id] = this.warningKey(item);
+    }
     toggleAcknowledgement(index, checked) {
+        const row = this.state.data.rows.find(item => item.id === this.state.selected);
+        if (!checked && row && this.singleWarning(row) === row.confirmations[index]) delete this.state.shared[row.id];
         this.state.acknowledged = checked ? [...this.state.acknowledged, index] : this.state.acknowledged.filter(i => i !== index);
     }
     confirmationsIncomplete(row) {
-        return (row.confirmations || []).some((_warning, index) => !this.state.acknowledged.includes(index));
+        return (row.confirmations || []).some((_warning, index) => !this.acknowledged(row, index));
     }
     saveDraft(row, action) {
         if (this.confirmationsIncomplete(row)) return;
@@ -179,6 +247,9 @@ export class SetupReview extends Component {
         this.state.edit = null;
         this.state.asIs = false;
         this.state.acknowledged = [];
+        this.state.people = {};
+        this.state.matches = {};
+        this.state.queries = {};
         this.state.checkError = "";
         this.state.errorArea = "";
         this.state.example = this.exampleDefaults(row);
@@ -196,13 +267,17 @@ export class SetupReview extends Component {
         this.state.busy = true;
         this.state.error = "";
         this.state.checkError = "";
-        const checkAction = this.state.selected === id && ["apply", "undo", "send_back"].includes(action);
+        const checkAction = this.state.selected === id && ["apply", "undo", "send_back", "resolve_people"].includes(action);
         try {
             const args = action ? [this.state.data.token, action, id, value] : [];
             this.state.data = await this.orm.call("pb.cs.plan", action ? "change_review" : "review_settings", args);
             this.state.checked = [];
+            for (const key of Object.keys(this.state.shared)) {
+                const draft = this.packDrafts.find(item => item.id === Number(key));
+                if (!draft || this.warningKey(draft) !== this.state.shared[key]) delete this.state.shared[key];
+            }
             const row = this.state.data.rows.find(item => item.id === id);
-            this.select(row?.pack && ["apply", "undo"].includes(action) ? row : null);
+            this.select(row?.pack && ["apply", "undo", "resolve_people"].includes(action) ? row : null);
             if (action === "apply" && row?.save_failed) {
                 this.showCheckError(row.issue || row.blocked, "action");
             }

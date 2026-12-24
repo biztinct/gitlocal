@@ -512,8 +512,8 @@
 }
 .cs-leave-header {
     position: sticky;
-    top: var(--cs-answer-top, 52px);
-    z-index: 1;
+    top: var(--cs-answer-top, 0px);
+    z-index: 3;
     padding: 10px;
     background: var(--pbgs-card);
     border-bottom: 1px solid var(--pbgs-line);
@@ -613,3 +613,143 @@
 .cs-leave-table .cs-leave-fixed input:disabled,
 .cs-leave-table .cs-leave-fixed select:disabled { opacity: 1; color: var(--pbgs-ink); background: var(--pbgs-canvas); }
 .cs-leave-table .cs-leave-select select:disabled { opacity: 0; cursor: default; }
+
+/* Guided approvals 13.2.2 — the same per-kind grid as leave. */
+.pbim.pbgs.cs-answers, .pbim.pbgs.cs-review {
+    --pbgs-muted: #50566f;
+    --pbgs-display: 'Inter', system-ui, sans-serif;
+    .cs-match, .cs-shared, .cs-kept, .cs-route-editor, .cs-people-row {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        color: var(--pbgs-ink);
+        font-family: Inter, var(--pbgs-font, sans-serif);
+    }
+    .cs-match label, .cs-route-editor, .cs-route-fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        min-width: 0;
+    }
+    .cs-match select, .cs-match input {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 9px;
+        border-radius: 8px;
+        background: var(--pbgs-card);
+        color: var(--pbgs-ink);
+        border: 1px solid var(--pbgs-line);
+    }
+    .cs-kept summary, .cs-shared summary { cursor: pointer; color: var(--pbgs-p); font-weight: 600; }
+    .cs-shared { padding: 12px; border: 1px solid var(--pbgs-line); background: var(--pbgs-card); border-radius: 10px; }
+    .cs-shared p { margin-top: 10px; }
+    .cs-kept :focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 3px; }
+}
+.pbim.pbgs.cs-answers .cs-pack {
+    .cs-route-tools, .cs-route-pair {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        align-items: center;
+        min-width: 0;
+        > label { flex: 1 1 140px; }
+    }
+    .cs-route-tools > label { flex-basis: 190px; }
+    .cs-route-editor .cs-leave-name span, .cs-people-row small, .cs-route-editor small {
+        color: var(--pbgs-muted);
+        line-height: 1.5;
+        font-size: 13px;
+    }
+    .cs-route-editor .cs-leave-cell, .cs-people-row .cs-leave-cell, .cs-people-row .cs-leave-name { gap: 10px; }
+    .cs-route-group {
+        font-size: 15px;
+        padding: 12px;
+        border-radius: 8px;
+        background: var(--pbgs-p-soft);
+        color: var(--pbgs-p);
+    }
+    .cs-route-changed { border-inline-start: 3px solid var(--pbgs-p); }
+    .cs-route-warning {
+        flex: 1 1 220px;
+        min-width: 0;
+        color: var(--pbgs-err-ink);
+        overflow-wrap: anywhere;
+        .cs-link { margin-inline-start: 8px; }
+    }
+    .cs-route-error { color: var(--pbgs-err-ink); font-weight: 600; }
+    .cs-route-fields:empty, .cs-route-editor [role="status"]:empty { display: none; }
+    .cs-route-editor .cs-link, .cs-people-row .cs-link {
+        justify-self: start;
+        align-self: center;
+        white-space: normal;
+        text-align: start;
+    }
+    .cs-route-editor .cs-leave-cell > button.cs-link::before {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        margin-inline-end: 6px;
+        vertical-align: -3px;
+        background: currentColor;
+        content: "";
+        mask: url("/biz_theme/static/src/img/lucide/clipboard-list.svg") center / contain no-repeat;
+    }
+    .cs-route-editor label:has(> input[type="checkbox"]), .cs-people-row label:has(> input[type="checkbox"]) {
+        display: flex; gap: 9px; align-items: center; padding-block: 5px; cursor: pointer;
+        input { margin: 0; width: 18px; height: 18px; flex: none; }
+    }
+    .cs-route-tools input[type="checkbox"] {
+        appearance: none;
+        width: 36px !important;
+        height: 22px !important;
+        border-radius: 14px;
+        background: var(--pbgs-muted);
+        padding: 3px;
+        cursor: pointer;
+        &::after { content: ""; display: block; border-radius: 50%; background: white; width: 16px; height: 16px; }
+        &:checked { background: var(--pbgs-p); }
+        &:checked::after { transform: translateX(14px); }
+    }
+    .cs-route-editor :focus, .cs-people-row :focus { scroll-margin-top: calc(var(--cs-answer-top, 52px) + 75px); }
+    .cs-route-editor, .cs-people-row {
+        .cs-link:disabled { color: var(--pbgs-muted); opacity: 1; cursor: default; }
+        .cs-leave-row, .cs-leave-cell, .cs-leave-name, details { min-width: 0; }
+    }
+    &:has(.cs-route-editor) [data-pack-buttons] {
+        position: sticky; bottom: 0; z-index: 1; background: var(--pbgs-card);
+        padding-block: 12px; border-top: 1px solid var(--pbgs-line);
+    }
+    &:has(.cs-route-editor) .pbgs-btn:disabled {
+        opacity: 1; background: var(--pbgs-canvas); color: var(--pbgs-muted); border-color: var(--pbgs-line);
+    }
+    @media (max-width: 500px) {
+        .cs-route-tools, .cs-route-pair { display: grid; grid-template-columns: minmax(0, 1fr); }
+        .cs-route-editor .cs-leave-row, .cs-people-row { gap: 14px; padding: 12px; }
+        .cs-route-editor .cs-leave-select, .cs-people-row .cs-leave-select { min-height: 44px; }
+        .cs-route-editor .cs-link, .cs-people-row .cs-link { min-height: 36px; }
+    }
+}
+
+.pbim.pbgs.cs-review .cs-draft-check {
+    .pbgs-btn[aria-disabled="true"]:disabled {
+        background: var(--pbgs-canvas);
+        border-color: var(--pbgs-line);
+        color: var(--pbgs-muted);
+        opacity: 1;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+    .cs-tick-help { color: var(--pbgs-ink); }
+}
+.pbim.pbgs.cs-answers .cs-pack {
+    .cs-box-error { grid-column: 1 / -1; }
+    .cs-copy-report:not(:empty) {
+        padding: 12px;
+        border: 1px solid var(--pbgs-line);
+        border-radius: 10px;
+        ul, details { max-height: 12rem; overflow-y: auto; margin-block: 10px; }
+        summary { cursor: pointer; color: var(--pbgs-p); }
+        details p { margin-top: 6px; }
+    }
+    .cs-route-editor [role="status"] > .cs-link { margin-inline-end: 16px; }
+}

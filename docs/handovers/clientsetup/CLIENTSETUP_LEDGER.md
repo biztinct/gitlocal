@@ -112,3 +112,47 @@ and say what replaced it.
 | CS105 | 2026-12-24 | Clearing the last appointment is a valid save with no active record IDs. | Treat an empty JSON value as an empty ID list. Restore the former dates, note, people and backup through Approval Matrix. A replacement holder starts without the old note. Warn before saving when the previous person or a group’s historical backup cannot be restored. Refuse Undo after a changed appointment. |
 | CS106 | 2026-12-24 | Exclude support, system, inactive and external logins from approval choices. | Show platform support by role. Cover must name responsibilities or explicitly select all, and cannot end in the past. The holders workbook now explains the comma between names. |
 | CS107 | 2026-12-24 | Replace the limit wording from CS102. Offer a money limit only for one known currency and check again before saving. | The engine compares raw numbers. Pay runs total unconverted payslips even though the approval context labels the group with the company currency. Bank exports sum net pay without conversion. Use scheme currencies for these totals, releases, back pay and fund payments. Check scale currencies, destination employers, hiring countries, trip policies and selectable currencies for the other adapters. Keep counts and percentages available. Collect other wishes under “None of these fit”. |
+| CS108 | 2026-12-24 | Count “Who approves what” once for the client. | Show the connected requests together, ordered by their plan topics. Leave keeps its own question and a read-only link. Holders and cover follow the table. Keep recruiter cover in Hiring. Live follow-up, the workbook and administrator decisions stay per question. |
+| CS109 | 2026-12-24 | Confirm only after reading the changes and the number staying as they are. | Send keep for every untouched editable line. Use the existing answer, edit and private request services with each line’s revision. Exclude fixed lines, check the assigned scope again and reject stale or incomplete submissions together. Copy only to compatible lines still set to keep and explain every skip. |
+| CS110 | 2026-12-24 | Reuse the leave table for approval steps, holders and cover. | Offer only needed responsibilities on the holders page. Continue validating earlier answers against the full catalogue. Show a named account only for an existing selection. The approval service remains responsible for all settings writes. |
+| CS111 | 2026-12-24 | Group unchanged requests in the administrator review. | List the affected drafts before sharing the identical single-person warning. Match the answer revision, current setting, proposed steps and warning list. Exclude money and blocked rows. Other ticks and every save remain separate. Translate the approval engine’s English display text without changing its codes. |
+| CS112 | 2026-12-24 | Keep a request editable when an earlier answer stops working. | Ignore an edit whose original answer is no longer valid. Leave the invalid line unfinished until answered again, without holding up the others. Choosing a real answer withdraws that request’s own-words to-do. Let the assigned person restore an earlier skip. Save drafts before showing the summary. |
+| CS113 | 2026-12-24 | Show today’s holders and count an unchanged table as answered. | Include current appointments by responsibility and area, with backups and group members. An explicitly submitted empty set of changes keeps all appointments. A confirmed cover period remains answered after it ends. New cover still cannot end in the past. Group kept requests once in sign-off, including alongside saved changes. |
+| CS114 | 2026-12-24 | Match each money limit to the source of the number the approval engine compares. | Supersede earlier currency assumptions with the audit below. Save the currency on every monetary limit, including company amounts. Refuse a changed currency or an ambiguous source. Counts and percentages remain independent. |
+| CS115 | 2026-12-24 | Guided approvals 19.0.13.2.2 and Approval Matrix 19.0.1.18.5. | Treat support-only appointments as vacant. Undo uses the Matrix service with the original members from the saved snapshot, including an inactive system placeholder. Public appointment checks stay in place. Match employee and sign-in names in the same company and show refusals by the field. |
+| CS116 | 2026-12-24 | First browser walk fixes for the approval table and review. | Preview destinations and exclusions before copying. Offer one Undo until the next edit. Keep matching shortcuts selected, show limits in the chosen unit, and explain required ticks. Check seed wording offline with check_approval_words.py. |
+
+### CS114 — Approval amounts checked against their producers, 24 December 2026
+
+The table covers monetary facts in the plan’s request adapters. Paths are relative to the named addon's `models/` directory. A limit is available only for one known currency. The check includes the company's active and shared schemes, relevant existing records and each form's available choices. Display labels on unconverted pay amounts cannot establish their currency.
+
+| Type | Fact | Where the number comes from | Currency used for the comparison |
+|---|---|---|---|
+| loads | amount_total | pb_hr_payroll_formula/payroll_import_approval.py, _money_in_file sums raw take-home cells | Import pay scheme, even when the request says company currency |
+| runonly | amount_total | Same import adapter and cells, one_time selects this route | Import pay scheme |
+| fnf | net_amount | pb_hr_fullandfinal/fnf_approval.py, settlement net_payable. payroll_import_batch.py sets currency_id when creating it | Batch pay scheme, with company fallback. Check existing settlements too |
+| payrun | net_total, gross_total | pb_payruns/hr_payslip_run.py, pb_total_net and pb_total_gross summed from slips | Pay scheme, company for traditional unschemed payroll |
+| bankfile | control_total | pb_pay_delivery/bank_file.py, export total_amount. payment_list.py also uses the payment rows for this route | Underlying payslip scheme, company for unschemed slips |
+| release | amount | pb_pay_delivery/payment_release.py, bank_file.control_total unchanged | Same currency as bankfile |
+| fundpay | amount, employee_share, employer_share | pb_fund_payments/fund_payment.py, amount_owed and the employee and employer shares from finished payslip lines grouped by payee and currency | Payslip scheme |
+| backpay | amount | pb_retro/retro_backpay.py, sum of payable net differences | Recalculation scheme |
+| scaleraise | monthly_cost | pb_pay_scales/scale_raise.py, scale_cost uses only the bucket matching the scale | Pay scale currency |
+| newhire | wage | pb_new_hire/studio.py, proposed wage priced by hiring country. pb_people_advanced/people_wizards.py also supplies a company wage | Country currency or company on the older form |
+| contract | wage | pb_contracts/pb_contract_360.py and pb_form_studio_contracts/contract_drawer.py, proposed or current contract wage | Employing company |
+| jobchange | new_wage | pb_job_change/job_change.py, proposed pay frozen on send | Destination employer, otherwise current employer |
+| paychange | new_wage | pb_pay/pb_pay_approval.py and pb_pay_change.py, new wage on the change | Change company |
+| payreview | budget, proposed | pb_pay/pb_pay_approval.py, budget_amount and allocated_amount on the review | Review currency, company default |
+| hiring_request | budget_cost | pb_hiring/requisition_approval.py, converted quote when available, original cost otherwise | Quote or chosen requisition currency |
+| hiring_offer | monthly_total, annual_total | pb_hiring/offer_approval.py, totals on the offer. offer.py limits available salary currencies | Offer salary currency from hiring markets, offices, role and hiring settings |
+| journal | amount | pb_pay_delivery/payroll_journal.py, accounting entry debit total, separate from funding_amount | Ledger company |
+| expense | amount | pb_me_expense/expense_claim.py, claim total | Claim company |
+| trip | advance, estimated_total | pb_business_trip/pb_business_trip_approval.py, advance_amount and estimated_total | Trip policy, company fallback |
+| tripadvance | amount, unspent, claimed | pb_trip_advance/advance_approval.py and advance.py, cash issued, remainder and claims applied | Advance in trip currency |
+| training_request | amount, allowance_left | pb_training/request_approval.py, cost and remaining allowance after the cost | Request currency from the outside course or company |
+| training_claim | amount | pb_training/claim_approval.py, claim amount | Chosen claim currency |
+| loan | amount | pb_loans/loan.py, principal on the loan | Chosen loan currency |
+| awards | amount | pb_comp_ben/incentive_approval.py, incentive amount | Chosen incentive currency |
+| recognition | award_amount | pb_rnr/nomination_approval.py, nomination award | Chosen award currency |
+| generic | amount | biz_approval_workflow/generic_request.py, amount on the request | Request currency, company default. Check existing currencies |
+| fx | amount_total | pb_group/fx_approval.py, fixed zero for the rate proposal | No exchanged sum. Company display unit for zero |
+| filing | control_total | pb_form_lines/filing.py, total_amount from filing rows | Filing currency. No limit offered because pb_govt_reports/filing_approval.py declares only text facts |

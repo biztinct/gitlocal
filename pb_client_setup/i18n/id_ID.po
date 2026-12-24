@@ -906,8 +906,11 @@ msgstr "Apa yang akan mereka gunakan?"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model:pb.cs.area,name:pb_client_setup.area_approvals
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/cases.py:0
 msgid "Who approves what"
 msgstr "Siapa menyetujui apa"
 
@@ -1206,6 +1209,7 @@ msgstr "Pilih pertanyaan terlebih dahulu."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Choose an action for this question."
 msgstr "Pilih tindakan untuk pertanyaan ini."
 
@@ -1270,6 +1274,7 @@ msgstr "Berkas untuk pertanyaan"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 #: code:addons/pb_client_setup/controllers/review.py:0
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "From"
 msgstr "Dari"
 
@@ -1358,6 +1363,7 @@ msgstr "Tidak berlaku untuk kami"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Not relevant, skipped"
 msgstr "Tidak berlaku, dilewati"
 
@@ -1420,7 +1426,9 @@ msgid "Process Key"
 msgstr "Kode proses"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Put it back"
 msgstr "Tampilkan kembali"
 
@@ -1478,6 +1486,7 @@ msgstr "Rekan lain tahu jawabannya"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Someone has changed this answer. Open it again to see their changes."
 msgstr ""
 "Seseorang sudah mengubah jawaban ini. Buka kembali untuk melihat "
@@ -1534,6 +1543,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "This question is not assigned to you."
 msgstr "Pertanyaan ini ditugaskan kepada orang lain."
 
@@ -1577,6 +1587,7 @@ msgstr "Umum"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__value
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer_edit__value
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
 msgid "Value"
 msgstr "Nilai"
 
@@ -1963,6 +1974,7 @@ msgstr "Anda tidak memiliki pertanyaan untuk dijawab dalam rencana ini."
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/reading.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Your analyst is filling in this plan."
 msgstr "Pendamping Anda sedang mengisi rencana ini."
 
@@ -2260,6 +2272,7 @@ msgstr "Selesai"
 #: code:addons/pb_client_setup/models/ongoing.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Yes"
 msgstr "Ya"
 
@@ -2270,6 +2283,7 @@ msgstr "Ya"
 #: code:addons/pb_client_setup/models/ongoing.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "No"
 msgstr "Tidak"
 
@@ -3269,6 +3283,7 @@ msgstr "Lebih mudah dijelaskan dengan kata-kata?"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/reading.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Your colleague is answering this question."
 msgstr "Rekan Anda sedang menjawab pertanyaan ini."
 
@@ -3326,8 +3341,10 @@ msgid "Send this question"
 msgstr "Kirim pertanyaan ini"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Cancel"
 msgstr "Batal"
 
@@ -3780,8 +3797,8 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_19
 msgid ""
-"Give the probation rules for a full day, a partial day and extra work. "
-"Say when the usual rules take over."
+"Give the probation rules for a full day, a partial day and extra work. Say "
+"when the usual rules take over."
 msgstr ""
 "Berikan aturan selama masa percobaan untuk hari penuh, sebagian hari, dan "
 "lembur. Sebutkan kapan aturan biasa mulai berlaku."
@@ -7551,8 +7568,12 @@ msgstr "Jawaban dan berkas Anda sebelumnya"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
-msgid "Your colleague gets a blank question. Your earlier answer and files stay private."
-msgstr "Rekan Anda akan menerima pertanyaan yang belum dijawab. Jawaban dan berkas Anda sebelumnya tetap pribadi."
+msgid ""
+"Your colleague gets a blank question. Your earlier answer and files stay "
+"private."
+msgstr ""
+"Rekan Anda akan menerima pertanyaan yang belum dijawab. Jawaban dan berkas "
+"Anda sebelumnya tetap pribadi."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -7599,7 +7620,9 @@ msgstr "Formulir pengaturan, %(person)s"
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/static/src/review.js:0
 msgid "These answers have changed. Open the review again."
 msgstr "Jawaban sudah berubah. Buka kembali halaman pemeriksaan."
 
@@ -8018,6 +8041,7 @@ msgstr "Direncanakan"
 #. odoo-javascript
 #: code:addons/pb_client_setup/controllers/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Done"
 msgstr "Selesai"
 
@@ -8289,6 +8313,7 @@ msgstr "Langkah"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "To"
 msgstr "Sampai"
 
@@ -10279,8 +10304,8 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_pe_19
 msgid ""
-"Probation starts when a person joins. Give its length, who checks "
-"progress and when the decision is due."
+"Probation starts when a person joins. Give its length, who checks progress "
+"and when the decision is due."
 msgstr ""
 "Ini masa awal untuk melihat hasil kerja orang baru. Sebutkan durasi, penilai"
 " dan tenggat keputusan."
@@ -10319,8 +10344,8 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_pe_20
 msgid ""
-"Say who can extend the probation period, how much extra time they can give and "
-"when the next review takes place."
+"Say who can extend the probation period, how much extra time they can give "
+"and when the next review takes place."
 msgstr ""
 "Sebutkan siapa yang boleh memperpanjang, berapa lama tambahannya dan kapan "
 "penilaian berikutnya."
@@ -16221,7 +16246,9 @@ msgstr "Siap digunakan"
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Ask the main contact to sign each area before going live."
-msgstr "Minta kontak utama menandatangani setiap bagian sebelum mulai menggunakan sistem."
+msgstr ""
+"Minta kontak utama menandatangani setiap bagian sebelum mulai menggunakan "
+"sistem."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
@@ -16240,8 +16267,12 @@ msgstr "Belum diputuskan"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "No data needed. Cases are made from the rules, including the edges and the gaps."
-msgstr "Tidak perlu data. Kasus dibuat dari aturan, termasuk nilai di sekitar batas dan kondisi tanpa aturan."
+msgid ""
+"No data needed. Cases are made from the rules, including the edges and the "
+"gaps."
+msgstr ""
+"Tidak perlu data. Kasus dibuat dari aturan, termasuk nilai di sekitar batas "
+"dan kondisi tanpa aturan."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -16444,33 +16475,60 @@ msgstr "Sama"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "Use the shift name, Worker or Manager, minutes late and paid hours. For example, Night, Worker, 10, 7.5. This assumes the person left at the normal end of the shift."
-msgstr "Gunakan nama sif, Karyawan atau Manajer, menit terlambat dan jam dibayar. Misalnya, Malam, Karyawan, 10, 7.5. Perhitungan ini menganggap orang tersebut pulang saat sif berakhir."
+msgid ""
+"Use the shift name, Worker or Manager, minutes late and paid hours. For "
+"example, Night, Worker, 10, 7.5. This assumes the person left at the normal "
+"end of the shift."
+msgstr ""
+"Gunakan nama sif, Karyawan atau Manajer, menit terlambat dan jam dibayar. "
+"Misalnya, Malam, Karyawan, 10, 7.5. Perhitungan ini menganggap orang "
+"tersebut pulang saat sif berakhir."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "Use the saved week name, date and old shift name. For example, Oak week, 2028-01-31, Day. Use No shift for a day off."
-msgstr "Gunakan nama pola minggu tersimpan, tanggal dan nama sif lama. Misalnya, Minggu A, 2028-01-31, Pagi. Gunakan Tidak ada sif untuk hari libur."
+msgid ""
+"Use the saved week name, date and old shift name. For example, Oak week, "
+"2028-01-31, Day. Use No shift for a day off."
+msgstr ""
+"Gunakan nama pola minggu tersimpan, tanggal dan nama sif lama. Misalnya, "
+"Minggu A, 2028-01-31, Pagi. Gunakan Tidak ada sif untuk hari libur."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "Use the type of time off and Yes or No. For example, Study break, No. This checks the rule for taking leave early. Each person’s available days may differ."
-msgstr "Gunakan jenis cuti dan Ya atau Tidak. Misalnya, Cuti belajar, Tidak. Ini memeriksa aturan cuti di muka. Jumlah hari tiap orang bisa berbeda."
+msgid ""
+"Use the type of time off and Yes or No. For example, Study break, No. This "
+"checks the rule for taking leave early. Each person’s available days may "
+"differ."
+msgstr ""
+"Gunakan jenis cuti dan Ya atau Tidak. Misalnya, Cuti belajar, Tidak. Ini "
+"memeriksa aturan cuti di muka. Jumlah hari tiap orang bisa berbeda."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "Was a claim above the yearly limit allowed? Put Yes or No beside each example."
-msgstr "Apakah klaim di atas batas tahunan diizinkan? Tulis Ya atau Tidak di samping setiap contoh."
+msgid ""
+"Was a claim above the yearly limit allowed? Put Yes or No beside each "
+"example."
+msgstr ""
+"Apakah klaim di atas batas tahunan diizinkan? Tulis Ya atau Tidak di samping"
+" setiap contoh."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "Copy the question about who approves the request. Add the amount and the old approval steps in order, separated by →. For example, Team lead → Finance."
-msgstr "Salin pertanyaan tentang pemberi persetujuan. Masukkan jumlah dan urutan tahap persetujuan lama, dipisahkan dengan →. Misalnya, Ketua tim → Keuangan."
+msgid ""
+"Copy the question about who approves the request. Add the amount and the old"
+" approval steps in order, separated by →. For example, Team lead → Finance."
+msgstr ""
+"Salin pertanyaan tentang pemberi persetujuan. Masukkan jumlah dan urutan "
+"tahap persetujuan lama, dipisahkan dengan →. Misalnya, Ketua tim → Keuangan."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "This checks pay dates only. Use the month and the old pay date. For example, 2028-02 and 2028-02-29. Pay amounts are not compared."
-msgstr "Ini hanya memeriksa tanggal gajian. Gunakan bulan dan tanggal gajian lama. Misalnya, 2028-02 dan 2028-02-29. Jumlah gaji tidak dibandingkan."
+msgid ""
+"This checks pay dates only. Use the month and the old pay date. For example,"
+" 2028-02 and 2028-02-29. Pay amounts are not compared."
+msgstr ""
+"Ini hanya memeriksa tanggal gajian. Gunakan bulan dan tanggal gajian lama. "
+"Misalnya, 2028-02 dan 2028-02-29. Jumlah gaji tidak dibandingkan."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -16574,7 +16632,8 @@ msgstr "Pilih topik yang berisi pertanyaan."
 #. odoo-python
 #: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "There is nobody to remind. Check invitations and open questions."
-msgstr "Tidak ada yang perlu diingatkan. Periksa undangan dan pertanyaan terbuka."
+msgstr ""
+"Tidak ada yang perlu diingatkan. Periksa undangan dan pertanyaan terbuka."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -16885,7 +16944,8 @@ msgstr "Pertanyaan berikutnya untuk diperiksa"
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "%(count)s people have no department head who can approve."
-msgstr "%(count)s orang tidak memiliki kepala departemen yang dapat menyetujui."
+msgstr ""
+"%(count)s orang tidak memiliki kepala departemen yang dapat menyetujui."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17005,7 +17065,9 @@ msgstr "Tambahkan setidaknya satu sif."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Add each shift once. Later questions will use these names."
-msgstr "Tambahkan setiap sif sekali saja. Pertanyaan berikutnya akan memakai nama ini."
+msgstr ""
+"Tambahkan setiap sif sekali saja. Pertanyaan berikutnya akan memakai nama "
+"ini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17071,7 +17133,9 @@ msgstr "Minta klien mengonfirmasi perubahan ini terlebih dahulu."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Build a working week with at least one shift in Workforce first."
-msgstr "Buat minggu kerja dengan setidaknya satu sif di Tenaga Kerja terlebih dahulu."
+msgstr ""
+"Buat minggu kerja dengan setidaknya satu sif di Tenaga Kerja terlebih "
+"dahulu."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17378,7 +17442,9 @@ msgstr "Bantuan untuk pertanyaan ini"
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "How many minutes are unpaid? Enter 0 for no unpaid break."
-msgstr "Berapa menit yang tidak dibayar? Masukkan 0 jika tidak ada istirahat tanpa upah."
+msgstr ""
+"Berapa menit yang tidak dibayar? Masukkan 0 jika tidak ada istirahat tanpa "
+"upah."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17390,7 +17456,8 @@ msgstr "Berapa lama waktu yang dipotong?"
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "If that day is not a working day, pay is on the previous working day."
-msgstr "Jika tanggal itu bukan hari kerja, gaji dibayar pada hari kerja sebelumnya."
+msgstr ""
+"Jika tanggal itu bukan hari kerja, gaji dibayar pada hari kerja sebelumnya."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17451,8 +17518,12 @@ msgstr "Cuti akan langsung disetujui tanpa pemeriksaan. Apakah benar?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
-msgid "Linh clocks in at %(arrival)s, 12 minutes late, and leaves at %(end)s. %(rule)s Paid time is %(hours)s hours."
-msgstr "Linh masuk pukul %(arrival)s, terlambat 12 menit, dan pulang pukul %(end)s. %(rule)s Waktu yang dibayar adalah %(hours)s jam."
+msgid ""
+"Linh clocks in at %(arrival)s, 12 minutes late, and leaves at %(end)s. "
+"%(rule)s Paid time is %(hours)s hours."
+msgstr ""
+"Linh masuk pukul %(arrival)s, terlambat 12 menit, dan pulang pukul %(end)s. "
+"%(rule)s Waktu yang dibayar adalah %(hours)s jam."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17524,7 +17595,8 @@ msgstr "Tidak ada. Langsung disetujui"
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Nothing was saved. Expected %(expected)s. Found %(found)s."
-msgstr "Tidak ada yang disimpan. Diharapkan %(expected)s. Ditemukan %(found)s."
+msgstr ""
+"Tidak ada yang disimpan. Diharapkan %(expected)s. Ditemukan %(found)s."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17667,7 +17739,8 @@ msgstr "Dikirim ke administrator Anda"
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Sent to your administrator. You can still answer this question."
-msgstr "Dikirim ke administrator Anda. Anda masih dapat menjawab pertanyaan ini."
+msgstr ""
+"Dikirim ke administrator Anda. Anda masih dapat menjawab pertanyaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17684,14 +17757,22 @@ msgstr "Apakah HR juga perlu memeriksa cuti yang lebih panjang?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "Some groups have their own approval steps. Check those exceptions in Leave set-up first."
-msgstr "Beberapa kelompok memiliki langkah persetujuan sendiri. Periksa pengecualian tersebut di Pengaturan cuti terlebih dahulu."
+msgid ""
+"Some groups have their own approval steps. Check those exceptions in Leave "
+"set-up first."
+msgstr ""
+"Beberapa kelompok memiliki langkah persetujuan sendiri. Periksa pengecualian"
+" tersebut di Pengaturan cuti terlebih dahulu."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "Some shifts have the same name. Give each shift a different name in Workforce first."
-msgstr "Beberapa sif memiliki nama yang sama. Beri nama berbeda untuk setiap sif di Tenaga Kerja terlebih dahulu."
+msgid ""
+"Some shifts have the same name. Give each shift a different name in "
+"Workforce first."
+msgstr ""
+"Beberapa sif memiliki nama yang sama. Beri nama berbeda untuk setiap sif di "
+"Tenaga Kerja terlebih dahulu."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17714,8 +17795,12 @@ msgstr "Kelompok staf"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "Start with the first person. If someone else checks it next, include them too."
-msgstr "Mulai dari orang pertama. Jika orang lain memeriksa berikutnya, sertakan juga."
+msgid ""
+"Start with the first person. If someone else checks it next, include them "
+"too."
+msgstr ""
+"Mulai dari orang pertama. Jika orang lain memeriksa berikutnya, sertakan "
+"juga."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17744,6 +17829,8 @@ msgstr "Jelaskan dengan kata-kata Anda sendiri terlebih dahulu."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Tell us what should happen instead."
 msgstr "Beri tahu kami apa yang seharusnya terjadi."
 
@@ -17756,8 +17843,12 @@ msgstr "Langkah itu dilewati dan tim HR diminta memeriksa sebagai gantinya."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "The current setting cannot be shown reliably. You cannot undo this change here."
-msgstr "Pengaturan saat ini tidak dapat ditampilkan dengan andal. Anda tidak dapat membatalkan perubahan ini di sini."
+msgid ""
+"The current setting cannot be shown reliably. You cannot undo this change "
+"here."
+msgstr ""
+"Pengaturan saat ini tidak dapat ditampilkan dengan andal. Anda tidak dapat "
+"membatalkan perubahan ini di sini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17782,8 +17873,12 @@ msgstr "Menit keterlambatan tidak dibayar."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "There is more than one draft pay scheme. Keep just one draft in Set up pay first."
-msgstr "Ada lebih dari satu draf skema gaji. Sisakan satu draf di Atur gaji terlebih dahulu."
+msgid ""
+"There is more than one draft pay scheme. Keep just one draft in Set up pay "
+"first."
+msgstr ""
+"Ada lebih dari satu draf skema gaji. Sisakan satu draf di Atur gaji terlebih"
+" dahulu."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17801,13 +17896,17 @@ msgstr "Draf ini perlu Anda periksa sebelum disimpan."
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 msgid "These leave steps cannot be used for other requests."
-msgstr "Langkah persetujuan cuti ini tidak dapat dipakai untuk permintaan lain."
+msgstr ""
+"Langkah persetujuan cuti ini tidak dapat dipakai untuk permintaan lain."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "These paths cannot be shown as one answer. You cannot undo this change here."
-msgstr "Alur ini tidak dapat ditampilkan sebagai satu jawaban. Anda tidak dapat membatalkan perubahan ini di sini."
+msgid ""
+"These paths cannot be shown as one answer. You cannot undo this change here."
+msgstr ""
+"Alur ini tidak dapat ditampilkan sebagai satu jawaban. Anda tidak dapat "
+"membatalkan perubahan ini di sini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17818,8 +17917,11 @@ msgstr "Ini berlaku untuk semua jenis cuti."
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "This change cannot be undone here. Open it in settings to make changes."
-msgstr "Perubahan ini tidak dapat dibatalkan di sini. Buka di pengaturan untuk mengubahnya."
+msgid ""
+"This change cannot be undone here. Open it in settings to make changes."
+msgstr ""
+"Perubahan ini tidak dapat dibatalkan di sini. Buka di pengaturan untuk "
+"mengubahnya."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17830,8 +17932,12 @@ msgstr "Perubahan ini telah dibatalkan."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "This needs approval paths. Turn on Use approval paths in Leave set-up › Who approves, then come back."
-msgstr "Ini memerlukan alur persetujuan. Aktifkan Gunakan alur persetujuan di Pengaturan cuti › Siapa yang menyetujui, lalu kembali."
+msgid ""
+"This needs approval paths. Turn on Use approval paths in Leave set-up › Who "
+"approves, then come back."
+msgstr ""
+"Ini memerlukan alur persetujuan. Aktifkan Gunakan alur persetujuan di "
+"Pengaturan cuti › Siapa yang menyetujui, lalu kembali."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17842,8 +17948,11 @@ msgstr "Ini perlu diperiksa seseorang"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "This scheme already has payslips. Choose a draft without payslips in Set up pay."
-msgstr "Skema ini sudah memiliki slip gaji. Pilih draf tanpa slip gaji di Atur gaji."
+msgid ""
+"This scheme already has payslips. Choose a draft without payslips in Set up "
+"pay."
+msgstr ""
+"Skema ini sudah memiliki slip gaji. Pilih draf tanpa slip gaji di Atur gaji."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -17852,19 +17961,28 @@ msgstr "Skema ini sudah memiliki slip gaji. Pilih draf tanpa slip gaji di Atur g
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "This setting has been changed since. Open it in settings to change it."
-msgstr "Pengaturan ini telah berubah sejak saat itu. Buka di pengaturan untuk mengubahnya."
+msgstr ""
+"Pengaturan ini telah berubah sejak saat itu. Buka di pengaturan untuk "
+"mengubahnya."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "This setting is not available. Ask your administrator to set it up first."
-msgstr "Pengaturan ini belum tersedia. Minta administrator menyiapkannya terlebih dahulu."
+msgid ""
+"This setting is not available. Ask your administrator to set it up first."
+msgstr ""
+"Pengaturan ini belum tersedia. Minta administrator menyiapkannya terlebih "
+"dahulu."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "This would change approval for another company too. Review shared leave in Leave set-up."
-msgstr "Ini juga akan mengubah persetujuan perusahaan lain. Periksa cuti bersama di Pengaturan cuti."
+msgid ""
+"This would change approval for another company too. Review shared leave in "
+"Leave set-up."
+msgstr ""
+"Ini juga akan mengubah persetujuan perusahaan lain. Periksa cuti bersama di "
+"Pengaturan cuti."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17963,7 +18081,9 @@ msgstr "Tenaga Kerja › Pengaturan › Pengaturan cuti › Siapa yang menyetuju
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Workforce › Settings › Workforce setup › Late and overtime rules"
-msgstr "Tenaga Kerja › Pengaturan › Pengaturan tenaga kerja › Aturan keterlambatan dan lembur"
+msgstr ""
+"Tenaga Kerja › Pengaturan › Pengaturan tenaga kerja › Aturan keterlambatan "
+"dan lembur"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -18037,7 +18157,6 @@ msgstr "Pilih semua pengaturan dan draf"
 msgid "This example saves nothing."
 msgstr "Contoh ini tidak menyimpan apa pun."
 
-
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
@@ -18071,8 +18190,12 @@ msgstr "%s disimpan, %s belum disimpan"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "Check the proposed values, then select the settings to update. Drafts need your approval first."
-msgstr "Periksa nilai yang diusulkan, lalu pilih pengaturan yang akan diperbarui. Draf memerlukan persetujuan Anda terlebih dahulu."
+msgid ""
+"Check the proposed values, then select the settings to update. Drafts need "
+"your approval first."
+msgstr ""
+"Periksa nilai yang diusulkan, lalu pilih pengaturan yang akan diperbarui. "
+"Draf memerlukan persetujuan Anda terlebih dahulu."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -18143,26 +18266,40 @@ msgstr "%(time)s, %(minutes)s menit istirahat tanpa upah"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "Added automatically: no extra time is taken off. The missed minutes are unpaid."
-msgstr "Ditambahkan otomatis: tidak ada waktu tambahan yang dipotong. Menit keterlambatan tidak dibayar."
+msgid ""
+"Added automatically: no extra time is taken off. The missed minutes are "
+"unpaid."
+msgstr ""
+"Ditambahkan otomatis: tidak ada waktu tambahan yang dipotong. Menit "
+"keterlambatan tidak dibayar."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "Choose the last or second last working day, or a fixed day of the month."
-msgstr "Pilih hari kerja terakhir, kedua terakhir, atau tanggal tetap dalam bulan itu."
+msgid ""
+"Choose the last or second last working day, or a fixed day of the month."
+msgstr ""
+"Pilih hari kerja terakhir, kedua terakhir, atau tanggal tetap dalam bulan "
+"itu."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "Choose the last working day, the second last working day, or a fixed day each month."
-msgstr "Pilih hari kerja terakhir, hari kerja kedua terakhir, atau tanggal tetap setiap bulan."
+msgid ""
+"Choose the last working day, the second last working day, or a fixed day "
+"each month."
+msgstr ""
+"Pilih hari kerja terakhir, hari kerja kedua terakhir, atau tanggal tetap "
+"setiap bulan."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "If a fixed payday is not a working day, pay is on the previous working day."
-msgstr "Jika tanggal gajian tetap bukan hari kerja, gaji dibayar pada hari kerja sebelumnya."
+msgid ""
+"If a fixed payday is not a working day, pay is on the previous working day."
+msgstr ""
+"Jika tanggal gajian tetap bukan hari kerja, gaji dibayar pada hari kerja "
+"sebelumnya."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -18199,13 +18336,17 @@ msgstr "Lihat jawaban"
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "You need Attendance manager access to change Workforce settings."
-msgstr "Anda memerlukan akses manajer kehadiran untuk mengubah pengaturan Tenaga Kerja."
+msgstr ""
+"Anda memerlukan akses manajer kehadiran untuk mengubah pengaturan Tenaga "
+"Kerja."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "You need Attendance manager access to save late-arrival rules."
-msgstr "Anda memerlukan akses manajer kehadiran untuk menyimpan aturan keterlambatan."
+msgstr ""
+"Anda memerlukan akses manajer kehadiran untuk menyimpan aturan "
+"keterlambatan."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -18217,26 +18358,32 @@ msgstr "Anda memerlukan akses manajer kehadiran untuk menyimpan sif."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "You need Attendance manager access to undo shifts."
-msgstr "Anda memerlukan akses manajer kehadiran untuk membatalkan perubahan sif."
+msgstr ""
+"Anda memerlukan akses manajer kehadiran untuk membatalkan perubahan sif."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "You need Payroll configuration manager access to save the pay calendar."
-msgstr "Anda memerlukan akses manajer konfigurasi penggajian untuk menyimpan kalender gaji."
+msgid ""
+"You need Payroll configuration manager access to save the pay calendar."
+msgstr ""
+"Anda memerlukan akses manajer konfigurasi penggajian untuk menyimpan "
+"kalender gaji."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "You need Time Off manager access to save leave approval paths."
-msgstr "Anda memerlukan akses manajer cuti untuk menyimpan alur persetujuan cuti."
+msgstr ""
+"Anda memerlukan akses manajer cuti untuk menyimpan alur persetujuan cuti."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "You need permission to set up and publish routes in Approvals."
-msgstr "Anda memerlukan izin untuk menyiapkan dan menerbitkan alur di Persetujuan."
+msgstr ""
+"Anda memerlukan izin untuk menyiapkan dan menerbitkan alur di Persetujuan."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -18259,6 +18406,8 @@ msgstr "Pertahankan jawaban saya"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
 msgid "Approver"
 msgstr "Pemberi persetujuan"
 
@@ -18428,7 +18577,9 @@ msgstr "Belum ditanyakan karena belum ada draf skema penggajian."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "This also turns on Use approval paths for this company."
-msgstr "Tindakan ini juga mengaktifkan “Gunakan alur persetujuan” untuk perusahaan ini."
+msgstr ""
+"Tindakan ini juga mengaktifkan “Gunakan alur persetujuan” untuk perusahaan "
+"ini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -18452,7 +18603,8 @@ msgstr "Diaktifkan"
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Tick the box to turn on approval paths for this company."
-msgstr "Centang kotak untuk mengaktifkan alur persetujuan bagi perusahaan ini."
+msgstr ""
+"Centang kotak untuk mengaktifkan alur persetujuan bagi perusahaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -18470,7 +18622,9 @@ msgstr "Persetujuan cuti telah berubah sejak pengaturan ini disimpan."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "We left out the payday answer because pay set-up has not started."
-msgstr "Kami melewati jawaban tentang tanggal gajian karena penyiapan penggajian belum dimulai."
+msgstr ""
+"Kami melewati jawaban tentang tanggal gajian karena penyiapan penggajian "
+"belum dimulai."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -18481,8 +18635,12 @@ msgstr "Pengaturan persetujuan cuti sebelumnya tidak ditemukan."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
-msgid "Leave requests sent since this was saved are still waiting. Finish them first."
-msgstr "Pengajuan cuti yang dikirim setelah ini disimpan masih menunggu. Selesaikan dulu."
+msgid ""
+"Leave requests sent since this was saved are still waiting. Finish them "
+"first."
+msgstr ""
+"Pengajuan cuti yang dikirim setelah ini disimpan masih menunggu. Selesaikan "
+"dulu."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -19198,6 +19356,7 @@ msgstr "Total hari tambahan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Enter up to 12,000 characters."
 msgstr "Masukkan maksimal 12.000 karakter."
 
@@ -19646,6 +19805,7 @@ msgstr "Siapa yang perlu memeriksa permintaan ini?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "What is the person’s full name?"
 msgstr "Siapa nama lengkap orang ini?"
 
@@ -19670,6 +19830,7 @@ msgstr "Siapa empat orang yang perlu memeriksa permintaan ini?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "This pays money. Who is the second person to check it?"
 msgstr ""
 "Permintaan ini melibatkan pembayaran. Siapa orang kedua yang memeriksanya?"
@@ -19695,6 +19856,7 @@ msgstr "Langkah persetujuan tidak cocok. Tidak ada yang diubah."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
 msgid "No approval needed"
 msgstr "Tidak perlu persetujuan"
 
@@ -19708,6 +19870,8 @@ msgstr "Atasan dari atasan langsung"
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
 msgid "Keep what is set now"
 msgstr "Pertahankan pengaturan saat ini"
 
@@ -19726,6 +19890,7 @@ msgstr "Penanggung jawab mana yang perlu memeriksa permintaan ini?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Who else should check the next step?"
 msgstr "Siapa lagi yang perlu memeriksa pada langkah berikutnya?"
 
@@ -19785,6 +19950,10 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Nobody yet"
 msgstr "Belum ada"
 
@@ -19928,7 +20097,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_45
 msgid "Who should approve changes to bank details?"
-msgstr "Siapa yang menyetujui perubahan data bank?"
+msgstr "Siapa yang harus menyetujui perubahan data bank?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_45
@@ -19960,7 +20129,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_48
 msgid "Who should sign off on resignations?"
-msgstr "Siapa yang menyetujui pengunduran diri?"
+msgstr "Siapa yang perlu menyetujui pengunduran diri?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_48
@@ -20038,7 +20207,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_66
 msgid "Who should approve a request to work remotely?"
-msgstr "Siapa yang menyetujui permintaan kerja jarak jauh?"
+msgstr "Siapa yang harus menyetujui permintaan kerja jarak jauh?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_66
@@ -20162,6 +20331,7 @@ msgstr "Pilih satu penanggung jawab dan paling banyak satu pengganti."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Choose one person who works in this company."
 msgstr "Pilih satu orang yang bekerja di perusahaan ini."
 
@@ -20226,12 +20396,16 @@ msgstr "Belum ada pengganti yang ditunjuk."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Nobody"
 msgstr "Belum ada"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
 msgid "Part of the business"
 msgstr "Bagian perusahaan"
 
@@ -20246,6 +20420,8 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Responsibility"
 msgstr "Tanggung jawab"
 
@@ -20355,6 +20531,8 @@ msgstr "Mata uang telah berubah. Periksa kembali batasnya."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
 msgid "Unavailable person"
 msgstr "Orang tidak tersedia"
 
@@ -20373,3 +20551,967 @@ msgid ""
 msgstr ""
 "Anda tidak dapat membatalkan perubahan ini di sini karena Matriks "
 "Persetujuan tidak dapat memulihkan pengganti lama grup."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(role)s for this area"
+msgstr "%(role)s untuk bagian ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Approver by country of work"
+msgstr "Penyetuju menurut negara tempat bekerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "The person who sent it in"
+msgstr "Orang yang mengirim permintaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(who)s reviews it"
+msgstr "%(who)s meninjau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(who)s approves"
+msgstr "%(who)s menyetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(step)s for amounts of %(amount)s or more"
+msgstr "%(step)s untuk jumlah minimal %(amount)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(step)s only when %(fact)s %(op)s %(value)s"
+msgstr "%(step)s hanya jika %(fact)s %(op)s %(value)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "Other people are told along the way."
+msgstr "Orang lain diberi tahu selama proses berlangsung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(who)s checks the request."
+msgstr "%(who)s memeriksa permintaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(role)s by %(group)s"
+msgstr "%(role)s menurut %(group)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(role)s for the whole company"
+msgstr "%(role)s untuk seluruh perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Their manager, if assigned"
+msgstr "Manajer mereka, jika ada"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Then %(who)s checks it."
+msgstr "Kemudian %(who)s memeriksanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"Only one person signs this off. Two people are safer when money or pay is "
+"involved."
+msgstr ""
+"Hanya satu orang yang menyetujui. Untuk uang atau gaji, lebih aman jika ada "
+"dua pemeriksa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Nobody checks this before it happens. Every one is still recorded."
+msgstr "Tidak ada yang memeriksa sebelumnya. Setiap permintaan tetap dicatat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"There are no steps, so requests will be applied immediately and recorded."
+msgstr ""
+"Tidak ada langkah persetujuan. Permintaan langsung dijalankan dan dicatat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"This workflow only tells people; nobody approves. Requests will be applied "
+"immediately and recorded."
+msgstr ""
+"Proses ini hanya memberi tahu orang lain. Tidak ada yang menyetujui. "
+"Permintaan langsung dijalankan dan dicatat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "The independence rule is off: the same person may prepare and approve."
+msgstr ""
+"Aturan pemisahan tugas dinonaktifkan. Orang yang sama dapat menyiapkan dan "
+"menyetujui permintaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"Money leaves the company on this one and only one person signs it off. Two "
+"people are the usual safeguard."
+msgstr ""
+"Permintaan ini mengeluarkan uang perusahaan dan hanya disetujui satu orang. "
+"Biasanya dua orang memeriksa demi keamanan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Everyone in %(people)s"
+msgstr "Semua orang berikut: %(people)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Any one of %(people)s"
+msgstr "Salah satu dari %(people)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(who)s also checks it."
+msgstr "%(who)s juga memeriksanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "is one of"
+msgstr "adalah salah satu dari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "is not one of"
+msgstr "bukan salah satu dari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Who should sign off on"
+msgstr "Siapa yang perlu menyetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Who should approve"
+msgstr "Siapa yang harus menyetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Who can approve"
+msgstr "Siapa yang dapat menyetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Everything else stays as it is today (%(count)s requests)."
+msgstr "Yang lain tetap seperti saat ini (%(count)s permintaan)."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Answered under %(question)s"
+msgstr "Dijawab di bagian %(question)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "%(request)s — %(reason)s"
+msgstr "%(request)s — %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "See the leave question."
+msgstr "Lihat pertanyaan tentang cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Needed for: %(requests)s"
+msgstr "Diperlukan untuk: %(requests)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Change only the requests that need different steps."
+msgstr "Ubah hanya permintaan yang memerlukan langkah berbeda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add another area"
+msgstr "Tambahkan bagian lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add another period of cover"
+msgstr "Tambahkan masa penggantian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add another approver above a limit"
+msgstr "Tambahkan penyetuju jika melebihi batas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add another person"
+msgstr "Tambahkan orang lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Choose people"
+msgstr "Pilih orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Who will be away?"
+msgstr "Siapa yang akan absen?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Backup (optional)"
+msgstr "Pengganti (opsional)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Choose what to check, a limit and an extra approver."
+msgstr "Pilih hal yang diperiksa, batas, dan penyetuju tambahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Copied to %s requests."
+msgstr "Disalin ke %s jenis permintaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Copy to other lines"
+msgstr "Salin ke baris lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Who will cover for them?"
+msgstr "Siapa yang akan menggantikan?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Choose the steps…"
+msgstr "Pilih langkah…"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Who should approve?"
+msgstr "Siapa yang perlu menyetujui?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Who approves what — done"
+msgstr "Siapa menyetujui apa — selesai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "You already changed this line."
+msgstr "Anda sudah mengubah baris ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Extra approver"
+msgstr "Penyetuju tambahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Find a request"
+msgstr "Cari permintaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Full name"
+msgstr "Nama lengkap"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Who approves?"
+msgstr "Siapa yang menyetujui?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "What should we check?"
+msgstr "Apa yang perlu diperiksa?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Group member"
+msgstr "Anggota grup"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "More than 500 means 501 and up."
+msgstr "Lebih dari 500 berarti 501 ke atas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "This request uses a different limit or unit."
+msgstr "Permintaan ini memakai batas atau satuan lain."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No requests match these filters."
+msgstr "Tidak ada permintaan yang cocok dengan filter ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No responsibilities are needed yet. Choose the approval steps first."
+msgstr ""
+"Belum ada tanggung jawab yang diperlukan. Pilih langkah persetujuan dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Show only lines I changed"
+msgstr "Hanya tampilkan baris yang saya ubah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "More than"
+msgstr "Lebih dari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Choose responsibilities"
+msgstr "Pilih tanggung jawab"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Choose someone for each step."
+msgstr "Pilih seseorang untuk setiap langkah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Reason for cover"
+msgstr "Alasan penggantian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Kind of request"
+msgstr "Jenis permintaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Skipped requests (%s)"
+msgstr "Permintaan yang dilewati (%s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "Step %s"
+msgstr "Langkah %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Their manager, then %s"
+msgstr "Manajer mereka, lalu %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Today: %s"
+msgstr "Saat ini: %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "This kind of request does not offer that step."
+msgstr "Jenis permintaan ini tidak menyediakan langkah itu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "For example, choose a manager first and an HR lead next."
+msgstr "Misalnya, pilih manajer terlebih dahulu, lalu kepala SDM."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "%s requests: no change"
+msgstr "%s permintaan: tidak berubah"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Choose the people the client meant"
+msgstr "Pilih orang yang dimaksud klien"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "No people found. Try another name."
+msgstr "Tidak ada orang yang ditemukan. Coba nama lain."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Use these people in the draft"
+msgstr "Gunakan orang ini dalam draf"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Check who holds this responsibility"
+msgstr "Periksa siapa yang memegang tanggung jawab ini"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Open the holders question"
+msgstr "Buka pertanyaan tentang pemegang tanggung jawab"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Review requests with the same warning"
+msgstr "Tinjau permintaan dengan peringatan yang sama"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Tick the same warning on all rows"
+msgstr "Centang peringatan yang sama di semua baris"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Choose an answer again"
+msgstr "Pilih jawaban lagi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Finish this request before you submit: %s"
+msgstr "Lengkapi permintaan ini sebelum mengirim: %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Show it"
+msgstr "Tampilkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Please check this answer. %(reason)s"
+msgstr "Periksa kembali jawaban ini. %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Still needs an answer."
+msgstr "Masih perlu dijawab."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "%(count)s requests: no change"
+msgstr "%(count)s permintaan: tidak berubah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "This person is no longer available. Choose someone else."
+msgstr "Orang ini tidak lagi tersedia. Pilih orang lain."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(fact)s %(op)s %(value)s"
+msgstr "%(fact)s %(op)s %(value)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(first)s, then %(next)s"
+msgstr "%(first)s, lalu %(next)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "%(line)s — %(box)s: %(reason)s"
+msgstr "%(line)s — %(box)s: %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "%(name)s has no sign-in yet. Approvers need a sign-in."
+msgstr ""
+"%(name)s belum memiliki akun untuk masuk. Pemberi persetujuan memerlukan "
+"akun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(name)s's request would go to: %(steps)s"
+msgstr "Permintaan %(name)s akan diteruskan ke: %(steps)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(role)s, %(people)s"
+msgstr "%(role)s, %(people)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"%(role)s: Held by Payobook support for now. Open %(question)s to choose "
+"someone."
+msgstr ""
+"%(role)s: Untuk sementara dipegang oleh tim dukungan Payobook. Buka "
+"“%(question)s” untuk memilih seseorang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(step)s (if they have a manager)"
+msgstr "%(step)s (jika mereka memiliki manajer)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(step)s (only if they have a sign-in)"
+msgstr "%(step)s (hanya jika memiliki akun untuk masuk)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(step)s, only when %(condition)s"
+msgstr "%(step)s, hanya jika %(condition)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "%(who)s checks it"
+msgstr "%(who)s memeriksa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid ""
+"A money limit cannot be used here because requests can be in more than one "
+"currency."
+msgstr ""
+"Batas jumlah uang tidak dapat digunakan di sini karena permintaan bisa "
+"memakai lebih dari satu mata uang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Copy to %s lines"
+msgstr "Salin ke %s baris"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover %s"
+msgstr "Penggantian %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Cover dates"
+msgstr "Tanggal penggantian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "Finance"
+msgstr "Bagian keuangan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Group member %s"
+msgstr "Anggota grup %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "HR also needs to approve"
+msgstr "HR juga harus menyetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Held by Payobook support for now"
+msgstr "Untuk sementara dipegang oleh tim dukungan Payobook"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Lines to change (%s)"
+msgstr "Baris yang akan diubah (%s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "More than %(limit)s means %(next)s and up."
+msgstr "Lebih dari %(limit)s berarti mulai dari %(next)s ke atas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "The same person can prepare and approve this. Tick to accept."
+msgstr ""
+"Orang yang sama dapat menyiapkan dan menyetujui permintaan ini. Centang "
+"untuk menyetujui."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "This request would go to: %(steps)s"
+msgstr "Permintaan ini akan diteruskan ke: %(steps)s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Tick the box above first."
+msgstr "Centang kotak di atas terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Undo copy"
+msgstr "Batalkan penyalinan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "answered under '%(question)s'"
+msgstr "sudah dijawab di “%(question)s”"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "any one of %(people)s"
+msgstr "salah satu dari %(people)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "everyone in %(people)s"
+msgstr "semua orang berikut: %(people)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "is"
+msgstr "adalah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "is at least"
+msgstr "minimal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "is at most"
+msgstr "maksimal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "is less than"
+msgstr "kurang dari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "is more than"
+msgstr "lebih dari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "is not"
+msgstr "bukan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "nobody yet"
+msgstr "belum ada"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "payroll also needs to approve"
+msgstr "bagian penggajian juga harus menyetujui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the %(role)s"
+msgstr "%(role)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the CEO"
+msgstr "CEO"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the CEO does not need to decide"
+msgstr "CEO tidak perlu memutuskan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the CEO needs to decide"
+msgstr "CEO perlu memutuskan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the approver for their country of work"
+msgstr "pemberi persetujuan di negara tempat mereka bekerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the change affects bank details"
+msgstr "perubahan memengaruhi informasi rekening bank"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the change affects pay"
+msgstr "perubahan memengaruhi gaji"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the company has named an approver"
+msgstr "perusahaan telah menunjuk pemberi persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the condition applies"
+msgstr "syarat ini terpenuhi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the country head"
+msgstr "pimpinan negara tersebut"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the country head is not their manager and the CEO is not deciding"
+msgstr ""
+"pimpinan negara tersebut bukan manajer mereka dan CEO tidak mengambil "
+"keputusan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the hiring manager"
+msgstr "manajer perekrutan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the leave type needs HR approval"
+msgstr "jenis cuti ini perlu persetujuan HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the leave type needs manager approval"
+msgstr "jenis cuti ini perlu persetujuan manajer"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the pay rise is above the guideline"
+msgstr "kenaikan gaji melebihi pedoman"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the person fails or their employment ends"
+msgstr "karyawan tidak lulus atau hubungan kerjanya berakhir"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the person in the Approver role"
+msgstr "pemegang peran pemberi persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the person the company chose"
+msgstr "orang yang dipilih perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the person who sent it in"
+msgstr "orang yang mengirim permintaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "the team"
+msgstr "tim"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "their manager"
+msgstr "manajer mereka"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "their manager (or HR if their manager sent it in)"
+msgstr "manajer mereka (atau HR jika manajer yang mengirim permintaan)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "their manager's manager"
+msgstr "atasan manajer mereka"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "they change their own day or the change is at least 15 minutes"
+msgstr "mereka mengubah hari kerja sendiri atau perubahannya minimal 15 menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "they have a department head"
+msgstr "mereka memiliki kepala departemen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "this is not the case: %(condition)s"
+msgstr "kondisi berikut tidak terpenuhi: %(condition)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid "there is a cost"
+msgstr "ada biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_words.py:0
+msgid ""
+"The CEO approves requests that need their decision. Otherwise, their manager"
+" approves, then the country head. If their manager is the country head, they"
+" approve once. HR is told."
+msgstr ""
+"CEO menyetujui permintaan yang memerlukan keputusannya. Untuk permintaan "
+"lain, manajer menyetujui terlebih dahulu, lalu pimpinan negara tersebut. "
+"Jika manajer juga menjabat sebagai pimpinan negara, cukup satu kali "
+"persetujuan. HR diberi tahu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_people.py:0
+msgid "Enter the start and end dates."
+msgstr "Masukkan tanggal mulai dan tanggal selesai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_route.py:0
+msgid "%(person)s cannot approve this request"
+msgstr "%(person)s tidak dapat menyetujui permintaan ini"

@@ -139,15 +139,22 @@ class SetupAnswers(models.Model):
         return questions
 
     @api.model
-    def _answer_for(self, key, *, changing=False):
-        plan, person = self._answer_actor()
+    def _answer_for(self, key, *, changing=False, locked_scope=None):
+        # A table submission has already resolved the actor and locked this
+        # plan once. The private tuple never comes from HTTP or RPC data.
+        if locked_scope is None:
+            plan, person = self._answer_actor()
+        else:
+            plan, person, questions = locked_scope
         if changing:
             if not key:
                 raise UserError(self.env._('Choose a question first.'))
             if plan._is_live():
                 raise UserError(self.env._('This company is already live. You can read its answers.'))
-            plan._lock_for_change()
-        questions = plan._question_scope(person)
+            if locked_scope is None:
+                plan._lock_for_change()
+        if locked_scope is None:
+            questions = plan._question_scope(person)
         question = questions.filtered(lambda q: q.id == key) if key else questions[:1]
         if key and not question:
             raise AccessError(self.env._('This question is not assigned to you.'))
@@ -159,8 +166,8 @@ class SetupAnswers(models.Model):
         return plan, person, questions, question, answer
 
     @api.model
-    def _save_answer(self, key, revision, action, payload=None):
-        plan, person, questions, question, answer = self._answer_for(key, changing=True)
+    def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None):
+        plan, person, questions, question, answer = self._answer_for(key, changing=True, locked_scope=locked_scope)
         if not question:
             raise UserError(self.env._('Choose a question first.'))
         if revision != (answer.revision or 0):
@@ -210,8 +217,17 @@ class SetupAnswers(models.Model):
         return answer
 
     def _pack_confirmed(self, answer, pack):
-        return bool(answer.state == 'answered' and not pack.validate(pack.read_answer(answer.value or {}))
-                    and not (answer.sheet_revision and answer.sheet_revision == answer.revision)
+        if answer.state != 'answered':
+            return False
+        value = pack.read_answer(answer.value or {})
+        if pack.name == 'approval_cover':
+            try:
+                pack.confirmed_cover(value)
+            except UserError:
+                return False
+        elif pack.validate(value):
+            return False
+        return bool(not (answer.sheet_revision and answer.sheet_revision == answer.revision)
                     and not self.env['pb.cs.line'].search_count([
                         ('accepted_id', '=', answer.id), ('accepted_revision', '=', answer.revision)]))
 
@@ -232,9 +248,10 @@ class SetupAnswers(models.Model):
         source = edit or answer
         value = pack.read_answer(source.value or {})
         company = self.company_id
-        complete = not pack.validate(value)
+        historical_cover = confirmed and not edit and pack.name == 'approval_cover'
+        complete = historical_cover or not pack.validate(value)
         steps = pack.client_steps(value)
-        next_step = pack.client_next_step(value)
+        next_step = None if historical_cover else pack.client_next_step(value)
         step = next((item for item in steps if next_step and item['id'] == next_step['id']), None)
         # Prefill the control, but require the client to submit it themselves.
         initial = pack.prefill(company) if not source.value else {}
@@ -260,7 +277,7 @@ class SetupAnswers(models.Model):
         if not complete and source.value:
             result['lines'] = pack.client_partial_lines(value)
         if complete:
-            payload = pack.from_answer(value)
+            payload = pack.confirmed_cover(value) if historical_cover else pack.from_answer(value)
             result['lines'] = pack.client_lines(payload, company, added)
             try:
                 result['example'] = pack.client_example(payload, company)
@@ -282,7 +299,8 @@ class SetupAnswers(models.Model):
                     not_set = snapshot.get('before_not_set', False)
                     after = decision.reviewed or payload
                 # The client never receives the administrator's reasons or warnings.
-                before_lines = (pack.lines(before, company) if before is not None else
+                render_before = pack.client_lines if pack.name in ('approval_holders', 'approval_cover') else pack.lines
+                before_lines = (render_before(before, company) if before is not None else
                                 [('', self.env._('Not set yet'))] if not_set else [])
                 already = matches and (not saved or snapshot.get('already'))
                 result.update(status=self.env._('Already set this way') if already else (
@@ -307,8 +325,8 @@ class SetupAnswers(models.Model):
         return suggestions
 
     @api.model
-    def _change_pack_answer(self, key, revision, action, data):
-        plan, person, questions, question, answer = self._answer_for(key, changing=True)
+    def _change_pack_answer(self, key, revision, action, data, *, locked_scope=None):
+        plan, person, questions, question, answer = self._answer_for(key, changing=True, locked_scope=locked_scope)
         pack = question._pack()
         if not pack or not isinstance(data, dict):
             raise UserError(self.env._('Choose an answer and try again.'))
@@ -388,6 +406,8 @@ class SetupAnswers(models.Model):
                 if field in changes and field in {item['id'] for item in pack.client_steps(value)}:
                     value = pack.edit(value, {field: changes[field]})
             if action == 'pack_submit_many':
+                if pack.name in ('approval_holders', 'approval_cover'):
+                    pack.clean(value)  # Preserve the submitted row and field on a refusal.
                 errors = pack.validate(value)
                 next_step = pack.client_next_step(value)
                 if errors and (not next_step or next_step['id'] in changes or next_step.get('row') is not None):
@@ -443,7 +463,8 @@ class SetupAnswers(models.Model):
                     and (not clarification or clarification == answer.clarification)):
                 edit.unlink()
                 return answer
-            row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value)
+            row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,
+                                    locked_scope=locked_scope)
             row.write({'clarification': clarification, 'clarification_revision': row.revision if clarification else 0,
                        'guided_input': guided})
             if edit:

@@ -7,6 +7,7 @@ from unittest.mock import patch
 from odoo import Command, SUPERUSER_ID, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools.misc import format_date
 
 from ..models.setting_adapters import adapter_for
 
@@ -247,11 +248,73 @@ class TestApprovalPeople(TransactionCase):
         answer = self.confirm(self.holders, rows(self.single))
         view = self.plan._pack_client_view(self.holders.question, answer)
         self.assertNotIn(support.name, str(view))
-        self.assertIn('Platform support', str(view['before_lines']))
-        self.assertIn('cannot undo', str(self.review()['change_notes']))
-        self.assertFalse(self.change()['can_undo'])
+        self.assertNotIn('Platform support', str(view))
+        self.assertIn('Nobody yet', str(view['before_lines']))
+        self.assertEqual(view['steps'][0]['choices']['roles']['finance']['today'][''], ['Nobody yet'])
+        self.assertFalse(pack.choices(self.company)['roles']['finance']['held'])
+        self.assertIn('Held by Payobook support for now', str(self.review()['before_lines']))
+        self.assertTrue(self.change()['can_undo'])
+        self.change('undo')
+        self.assertEqual(self.seat().user_id, support)
+        self.assertFalse(self.seat().backup_user_id)
+
+    def test_undo_restores_the_system_placeholder_without_offering_it(self):
+        role = self.env.ref('pb_approval_config.role_finance')
+        self.env['biz.approval.responsibility'].create(dict(
+            role_id=role.id, company_id=self.company.id, user_id=SUPERUSER_ID, note='Original seat'))
         with self.assertRaises(UserError):
-            self.change('undo')
+            self.holders.clean(rows(dict(self.single, holder=SUPERUSER_ID)))
+        self.confirm(self.holders, rows(self.single))
+        self.assertTrue(self.change()['can_undo'])
+        self.change('undo')
+        self.assertEqual((self.seat().user_id.id, self.seat().note), (SUPERUSER_ID, 'Original seat'))
+
+    def test_support_alone_is_missing_even_on_two_money_steps(self):
+        support = self.person('recovery-only')
+        self.env['ir.config_parameter'].sudo().set_param('pb_tenancy.recovery_login', support.login)
+        for role in ('finance', 'hr_lead'):
+            self.matrix.set_responsibility(self.company.id, role, '', support.id)
+        pack = self.route._pack()
+        pack.process.write(dict(bulk_ok=False, money=True))
+        value = dict(mode='steps', steps=[dict(who='role', role=key) for key in ('finance', 'hr_lead')])
+        self.assertIn('Nobody holds', pack.blocked(self.company, value))
+        pack.administrator = True
+        self.assertIn('Held by Payobook support for now', pack.blocked(self.company, value))
+        self.matrix.set_responsibility(self.company.id, 'finance', '', self.first.id)
+        self.matrix.set_responsibility(self.company.id, 'hr_lead', '', support.id,
+                                       pool_user_ids=[support.id, self.first.id])
+        self.assertIn('same person', pack.blocked(self.company, value))
+        today = self.holders.client_steps({})[0]['choices']['roles']['hr_lead']['today']['']
+        self.assertEqual(today, [self.first.name])
+
+    def test_employee_and_login_names_match_in_all_person_boxes(self):
+        staff = self.service.env['hr.employee'].create(dict(
+            name='Workshop staff alias', company_id=self.company.id, user_id=self.first.id))
+        name = '  ' + staff.name.upper() + '  '
+        route = self.route._pack()
+        self.assertEqual(route.clean(dict(mode='steps', steps=[dict(who='person', person=name)]))[
+            'steps'][0]['person'], self.first.id)
+        self.assertEqual(self.holders.clean(rows(dict(self.single, holder=name))),
+                         rows(dict(self.single, scope='')))
+        self.assertEqual(self.cover.clean(rows(dict(self.away, principal=name))), rows(self.away))
+        self.assertEqual(self.cover.clean(rows(dict(self.away, principal=self.first.name))), rows(self.away))
+        self.assertEqual(self.holders.clean(rows(dict(self.pool, people=[self.third.id, name]))),
+                         rows(dict(self.pool, scope='')))
+
+    def test_employee_without_login_refusal_identifies_line_and_box(self):
+        name = 'Sample worker without access'
+        self.service.env['hr.employee'].create(dict(name=name, company_id=self.company.id))
+        for pack, payload, address in [
+                (self.cover, rows(self.away, dict(self.away, principal=name)), dict(row=1, field='principal')),
+                (self.cover, rows(dict(self.away, delegate=name)), dict(row=0, field='delegate')),
+                (self.holders, rows(dict(self.single, backup=name)), dict(row=0, field='backup')),
+                (self.holders, rows(dict(self.pool, people=[self.first.id, name])), dict(row=0, field='member-1')),
+                (self.route._pack(), dict(mode='steps', steps=[dict(who='person', person=name)]),
+                 dict(route=self.route.id, field='step-0'))]:
+            with self.subTest(field=address), self.assertRaises(UserError) as refusal:
+                pack.clean(payload)
+            self.assertIn(name + ' has no sign-in yet. Approvers need a sign-in.', str(refusal.exception))
+            self.assertEqual(refusal.exception.approval_box, address)
 
     def test_holder_and_pool_need_acknowledgement_even_on_undo(self):
         value = self.holders.clean(rows(self.single, self.pool))
@@ -608,3 +671,50 @@ class TestApprovalPeople(TransactionCase):
         self.assertEqual(str(rule.ta_absent_from), self.away['date_from'])
         self.assertEqual(str(rule.ta_absent_until), self.away['date_to'])
         self.assertNotIn(old, self.plan._question_scope(False))
+
+    def test_today_includes_holder_backup_and_pool_and_keep_changes_nothing(self):
+        self.matrix.set_responsibility(self.company.id, 'finance', '', self.first.id,
+                                       backup_user_id=self.second.id, note='Private appointment note')
+        self.matrix.set_responsibility(self.company.id, 'hr_lead', '', self.third.id,
+                                       pool_user_ids=[self.third.id, self.first.id])
+        roles = self.holders.client_steps({})[0]['choices']['roles']
+        for key, people in [('finance', [self.first, self.second]), ('hr_lead', [self.first, self.third])]:
+            today = roles[key]['today']['']
+            for person in people:
+                self.assertIn(person.name, str(today))
+            self.assertNotIn('Private appointment note', str(roles[key]))
+        before = self.holders.current(self.company)
+        answer = self.confirm(self.holders, rows())
+        self.assertTrue(self.plan._pack_confirmed(answer, self.holders))
+        self.assertFalse(self.saved(answer))
+        review = self.service.review_settings()
+        self.assertFalse(review['rows'])
+        self.assertIn(self.holders.question.id, [r['id'] for r in review['later'] if r['reason'] == 'No change'])
+        self.assertEqual(self.holders.current(self.company), before)
+        for bad in [{}, rows({}), {'rows': False}]:
+            with self.assertRaises(UserError):
+                self.holders.clean(bad)
+        with self.assertRaises(UserError):
+            self.cover.clean(rows())
+
+    def test_cover_and_holder_summaries_have_one_localised_line(self):
+        period = rows(dict(self.away, date_from='2026-12-28', date_to='2027-01-05'))
+        self.assertIn('28 Dec 2026 – 5 Jan 2027', self.cover.client_lines(period, self.company)[0][1])
+        self.assertFalse(self.cover.client_example(period, self.company))
+        value = rows(dict(role='finance', scope='', holder=self.first.id))
+        self.assertEqual(self.holders.client_lines(value, self.company),
+                         [('', 'Finance approver: ' + self.first.name)])
+        self.assertFalse(self.holders.client_example(value, self.company))
+
+    def test_confirmed_cover_stays_answered_after_end_date(self):
+        answer = self.confirm(self.cover, rows(self.away))
+        future = fields.Date.to_date(self.away['date_to']) + timedelta(days=1)
+        with patch.object(fields.Date, 'context_today', return_value=future):
+            view = self.plan._pack_client_view(self.cover.question, answer)
+            self.assertTrue(view['complete'] and view['confirmed'])
+            self.assertFalse(view['step'])
+            self.assertNotIn(self.away['date_to'], str(view['lines']))
+            self.assertIn(format_date(self.service.env, future - timedelta(days=1), date_format='d MMM y'),
+                          str(view['lines']))
+            with self.assertRaisesRegex(UserError, 'today or later'):
+                self.cover.clean(answer.value)

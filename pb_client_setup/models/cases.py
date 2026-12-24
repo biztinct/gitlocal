@@ -216,16 +216,15 @@ class Cases(models.Model):
                 detail = ('%s · %s %s' % (spec['label'], display_number(self.env, number), spec['unit']) if spec
                           else self.env._('Approval steps'))
                 rows.append(self._case(key, q.name, detail, result, self.env._('Published approval steps')))
-        if not rows and values_override is None:
-            # Keeping a route is a confirmed answer with no settings write.
-            # Include the current route in the signed example, in this env's language.
+        if values_override is None:
             questions = self._question_scope(False).filtered(lambda q: q.adapter_key == 'approval_path')
             answers = self.env['pb.cs.answer'].search([
                 ('plan_id', '=', self.id), ('question_id', 'in', questions.ids), ('state', '=', 'answered')])
-            for answer in answers.sorted(lambda a: a.question_id.sequence):
-                q = answer.question_id
-                pack = q._pack()
-                if pack.no_change(answer.value or {}):
-                    rows.append(self._case(q.bank_key, q.name, self.env._('Keep what is set now'),
-                                           pack.choices(self.company_id)['current'], self.env._('No change')))
+            kept = answers.filtered(lambda a: a.question_id._pack().no_change(a.value or {})).sorted(
+                lambda a: a.question_id.sequence)
+            if kept:
+                rows.append(self._case(kept[0].question_id.bank_key, self.env._('Who approves what'),
+                                       self.env._('Keep what is set now'),
+                                       self.env._('%(count)s requests: no change', count=len(kept)),
+                                       self.env._('No change')))
         return rows or [self._gap('AP-17', self.env._('A request needs approval'))]

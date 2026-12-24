@@ -28,7 +28,7 @@
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script defer="defer" src="/pb_client_setup/static/src/answers_page.js?v=12.0.4"></script>
+        <script type="module" src="/pb_client_setup/static/src/answers_page.js?v=13.2.2"></script>
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
@@ -89,7 +89,7 @@
           </nav>
           <main class="pbgs-stage">
 
-            <div class="pbgs-q"><span class="pbgs-eyebrow" t-out="current.area_id.name"/><h1 t-out="current.name"/>
+            <div class="pbgs-q"><span t-if="not route_table" class="pbgs-eyebrow" t-out="current.area_id.name"/><h1 t-out="table_title if route_table else current.name"/>
               <div t-if="not pack" class="cs-controls"><button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false">Example</button>
               <button type="button" data-help="detail" class="cs-link" aria-controls="cs-detail" aria-expanded="false">Details</button></div>
               <p t-if="not pack" id="cs-example" data-help-copy="example" class="cs-copy" hidden="hidden" t-out="current.example"/>
@@ -145,8 +145,8 @@
                 <button t-if="can_sign" name="kind" value="sign" class="pbgs-btn pbgs-btn--pri">Sign off this answer</button>
               </form>
             </section>
-            <p t-elif="with_colleague" class="pbgs-card pbgs-pad">Your colleague is answering this question.</p>
-            <p t-elif="locked" class="pbgs-card pbgs-pad">Your analyst is filling in this plan.</p>
+            <p t-elif="with_colleague and not route_table" class="pbgs-card pbgs-pad">Your colleague is answering this question.</p>
+            <p t-elif="locked and not route_table" class="pbgs-card pbgs-pad">Your analyst is filling in this plan.</p>
             <details t-if="prior_text or prior_files" class="pbgs-card pbgs-pad"><summary>Your earlier answer and files</summary>
               <p t-if="prior_text" t-out="prior_text"/><ul t-if="prior_files"><li t-foreach="prior_files" t-as="file" t-out="file.name"/></ul>
             </details>
@@ -170,12 +170,12 @@
             </section>
             <div role="alert" data-error="" hidden="hidden"><span data-error-message=""/><button data-retry="" class="pbgs-btn">Try again</button></div>
             <p class="pbgs-sub" data-network-message="" hidden="hidden">We could not save this answer. Check your connection and try again.</p>
-            <div t-if="live" hidden="hidden"/><div t-elif="answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
+            <div t-if="live" hidden="hidden"/><div t-elif="not route_table and answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
             <t t-elif="pack_view">
               <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-data-pack-view="pack_view">
                 <div data-pack-content=""/>
                 <section data-pack-suggestions="" class="pbgs-card pbgs-pad pbgs-col" hidden="hidden"/>
-                <div class="cs-upload">
+                <div t-if="not route_table" class="cs-upload">
                   <label class="cs-link"><t t-out="pack_labels['attach']"/><input class="cs-file-input" data-upload="" type="file"/></label>
                   <ul data-files=""><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
                   <button t-if="files" type="button" data-pack-read-files="" class="cs-link" t-att-disabled="bool(read_reason)" t-out="pack_labels['read_files']"/>
@@ -190,11 +190,11 @@
                   <button class="cs-link" type="button" data-pack-change="" hidden="hidden" t-out="pack_labels['change']"/>
                   <button class="cs-link" type="button" data-pack-keep="" hidden="hidden" t-out="pack_labels['keep']"/>
                 </div>
-                <div class="cs-controls">
+                <div t-if="not route_table" class="cs-controls">
                   <button t-if="not answer.delegated_to" class="cs-link" type="button" data-pass="" aria-expanded="false" aria-controls="cs-pass">Someone else knows</button>
                   <button class="cs-link" type="button" data-action="skip">Not relevant to us</button>
                 </div>
-                <div t-if="not answer.delegated_to" id="cs-pass" class="pbgs-card pbgs-pad" data-pass-panel="" hidden="hidden">
+                <div t-if="not route_table and not answer.delegated_to" id="cs-pass" class="pbgs-card pbgs-pad" data-pass-panel="" hidden="hidden">
                   <p>Your colleague gets a blank question. Your earlier answer and files stay private.</p>
                   <label>Choose a colleague <select data-pass-person=""><option value="">Invite someone</option>
                     <option t-foreach="colleagues" t-as="colleague" t-att-value="colleague[0]" t-out="colleague[1]"/></select></label>

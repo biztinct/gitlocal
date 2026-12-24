@@ -1,4 +1,5 @@
 """Translate reviewed form answers to the same operations the settings screens use."""
+from contextlib import contextmanager
 from copy import deepcopy
 from datetime import date
 import math
@@ -28,14 +29,63 @@ def approval_staff(env, company, domain):
     return users
 
 
-def approval_name(env, company, uid):
+def support_account(env, user):
+    return user.id == SUPERUSER_ID or (user.sudo().login or '').strip().lower() in _support_logins(env)
+
+
+def approval_name(env, company, uid, *, administrator=False):
     user = env['res.users'].sudo().browse(uid).exists()
-    if user and company in user.company_ids:
-        if uid == SUPERUSER_ID or (user.login or '').strip().lower() in _support_logins(env):
-            return env._('Platform support')
+    if user and (uid == SUPERUSER_ID or company in user.company_ids):
+        if support_account(env, user):
+            return env._('Held by Payobook support for now') if administrator else env._('Nobody yet')
         if user.active and not user.share:
             return user.name
     return env._('Unavailable person')
+
+
+def approval_person(env, company, value, *, unresolved=False, restoring=False):
+    """Match an exact employee or account name, within this company only."""
+    env = env(su=True)
+    if type(value) is int and 0 < value <= 2147483647:
+        users = approval_staff(env, company, [('id', '=', value)])
+        if users:
+            return users.id
+        if restoring:
+            user = env['res.users'].browse(value).exists()
+            if user and (user.id == SUPERUSER_ID or company in user.company_ids) and support_account(env, user):
+                return user.id
+    elif isinstance(value, str) and value.strip() and len(value) <= 200 and '\x00' not in value:
+        name = value.strip()
+        # Do not let a LIKE wildcard turn a partial name into an appointment.
+        pattern = name.replace('\\', '\\\\').replace('%', r'\%').replace('_', r'\_')
+        employees = env['hr.employee'].search([
+            ('company_id', '=', company.id), ('active', '=', True), ('name', '=ilike', pattern)])
+        users = approval_staff(env, company, ['|', ('name', '=ilike', pattern),
+                                              ('id', 'in', employees.user_id.ids)])
+        if employees and not employees.user_id and not users:
+            raise UserError(env._('%(name)s has no sign-in yet. Approvers need a sign-in.', name=name))
+        if len(users) == 1 and not employees.filtered(lambda e: e.user_id != users):
+            return users.id
+        if unresolved:  # An administrator must still resolve an unrecognised or ambiguous route name.
+            return name
+    if unresolved:
+        if type(value) is int:
+            raise UserError(env._('This person is no longer available. Choose someone else.'))
+        raise UserError(env._('What is the person’s full name?'))
+    raise UserError(env._('Choose one person who works in this company.'))
+
+
+@contextmanager
+def approval_box(env, line, label, field, **location):
+    """Keep the control address separate from the translated error text."""
+    try:
+        yield
+    except UserError as exc:
+        if hasattr(exc, 'approval_box'):
+            raise
+        error = UserError(env._('%(line)s — %(box)s: %(reason)s', line=line, box=label, reason=str(exc)))
+        error.approval_box = dict(location, field=field)
+        raise error from None
 
 
 class SettingAdapter:

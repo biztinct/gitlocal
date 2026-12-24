@@ -6,17 +6,17 @@ particular a single foreign pay scheme is not a mixed-currency company.
 MONEY_FACTS = frozenset((
     'amount control_total wage net_amount amount_total annual_total monthly_total '
     'budget_cost new_wage budget proposed net_total gross_total award_amount '
-    'monthly_cost estimated_total advance'
+    'monthly_cost estimated_total advance employee_share employer_share unspent claimed allowance_left'
 ).split())
 
 # The approval amounts for runs and exported files are sums of payslip
 # amounts. Their context can say company currency even for a foreign scheme.
-# There is no conversion when the bank file or its release is made.
-SCHEME_AMOUNTS = {'payrun', 'bankfile', 'release', 'fundpay', 'backpay'}
+# Files carry raw scheme totals too, including pay-data-only imports.
+# Settlement imports explicitly copy the scheme's currency to the settlement.
+SCHEME_AMOUNTS = {'payrun', 'bankfile', 'release', 'fundpay', 'backpay', 'loads', 'runonly', 'fnf'}
 # These forms allow a currency to be chosen independently of the company.
 FREE_CURRENCY = {'loan', 'awards', 'recognition', 'training_claim', 'hiring_request'}
-COMPANY_AMOUNTS = {'generic', 'expense', 'contract', 'loads', 'runonly', 'fx', 'paychange', 'payreview', 'fnf',
-                   'journal'}
+COMPANY_AMOUNTS = {'generic', 'expense', 'contract', 'fx', 'paychange', 'payreview', 'journal'}
 
 
 def _currencies(env, company, key):
@@ -46,7 +46,7 @@ def _currencies(env, company, key):
         # A hire may have no scheme. The studio prices the wage by country.
         studio = env['pb.new.hire'].sudo().with_company(company)
         codes = {studio._currency_for(code)['name'] for code, label in studio._countries()}
-        return env['res.currency'].sudo().with_context(active_test=False).search([('name', 'in', list(codes))])
+        return own | env['res.currency'].sudo().with_context(active_test=False).search([('name', 'in', list(codes))])
     if key in ('trip', 'tripadvance') and 'pb.trip.policy' in env:
         # Policies are global. A trip without one defaults to its company.
         return own | env['pb.trip.policy'].sudo().search([]).currency_id
@@ -89,7 +89,10 @@ def money_unit(env, company, process_key):
     # set-up changes. Do not silently relabel those amounts.
     process = env['biz.approval.process']._by_key(process_key)
     model = process.model_name
-    if model and model in env and process_key not in ('loads', 'runonly', 'contract', 'expense', 'fx', 'payrun'):
+    # A bank file and release can carry the company's label on an
+    # unconverted scheme sum. Inspect the source, never that label.
+    if model and model in env and process_key not in (
+            'loads', 'runonly', 'contract', 'expense', 'fx', 'payrun', 'bankfile', 'release'):
         records = env[model].sudo()
         if all(name in records._fields and records._fields[name].store for name in ('company_id', 'currency_id')):
             if records.search_count([('company_id', '=', company.id), ('currency_id', '!=', False),

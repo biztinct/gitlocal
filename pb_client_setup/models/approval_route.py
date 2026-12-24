@@ -3,13 +3,15 @@ from copy import deepcopy
 from decimal import Decimal
 from math import isfinite
 
-from odoo import _, fields
+from odoo import SUPERUSER_ID, _, fields
 from odoo.exceptions import UserError
 from odoo.tools.misc import get_lang
 
+from . import approval_words
+from .approval_page import short_name
 from .packs import Pack, QuotedNumbers, _integer, _keys, _step, _text
-from .approval_currency import COMPANY_AMOUNTS, MONEY_FACTS, money_unit
-from .setting_adapters import Approval, approval_name, approval_staff
+from .approval_currency import MONEY_FACTS, money_unit
+from .setting_adapters import Approval, approval_box, approval_name, approval_person, approval_staff, support_account
 
 
 # chain_shim.py:463 enables both managers even when the record cannot find one.
@@ -56,7 +58,7 @@ def _fact_options(env, capabilities, company, process_key):
         if unit:
             units.update(dict.fromkeys(MONEY_FACTS, unit))
         else:
-            warning = env._('Requests of this kind can be in more than one currency, so a single limit cannot be used.')
+            warning = env._('A money limit cannot be used here because requests can be in more than one currency.')
     for unit, keys in (
         ('%', 'max_move_pct pay_rise_pct pct variance_pct rise_pct variance_vs_schedule_pct'),
         (env._('hours'), 'hours total_hours reg_hours ot_hours year_to_date_hours time_difference'),
@@ -68,8 +70,9 @@ def _fact_options(env, capabilities, company, process_key):
         (env._('pay runs'), 'runs_done_in_month'), (env._('payslips'), 'payslip_count slip_count'),
     ):
         units.update(dict.fromkeys(keys.split(), unit))
-    return {key: dict(label=spec['label'], unit=units[key], type=spec['type'])
-            for key, spec in specs.items() if key in units}, warning
+    available = {key: dict(label=spec['label'], unit=units[key], type=spec['type'])
+                 for key, spec in specs.items() if key in units}
+    return available, warning
 
 
 def example_context(company, process_key, fact=None, number=None, unit=None):
@@ -88,6 +91,7 @@ def example_context(company, process_key, fact=None, number=None, unit=None):
 
 class ApprovalRoute(Pack):
     name = 'approval_route'
+    administrator = False
     adapter_key = 'approval_path'
     model = 'pb.approval.matrix'
     action = Approval.action
@@ -148,8 +152,8 @@ class ApprovalRoute(Pack):
     def _sentence(self, definition):
         from odoo.addons.biz_approval_workflow.models import definition as D
         roles, names = self.engine._naming(definition)
-        names = {uid: approval_name(self.env, self.env.company, uid) for uid in names}
-        definition = deepcopy(definition)  # Format the sentence, never the saved definition.
+        names = {uid: approval_name(self.env, self.env.company, uid, administrator=self.administrator) for uid in names}
+        definition = D.normalise(definition)  # Work on a copy, never the published definition.
         capabilities = self.engine._capabilities_of(self.process)
         facts = limit_facts(self.env, capabilities, self.env.company, self.question.process_key)
         specs = capabilities.get('facts', {})
@@ -157,16 +161,40 @@ class ApprovalRoute(Pack):
         for step in definition['steps']:
             fact = (step.get('condition') or {}).get('fact')
             if fact:
-                labels.setdefault(fact, self.env._('Value'))
+                if not labels.get(fact) or '_' in labels[fact]:
+                    labels[fact] = self.env._('Value')
                 value = step['condition'].get('value')
                 if type(value) in (float, int):
                     spec = facts.get(fact) or self._historical_fact(fact, self.env.company)
                     step['condition']['value'] = ('%s %s' % (display_number(self.env, value), spec['unit'])).strip()
+                elif isinstance(value, (str, list, tuple)):
+                    step['condition']['choices'] = value
+                    choices = (specs.get(fact) or {}).get('choices') or {}
+                    if isinstance(choices, list):
+                        choices = {c['key']: c['label'] for c in choices if isinstance(c, dict)
+                                   and 'key' in c and 'label' in c}
+                    def describe(item):
+                        label = choices.get(str(item)) if isinstance(choices, dict) else None
+                        if isinstance(label, dict):
+                            label = label.get('label')
+                        return str(label or item).replace('_', ' ')
+                    step['condition']['value'] = (describe(value) if isinstance(value, str)
+                                                  else ', '.join(map(describe, value)))
         currency = (money_unit(self.env, self.env.company, self.question.process_key)
                     if (definition.get('tiers') or {}).get('enabled') else '')
-        return D.sentence(definition, roles, names, fact_labels=labels,
-                          money_fmt=lambda n: ('%s %s' % (display_number(self.env, n), currency or '')).strip(),
-                          grouping_names=self.engine._grouping_names(definition))
+        groups = self.engine._grouping_names(definition)
+        return approval_words.sentence(
+            self.env, definition, roles, names, labels, groups, self._scoped_roles(self.env.company),
+            lambda n: ('%s %s' % (display_number(self.env, n), currency or '')).strip())
+
+    def _scoped_roles(self, company):
+        if self.model not in self.env:
+            return set()
+        today = fields.Date.context_today(self.engine)
+        seats = self.env['biz.approval.responsibility'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True), ('scope_key', '!=', False),
+            ('scope_key', '!=', '')])
+        return {seat.role_key for seat in seats if seat._covers(today)}
 
     def choices(self, company):
         current = self.current(company)
@@ -194,7 +222,7 @@ class ApprovalRoute(Pack):
             return False
         unit = money_unit(self.env, company, self.question.process_key)
         if not unit:
-            return _('Requests of this kind can be in more than one currency, so a single limit cannot be used.')
+            return _('A money limit cannot be used here because requests can be in more than one currency.')
         if limit.get('currency', unit) != unit:
             return _('The currency has changed. Check the limit again.')
         return False
@@ -244,13 +272,7 @@ class ApprovalRoute(Pack):
                 raise UserError(_('Which responsibility should check this request?'))
             return dict(who=who, role=role)
         if who == 'person':
-            if isinstance(person, str) and person.strip() and len(person) <= 200 and '\x00' not in person:
-                person = person.strip()
-                users = self._users(self.env.company, [('name', '=', person)])
-                return dict(who=who, person=users.id if len(users) == 1 else person)
-            if type(person) is int and 0 < person <= 2147483647 and self._users(self.env.company, [('id', '=', person)]):
-                return dict(who=who, person=person)
-            raise UserError(_('What is the person’s full name?'))
+            return dict(who=who, person=approval_person(self.env, self.env.company, person, unresolved=True))
         return dict(who=who)
 
     @staticmethod
@@ -308,17 +330,20 @@ class ApprovalRoute(Pack):
             raise UserError(_('Which four people should check this request?'))
         options = self._options(self.env.company)
         result = dict(mode=mode, steps=[])
-        for row in rows:
-            step = self._decider(row, options)
-            if result['steps'] and step == result['steps'][-1]:
-                raise UserError(_('Who else should check the next step?'))
+        for index, row in enumerate(rows):
+            with approval_box(self.env, short_name(self.question), _('Step %s', index + 1), 'step-%s' % index,
+                              route=self.question.id):
+                step = self._decider(row, options)
+                if result['steps'] and step == result['steps'][-1]:
+                    raise UserError(_('Who else should check the next step?'))
             result['steps'].append(step)
         if options['money'] and not self._two_deciders(result['steps']):
             raise UserError(_('This pays money. Who is the second person to check it?'))
         if limit is not None and limit is not False:
-            result['limit'] = self._clean_limit(limit, options)
-            if result['limit']['step'] == result['steps'][-1]:
-                raise UserError(_('Who else should check the next step?'))
+            with approval_box(self.env, short_name(self.question), _('Extra approver'), 'extra', route=self.question.id):
+                result['limit'] = self._clean_limit(limit, options)
+                if result['limit']['step'] == result['steps'][-1]:
+                    raise UserError(_('Who else should check the next step?'))
         return result
 
     def _clean_limit(self, limit, options):
@@ -330,15 +355,17 @@ class ApprovalRoute(Pack):
             raise UserError(_('Can you choose a limit this request can use, or leave it out?'))
         if (type(value) not in (int, float) or not 0 <= value < 10**15 or not isfinite(value)
                 or (options['facts'][fact]['type'] == 'int' and int(value) != value)):
-            raise UserError(_('What number must the request be more than?'))
+            with approval_box(self.env, short_name(self.question), _('More than'), 'limit', route=self.question.id):
+                raise UserError(_('What number must the request be more than?'))
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)
         step = self._decider(limit.get('step'), options)
         checked = dict(fact=fact, value=value, step=step)
         if fact in MONEY_FACTS:
             unit = options['facts'][fact]['unit']
             if limit.get('currency', unit) != unit:
                 raise UserError(_('The currency has changed. Check the limit again.'))
-            if self.question.process_key not in COMPANY_AMOUNTS:
-                checked['currency'] = unit
+            checked['currency'] = unit
         elif 'currency' in limit:
             raise UserError(_('Check the answer and try again.'))
         return checked
@@ -471,8 +498,25 @@ class ApprovalRoute(Pack):
             return [('', self._sentence(payload['definition']))]
         if payload['mode'] != 'steps':
             return [('', _('No change') if payload['mode'] == 'keep' else _('No approval needed'))]
+        if not payload.get('steps'):
+            return [('', _('Who should check this request first?'))]
         options = self._options(company) if self.model in self.env else dict(roles={}, facts={}, who={})
-        lines = [('', ' → '.join(self._label(s, options) for s in payload['steps']))]
+        roles = {key: role['label'] for key, role in options['roles'].items()}
+        has_role = roles and any(step['who'] == 'role' for step in self._all_steps(payload))
+        scoped = self._scoped_roles(company) if has_role else set()
+        current = self.current(company) if has_role else None
+        base = current['definition'] if current else {'steps': []}
+        groups = self.engine._grouping_names(base) if current else {}
+
+        def subject(step):
+            if step['who'] == 'person':
+                return self._label(step, options)
+            who = (self._role_who(step['role'], base) if step['who'] == 'role' else
+                   dict(mode='skip' if step['who'] == 'manager2' else 'manager'))
+            return approval_words.actor(self.env, who, roles, {}, groups, scoped)
+
+        parts = [approval_words.action(self.env, subject(step), 'approve') for step in payload['steps']]
+        lines = [('', approval_words.join_steps(self.env, parts))]
         if payload.get('limit'):
             limit = payload['limit']
             fact = options['facts'].get(limit['fact'])
@@ -481,7 +525,9 @@ class ApprovalRoute(Pack):
             if limit.get('currency') and limit['fact'] in MONEY_FACTS:
                 fact = dict(fact, unit=limit['currency'])
             lines.append((_('%(what)s is more than %(value)s %(unit)s', what=fact['label'],
-                            value=display_number(self.env, limit['value']), unit=fact['unit']), self._label(limit['step'], options)))
+                            value=display_number(self.env, limit['value']), unit=fact['unit']),
+                          approval_words.join_steps(self.env, [approval_words.action(
+                              self.env, subject(limit['step']), 'approve')])))
         return lines
 
     def review_notes(self, payload, after_lines):
@@ -647,6 +693,15 @@ class ApprovalRoute(Pack):
                 for seat in seats:
                     members[key][seat.scope_key or ''] = allowed.intersection(seat._members().ids)
                 if not members[key]:
+                    if self.administrator:
+                        seats = self.env['biz.approval.responsibility'].sudo().search([
+                            ('company_id', '=', company.id), ('active', '=', True), ('role_key', '=', key)])
+                        today = fields.Date.context_today(self.engine)
+                        if any(seat._covers(today) and (per_area or not seat.scope_key)
+                               and any(support_account(self.env, user) for user in seat._members()) for seat in seats):
+                            return _('%(role)s: Held by Payobook support for now. Open %(question)s to choose someone.',
+                                     role=self._roles(company)[key]['label'],
+                                     question=self.env.ref('pb_client_setup.q_ar_03').sudo().name)
                     return _('Nobody holds %(role)s. Open %(question)s to choose someone.',
                              role=self._roles(company)[key]['label'], question=self.env.ref('pb_client_setup.q_ar_03').sudo().name)
             required = payload.get('steps') or []
@@ -702,7 +757,8 @@ class ApprovalRoute(Pack):
         old = workflow.published_version_id.definition
         definition = self._definition(payload, old)
         checks = self.engine._validate_definition_for_publish(workflow, definition)
-        warnings = list(checks['warnings'])
+        warnings = [dict(item, message=self.env._('The same person can prepare and approve this. Tick to accept.'))
+                    if item['code'] == 'independence_off' else item for item in checks['warnings']]
         # Match the Matrix's publication preview, excluding separate routes
         # for divisions and schemes that this change leaves alone.
         waiting = self.env['biz.approval.request'].sudo().search_count([
@@ -723,7 +779,23 @@ class ApprovalRoute(Pack):
         issue = self.undo_blocked(company, payload) if 'definition' in payload else self.blocked(company, payload)
         if payload.get('mode') == 'keep' or issue:
             return []
-        return self._checks(company, payload)[1]
+        warnings = self._checks(company, payload)[1]
+        # Structural warnings come from the pure Python validator. Translate
+        # only known sentences, without substituting a different warning.
+        def translated(message):
+            if message == 'Only one person signs this off. Two people are safer when money or pay is involved.':
+                return self.env._('Only one person signs this off. Two people are safer when money or pay is involved.')
+            if message == 'Nobody checks this before it happens. Every one is still recorded.':
+                return self.env._('Nobody checks this before it happens. Every one is still recorded.')
+            if message == 'There are no steps, so requests will be applied immediately and recorded.':
+                return self.env._('There are no steps, so requests will be applied immediately and recorded.')
+            if message == 'This workflow only tells people; nobody approves. Requests will be applied immediately and recorded.':
+                return self.env._('This workflow only tells people; nobody approves. Requests will be applied immediately and recorded.')
+            if message == 'Money leaves the company on this one and only one person signs it off. Two people are the usual safeguard.':
+                return self.env._('Money leaves the company on this one and only one person signs it off. Two people are the usual safeguard.')
+            return message
+
+        return [dict(w, message=translated(w['message'])) for w in warnings]
 
     def _checked(self, company, payload):
         definition, warnings, errors = self._checks(company, payload)
@@ -843,9 +915,12 @@ class ApprovalRoute(Pack):
                 employee = self.env[self.model]._example_employee(company, dict(employee_id=uid))
                 if employee.user_id and not self._users(company, [('id', '=', employee.user_id.id)]):
                     raise UserError(_('Choose one staff member by their full name.'))
-            else:
-                employee = employee.sudo().search([('company_id', '=', company.id), ('active', '=', True)],
-                                                  order='id', limit=1)
+            elif any(step['who'].get('mode') in ('manager', 'skip') for step in definition['steps']):
+                from odoo.addons.pb_approval_config.models.setup_rails import recovery_user_ids
+                excluded = recovery_user_ids(self.env) | {SUPERUSER_ID}
+                employee = employee.sudo().search([
+                    ('company_id', '=', company.id), ('active', '=', True),
+                    '|', ('user_id', '=', False), ('user_id', 'not in', list(excluded))], order='id', limit=1)
         limit = value.get('limit')
         fact, samples = None, [None]
         if limit:
@@ -853,20 +928,43 @@ class ApprovalRoute(Pack):
             spec = self._options(company)['facts'][fact]
             delta = 1 if spec['type'] == 'int' else min(1, limit['value'] or 1)
             samples = limit_samples(limit['value'], delta)
+        from odoo.addons.biz_approval_workflow.models.chain_shim import SCOPE_RESOLVERS
+        definitions = {step['key']: step for step in definition['steps']}
+        roles, names = self.engine._naming(definition)
+        names = {uid: approval_name(self.env, company, uid) for uid in names}
+        scopes = []
+        if employee:
+            today = fields.Date.context_today(self.engine)
+            scopes = [row['key'] for resolver in SCOPE_RESOLVERS
+                      for row in resolver(self.env, employee, today) or [] if row.get('key')]
         lines = []
         for number in samples:
             ctx = example_context(company, self.question.process_key, fact, number, spec['unit'] if limit else None)
             if employee:
-                ctx.update(manager_uids=employee.parent_id.user_id.ids,
+                ctx.update(scope_keys=scopes + [''], manager_uids=employee.parent_id.user_id.ids,
                            skip_manager_uids=employee.parent_id.parent_id.user_id.ids,
                            subject_uids=employee.user_id.ids)
                 ctx['facts'].update(self.engine._grouping_unit_facts(definition, employee))
             preview = self.engine.preview(definition, ctx)
-            names = [' + '.join(approval_name(self.env, company, p['user_id']) for p in s['people']) or s['title']
-                     for s in preview['steps'] if s['included'] and s['kind'] not in ('notify', 'fast')]
-            result = ' → '.join(names) or _('No approval needed')
-            if preview['level'] == 'block':
-                result += ' ' + _('Check who can approve this request.')
+            decisions = []
+            for step in preview['steps']:
+                if not step['included'] or step['kind'] in ('notify', 'fast'):
+                    continue
+                who = definitions[step['key']]['who']
+                label = approval_words.actor(self.env, who, roles, names, {}, set())
+                people = approval_staff(self.env(su=True), company,
+                                        [('id', 'in', [p['user_id'] for p in step['people']])])
+                resolved = ', '.join(people.mapped('name')) or _('nobody yet')
+                detail = resolved if label == resolved else _('%(role)s, %(people)s', role=label, people=resolved)
+                if people and (step.get('issue') or {}).get('level') == 'block':
+                    detail = _('%(person)s cannot approve this request', person=detail)
+                decisions.append('%s. %s.' % (len(decisions) + 1, detail))
+            if not decisions:
+                result = _('No approval needed')
+            elif employee:
+                result = _("%(name)s's request would go to: %(steps)s", name=employee.name, steps=' '.join(decisions))
+            else:
+                result = _('This request would go to: %(steps)s', steps=' '.join(decisions))
             if fact:
                 result = '%s · %s %s → %s' % (spec['label'], display_number(self.env, number), spec['unit'], result)
             lines.append(result)
