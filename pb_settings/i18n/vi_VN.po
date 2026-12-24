@@ -5915,7 +5915,7 @@ msgstr "Cài đặt cấu hình"
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/native_settings.js:0
 msgid "Configure this database’s OAuth client, account linking and login destination."
-msgstr "Định cấu hình ứng dụng khách OAuth, liên kết tài khoản và đích đăng nhập của cơ sở dữ liệu này."
+msgstr "Thiết lập ứng dụng OAuth, cách liên kết tài khoản và trang sau khi đăng nhập cho cơ sở dữ liệu này."
 
 #. module: pb_settings
 #. odoo-python

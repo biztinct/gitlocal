@@ -13019,7 +13019,7 @@ msgstr "Giờ vào"
 #. odoo-python
 #: code:addons/pb_lifecycle/models/checkin.py:0
 msgid "Check-in done: %(what)s%(flag)s."
-msgstr "Đã nhận phòng xong: %(what)s%(flag)s."
+msgstr "Đã trao đổi về %(what)s%(flag)s."
 
 #. module: pb_lifecycle
 #. odoo-javascript
@@ -13057,7 +13057,7 @@ msgstr "Nhân viên"
 #. odoo-javascript
 #: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
 msgid "Everything that has to happen around a person —\n                 joining, leaving, probation — with a date on it and a name\n                 beside it."
-msgstr "Mọi thứ phải xảy ra xung quanh một người - gia nhập, rời đi, thử việc - đều có ngày tháng và một cái tên bên cạnh."
+msgstr "Các việc cần làm cho từng nhân viên khi vào làm, nghỉ việc hay thử việc đều có ngày thực hiện và người phụ trách."
 
 #. module: pb_lifecycle
 #. odoo-python
@@ -13633,4 +13633,4 @@ msgstr "làm"
 #. odoo-javascript
 #: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
 msgid "· escalated"
-msgstr "· leo thang"
+msgstr "· đã chuyển lên cấp trên"

@@ -17162,7 +17162,7 @@ msgstr "; mức độ sẵn sàng được kiểm tra cho kỳ lương đã ch�
 #. module: pb_formula_studio
 #: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_invalid
 msgid "<b>Payo<span>book</span></b>"
-msgstr "<b>Payo<span>cuốn sách</span></b>"
+msgstr "<b>Payo<span>book</span></b>"
 
 #. module: pb_formula_studio
 #: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
@@ -17238,7 +17238,7 @@ msgstr "Số tiền / tỷ lệ"
 #. odoo-python
 #: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
 msgid "Application mapping needs review"
-msgstr "Bản đồ ứng dụng cần xem xét"
+msgstr "Cần kiểm tra liên kết ứng dụng"
 
 #. module: pb_formula_studio
 #. odoo-python
@@ -17359,7 +17359,7 @@ msgstr "Thay đổi nguồn"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
 msgid "Change to input and map"
-msgstr "Thay đổi đầu vào và bản đồ"
+msgstr "Chuyển thành dữ liệu đầu vào và tạo liên kết"
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -17635,7 +17635,7 @@ msgstr "Thu phóng tài liệu"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/js/mapping/transform_flow_board.js:0
 msgid "Double-click to bring both ends of this line into view. It cannot be drawn or cut here — it is part of the rule."
-msgstr "Double-click to bring both ends of this line into view. Nó không thể được vẽ hoặc cắt ở đây - nó là một phần của quy tắc."
+msgstr "Nhấp đúp để xem cả hai đầu đường nối. Đường nối này thuộc quy tắc nên bạn không thể vẽ hoặc ngắt ở đây."
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -17647,7 +17647,7 @@ msgstr "Tải xuống bản PDF xem trước"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
 msgid "Drag to resize. Arrow keys adjust width; Home and End set minimum and maximum."
-msgstr "Kéo để thay đổi kích thước. Phím mũi tên điều chỉnh độ rộng; Home và End đặt tối thiểu và tối đa."
+msgstr "Kéo để đổi kích thước. Dùng các phím mũi tên để điều chỉnh độ rộng, phím Home để thu nhỏ hết mức và phím End để mở rộng hết mức."
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -17659,7 +17659,7 @@ msgstr "Sao chép"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
 msgid "Each pill shows or hides that category. Categories use the component’s saved Column role, not its report group."
-msgstr "Mỗi viên thuốc hiển thị hoặc ẩn danh mục đó. Các danh mục sử dụng vai trò Cột đã lưu của thành phần chứ không phải nhóm báo cáo của thành phần đó."
+msgstr "Mỗi nút dùng để hiện hoặc ẩn một danh mục. Danh mục dựa trên vai trò cột đã lưu của thành phần, không dựa trên nhóm báo cáo."
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -17743,7 +17743,7 @@ msgstr "Bị loại trừ khỏi ảnh chụp nhanh bảng lương"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
 msgid "Existing employee or contract mapping"
-msgstr "Lập bản đồ nhân viên hiện tại hoặc hợp đồng"
+msgstr "Liên kết hiện có với nhân viên hoặc hợp đồng"
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -17978,7 +17978,7 @@ msgstr "Nhãn"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
 msgid "Lane is disabled in this scheme"
-msgstr "Lane bị vô hiệu hóa trong sơ đồ này"
+msgstr "Nhánh này đã bị tắt trong phương án tính lương"
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -18038,7 +18038,7 @@ msgstr "Ánh xạ một hằng số sẽ thay đổi nó thành một đầu và
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
 msgid "Mapping connections"
-msgstr "Kết nối bản đồ"
+msgstr "Liên kết dữ liệu"
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -18050,7 +18050,7 @@ msgstr "Số lượng ánh xạ mô tả các nguồn chứ không phải tính 
 #. odoo-python
 #: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
 msgid "Mapping needs review"
-msgstr "Bản đồ cần xem xét"
+msgstr "Cần kiểm tra liên kết"
 
 #. module: pb_formula_studio
 #. odoo-python
@@ -18572,7 +18572,7 @@ msgstr "Nguồn, lưu trữ và xử lý bảng lương, mỗi lần một thàn
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
 msgid "Start with the employee’s schedule. Adjust for joining, leaving and unpaid leave."
-msgstr "Bắt đầu với lịch trình của nhân viên. Điều chỉnh việc tham gia, rời đi và nghỉ không lương."
+msgstr "Bắt đầu từ lịch làm việc của nhân viên. Điều chỉnh theo ngày vào làm, ngày nghỉ việc và thời gian nghỉ không lương."
 
 #. module: pb_formula_studio
 #. odoo-python
@@ -18806,7 +18806,7 @@ msgstr "Chương trình này chưa tạo ra bất kỳ phiếu lương nào nên
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
 msgid "This source needs review before payroll can use it. Opening its records does not approve the mapping."
-msgstr "Nguồn này cần được xem xét trước khi bảng lương có thể sử dụng nó. Mở hồ sơ của nó không chấp nhận việc lập bản đồ."
+msgstr "Hãy kiểm tra nguồn dữ liệu này trước khi dùng để tính lương. Việc mở hồ sơ không đồng nghĩa với việc phê duyệt liên kết."
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -18867,7 +18867,7 @@ msgstr "Sử dụng phiếu lương có tối đa 8 trang. Tách các tài liệ
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
 msgid "Use an image smaller than 20 megapixels."
-msgstr "Sử dụng hình ảnh nhỏ hơn 20 megapixel."
+msgstr "Dùng ảnh có độ phân giải dưới 20 megapixel."
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -18897,7 +18897,7 @@ msgstr "Sử dụng một số tiêu chuẩn cho cấu hình bảng lương này
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/mapping_canvas.xml:0
 msgid "Use the chevron to keep details open."
-msgstr "Sử dụng chevron để giữ chi tiết mở."
+msgstr "Nhấn vào mũi tên để giữ phần chi tiết luôn mở."
 
 #. module: pb_formula_studio
 #. odoo-javascript

@@ -778,7 +778,7 @@ msgstr "Sao chép một chính sách đang hoạt động để thay đổi các
 #. odoo-javascript
 #: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
 msgid "Early leaving and who qualifies"
-msgstr "Rời đi sớm và ai đủ điều kiện"
+msgstr "Về sớm và điều kiện áp dụng"
 
 #. module: pb_attendance_policy
 #. odoo-javascript
@@ -1860,7 +1860,7 @@ msgstr "Sử dụng nút Kích hoạt hoặc Hủy bỏ."
 #. odoo-javascript
 #: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
 msgid "Use the last exit if the same person taps twice at the end of a shift. Enter 0 to keep the usual clock setting, or up to 10 minutes."
-msgstr "Sử dụng lối thoát cuối cùng nếu cùng một người chạm hai lần vào cuối ca. Nhập 0 để giữ cài đặt đồng hồ thông thường hoặc tối đa 10 phút."
+msgstr "Dùng lần chấm công ra cuối cùng nếu một người chấm công hai lần khi hết ca. Nhập 0 để giữ thiết lập thông thường hoặc nhập tối đa 10 phút."
 
 #. module: pb_attendance_policy
 #. odoo-python

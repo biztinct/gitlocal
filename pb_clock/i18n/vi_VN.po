@@ -3338,7 +3338,7 @@ msgstr "Liên hệ cuối cùng"
 #. module: pb_clock
 #: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
 msgid "Mitaco · Access database"
-msgstr "Mitaco · Truy cập cơ sở dữ liệu"
+msgstr "Mitaco · Cơ sở dữ liệu Access"
 
 #. module: pb_clock
 #. odoo-python
@@ -3384,7 +3384,7 @@ msgstr "Ghép nối PC với Payobook."
 #. module: pb_clock
 #: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
 msgid "Paste into the Windows setup, then select Pair with Payobook"
-msgstr "Dán vào setup Windows rồi chọn Pair with Payobook"
+msgstr "Dán vào trình cài đặt trên Windows rồi chọn Ghép nối với Payobook"
 
 #. module: pb_clock
 #: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
@@ -3414,7 +3414,7 @@ msgstr "Đọc lịch sử từ"
 #. module: pb_clock
 #: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
 msgid "Read your local attendance database and send new records to Payobook automatically after each manual Mitaco download."
-msgstr "Đọc cơ sở dữ liệu chấm công tại địa phương của bạn và tự động gửi các bản ghi mới tới Payobook sau mỗi lần tải xuống Mitaco thủ công."
+msgstr "Đọc dữ liệu chấm công trên máy và tự động gửi các bản ghi mới đến Payobook sau mỗi lần bạn tải dữ liệu thủ công bằng Mitaco."
 
 #. module: pb_clock
 #. odoo-python
@@ -3473,7 +3473,7 @@ msgstr "Múi giờ nguồn"
 #. module: pb_clock
 #: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
 msgid "Staff still download punches from the terminals in Mitaco. This connector picks up the records that reach the local database."
-msgstr "Nhân viên vẫn tải punch từ các thiết bị đầu cuối ở Mitaco. Trình kết nối này chọn các bản ghi tiếp cận cơ sở dữ liệu cục bộ."
+msgstr "Nhân viên vẫn dùng Mitaco để tải dữ liệu từ máy chấm công. Trình kết nối này lấy những bản ghi đã lưu vào cơ sở dữ liệu trên máy."
 
 #. module: pb_clock
 #: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
@@ -3533,7 +3533,7 @@ msgstr "Cập nhật cài đặt hiện có"
 #. module: pb_clock
 #: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
 msgid "Use the Windows computer that holds the Mitaco database. Download the package, extract the ZIP, then open <strong>Install.cmd</strong>."
-msgstr "Sử dụng máy tính Windows chứa cơ sở dữ liệu Mitaco. Tải gói xuống, giải nén ZIP, sau đó mở <strong>Cài đặt.cmd</strong>."
+msgstr "Dùng máy tính Windows lưu cơ sở dữ liệu Mitaco. Tải gói cài đặt, giải nén tệp ZIP rồi mở <strong>Install.cmd</strong>."
 
 #. module: pb_clock
 #. odoo-python

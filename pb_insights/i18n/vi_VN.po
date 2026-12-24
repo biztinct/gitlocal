@@ -910,7 +910,7 @@ msgstr "Không có hồ sơ phù hợp với giai đoạn này và thước đo.
 #. odoo-python
 #: code:addons/pb_insights/models/module_insights.py:0
 msgid "Open Payroll Explorer for payroll measures."
-msgstr "Mở Payroll Explorer để biết các biện pháp tính lương."
+msgstr "Mở mục Khám phá bảng lương để xem các chỉ số về lương."
 
 #. module: pb_insights
 #. odoo-javascript
@@ -922,7 +922,7 @@ msgstr "Chia theo thời gian"
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Payroll Explorer is available in the central Insights workspace."
-msgstr "Payroll Explorer có sẵn trong không gian làm việc trung tâm của Insights."
+msgstr "Bạn có thể mở mục Khám phá bảng lương trong không gian Phân tích chung."
 
 #. module: pb_insights
 #. odoo-javascript

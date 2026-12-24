@@ -9594,7 +9594,7 @@ msgstr "Thu nhập để thử"
 #. odoo-javascript
 #: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
 msgid "Leave it on “none” to type or\n                       import values instead."
-msgstr "Thay vào đó, hãy để nó ở mức “none” để nhập hoặc nhập giá trị."
+msgstr "Giữ tùy chọn “Không có” nếu bạn muốn tự nhập giá trị hoặc nhập từ tệp."
 
 #. module: pb_blueprint
 #. odoo-javascript
@@ -9708,7 +9708,7 @@ msgstr "Ai đó đã đồng ý rằng kịch bản này sẽ tạo ra điều g
 #. odoo-javascript
 #: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
 msgid "Somebody who joins, leaves or is unpaid\n               part of the month is paid for the part they worked."
-msgstr "Ai đó tham gia, rời đi hoặc không được trả lương một phần trong tháng sẽ được trả cho phần họ đã làm việc."
+msgstr "Nhân viên vào làm, nghỉ việc hoặc nghỉ không lương trong tháng được trả lương theo thời gian thực tế đã làm việc."
 
 #. module: pb_blueprint
 #. odoo-javascript

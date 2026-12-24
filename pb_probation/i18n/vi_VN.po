@@ -1370,7 +1370,7 @@ msgstr "Đánh dấu là xong"
 #. odoo-python
 #: code:addons/pb_probation/models/probation_review.py:0
 msgid "NOTHING about their leaving is started automatically — somebody has to press \"Start their exit\" afterwards."
-msgstr "KHÔNG CÓ GÌ về việc họ rời đi được bắt đầu tự động - sau đó ai đó phải nhấn \"Bắt đầu thoát\"."
+msgstr "Thủ tục nghỉ việc không tự động bắt đầu. Sau đó, người phụ trách cần nhấn “Bắt đầu thủ tục nghỉ việc”."
 
 #. module: pb_probation
 #. odoo-python
@@ -1616,7 +1616,7 @@ msgstr "Đặt lại với nhau. Người quản lý của họ đã được g�
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/xml/probation_board.xml:0
 msgid "Raised at a check-in"
-msgstr "Tăng lên khi nhận phòng"
+msgstr "Đã nêu trong buổi trao đổi"
 
 #. module: pb_probation
 #. odoo-python
@@ -1682,7 +1682,7 @@ msgstr "Ghi lại người quản lý 1:1 trước khi gửi đề xuất."
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
 msgid "Recorded. Nothing about their leaving has been started — that is a separate button."
-msgstr "Đã ghi lại. Không có gì về việc rời đi của họ được bắt đầu - đó là một nút riêng biệt."
+msgstr "Đã ghi nhận. Thủ tục nghỉ việc chưa bắt đầu. Có một nút riêng cho việc này."
 
 #. module: pb_probation
 #. odoo-javascript
@@ -1819,7 +1819,7 @@ msgstr "Bắt đầu đợt xét lương"
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/xml/probation_board.xml:0
 msgid "Start their exit"
-msgstr "Bắt đầu lối ra của họ"
+msgstr "Bắt đầu thủ tục nghỉ việc"
 
 #. module: pb_probation
 #. odoo-javascript
@@ -1927,13 +1927,13 @@ msgstr "Cuộc trò chuyện đã diễn ra. Quyết định là tiếp theo."
 #. odoo-python
 #: code:addons/pb_probation/models/probation_review.py:0
 msgid "The leaving checklist is open — %s."
-msgstr "Danh sách kiểm tra rời đi đang mở - %s."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở — %s."
 
 #. module: pb_probation
 #. odoo-javascript
 #: code:addons/pb_probation/static/src/js/probation_board.js:0
 msgid "The leaving checklist is open."
-msgstr "Danh sách kiểm tra rời đi đang mở."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở."
 
 #. module: pb_probation
 #. odoo-javascript

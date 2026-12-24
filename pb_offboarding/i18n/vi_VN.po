@@ -831,7 +831,7 @@ msgstr "% hoàn thành"
 #. odoo-python
 #: code:addons/pb_offboarding/models/exit_clearance.py:0
 msgid "%(count)s added for this exit: %(who)s."
-msgstr "Đã thêm %(count)s cho lối thoát này: %(who)s."
+msgstr "Đã thêm %(count)s người vào hồ sơ nghỉ việc này, gồm %(who)s."
 
 #. module: pb_offboarding
 #. odoo-python
@@ -849,7 +849,7 @@ msgstr "Vật phẩm %(count)s chưa về: %(which)s."
 #. odoo-python
 #: code:addons/pb_offboarding/models/full_final_guard.py:0
 msgid "%(count)s steps on the leaving checklist are not done: %(which)s."
-msgstr "Các bước %(count)s trong danh sách kiểm tra rời đi chưa được thực hiện: %(which)s."
+msgstr "Còn %(count)s việc chưa hoàn tất trong danh sách khi nghỉ việc, gồm %(which)s."
 
 #. module: pb_offboarding
 #. odoo-python
@@ -867,7 +867,7 @@ msgstr "Giấy phép %(desk)s được xác nhận bởi %(who)s%(note)s."
 #. odoo-python
 #: code:addons/pb_offboarding/models/exit_clearance.py:0
 msgid "%(desk)s has nothing to sign off for this exit%(note)s."
-msgstr "%(desk)s không có gì để đăng nhập cho lối ra này%(note)s."
+msgstr "%(desk)s không có mục nào cần xác nhận cho hồ sơ nghỉ việc này%(note)s."
 
 #. module: pb_offboarding
 #. odoo-javascript
@@ -984,7 +984,7 @@ msgstr "Vài dòng là đủ. Chỉ người quản lý và nhân sự của b�
 #. module: pb_offboarding
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
 msgid "A few questions about how it has been. It takes two minutes, it\n                needs no sign-in, and the link keeps working after you have\n                left."
-msgstr "Một vài câu hỏi về việc nó đã diễn ra như thế nào. Phải mất hai phút, không cần đăng nhập và liên kết vẫn tiếp tục hoạt động sau khi bạn rời đi."
+msgstr "Hãy dành hai phút trả lời vài câu hỏi về trải nghiệm làm việc của bạn. Bạn không cần đăng nhập và vẫn dùng được liên kết sau khi nghỉ việc."
 
 #. module: pb_offboarding
 #. odoo-javascript
@@ -1008,7 +1008,7 @@ msgstr "Đã thêm vào danh sách bàn giao."
 #. odoo-python
 #: code:addons/pb_offboarding/models/resignation.py:0
 msgid "Added to the leaving checklist that was already running."
-msgstr "Đã thêm vào danh sách kiểm tra rời đi đã chạy."
+msgstr "Đã thêm vào danh sách việc cần làm khi nghỉ việc đang mở."
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1101,7 +1101,7 @@ msgstr "Nhân viên"
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "Everybody leaving, and everything that has to\n                 be finished before the last payment goes out."
-msgstr "Mọi người đều rời đi và mọi việc phải được hoàn thành trước khi khoản thanh toán cuối cùng hết."
+msgstr "Tất cả nhân viên sắp nghỉ việc và những việc cần hoàn tất trước khi thanh toán lần cuối."
 
 #. module: pb_offboarding
 #. odoo-javascript
@@ -1125,7 +1125,7 @@ msgstr "Thoát khỏi cuộc trò chuyện"
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "Exits are looked after by the HR team"
-msgstr "Các lối ra được chăm sóc bởi đội ngũ nhân sự"
+msgstr "Bộ phận nhân sự phụ trách thủ tục nghỉ việc"
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1211,7 +1211,7 @@ msgstr "Nó có thể đang chờ đợi một điều gì đó khác - một th
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "Laptop and charger back, screen still with them…"
-msgstr "Laptop và sạc trở lại, màn hình vẫn còn nguyên…"
+msgstr "Đã trả máy tính xách tay và bộ sạc, vẫn giữ màn hình…"
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1235,7 +1235,7 @@ msgstr "Danh sách nghỉ việc"
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "Loading the exits…"
-msgstr "Đang tải các lối thoát…"
+msgstr "Đang tải hồ sơ nghỉ việc…"
 
 #. module: pb_offboarding
 #. odoo-javascript
@@ -1247,7 +1247,7 @@ msgstr "Đang tải nhân viên nghỉ việc"
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "Mark handed over"
-msgstr "Mark đã bàn giao"
+msgstr "Đánh dấu đã bàn giao"
 
 #. module: pb_offboarding
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
@@ -1269,7 +1269,7 @@ msgstr "Mới"
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "Nobody is leaving just now"
-msgstr "Không ai rời đi ngay bây giờ"
+msgstr "Hiện chưa có ai sắp nghỉ việc"
 
 #. module: pb_offboarding
 #. odoo-javascript
@@ -1376,7 +1376,7 @@ msgstr "Một hàng cho mỗi thứ mà người khác phải có khả năng nh
 #. odoo-python
 #: code:addons/pb_offboarding/models/full_final_guard.py:0
 msgid "One step on the leaving checklist is not done: %s."
-msgstr "Một bước trong danh sách kiểm tra rời đi chưa được thực hiện: %s."
+msgstr "Còn một việc chưa hoàn tất trong danh sách khi nghỉ việc, đó là %s."
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1406,13 +1406,13 @@ msgstr "Chỉ nhóm nhân sự mới có thể mở lại thông báo đã đư�
 #. odoo-python
 #: code:addons/pb_offboarding/models/offboarding_automation.py:0
 msgid "Only the HR team can run the leaving steps by hand."
-msgstr "Chỉ có đội ngũ nhân sự mới có thể thực hiện các bước rời đi bằng tay."
+msgstr "Chỉ bộ phận nhân sự mới có thể thực hiện thủ công các bước cho nhân viên nghỉ việc."
 
 #. module: pb_offboarding
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "Open their exit"
-msgstr "Mở lối thoát của họ"
+msgstr "Mở hồ sơ nghỉ việc"
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1740,19 +1740,19 @@ msgstr "Ngày làm việc cuối cùng bạn mong muốn"
 #. odoo-python
 #: code:addons/pb_offboarding/models/full_final_guard.py:0
 msgid "The leaving checklist could not be read, so it is not safe to say this is finished."
-msgstr "Không thể đọc được danh sách kiểm tra rời đi, vì vậy không an toàn khi nói rằng việc này đã hoàn tất."
+msgstr "Không đọc được danh sách việc cần làm khi nghỉ việc nên chưa thể xác nhận đã hoàn tất."
 
 #. module: pb_offboarding
 #. odoo-python
 #: code:addons/pb_offboarding/models/resignation.py:0
 msgid "The leaving checklist is open — %s."
-msgstr "Danh sách kiểm tra rời đi đang mở - %s."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở — %s."
 
 #. module: pb_offboarding
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "The monthly commission file, the Acme account…"
-msgstr "File hoa hồng hàng tháng, tài khoản Acme…"
+msgstr "Tệp hoa hồng hằng tháng, tài khoản Acme…"
 
 #. module: pb_offboarding
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
@@ -1794,7 +1794,7 @@ msgstr "Vẫn chưa có quyết định cuối cùng"
 #. odoo-python
 #: code:addons/pb_offboarding/models/resignation.py:0
 msgid "There is no leaving checklist for this resignation yet — one is opened when HR approves it."
-msgstr "Chưa có danh sách kiểm tra việc rời đi cho việc từ chức này - một danh sách sẽ được mở khi bộ phận nhân sự phê duyệt."
+msgstr "Danh sách việc cần làm sẽ mở khi bộ phận nhân sự duyệt đơn xin nghỉ việc này."
 
 #. module: pb_offboarding
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
@@ -1828,7 +1828,7 @@ msgstr "Điều này không thể được kiểm tra."
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/js/exits_board.js:0
 msgid "This exit has no clearance rows yet. Open the leaving checklist and they are created."
-msgstr "Lối ra này chưa có hàng thông quan nào. Mở danh sách kiểm tra rời đi và chúng được tạo."
+msgstr "Hồ sơ nghỉ việc này chưa có mục nào cần xác nhận. Mở danh sách việc cần làm để tạo các mục đó."
 
 #. module: pb_offboarding
 #. odoo-javascript
@@ -1845,7 +1845,7 @@ msgstr "Việc này đã được thống nhất nên không thể mang về đ�
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "This is where everybody leaving in the next few weeks is tracked —\n             what they still have to hand over, what they are still holding,\n             who has signed them off and whether their last payment can go out.\n             Ask your HR administrator to add you to the lifecycle team and\n             this screen fills in."
-msgstr "Đây là nơi mọi người sẽ rời đi trong vài tuần tới được theo dõi - những gì họ vẫn phải bàn giao, những gì họ vẫn đang giữ, ai đã ký hợp đồng với họ và liệu khoản thanh toán cuối cùng của họ có thể được chi trả hay không. Hãy yêu cầu quản trị viên nhân sự thêm bạn vào nhóm vòng đời và màn hình này sẽ hiển thị."
+msgstr "Tại đây, bạn có thể theo dõi nhân viên sắp nghỉ việc trong vài tuần tới, những việc cần bàn giao, tài sản họ còn giữ, người đã xác nhận và tình trạng thanh toán lần cuối. Hãy nhờ quản trị viên nhân sự thêm bạn vào nhóm phụ trách quá trình làm việc của nhân viên để xem thông tin."
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1954,7 +1954,7 @@ msgstr "Ghi chú ở đâu"
 #. module: pb_offboarding
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
 msgid "Why you are leaving"
-msgstr "Tại sao bạn rời đi"
+msgstr "Lý do bạn nghỉ việc"
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1972,13 +1972,13 @@ msgstr "Đang ở quản lý của bạn"
 #. odoo-python
 #: code:addons/pb_offboarding/models/resignation.py:0
 msgid "Write a line about why you are leaving before you hand this in — your manager and HR will read it."
-msgstr "Viết một dòng về lý do bạn rời đi trước khi nộp lá thư này - người quản lý và bộ phận nhân sự của bạn sẽ đọc nó."
+msgstr "Trước khi nộp đơn, hãy viết ngắn gọn lý do bạn nghỉ việc. Quản lý của bạn và bộ phận nhân sự sẽ đọc nội dung này."
 
 #. module: pb_offboarding
 #. odoo-python
 #: code:addons/pb_offboarding/controllers/portal.py:0
 msgid "Write a line about why you are leaving — your manager and HR will read it."
-msgstr "Viết một dòng về lý do bạn rời đi - người quản lý và bộ phận nhân sự của bạn sẽ đọc nó."
+msgstr "Hãy viết ngắn gọn lý do bạn nghỉ việc. Quản lý của bạn và bộ phận nhân sự sẽ đọc nội dung này."
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1996,7 +1996,7 @@ msgstr "Bạn đã có đơn từ chức trong hồ sơ. Hãy lấy lại cái �
 #. odoo-python
 #: code:addons/pb_offboarding/models/pb_exits.py:0
 msgid "You can look at who is leaving, but changing an exit is for the HR team. Ask them to make the change."
-msgstr "Bạn có thể xem ai sẽ rời đi, nhưng việc thay đổi lối ra là việc của đội ngũ nhân sự. Yêu cầu họ thực hiện thay đổi."
+msgstr "Bạn có thể xem ai sắp nghỉ việc. Nếu cần sửa hồ sơ nghỉ việc, hãy liên hệ bộ phận nhân sự."
 
 #. module: pb_offboarding
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
@@ -2136,7 +2136,7 @@ msgstr "ngày cuối cùng là ngày mai"
 #. odoo-python
 #: code:addons/pb_offboarding/models/pb_exits.py:0
 msgid "leaves in %s days"
-msgstr "rời đi sau %s ngày"
+msgstr "sẽ nghỉ việc sau %s ngày"
 
 #. module: pb_offboarding
 #. odoo-python
@@ -2148,7 +2148,7 @@ msgstr "đã rời %s ngày trước"
 #. odoo-python
 #: code:addons/pb_offboarding/models/pb_exits.py:0
 msgid "left yesterday"
-msgstr "rời đi ngày hôm qua"
+msgstr "đã nghỉ việc hôm qua"
 
 #. module: pb_offboarding
 #. odoo-python

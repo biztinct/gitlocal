@@ -1405,7 +1405,7 @@ msgstr "Kỳ lương %s"
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_pb_payslip_review
 msgid "Payobook Payslip Review cockpit data"
-msgstr "Payobook Payslip Xem lại dữ liệu màn hình"
+msgstr "Dữ liệu màn hình kiểm tra phiếu lương Payobook"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -1432,7 +1432,7 @@ msgstr "Phiếu lương %s không còn trừ khoản này."
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_hr_payslip_run
 msgid "Payslip Batches"
-msgstr "Phiếu lương Đợt"
+msgstr "Các đợt lập phiếu lương"
 
 #. module: pb_loans
 #. odoo-javascript

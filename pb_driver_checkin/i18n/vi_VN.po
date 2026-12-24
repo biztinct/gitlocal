@@ -414,7 +414,7 @@ msgstr "Nhân viên hiện trường"
 #. odoo-javascript
 #: code:addons/pb_driver_checkin/static/src/xml/driver_map.xml:0
 msgid "Give someone the Field staff role on their user\n                account — drivers, agronomists, anybody who works away from a desk — and\n                they check in from the Payobook Field check-in app at"
-msgstr "Trao cho ai đó vai trò Nhân viên hiện trường trên tài khoản người dùng của họ — tài xế, nhà nông học, bất kỳ ai làm việc xa bàn làm việc — và họ đăng ký từ ứng dụng đăng ký Payobook Field tại"
+msgstr "Gán vai trò Nhân viên hiện trường cho tài khoản của tài xế, kỹ sư nông nghiệp hoặc người thường làm việc bên ngoài văn phòng. Họ có thể chấm công trên ứng dụng Payobook tại"
 
 #. module: pb_driver_checkin
 #. odoo-javascript

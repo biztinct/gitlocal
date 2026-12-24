@@ -1188,7 +1188,7 @@ msgstr "Những giới hạn này áp dụng cho %s."
 #. odoo-python
 #: code:addons/pb_workforce_workspace/models/ceilings.py:0
 msgid "These limits changed while you were editing. Close the drawer and refresh before trying again."
-msgstr "Những giới hạn này đã thay đổi trong khi bạn đang chỉnh sửa. Đóng ngăn kéo và làm mới trước khi thử lại."
+msgstr "Các giới hạn này đã thay đổi trong lúc bạn chỉnh sửa. Hãy đóng bảng bên và tải lại trang trước khi thử lại."
 
 #. module: pb_workforce_workspace
 #. odoo-javascript

@@ -47,7 +47,7 @@ msgstr "Giữ các mục đã chọn cho những đợt lương sau"
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/run_input_review.py:0
 msgid "%s now has a different contract. Review the change in Records Desk."
-msgstr "%s hiện có một hợp đồng khác. Xem lại sự thay đổi trong Records Desk."
+msgstr "%s hiện có hợp đồng khác. Hãy kiểm tra thay đổi trong Bàn hồ sơ."
 
 #. module: pb_payroll_templates
 #. odoo-python
@@ -78,7 +78,7 @@ msgstr "%s · %s đã thay đổi sau khi xem xét. Xem lại tập tin một l�
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/run_input_review.py:0
 msgid "%s · %s changed on record after this review was captured. Nothing was saved. Review the current record in Records Desk."
-msgstr "%s · %s đã thay đổi trong hồ sơ sau khi đánh giá này được ghi lại. Không có gì được cứu. Xem lại bản ghi hiện tại trong Records Desk."
+msgstr "%s · %s đã thay đổi trong hồ sơ sau lần kiểm tra này. Chưa lưu thay đổi nào. Hãy xem hồ sơ hiện tại trong Bàn hồ sơ."
 
 #. module: pb_payroll_templates
 #. odoo-python
@@ -182,13 +182,13 @@ msgstr "Người quản lý tính lương có thể thay đổi bố cục sổ 
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/input_review.py:0
 msgid "A mapped record update was refused. Nothing was applied; review the values in Records Desk."
-msgstr "Cập nhật bản ghi được ánh xạ đã bị từ chối. Không có gì được áp dụng; xem lại các giá trị trong Records Desk."
+msgstr "Yêu cầu cập nhật hồ sơ liên kết đã bị từ chối. Chưa áp dụng thay đổi nào. Hãy kiểm tra các giá trị trong Bàn hồ sơ."
 
 #. module: pb_payroll_templates
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/run_input_review.py:0
 msgid "A mapping changed after this payroll. Review the field in Records Desk."
-msgstr "Một bản đồ đã thay đổi sau bảng lương này. Xem lại trường trong Records Desk."
+msgstr "Một liên kết đã thay đổi sau kỳ lương này. Hãy kiểm tra trường dữ liệu trong Bàn hồ sơ."
 
 #. module: pb_payroll_templates
 #. odoo-python
@@ -912,7 +912,7 @@ msgstr "Tên nhân viên được ánh xạ"
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/templates.py:0
 msgid "Mapping needs review · %s"
-msgstr "Đánh giá nhu cầu lập bản đồ · %s"
+msgstr "Cần kiểm tra liên kết · %s"
 
 #. module: pb_payroll_templates
 #. odoo-javascript
@@ -1083,7 +1083,7 @@ msgstr "Trong hồ sơ:"
 #. odoo-javascript
 #: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
 msgid "Open Records Desk"
-msgstr "Mở Records Desk"
+msgstr "Mở Bàn hồ sơ"
 
 #. module: pb_payroll_templates
 #. odoo-python
@@ -1456,7 +1456,7 @@ msgstr "Một số trường chỉ tồn tại trong Excel."
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/input_review.py:0
 msgid "Some mapped record changes cannot be applied. Review them in Records Desk before continuing."
-msgstr "Không thể áp dụng một số thay đổi bản ghi được ánh xạ. Xem lại chúng trong Records Desk trước khi tiếp tục."
+msgstr "Một số thay đổi trong hồ sơ liên kết chưa thể áp dụng. Hãy kiểm tra trong Bàn hồ sơ trước khi tiếp tục."
 
 #. module: pb_payroll_templates
 #. odoo-python
@@ -1694,7 +1694,7 @@ msgstr "Bảng lương này đã bị từ chối. Bạn có thể kiểm tra c�
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/run_input_review.py:0
 msgid "This record update was refused. Review it in Records Desk."
-msgstr "Cập nhật hồ sơ này đã bị từ chối. Xem lại nó trong Records Desk."
+msgstr "Yêu cầu cập nhật hồ sơ này đã bị từ chối. Hãy xem lại trong Bàn hồ sơ."
 
 #. module: pb_payroll_templates
 #. odoo-javascript
@@ -1796,7 +1796,7 @@ msgstr "Hai cột sổ làm việc có cùng tên thành phần. Đặt cho họ
 #. odoo-javascript
 #: code:addons/pb_payroll_templates/static/src/templates.xml:0
 msgid "Two workbooks. One place."
-msgstr "Hai cuốn sách bài tập. Một nơi."
+msgstr "Hai tệp Excel ở cùng một nơi."
 
 #. module: pb_payroll_templates
 #. odoo-javascript
@@ -1844,7 +1844,7 @@ msgstr "Sử dụng 2.000 ký tự trở xuống."
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/input_review.py:0
 msgid "Use a valid date in YYYY-MM-DD format."
-msgstr "Sử dụng ngày hợp lệ ở định dạng YYYY-MM-DD."
+msgstr "Nhập ngày hợp lệ theo định dạng YYYY-MM-DD."
 
 #. module: pb_payroll_templates
 #. odoo-python
@@ -1856,7 +1856,7 @@ msgstr "Sử dụng sổ làm việc được tải xuống từ Định cấu h
 #. odoo-python
 #: code:addons/pb_payroll_templates/models/templates.py:0
 msgid "Use a workbook downloaded from Payroll templates. Other records files can be imported in Records Desk."
-msgstr "Sử dụng sổ làm việc được tải xuống từ các mẫu Bảng lương. Các tệp hồ sơ khác có thể được nhập vào Records Desk."
+msgstr "Dùng tệp Excel tải từ mục Mẫu bảng lương. Bạn có thể nhập các tệp hồ sơ khác trong Bàn hồ sơ."
 
 #. module: pb_payroll_templates
 #. odoo-javascript
@@ -1946,7 +1946,7 @@ msgstr "Mục nhập đã được xác nhận của bạn sẽ xuất hiện �
 #. odoo-javascript
 #: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
 msgid "Your file is used for this payroll. After computing, review mapped changes and decide what should carry into future payrolls. You can also decide later from the batch."
-msgstr "Tập tin của bạn được sử dụng cho bảng lương này. Sau khi tính toán, hãy xem xét các thay đổi được lập bản đồ và quyết định những gì sẽ được đưa vào bảng lương trong tương lai. Bạn cũng có thể quyết định sau từ đợt này."
+msgstr "Tệp của bạn được dùng cho kỳ lương này. Sau khi tính lương, hãy xem lại các thay đổi đã liên kết và chọn những thay đổi cần áp dụng cho các kỳ sau. Bạn cũng có thể quyết định sau trong đợt tính lương này."
 
 #. module: pb_payroll_templates
 #. odoo-javascript

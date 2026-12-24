@@ -840,7 +840,7 @@ msgstr "<strong>Bạn đã yêu cầu điều này được nói:</strong>"
 #. odoo-python
 #: code:addons/pb_goals/models/checkin.py:0
 msgid "A check-in belongs to a whole month, so its date is the first of that month."
-msgstr "Việc nhận phòng thuộc về cả tháng nên ngày nhận phòng là ngày đầu tiên của tháng đó."
+msgstr "Mỗi lần trao đổi tiến độ áp dụng cho cả tháng nên ngày ghi nhận là ngày đầu tháng."
 
 #. module: pb_goals
 #. odoo-python
@@ -1003,7 +1003,7 @@ msgstr "Đồng ý rồi khóa"
 #. odoo-python
 #: code:addons/pb_goals/models/pb_goals_year.py:0
 msgid "Agreed. It goes to the HR lead next."
-msgstr "Đồng ý. It goes to the HR lead next."
+msgstr "Đã đồng ý. Tiếp theo, nội dung sẽ được gửi đến trưởng bộ phận nhân sự."
 
 #. module: pb_goals
 #. odoo-python
@@ -3289,7 +3289,7 @@ msgstr "Viết lên."
 #. odoo-python
 #: code:addons/pb_goals/models/pb_goals_year.py:0
 msgid "Written up. %s is on the record now."
-msgstr "Viết lên. %s is on the record now."
+msgstr "Đã ghi nhận %s vào hồ sơ."
 
 #. module: pb_goals
 #. odoo-python

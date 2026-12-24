@@ -858,7 +858,7 @@ msgstr "Tất cả các kế hoạch"
 #. odoo-python
 #: code:addons/pb_pip/models/pip_case.py:0
 msgid "An exit is only ever started from a plan that was not completed."
-msgstr "Một lối thoát chỉ được bắt đầu từ một kế hoạch chưa hoàn thành."
+msgstr "Bạn chỉ có thể bắt đầu thủ tục nghỉ việc từ một kế hoạch chưa hoàn thành."
 
 #. module: pb_pip
 #. odoo-python
@@ -1030,7 +1030,7 @@ msgstr "Nhân viên"
 #. odoo-javascript
 #: code:addons/pb_pip/static/src/xml/pip_board.xml:0
 msgid "Every ticket assigned to them is picked up within one working day, or handed back with a reason."
-msgstr "Mỗi vé được giao cho họ sẽ được nhận trong vòng một ngày làm việc hoặc được trả lại có lý do."
+msgstr "Mỗi yêu cầu được giao đều phải được tiếp nhận trong vòng một ngày làm việc hoặc trả lại kèm lý do."
 
 #. module: pb_pip
 #. odoo-javascript
@@ -1170,7 +1170,7 @@ msgstr "Tài liệu của tôi"
 #. odoo-python
 #: code:addons/pb_pip/models/pip_case.py:0
 msgid "NOTHING about their leaving is started. If that is where this is going, somebody has to press \"Start their exit\" afterwards, having read this."
-msgstr "KHÔNG CÓ GÌ về việc rời đi của họ được bắt đầu. Nếu đó là nơi mọi chuyện đang diễn ra thì sau đó ai đó phải nhấn \"Bắt đầu thoát\" sau khi đọc được điều này."
+msgstr "Chưa bắt đầu bất kỳ thủ tục nghỉ việc nào. Nếu quyết định cho nhân viên nghỉ việc, người phụ trách cần đọc nội dung này rồi nhấn “Bắt đầu thủ tục nghỉ việc”."
 
 #. module: pb_pip
 #. odoo-javascript
@@ -1337,7 +1337,7 @@ msgstr "Mọi người không thể nhìn thấy kế hoạch của riêng họ 
 #. odoo-javascript
 #: code:addons/pb_pip/static/src/xml/pip_board.xml:0
 msgid "Picking up tickets when they land"
-msgstr "Nhận vé khi hạ cánh"
+msgstr "Tiếp nhận yêu cầu ngay khi nhận được"
 
 #. module: pb_pip
 #. odoo-javascript
@@ -1372,7 +1372,7 @@ msgstr "Đã ghi lại và đội ngũ nhân sự được thông báo. Không c
 #. odoo-javascript
 #: code:addons/pb_pip/static/src/js/pip_board.js:0
 msgid "Recorded. Nothing about their leaving has been started — that is a separate button, and there are usually other options."
-msgstr "Đã ghi lại. Không có gì về việc rời đi của họ được bắt đầu - đó là một nút riêng biệt và thường có các tùy chọn khác."
+msgstr "Đã ghi nhận. Chưa bắt đầu thủ tục nghỉ việc. Có một nút riêng cho việc này và thường vẫn còn các lựa chọn khác."
 
 #. module: pb_pip
 #. odoo-javascript
@@ -1443,7 +1443,7 @@ msgstr "Bắt đầu kế hoạch"
 #. odoo-javascript
 #: code:addons/pb_pip/static/src/xml/pip_board.xml:0
 msgid "Start their exit"
-msgstr "Bắt đầu lối ra của họ"
+msgstr "Bắt đầu thủ tục nghỉ việc"
 
 #. module: pb_pip
 #. odoo-javascript
@@ -1558,7 +1558,7 @@ msgstr "Kế hoạch đó không thể được tìm thấy."
 #. odoo-python
 #: code:addons/pb_pip/models/resignation_ext.py:0
 msgid "The %s improvement plans that were running for them have been closed — not as failures, but because they are leaving."
-msgstr "Các kế hoạch cải tiến %s đang chạy cho chúng đã bị đóng lại — không phải vì thất bại mà vì chúng sắp rời đi."
+msgstr "Đã đóng %s kế hoạch cải thiện đang thực hiện vì nhân viên sắp nghỉ việc. Các kế hoạch này không bị tính là thất bại."
 
 #. module: pb_pip
 #. odoo-python
@@ -1636,19 +1636,19 @@ msgstr "Việc đánh giá đã trở lại. Quyết định là tiếp theo."
 #. odoo-python
 #: code:addons/pb_pip/models/resignation_ext.py:0
 msgid "The improvement plan that was running for them has been closed — not as a failure, but because they are leaving."
-msgstr "Kế hoạch cải tiến mà họ đang thực hiện đã bị đóng lại - không phải vì thất bại mà vì họ đang rời đi."
+msgstr "Đã đóng kế hoạch cải thiện đang thực hiện vì nhân viên sắp nghỉ việc. Kế hoạch này không bị tính là thất bại."
 
 #. module: pb_pip
 #. odoo-python
 #: code:addons/pb_pip/models/pip_case.py:0
 msgid "The leaving checklist is open — %s."
-msgstr "Danh sách kiểm tra rời đi đang mở - %s."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở — %s."
 
 #. module: pb_pip
 #. odoo-javascript
 #: code:addons/pb_pip/static/src/js/pip_board.js:0
 msgid "The leaving checklist is open."
-msgstr "Danh sách kiểm tra rời đi đang mở."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở."
 
 #. module: pb_pip
 #. odoo-javascript
@@ -2111,7 +2111,7 @@ msgstr "đăng ký"
 #. odoo-python
 #: code:addons/pb_pip/models/pip_case.py:0
 msgid "check-in was"
-msgstr "nhận phòng là"
+msgstr "lần trao đổi diễn ra vào"
 
 #. module: pb_pip
 #. odoo-javascript

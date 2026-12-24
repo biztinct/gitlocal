@@ -721,7 +721,7 @@ msgstr "%(what)s là %(state)s nên không thể trao nó cho bất kỳ ai."
 #. odoo-python
 #: code:addons/pb_assets/models/asset.py:0
 msgid "%(what)s is already with %(who)s. Return it first, or use Transfer to move it straight across."
-msgstr "%(what)s đã có %(who)s. Return it first, or use Transfer to move it straight across."
+msgstr "%(what)s hiện do %(who)s giữ. Hãy ghi nhận việc trả lại trước hoặc chọn Chuyển giao để chuyển trực tiếp cho người khác."
 
 #. module: pb_assets
 #. odoo-python
@@ -1520,7 +1520,7 @@ msgstr "Không tìm thấy người này."
 #. odoo-python
 #: code:addons/pb_assets/models/asset.py:0
 msgid "The country is part of the asset code, so it cannot be changed. Add the item again under the right country and scrap this one."
-msgstr "Quốc gia là một phần của mã tài sản nên không thể thay đổi được. Add the item again under the right country and scrap this one."
+msgstr "Quốc gia là một phần của mã tài sản nên không thể thay đổi. Hãy thêm lại tài sản ở đúng quốc gia rồi thanh lý mục này."
 
 #. module: pb_assets
 #. odoo-python
@@ -1537,7 +1537,7 @@ msgstr "Mục"
 #. module: pb_assets
 #: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_home_assets
 msgid "The laptop, phone and accounts you have been given"
-msgstr "Laptop, điện thoại và tài khoản bạn đã được cấp"
+msgstr "Máy tính xách tay, điện thoại và các tài khoản đã cấp cho bạn"
 
 #. module: pb_assets
 #. odoo-javascript

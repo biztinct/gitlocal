@@ -13678,7 +13678,7 @@ msgstr "Chỉ những người học được mời"
 #. odoo-javascript
 #: code:addons/pb_training/static/src/xml/authoring_guide.xml:0
 msgid "LEARNING STUDIO"
-msgstr "Studio học tập"
+msgstr "THIẾT KẾ KHÓA HỌC"
 
 #. module: pb_training
 #. odoo-javascript
@@ -15031,7 +15031,7 @@ msgstr "Câu hỏi này không được cấu hình để tính điểm tự đ�
 #. odoo-python
 #: code:addons/pb_training/models/question_bank.py:0
 msgid "This question participates in conditional logic. Review that logic before replacing its answers."
-msgstr "Câu hỏi này tham gia vào logic có điều kiện. Xem lại logic đó trước khi thay thế câu trả lời của nó."
+msgstr "Câu hỏi này được dùng trong điều kiện hiển thị. Hãy kiểm tra điều kiện trước khi thay thế các câu trả lời."
 
 #. module: pb_training
 #. odoo-python

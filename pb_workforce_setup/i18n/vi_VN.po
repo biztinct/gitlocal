@@ -5084,7 +5084,7 @@ msgstr "Mở lịch nghỉ lễ"
 #. odoo-javascript
 #: code:addons/pb_workforce_setup/static/src/js/preview_panel.js:0
 msgid "Paid grace credits %(hours)s. Actual punch times and lateness are retained."
-msgstr "Tín dụng ân hạn đã thanh toán %(hours)s. Thời gian bấm lỗ thực tế và độ trễ được giữ lại."
+msgstr "Thời gian được phép đi muộn vẫn được tính lương cho %(hours)s. Giờ chấm công thực tế và thời gian đi muộn vẫn được ghi nhận."
 
 #. module: pb_workforce_setup
 #. odoo-javascript

@@ -16962,7 +16962,7 @@ msgstr "Có hiệu lực phải có hiệu lực từ hoặc sau khi có hiệu 
 #. odoo-javascript
 #: code:addons/pb_hr_payroll_formula/static/src/xml/application_source_field.xml:0
 msgid "Employee / contract mapping"
-msgstr "Lập bản đồ nhân viên/hợp đồng"
+msgstr "Liên kết với nhân viên hoặc hợp đồng"
 
 #. module: pb_hr_payroll_formula
 #. odoo-python
@@ -17325,7 +17325,7 @@ msgstr "Lịch sử xem xét bảng lương được giữ lại."
 #. odoo-python
 #: code:addons/pb_hr_payroll_formula/models/hr_payslip_formula.py:0
 msgid "Payroll scheme '%(scheme)s' is %(state)s, so payroll cannot run on it — a scheme has to be Active before a pay run can use it. Open it in the Formula Studio, take it through to Active, then run payroll again."
-msgstr "Lược đồ tính lương '%(scheme)s' là %(state)s, vì vậy tính lương không thể chạy trên nó — một lược đồ phải ở trạng thái Hoạt động trước khi một kỳ lương có thể sử dụng nó. Mở nó trong Formula Studio, chuyển nó sang Active, sau đó chạy lại bảng lương."
+msgstr "Phương án tính lương “%(scheme)s” đang ở trạng thái %(state)s. Chỉ có thể tính lương khi phương án đang hoạt động. Hãy mở phương án trong trình thiết lập công thức, kích hoạt rồi tính lương lại."
 
 #. module: pb_hr_payroll_formula
 #. odoo-python
@@ -17649,7 +17649,7 @@ msgstr "Việc tính toán nhân sự ứng dụng không đầy đủ. Tính to
 #. odoo-python
 #: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
 msgid "The approved exit must belong to this employee and company."
-msgstr "Lối ra được phê duyệt phải thuộc về nhân viên và công ty này."
+msgstr "Hồ sơ nghỉ việc đã duyệt phải thuộc về nhân viên và công ty này."
 
 #. module: pb_hr_payroll_formula
 #. odoo-python
@@ -17817,7 +17817,7 @@ msgstr "Nguồn đã thay đổi. Khôi phục giá trị nguồn hoặc xem l�
 #. odoo-python
 #: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
 msgid "The source order must list each of these once: api, excel, records."
-msgstr "Thứ tự nguồn phải liệt kê từng thứ một một lần: api, excel, record."
+msgstr "Thứ tự nguồn phải có đủ ba mục api, excel, records và mỗi mục chỉ xuất hiện một lần."
 
 #. module: pb_hr_payroll_formula
 #. odoo-python

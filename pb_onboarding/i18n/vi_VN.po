@@ -754,7 +754,7 @@ msgstr "%(who)s đang bao trùm - (các) phần bắt kịp %(n)s đã được 
 #. odoo-python
 #: code:addons/pb_onboarding/models/journey_case_ext.py:0
 msgid "%(who)s is looking after this joiner."
-msgstr "%(who)s đang chăm sóc người thợ mộc này."
+msgstr "%(who)s đang hỗ trợ nhân viên mới này."
 
 #. module: pb_onboarding
 #. odoo-javascript

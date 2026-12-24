@@ -1200,7 +1200,7 @@ msgstr "Được ghi là %s."
 #. odoo-javascript
 #: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
 msgid "Recorded. Their leaving checklist is open, dated the last day of the contract."
-msgstr "Đã ghi lại. Danh sách kiểm tra rời đi của họ được mở, ghi vào ngày cuối cùng của hợp đồng."
+msgstr "Đã ghi nhận. Danh sách việc cần làm khi nghỉ việc đã mở, lấy ngày cuối cùng của hợp đồng làm ngày nghỉ."
 
 #. module: pb_contract_lifecycle
 #. odoo-javascript
@@ -1332,7 +1332,7 @@ msgstr "Hợp đồng đang chạy bây giờ không được chạm vào. Nó k
 #. odoo-javascript
 #: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
 msgid "The contract runs to its date and stops. Their leaving checklist opens."
-msgstr "Hợp đồng có hiệu lực đến ngày của nó và dừng lại. Danh sách kiểm tra rời đi của họ sẽ mở ra."
+msgstr "Hợp đồng kết thúc khi hết hạn. Danh sách việc cần làm khi nghỉ việc sẽ mở."
 
 #. module: pb_contract_lifecycle
 #. odoo-python
@@ -1374,13 +1374,13 @@ msgstr "Tiện ích mở rộng đã bị từ chối, vì vậy lựa chọn qu
 #. odoo-javascript
 #: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
 msgid "The leaving checklist"
-msgstr "Danh sách kiểm tra rời đi"
+msgstr "Danh sách việc cần làm khi nghỉ việc"
 
 #. module: pb_contract_lifecycle
 #. odoo-python
 #: code:addons/pb_contract_lifecycle/models/contract_review.py:0
 msgid "The leaving checklist is open — %s."
-msgstr "Danh sách kiểm tra rời đi đang mở - %s."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở — %s."
 
 #. module: pb_contract_lifecycle
 #. odoo-javascript
@@ -1434,7 +1434,7 @@ msgstr "Các đồng nghiệp của họ được hỏi và nếu mọi việc s
 #. odoo-python
 #: code:addons/pb_contract_lifecycle/models/contract_review.py:0
 msgid "Their leaving checklist opens, dated %s — the clearances, the handover and the exit questionnaire."
-msgstr "Danh sách kiểm tra rời đi của họ mở ra, ghi ngày %s - giấy phép, bàn giao và bảng câu hỏi xuất cảnh."
+msgstr "Danh sách việc cần làm khi nghỉ việc sẽ mở với ngày nghỉ là %s, gồm các mục cần xác nhận, bàn giao và khảo sát khi nghỉ việc."
 
 #. module: pb_contract_lifecycle
 #. odoo-python

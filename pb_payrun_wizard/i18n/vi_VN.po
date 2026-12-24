@@ -1735,7 +1735,7 @@ msgstr "Mở"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "Open Records Desk"
-msgstr "Mở Records Desk"
+msgstr "Mở Bàn hồ sơ"
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -1999,7 +1999,7 @@ msgstr "Đã lưu chuẩn bị #"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payroll_review.xml:0
 msgid "Saved records change through Records Desk approval, effective when approved. Submit the proposal below before completing the period review."
-msgstr "Các bản ghi đã lưu thay đổi thông qua phê duyệt của Records Desk, có hiệu lực khi được phê duyệt. Gửi đề xuất dưới đây trước khi hoàn thành việc xem xét giai đoạn."
+msgstr "Các thay đổi đối với hồ sơ đã lưu cần được duyệt trong Bàn hồ sơ và có hiệu lực khi được duyệt. Hãy gửi đề xuất bên dưới trước khi hoàn tất việc kiểm tra kỳ lương."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -2449,7 +2449,7 @@ msgstr "từ một bảng tính. Tải lên tệp hoặc xem lại dữ liệu �
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "leave"
-msgstr "rời đi"
+msgstr "nghỉ phép"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -2461,7 +2461,7 @@ msgstr "giữ nguyên các bản ghi đã lưu."
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "match. People who have left are unticked by default —\n                                  tick them if you still owe them a payslip."
-msgstr "cuộc thi đấu. Theo mặc định, những người đã rời đi sẽ không được đánh dấu - hãy đánh dấu vào họ nếu bạn vẫn nợ họ phiếu lương."
+msgstr "phù hợp. Theo mặc định, người đã nghỉ việc sẽ không được chọn. Hãy chọn họ nếu bạn vẫn cần cấp phiếu lương cho họ."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
