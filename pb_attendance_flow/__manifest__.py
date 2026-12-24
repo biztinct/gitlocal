@@ -149,7 +149,7 @@ panel says the import was undone, focus stays on the import list, and the
 standing rule line under the list is gone (F7).
 """,
     'post_init_hook': 'post_init_hook',
-    'version': '19.0.1.10.4',
+    'version': '19.0.1.10.3',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

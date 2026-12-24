@@ -40,7 +40,7 @@ WHAT IT NEVER DOES
   overtime from requests, and they do not take late minutes either. The Close
   says so on screen and lists what to put in the file.
 """,
-    'version': '19.0.1.2.2',
+    'version': '19.0.1.2.1',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

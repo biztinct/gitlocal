@@ -19,7 +19,7 @@ Conduct cases: from a concern to a hearing, a decision and the letter.
     have read them, and can reply.
   * Nothing is emailed and nothing is switched on by installing this.
 """,
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.1.0',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

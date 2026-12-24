@@ -3,7 +3,7 @@
     'post_init_hook': 'post_init_hook',
     # 19.0.4.27.3 (TIMESHEETS stages 4 + 5 merged): the overtime desk lesson
     # names its list "Overtime requests", as the screen does (en + vi).
-    'version': '19.0.4.27.4',
+    'version': '19.0.4.27.3',
     'category': 'Human Resources/Attendance',
     'summary': 'Deputy-style shift roster, live attendance, payroll reports, timecards, and visual dashboards',
     'description': """
