@@ -538,3 +538,9 @@ $pbsf-in: ":where(.pbsf-embed--builder) div.pbim";
         }
     }
 }
+
+// Keep example addresses legible and the active field easy to find.
+.pbsf .pbsf-inline--email .pbsf-fields input {
+    &::placeholder { color: var(--pbgs-muted) !important; opacity: 1; }
+    &:focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 1px; }
+}
