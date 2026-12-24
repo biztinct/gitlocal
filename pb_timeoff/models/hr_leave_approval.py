@@ -235,6 +235,9 @@ class HrLeaveApproval(models.Model):
 
         return count(domain) == current and count(domain + [('id', 'not in', added.ids)]) == old
 
+    def _approval_policy_context(self, ctx, safeguards):
+        return dict(ctx, maker_uids=self.create_uid.ids)
+
     def _approval_context(self):
         self.ensure_one()
         employee = self.employee_id.sudo()

@@ -96,17 +96,15 @@ class PbCloseReview(models.Model):
                 "payroll managers — it is what lets the week reach payroll."))
 
     def _pb_check_not_self(self):
-        """No self-review. Resolved by explicit search on the session user
-        (C18.26 — never `env.user.employee_id`, which is company-dependent and
-        would answer False for exactly the multi-company case that matters)."""
-        if self.env.su or self.env.user._is_admin():
-            return
-        me = self.env['hr.employee'].sudo().search(
-            [('user_id', '=', self.env.uid)], limit=1)
-        if not me:
+        """Match the employee on each flag, including multi-company users."""
+        if self.env.su:
             return
         for rec in self:
-            if rec.employee_id.id == me.id:
+            if rec.sudo().employee_id.user_id.id != self.env.uid:
+                continue
+            choice = ('biz.approval.engine' in self.env and self.env['biz.approval.engine']._local_choice(
+                rec.employee_id.company_id, 'flag'))
+            if choice == 'deny' or (not choice and not self.env.user._is_admin()):
                 raise AccessError(_(
                     "You cannot waive a flag on your own attendance — that is "
                     "signing off on your own payslip inputs."))

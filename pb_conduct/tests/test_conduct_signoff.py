@@ -77,6 +77,16 @@ class TestConductSignoff(TransactionCase):
         return rows
 
     # ------------------------------------------------------------ 100: which decisions
+    def test_warning_choice_preserves_existing_cases_and_dismissals(self):
+        if 'pb.approval.matrix' not in self.env:
+            self.skipTest('Requires the approval editor')
+        old = self._decided()
+        self.env['pb.approval.matrix'].sudo().publish_other_decision(
+            self.company.id, 'warning', '', 'allow', 'Test sign-off choice', True)
+        self.assertTrue(old.signoff_required)
+        self.assertFalse(self._decided().signoff_required)
+        self.assertTrue(self._decided('dismissal').signoff_required)
+
     def test_100_which_decisions_need_a_second_sign_off(self):
         """Warnings of every kind and dismissal: yes. No action: no."""
         for outcome in ('verbal', 'written', 'final', 'dismissal'):

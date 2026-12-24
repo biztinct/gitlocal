@@ -20,3 +20,4 @@ from . import test_leavesetup_adapter
 # APPROVAL-LOCK — requests, steps, seats, decisions and events change only
 # through the engine, for every login, under sudo too.
 from . import test_lock
+from . import test_safeguards

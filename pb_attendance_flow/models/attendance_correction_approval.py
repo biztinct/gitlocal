@@ -373,6 +373,18 @@ class HrAttendanceCorrectionApproval(models.Model):
             return mgr
         return self.env['res.users']
 
+    def _approval_policy_slot(self, slot, ctx):
+        if (slot or '').split(':', 1)[0] != MANAGER_OR_HR_SLOT:
+            return self._approval_slot_uids(slot)
+        rules = ctx['approval_rules']
+        blocked = set() if rules['prepared'] else (
+            set(ctx.get('maker_uids') or []) | {ctx.get('submitter_uid')}) - set(rules['exceptions'])
+        if not rules['personal']:
+            blocked.update(ctx.get('subject_uids') or [])
+        company = self._chain_company()
+        mgr = self._fix_manager_can_decide(company, blocked)
+        return mgr.ids or self._hr_approver_users(company, blocked).ids
+
     def _approval_slot_uids(self, slot):
         """`manager_or_hr`: the person's manager when the manager may decide;
         otherwise HR (never the person who sent it in, never the person whose

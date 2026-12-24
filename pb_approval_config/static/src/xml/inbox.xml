@@ -693,8 +693,8 @@
             </button>
             <button data-coach="ai-approve" t-if="mustUseException" class="pbim-btn primary"
                     t-att-disabled="!ticksDone" t-att-title="ticksDone ? undefined : ticksHint"
-                    t-on-click="() => this.openModal('exception')">
-              <t t-out="ic('flag',14)"/> <span>Approve with an exception</span>
+                    t-on-click="() => this.openModal(conflict.kind === 'policy' ? 'policy' : 'exception')">
+              <t t-out="ic('flag',14)"/> <span t-if="conflict.kind === 'policy'">Approve with a reason</span><span t-else="">Approve with an exception</span>
             </button>
             <button t-elif="isStuckOnMe" class="pbim-btn primary" disabled="1"
                     t-att-title="conflict.note">
@@ -771,7 +771,10 @@
             </div>
             <div class="pbam-mf">
               <button class="pbim-btn ghost" t-on-click="() => this.closeModal()">Cancel</button>
-              <button t-if="state.modal === 'exception'" class="pbim-btn primary"
+              <button t-if="state.modal === 'policy'" class="pbim-btn primary"
+                      t-att-disabled="!reasonOk or state.busy"
+                      t-on-click="() => this.decide('approve', false)" t-esc="modalCopy.confirm"/>
+              <button t-elif="state.modal === 'exception'" class="pbim-btn primary"
                       t-att-disabled="!reasonOk or state.busy"
                       t-on-click="() => this.approveWithException()" t-esc="modalCopy.confirm"/>
               <button t-elif="state.modal === 'sendback'" class="pbim-btn primary"

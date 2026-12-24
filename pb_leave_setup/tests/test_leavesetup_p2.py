@@ -438,6 +438,26 @@ class TestLeaveSetupP2(LeaveSetupCase):
             ('company_id', 'in', both.ids)]), bindings)
 
     # ================================================================= 14
+    def test_safeguards_match_the_leave_example_and_keep_old_requests(self):
+        if 'pb.approval.matrix' not in self.env:
+            self.skipTest('Requires the approval editor')
+        self.adopt()
+        kind = self.kind('manager')
+        old = self.request(self.leave(kind))
+        original = old.version_id
+        matrix = self.env['pb.approval.matrix'].sudo().with_company(self.company)
+        matrix.publish_other_decision(self.company.id, 'leave_paths', '', 'flexible',
+                                      'Check self approval on guided paths', True)
+        self.assertEqual(old.version_id, original)
+        self.assertNotEqual(original, self.ready('manager').workflow_id.published_version_id)
+        self.assertEqual(self.example(kind, self.e_selfie)['asked'][0]['names'], [self.selfie.name])
+        leave = self.leave(kind, user=self.selfie, employee=self.e_selfie)
+        request = self.request(leave)
+        self.assertEqual(self.included(request)[:1].seat_ids.acting_user_id, self.selfie)
+        leave.with_user(self.selfie).action_approve()
+        leave.invalidate_recordset()
+        self.assertEqual(leave.state, 'validate', request.block_reason)
+
     def test_14_a_waiting_request_finishes_the_old_way(self):
         kind = self.kind('both')
         before = self.leave(kind)

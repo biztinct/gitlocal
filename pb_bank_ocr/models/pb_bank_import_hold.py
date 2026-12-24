@@ -196,7 +196,7 @@ class PbBankChangeRequestImport(models.Model):
         parts = []
         if counts['waiting']:
             parts.append(_("%s bank changes are waiting for approval. Nothing "
-                           "changes where these people are paid until a second "
+                           "changes where these people are paid until an authorised "
                            "person approves.", counts['waiting']))
         if counts['check']:
             parts.append(_("%s bank changes need HR to look at them first on the "
@@ -216,7 +216,9 @@ class PbBankChangeRequestImport(models.Model):
         for req in Req.search([('pb_import_key', '=', key),
                                ('state', 'in', ('hr_review', 'finance_review'))],
                               order='id'):
-            if user in req._pb_never_decide():
+            if user in req._pb_never_decide() and not (
+                    req._chain_open_request().sudo().version_id.definition or {}
+                    ).get('safeguards', {}).get('approval_rules'):
                 mine += 1
                 continue
             request = req._chain_open_request()

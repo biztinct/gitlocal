@@ -157,6 +157,7 @@ class AccessStudio(models.AbstractModel):
                 'allowed': self.can_manage() or r in owners.role_ids, 'revision': r.studio_policy_revision} for r in roles],
             'requests': [{'id': r.id, 'name': r.name, 'kind': r.kind, 'state': r.state,
                 'reason': r.reason, 'requester': r.requested_by.name, 'mine': r.requested_by.id == self.env.uid,
+                'restricted': self._studio_restricted(r),
                 'impact': r.impact, 'decision': r.decision_reason or '', 'decider': r.decided_by.name or ''} for r in requests],
             'history': [{'id': e.id, 'name': e.name, 'actor': e.actor_id.name, 'reason': e.reason,
                 'date': fields.Datetime.to_string(e.create_date), 'details': e.details} for e in history],
@@ -307,11 +308,14 @@ class AccessStudio(models.AbstractModel):
             raise UserError(_('A referenced role changed after submission. Review and submit the latest version.'))
 
     def _studio_queue(self, workspace, kind, name, payload, impact, reason):
+        choice = self.env['biz.approval.engine']._local_choice(self.env.company, 'access_' + kind)
+        if choice:
+            payload = dict(payload, approval_choice=choice)
         request = self._studio_store('pb.access.studio.request').create({
             'workspace': workspace, 'company_id': self.env.company.id, 'kind': kind, 'name': name,
             'payload': payload, 'impact': impact, 'reason': reason, 'requested_by': self.env.uid})
         self._studio_event(workspace, _('Submitted: %s', name), reason, {'request_id': request.id, 'impact': impact})
-        return {'id': request.id, 'message': _('Submitted for an independent access owner to review.')}
+        return {'id': request.id, 'message': _('Submitted for an access owner to review.')}
 
     @api.model
     def studio_submit_profile(self, workspace, values, reason):
@@ -490,6 +494,23 @@ class AccessStudio(models.AbstractModel):
              'note': _('Existing application permissions and company rules remain the upper limit.')}, reason)
 
     @api.model
+    def _studio_restricted(self, request):
+        data = request.payload
+        choice = data.get('approval_choice')
+        uid = self.env.uid
+        if request.requested_by.id == uid and choice not in ('balanced', 'flexible'):
+            return True
+        if choice not in ('strict', 'balanced'):
+            return False
+        if request.kind == 'profile':
+            return bool(data.get('id') and self.env['pb.access.membership'].sudo().search_count(
+                [('profile_id', '=', data['id']), ('active', '=', True), ('user_id', '=', uid)]))
+        if request.kind == 'policy':
+            return bool(self.env['pb.role.assignment'].sudo().search_count(
+                [('profile_id', '=', data['role_id']), ('active', '=', True), ('user_id', '=', uid)]))
+        return uid in data.get('users', []) or uid == data.get('user_id')
+
+    @api.model
     def studio_decide(self, workspace, request_id, approve, reason):
         reason = self._studio_reason(reason)
         request = self._studio_record('pb.access.studio.request', request_id, workspace)
@@ -497,7 +518,7 @@ class AccessStudio(models.AbstractModel):
         request.invalidate_recordset()
         if request.state != 'pending':
             raise UserError(_('This request has already been decided.'))
-        if request.requested_by.id == self.env.uid:
+        if self._studio_restricted(request):
             raise AccessError(_('A different access owner must decide your request.'))
         payload = request.payload
         if approve:

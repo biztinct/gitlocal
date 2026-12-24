@@ -209,7 +209,48 @@
             <button class="pbim-btn ghost pbim-btn-sm" t-on-click="() => this.reviewSetup()">Show me</button>
           </div>
 
+          <details class="pbim-panel pbam-options pbam-other" t-if="data.other_decisions.length">
+            <summary>Other safeguards · Leave paths, access, conduct and individual actions</summary>
+            <p>These decisions have their own screens. Only people with the right access can act. Changes apply to new requests and future actions in this company.</p>
+            <p t-if="!data.can_publish_other">A company administrator with permission to publish can change these settings.</p>
+            <p>Strict requires another person. Balanced allows requests you send for other people. Flexible also allows decisions about yourself.</p>
+            <section t-foreach="data.other_decisions" t-as="row" t-key="row.key">
+              <label class="pbam-question"><span t-esc="row.name"/>
+                <select class="pbam-input" t-att-disabled="!data.can_publish_other or state.specialBusy"
+                      t-on-change="ev => {row.value = ev.target.value; row.confirmed = false; row.reason = '';}">
+                  <option t-if="!row.saved" value="" t-att-selected="!row.value" disabled="1">
+                    <t t-if="row.key === 'leave_paths'">Use existing leave rules</t>
+                    <t t-elif="row.route">Different access owner</t>
+                    <t t-else="">No · current rules</t>
+                  </option>
+                  <t t-if="row.route">
+                    <option value="strict" t-att-selected="row.value === 'strict'">Strict</option>
+                    <option value="balanced" t-att-selected="row.value === 'balanced'">Balanced</option>
+                    <option value="flexible" t-att-selected="row.value === 'flexible'">Flexible</option>
+                  </t>
+                  <t t-else="">
+                    <option value="deny" t-att-selected="row.value === 'deny'">No</option>
+                    <option value="allow" t-att-selected="row.value === 'allow'">Yes</option>
+                  </t>
+                </select>
+              </label>
+              <div t-if="row.value !== row.saved" class="pbam-options">
+                <p t-if="row.value === 'flexible' or row.value === 'allow'" class="pbim-note pbam-note-amber">One person could complete this without anyone else checking it.</p>
+                <input class="pbam-input" placeholder="Why are you changing this?" t-model="row.reason"/>
+                <label><input type="checkbox" t-model="row.confirmed"/> I have checked this change for <strong t-esc="data.company_name"/>.</label>
+                <div class="pbam-hbar">
+                  <button class="pbim-btn ghost" t-on-click="() => {row.value = row.saved;}">Cancel</button>
+                  <button class="pbim-btn primary" t-att-disabled="!row.confirmed or !row.reason.trim() or state.specialBusy"
+                        t-on-click="() => this.publishOther(row)">Publish safeguard</button>
+                </div>
+              </div>
+            </section>
+          </details>
           <div class="pbam-filters" data-coach="am-filters">
+            <select aria-label="Filter safeguards" class="pbam-input pbam-sg-filter" t-model="state.safeguard">
+              <option value="">All safeguards</option>
+              <option t-foreach="safeguardLabels" t-as="label" t-key="label" t-att-value="label" t-esc="label"/>
+            </select>
             <label class="pbam-search">
               <t t-out="ic('search',15)"/>
               <input type="search" placeholder="Search processes, people or routes"
@@ -259,6 +300,7 @@
                 <thead>
                   <tr>
                     <th class="pbam-col-name">Process and the route it follows</th>
+                    <th>Safeguards</th>
                     <th>Applies to</th>
                     <th>Status</th>
                     <th>Version</th>
@@ -268,7 +310,7 @@
                 <tbody>
                   <t t-foreach="visibleAreas" t-as="ar" t-key="ar.key">
                     <tr class="pbam-area">
-                      <td colspan="5">
+                      <td colspan="6">
                         <span><t t-out="ic(ar.icon,14)"/> <span t-esc="ar.name"/>
                           <span class="pbam-area-n" t-esc="ar.rows.length"/>
                         </span>
@@ -304,6 +346,7 @@
                           </button>
                         </div>
                       </td>
+                      <td><span class="pbim-badge pbam-info" t-if="rw.safeguard" t-esc="rw.safeguard"/></td>
                       <td>
                         <div class="pbam-applies">
                           <span t-esc="rw.applies"/>
@@ -331,7 +374,7 @@
           </div>
 
           <p class="pbim-note pbam-foot" data-coach="am-foot">
-            A row is <b>In use</b> only when its route is published <i>and</i> the feature behind it is wired up, so nothing here pretends to be protecting something it is not. Any process may be set to <b>No approval needed</b>; the row says so out loud and every use is still recorded. Suggestions such as "2 people" are advice you confirm when you publish, never a lock.
+            A row is <b>In use</b> only when its route is published <i>and</i> the feature behind it is wired up, so nothing here pretends to be protecting something it is not. To turn off approval for bank details, open the bank route and review the warning before you publish. Suggestions such as "2 people" are advice you confirm when you publish, never a lock.
           </p>
         </t>
 

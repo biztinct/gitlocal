@@ -500,7 +500,8 @@ class PbTimeoffRecords(models.AbstractModel):
         elif not mine:
             out['remove'] = _('%(name)s has no days of %(kind)s to take away.', name=emp.name, kind=lt.name)
         user_emp = self.env.user.employee_ids.filtered(lambda e: e.id == emp.id)
-        if user_emp and not self.env.user.has_group('base.group_system'):
+        choice = user_emp and self.env['biz.approval.engine']._local_choice(emp.company_id, 'balance')
+        if user_emp and (choice == 'deny' or (not choice and not self.env.user.has_group('base.group_system'))):
             own = _('You cannot change your own balance. Ask another time off officer.')
             out['add'] = out['add'] or own
             out['remove'] = out['remove'] or own

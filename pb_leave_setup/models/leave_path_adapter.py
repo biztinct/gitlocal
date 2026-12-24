@@ -37,11 +37,31 @@ class HrLeaveApprovalPaths(models.Model):
             employee=self.employee_id.sudo(),
             on_date=self.request_date_from or fields.Date.context_today(self))
 
-    def _lp_conflict_uids(self):
+    def _approval_policy_context(self, ctx, safeguards):
+        ctx = dict(ctx, maker_uids=self.create_uid.ids)
+        if (ctx.get('kind_key') or '').startswith(KIND_PREFIX):
+            path = self._lp_effective_path()
+            if path:
+                ctx['facts'].update(self._lp_facts(path, rules=safeguards['approval_rules']))
+        return ctx
+
+    def _approval_policy_slot(self, slot, ctx):
+        return self._approval_slot_uids(slot, rules=ctx['approval_rules'])
+
+    def _lp_conflict_uids(self, rules=None):
         """The people who may not decide this leave: who entered it and the
         person it is for (`maker_uids` ∪ `subject_uids`)."""
         self.ensure_one()
-        uids = {self.create_uid.id, self.employee_id.sudo().user_id.id}
+        # Leave set-up previews a new, unsaved employee request. Use the
+        # path's published version, just as we do for an actual submission.
+        if rules is None and not self.id:
+            version = self._lp_effective_path().sudo().workflow_id.published_version_id
+            rules = (version.definition or {}).get('safeguards', {}).get('approval_rules')
+        uids = set()
+        if not rules or not rules['personal']:
+            uids.add(self.employee_id.sudo().user_id.id)
+        if not rules or (not rules['prepared'] and self.create_uid.id not in rules['exceptions']):
+            uids.add(self.create_uid.id)
         uids.discard(False)
         return uids
 
@@ -59,7 +79,7 @@ class HrLeaveApprovalPaths(models.Model):
             return self.employee_id.sudo().department_id.manager_id.user_id
         return Users
 
-    def _lp_step_status(self, path, company=None):
+    def _lp_step_status(self, path, company=None, rules=None):
         """Per relative step of the path: `{step id: 'ok'|'missing'|
         'duplicate'}`.
 
@@ -70,7 +90,7 @@ class HrLeaveApprovalPaths(models.Model):
         """
         self.ensure_one()
         company = company or self._lp_company()
-        blocked = self._lp_conflict_uids()
+        blocked = self._lp_conflict_uids(rules)
         seen, out = set(), {}
         for step in path.sudo().step_ids.sorted(lambda s: (s.sequence, s.id)):
             if step.kind in RELATIVE_KINDS:
@@ -91,13 +111,13 @@ class HrLeaveApprovalPaths(models.Model):
                     '%s:%d' % (step.kind, step.id)))
         return out
 
-    def _lp_facts(self, path, company=None):
+    def _lp_facts(self, path, company=None, rules=None):
         """The five facts a path's route is conditioned on (DESIGN §3)."""
         self.ensure_one()
         company = company or self._lp_company()
         path = path.sudo()
         steps = path.step_ids
-        status = self._lp_step_status(path, company)
+        status = self._lp_step_status(path, company, rules)
         by_kind = {step.kind: status.get(step.id) for step in steps
                    if step.kind in RELATIVE_KINDS}
         # a step that only tells has nobody to stand in for: HR is added for
@@ -194,15 +214,16 @@ class HrLeaveApprovalPaths(models.Model):
             # LEAVEPICK — any one of several named people: everyone who can
             # approve, without the person asking (so the others decide)
             company = self._lp_company()
-            blocked = self._lp_conflict_uids()
+            blocked = self._lp_conflict_uids(kwargs.get('rules'))
             return group.user_ids.sudo().filtered(
                 lambda u: u.active and u.id not in blocked
                 and u._can_hold_approval_seat(company)).sorted('id').ids
         step = self._lp_person_step(slot)
         if not step:
+            kwargs.pop('rules', None)
             return super()._approval_slot_uids(slot, *args, **kwargs)
         company = self._lp_company()
-        blocked = self._lp_conflict_uids()
+        blocked = self._lp_conflict_uids(kwargs.get('rules'))
 
         def usable(user):
             return bool(user and user.active and user.id not in blocked

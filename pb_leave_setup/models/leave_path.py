@@ -388,11 +388,15 @@ class PbLeavePath(models.Model):
         self.ensure_one()
         workflow = self.company_id._lp_legacy_workflow()
         version = workflow.published_version_id if workflow else None
-        if version:
-            return D.normalise(version.definition)['safeguards']
-        return route(
+        sg = D.normalise(version.definition)['safeguards'] if version else route(
             escalate_days=self.env['hr.leave']._approval_escalate_days(),
             escalate_role='hr_lead')['safeguards']
+        choice = self.env['biz.approval.engine']._local_choice(self.company_id, 'leave_paths')
+        if choice in ('strict', 'balanced', 'flexible'):
+            sg.update(independent=choice != 'flexible', repeated='different',
+                      approval_rules={'prepared': choice != 'strict', 'personal': choice == 'flexible',
+                                      'reason': False, 'notify': 0, 'exceptions': []})
+        return sg
 
     def _lp_definition(self):
         """The route this path runs (DESIGN §3): its steps, then the tail.

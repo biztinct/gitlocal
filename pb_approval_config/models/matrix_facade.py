@@ -54,6 +54,26 @@ def _clip(text, size=MAX_TEXT):
     return (text or '')[:size]
 
 
+def _policy_label(definition, key):
+    d = D.normalise(definition)
+    sg = d['safeguards']
+    rules = sg.get('approval_rules')
+    if not rules and key == 'records_bank':
+        return _('Second person')
+    if not any(s['kind'] not in ('fast', 'notify') for s in d['steps']):
+        return _('None')
+    if not rules:
+        if sg.get('self_exception', {}).get('enabled') or sg['repeated'] != 'different':
+            return _('Custom')
+        if not sg['independent'] and key in ('remote_work', 'correction', 'leave', 'job_change'):
+            return _('Custom')
+        return _('Strict') if sg['independent'] else _('Flexible')
+    if (rules['exceptions'] or rules['reason'] or rules['notify'] or sg['repeated'] != 'different'
+            or (rules['personal'] and not rules['prepared'])):
+        return _('Custom')
+    return _('Flexible') if rules['personal'] else (_('Balanced') if rules['prepared'] else _('Strict'))
+
+
 def _preset_rows():
     """The routes somebody can start from instead of a blank page.
 
@@ -322,6 +342,8 @@ class PbApprovalMatrix(models.AbstractModel):
             'company_id': company.id,
             'company_name': company.name,
             'can_publish': self._can_publish(),
+            'other_decisions': self._other_decisions(company),
+            'can_publish_other': self._can_publish_other(),
             'areas': [a for a in areas if a['rows']],
             'attention': {'count': len(attention),
                           'rows': [r['process_key'] for r in attention]},
@@ -379,6 +401,10 @@ class PbApprovalMatrix(models.AbstractModel):
         fast = bool(version and any(
             s['kind'] == 'fast' for s in D.normalise(
                 version.definition)['steps']))
+        if fast and process.key == 'records_bank' and not (
+                version.definition.get('safeguards') or {}).get('approval_rules'):
+            fast = False
+            route = [_('A second person is still required. Add an approval step.')]
         # WHETHER "SWITCH APPROVAL OFF FOR ALL OF THESE" CAN TAKE THIS ROW.
         # Empty means yes; anything else is the reason it is left alone, which
         # the review drawer says in words rather than hiding the row.
@@ -399,6 +425,7 @@ class PbApprovalMatrix(models.AbstractModel):
             'status': status,
             'covered_by': process.covered_by_name or '',
             'route_labels': route,
+            'safeguard': _policy_label(version.definition, process.key) if version else '',
             'applies': applies,
             'sub': sub,
             'version': (_('v%s', version.revision) if published
@@ -413,7 +440,71 @@ class PbApprovalMatrix(models.AbstractModel):
         }
         if process.key == 'leave':
             row.update(self._leave_set_up_row(company))
+            if (row.get('leave_set_up') or {}).get('managed'):
+                choice = self._engine()._local_choice(company, 'leave_paths')
+                row['safeguard'] = choice.title() if choice else _('Leave paths')
         return row
+
+    def _can_publish_other(self):
+        # These switches span modules. Require both approval publishing
+        # and access management, as held by the tenant administrator.
+        return self._can_publish() and (self._bulk_editor() or (
+            'pb.access' in self.env and self.env['pb.access'].can_manage()))
+
+    def _other_decisions(self, company):
+        """Local approval doors that have no workflow editor of their own."""
+        routes = [
+            ('access_profile', 'pb.access.studio.request', _('Access Studio · change a profile')),
+            ('access_assign', 'pb.access.studio.request', _('Access Studio · assign a profile')),
+            ('access_extra', 'pb.access.studio.request', _('Access Studio · temporary access')),
+            ('access_policy', 'pb.access.studio.request', _('Access Studio · change a role policy')),
+        ]
+        if self._leave_on_paths(company):
+            routes.append(('leave_paths', 'pb.leave.path', _('Leave · all guided approval paths')))
+        actions = [
+            ('warning', 'pb.conduct.case', _('Issue a verbal, written or final warning without a second sign-off')),
+            ('dismissal', 'pb.conduct.case', _('Issue a dismissal without a second sign-off')),
+            ('balance', 'pb.timeoff', _('Adjust your own leave balance')),
+            ('time', 'pb.time.late', _('Decide your own late minutes and suggested overtime')),
+            ('flag', 'pb.close.review', _('Waive a flag on your own attendance')),
+            ('own_pay', 'pb.money.approval.mixin', _('Hold, release or mark your own salary as paid')),
+        ]
+        rows = []
+        choices = self._engine()._local_choices(company, [r[0] for r in routes + actions])
+        for key, model, name in routes + actions:
+            if model not in self.env:
+                continue
+            value = choices.get(key, '')
+            rows.append({'key': key, 'name': name, 'value': value, 'saved': value,
+                         'route': (key, model, name) in routes})
+        return rows
+
+    @api.model
+    def publish_other_decision(self, company_id, key, previous, value, reason, confirmed):
+        self._require_config()
+        self._engine()._require_publish()
+        company = self._company(company_id)
+        if not self._can_publish_other():
+            raise AccessError(_('Ask an administrator who can manage access and publish approval rules.'))
+        if confirmed is not True or not isinstance(reason, str) or not _clip(reason).strip():
+            raise UserError(_('Confirm the change and say why you need it.'))
+        self.env.cr.execute('SELECT id FROM res_company WHERE id = %s FOR UPDATE', [company.id])
+        row = next((r for r in self._other_decisions(company) if r['key'] == key), None)
+        if not row or row['saved'] != previous or previous == value:
+            raise UserError(_('Refresh the page and check the current setting.'))
+        permitted = ('strict', 'balanced', 'flexible') if row['route'] else ('deny', 'allow')
+        if value not in permitted:
+            raise UserError(_('Choose one of the options shown.'))
+        self.env['ir.config_parameter'].sudo().set_param(
+            'pb.approval.choice.%d.%s' % (company.id, key), value)
+        if key == 'leave_paths':
+            self.env['pb.leave.path'].sudo().search([
+                ('company_id', '=', company.id), ('workflow_id', '!=', False)])._lp_publish()
+        self.env['biz.approval.event']._log(
+            'published', _('%(name)s changed to %(value)s.', name=row['name'], value=value),
+            company=company, payload={'key': key, 'previous': previous, 'value': value,
+                                      'reason': _clip(reason)})
+        return True
 
     def _gap_count(self, version):
         """How many places this published route cannot find a person for."""
@@ -442,6 +533,9 @@ class PbApprovalMatrix(models.AbstractModel):
                       None)
         if not preset:
             raise UserError(_("That starting point is no longer offered."))
+        # New routes start strict. Leave every existing version untouched.
+        preset['definition']['safeguards']['approval_rules'] = {
+            'prepared': False, 'personal': False, 'reason': False, 'notify': 0, 'exceptions': []}
         workflow = self.env['biz.approval.workflow'].create({
             'name': _clip(name) or '%s — %s' % (process.name, preset['title']),
             'company_id': company.id,
@@ -515,6 +609,9 @@ class PbApprovalMatrix(models.AbstractModel):
             'country_options': self._work_countries(workflow.company_id),
             'country_people': self._country_people(draft.definition, workflow.company_id),
             'example_defaults': self._example_defaults(workflow),
+            'policy_people': self._policy_people(workflow, draft),
+            'personal_applicable': process.key not in (
+                'journal', 'bankfile', 'tenant', 'support', 'setup', 'settings', 'statutory'),
             # INBOX-BULK-BANK (R13 screen twin) — "Can be approved several
             # at once" for this kind, as a switch on the Safeguards step
             'bulk': self._bulk_payload(process),
@@ -752,6 +849,15 @@ class PbApprovalMatrix(models.AbstractModel):
         return self.env['res.users'].sudo().search_read(
             [('id', 'in', list(ids)), ('company_ids', 'in', company.id)], ['name'])
 
+    def _policy_people(self, workflow, draft):
+        named = R.definition_user_ids(draft.definition) | {self.env.uid}
+        domain = [('company_ids', 'in', workflow.company_id.ids), ('share', '=', False),
+                  ('active', '=', True), ('login', 'not in', list(R.recovery_logins(self.env)))]
+        Users = self.env['res.users'].sudo()
+        users = Users.search(domain + [('id', 'in', list(named))]) | Users.search(
+            domain, order='name', limit=100)
+        return [{'id': u.id, 'name': u.name} for u in users.sorted('name')]
+
     def _example_defaults(self, workflow):
         """Facts to start "Try an example" with, so it says something at once."""
         return {
@@ -841,6 +947,16 @@ class PbApprovalMatrix(models.AbstractModel):
         ctx['manager_uids'] = employee.parent_id.user_id.ids
         ctx['skip_manager_uids'] = employee.parent_id.parent_id.user_id.ids
         ctx['subject_uids'] = employee.user_id.ids
+        # Keep this example independent of the login editing the workflow.
+        if 'example_sender' in ctx:
+            sender = int(ctx.get('example_sender') or 0)
+            ctx['submitter_uid'] = sender
+            ctx['maker_uids'] = [sender] if sender else []
+        if ctx.get('example_subject'):
+            ctx['subject_uids'] = [int(ctx['example_subject'])]
+        if workflow.process_id.key == 'records_bank' and not (
+                version.definition.get('safeguards') or {}).get('approval_rules'):
+            ctx['legacy_bank'] = True
         if any(step['who'].get('mode') == 'country' for step in steps):
             ctx['facts'].update(approval_work_country={'value': code},
                                 approval_country_employee={'value': employee.id or False})
@@ -881,6 +997,9 @@ class PbApprovalMatrix(models.AbstractModel):
 
     def _example_employee(self, company, ctx):
         Employee = self.env['hr.employee'].sudo()
+        if ctx.get('example_subject'):
+            return Employee.search(self._example_domain(company, ctx) +
+                                   [('user_id', '=', int(ctx['example_subject']))], limit=1)
         if not ctx.get('employee_id'):
             return Employee
         found = Employee.search(self._example_domain(company, ctx) +
@@ -1092,6 +1211,11 @@ class PbApprovalMatrix(models.AbstractModel):
         old = {s['title']: s for s in D.decision_steps(before or {})}
         new = {s['title']: s for s in D.decision_steps(after or {})}
         rows = []
+        old_sg = D.normalise(before or {})['safeguards']
+        new_sg = D.normalise(after or {})['safeguards']
+        if any(old_sg.get(k) != new_sg.get(k) for k in ('approval_rules', 'repeated')):
+            rows.append({'kind': 'changed', 'title': _('Safeguards'),
+                         'text': _('New requests will use %s.', _policy_label(after, ''))})
         for title, step in new.items():
             who = D.who_label(step.get('who'), roles, names, groupings)
             if title not in old:
@@ -1872,6 +1996,7 @@ class PbApprovalMatrix(models.AbstractModel):
                 'name': user.name,
                 'title': user.job_title or user.login,
                 'avatar': '/web/image/res.users/%s/avatar_128' % user.id,
+                'internal': not user.share,
                 'eligible': allowed,
                 'needs_permission': '' if allowed else _(
                     "Can be named, but cannot open this kind of request yet. "

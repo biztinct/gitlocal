@@ -206,10 +206,14 @@ class PbConductCase(models.Model):
                 raise UserError(_('The warning must stay valid after the day it was decided.'))
         else:
             valid_until = False
+        signoff = outcome in SIGNOFF_OUTCOMES
+        if signoff and 'biz.approval.engine' in self.env:
+            key = 'dismissal' if outcome == 'dismissal' else 'warning'
+            signoff = self.env['biz.approval.engine']._local_choice(self.company_id, key) != 'allow'
         self.write({'state': 'letter', 'outcome': outcome,
                     'decision_summary': summary.strip(), 'decided_on': decided_on,
                     'decided_by': self.env.uid, 'valid_until': valid_until,
-                    'signoff_required': outcome in SIGNOFF_OUTCOMES,
+                    'signoff_required': signoff,
                     **self._signoff_blank()})
         self._log(_('Decided: %s.', self._outcome_label()))
         self.env['pb.conduct.letter'].prepare(self, outcome)

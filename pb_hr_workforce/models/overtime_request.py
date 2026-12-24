@@ -141,11 +141,11 @@ class OvertimeRequest(models.Model):
                     ', '.join(sorted(forged))))
         return super().write(vals)
 
-    def _ot_can_decide(self):
+    def _ot_can_decide(self, allow_personal=False):
         """May the current user approve/refuse THIS submitted request?
 
         The attendance officer/manager tier or the employee's own line manager —
-        and never the employee themself (self-approval feeds their own payslip).
+        with personal requests excluded unless the approved version permits them.
         Facades (desk/grid/team) gate themselves and act as the real user, so a
         raw call_kw hits exactly this same wall.
         """
@@ -157,7 +157,7 @@ class OvertimeRequest(models.Model):
         # "who is this user to this record" must answer False, not explode with
         # an AccessError, for someone with no OT access at all
         rec = self.sudo()
-        if rec.employee_id.user_id and rec.employee_id.user_id == u:
+        if not allow_personal and rec.employee_id.user_id and rec.employee_id.user_id == u:
             return False
         if rec.manager_id and rec.manager_id.user_id == u:
             return True

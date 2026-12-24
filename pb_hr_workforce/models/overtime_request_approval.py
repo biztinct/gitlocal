@@ -137,6 +137,9 @@ class OvertimeRequestApproval(models.Model):
             defaults[key] = {'value': bool(applies), 'unit': ''}
         return defaults
 
+    def _approval_policy_context(self, ctx, safeguards):
+        return dict(ctx, maker_uids=self.create_uid.ids)
+
     def _approval_context(self):
         self.ensure_one()
         employee = self.employee_id.sudo()
@@ -316,8 +319,11 @@ class OvertimeRequestApproval(models.Model):
         self.ensure_one()
         if self.state == 'approved':
             return True
+        rules = (request.sudo().version_id.definition or {}).get('safeguards', {}).get('approval_rules')
+        allow_personal = bool(rules and rules['personal'] and request.state == 'approved'
+                              and request == self.sudo().approval_request_id)
         if not (self.env.su or self.env.user._is_admin()
-                or self._ot_can_decide()):
+                or self._ot_can_decide(allow_personal=allow_personal)):
             raise UserError(_(
                 "This overtime is approved, but %s is not allowed to record "
                 "overtime. Ask somebody who looks after approvals to move "
@@ -391,6 +397,8 @@ class OvertimeRequestApproval(models.Model):
             step = request.step_ids.filtered(
                 lambda s: s.status == 'active').sorted('sequence')[:1]
             if not step:
+                if (request.sudo().version_id.definition or {}).get('safeguards', {}).get('approval_rules'):
+                    raise UserError(_('This approval needs an eligible approver. Open Approvals to check it.'))
                 continue
             self.env['biz.approval.engine'].decide(
                 request.id, step.key, 'approve')
@@ -414,6 +422,8 @@ class OvertimeRequestApproval(models.Model):
             step = request.step_ids.filtered(
                 lambda s: s.status == 'active').sorted('sequence')[:1]
             if not step:
+                if (request.sudo().version_id.definition or {}).get('safeguards', {}).get('approval_rules'):
+                    raise UserError(_('This approval needs an eligible approver. Open Approvals to check it.'))
                 continue
             self.env['biz.approval.engine'].decide(
                 request.id, step.key, 'reject', _("Refused"))

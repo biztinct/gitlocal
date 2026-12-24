@@ -486,7 +486,8 @@ def validate(definition, capabilities=None, env=None, role_info=None):
 
     # ------------------------------------------------------------- warnings
     sg = d['safeguards']
-    if sg.get('repeated') not in REPEATED_MODES:
+    if sg.get('repeated') not in REPEATED_MODES and not (
+            sg.get('approval_rules') and sg.get('repeated') == 'allow'):
         _err(errors, 'bad_repeated', 'The rule for the same person at two '
                                      'steps could not be read.')
     if (sg.get('due') or {}).get('kind') not in DUE_KINDS:
@@ -510,7 +511,20 @@ def validate(definition, capabilities=None, env=None, role_info=None):
               'Only one person signs this off. Two people are safer when '
               'money or pay is involved.')
 
-    if not sg.get('independent'):
+    rules = sg.get('approval_rules')
+    if isinstance(rules, dict) and not fast:
+        if rules.get('prepared'):
+            _warn(warnings, 'prepared_allowed',
+                  'An authorised approver can approve a request they prepared or sent.')
+        if rules.get('personal'):
+            _warn(warnings, 'personal_allowed',
+                  'An authorised approver can approve a request about themselves.')
+        if rules.get('exceptions'):
+            _warn(warnings, 'named_allowed',
+                  'Selected approvers can approve requests they prepared if they give a reason.')
+        if sg.get('repeated') != 'different' and len(dsteps) > 1:
+            _warn(warnings, 'repeat_allowed', 'One person can approve at more than one level.')
+    elif not rules and not sg.get('independent'):
         _warn(warnings, 'independence_off',
               'The independence rule is off: the same person may prepare and '
               'approve.')

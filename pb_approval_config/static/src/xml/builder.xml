@@ -42,7 +42,7 @@
             <t t-out="ic('back',16)"/>
           </button>
           <h1 class="pbam-bname" contenteditable="true" spellcheck="false"
-              t-on-blur="renameWorkflow" t-esc="workflow.name"/>
+              t-on-blur="renameWorkflow" t-esc="displayName"/>
           <span t-if="state.published" class="pbim-badge pbam-ok">Published v<t t-esc="state.published.revision"/></span>
           <span t-else="" class="pbim-badge pbam-muted">Editing draft v<t t-esc="state.data.draft.revision"/></span>
           <span t-if="state.data.published and !state.published" class="pbim-badge pbam-blue">
@@ -70,7 +70,7 @@
                 </li>
               </ol>
               <t t-set="rules" t-value="route.definition.safeguards"/>
-              <div t-if="rules.independent">The sender cannot approve their own request.</div>
+              <div t-esc="policyWords(rules)"/>
               <div t-if="rules.repeated === 'different'">Each step needs a different person.</div>
               <div t-if="rules.due.kind === 'working_days'">Due after <t t-esc="rules.due.days"/> working days</div>
               <div t-if="rules.late.remind_days">Reminder after <t t-esc="rules.late.remind_days"/> <t t-if="rules.late.remind_days === 1">day</t><t t-else="">days</t></div>
@@ -364,49 +364,78 @@
         </div>
 
         <!-- ======================================= 3 · safeguards -->
-        <div t-elif="state.step === 3" class="pbam-bgrid">
+        <div t-elif="state.step === 3" class="pbam-bgrid pbam-policy-page">
           <div class="pbam-bcol">
             <div class="pbam-sggrid">
 
-              <div class="pbam-sg">
-                <h3><t t-out="ic('shieldCheck',18)"/> <span>Who may not decide?</span></h3>
-                <div class="pbam-opt">
-                  <label class="pbam-radio" t-att-class="{ 'is-on': safeguards.independent }"
-                         t-on-click="() => this.setIndependent(true)">
-                    <i/>
-                    <span>
-                      <span class="pbam-mt">Somebody independent must decide</span>
-                      <span class="pbam-ms">Whoever prepared or sent it in never decides their own. Recommended.</span>
-                    </span>
+              <section class="pbam-sg pbam-policy">
+                <h3><t t-out="ic('shieldCheck',18)"/> Who can approve a request?
+                  <span t-if="!noCheck and preset === 'custom'" class="pbim-badge pbam-blue">Custom</span>
+                </h3>
+                <p t-if="noCheck and bankRoute and !safeguards.approval_rules" class="pbim-note pbam-note-amber">Bank details still need a second person. In People, add a step or explicitly choose No approval needed and review the warning before publishing.</p>
+                <p t-elif="noCheck" class="pbim-sub">No approval step. Add one in People to choose who can approve.</p>
+                <t t-else="">
+                  <p class="pbim-sub">Only people chosen in People can approve.<t t-if="state.data.personal_applicable"> If both questions apply, both answers must be Yes.</t></p>
+                  <div t-if="!safeguards.approval_rules and bankRoute" class="pbim-note pbam-note-amber">
+                    A second person is still required. Choose a preset and publish it to change the rule for new requests.
+                  </div>
+                  <div class="pbam-presets">
+                    <button t-foreach="presets" t-as="opt" t-key="opt.key" type="button"
+                          t-att-aria-pressed="preset === opt.key ? 'true' : 'false'"
+                          t-att-disabled="state.saving" t-on-click="() => this.usePreset(opt.key)">
+                      <strong t-esc="opt.name"/><span t-esc="opt.text"/>
+                    </button>
+                  </div>
+                  <div t-foreach="questions" t-as="q" t-key="q.key" class="pbam-question">
+                    <span t-esc="q.text"/>
+                    <div role="group" t-att-aria-label="q.text">
+                      <button t-foreach="[false,true]" t-as="answer" t-key="answer_index" type="button"
+                          t-att-aria-pressed="policy[q.key] === answer ? 'true' : 'false'"
+                          t-att-disabled="state.saving" t-on-click="() => this.changePolicy({[q.key]: answer})">
+                        <t t-if="answer">Yes</t><t t-else="">No</t>
+                      </button>
+                    </div>
+                  </div>
+                  <label class="pbam-field">Can the same person approve at more than one level?
+                    <select class="pbam-input" t-att-disabled="state.saving"
+                            t-on-change="ev => this.changePolicy({}, ev.target.value)">
+                      <option value="different" t-att-selected="safeguards.repeated === 'different'">No, use a backup</option>
+                      <option value="allow" t-att-selected="safeguards.repeated === 'allow'">Yes</option>
+                      <option value="reason" t-att-selected="safeguards.repeated === 'reason'">Yes, with a reason each time they approve again</option>
+                    </select>
                   </label>
-                  <label class="pbam-radio" t-att-class="{ 'is-on': !safeguards.independent }"
-                         t-on-click="() => this.setIndependent(false)">
-                    <i/>
-                    <span>
-                      <span class="pbam-mt">No independence rule</span>
-                      <span class="pbam-ms">Anybody named may decide, even their own work. Not recommended where money is involved.</span>
-                    </span>
-                  </label>
-                </div>
-                <div class="pbam-hbar">
-                  <label class="pbam-switch"
-                         t-att-class="{ 'is-on': safeguards.self_exception.enabled }"
-                         t-on-click="() => this.toggleSelfException()">
-                    <i/><span>Allow named exceptions to that rule</span>
-                  </label>
-                </div>
-                <div t-if="safeguards.self_exception.enabled" class="pbim-note pbam-note-amber">
-                  <t t-out="ic('flag',13)"/>
-                  <span>Where an exception has been arranged, the person may approve with a written reason. The decision is marked "an exception was used", kept in the trail, and whoever looks after this route is told. It never lets one person fill two seats of a joint approval.</span>
-                </div>
-                <div class="pbam-field">
-                  <label>If the same person comes up at two steps</label>
-                  <select class="pbam-input" t-on-change="setRepeated">
-                    <option value="different" t-att-selected="safeguards.repeated === 'different'">Send the later step to their backup</option>
-                    <option value="reason" t-att-selected="safeguards.repeated === 'reason'">Allow it, with a written reason each time</option>
-                  </select>
-                </div>
-              </div>
+                  <details class="pbam-options">
+                    <summary>Additional safeguards</summary>
+                    <p t-if="!safeguards.approval_rules and safeguards.self_exception.enabled">Existing exceptions apply until you publish new rules. Select any exceptions to keep below.</p>
+                    <input class="pbam-input" placeholder="Find staff by name" aria-label="Find staff by name" t-on-input="findStaff"/>
+                    <t t-if="!policy.prepared">
+                      <label class="pbam-field">Who can approve requests they prepared?
+                        <select class="pbam-input" t-att-disabled="state.saving" t-on-change="addException">
+                          <option value="">Add a named exception</option>
+                          <option t-foreach="staffOptions" t-as="u" t-key="u.id" t-att-value="u.id"
+                              t-att-disabled="policy.exceptions.includes(u.id)" t-esc="u.name"/>
+                        </select>
+                      </label>
+                      <p>They must already be an approver and give a reason. The rule for personal changes still applies.</p>
+                      <button t-foreach="policy.exceptions" t-as="uid" t-key="uid" class="pbim-btn ghost pbim-btn-sm"
+                              t-att-disabled="state.saving" t-on-click="() => this.toggleException(uid)"><t t-esc="staffName(uid)"/> × Remove</button>
+                    </t>
+                    <t t-if="policy.prepared or policy.personal or policy.exceptions.length">
+                      <label><input type="checkbox" t-att-checked="policy.reason" t-att-disabled="state.saving"
+                              t-on-change="ev => this.changePolicy({reason: ev.target.checked})"/> Require a reason for self-approval</label>
+                      <label class="pbam-field">Who should hear about self-approvals?
+                        <select class="pbam-input" t-att-disabled="state.saving"
+                                t-on-change="setPolicyNotification">
+                          <option value="0" t-att-selected="!policy.notify">No notification</option>
+                          <option t-foreach="staffOptions" t-as="u" t-key="u.id" t-att-value="u.id"
+                              t-att-selected="policy.notify === u.id" t-esc="u.name"/>
+                        </select>
+                      </label>
+                    </t>
+                  </details>
+                  <div t-if="state.saveFailed" class="pbim-note pbam-note-rose">Changes could not be saved. Reopen the draft before publishing.</div>
+                </t>
+              </section>
 
               <div class="pbam-sg">
                 <h3><t t-out="ic('paperclip',18)"/> <span>What must be attached?</span></h3>
@@ -564,6 +593,7 @@
 
           <t t-elif="state.publication">
             <div t-if="state.step === 4" class="pbam-bcol">
+              <div t-if="!noCheck" class="pbam-sg"><h3>Safeguards</h3><p t-esc="policyWords(safeguards)"/></div>
 
               <div class="pbim-panel">
                 <div class="pbim-panel-h">
@@ -796,6 +826,20 @@
       </div>
 
       <div class="pbam-form2">
+        <label t-if="!noCheck" class="pbam-field pbam-example-user">Who sent it?
+          <select class="pbam-input" t-on-change="ev => this.exampleChoice('example_sender', ev)">
+            <option value="0">Someone else</option>
+            <option t-foreach="staffOptions" t-as="u" t-key="u.id" t-att-value="u.id"
+                    t-att-selected="state.example.example_sender === u.id" t-esc="u.name"/>
+          </select>
+        </label>
+        <label t-if="!noCheck and state.data.personal_applicable" class="pbam-field pbam-example-user">Who is it about?
+          <select class="pbam-input" t-on-change="ev => this.exampleChoice('example_subject', ev)">
+            <option value="0" t-att-selected="!state.example.example_subject">Other employee</option>
+            <option t-foreach="staffOptions" t-as="u" t-key="u.id" t-att-value="u.id"
+                    t-att-selected="state.example.example_subject === u.id" t-esc="u.name"/>
+          </select>
+        </label>
         <label t-if="usesCountryRules" class="pbam-field">Country of work
           <select class="pbam-input" t-on-change="setExampleCountry">
             <option value="">Blank country</option>
@@ -803,10 +847,10 @@
                     t-att-selected="state.example.work_country === c.code" t-esc="c.name"/>
           </select>
         </label>
-        <label class="pbam-field">Find an employee
+        <label t-if="!state.example.example_subject and !bankRoute" class="pbam-field">Find an employee
           <input class="pbam-input" placeholder="Search by name" t-att-value="state.personSearch" t-on-input="findExamplePeople"/>
         </label>
-        <label class="pbam-field">Employee
+        <label t-if="!state.example.example_subject and !bankRoute" class="pbam-field">Employee
           <select class="pbam-input" t-on-change="selectExamplePerson">
             <option value="" t-att-selected="!state.example.employee_id">Choose a person</option>
             <option t-foreach="state.examplePeople" t-as="person" t-key="person.id"
@@ -822,7 +866,7 @@
                     t-att-value="cl.key" t-esc="cl.label"/>
           </select>
         </div>
-        <div class="pbam-field">
+        <div t-if="!bankRoute" class="pbam-field">
           <label>Amount<t t-if="currency"> (<t t-esc="currency"/>)</t></label>
           <input class="pbam-input" type="number" min="0"
                  t-att-value="state.example.amount" t-on-change="setExampleAmount"/>
@@ -890,6 +934,10 @@
                     </span>
                   </span>
                 </div>
+                <div t-foreach="st.excluded || []" t-as="skip" t-key="skip.user_id" class="pbam-why pbam-exclusion">
+                  <strong t-esc="skip.name"/> cannot approve. <t t-esc="skip.why"/>
+                </div>
+                <div t-if="st.people.length > 1 and st.kind !== 'joint'" class="pbam-why">Any one of these approvers can decide.</div>
                 <div t-if="st.reason" class="pbam-why" t-esc="st.reason"/>
                 <div t-if="st.due_at" class="pbam-why">
                   <t t-out="ic('clock',11)"/> <span>Due <t t-esc="when(st.due_at)"/></span>

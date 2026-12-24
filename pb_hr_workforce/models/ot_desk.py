@@ -171,7 +171,9 @@ class PbOtDesk(models.AbstractModel):
         self._require_manager()
         r = self.env['hr.overtime.request'].search([
             ('id', '=', int(rid)), ('employee_id.company_id', 'in', self._co_ids())], limit=1)
-        if not r or r.employee_id.sudo().user_id == self.env.user:
+        if not r or (r.employee_id.sudo().user_id == self.env.user and not (
+                (r.sudo().approval_request_id.version_id.definition or {}).get('safeguards', {})
+                .get('approval_rules', {}).get('personal'))):
             raise AccessError(_('Another attendance manager must check these hours.'))
         r.check_access('write')
         request = r.sudo().approval_request_id

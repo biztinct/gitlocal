@@ -76,7 +76,7 @@ export class ApprovalBuilder extends Component {
             picker: null,
             example: {},
             preview: null, examplePeople: [], personSearch: "",
-            previewBusy: false,
+            previewBusy: false, staffSearch: "", staffResults: [], saveFailed: false,
             coverage: null,
             coverageBusy: false,
             publication: null,
@@ -101,8 +101,8 @@ export class ApprovalBuilder extends Component {
             this.state.definition = copy(data.draft.definition);
             this.state.summary = data.draft.summary || this.mirror;
             this.state.example = {
-                ...copy(data.example_defaults),
-                facts: Object.fromEntries(this.conditionFacts.map(f => [f.key, { value: false, unit: "" }])),
+                ...copy(data.example_defaults), example_sender: 0, example_subject: 0,
+                facts: Object.fromEntries(this.conditionFacts.map(f => [f.key, { value: this.bankRoute && f.key === "touches_bank", unit: "" }])),
                 ...(this.usesCountryRules && data.country_options.length
                     ? { work_country: data.country_options[0].code } : {}),
             };
@@ -274,11 +274,14 @@ export class ApprovalBuilder extends Component {
             this.state.summary = result.summary;
             this.state.errors = result.errors || [];
             this.state.warnings = result.warnings || [];
+            this.state.saveFailed = false;
             this.state.saved = _t("Saved just now");
             this.state.coverage = null;
             this.state.publication = null;
             await this.runExample();
         } catch (error) {
+            this.state.saveFailed = true;
+            this.state.publication = null;
             this.state.saved = _t("Could not save");
             this.notif.add(
                 (error.data && error.data.message)
@@ -298,7 +301,7 @@ export class ApprovalBuilder extends Component {
 
     async renameWorkflow(ev) {
         const name = (ev.target.textContent || "").trim();
-        if (!name || name === this.workflow.name) { return; }
+        if (!name || name === this.displayName) { return; }
         this.state.data.workflow.name = name;
         await this.save();
     }
@@ -311,11 +314,20 @@ export class ApprovalBuilder extends Component {
     }
 
     // ============================================================= the steps
+    prepareFastStep() {
+        if (this.bankRoute && !this.safeguards.approval_rules) {
+            this.safeguards.approval_rules = { ...this.policy };
+            this.safeguards.independent = true;
+            this.safeguards.self_exception = {enabled: false};
+        }
+    }
+
     async addStep(kind) {
         this.state.addMenu = false;
         const key = nextStepKey(this.definition);
         if (kind === "fast") {
             await this.edit(() => {
+                this.prepareFastStep();
                 this.state.definition.steps = [{
                     key, kind: "fast", title: _t("No approval needed"),
                     who: { mode: "people", user_ids: [] },
@@ -370,6 +382,7 @@ export class ApprovalBuilder extends Component {
             this.state.definition.steps = this.steps
                 .filter((one) => one.key !== key);
             if (!this.steps.some((one) => one.kind !== "notify")) {
+                this.prepareFastStep();
                 this.state.definition.steps.unshift({
                     key: nextStepKey(this.state.definition), kind: "fast",
                     title: _t("No approval needed"),
@@ -535,20 +548,112 @@ export class ApprovalBuilder extends Component {
     }
 
     // ------------------------------------------------------- the safeguards
-    async setIndependent(value) {
-        await this.edit(() => { this.safeguards.independent = value; });
+    get displayName() {
+        return this.bankRoute && this.safeguards.approval_rules && this.workflow.name === "Bank details — a second person"
+            ? _t("Bank details") : this.workflow.name;
     }
-
-    async toggleSelfException() {
+    get bankRoute() { return this.workflow.process_key === "records_bank"; }
+    get noCheck() { return !this.steps.some(s => !["fast", "notify"].includes(s.kind)); }
+    get policy() {
+        const allow = !this.safeguards.independent && !this.bankRoute;
+        return this.safeguards.approval_rules || {
+            prepared: allow, personal: allow, reason: false, notify: 0, exceptions: [],
+        };
+    }
+    get presets() {
+        return [
+            { key: "strict", name: _t("Strict"), text: _t("Someone else checks your work.") },
+            { key: "balanced", name: _t("Balanced"), text: _t("You can check your work for others.") },
+            { key: "flexible", name: _t("Flexible"), text: _t("You can approve your own changes.") },
+        ];
+    }
+    get preset() {
+        const p = this.policy;
+        if (p.reason || p.notify || p.exceptions.length || this.safeguards.repeated !== "different" ||
+                (!p.prepared && p.personal)) { return "custom"; }
+        return p.personal ? "flexible" : p.prepared ? "balanced" : "strict";
+    }
+    get questions() {
+        const rows = [{ key: "prepared", text: _t("Can approvers approve a request they prepared or sent?") }];
+        if (this.state.data.personal_applicable) {
+            rows.push({ key: "personal", text: this.bankRoute
+                ? _t("Can approvers approve changes to their own bank account?")
+                : _t("Can approvers approve a request about themselves?") });
+        }
+        return rows;
+    }
+    policyWords(sg) {
+        if (!sg.approval_rules && this.bankRoute) { return _t("Bank details still need a second person."); }
+        const p = sg.approval_rules || {prepared: !sg.independent, personal: !sg.independent};
+        const parts = [p.prepared ? _t("Approvers can approve requests they send.")
+                                  : _t("Another person checks requests they send.")];
+        if (this.state.data.personal_applicable) {
+            parts.push(p.personal ? _t("They can approve changes about themselves.")
+                                  : _t("They cannot approve changes about themselves."));
+        }
+        if (sg.repeated === "reason") { parts.push(_t("Approving another level needs a reason.")); }
+        if (sg.repeated === "allow") { parts.push(_t("One person can approve several levels.")); }
+        if (p.reason) { parts.push(_t("Self-approval needs a reason.")); }
+        if (p.notify) { parts.push(_t("Notify %s after self-approval.", this.staffName(p.notify))); }
+        if (p.exceptions?.length) { parts.push(_t("Sender exceptions: %s", p.exceptions.map(id => this.staffName(id)).join(", "))); }
+        return parts.join(" ");
+    }
+    async changePolicy(values, repeated = this.safeguards.repeated) {
+        if (this.state.saving) { return; }
+        const rules = { ...this.policy, ...values };
+        if (rules.prepared) { rules.exceptions = []; }
+        if (!rules.personal && !rules.prepared && !rules.exceptions.length) {
+            rules.reason = false;
+            rules.notify = 0;
+        }
         await this.edit(() => {
-            const current = this.safeguards.self_exception || {};
-            this.safeguards.self_exception = { enabled: !current.enabled };
+            if (this.bankRoute) {
+                for (const step of this.steps) {
+                    if (step.title === "A second person") { step.title = _t("Bank details check"); }
+                }
+            }
+            Object.assign(this.safeguards, {
+                approval_rules: rules, repeated, independent: !rules.personal || !rules.prepared,
+                self_exception: {enabled: false},
+            });
         });
     }
-
-    async setRepeated(ev) {
-        const value = ev.target.value;
-        await this.edit(() => { this.safeguards.repeated = value; });
+    usePreset(key) {
+        return this.changePolicy({prepared: key !== "strict", personal: key === "flexible",
+            reason: false, notify: 0, exceptions: []}, "different");
+    }
+    get staffOptions() {
+        const rows = new Map(this.state.data.policy_people.map(p => [p.id, p]));
+        for (const p of this.state.staffResults) { rows.set(p.id, p); }
+        return Array.from(rows.values());
+    }
+    staffName(id) { return this.staffOptions.find(p => p.id === id)?.name || _t("Unavailable account"); }
+    async findStaff(ev) {
+        const term = this.state.staffSearch = ev.target.value;
+        const rows = await this.orm.call("pb.approval.matrix", "user_options",
+            [term, false, this.workflow.company_id]);
+        if (term === this.state.staffSearch) {
+            this.state.staffResults = rows.filter(p => p.internal);
+            this.state.data.policy_people = this.staffOptions;
+        }
+    }
+    addException(ev) {
+        const uid = Number(ev.target.value);
+        ev.target.value = "";
+        if (uid) { return this.toggleException(uid); }
+    }
+    setPolicyNotification(ev) {
+        return this.changePolicy({notify: Number(ev.target.value)});
+    }
+    toggleException(uid) {
+        const ids = new Set(this.policy.exceptions);
+        if (ids.has(uid)) { ids.delete(uid); } else if (uid) { ids.add(uid); }
+        return this.changePolicy({exceptions: [...ids]});
+    }
+    async exampleChoice(key, ev) {
+        this.state.example[key] = Number(ev.target.value);
+        if (key === "example_subject") { this.state.example.employee_id = false; }
+        await this.runExample();
     }
 
     async setDueKind(ev) {
@@ -707,6 +812,7 @@ export class ApprovalBuilder extends Component {
 
     async selectExamplePerson(ev) {
         this.state.example.employee_id = Number(ev.target.value) || false;
+        this.state.example.example_subject = 0;
         await this.runExample();
     }
 
@@ -759,7 +865,8 @@ export class ApprovalBuilder extends Component {
 
     get exampleFacts() {
         return this.conditionFacts.filter(
-            (fact) => fact.key !== this.tiers.fact);
+            (fact) => fact.key !== this.tiers.fact &&
+                !(this.bankRoute && ["touches_bank", "touches_salary"].includes(fact.key)));
     }
 
     exampleValue(key) {
@@ -797,9 +904,9 @@ export class ApprovalBuilder extends Component {
             return;
         }
         if (fix.act === "independence_off") {
-            await this.setIndependent(false);
+            await this.changePolicy({prepared: true});
             this.notif.add(
-                _t("The independence rule is off for this route. The same person may prepare and approve. You confirm this when you publish."),
+                _t("Approvers can now approve requests they prepare for others. Check Safeguards before publishing."),
                 { type: "warning" });
             return;
         }
@@ -880,7 +987,7 @@ export class ApprovalBuilder extends Component {
 
     get canPublish() {
         const publication = this.state.publication;
-        if (!publication || !publication.can_publish) { return false; }
+        if (this.state.saving || this.state.saveFailed || !publication || !publication.can_publish) { return false; }
         if ((publication.errors || []).length) { return false; }
         return this.outstanding.length === 0;
     }

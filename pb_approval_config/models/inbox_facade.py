@@ -21,7 +21,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 
-from odoo.addons.biz_approval_workflow.models import definition as D
+from odoo.addons.biz_approval_workflow.models import definition as D, safeguards as S
 from odoo.addons.biz_approval_workflow.models.process import (
     BULK_CONFIRM_KEYS)
 
@@ -603,6 +603,10 @@ class PbApprovalInbox(models.AbstractModel):
                 return False, _("This kind of request is approved one at a "
                                 "time.")
         safeguards = D.normalise(request.version_id.definition)['safeguards']
+        if safeguards.get('approval_rules'):
+            if self._conflict_for_me(request, step):
+                return False, _('Open this request to check its safeguards and give a reason.')
+            return True, ''
         if safeguards.get('independent'):
             seat = step.seat_ids.filtered(
                 lambda s: s.status == 'open'
@@ -1305,6 +1309,14 @@ class PbApprovalInbox(models.AbstractModel):
         if not seat:
             return None
         safeguards = D.normalise(request.version_id.definition)['safeguards']
+        if safeguards.get('approval_rules'):
+            result = S.decision(safeguards, request, step, self.env.user, seat.user_id)
+            if not result['stop'] and not result['reason']:
+                return None
+            return {'kind': 'policy', 'blocked': bool(result['stop']), 'grant_id': 0,
+                    'text': _('Another person must approve.') if result['stop'] else
+                            (_('Named exception') if result['exception'] else _('A reason is needed.')),
+                    'note': result['stop'] or _('Give a reason. It will be saved with your decision.')}
         if not safeguards.get('independent'):
             return None
         ctx = {'submitter_uid': request.submitter_uid.id,

@@ -193,7 +193,7 @@
             vertical-align: middle;
         }
     }
-    @media (max-width: 600px) {
+    @media (max-width: 1000px) {
         .pbim-hero, .pbam-people .pbim-panel-h {
             flex-direction: column;
             align-items: flex-start;
@@ -1358,12 +1358,83 @@
     section { background: #f5f5fc; padding: 16px; border-radius: 12px; overflow-wrap: anywhere; }
     li { margin-bottom: 10px; }
 }
-.pbim.pbam .pbam-builder,
-.pbim.pbam-inbox .pbam-drawer {
-    --pbim-muted: #52617a;
-    --pbim-cyan: #204fb8;
-    --pbim-green: #21693f;
-    --pbim-rose: #a30d43;
-    --pbim-amber: #88400e;
-    .pbim-btn.primary:hover { color: white; background: #483c93; }
+.pbim.pbam, .pbim.pbam-inbox {
+    // Keep the shared hues readable on the kit's tinted backgrounds.
+    --pbim-muted: #{mix(#1B1733, #64748B, 24%)};
+    --pbim-cyan: #{mix(#1B1733, #2563EB, 22%)};
+    --pbim-green: #{mix(#1B1733, #2E7D4F, 20%)};
+    --pbim-rose: #{mix(#1B1733, #DC2668, 24%)};
+    --pbim-amber: #{mix(#1B1733, #D97706, 46%)};
+    .pbim-btn.primary:hover { color: white; background: var(--pbim-primary-hover); }
+    :is(button, summary, select, input, textarea):focus-visible {
+        outline: 3px solid var(--pbim-primary); outline-offset: 2px;
+    }
+}
+
+.pbim.pbam {
+    .pbam-policy, .pbam-other {
+        grid-column: 1 / -1;
+        color: var(--pbim-ink);
+        .pbam-question {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            border-top: 1px solid var(--pbim-line); padding: 12px 0;
+            font-weight: 650; font-size: 13px; margin: 0;
+            > div { display: flex; gap: 4px; }
+            select { max-width: 235px; }
+        }
+        button[aria-pressed] {
+            color: var(--pbim-ink); border: 1px solid var(--pbim-line);
+            background: var(--pbim-surface); padding: 7px 14px; font-weight: 650; border-radius: 9px;
+            min-height: 36px;
+            &:hover, &[aria-pressed="true"] { background: var(--pbim-soft); border-color: var(--pbim-primary); color: var(--pbim-primary); }
+        }
+        .pbam-presets {
+            display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr));
+            button { display: grid; align-content: start; gap: 4px; text-align: left; padding: 12px; }
+            strong { font-size: 14px; }
+            span { color: var(--pbim-muted); font-size: 12px; font-weight: 500; line-height: 1.45; }
+        }
+    }
+    .pbam-options {
+        font-size: 13px;
+        summary { cursor: pointer; font-weight: 750; color: var(--pbim-primary); padding: 6px 0; }
+        > :not(summary) { margin: 10px 0 0; }
+        > label { display: block; }
+        input[type=checkbox] { accent-color: var(--pbim-primary); }
+    }
+    .pbam-other { padding: 10px 16px; margin-bottom: 12px; }
+    .pbam-exclusion { color: var(--pbim-ink); }
+    .pbam-sg-filter { width: auto; max-width: 100%; }
+    .pbam-exstep > div, .pbam-form2 > label { min-width: 0; overflow-wrap: anywhere; }
+    .pbam-ex .pbam-input { max-width: 100%; }
+    .pbam-example-user { grid-column: 1 / -1; }
+    @media (max-width: 1100px) {
+        .pbam-policy-page {
+            > .pbam-bcol, .pbam-sggrid { display: contents; }
+            .pbam-policy { order: -2; }
+            > .pbam-ex { order: -1; }
+        }
+    }
+    @media (max-width: 860px) {
+        .pbam-table {
+            display: block; min-width: 0;
+            thead { display: none; }
+            tbody { display: block; }
+            tr { display: flex; flex-wrap: wrap; align-items: center; padding: 10px; gap: 6px; border-top: 1px solid var(--pbim-line); }
+            td { padding: 0; border: 0; max-width: 100%; overflow-wrap: anywhere; }
+            td:first-child { flex-basis: 100%; }
+            .pbam-pn, .pbam-route { flex-wrap: wrap; }
+            .pbam-chev { margin-left: auto; }
+        }
+    }
+    @media (max-width: 620px) {
+        .pbam-policy .pbam-presets, .pbam-sggrid, .pbam-bgrid { grid-template-columns: minmax(0, 1fr); }
+        .pbam-policy .pbam-question, .pbam-other .pbam-question { align-items: start; flex-direction: column; }
+        .pbam-progress { flex-wrap: wrap; gap: 6px; }
+        .pbam-tabs { flex-wrap: wrap; }
+        .pbam-tab { padding: 9px 8px; }
+        .pbam-exh { flex-wrap: wrap; }
+        .pbam-bar { display: none; }
+        .pbam-bname { flex-basis: 80%; }
+    }
 }

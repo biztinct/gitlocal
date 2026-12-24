@@ -19,7 +19,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_amount
 
-from . import definition as D
+from . import definition as D, safeguards as S
 from .binding import ANY_KIND
 from .chain_shim import (
     grouping_catalogue, grouping_key_for, grouping_key_live, grouping_label,
@@ -41,6 +41,19 @@ class BizApprovalEngine(models.AbstractModel):
     _description = 'Approval Engine'
 
     # =================================================================== gates
+    def _local_choices(self, company, keys):
+        """Read company policies in this transaction. A concurrent request
+        can repopulate the shared parameter cache before a publish commits."""
+        if not company or 'pb.approval.matrix' not in self.env:
+            return {}
+        names = {'pb.approval.choice.%d.%s' % (company.id, key): key for key in keys}
+        rows = self.env['ir.config_parameter'].sudo().search_read(
+            [('key', 'in', list(names))], ['key', 'value'])
+        return {names[row['key']]: row['value'] for row in rows}
+
+    def _local_choice(self, company, key):
+        return self._local_choices(company, [key]).get(key, '')
+
     def _is_admin(self):
         user = self.env.user
         return (self.env.su or user._is_admin()
@@ -241,6 +254,9 @@ class BizApprovalEngine(models.AbstractModel):
         on_date = fields.Date.to_date(ctx.get('scope_date')) \
             or fields.Date.context_today(self)
         sg = d['safeguards']
+        if ctx.get('legacy_bank'):
+            sg = dict(sg, approval_rules={'prepared': False, 'personal': False,
+                      'reason': False, 'exceptions': [], 'notify': 0})
         steps_out, issues = [], []
         previous = []
         included_index = 0
@@ -259,6 +275,8 @@ class BizApprovalEngine(models.AbstractModel):
             if step['kind'] == 'fast':
                 row['reason'] = _(
                     'Applied as soon as it is sent in, and recorded.')
+                if ctx.get('legacy_bank'):
+                    row['reason'] = _('The existing bank rule still requires a second person.')
                 steps_out.append(row)
                 continue
             included, reason = self._step_included(d, step, ctx)
@@ -275,14 +293,19 @@ class BizApprovalEngine(models.AbstractModel):
                 step, ctx, company, on_date)
             row['people'] = people
             row['issue'] = issue
-            if not issue:
+            if sg.get('approval_rules'):
+                if not issue or issue['level'] != 'block':
+                    people, row['excluded'], problem = self._eligible_people(sg, ctx, step, people, previous)
+                    row.update(people=people, issue=problem or issue)
+            elif not issue:
                 issue = self._independence_issue(sg, step, people, ctx)
                 row['issue'] = issue
-            if not row['issue'] and sg.get('repeated') == 'different':
+            if not sg.get('approval_rules') and not row['issue'] and sg.get('repeated') == 'different':
                 people, row['issue'] = self._repeated_issue(
                     step, people, previous)
                 row['people'] = people
-            previous += [p['user_id'] for p in row['people']]
+            if not sg.get('approval_rules') or len(people) == 1 or step['kind'] == 'joint':
+                previous += [p['user_id'] for p in row['people']]
             row['due_at'] = fields.Datetime.to_string(
                 self._due_for(company, sg, included_index)) or False
             if row['issue']:
@@ -503,8 +526,11 @@ class BizApprovalEngine(models.AbstractModel):
                 row.user_id.ids, via, backup=row.backup_user_id), None
         if mode in ('manager', 'skip'):
             if record is not None:
-                uids = (record._approval_manager_uids() if mode == 'manager'
-                        else record._approval_skip_manager_uids())
+                if mode == 'manager' and ctx.get('approval_rules') and hasattr(record, '_approval_policy_manager'):
+                    uids = record._approval_policy_manager()
+                else:
+                    uids = (record._approval_manager_uids() if mode == 'manager'
+                            else record._approval_skip_manager_uids())
             else:
                 uids = ctx.get('manager_uids' if mode == 'manager'
                                else 'skip_manager_uids') or []
@@ -569,7 +595,10 @@ class BizApprovalEngine(models.AbstractModel):
         slot = who.get('slot') or ''
         reason = ''
         if record is not None:
-            uids = record._approval_slot_uids(slot) or []
+            if ctx.get('approval_rules') and hasattr(record, '_approval_policy_slot'):
+                uids = record._approval_policy_slot(slot, ctx) or []
+            else:
+                uids = record._approval_slot_uids(slot) or []
         else:
             uids = (ctx.get('slot_uids') or {}).get(slot) or []
         users = self.env['res.users'].sudo().browse(
@@ -713,6 +742,34 @@ class BizApprovalEngine(models.AbstractModel):
                         'user_ids': users.ids,
                         'who': ', '.join(users.mapped('name'))})
         return out
+
+    def _eligible_people(self, sg, ctx, step, people, previous=()):
+        """Resolve an opt-in rule identically in a preview, submission and retry.
+        Removing a member of a joint approval must never reduce its quorum."""
+        kept, excluded, used = [], [], set()
+        for person in people:
+            uid = person['user_id']
+            match = S.evaluate(sg, ctx, uid, previous)
+            if match['stop']:
+                excluded.append({'user_id': uid, 'name': person['name'], 'why': match['stop']})
+                backup = person.get('backup_user_id')
+                if not backup or S.evaluate(sg, ctx, backup, previous)['stop']:
+                    continue
+                replacement = self._people_payload([backup], _('Backup for %s', person['name']))
+                if not replacement:
+                    continue
+                person = replacement[0]
+                uid = backup
+            if not person['active'] or uid in used:
+                continue
+            used.add(uid)
+            kept.append(person)
+        issue = None
+        if not kept or (step['kind'] == 'joint' and len(kept) != len(people)):
+            issue = {'level': 'block', 'code': 'no_eligible_approver',
+                     'msg': _('There are too few eligible approvers. Name another person or a backup.'),
+                     'fixes': []}
+        return kept, excluded, issue
 
     def _conflict_kind(self, uid, ctx):
         if uid and uid == ctx.get('submitter_uid'):
@@ -966,9 +1023,21 @@ class BizApprovalEngine(models.AbstractModel):
         process = workflow.process_id
         capabilities = self._capabilities_of(process)
         result = D.validate(version.definition, capabilities, env=self.with_company(workflow.company_id).env)
+        S.validate(D.normalise(version.definition)['safeguards'], self.env, workflow.company_id)
+        if process.key == 'records_bank' and not (version.definition.get('safeguards') or {}).get('approval_rules'):
+            result['warnings'].append({'step': None, 'code': 'bank_previous',
+                'message': _('Bank details still require a second person. Select a preset in Safeguards to change this.')})
         errors = list(result['errors'])
         warnings = list(result['warnings'])
 
+        if process.key == 'records_bank':
+            for warning in warnings:
+                if warning['code'] == 'personal_allowed':
+                    warning['message'] = _('An authorised approver can approve changes to their own bank account.')
+        if process.key == 'records_bank' and any(w['code'] == 'fast_lane' for w in warnings) and (
+                version.definition.get('safeguards') or {}).get('approval_rules'):
+            warnings.append({'code': 'bank_auto', 'step': None,
+                             'message': _('Bank details will be saved without anyone checking them.')})
         if process.money and any(w['code'] == 'single_person'
                                  for w in warnings):
             warnings.append({
@@ -1154,6 +1223,7 @@ class BizApprovalEngine(models.AbstractModel):
         return list(by_place.values())
 
     @api.model
+    @engine_door
     def publish(self, version_id, expected_draft_revision=None,
                 effective_from=None, reason=None, confirmations=None):
         """Make a draft the one future requests follow."""
@@ -1161,6 +1231,8 @@ class BizApprovalEngine(models.AbstractModel):
         Version = self.env['biz.approval.workflow.version']
         version = Version.browse(int(version_id))
         version.check_access('write')
+        self.env.cr.execute('SELECT id FROM biz_approval_workflow_version WHERE id = %s FOR UPDATE', [version.id])
+        version.invalidate_recordset()
         if version.status != 'draft':
             raise UserError(_("Only a draft can be published."))
         if expected_draft_revision is not None \
@@ -1242,6 +1314,8 @@ class BizApprovalEngine(models.AbstractModel):
         if error:
             raise UserError(error['message'])
         d = D.normalise(version.definition)
+        if d['safeguards'].get('approval_rules') and hasattr(record, '_approval_policy_context'):
+            ctx = record._approval_policy_context(ctx, d['safeguards'])
         if any(step['who'].get('mode') == 'country' for step in d['steps']):
             employee = self._country_route_employee(record, ctx, company)
             ctx['facts'] = dict(ctx.get('facts') or {},
@@ -1347,6 +1421,7 @@ class BizApprovalEngine(models.AbstractModel):
         on_date = fields.Date.to_date(ctx.get('scope_date')) \
             or fields.Date.context_today(self)
         sg = d['safeguards']
+        ctx = dict(ctx, approval_rules=sg.get('approval_rules'))
         previous = []
         block_reason = ''
         notes = []
@@ -1380,6 +1455,12 @@ class BizApprovalEngine(models.AbstractModel):
             index += 1
             people, issue = self._resolve_step_people(
                 step, ctx, company, on_date, record=record)
+            if sg.get('approval_rules') and not (issue and issue['level'] == 'block'):
+                people, excluded, issue = self._eligible_people(sg, ctx, step, people, previous)
+                for item in excluded:
+                    notes.append({'step': step['title'], 'code': 'safeguard',
+                                  'msg': _('%(name)s cannot approve. %(why)s',
+                                           name=item['name'], why=item['why'])})
             if issue and issue['level'] == 'block':
                 row.write({'status': 'blocked',
                            'block_reason': issue['msg']})
@@ -1389,10 +1470,12 @@ class BizApprovalEngine(models.AbstractModel):
             # repeated-person rule moves a seat because somebody already
             # decided an EARLIER step, and it should be reading the person who
             # will really be asked.
-            people, conflicts = self._conflict_swap(people, ctx, sg)
+            conflicts = []
+            if not sg.get('approval_rules'):
+                people, conflicts = self._conflict_swap(people, ctx, sg)
             for note in conflicts:
                 notes.append(dict(note, step=step['title']))
-            if sg.get('repeated') == 'different':
+            if not sg.get('approval_rules') and sg.get('repeated') == 'different':
                 people, _issue = self._repeated_issue(step, people, previous)
             row.write({'due_at': self._due_for(company, sg, index)})
             for person in people:
@@ -1407,7 +1490,8 @@ class BizApprovalEngine(models.AbstractModel):
                     'backup_user_id': person.get('backup_user_id') or False,
                     'status': 'open',
                 })
-            previous += [p['user_id'] for p in people]
+            if not sg.get('approval_rules') or len(people) == 1 or kind == 'joint':
+                previous += [p['user_id'] for p in people]
         request.write({'seat_notes': notes})
         for note in notes:
             self.env['biz.approval.event']._log(
@@ -1465,10 +1549,33 @@ class BizApprovalEngine(models.AbstractModel):
                                "Nobody could be found to decide "
                                "\"%s\".", step.title)})
             return False
+        sg = D.normalise(request.version_id.definition)['safeguards']
+        if sg.get('approval_rules'):
+            # Only the actual winner of an earlier any-one step counts.
+            for seat in step.seat_ids.filtered(lambda s: s.status == 'open'):
+                holder = seat.user_id
+                if S.decision(sg, request, step, holder, holder)['stop']:
+                    backup = seat.backup_user_id
+                    if (backup and backup.active and backup not in step.seat_ids.user_id
+                            and not S.decision(sg, request, step, backup, backup)['stop']):
+                        seat.write({'user_id': backup.id, 'acting_user_id': backup.id,
+                                    'key': 'u%s' % backup.id, 'resolved_via': _('Backup for %s', holder.name)})
+                    else:
+                        seat.write({'status': 'closed'})
+            remaining = step.seat_ids.filtered(lambda s: s.status == 'open')
+            if not remaining or (step.kind == 'joint' and len(remaining) != len(step.seat_ids)):
+                why = _('Another eligible approver is needed for this step. Name a backup.')
+                step.write({'status': 'blocked', 'block_reason': why})
+                request.write({'state': 'blocked', 'block_reason': why})
+                return False
         # resolve a hand-over at the moment the step opens
-        for seat in step.seat_ids:
+        for seat in step.seat_ids.filtered(lambda s: s.status == 'open'):
             cover = self.env['biz.approval.delegation'].covering(
                 seat.user_id, request.company_id)
+            if cover and sg.get('approval_rules') and (
+                    cover in step.seat_ids.acting_user_id
+                    or S.decision(sg, request, step, cover, seat.user_id)['stop']):
+                cover = False
             if cover and cover != seat.user_id:
                 seat.write({'acting_user_id': cover.id,
                             'resolved_via': _("%(via)s · covered by %(who)s",
@@ -1680,7 +1787,16 @@ class BizApprovalEngine(models.AbstractModel):
         sg = D.normalise(request.version_id.definition)['safeguards']
         conflict = None
         grant = self.env['biz.approval.exception.grant']
-        if action == 'approve' and sg.get('independent'):
+        outcome = {}
+        if action == 'approve' and sg.get('approval_rules'):
+            outcome = S.decision(sg, request, step, user, seat.user_id)
+            if outcome['stop']:
+                raise UserError(_('Another approver must decide. %s', outcome['stop']))
+            if outcome['reason'] and not (reason or '').strip():
+                raise UserError(_('Open the request in Approvals and give a reason for approving it.'))
+            if outcome['personal'] or outcome['prepared']:
+                conflict = 'subject' if outcome['personal'] else 'maker'
+        elif action == 'approve' and sg.get('independent'):
             ctx = {
                 'submitter_uid': request.submitter_uid.id,
                 'maker_uids': request.maker_uids or [],
@@ -1724,10 +1840,25 @@ class BizApprovalEngine(models.AbstractModel):
               who=user.name, did={'approve': _('approved'),
                                   'return': _('sent back'),
                                   'reject': _('turned down')}[action],
-              step=step.title, what=request.title),
+              step=step.title, what=request.title)
+            + (_(' (self-approval)') if outcome and conflict else '')
+            + (_(' (approved again)') if outcome.get('repeat') else ''),
             company=request.company_id, request=request,
             payload={'step_key': step.key, 'action': action,
-                     'decision_id': decision.id})
+                     'decision_id': decision.id, 'version_id': request.version_id.id,
+                     'safeguards': outcome})
+        if conflict and outcome:
+            rules = sg['approval_rules']
+            recipient = self.env['res.users'].sudo().browse(rules['notify']).exists() if rules['notify'] else False
+            if recipient and recipient.active and not recipient.share and request.company_id in recipient.company_ids:
+                self.env['biz.approval.outbox']._queue(
+                    'notified', recipient, request, payload={'self_approval': True},
+                    dedupe='self-approval-%s' % decision.id)
+            if outcome['exception']:
+                self.env['biz.approval.event']._log(
+                    'exception_used', _('%s used a named exception to approve their work.', user.name),
+                    company=request.company_id, request=request,
+                    payload={'version_id': request.version_id.id, 'reason': reason})
         if conflict and grant:
             self.env['biz.approval.event']._log(
                 'exception_used',
@@ -1864,6 +1995,9 @@ class BizApprovalEngine(models.AbstractModel):
             raise UserError(_(
                 "%s does not work in the company this belongs to.",
                 new_user.name))
+        sg = D.normalise(request.version_id.definition)['safeguards']
+        if sg.get('approval_rules') and S.decision(sg, request, seat.step_id, new_user, new_user)['stop']:
+            raise UserError(_('The safeguards do not allow this person to approve.'))
         if new_user in seat.step_id.seat_ids.mapped('acting_user_id'):
             raise UserError(_(
                 "%s is already on this step.", new_user.name))
@@ -2127,7 +2261,17 @@ class BizApprovalEngine(models.AbstractModel):
             if not people:
                 still = still or nobody
                 continue
-            people, notes = self._conflict_swap(people, ctx, d['safeguards'])
+            if d['safeguards'].get('approval_rules'):
+                past = request.sudo().decision_ids.filtered(lambda d: d.action == 'approve')
+                previous = (past.user_id | past.acting_for_uid).ids
+                people, _excluded, problem = self._eligible_people(
+                    d['safeguards'], ctx, spec, people, previous)
+                if problem:
+                    still = still or problem['msg']
+                    continue
+                notes = []
+            else:
+                people, notes = self._conflict_swap(people, ctx, d['safeguards'])
             plan.append((step, people, notes))
         if still:
             if not quiet and still != (request.block_reason or ''):
@@ -2136,6 +2280,11 @@ class BizApprovalEngine(models.AbstractModel):
         Seat = self.env['biz.approval.request.seat']
         seat_notes = list(request.seat_notes or [])
         for step, people, notes in plan:
+            # Activation may have closed conflicting seats before anyone
+            # could vote. Only replace seats on a wholly undecided step.
+            if (d['safeguards'].get('approval_rules') and step.status == 'blocked'
+                    and step not in request.sudo().decision_ids.step_id):
+                step.seat_ids.unlink()
             taken = set(step.seat_ids.mapped('key'))
             for person in people:
                 key = 'u%s' % person['user_id']
@@ -2283,7 +2432,10 @@ class BizApprovalEngine(models.AbstractModel):
                 if key in taken or not user.active \
                         or not user._can_hold_approval_seat(request.company_id):
                     continue
-                if d['safeguards'].get('independent') \
+                if d['safeguards'].get('approval_rules'):
+                    if S.decision(d['safeguards'], request, step, user, user)['stop']:
+                        continue
+                elif d['safeguards'].get('independent') \
                         and self._conflict_kind(user.id, ctx):
                     continue
                 taken.add(key)
@@ -2344,6 +2496,7 @@ class BizApprovalEngine(models.AbstractModel):
             'submitter_uid': request.submitter_uid.id,
             'subject_uids': request.subject_uids or [],
             'process_key': request.process_id.key,
+            'approval_rules': S.rules_for(request),
         }
 
     # ============================================================ escalation
@@ -2449,7 +2602,10 @@ class BizApprovalEngine(models.AbstractModel):
         for seat in step.seat_ids.filtered(
                 lambda s: s.status == 'open' and s.backup_user_id):
             backup = seat.backup_user_id
-            if not backup.active:
+            sg = D.normalise(request.version_id.definition)['safeguards']
+            if not backup.active or (sg.get('approval_rules') and (
+                    backup in step.seat_ids.acting_user_id
+                    or S.decision(sg, request, step, backup, backup)['stop'])):
                 continue
             seat.sudo().write({'status': 'reassigned'})
             self.env['biz.approval.request.seat'].sudo().create({

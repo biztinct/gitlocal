@@ -33,6 +33,7 @@ superuser), forces the employee and the company, and reads the document.
 import base64
 import logging
 
+from odoo.addons.biz_approval_workflow.models import safeguards as S
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -109,6 +110,12 @@ class PbBankChangeRequestSelfService(models.Model):
         self.ensure_one()
         return self.sudo().proposed_by_id or self.sudo().create_uid
 
+    def _approval_policy_context(self, ctx, safeguards):
+        ctx = dict(ctx)
+        ctx['maker_uids'] = self._pb_proposer().ids
+        ctx['subject_uids'] = self.sudo().employee_id.user_id.ids
+        return ctx
+
     def _pb_never_decide(self):
         """The proposer and the person the account belongs to."""
         self.ensure_one()
@@ -139,6 +146,11 @@ class PbBankChangeRequestSelfService(models.Model):
         self.ensure_one()
         rec = self.sudo()
         engine = self.env['biz.approval.engine']
+        if ctx.get('approval_rules'):
+            if 'pb.records.apply' in self.env:
+                return self.env['pb.records.apply']._eligible_bank_accounts(step, people, issue)
+            return [p for p in people if not rec._pb_excluded(
+                self.env['res.users'].sudo().browse(p['user_id']))], issue
         rule = rec._pb_second_person_rule()
         never = rec._pb_never_decide() if rule else self.env['res.users']
         keep = []
@@ -186,7 +198,7 @@ class PbBankChangeRequestSelfService(models.Model):
         """Opt-in engine hook: a sentence when `user` may not APPROVE."""
         self.ensure_one()
         rec = self.sudo()
-        if rec._pb_second_person_rule() and user in rec._pb_never_decide():
+        if not S.rules_for(request) and rec._pb_second_person_rule() and user in rec._pb_never_decide():
             return _("Bank details need a second person. You cannot approve a "
                      "change to your own bank account, or one you proposed.")
         if rec._pb_excluded(user):
@@ -214,6 +226,11 @@ class PbBankChangeRequestSelfService(models.Model):
     def _before_approval_transition(self, to_state):
         if to_state == 'approved':
             for rec in self:
+                request = rec.sudo().approval_request_id
+                if S.rules_for(request):
+                    if not S.bank_approved(request):
+                        raise UserError(_('The bank change still needs approval under the published rules.'))
+                    continue
                 if rec._pb_second_person_rule() \
                         and not rec._pb_second_person_approved():
                     raise UserError(_(

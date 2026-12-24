@@ -125,6 +125,13 @@ export class RequestDrawer extends Component {
     get modalCopy() {
         const request = this.request;
         return {
+            policy: {
+                title: _t("Approve with a reason"),
+                body: _t("Your reason will be saved with this approval."),
+                label: _t("Why are you approving this request?"),
+                hint: _t("Explain what you checked."),
+                confirm: _t("Approve"), tone: "info",
+            },
             exception: {
                 title: _t("Approve, and say why you may"),
                 note: this.conflict ? this.conflict.text : "",

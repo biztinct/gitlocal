@@ -7,6 +7,7 @@ the published definition into a new draft revision. A request in flight keeps
 the version it was given (design §8).
 """
 
+from .guard import engine_writing
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -153,6 +154,14 @@ class BizApprovalWorkflowVersion(models.Model):
             rec.display_name = '%s · v%s' % (rec.workflow_id.name or '',
                                              rec.revision)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        rows = super().create(vals_list)
+        if not engine_writing() and any(r.status != 'draft' and (
+                (r.definition or {}).get('safeguards') or {}).get('approval_rules') for r in rows):
+            raise UserError(_('Publish the draft after reviewing its safeguards.'))
+        return rows
+
     # ------------------------------------------------------- immutability
     def write(self, vals):
         """A published revision is frozen. Only its status may move on."""
@@ -161,6 +170,11 @@ class BizApprovalWorkflowVersion(models.Model):
         allowed_on_published = {'status', 'display_name', 'company_id',
                                 'process_id', 'summary', 'route_labels'}
         for rec in self:
+            if ('status' in vals and not engine_writing() and
+                    (vals['status'] in ('published', 'draft') or rec.status == 'draft') and
+                    any(((d or {}).get('safeguards') or {}).get('approval_rules')
+                        for d in (rec.definition, vals.get('definition')))):
+                raise UserError(_('Publish the draft after reviewing its safeguards.'))
             if rec.status == 'published' and set(vals) - allowed_on_published:
                 raise UserError(_(
                     "This version is in use and cannot be changed. Start a "

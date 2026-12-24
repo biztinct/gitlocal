@@ -87,7 +87,7 @@ class TestP6BankRails(_Base):
         return self._as('pb.approval.inbox', user, company)
 
     def edit_bank_route(self, steps, independent=True, company=None,
-                        user=None):
+                        user=None, policy=None):
         """What the tenant admin does on the screen: open the bank-details
         row, change its draft, publish it."""
         company = company or self.company
@@ -99,6 +99,9 @@ class TestP6BankRails(_Base):
         definition = wf['draft']['definition']
         definition['steps'] = steps
         definition['safeguards']['independent'] = independent
+        if policy is not None:
+            definition['safeguards']['approval_rules'] = dict(
+                prepared=True, personal=policy, notify=0, reason=False, exceptions=[])
         saved = m.save_draft(wf['draft']['version_id'],
                              wf['draft']['draft_revision'], definition)
         self.assertFalse(saved['errors'], saved['errors'])
@@ -226,6 +229,38 @@ class TestP6BankRails(_Base):
                 self.Engine.with_user(outsider).decide(
                     request.id, step.key, 'approve')
         self.nothing_written(bank)
+
+    def test_policy_bank_balanced_preparer_approves_for_someone_else(self):
+        self.edit_bank_route(self.people_step([self.proposer, self.second]), policy=False)
+        bank = self.parts(self.mixed())['bank']
+        self.assertIn(self.proposer, self.seat_users(bank))
+        self.approve(bank, self.proposer)
+        self.fresh(bank)
+        self.assertTrue(bank.applied, bank.approval_request_id.block_reason)
+        self.assertEqual(self.account(self.ann), '9988776655')
+
+    def test_policy_bank_balanced_removes_account_owner(self):
+        self.ann.user_id = self.proposer
+        self.edit_bank_route(self.people_step([self.proposer, self.second]), policy=False)
+        bank = self.parts(self.mixed())['bank']
+        self.assertEqual(self.seat_users(bank), self.second)
+        self.refused(bank, self.proposer)
+
+    def test_policy_explicit_fast_step(self):
+        self.edit_bank_route([{'key': 's1', 'kind': 'fast', 'title': 'No approval needed',
+                               'who': {'mode': 'people', 'user_ids': []}}], policy=False)
+        bank = self.parts(self.mixed())['bank']
+        self.fresh(bank)
+        self.assertTrue(bank.applied, bank.approval_request_id.block_reason)
+        self.assertEqual(self.account(self.ann), '9988776655')
+
+    def test_policy_bank_flexible_personal(self):
+        self.ann.user_id = self.proposer
+        self.edit_bank_route(self.people_step([self.proposer, self.second]), policy=True)
+        bank = self.parts(self.mixed())['bank']
+        self.approve(bank, self.proposer)
+        self.fresh(bank)
+        self.assertTrue(bank.applied, bank.approval_request_id.block_reason)
 
     def test_M4f_a_real_second_person_still_writes(self):
         """D13 on a tenant admin's route: one person other than the proposer

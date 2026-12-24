@@ -45,7 +45,7 @@ longer holds the week open; pay still counts it as an absence.
 1.3.4 (TIMESHEETS stage 2, fix round 1): a paid public holiday with no clock
 times is dealt with (the person was not expected in), the same rule pay uses.
 """,
-    'version': '19.0.1.4.1',
+    'version': '19.0.1.4.2',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

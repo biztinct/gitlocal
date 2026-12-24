@@ -159,7 +159,8 @@ class HrPayslipHold(models.Model):
     def _pb_is_own(self):
         self.ensure_one()
         user = self.sudo().employee_id.user_id
-        return bool(user and user.id == self.env.uid)
+        return bool(user and user.id == self.env.uid and self.env['biz.approval.engine']._local_choice(
+            self.sudo().company_id, 'own_pay') != 'allow')
 
     def _pb_hold_may_act(self):
         """May the current user hold or release pay at all (role only)?"""

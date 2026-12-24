@@ -772,6 +772,9 @@ class PbTimePay(models.AbstractModel):
         locked = self.env['pb.wf.lock']._locked_dates(
             company, [df + timedelta(days=i) for i in range(7)])
         own = self._own_employee_ids()
+        if 'biz.approval.engine' in self.env:
+            own = {e.id for e in emps if e.id in own and
+                   self.env['biz.approval.engine']._local_choice(e.company_id, 'time') != 'allow'}
 
         # ---- suggestions: minus what already has a request or was dismissed
         existing = set()

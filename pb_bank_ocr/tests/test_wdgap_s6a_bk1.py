@@ -73,6 +73,30 @@ class TestS6aBk1(TransactionCase):
         step = request.step_ids.filtered(lambda s: s.status == 'active')[:1]
         return request, step, step.seat_ids.filtered(lambda s: s.status == 'open')
 
+    def test_balanced_allows_named_hr_for_another_employee(self):
+        if 'pb.approval.matrix' not in self.env:
+            self.skipTest('Requires the approval editor')
+        self.env['pb.records.apply'].sudo()._approval_seed_bank(self.company)
+        matrix = self.env['pb.approval.matrix'].sudo()
+        rows = {r['process_key']: r for a in matrix.get_matrix(self.company.id)['areas'] for r in a['rows']}
+        draft = matrix.get_workflow(rows['records_bank']['workflow_id'])['draft']
+        doc = draft['definition']
+        doc['steps'] = [{'key': 's1', 'kind': 'approve', 'title': 'Bank check',
+                         'who': {'mode': 'people', 'user_ids': self.hr.ids, 'all': False}}]
+        doc['safeguards']['approval_rules'] = dict(
+            prepared=True, personal=False, notify=0, reason=False, exceptions=[])
+        vid = draft['version_id']
+        saved = matrix.save_draft(vid, draft['draft_revision'], doc)
+        warnings = matrix.publication_preview(vid)['warnings']
+        matrix.publish(vid, saved['draft_revision'], None, 'Test bank policy', [w['code'] for w in warnings])
+        req = self._typed_by_hr()
+        request, step, seats = self._seat(req)
+        self.assertEqual(seats.acting_user_id, self.hr)
+        self.env['biz.approval.engine'].with_user(self.hr).decide(request.id, step.key, 'approve')
+        self.env.invalidate_all()
+        self.assertEqual(req.state, 'approved', request.block_reason)
+        self.assertEqual(self._stores(), ('123456789012', '123456789012'))
+
     # K1 — HR's edit waits; neither store moves before the approval
     def test_k1_hr_edit_waits_for_a_second_person(self):
         before = self._stores()

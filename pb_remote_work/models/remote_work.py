@@ -386,6 +386,20 @@ class PbRemoteWork(models.Model):
         # an archived manager or a switched-off login counts as no login
         return self.env['pb.remote.rules'].live_user(self.sudo().employee_id.parent_id).ids
 
+    def _approval_policy_context(self, ctx, safeguards):
+        return dict(ctx, maker_uids=self.create_uid.ids)
+
+    def _approval_policy_slot(self, slot, ctx):
+        if ctx['approval_rules']['personal']:
+            policy = self.sudo().policy_id
+            rules = self.env['pb.remote.rules']
+            slot = (slot or '').split(':', 1)[0]
+            if slot == 'country_head':
+                return rules.live_user(policy.country_head_id).ids
+            if slot == 'ceo':
+                return (rules.live_user(policy.ceo_id) or policy.ceo_standin_user_id.filtered('active')).ids
+        return self._approval_slot_uids(slot)
+
     def _approval_slot_uids(self, slot):
         self.ensure_one()
         rec = self.sudo()

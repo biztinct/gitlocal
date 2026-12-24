@@ -77,7 +77,7 @@ export class PbApprovalMatrix extends Component {
             data: null,
             search: "",
             area: "all",
-            status: "all",
+            status: "all", safeguard: "", specialBusy: false,
             presetsOpen: false,
             presetFor: "",
             // a card was pressed before any kind of request was chosen
@@ -165,6 +165,22 @@ export class PbApprovalMatrix extends Component {
         ];
     }
 
+    get safeguardLabels() {
+        return [...new Set(this.allRows.map(r => r.safeguard).filter(Boolean))].sort();
+    }
+    async publishOther(row) {
+        if (this.state.specialBusy) { return; }
+        this.state.specialBusy = true;
+        try {
+            await this.orm.call("pb.approval.matrix", "publish_other_decision",
+                [this.data.company_id, row.key, row.saved, row.value, row.reason, row.confirmed]);
+            this.notif.add(_t("Safeguard published."), {type: "success"});
+            await this.load();
+        } catch (e) {
+            this.notif.add(e.data?.message || _t("Could not publish. Refresh and try again."), {type: "danger"});
+        } finally { this.state.specialBusy = false; }
+    }
+
     get allRows() {
         return (this.data.areas || []).flatMap((area) => area.rows || []);
     }
@@ -189,6 +205,7 @@ export class PbApprovalMatrix extends Component {
         const out = [];
         for (const area of this.data.areas || []) {
             const rows = (area.rows || []).filter((row) => {
+                if (this.state.safeguard && row.safeguard !== this.state.safeguard) { return false; }
                 if (this.state.area !== "all" && row.area !== this.state.area) {
                     return false;
                 }
@@ -229,11 +246,11 @@ export class PbApprovalMatrix extends Component {
     }
 
     get bulkCandidates() {
-        return this.shownRows.filter((row) => !row.bulk);
+        return this.shownRows.filter((row) => !row.bulk && row.process_key !== "records_bank");
     }
 
     get bulkFiltered() {
-        return this.state.area !== "all" || this.state.status !== "all"
+        return Boolean(this.state.safeguard) || this.state.area !== "all" || this.state.status !== "all"
             || Boolean(this.state.search.trim());
     }
 
@@ -268,7 +285,7 @@ export class PbApprovalMatrix extends Component {
     get bulkGroups() {
         const out = [];
         for (const area of this.visibleAreas) {
-            const rows = area.rows.filter((row) => !row.bulk);
+            const rows = area.rows.filter((row) => !row.bulk && row.process_key !== "records_bank");
             if (rows.length) { out.push({ key: area.key, name: area.name,
                                           icon: area.icon, rows }); }
         }
@@ -284,6 +301,10 @@ export class PbApprovalMatrix extends Component {
             managed: _t("Set on Leave set-up"),
         };
         const out = [];
+        const bank = this.shownRows.filter(row => !row.bulk && row.process_key === "records_bank");
+        if (bank.length) {
+            out.push({key: "bank", label: _t("Review bank details separately on its approval route"), rows: bank});
+        }
         for (const key of ["fast", "covered", "soon", "managed"]) {
             const rows = this.shownRows.filter((row) => row.bulk === key);
             if (rows.length) { out.push({ key, label: reasons[key], rows }); }
@@ -503,6 +524,7 @@ export class PbApprovalMatrix extends Component {
 
     clearFilters() {
         this.state.search = "";
+        this.state.safeguard = "";
         this.state.area = "all";
         this.state.status = "all";
     }

@@ -914,6 +914,9 @@ class PbJobChange(models.Model):
         return [{'scope_key': '', 'scope_keys': [''], 'label': company.name,
                  'headcount': 0, 'kind_key': 'any', 'facts': {}}]
 
+    def _approval_policy_manager(self):
+        return self.sudo().employee_id.parent_id.user_id.filtered('active').ids
+
     def _approval_manager_uids(self):
         self.ensure_one()
         return self.sudo()._manager_user().ids

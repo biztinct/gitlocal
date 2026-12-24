@@ -424,6 +424,13 @@ class BizApprovalChainShim(models.AbstractModel):
     # ==================================================================
     # The adapter contract
     # ==================================================================
+    def _approval_policy_context(self, ctx, safeguards):
+        # The legacy chain also counted the employee as a preparer.
+        # Separate those two roles only on explicitly configured versions.
+        if set(ctx.get('maker_uids') or []) == set((self.create_uid | self._chain_employee().sudo().user_id).ids):
+            return dict(ctx, maker_uids=self.create_uid.ids)
+        return ctx
+
     def _approval_context(self):
         self.ensure_one()
         company = self._chain_company()

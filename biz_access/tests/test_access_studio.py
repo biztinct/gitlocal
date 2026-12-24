@@ -165,6 +165,25 @@ class TestAccessStudio(TransactionCase):
         self.assertFalse(self.access.studio_data('people', portal.login, 'module')['people'])
         self.assertEqual(self.access.studio_person('people', portal.id)['kind'], 'employee')
 
+    def test_access_choice_is_frozen_and_requires_a_publisher(self):
+        if 'pb.approval.matrix' not in self.env:
+            self.skipTest('Requires the approval editor')
+        matrix = self.env['pb.approval.matrix'].sudo()
+        args = (self.company.id, 'access_profile', '', 'balanced', 'Test profile review', True)
+        with self.assertRaises(AccessError):
+            matrix.with_user(self.person).publish_other_decision(*args)
+        values = {'name': 'New', 'role_ids': self.role.ids, 'owner_id': self.owner.id,
+                  'review_date': str(fields.Date.today())}
+        old = self.access.studio_submit_profile('people', values, 'Reason')
+        matrix.publish_other_decision(*args)
+        with self.assertRaises(AccessError):
+            self.access.studio_decide('people', old['id'], True, 'Self')
+        new = self.access.studio_submit_profile('people', values, 'Reason')
+        matrix.publish_other_decision(self.company.id, 'access_profile', 'balanced',
+                                      'strict', 'Require another owner', True)
+        self.access.studio_decide('people', new['id'], True, 'Self')
+        self.assertEqual(self.env['pb.access.studio.request'].browse(new['id']).state, 'approved')
+
     def test_self_approval_refused(self):
         result = self.access.studio_submit_profile('people', {'name': 'New', 'role_ids': self.role.ids,
             'owner_id': self.owner.id, 'review_date': str(fields.Date.today())}, 'Reason')

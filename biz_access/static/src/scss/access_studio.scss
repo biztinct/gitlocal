@@ -44,6 +44,8 @@
   .pbva-studio-table small { display:block; color:#667085; }
   .pbva-studio-table select { min-width:130px; }
   .pbva-studio-request { margin:14px 0; }
+  .pbva-studio-request .pbva-badge { color:var(--pbim-ink); }
+  .pbva-studio-request button:focus-visible { outline:3px solid var(--pbim-primary); outline-offset:3px; }
   .pbva-studio-panel details, .pbva-studio-dialog details { padding:12px 0; }
   .pbva-studio-panel summary, .pbva-studio-dialog summary { cursor:pointer; font-weight:600; margin-bottom:10px; }
   .pbva-studio-panel pre, .pbva-studio-dialog pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f6f8fa; padding:14px; border-radius:8px; max-height:320px; overflow:auto; font-size:12px; }

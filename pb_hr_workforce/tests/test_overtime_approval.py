@@ -60,6 +60,29 @@ class TestOvertimeApproval(TransactionCase):
         })
 
     # ==================================================================
+    def test_flexible_overtime_still_requires_an_officer(self):
+        if 'pb.approval.matrix' not in self.env:
+            self.skipTest('Requires the approval editor')
+        self.assertFalse(self._ot().with_user(self.staff_user)._ot_can_decide(allow_personal=True))
+        matrix = self.env['pb.approval.matrix'].sudo()
+        rows = {r['process_key']: r for a in matrix.get_matrix(self.company.id)['areas'] for r in a['rows']}
+        draft = matrix.get_workflow(rows['overtime']['workflow_id'])['draft']
+        doc = draft['definition']
+        doc['steps'] = [{'key': 's1', 'kind': 'approve', 'title': 'Check hours',
+                         'who': {'mode': 'people', 'user_ids': self.boss_user.ids, 'all': False}}]
+        doc['safeguards']['approval_rules'] = dict(
+            prepared=True, personal=True, notify=0, reason=False, exceptions=[])
+        vid = draft['version_id']
+        saved = matrix.save_draft(vid, draft['draft_revision'], doc)
+        warnings = matrix.publication_preview(vid)['warnings']
+        matrix.publish(vid, saved['draft_revision'], None, 'Test overtime policy', [w['code'] for w in warnings])
+        req = self._ot()
+        req.employee_id = self.boss
+        req.action_submit()
+        req.with_user(self.boss_user).action_approve()
+        req.invalidate_recordset()
+        self.assertEqual(req.state, 'approved', req.approval_request_id.block_reason)
+
     def test_q06a_submitting_asks_the_manager(self):
         req = self._ot()
         req.action_submit()

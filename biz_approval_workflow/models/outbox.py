@@ -148,6 +148,8 @@ class BizApprovalOutbox(models.Model):
                            "using an exception you allowed."))
         elif self.kind == 'covering':
             lines.append(_("You are covering this for someone else."))
+        elif self.kind == 'notified' and payload.get('self_approval'):
+            lines.append(_('An approver approved a request they prepared, sent or were named in.'))
         elif self.kind == 'notified':
             # A "tell someone" step is not a decision and never asks for one.
             lines.append(_("This is for your information. Nothing is waiting "

@@ -86,6 +86,11 @@ def is_recovery(env, user):
 def definition_user_ids(definition):
     """Every person a route document names directly."""
     ids = set()
+    rules = ((definition or {}).get('safeguards') or {}).get('approval_rules')
+    if isinstance(rules, dict):
+        ids.update(uid for uid in (rules.get('exceptions') or []) if type(uid) is int)
+        if type(rules.get('notify')) is int and rules['notify']:
+            ids.add(rules['notify'])
     for step in ((definition or {}).get('steps') or []):
         who = (step or {}).get('who') or {}
         if who.get('mode') == 'country' and isinstance(who.get('countries'), dict):

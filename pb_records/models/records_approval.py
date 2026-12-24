@@ -30,6 +30,7 @@ import logging
 import pytz
 from psycopg2 import errors as pg_errors
 
+from odoo.addons.biz_approval_workflow.models import safeguards as S
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.modules import module as odoo_module
@@ -395,6 +396,9 @@ class PbRecordsApply(models.Model):
         rec = self.sudo()
         if not rec._bank_rule_applies():
             return people, issue
+        if ctx.get('approval_rules'):
+            # The published policy decides conflicts. Login restrictions remain.
+            return rec._eligible_bank_accounts(step, people, issue)
         proposer = rec._proposer()
         engine = self.env['biz.approval.engine']
         keep = []
@@ -429,6 +433,14 @@ class PbRecordsApply(models.Model):
         return [], {'level': 'block', 'code': 'no_second_person',
                     'msg': rec._nobody_else_sentence(company), 'fixes': []}
 
+    def _eligible_bank_accounts(self, step, people, issue):
+        users = self.env['res.users'].sudo()
+        kept = [p for p in people if not self._bank_excluded(users.browse(p['user_id']))]
+        if not kept or (step['kind'] == 'joint' and len(kept) != len(people)):
+            return [], {'level': 'block', 'code': 'no_staff',
+                        'msg': _('Choose eligible staff to approve bank changes.'), 'fixes': []}
+        return kept, issue
+
     def _approval_may_decide(self, request, user):
         """UPDATES P3a — opt-in engine hook: a sentence when `user` may not
         APPROVE this proposal, else None. Bank details are never approved by
@@ -437,7 +449,7 @@ class PbRecordsApply(models.Model):
         rec = self.sudo()
         if not rec._bank_rule_applies(request):
             return None
-        if user == rec._proposer():
+        if not S.rules_for(request) and user == rec._proposer():
             return _("Bank details need a second person. You proposed this "
                      "change, so somebody else has to approve it.")
         if rec._bank_excluded(user):
@@ -479,6 +491,13 @@ class PbRecordsApply(models.Model):
         whatever the route says (a "No approval needed" route on the bank
         key included), on its day, and on "Start now"."""
         self.ensure_one()
+        request = request or self.approval_request_id
+        if self._bank_rule_applies(request) and S.rules_for(request):
+            if (request.process_id.key != RECORDS_BANK_PROCESS_KEY
+                    or request.res_model != self._name or request.res_id != self.id
+                    or not S.bank_approved(request)):
+                return _('The bank change still needs approval under the published rules.')
+            return ''
         if self._bank_rule_applies(request) and not self._second_person_approved(request):
             return _("Bank details need a second person. Nobody other than "
                      "the person who proposed this change has approved it, "
