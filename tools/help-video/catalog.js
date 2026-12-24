@@ -12,7 +12,7 @@ function recording(key, lang) {
   return {
     file: `${run?.passed === false ? 'FAILED-' : ''}${stem}.mp4`,
     subs: Object.fromEntries(cfg.subs[lang].map(sub => [sub, `${stem}.${sub}.vtt`])),
-    seconds: run?.seconds ?? null, chapters: run?.chapters ?? [], passed: run?.passed ?? null,
+    seconds: run?.seconds ?? null, chapters: run?.chapters ?? [], passed: run?.passed ?? null, unchecked: run?.unchecked ?? [],
     recordedAt: run?.recordedAt ?? null, commit: run?.commit ?? null,
   };
 }

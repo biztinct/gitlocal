@@ -4,13 +4,17 @@ Source references abbreviate addon/models/file.py as addon/file.py.
 The common id field is in odoo/orm/fields_misc.py:89-114.
 """
 
+import base64
+import io
 import json
 import os
 from datetime import datetime, time, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 import pytz
+from PIL import Image, ImageDraw, ImageFont
 from odoo.fields import Command
 from odoo.exceptions import AccessDenied
 
@@ -37,6 +41,15 @@ LINES = (
     ('NET', 'Net', 'NET', 16_718_500),
 )
 CATEGORIES = {'BASIC': 'Basic salary', 'ALW': 'Allowances', 'DED': 'Deductions', 'NET': 'Net'}
+LEAVE_NAMES = {
+    'annual': {'en_US': 'Annual leave', 'vi_VN': 'Nghỉ phép năm', 'id_ID': 'Cuti tahunan'},
+    'sick': {'en_US': 'Sick leave', 'vi_VN': 'Nghỉ ốm', 'id_ID': 'Cuti sakit'},
+}
+# Stock shared choices from hr_holidays/data/hr_leave_type_data.xml:4-92.
+STOCK_TYPES = (
+    'leave_type_compensatory_days', 'holiday_status_eto', 'leave_type_paid_time_off',
+    'leave_type_sick_time_off', 'leave_type_unpaid', 'holiday_status_extra_hours',
+)
 
 
 def expect(label, expected, found):
@@ -75,7 +88,11 @@ def roster(today):
     first = monday(today) - WEEK
     shifts = [first + week * WEEK + d * DAY for week in range(3) for d in range(5)]
     past = [d for d in shifts if d < today]
-    return shifts, past[:-1], past[-1]
+    # time_hub._person_week counts today too (time_hub.py:416-419).
+    # Record a full, closed demo day even for recordings before 17:00.
+    missing = past[-1]
+    punches = [d for d in shifts if d <= today and d != missing]
+    return shifts, punches, missing
 
 
 # base/res_company.py:32,48,67,78,243-253,330-336 and resource/res_company.py:12,36-45.
@@ -125,6 +142,38 @@ def enable_languages(db):
         expect('missing website languages', [], (languages - site.language_ids).ids)
 
 
+def recording_logo():
+    """Draw at three times phone size using Pillow's embedded font."""
+    image = Image.new('RGBA', (432, 108))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((6, 12, 90, 96), radius=22, fill='#2353C9')
+    draw.line([(25, 53), (42, 70), (72, 37)], fill='white', width=10, joint='curve')
+    draw.text((105, 53), 'Payobook', font=ImageFont.load_default(size=66),
+              fill='#182948', anchor='lm', stroke_width=1)
+    buffer = io.BytesIO()
+    image.save(buffer, format='PNG')
+    return base64.b64encode(buffer.getvalue())
+
+
+def brand_recording_site(db):
+    # Match the recorder's HTTP host, including the normal first-site fallback
+    # (website/website.py:1364-1469). A custom website logo wins over the
+    # company fallback (pb_me_portal_website/website.py:39-56).
+    host = urlsplit(os.environ.get('HV_BASE') or 'http://127.0.0.1:8169').netloc
+    websites = db['website'].with_context(bin_size=False, image_no_postprocess=True)
+    site = websites.browse(websites._get_current_website_id(host))
+    expect('recording website count', 1, len(site))
+    logo = recording_logo()
+    if site.name != 'Payobook' or site.logo != logo:
+        site.write({'name': 'Payobook', 'logo': logo})
+    # Read the stored bytes again, including when an old attachment had
+    # metadata but its file was absent from the local copy.
+    db.invalidate_all()
+    expect('recording website title', 'Payobook', site.name)
+    expect('stored website PNG', True, site.logo == logo)
+    expect('employee header logo', site.image_url(site, 'logo'), site._pbme_logo_url())
+
+
 # base/res_users.py:163-165,216-234,245-258,312-374, res_partner.py:185,219-223,
 # res_groups.py:10 and pb_me_portal/ess_landing.py:64-93.
 # base/security/base_groups.xml:42,78, hr/security/hr_security.xml:10,
@@ -150,6 +199,9 @@ def login_for(db, key, name):
             user.with_user(user)._check_credentials(credentials, {'interactive': True})
         except AccessDenied:
             user.write({'password': os.environ['HV_PASSWORD']})
+    # A recording in another language saves that language (and the browser's time zone) on the login; put both back.
+    if (user.lang, user.tz) != ('en_US', TZ):
+        user.write({'lang': 'en_US', 'tz': TZ})
     expect(f'{key} login settings', (login, 'en_US', TZ, db.company.id, db.company.ids),
            (user.email, user.lang, user.tz, user.company_id.id, user.company_ids.ids))
     expect(f'{key} groups', sorted(ids), sorted(user.group_ids.ids))
@@ -191,6 +243,65 @@ def employees(db, today):
     return people
 
 
+def restrict_leave_choices(db, people, types):
+    """Keep the recording employees' grants and request choices separate."""
+    workforce = db['pb.ess.workforce']
+    expected = sorted(kind.id for kind in types.values())
+    # Grant balances are employee-specific, independent of the request picker.
+    # Refuse through the normal action so used grants cannot be silently lost.
+    other = db['hr.leave.allocation'].search([
+        ('employee_id', 'in', [emp.id for emp in people.values()]),
+        ('holiday_status_id', 'not in', expected),
+    ])
+    live = other.filtered(lambda a: a.state != 'refuse')
+    if live:
+        live.action_refuse()
+    if other:
+        other.unlink()
+
+    # The picker includes shared types even with no grant. Its company and
+    # country tests are inclusive, with no per-company exclusion for a shared
+    # type (ess_workforce.py:700-713, pb_timeoff.py:106-121). Restrict just
+    # the six stock choices that are actually offered to this practice team.
+    offered = db['hr.leave.type']
+    for emp in people.values():
+        offered |= workforce._my_appliable_types(emp)
+    timeoff = db['pb.timeoff']
+    practice_countries = {timeoff._emp_country(emp) for emp in people.values()}
+    for key in STOCK_TYPES:
+        kind = db.ref('hr_holidays.' + key, raise_if_not_found=False)
+        if not kind or kind not in offered or kind.company_id:
+            continue
+        # Preserve the company already using the type. Never move allocations
+        # or leave history between companies to hide a picker option.
+        staff = db['hr.employee'].with_context(active_test=False)
+        for model in ('hr.leave.allocation', 'hr.leave'):
+            records = db[model].with_context(active_test=False).search([
+                ('holiday_status_id', '=', kind.id)])
+            staff |= records.employee_id
+        owners = staff.company_id
+        if len(owners) <= 1 and db.company not in owners:
+            owner = owners or db.ref('base.main_company')
+            expect('original demo company differs from practice company', True, owner != db.company)
+            kind.write({'company_id': owner.id})
+            continue
+        # Preserve self-service across companies when one employment country
+        # covers everyone with history (pb_timeoff/rize_policy.py:1068).
+        countries = {timeoff._emp_country(emp) for emp in staff}
+        if len(countries) == 1 and '' not in countries and countries.isdisjoint(practice_countries):
+            country = find(db['res.country'], code=next(iter(countries)))
+            if country:
+                kind.write({'pb_policy_country_id': country.id})
+                continue
+        # Neither filter can preserve all historical users. Leave ownership
+        # intact and retain HR access (pb_leave_setup/ess_workforce.py:27).
+        if 'pb_ls_hr_only' not in kind._fields:
+            raise ValueError(f'Cannot safely restrict shared leave type {kind.name}')
+        kind.write({'pb_ls_hr_only': True})
+    for key, emp in people.items():
+        expect(f'{key} leave choices', expected, sorted(workforce._my_appliable_types(emp).ids))
+
+
 # hr_holidays/hr_leave_type.py:34,44-49,73-112, hr_leave_allocation.py:20,58-82,119,899,
 # hr_leave.py:69,127-164,176,212-213,923-964,1188-1212,1276-1301.
 # pb_timeoff/rize_policy.py:22-23,1066-1070 and hr_leave_approval.py:44,136-147,
@@ -199,13 +310,19 @@ def employees(db, today):
 def seed_leave(db, people, today):
     company = db.company
     types = {}
-    for key, name, category in [('annual', 'Annual leave', 'annual'),
-                                ('sick', 'Sick leave', 'wellness')]:
-        types[key] = ensure(
-            db['hr.leave.type'], dict(company_id=company.id, name=name),
-            pb_policy_code='HV-' + key, pb_policy_category=category,
+    for key, names in LEAVE_NAMES.items():
+        kind = ensure(
+            db['hr.leave.type'], dict(company_id=company.id, pb_policy_code='HV-' + key),
+            name=names['en_US'], pb_policy_category='annual' if key == 'annual' else 'wellness',
             requires_allocation=True, request_unit='day', leave_validation_type='manager',
             allocation_validation_type='hr', create_calendar_meeting=False)
+        # Same translated field API as pb_leave_setup/leave_setup.py:787-796.
+        changed = {lang: name for lang, name in names.items()
+                   if kind.with_context(lang=lang).name != name}
+        if changed:
+            kind.update_field_translations('name', changed)
+        types[key] = kind
+    restrict_leave_choices(db, people, types)
     db['hr.leave']._approval_seed_default(company)
     process = db['biz.approval.process']._by_key('leave')
     bound = process and db['biz.approval.binding'].search_count([
@@ -213,8 +330,8 @@ def seed_leave(db, people, today):
     expect('active leave approval binding for ' + COMPANY, True, bool(bound))
 
     # Keep a single grant per person and type. ESS sums even expired grants.
-    # Extend only the edge needed to cover a sample that straddles New Year.
-    first, last = today.replace(month=1, day=1), today.replace(month=12, day=31)
+    # Open-ended grants cover the next year's request without expiry warnings.
+    first = today.replace(month=1, day=1)
     taken = monday(today) - 8 * WEEK
     upcoming = monday(today) + 3 * WEEK
     allocations = db['hr.leave.allocation'].with_user(people['hoa'].user_id).sudo()
@@ -222,16 +339,14 @@ def seed_leave(db, people, today):
     for key, kind, count in [('lan', 'annual', 12), ('lan', 'sick', 30),
                              ('mai', 'annual', 12), ('minh', 'annual', 12)]:
         start = min(first, taken) if (key, kind) == ('lan', 'annual') else first
-        # Lan's sample request is in the week after next, which can be in the new year.
-        end = max(last, upcoming + DAY) if key in ('mai', 'lan') else last
         grant = ensure(allocations, dict(employee_id=people[key].id, holiday_status_id=types[kind].id,
                                          notes='HV annual grant' if kind == 'annual' else 'HV sick grant'),
-                       number_of_days=count, allocation_type='regular', date_from=start, date_to=end)
+                       number_of_days=count, allocation_type='regular', date_from=start, date_to=False)
         # On a jump to a different year the old leave must remain covered until
         # it has returned to approval and moved to its new dates.
-        if grant.date_from > start or grant.date_to < end:
-            grant.write({'date_from': min(grant.date_from, start), 'date_to': max(grant.date_to, end)})
-        grants.append((grant, start, end))
+        if grant.date_from > start or grant.date_to:
+            grant.write({'date_from': min(grant.date_from, start), 'date_to': False})
+        grants.append((grant, start))
         if grant.state != 'validate':
             grant.action_approve()
         expect(f'{key} {kind} allocation', ('validate', count), (grant.state, grant.number_of_days))
@@ -254,9 +369,10 @@ def seed_leave(db, people, today):
             leave.with_user(manager).sudo().action_approve()
         expect(f'{key} leave', ('validate', count, start, end),
                (leave.state, leave.number_of_days, leave.request_date_from, leave.request_date_to))
-    for grant, start, end in grants:
-        if (grant.date_from, grant.date_to) != (start, end):
-            grant.write({'date_from': start, 'date_to': end})
+    for grant, start in grants:
+        if grant.date_from != start:
+            grant.write({'date_from': start})
+        expect('grant expiry', False, grant.date_to)
     return types
 
 
@@ -376,12 +492,23 @@ def check_portal(db, lan, types, today, missing):
     expect('portal employee', lan.id, leave['employee']['id'])
     balances = {b['id']: (b['name'], b['allocated'], b['taken'], b['balance'], b['pending'])
                 for b in leave['balances']}
+    expect('balance types', sorted(t.id for t in types.values()), sorted(balances))
     for kind, expected in [('annual', ('Annual leave', 12, 3, 9, 0)),
                            ('sick', ('Sick leave', 30, 0, 30, 0))]:
         expect(kind + ' balance', expected, balances.get(types[kind].id))
     expect('Lan requests', ['validate'], [r['state'] for r in leave['requests']])
     offered = {t['id']: t['left'] for t in leave['types']}
-    expect('annual leave request form', 9, offered.get(types['annual'].id))
+    expect('request choices and balances', {types['annual'].id: 9, types['sick'].id: 30}, offered)
+    for lang in ('en_US', 'vi_VN', 'id_ID'):
+        page = leave if lang == 'en_US' else workforce.with_context(lang=lang).get_my_leave()
+        wanted = {kind.id: LEAVE_NAMES[key][lang] for key, kind in types.items()}
+        for section in ('types', 'balances'):
+            expect(f'{lang} {section}', wanted, {row['id']: row['name'] for row in page[section]})
+    # Home sums both balances, while annual_days is the separate annual figure
+    # (pb_me_portal/models/pb_me_home.py:635-647).
+    card = session['pb.me.home']._pbme_leave(workforce)
+    expect('Home leave types, annual, total left and allocated', (2, 9, 39, 42),
+           (card['types'], card['annual_days'], card['left'], card['allocated']))
 
     # Supply only the missing HTTP request environment to the real controller.
     with patch.object(portal, 'request', SimpleNamespace(env=session)):
@@ -396,10 +523,14 @@ def check_portal(db, lan, types, today, missing):
         expect(slip.name + ' lines', [(c, n, a) for c, n, _, a in LINES],
                [(line.code, line.name, line.total) for line in slip.line_ids.sorted('sequence')])
 
-    days = workforce.get_my_week(monday(missing).isoformat())['days']
+    # Home counts every missing flag in this week (pb_me_home.py:801-806).
+    # On Mondays the only gap is Friday, in the preceding week.
+    days = [day for week in (monday(today) - WEEK, monday(today))
+            for day in workforce.get_my_week(week.isoformat())['days']]
     flags = {d['date']: d['flags'] for d in days}
-    past_missing = [d for d, values in flags.items() if d < str(today) and 'missing' in values]
-    expect('past days missing a clock time', [str(missing)], past_missing)
+    expect('timesheet dates', 14, len(flags))
+    expect('missing clock times', [str(missing)],
+           [d for d, values in flags.items() if 'missing' in values])
     expect('open clock times', [], [d for d, values in flags.items() if 'open' in values])
     next_week = monday(today) + WEEK
     schedule = workforce.get_my_schedule(next_week.isoformat())['weeks'][0]
@@ -421,6 +552,7 @@ def seed(shell):
     admin = shell(su=True, context=context)
     company = practice_company(admin)
     enable_languages(admin)
+    brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
     people = employees(db, today)
     lan = people['lan']

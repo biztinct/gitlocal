@@ -48,6 +48,7 @@ class Kit {
     }
     const password = pw(this.meta.login);
     fs.mkdirSync(this.outDir, { recursive: true });
+    for (const name of fs.readdirSync(this.outDir)) if (/^failed-\d+\.png$/.test(name)) fs.rmSync(path.join(this.outDir, name));
     this.browser = await chromium.launch();
     const context = await this.browser.newContext({
       ...this.profile, locale: this.language.locale, timezoneId: cfg.timezone,
@@ -215,6 +216,12 @@ class Kit {
     await this.hold(500);
   }
 
+  // A check that could not be made here. It never counts as a pass: run.json and the catalog list it as unchecked.
+  skip(label, why) {
+    this.checks.push({ label, ok: null, skipped: true, detail: why });
+    console.error(`NOT CHECKED ${label}: ${why}`);
+  }
+
   async check(label, fn) {
     try {
       const result = await fn();
@@ -248,9 +255,10 @@ class Kit {
       if (this.frameError) throw this.frameError;
       const { lang, checks, brandHits, chapters, outDir } = this;
       const key = this.meta.key;
-      const passed = checks.length > 0 && checks.every(check => check.ok) && !brandHits.length;
+      const passed = checks.length > 0 && checks.some(check => check.ok === true) && checks.every(check => check.ok === true || check.skipped) && !brandHits.length;
       const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).trim();
-      const run = { key, lang, passed, seconds, checks, brandHits, chapters,
+      const unchecked = checks.filter(check => check.skipped).map(check => check.label);
+      const run = { key, lang, passed, unchecked, seconds, checks, brandHits, chapters,
         recordedAt: new Date(this.started).toISOString(), commit };
       const stem = `${key}.${lang}`;
       const video = this._encode(seconds);

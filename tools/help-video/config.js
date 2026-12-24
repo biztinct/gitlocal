@@ -14,5 +14,5 @@ module.exports = {
     vi: { code: 'vi_VN', locale: 'vi-VN', prefix: '/vi' },
   },
   subs: { en: ['en', 'vi', 'id'], vi: ['vi', 'en'] },
-  resetCmd: [], // [program, ...args] to restore hv_demo from hv_seeded before each language
+  resetCmd: ['sh', 'reset.sh'], // [program, ...args] to restore hv_demo from hv_seeded before each language
 };
