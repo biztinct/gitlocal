@@ -6366,3 +6366,335 @@ msgstr ""
 #: code:addons/pb_settings/models/inplace_settings.py:0
 msgid "Check the name and picture and try again."
 msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s overtime hours · %s bonus hours · %s estimated overtime pay"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a policy, for example \"India domestic\""
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Add standard holidays, compare countries and publish changes."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "All work countries"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Any destination"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Approval email or document reference"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Both types"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Check each choice and try again."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Choose Any destination for one rate across all trips of this type. A specific country takes priority within the same group."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Choose a company sender outside the email exclusion list."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Choose a sender outside the business email exclusion list."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Choose a team in this company."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Choose the records each team needs and try a sample calculation."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Choose which details to collect after approval. Saving replaces the current evidence rules for new submissions. Approval routes and hour limits stay in place."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Company default"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Compare saved checks by team"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Country of Work"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Country of Work comes from the employee record. A trip in the same country is domestic. A trip to another country is international."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Date the employee agreed"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Date the manager approved"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Destination country"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Different rates for specific destination countries"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Domestic"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Domestic trips stay in the employee’s country of work. The trip start date sets the rate. Leave dates blank for no time limit."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Effective from"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Effective to"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Enter email addresses separated by commas."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Enter the hotel limit per night and the daily allowance in the same currency. Leave the hotel limit at zero to hide the budget. Hotel costs are never added automatically."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Follows the employee’s existing rules"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Hide destination countries"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Holiday calendars"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Hotel per night"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Hourly pay"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Hours"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "International"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No additional checks"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Overtime checks and limits"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Overtime limits"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Rate (%)"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Review destination countries"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Save checks"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Saved for new submissions."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Separate addresses with commas. These people still get password resets and security alerts. We use the company sender in their place."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Set a different company sender before excluding this address."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Skip business emails for these addresses"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Skipped by the business email setting."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Staff group"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "This example uses the daily limit only. It excludes bonus pay and hours already worked. Change pay rates under Overtime rules."
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Timesheet reference after work"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Trip type"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Try a day"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Use defaults"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "What needs checking before payroll?"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "checks before payroll"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "· Only for trips to"
+msgstr ""

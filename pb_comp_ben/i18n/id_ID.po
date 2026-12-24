@@ -9,5 +9,117 @@ msgstr ""
 
 #. module: pb_comp_ben
 #: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_breadcrumbs_compensation
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_home_compensation
 msgid "My Pay Package"
 msgstr "Paket gaji saya"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span class=\"pbcp-family-l\">Family covered</span>"
+msgstr "<span class=\"pbcp-family-l\">Ditanggung keluarga</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span class=\"pbcp-hero-u\">a month</span>"
+msgstr "<span class=\"pbcp-hero-u\">per bulan</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span>Letter</span>"
+msgstr "<span>Surat</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span>My payslips</span>"
+msgstr "<span>Slip gaji saya</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span>Open provider site</span>"
+msgstr "<span>Buka situs penyedia</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Amount"
+msgstr "Jumlah"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Covered from"
+msgstr "Dilindungi dari"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "How often"
+msgstr "Frekuensi"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Membership number"
+msgstr "Nomor keanggotaan"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Over a year"
+msgstr "Lebih dari setahun"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Paid with"
+msgstr "Dibayar dengan"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "See my payslips"
+msgstr "Lihat slip gajiku"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "What"
+msgstr "Apa"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "What you are covered by"
+msgstr "Apa yang dilindungi oleh Anda"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_home_compensation
+msgid "What you are paid, what you are covered by, and what you have been awarded"
+msgstr "Apa yang Anda dibayar, apa yang dilindungi oleh Anda, dan apa yang telah Anda dapatkan"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "What you have been awarded"
+msgstr "Apa yang telah Anda dapatkan"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Your package summary is being prepared"
+msgstr "Ringkasan paket Anda sedang disiapkan"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Your pay is being written up so you can see the whole of it in one\n            place. Until then, your payslips show what you have been paid each\n            month."
+msgstr "Gaji Anda sedang ditulis sehingga Anda dapat melihat keseluruhannya di satu tempat. Sampai saat itu tiba, slip gaji Anda menunjukkan jumlah yang telah Anda terima setiap bulannya."
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Your pay package"
+msgstr "Paket pembayaran Anda"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "a year"
+msgstr "per tahun"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "over a year · in force from"
+msgstr "lebih dari setahun · berlaku mulai"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "with"
+msgstr "dengan"

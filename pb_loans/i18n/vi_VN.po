@@ -301,7 +301,7 @@ msgstr "Khoản trả cần số tiền lớn hơn 0."
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "Cần xử lý"
 
 #. module: pb_loans
 #. odoo-python
@@ -411,7 +411,7 @@ msgstr "Tối đa"
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "Số tệp đính kèm"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -543,13 +543,13 @@ msgstr "Xác nhận"
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__create_uid
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan_repayment__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Người tạo"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__create_date
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan_repayment__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Ngày tạo"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__currency_id
@@ -588,7 +588,7 @@ msgstr "Phòng ban"
 #: model:ir.model.fields,field_description:pb_loans.field_pb_payslip_review__display_name
 #: model:ir.model.fields,field_description:pb_loans.field_res_company__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Tên hiển thị"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -624,7 +624,7 @@ msgstr "Nhân viên"
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_pb_me_home
 msgid "Employee home page facts"
-msgstr ""
+msgstr "Dữ liệu trang chủ nhân viên"
 
 #. module: pb_loans
 #: model:ir.model.fields,help:pb_loans.field_pb_loan__seat_user_ids
@@ -648,7 +648,7 @@ msgstr ""
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_hr_formula_config
 msgid "Excel Formula Configuration"
-msgstr ""
+msgstr "Cấu hình công thức lương"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -675,12 +675,12 @@ msgstr "Tháng lương đầu tiên, mới nhất trước"
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "Người theo dõi"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "Người theo dõi (Đối tác)"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -703,7 +703,7 @@ msgstr "Trừ vào lương"
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "Có tin nhắn"
 
 #. module: pb_loans
 #. odoo-python
@@ -746,13 +746,13 @@ msgstr ""
 #. module: pb_loans
 #: model:ir.model.fields,help:pb_loans.field_pb_loan__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "Nếu được chọn, tin nhắn mới cần bạn chú ý."
 
 #. module: pb_loans
 #: model:ir.model.fields,help:pb_loans.field_pb_loan__message_has_error
 #: model:ir.model.fields,help:pb_loans.field_pb_loan__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "Nếu được chọn, một số tin nhắn bị lỗi gửi."
 
 #. module: pb_loans
 #. odoo-javascript
@@ -789,7 +789,7 @@ msgstr "Trong kỳ lương tháng này"
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "Đang theo dõi"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -810,13 +810,13 @@ msgstr "Số tiền lớn nhất trước"
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__write_uid
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan_repayment__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Người cập nhật cuối"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__write_date
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan_repayment__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Cập nhật lần cuối"
 
 #. module: pb_loans
 #: model:ir.model.fields.selection,name:pb_loans.selection__pb_loan__on_leaving__leave_open
@@ -1010,7 +1010,7 @@ msgstr ""
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_pb_loans
 msgid "Loans board data"
-msgstr ""
+msgstr "Dữ liệu bảng cho vay"
 
 #. module: pb_loans
 #. odoo-python
@@ -1021,12 +1021,12 @@ msgstr "Đã đánh dấu là không duyệt."
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "Lỗi gửi tin nhắn"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "Tin nhắn"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -1203,22 +1203,22 @@ msgstr "Không trừ thêm vào lương nữa. Những gì đã trả vẫn đư
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "Số việc cần xử lý"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "Số lỗi"
 
 #. module: pb_loans
 #: model:ir.model.fields,help:pb_loans.field_pb_loan__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Số tin nhắn cần xử lý"
 
 #. module: pb_loans
 #: model:ir.model.fields,help:pb_loans.field_pb_loan__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "Số tin nhắn bị lỗi gửi"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__plan_months
@@ -1382,7 +1382,7 @@ msgstr ""
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_hr_payslip
 msgid "Pay Slip"
-msgstr ""
+msgstr "Phiếu lương"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan_repayment__pay_month
@@ -1405,7 +1405,7 @@ msgstr "Kỳ lương %s"
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_pb_payslip_review
 msgid "Payobook Payslip Review cockpit data"
-msgstr ""
+msgstr "Payobook Payslip Xem lại dữ liệu màn hình"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -1416,7 +1416,7 @@ msgstr "Tính lương"
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_hr_payroll_import_batch
 msgid "Payroll Import Batch"
-msgstr ""
+msgstr "Đợt nhập liệu lương"
 
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan_repayment__payslip_id
@@ -1432,7 +1432,7 @@ msgstr "Phiếu lương %s không còn trừ khoản này."
 #. module: pb_loans
 #: model:ir.model,name:pb_loans.model_hr_payslip_run
 msgid "Payslip Batches"
-msgstr ""
+msgstr "Phiếu lương Đợt"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -1474,7 +1474,7 @@ msgstr "Mới tạo gần nhất"
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__rating_ids
 msgid "Ratings"
-msgstr ""
+msgstr "Đánh giá"
 
 #. module: pb_loans
 #. odoo-javascript
@@ -1619,7 +1619,7 @@ msgstr "Đang chạy"
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "Lỗi gửi SMS"
 
 #. module: pb_loans
 #: model:ir.model.fields.selection,name:pb_loans.selection__pb_loan__kind__advance
@@ -1986,12 +1986,12 @@ msgstr "Đang chờ duyệt — chưa trừ gì vào lương của bạn."
 #. module: pb_loans
 #: model:ir.model.fields,field_description:pb_loans.field_pb_loan__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Tin nhắn trên trang web"
 
 #. module: pb_loans
 #: model:ir.model.fields,help:pb_loans.field_pb_loan__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Lịch sử trao đổi trên trang web"
 
 #. module: pb_loans
 #: model:ir.model.fields,help:pb_loans.field_pb_loan__plan_amount

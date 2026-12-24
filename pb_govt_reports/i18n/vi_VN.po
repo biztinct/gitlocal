@@ -70,9 +70,11 @@ msgid "Close"
 msgstr "Đóng"
 
 #. module: pb_govt_reports
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
 #: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
 msgid "Country"
 msgstr "Quốc gia"
 
@@ -354,8 +356,10 @@ msgid "%(filing)s · %(country)s · %(period)s"
 msgstr "%(filing)s · %(country)s · %(period)s"
 
 #. module: pb_govt_reports
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_govt_reports/security/filing_approval_rules.xml:0
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
 msgid "Filing"
 msgstr "Tờ khai"
 
@@ -494,3 +498,21 @@ msgstr "Cuối năm"
 #: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
 msgid "Check with the fund before the first upload"
 msgstr "Hãy kiểm tra với quỹ trước lần tải lên đầu tiên"
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid ". The file is produced when the route says yes."
+msgstr ". Tệp được tạo khi tuyến đường nói có."
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Reference"
+msgstr "Mã tham chiếu"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "The file is produced and kept, ready to send to the authority"
+msgstr "Hồ sơ được lập và lưu giữ, sẵn sàng gửi cơ quan có thẩm quyền"

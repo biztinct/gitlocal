@@ -1887,7 +1887,9 @@ msgid "Badge Display"
 msgstr "Hiển thị huy hiệu"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_import_rate_proposal__edges
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
 msgid "Bands"
 msgstr "Ban nhạc"
 
@@ -2911,7 +2913,9 @@ msgid "Components Preview (First 10)"
 msgstr "Thành phần Xem trước (Đầu tiên 10)"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_release__change_count
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
 msgid "Components changed"
 msgstr "Thành phần đã thay đổi"
 
@@ -3167,7 +3171,9 @@ msgid "Connecting..."
 msgstr "Đang kết nối..."
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_integration_sync_wizard_form
+#: code:addons/pb_hr_payroll_formula/models/mapping_approval.py:0
 msgid "Connection"
 msgstr "Kết nối"
 
@@ -3262,10 +3268,12 @@ msgid "Connectors"
 msgstr "Bộ kết nối"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_formula_multisheet_column_selection__column_type__constant
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_formula_multisheet_component_preview__column_type__constant
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_formula_sample_input_line__column_type__constant
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_formula_rule_form
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
 msgid "Constant"
 msgstr "Hằng số"
 
@@ -3431,12 +3439,14 @@ msgid "Counted in a Total"
 msgstr "Được tính trong tổng số"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_config__country_code
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_config_template__country_code
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_legislation_pack__country_code
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_payroll_import_batch__country_code
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_formula_config_search
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_payroll_import_batch_search
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
 msgid "Country"
 msgstr "Quốc gia"
 
@@ -4269,7 +4279,9 @@ msgid "Diff: {field: {old: x, new: y}} — auto-computed on pull"
 msgstr "Khác biệt: {field: {old: x, new: y}} - tự động tính toán khi kéo"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_test_result__difference
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
 msgid "Difference"
 msgstr "Chênh lệch"
 
@@ -4628,8 +4640,10 @@ msgid "Effective Date"
 msgstr "Hiệu lực Ngày"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_config_template__effective_date
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_legislation_pack__effective_date
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
 msgid "Effective from"
 msgstr "Có hiệu lực từ"
 
@@ -4843,7 +4857,9 @@ msgid "Employees Total"
 msgstr "Tổng số nhân viên"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_formula_rule__net_role__employer_cost
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
 msgid "Employer cost"
 msgstr "Chi phí doanh nghiệp"
 
@@ -6002,7 +6018,9 @@ msgstr ""
 "mức."
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_rate_bracket__lower
+#: code:addons/pb_hr_payroll_formula/models/schememap_approval.py:0
 msgid "From"
 msgstr "Từ"
 
@@ -6898,7 +6916,9 @@ msgid "Inferred on upgrade"
 msgstr "Suy ra khi nâng cấp"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_formula_rule_form
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
 msgid "Information"
 msgstr "Thông tin"
 
@@ -7640,7 +7660,9 @@ msgid "Legislation Pack Statutory Value"
 msgstr "Gói pháp luật Giá trị theo luật định"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_formula_rule_version__reason__legislation
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
 msgid "Legislation pack"
 msgstr "Gói pháp luật"
 
@@ -7899,7 +7921,9 @@ msgid "Mapped to %s"
 msgstr "Ánh xạ tới %s"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_formula_shadow_run__state__mapping
+#: code:addons/pb_hr_payroll_formula/models/mapping_approval.py:0
 msgid "Mapping"
 msgstr "Ánh xạ"
 
@@ -8112,7 +8136,9 @@ msgid "Messages"
 msgstr "Tin nhắn"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_integration_endpoint__http_method
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
 msgid "Method"
 msgstr "Phương thức"
 
@@ -9143,9 +9169,11 @@ msgid "Original row data from Excel as JSON"
 msgstr "Dữ liệu dòng gốc từ Excel dưới dạng JSON"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_formula_snippet__category__other
 #: code:addons/pb_hr_payroll_formula/static/src/js/formula_autocomplete.js:84
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
 msgid "Other"
 msgstr "Khác"
 
@@ -9951,7 +9979,9 @@ msgid "Promote"
 msgstr "Quảng bá"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_payroll_cycle_mapping_suggestion__state__proposed
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
 msgid "Proposed"
 msgstr "Đề xuất"
 
@@ -10008,7 +10038,9 @@ msgid "Proration Rounding"
 msgstr "Phân bổ theo tỷ lệ Làm tròn"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_hr_payroll_formula.selection__hr_formula_legislation_pack__state__published
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
 msgid "Published"
 msgstr "Đã đăng"
 
@@ -10762,7 +10794,9 @@ msgid "Row number where data starts (1-based)"
 msgstr "Số dòng bắt đầu dữ liệu (bắt đầu từ 1)"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_multisheet_import_wizard_form
+#: code:addons/pb_hr_payroll_formula/models/payroll_import_approval.py:0
 msgid "Rows"
 msgstr "Dòng"
 
@@ -11718,6 +11752,7 @@ msgid "Statistics"
 msgstr "THỐNG KÊ"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_api_data_store__state
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_config__state
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_import_preview_line__status
@@ -11735,6 +11770,8 @@ msgstr "THỐNG KÊ"
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_formula_config_form
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_formula_sample_data_search
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.view_integration_connector_form
+#: code:addons/pb_hr_payroll_formula/models/payroll_import_approval.py:0
+#: code:addons/pb_hr_payroll_formula/models/statutory_approval.py:0
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -13292,10 +13329,12 @@ msgid "Verify"
 msgstr "Xác minh"
 
 #. module: pb_hr_payroll_formula
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_api_data_store__version
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_config_template__version
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_legislation_pack__version
 #: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_formula_rule_version__seq
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
 msgid "Version"
 msgstr "Phiên bản"
 
@@ -14570,6 +14609,7 @@ msgstr "Giảm trừ"
 #. module: pb_hr_payroll_formula
 #. odoo-python
 #: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:1251
+#: model_terms:ir.ui.view,arch_db:pb_hr_payroll_formula.payslip_themed
 msgid "Net pay"
 msgstr "Lương thực nhận"
 
@@ -16440,3 +16480,1753 @@ msgstr "Trỏ một ánh xạ tới một thành phần lương"
 #: code:addons/pb_hr_payroll_formula/models/mapping_approval.py:0
 msgid "Repair severed mappings"
 msgstr "Sửa các ánh xạ bị đứt"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid " Next run: %s."
+msgstr " Lần chạy tiếp theo: %s."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "%(done)s records updated, %(failed)s could not be matched."
+msgstr "Đã cập nhật bản ghi %(done)s, không thể khớp %(failed)s."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "%(reason)s The formula adds it in, but its own amounts run the other way, so the amounts decide."
+msgstr "%(reason)s Công thức thêm nó vào, nhưng số lượng của chính nó lại chạy theo cách khác, do đó số lượng quyết định."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "%s change(s) released."
+msgstr "(Các) thay đổi %s đã được phát hành."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "%s chose this."
+msgstr "%s đã chọn cái này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "%s component(s) merged."
+msgstr "Đã hợp nhất (các) thành phần %s."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "%s component(s) restored."
+msgstr "Đã khôi phục (các) thành phần %s."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "%s components"
+msgstr "%s thành phần"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "'%(k)s' is not a value kind."
+msgstr "'%(k)s' không phải là loại giá trị."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "'%(kind)s' is not a value kind."
+msgstr "'%(kind)s' không phải là loại giá trị."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "'%(name)s' is %(kind)s, so it cannot be '%(role)s'. Only a component that holds an amount can be added to or taken off net pay — set it to 'Information only', or change its value type first."
+msgstr "'%(name)s' là %(kind)s nên không thể là '%(role)s'. Chỉ thành phần chứa số tiền mới có thể được thêm vào hoặc bớt lương ròng — đặt thành 'Chỉ thông tin' hoặc thay đổi loại giá trị của nó trước tiên."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_field_mapping.py:0
+msgid "'%(op)s' only works on numbers, and %(field)s delivers text."
+msgstr "'%(op)s' chỉ hoạt động trên số và %(field)s gửi văn bản."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "'%(r)s' is not a pay role."
+msgstr "'%(r)s' không phải là vai trò được trả lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "'%(s)s' is not something a component can tell the run."
+msgstr "'%(s)s' không phải là thứ mà một thành phần có thể yêu cầu hoạt động."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "1 component"
+msgstr "1 thành phần"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "A constants table needs statutory values and no tax bands."
+msgstr "Bảng hằng số cần có các giá trị theo luật định và không có dải thuế."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "A mapped slot is missing from this table."
+msgstr "Thiếu một vị trí được ánh xạ trong bảng này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "A merge has to say which branch it is merging."
+msgstr "Việc hợp nhất phải cho biết nó đang hợp nhất nhánh nào."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "A newer statutory edition covers this date. Refresh the draft before activating."
+msgstr "Một phiên bản luật định mới hơn bao gồm ngày này. Làm mới bản nháp trước khi kích hoạt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "A paid period input cannot be released. Use a reviewed reversal or adjustment."
+msgstr "Đầu vào khoảng thời gian đã thanh toán không thể được phát hành. Sử dụng sự đảo ngược hoặc điều chỉnh đã được xem xét."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "A payroll manager must approve or supersede period inputs."
+msgstr "Người quản lý tiền lương phải phê duyệt hoặc thay thế đầu vào kỳ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "A published edition already starts on this date. Choose a new effective date."
+msgstr "Phiên bản được xuất bản đã bắt đầu vào ngày này. Chọn ngày có hiệu lực mới."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "A roll-back has to say which release it is undoing."
+msgstr "Việc khôi phục phải cho biết bản phát hành nào đang được hoàn tác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "A run with application snapshots cannot be switched to spreadsheet mode."
+msgstr "Không thể chuyển hoạt động có ảnh chụp nhanh ứng dụng sang chế độ bảng tính."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "A source changed since your edit. Review it before submitting record changes."
+msgstr "Một nguồn đã thay đổi kể từ khi bạn chỉnh sửa. Hãy xem lại nó trước khi gửi các thay đổi trong bản ghi."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "A tax table needs tax bands and no statutory constants."
+msgstr "Bảng thuế cần có dải thuế và không có hằng số theo luật định."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "Adds and takes off money on the way to %(net)s, so it is a running total rather than an amount of its own."
+msgstr "Cộng và trừ tiền trên đường tới %(net)s, vì vậy đây là tổng số đang chạy chứ không phải là số tiền riêng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "An approved historical or policy cash-out already covers this employee and period."
+msgstr "Việc rút tiền theo chính sách hoặc lịch sử đã được phê duyệt đã bao gồm nhân viên và khoảng thời gian này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "An approved source referenced by the payroll snapshot is missing."
+msgstr "Thiếu nguồn được phê duyệt được tham chiếu bởi ảnh chụp nhanh bảng lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "An approved value already exists. Supersede it explicitly before approving a correction."
+msgstr "Một giá trị được phê duyệt đã tồn tại. Thay thế nó một cách rõ ràng trước khi phê duyệt sửa đổi."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Application payroll needs attention:\n%s"
+msgstr "Ứng dụng tính lương cần chú ý: %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Application records, policy, mappings or coverage changed. Review and recompute the draft before approval."
+msgstr "Hồ sơ ứng dụng, chính sách, ánh xạ hoặc phạm vi bảo hiểm đã thay đổi. Xem xét, tính toán lại dự thảo trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-javascript
+#: code:addons/pb_hr_payroll_formula/static/src/xml/application_source_field.xml:0
+msgid "Application source"
+msgstr "Nguồn ứng dụng"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Approval and payment links are controlled by their workflow."
+msgstr "Liên kết phê duyệt và thanh toán được kiểm soát bởi quy trình làm việc của họ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Approved inputs are immutable. Supersede an unused input and create its correction."
+msgstr "Đầu vào được phê duyệt là bất biến. Thay thế đầu vào không được sử dụng và tạo bản chỉnh sửa cho nó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Approved or reserved payroll evidence cannot be deleted."
+msgstr "Bằng chứng về bảng lương đã được phê duyệt hoặc bảo lưu không thể bị xóa."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Ask for the previews of up to 25 people at a time."
+msgstr "Yêu cầu xem trước tối đa 25 người cùng một lúc."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Assign a published leave policy before approving leave settlement."
+msgstr "Chỉ định chính sách nghỉ phép được công bố trước khi phê duyệt giải quyết nghỉ phép."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Attach a reviewed worksheet after creating the run."
+msgstr "Đính kèm bảng tính đã được đánh giá sau khi tạo lần chạy."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/clock_source.py:0
+msgid "Attendance allowance factor (0 to 1)"
+msgstr "Hệ số phụ cấp chuyên cần (0 đến 1)"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Audit events are created by worksheet actions."
+msgstr "Các sự kiện kiểm tra được tạo bởi các hành động trong bảng tính."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Band upper bounds must increase; the final band must use 0 for unlimited."
+msgstr "Giới hạn trên của dải phải tăng; băng tần cuối cùng phải sử dụng 0 không giới hạn."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Basis"
+msgstr "cơ sở"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Certification must name the employees in this payroll company."
+msgstr "Giấy xác nhận phải nêu tên các nhân viên trong công ty trả lương này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Certify an application-data run while it is a draft."
+msgstr "Chứng nhận việc chạy dữ liệu ứng dụng khi nó là bản nháp."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Certify application-data completeness for this exact run, period and employee scope first."
+msgstr "Trước tiên, hãy chứng nhận tính đầy đủ của dữ liệu ứng dụng cho lần chạy, khoảng thời gian và phạm vi nhân viên chính xác này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_gate.py:0
+msgid "Changes to this pay scheme cannot be made right now: %s"
+msgstr "Không thể thực hiện thay đổi đối với chế độ trả lương này ngay bây giờ: %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Choose a day between 1 and 28. For the end of the month, pick 'Every month, on the last day' — that is correct in short months too."
+msgstr "Chọn một ngày từ 1 đến 28. Vào cuối tháng, chọn 'Hàng tháng, vào ngày cuối cùng' — điều đó cũng đúng trong những tháng ngắn."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_simulation.py:0
+msgid "Choose a pay run with stored inputs."
+msgstr "Chọn một kỳ lương với đầu vào được lưu trữ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Choose a supported payroll and calendar basis."
+msgstr "Chọn cơ sở lịch và bảng lương được hỗ trợ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Choose a valid payroll period of at most one year."
+msgstr "Chọn thời hạn trả lương hợp lệ tối đa là một năm."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Choose a valid period of at most one year."
+msgstr "Chọn khoảng thời gian hợp lệ tối đa là một năm."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Choose a valid period."
+msgstr "Chọn một khoảng thời gian hợp lệ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_trace.py:0
+msgid "Choose a valid start and end date."
+msgstr "Chọn ngày bắt đầu và ngày kết thúc hợp lệ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Choose an employee from this payroll."
+msgstr "Chọn một nhân viên từ bảng lương này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_trace.py:0
+msgid "Choose an employee in this company."
+msgstr "Chọn một nhân viên trong công ty này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_trace.py:0
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Choose an input from this payroll configuration."
+msgstr "Chọn một đầu vào từ cấu hình bảng lương này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Choose each cell once within this preparation."
+msgstr "Chọn từng ô một lần trong quá trình chuẩn bị này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Choose employees and a valid period in this payroll company."
+msgstr "Chọn nhân viên và một khoảng thời gian hợp lệ trong công ty trả lương này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Choose employees from this payroll company."
+msgstr "Chọn nhân viên từ công ty trả lương này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Choose employees from this payroll."
+msgstr "Chọn nhân viên từ bảng lương này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Choose employees in this company."
+msgstr "Chọn nhân viên trong công ty này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Choose exactly one payroll scheme for application data."
+msgstr "Chọn chính xác một sơ đồ trả lương cho dữ liệu ứng dụng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Choose inputs using the source picker."
+msgstr "Chọn đầu vào bằng bộ chọn nguồn."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Client acknowledged on the review link on %s"
+msgstr "Khách hàng xác nhận trên liên kết đánh giá trên %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Client acknowledgement"
+msgstr "Sự ghi nhận của khách hàng"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Completed application payroll inputs cannot be changed."
+msgstr "Đầu vào bảng lương của ứng dụng đã hoàn thành không thể thay đổi."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Compute a validated application snapshot before approval."
+msgstr "Tính toán ảnh chụp nhanh ứng dụng đã được xác thực trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Compute exactly one payslip for every employee in the certified scope before approval."
+msgstr "Tính toán chính xác một phiếu lương cho mỗi nhân viên trong phạm vi được chứng nhận trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Compute the application-data payslips before approval."
+msgstr "Tính toán phiếu lương dữ liệu ứng dụng trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Confirm the period checklist and add a review note."
+msgstr "Xác nhận danh sách kiểm tra giai đoạn và thêm ghi chú đánh giá."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Correct or approve the source record before overriding this value."
+msgstr "Sửa hoặc phê duyệt bản ghi nguồn trước khi ghi đè giá trị này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Could not fetch: %s"
+msgstr "Không thể tìm nạp: %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Could not update records: %s"
+msgstr "Không thể cập nhật bản ghi: %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Country payroll tax treatment is awaiting review. Record the approved treatment reference before this settlement can be approved."
+msgstr "Việc xử lý thuế tiền lương quốc gia đang chờ xem xét. Ghi lại tài liệu tham khảo điều trị đã được phê duyệt trước khi thỏa thuận giải quyết này có thể được phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Create a draft period input and approve it through its action."
+msgstr "Tạo đầu vào giai đoạn dự thảo và phê duyệt nó thông qua hành động của nó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Create the run first, then certify its coverage."
+msgstr "Tạo lần chạy trước, sau đó xác nhận mức độ phù hợp của nó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Current"
+msgstr "Hiện tại"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Database"
+msgstr "Cơ sở dữ liệu"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_field_mapping.py:0
+msgid "Delivered '%(value)s', which is not a number, but %(field)s is set up to deliver one."
+msgstr "Đã phân phối '%(value)s', đây không phải là một con số nhưng %(field)s được thiết lập để phân phối một con số."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Effective to must be on or after effective from."
+msgstr "Có hiệu lực phải có hiệu lực từ hoặc sau khi có hiệu lực."
+
+#. module: pb_hr_payroll_formula
+#. odoo-javascript
+#: code:addons/pb_hr_payroll_formula/static/src/xml/application_source_field.xml:0
+msgid "Employee / contract mapping"
+msgstr "Lập bản đồ nhân viên/hợp đồng"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Employee, component and scheme must belong to the same company and scheme."
+msgstr "Nhân viên, thành phần và chương trình phải thuộc cùng một công ty và chương trình."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Enter a decimal number without commas or currency symbols."
+msgstr "Nhập số thập phân không có dấu phẩy hoặc ký hiệu tiền tệ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Enter a finite number using a decimal point, without thousands separators."
+msgstr "Nhập một số hữu hạn bằng dấu thập phân, không có dấu phân cách hàng nghìn."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Enter a text value of up to 1,000 characters."
+msgstr "Nhập giá trị văn bản tối đa 1.000 ký tự."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Enter the positive historical cash-out amount that was approved."
+msgstr "Nhập số tiền rút ra lịch sử dương đã được phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Explicitly confirm no settlement activity for eligible empty settlement amounts."
+msgstr "Xác nhận rõ ràng không có hoạt động thanh toán nào đối với số tiền thanh toán trống đủ điều kiện."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Fetch finished"
+msgstr "Tìm nạp xong"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Fetched %(kinds)s for %(from)s to %(to)s — %(rows)s new records."
+msgstr "Đã tải %(kinds)s cho %(from)s sang %(to)s — bản ghi mới %(rows)s."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Fixed standard days must be greater than zero."
+msgstr "Ngày tiêu chuẩn cố định phải lớn hơn 0."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Historical amounts require a completed payroll period."
+msgstr "Số tiền lịch sử yêu cầu một khoảng thời gian trả lương đã hoàn thành."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Historical settlement entry is only available for a monetary leave cash-out."
+msgstr "Mục nhập thanh toán lịch sử chỉ có sẵn cho việc rút tiền nghỉ phép."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/wizards/multisheet_tax_map.py:0
+msgid "Import mapped statutory values into a draft or testing configuration."
+msgstr "Nhập các giá trị theo luật định được ánh xạ vào bản nháp hoặc cấu hình thử nghiệm."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/wizards/multisheet_tax_map.py:0
+msgid "Include the mapped constant %s!%s before importing."
+msgstr "Bao gồm hằng số được ánh xạ %s!%s trước khi nhập."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "Information only: this value is %(word)s, so it cannot be added to or taken off net pay. It may still be used inside other components' formulas."
+msgstr "Chỉ cung cấp thông tin: giá trị này là %(word)s, vì vậy nó không thể được thêm vào hoặc bớt lương ròng. Nó vẫn có thể được sử dụng bên trong công thức của các thành phần khác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/clock_source.py:0
+msgid "Late working days (for allowance rules)"
+msgstr "Ngày làm việc muộn (đối với quy định phụ cấp)"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Leave cash-out quantities use days."
+msgstr "Để lại số lượng rút tiền trong ngày sử dụng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Leave settlement amounts use the scheme currency."
+msgstr "Số tiền thanh toán nghỉ phép sử dụng loại tiền tệ của chương trình."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Leave settlement requires an approved exit record."
+msgstr "Việc giải quyết nghỉ phép yêu cầu một hồ sơ xuất cảnh đã được phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "Malformed change for '%s'."
+msgstr "Thay đổi không đúng định dạng cho '%s'."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/wizards/multisheet_tax_map.py:0
+msgid "Mapped statutory constants must be above the employee header: %s"
+msgstr "Các hằng số theo luật định được ánh xạ phải ở trên tiêu đề nhân viên: %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Mapped statutory editions must match the configuration company and country."
+msgstr "Các phiên bản theo luật định được ánh xạ phải phù hợp với công ty cấu hình và quốc gia."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Money inputs use the scheme currency."
+msgstr "Tiền đầu vào sử dụng loại tiền tệ của chương trình."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Monthly adjustments must match the selected payroll item."
+msgstr "Các điều chỉnh hàng tháng phải phù hợp với mục bảng lương đã chọn."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/demo_approval.py:0
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "No"
+msgstr "Không"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config_template.py:0
+msgid "No %(country)s statutory pack version %(version)s is available, so the figures for that year cannot be used. Install the %(country)s country pack (it carries that statutory set) and try again."
+msgstr "Không có phiên bản gói luật định %(country)s %(version)s nên không thể sử dụng số liệu của năm đó. Cài đặt gói quốc gia %(country)s (nó mang theo bộ luật định đó) và thử lại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "No active payroll scheme uses this connection, so there is nothing to map records from."
+msgstr "Không có chương trình trả lương đang hoạt động nào sử dụng kết nối này nên không có gì để ánh xạ các bản ghi từ đó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_gate.py:0
+msgid "No approval needed for scheme changes here — recorded."
+msgstr "Không cần phê duyệt để thay đổi chương trình ở đây - được ghi lại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_gate.py:0
+msgid "No approval route is set up for scheme changes here — recorded."
+msgstr "Không có lộ trình phê duyệt nào được thiết lập cho các thay đổi chương trình ở đây — được ghi lại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "No component named '%s' on this scheme."
+msgstr "Không có thành phần nào có tên '%s' trong sơ đồ này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "No payroll cells have been mapped to this edition."
+msgstr "Không có ô bảng lương nào được ánh xạ tới ấn bản này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "No published edition of %s covers this date."
+msgstr "Không có ấn bản nào được xuất bản của %s đề cập đến ngày này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "Not stated"
+msgstr "Không ghi rõ"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Nothing to report."
+msgstr "Không có gì để báo cáo."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Now"
+msgstr "Hiện tại"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Number the tax bands consecutively, starting at 1."
+msgstr "Đánh số các dải thuế liên tiếp, bắt đầu từ 1."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Numeric components require a decimal value and a numeric unit."
+msgstr "Thành phần số yêu cầu giá trị thập phân và đơn vị số."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "One approved period input cannot feed multiple payroll components."
+msgstr "Một đầu vào kỳ được phê duyệt không thể cung cấp nhiều thành phần bảng lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Only a draft period input can be approved."
+msgstr "Chỉ có thể phê duyệt đầu vào kỳ dự thảo."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Only a reviewed worksheet can be attached to payroll."
+msgstr "Chỉ một bảng tính được xem xét mới có thể được đính kèm vào bảng lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Only an HR or payroll manager can review and certify application payroll."
+msgstr "Chỉ người quản lý nhân sự hoặc tiền lương mới có thể xem xét và xác nhận bảng lương trong đơn đăng ký."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Only an approved, unreserved and unconsumed input can be superseded."
+msgstr "Chỉ đầu vào đã được phê duyệt, không đặt trước và không sử dụng mới có thể được thay thế."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Only draft application payroll can be computed; return pending payroll for review or use a reviewed adjustment."
+msgstr "Chỉ có thể tính toán bảng lương dự thảo của đơn đăng ký; trả lại bảng lương đang chờ xem xét hoặc sử dụng một khoản điều chỉnh đã được xem xét."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Only input components can read an application source."
+msgstr "Chỉ các thành phần đầu vào mới có thể đọc nguồn ứng dụng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Only numeric period events can allow a signed no-activity zero."
+msgstr "Chỉ các sự kiện khoảng thời gian bằng số mới có thể cho phép số 0 không hoạt động được ký."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Only supported period-event sources allow a no-activity certification."
+msgstr "Chỉ các nguồn sự kiện định kỳ được hỗ trợ mới cho phép chứng nhận không có hoạt động."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Open Review pay data and confirm the latest saved values before computing."
+msgstr "Mở Xem lại dữ liệu thanh toán và xác nhận các giá trị đã lưu mới nhất trước khi tính toán."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Open the pay data worksheet to create a preparation."
+msgstr "Mở bảng tính dữ liệu trả lương để chuẩn bị."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_trace.py:0
+msgid "Open this source through its own application."
+msgstr "Mở nguồn này thông qua ứng dụng riêng của nó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Overtime hours must be nonnegative and fit this payroll period."
+msgstr "Số giờ làm thêm phải không âm và phù hợp với kỳ lương này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Paid days must be between zero and the standard days for this period."
+msgstr "Ngày được trả lương phải nằm trong khoảng từ 0 đến ngày tiêu chuẩn trong khoảng thời gian này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/clock_source.py:0
+msgid "Paid working days during probation"
+msgstr "Được trả lương trong thời gian thử việc"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_import_approval.py:0
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+#: code:addons/pb_hr_payroll_formula/models/schememap_approval.py:0
+msgid "Pay scheme"
+msgstr "Chế độ lương"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payroll input evidence cannot be deleted."
+msgstr "Bằng chứng đầu vào bảng lương không thể bị xóa."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payroll input snapshots are immutable. Recompute a draft to create a new snapshot."
+msgstr "Ảnh chụp nhanh đầu vào bảng lương là không thể thay đổi. Tính toán lại bản nháp để tạo ảnh chụp nhanh mới."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Payroll preparation #%s: update saved records on approval"
+msgstr "Chuẩn bị tính lương #%s: cập nhật hồ sơ đã lưu khi phê duyệt"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Payroll preparation does not match this run."
+msgstr "Việc chuẩn bị tính lương không phù hợp với lần chạy này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Payroll preparations are retained for audit."
+msgstr "Việc chuẩn bị tiền lương được giữ lại để kiểm toán."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Payroll review history is immutable."
+msgstr "Lịch sử xem xét bảng lương là không thể thay đổi."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Payroll review history is retained."
+msgstr "Lịch sử xem xét bảng lương được giữ lại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/hr_payslip_formula.py:0
+msgid "Payroll scheme '%(scheme)s' is %(state)s, so payroll cannot run on it — a scheme has to be Active before a pay run can use it. Open it in the Formula Studio, take it through to Active, then run payroll again."
+msgstr "Lược đồ tính lương '%(scheme)s' là %(state)s, vì vậy tính lương không thể chạy trên nó — một lược đồ phải ở trạng thái Hoạt động trước khi một kỳ lương có thể sử dụng nó. Mở nó trong Formula Studio, chuyển nó sang Active, sau đó chạy lại bảng lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payroll snapshots are created only by validated computation."
+msgstr "Ảnh chụp nhanh bảng lương chỉ được tạo bằng tính toán được xác thực."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payroll snapshots cannot be supplied by an import."
+msgstr "Ảnh chụp nhanh bảng lương không thể được cung cấp bằng quá trình nhập."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Payroll sources"
+msgstr "Nguồn tiền lương"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payslip inputs no longer match their frozen application evidence. Recompute before approval."
+msgstr "Đầu vào phiếu lương không còn khớp với bằng chứng ứng dụng đã được đóng băng của họ. Tính toán lại trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payslip line amounts or pay roles changed after computation. Recompute before approval."
+msgstr "Số tiền trên dòng phiếu lương hoặc vai trò trả lương đã thay đổi sau khi tính toán. Tính toán lại trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payslip lines no longer match the certified calculation. Recompute before approval."
+msgstr "Dòng phiếu lương không còn khớp với tính toán đã được chứng nhận. Tính toán lại trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payslip provenance no longer matches its frozen evidence. Recompute before approval."
+msgstr "Xuất xứ của phiếu lương không còn khớp với bằng chứng bị đóng băng của nó. Tính toán lại trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Payslip results no longer match the certified inputs and formulas. Recompute before approval."
+msgstr "Kết quả phiếu lương không còn khớp với đầu vào và công thức đã được chứng nhận. Tính toán lại trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Payslips a month"
+msgstr "Phiếu lương một tháng"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Period input approved with its evidence reference."
+msgstr "Đầu vào khoảng thời gian được phê duyệt cùng với tài liệu tham khảo bằng chứng của nó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Policy settlement components must be numeric."
+msgstr "Các thành phần giải quyết chính sách phải ở dạng số."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Previews are only available for the people in this worksheet."
+msgstr "Bản xem trước chỉ có sẵn cho những người trong bảng tính này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Publish %s"
+msgstr "Xuất bản %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Publish the mapped statutory editions and align their constants before activating this scheme."
+msgstr "Xuất bản các ấn bản theo luật định được ánh xạ và căn chỉnh các hằng số của chúng trước khi kích hoạt sơ đồ này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Publish this edition through its approval action."
+msgstr "Xuất bản ấn bản này thông qua hành động phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Published editions cannot be edited. Duplicate the edition with a new version and effective date."
+msgstr "Phiên bản đã xuất bản không thể được chỉnh sửa. Sao chép phiên bản với phiên bản mới và ngày có hiệu lực."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Record a reason and explicit period coverage."
+msgstr "Ghi lại lý do và khoảng thời gian rõ ràng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Record refresh %s"
+msgstr "Làm mới bản ghi %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Record the reason and evidence reference."
+msgstr "Ghi lại lý do và bằng chứng tham khảo."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Records Desk is required to submit saved-record changes."
+msgstr "Bàn ghi được yêu cầu gửi các thay đổi trong bản ghi đã lưu."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Records refreshed"
+msgstr "Đã làm mới bản ghi"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Refresh a draft or testing scheme. Copy or branch the active scheme for the new payroll period first."
+msgstr "Làm mới bản dự thảo hoặc chương trình thử nghiệm. Trước tiên hãy sao chép hoặc phân nhánh chương trình đang hoạt động cho kỳ trả lương mới."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Refresh statutory constants · %s"
+msgstr "Làm mới các hằng số theo luật định · %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Refresh statutory values through the review action."
+msgstr "Làm mới các giá trị theo luật định thông qua hành động xem xét."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Refresh the statutory constants for the intended payroll date before activating."
+msgstr "Làm mới các hằng số theo luật định cho ngày trả lương dự kiến ​​trước khi kích hoạt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Reserve the approved period input for this payslip before completing payroll."
+msgstr "Dự trữ đầu vào kỳ đã được phê duyệt cho phiếu lương này trước khi hoàn thành bảng lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Resolve the highlighted cells and period issues before completing review."
+msgstr "Giải quyết các vấn đề về ô và dấu chấm được đánh dấu trước khi hoàn tất việc xem xét."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/controllers/zoho_oauth.py:0
+msgid "Return to Payobook"
+msgstr "Quay lại Payobook"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Review the database values before updating this draft. Active schemes and completed payrolls are preserved."
+msgstr "Xem lại các giá trị cơ sở dữ liệu trước khi cập nhật bản nháp này. Các chương trình đang hoạt động và bảng lương đã hoàn thành được bảo tồn."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Rules effective on"
+msgstr "Quy định có hiệu lực vào ngày"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Runs %(when)s at %(at)s (%(place)s time)."
+msgstr "Chạy %(when)s ở %(at)s (thời gian %(place)s)."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Sample-test results"
+msgstr "Kết quả xét nghiệm mẫu"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Save up to 500 cells at a time with a unique save reference."
+msgstr "Lưu tối đa 500 ô cùng một lúc với tham chiếu lưu duy nhất."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Saved record change is waiting for approval."
+msgstr "Thay đổi bản ghi đã lưu đang chờ phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "Saved. Existing payslips keep the values they were computed with until the run is recomputed."
+msgstr "Đã lưu. Các phiếu lương hiện tại giữ nguyên các giá trị mà chúng đã được tính toán cho đến khi lần chạy được tính toán lại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "Saved. Reports use this from now on; payslips already computed keep what they were computed with until the run is recomputed."
+msgstr "Đã lưu. Các báo cáo sử dụng điều này kể từ bây giờ; các phiếu lương đã được tính toán sẽ giữ nguyên những gì chúng đã được tính toán cho đến khi lần chạy được tính toán lại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Scheme change"
+msgstr "Thay đổi phương án lương"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Select the policy annual leave type."
+msgstr "Chọn loại chính sách nghỉ phép hàng năm."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Set the effective date before enabling application payroll."
+msgstr "Đặt ngày có hiệu lực trước khi kích hoạt tính lương ứng dụng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "Skipped — no active field mappings, so there is nothing to fetch for."
+msgstr "Bị bỏ qua — không có ánh xạ trường hiện hoạt nên không có gì để tìm nạp."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Standard days must be positive and fit this payroll period."
+msgstr "Ngày tiêu chuẩn phải dương và phù hợp với kỳ lương này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Statutory constants must match the payroll scheme company and country."
+msgstr "Các hằng số bắt buộc phải phù hợp với chương trình trả lương của công ty và quốc gia."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Statutory refresh · %s"
+msgstr "Làm mới theo luật định · %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Statutory tables"
+msgstr "Bảng luật định"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Statutory values must be finite numbers."
+msgstr "Giá trị theo luật định phải là số hữu hạn."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Submit your saved-record changes before completing the review."
+msgstr "Gửi các thay đổi trong bản ghi đã lưu của bạn trước khi hoàn tất việc xem xét."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Table codes must be uppercase letters and digits, starting with a letter."
+msgstr "Mã bảng phải là chữ in hoa và chữ số, bắt đầu bằng một chữ cái."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Tax bands need non-negative bounds and rates between 0 and 100%."
+msgstr "Các dải thuế cần có giới hạn và thuế suất không âm trong khoảng từ 0 đến 100%."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "That is not a change this can ask for."
+msgstr "Đây không phải là thay đổi có thể yêu cầu ở đây."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "That is not a change this can carry out."
+msgstr "Đó không phải là một sự thay đổi mà điều này có thể thực hiện được."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "That pay scheme no longer exists."
+msgstr "Phương án trả lương đó không còn tồn tại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The agreed last working day must fall inside this settlement period."
+msgstr "Ngày làm việc cuối cùng đã thỏa thuận phải nằm trong thời hạn giải quyết này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "The application payroll calculation is incomplete. Recompute it before approval."
+msgstr "Việc tính toán nhân sự ứng dụng không đầy đủ. Tính toán lại trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The approved exit must belong to this employee and company."
+msgstr "Lối ra được phê duyệt phải thuộc về nhân viên và công ty này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The approved historical evidence has changed. Review a replacement input."
+msgstr "Bằng chứng lịch sử được phê duyệt đã thay đổi. Xem lại đầu vào thay thế."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The approved leave assessment has changed. Review and approve a replacement before payroll."
+msgstr "Đánh giá nghỉ phép được phê duyệt đã thay đổi. Xem xét và phê duyệt người thay thế trước khi tính lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The approved period input does not belong to this application payroll."
+msgstr "Đầu vào kỳ được phê duyệt không thuộc về bảng lương của ứng dụng này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "The branch could not be merged."
+msgstr "Chi nhánh không thể được sáp nhập."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "The checks passed"
+msgstr "Kiểm tra đã được thông qua"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "The fetch time must be a time of day."
+msgstr "Thời gian tìm nạp phải là thời gian trong ngày."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/wizards/multisheet_tax_map.py:0
+msgid "The imported statutory constant %s!%s does not match its workbook value."
+msgstr "Hằng số theo luật định đã nhập %s!%s không khớp với giá trị sổ làm việc của nó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The input differs from the policy exit calculation. Reassess it before approval."
+msgstr "Đầu vào khác với tính toán thoát chính sách. Đánh giá lại nó trước khi phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "The mapped statutory slot does not exist."
+msgstr "Vị trí theo luật định được ánh xạ không tồn tại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The native leave settlement posting is unavailable. Payroll cannot consume this settlement."
+msgstr "Bài đăng giải quyết nghỉ phép gốc không có sẵn. Bảng lương không thể sử dụng khoản thanh toán này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "The new edition changes the band structure. Re-import or remap the formulas before refreshing %s."
+msgstr "Phiên bản mới thay đổi cấu trúc ban nhạc. Nhập lại hoặc ánh xạ lại các công thức trước khi làm mới %s."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "The new edition changes the calculation structure. Re-import the updated template for %s."
+msgstr "Phiên bản mới thay đổi cấu trúc tính toán. Nhập lại mẫu đã cập nhật cho %s."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_rule.py:0
+msgid "The pay run does not answer “%s”. Pick one of the things a run knows about its own period."
+msgstr "kỳ lương không trả lời “%s”. Chọn một trong những điều mà một cuộc chạy đua biết về thời kỳ của chính nó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "The payroll calculation switch is managed automatically."
+msgstr "Công tắc tính lương được quản lý tự động."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "The payroll computation owns its frozen input snapshot."
+msgstr "Việc tính toán bảng lương sở hữu ảnh chụp nhanh đầu vào đã được cố định."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "The payroll scheme belongs to another company."
+msgstr "Chương trình trả lương thuộc về một công ty khác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "The payslip contract does not match the single effective application contract."
+msgstr "Hợp đồng phiếu lương không khớp với hợp đồng nộp đơn có hiệu lực duy nhất."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "The payslip must match its certified run scheme, company and period."
+msgstr "Phiếu lương phải phù hợp với chương trình chạy đã được chứng nhận, công ty và thời gian."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The period input must be a finite number within the supported range."
+msgstr "Đầu vào khoảng thời gian phải là một số hữu hạn trong phạm vi được hỗ trợ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "The record change was not accepted: %s"
+msgstr "Thay đổi bản ghi không được chấp nhận: %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "The release could not be rolled back."
+msgstr "Bản phát hành không thể được khôi phục."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "The release could not be sealed."
+msgstr "Việc phát hành không thể được niêm phong."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The reservation belongs to another payslip."
+msgstr "Việc đặt chỗ thuộc về một phiếu lương khác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "The saved contract differs from this period’s contract. Open the contract record to make an effective-dated change."
+msgstr "Hợp đồng đã lưu khác với hợp đồng của kỳ này. Mở bản ghi hợp đồng để thực hiện thay đổi ngày có hiệu lực."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "The scheme changed after this proposal was sent. Send it back and propose again."
+msgstr "Đề án đã thay đổi sau khi đề xuất này được gửi đi. Gửi lại và đề xuất lại."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "The scheme currency differs from the approved input currency. Review a replacement input."
+msgstr "Loại tiền tệ của chương trình khác với loại tiền tệ đầu vào được phê duyệt. Xem lại đầu vào thay thế."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "The source changed. Restore the source value, or review and enter a new correction."
+msgstr "Nguồn đã thay đổi. Khôi phục giá trị nguồn hoặc xem lại và nhập bản sửa mới."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "The source order must list each of these once: api, excel, records."
+msgstr "Thứ tự nguồn phải liệt kê từng thứ một một lần: api, excel, record."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "There is no band table called %s in this configuration."
+msgstr "Không có bảng băng tần có tên %s trong cấu hình này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "These settings changed in another session. Reload before saving."
+msgstr "Các cài đặt này đã thay đổi trong một phiên khác. Tải lại trước khi lưu."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "This approved input has already been consumed."
+msgstr "Đầu vào được phê duyệt này đã được sử dụng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This change is waiting for record approval. Review its proposal before replacing it."
+msgstr "Thay đổi này đang chờ phê duyệt hồ sơ. Xem xét đề xuất của nó trước khi thay thế nó."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "This change needs the scheme builder, which is not installed on this server."
+msgstr "Thay đổi này cần có trình tạo lược đồ chưa được cài đặt trên máy chủ này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "This component requires a whole number."
+msgstr "Thành phần này yêu cầu một số nguyên."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "This component requires text and the Text unit."
+msgstr "Thành phần này yêu cầu văn bản và đơn vị Văn bản."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "This edition is already published."
+msgstr "Ấn bản này đã được xuất bản."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "This edition is mapped to payroll constants and cannot be deleted."
+msgstr "Phiên bản này được ánh xạ tới các hằng số bảng lương và không thể xóa được."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "This exit and leave type already have an approved settlement, including other schemes and periods."
+msgstr "Loại xuất cảnh và nghỉ phép này đã có quyết toán được phê duyệt, bao gồm các chương trình và giai đoạn khác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "This historical approval reference has already been used for this employee."
+msgstr "Tham chiếu phê duyệt lịch sử này đã được sử dụng cho nhân viên này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "This period input has already been paid by another payslip."
+msgstr "Đầu vào kỳ này đã được thanh toán bằng một phiếu lương khác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "This period input is reserved by another payslip. Cancel that draft before using it here."
+msgstr "Đầu vào kỳ này được bảo lưu bởi một phiếu lương khác. Hãy hủy bản nháp đó trước khi sử dụng tại đây."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This preparation belongs to another payroll preparer."
+msgstr "Việc chuẩn bị này thuộc về một người chuẩn bị nhân sự khác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "This proposal has already been sent in."
+msgstr "Đề xuất này đã được gửi đi."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "This proposal has not been sent in yet."
+msgstr "Đề xuất này vẫn chưa được gửi đi."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_trace.py:0
+msgid "This record type does not supply the selected payroll item."
+msgstr "Loại bản ghi này không cung cấp mục bảng lương đã chọn."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This save reference was already used for a different correction."
+msgstr "Tham chiếu lưu này đã được sử dụng cho một lần chỉnh sửa khác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/treatment_classification.py:0
+msgid "This scheme could not be re-classified: %(why)s"
+msgstr "Lược đồ này không thể được phân loại lại: %(why)s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "This scheme has no mapped statutory constants. Import a workbook with a Tax Map first."
+msgstr "Lược đồ này không có hằng số luật định được ánh xạ. Trước tiên, hãy nhập sổ làm việc có Bản đồ thuế."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This source must be corrected in its own record."
+msgstr "Nguồn này phải được sửa trong hồ sơ riêng của mình."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "This source needs review before it can be used."
+msgstr "Nguồn này cần được xem xét trước khi có thể sử dụng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "This table is mapped to payroll formulas. Duplicate it to change its country, company, code, method or basis."
+msgstr "Bảng này được ánh xạ tới các công thức tính lương. Sao chép nó để thay đổi quốc gia, công ty, mã, phương pháp hoặc cơ sở."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This worksheet belongs to a different payroll scope."
+msgstr "Bảng tính này thuộc về một phạm vi bảng lương khác."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This worksheet changed in another tab. Reload before saving."
+msgstr "Bảng tính này đã thay đổi trong một tab khác. Tải lại trước khi lưu."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This worksheet changed in another tab. Reload it before saving; your unsaved entry is still shown."
+msgstr "Bảng tính này đã thay đổi trong một tab khác. Tải lại nó trước khi lưu; mục chưa lưu của bạn vẫn được hiển thị."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This worksheet changed. Reload it to see the latest previews."
+msgstr "Bảng tính này đã thay đổi. Tải lại nó để xem các bản xem trước mới nhất."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "This worksheet is attached to payroll and can no longer be edited."
+msgstr "Bảng tính này được đính kèm vào bảng lương và không thể chỉnh sửa được nữa."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Touches tax"
+msgstr "Chạm vào thuế"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Touches tax or statutory pay"
+msgstr "Chạm vào thuế hoặc lương theo luật định"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "Ungrouped"
+msgstr "Chưa có nhóm"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_tax_table.py:0
+msgid "Unlimited"
+msgstr "Không giới hạn"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Unused period input superseded. Its approved value remains in the audit record."
+msgstr "Đầu vào khoảng thời gian chưa sử dụng được thay thế. Giá trị được phê duyệt của nó vẫn còn trong hồ sơ kiểm toán."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Use an explicit coverage object."
+msgstr "Sử dụng một đối tượng bảo hiểm rõ ràng."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Use explicit true/false coverage for leave, overtime, timesheets and adjustments."
+msgstr "Sử dụng thông tin đúng/sai rõ ràng về nghỉ phép, làm thêm giờ, bảng chấm công và điều chỉnh."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Use explicit true/false coverage for supported channels."
+msgstr "Sử dụng phạm vi phủ sóng đúng/sai rõ ràng cho các kênh được hỗ trợ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Use policy calculation when linking an exit or leave type. Historical amounts retain their external approval reference."
+msgstr "Sử dụng tính toán chính sách khi liên kết loại thoát hoặc nghỉ phép. Số tiền lịch sử giữ lại tài liệu tham khảo phê duyệt bên ngoài của họ."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_payroll_source.py:0
+msgid "Use the coverage certification action to sign payroll completeness."
+msgstr "Sử dụng hành động chứng nhận bảo hiểm để ký xác nhận tính đầy đủ của bảng lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Use the pay data worksheet to change this preparation."
+msgstr "Sử dụng bảng tính dữ liệu trả lương để thay đổi việc chuẩn bị này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/application_source_ui.py:0
+msgid "Use the payroll source settings controls."
+msgstr "Sử dụng các điều khiển cài đặt nguồn bảng lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Use the settlement treatment configured for this component."
+msgstr "Sử dụng phương pháp xử lý độ lún được cấu hình cho thành phần này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Use the worksheet cell controls."
+msgstr "Sử dụng các điều khiển ô trang tính."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_preparation.py:0
+msgid "Use this run’s signed payroll review."
+msgstr "Sử dụng bản đánh giá bảng lương đã ký của lần chạy này."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "Used to work other figures out rather than paid or taken off, so it is a working figure."
+msgstr "Được sử dụng để tính các số liệu khác thay vì được trả hoặc trừ đi, vì vậy nó là một số liệu hoạt động."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "Used to work out %(via)s rather than paid or taken off, so it is a working figure."
+msgstr "Được sử dụng để tính toán %(via)s thay vì trả tiền hoặc lấy đi, vì vậy đây là số liệu hoạt động."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_period_input.py:0
+msgid "Verify the service start date for the exit calculation."
+msgstr "Xác minh ngày bắt đầu dịch vụ để tính toán kết thúc."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "Was run beside the real one"
+msgstr "Đã được chạy bên cạnh cái thật"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "What changes"
+msgstr "Những thay đổi"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_proposal.py:0
+msgid "What is changing"
+msgstr "Nội dung thay đổi"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/wizards/multisheet_tax_map.py:0
+msgid "Workbook statutory tables must match the payroll configuration country."
+msgstr "Các bảng theo luật định của sổ làm việc phải khớp với quốc gia cấu hình bảng lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/wizards/multisheet_tax_map.py:0
+msgid "Workbook values differ from edition %s. Use a new version; an import cannot overwrite a database edition."
+msgstr "Giá trị sổ làm việc khác với phiên bản %s. Sử dụng phiên bản mới; quá trình nhập không thể ghi đè lên phiên bản cơ sở dữ liệu."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_config.py:0
+msgid "You need payroll officer access to change how a pay component's value is read."
+msgstr "Bạn cần có quyền truy cập của nhân viên tính lương để thay đổi cách đọc giá trị của thành phần lương."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "a date"
+msgstr "một ngày"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "a percentage"
+msgstr "một tỷ lệ phần trăm"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "a reference, not an amount"
+msgstr "một tài liệu tham khảo, không phải là một số tiền"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "a yes/no answer"
+msgstr "câu trả lời có/không"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "counted in hours or days"
+msgstr "tính bằng giờ hoặc ngày"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "every %s"
+msgstr "mỗi %s"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "every day"
+msgstr "mỗi ngày"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "not an amount"
+msgstr "không phải là một số tiền"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "on day %s of each month"
+msgstr "vào ngày %s mỗi tháng"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "on the last day of each month"
+msgstr "vào ngày cuối cùng của mỗi tháng"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "reading its formulas would leave %(gap)s of its last pay run unaccounted for, which is worse than the way it is set up now. Nothing was changed. Set these components by hand on Component treatment instead."
+msgstr "việc đọc các công thức của nó sẽ khiến %(gap)s của kỳ lương cuối cùng của nó không được tính, điều này còn tệ hơn cách nó được thiết lập hiện nay. Không có gì được thay đổi. Thay vào đó, hãy đặt các thành phần này bằng tay trên phần Xử lý thành phần."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/formula_net_role.py:0
+msgid "text"
+msgstr "văn bản"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_gate.py:0
+msgid "“%(scheme)s” is live, so what it pays cannot be changed here. Create a branch, make the change there, then propose it — the change goes live once it is approved."
+msgstr "“%(scheme)s” đang hoạt động nên số tiền nó trả không thể thay đổi ở đây. Tạo một nhánh, thực hiện thay đổi ở đó, sau đó đề xuất nó - thay đổi sẽ có hiệu lực sau khi được phê duyệt."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/scheme_gate.py:0
+msgid "“%(what)s” on “%(scheme)s” is approved before it happens. Use “Propose for approval” on the scheme — the change goes to whoever your business has chosen for scheme changes, and is carried out once they agree."
+msgstr "“%(what)s” trên “%(scheme)s” được phê duyệt trước khi điều đó xảy ra. Sử dụng \"Đề xuất phê duyệt\" trên chương trình - thay đổi sẽ thuộc về bất kỳ ai mà doanh nghiệp của bạn đã chọn để thay đổi chương trình và được thực hiện sau khi họ đồng ý."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
+msgid "“%s” is not set to fetch automatically. Tick “Fetch last month automatically” first, so that what you test here is what the schedule will do."
+msgstr "“%s” không được đặt để tìm nạp tự động. Trước tiên hãy đánh dấu vào “Tìm nạp tháng trước tự động” để những gì bạn kiểm tra ở đây chính là những gì lịch trình sẽ thực hiện."

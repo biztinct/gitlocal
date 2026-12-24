@@ -1731,3 +1731,9 @@ msgstr "Không lưu được. Hãy thử lại sau giây lát."
 #: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
 msgid "Worth a look"
 msgstr "Nên xem qua"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/platform_navigation.js:0
+msgid "Platform administration"
+msgstr "Quản trị nền tảng"

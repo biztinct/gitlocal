@@ -407,8 +407,10 @@ msgid "Change the matching"
 msgstr "Đổi cách ghép cột"
 
 #. module: pb_updates
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+#: code:addons/pb_updates/models/updates_lanes.py:0
 msgid "Changes"
 msgstr "Thay đổi"
 
@@ -640,14 +642,18 @@ msgstr ""
 "giá trị đã thay đổi, và tệp gốc. Bạn cũng có thể hoàn tác tại đây."
 
 #. module: pb_updates
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/models/updates_ytd_desk.py:0
 msgid "Employee code"
 msgstr "Mã nhân viên"
 
 #. module: pb_updates
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/models/updates_ytd_desk.py:0
 msgid "Employee name"
 msgstr "Tên nhân viên"
 
@@ -1477,8 +1483,12 @@ msgid "This value cannot be used as it is."
 msgstr "Không dùng được giá trị này như hiện tại."
 
 #. module: pb_updates
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_updates/static/src/js/updates_review.js:0
+#: code:addons/pb_updates/models/updates_leave_desk.py:0
+#: code:addons/pb_updates/models/updates_oneoff_desk.py:0
+#: code:addons/pb_updates/models/updates_ytd_desk.py:0
 msgid "This value could not be checked. Try again."
 msgstr "Không kiểm tra được giá trị này. Hãy thử lại."
 
@@ -1735,8 +1745,10 @@ msgid "by %s"
 msgstr "bởi %s"
 
 #. module: pb_updates
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+#: code:addons/pb_updates/models/updates_sincerun.py:0
 msgid "empty"
 msgstr "trống"
 
@@ -3417,9 +3429,11 @@ msgid "Pay data file that had another amount"
 msgstr "Tệp dữ liệu lương có số tiền khác"
 
 #. module: pb_updates
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
 #: model:ir.model.fields,field_description:pb_updates.field_pb_updates_oneoff__label
+#: code:addons/pb_updates/models/updates_ytd_desk.py:0
 msgid "Pay item"
 msgstr "Khoản lương"
 
@@ -3456,10 +3470,12 @@ msgid "Pay run that found two amounts"
 msgstr "Kỳ tính lương phát hiện hai số tiền"
 
 #. module: pb_updates
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_updates.field_pb_updates_oneoff__config_id
 #. odoo-javascript
 #: code:addons/pb_updates/static/src/js/updates_flow.js:0
 #: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
+#: code:addons/pb_updates/models/updates_joiners.py:0
 msgid "Pay scheme"
 msgstr "Chương trình lương"
 
@@ -3526,7 +3542,9 @@ msgid "Read me"
 msgstr "Đọc trước"
 
 #. module: pb_updates
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_updates.selection__pb_updates_oneoff__action__clear
+#: code:addons/pb_updates/static/src/xml/updates_ytd.xml:0
 msgid "Remove"
 msgstr "Gỡ bỏ"
 
@@ -3921,8 +3939,10 @@ msgid "One-off pay items for %(month)s · %(amounts)s"
 msgstr "Khoản lương một lần cho %(month)s · %(amounts)s"
 
 #. module: pb_updates
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_updates/static/src/xml/updates_desk.xml:0
+#: code:addons/pb_updates/models/updates_sincerun.py:0
 msgid "new"
 msgstr "mới"
 
@@ -4029,8 +4049,11 @@ msgid "Follow your company's approval route"
 msgstr "Theo quy trình phê duyệt của công ty bạn"
 
 #. module: pb_updates
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_updates/models/updates_lanes.py:0
+#: code:addons/pb_updates/static/src/js/updates_desk.js:0
+#: code:addons/pb_updates/static/src/js/updates_ytd.js:0
 msgid "Go for approval"
 msgstr "Gửi đi phê duyệt"
 
@@ -8023,7 +8046,9 @@ msgstr ""
 "chứng từ). Được lưu cùng số liệu."
 
 #. module: pb_updates
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_updates.field_pb_updates_ytd_use__paid
+#: code:addons/pb_updates/static/src/xml/updates_ytd.xml:0
 msgid "Paid in Payobook"
 msgstr "Đã trả trên Payobook"
 
@@ -9943,6 +9968,7 @@ msgid "Needs a payroll role"
 msgstr "Cần quyền tiền lương"
 
 #. module: pb_updates
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_updates/models/updates_headings.py:0
 #: code:addons/pb_updates/static/src/js/updates_flow.js:0
@@ -10646,3 +10672,9 @@ msgstr "người"
 #: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
 msgid "Search people…"
 msgstr "Tìm nhân viên…"
+
+#. module: pb_updates
+#. odoo-python
+#: code:addons/pb_updates/models/updates_leave_desk.py:0
+msgid "Available days exceed the opening balance limit."
+msgstr "Số ngày khả dụng vượt quá giới hạn số dư đầu kỳ."

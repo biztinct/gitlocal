@@ -798,5 +798,1532 @@ msgstr ""
 
 #. module: pb_offboarding
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_breadcrumbs_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_home_offboarding
 msgid "My Resignation"
 msgstr "Đơn nghỉ việc của tôi"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid " (it was %s)"
+msgstr " (đó là %s)"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid " after %s with us"
+msgstr " sau %s với chúng tôi"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/kt_item.py:0
+msgid " — %s is picking it up"
+msgstr " — %s đang nhặt nó lên"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "% done"
+msgstr "% hoàn thành"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "%(count)s added for this exit: %(who)s."
+msgstr "Đã thêm %(count)s cho lối thoát này: %(who)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "%(count)s clearances are still open: %(which)s."
+msgstr "Khoảng trống %(count)s vẫn đang mở: %(which)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "%(count)s items have not come back: %(which)s."
+msgstr "Vật phẩm %(count)s chưa về: %(which)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "%(count)s steps on the leaving checklist are not done: %(which)s."
+msgstr "Các bước %(count)s trong danh sách kiểm tra rời đi chưa được thực hiện: %(which)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "%(desk)s clearance re-opened by %(who)s."
+msgstr "Khoảng trống %(desk)s được mở lại bởi %(who)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "%(desk)s clearance signed off by %(who)s%(note)s."
+msgstr "Giấy phép %(desk)s được xác nhận bởi %(who)s%(note)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "%(desk)s has nothing to sign off for this exit%(note)s."
+msgstr "%(desk)s không có gì để đăng nhập cho lối ra này%(note)s."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "%(desk)s was already answered for %(who)s."
+msgstr "%(desk)s đã được trả lời cho %(who)s."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "%(steps)s ran, %(pings)s sent, %(made)s filled in."
+msgstr "%(steps)s đã chạy, %(pings)s đã gửi, %(made)s đã điền vào."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/kt_item.py:0
+msgid "%(what)s still open — %(who)s have been reminded."
+msgstr "%(what)s vẫn mở - %(who)s đã được nhắc nhở."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "%(who)s already has %(existing)s as their last day, and this resignation agreed %(agreed)s. The record was left alone — change it by hand if %(agreed)s is right."
+msgstr "%(who)s đã có %(existing)s là ngày cuối cùng của họ và việc từ chức này đã được %(agreed)s đồng ý. Bản ghi được giữ nguyên — hãy thay đổi nó bằng tay nếu %(agreed)s đúng."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "%(who)s has seen this. It is with HR now."
+msgstr "%(who)s đã thấy điều này. Bây giờ là với HR."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "%(who)s's record says %(existing)s; this resignation agreed %(agreed)s. Decide which is right."
+msgstr "Bản ghi của %(who)s ghi %(existing)s; việc từ chức này đã được đồng ý %(agreed)s. Quyết định cái nào đúng."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "%(who)s's settlement cannot be closed yet.\n\n%(what)s\n\nSort these out and press Close again — nothing here is lost in the meantime."
+msgstr "Chưa thể đóng khoản thanh toán của %(who)s. %(what)s Sắp xếp chúng và nhấn Đóng lại - không có gì ở đây bị mất trong thời gian chờ đợi."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "%(who)s's settlement cannot be closed yet. %(what)s\n\nSort that out and press Close again — nothing here is lost in the meantime."
+msgstr "Chưa thể đóng khoản thanh toán của %(who)s. %(what)s Sắp xếp và nhấn lại Đóng - không có gì ở đây bị mất trong thời gian chờ đợi."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/kt_item.py:0
+msgid "%s handover items are"
+msgstr "Các hạng mục bàn giao %s được"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "%s has not come back."
+msgstr "%s chưa quay lại."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "%s has nothing to sign off — noted."
+msgstr "%s không có gì để xác nhận — đã lưu ý."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "%s signed off."
+msgstr "%s đã được phê duyệt."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid ".\n                  Here is what is left between now and then."
+msgstr ". Đây là những gì còn lại giữa bây giờ và sau đó."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid ".\n              Nothing was changed on your record."
+msgstr ". Không có gì thay đổi trong hồ sơ của bạn."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<b>days' notice</b>"
+msgstr "<b>thông báo ngày</b>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<span class=\"pbme-muted\">\n                You can do this right up until HR agrees it. Nothing has been\n                changed on your record, so there is nothing to undo.\n              </span>"
+msgstr "<span class=\"pbme-muted\">\n                Bạn có thể làm điều này cho đến khi HR đồng ý. Không có gì thay đổi trong hồ sơ của bạn, vì vậy không có gì để hoàn tác.\n              </span>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<span class=\"pbof-fact-l\">Agreed</span>"
+msgstr "<span class=\"pbof-fact-l\">Đã đồng ý</span>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<span class=\"pbof-fact-l\">Handed in</span>"
+msgstr "<span class=\"pbof-fact-l\">Bàn giao</span>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<span class=\"pbof-fact-l\">You asked for</span>"
+msgstr "<span class=\"pbof-fact-l\">Bạn đã yêu cầu</span>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "A few lines is plenty. Only your manager and HR see this."
+msgstr "Vài dòng là đủ. Chỉ người quản lý và nhân sự của bạn mới thấy điều này."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "A few questions about how it has been. It takes two minutes, it\n                needs no sign-in, and the link keeps working after you have\n                left."
+msgstr "Một vài câu hỏi về việc nó đã diễn ra như thế nào. Phải mất hai phút, không cần đăng nhập và liên kết vẫn tiếp tục hoạt động sau khi bạn rời đi."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "A link to the document or the folder"
+msgstr "Một liên kết đến tài liệu hoặc thư mục"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Add it"
+msgstr "Thêm"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "Added to the handover list."
+msgstr "Đã thêm vào danh sách bàn giao."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "Added to the leaving checklist that was already running."
+msgstr "Đã thêm vào danh sách kiểm tra rời đi đã chạy."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "Agreed"
+msgstr "Đã đồng ý"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Agreed for"
+msgstr "Đồng ý cho"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "All clearances"
+msgstr "Tất cả các giải phóng mặt bằng"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Answer the questions"
+msgstr "Trả lời các câu hỏi"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Answered"
+msgstr "Đã trả lời"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Anything worth writing down"
+msgstr "Bất cứ điều gì đáng viết ra"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Before your last day"
+msgstr "Trước ngày cuối cùng của bạn"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "Clearance"
+msgstr "Giải phóng mặt bằng"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "Closing a final settlement is for the HR team. Ask them to do it once everything is signed off."
+msgstr "Việc hoàn tất quyết toán cuối cùng là dành cho đội ngũ nhân sự. Yêu cầu họ làm điều đó sau khi mọi thứ đã được ký kết."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Days of notice"
+msgstr "Ngày thông báo"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Done"
+msgstr "Đã xong"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "Done — and the step is ticked."
+msgstr "Xong - và bước này được đánh dấu."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Download anything you want to keep before your account closes —\n                your payslips and the documents filed against your record are\n                both still open to you. Your experience letter and your final\n                settlement are emailed to you once everything is signed off."
+msgstr "Tải xuống mọi thứ bạn muốn giữ lại trước khi tài khoản của bạn đóng - phiếu lương và tài liệu nộp hồ sơ của bạn đều vẫn mở cho bạn. Thư kinh nghiệm và quyết định cuối cùng của bạn sẽ được gửi qua email cho bạn sau khi mọi thứ được ký kết."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Everybody leaving, and everything that has to\n                 be finished before the last payment goes out."
+msgstr "Mọi người đều rời đi và mọi việc phải được hoàn thành trước khi khoản thanh toán cuối cùng hết."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Everything on the checklist is settled."
+msgstr "Mọi thứ trong danh sách kiểm tra đã được giải quyết."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "Everything on the handover list has been handed over — there is nobody left to remind."
+msgstr "Mọi thứ trong danh sách bàn giao đã được bàn giao rồi - không còn ai để nhắc nhở."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Exit conversation"
+msgstr "Thoát khỏi cuộc trò chuyện"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Exits are looked after by the HR team"
+msgstr "Các lối ra được chăm sóc bởi đội ngũ nhân sự"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "Experience letter prepared and sent to %s."
+msgstr "Thư kinh nghiệm được chuẩn bị và gửi tới %s."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Farewell note"
+msgstr "Lời chia tay"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "Farewell note sent to %s."
+msgstr "Lời chia tay được gửi tới %s."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Goes out on"
+msgstr "Đi ra ngoài"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "HR lifecycle team"
+msgstr "Nhóm vòng đời nhân sự"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Hand in my notice"
+msgstr "Đưa thông báo của tôi"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_home_offboarding
+msgid "Hand in your notice, and see what is left before your last day"
+msgstr "Gửi thông báo của bạn và xem những gì còn lại trước ngày cuối cùng của bạn"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Handed in"
+msgstr "Bàn giao"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/kt_item.py:0
+msgid "Handed over: %(what)s%(who)s."
+msgstr "Đã bàn giao: %(what)s%(who)s."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Handing in your notice"
+msgstr "Gửi thông báo của bạn"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/kt_item.py:0
+msgid "Handover item"
+msgstr "Hạng mục bàn giao"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "If you decide to move on, this is where you tell us."
+msgstr "Nếu bạn quyết định tiếp tục, đây là nơi bạn cho chúng tôi biết."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "It has not been sent yet."
+msgstr "Nó vẫn chưa được gửi đi."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "It may be waiting for something else — a settlement that is not closed yet, a switch that is off in the settings, or more people to write to than the cap allows. The log says which."
+msgstr "Nó có thể đang chờ đợi một điều gì đó khác - một thỏa thuận chưa được đóng, một công tắc bị tắt trong cài đặt hoặc nhiều người để viết thư hơn giới hạn cho phép. Nhật ký cho biết."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Laptop and charger back, screen still with them…"
+msgstr "Laptop và sạc trở lại, màn hình vẫn còn nguyên…"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Last day asked for"
+msgstr "Ngày hôm qua đã yêu cầu"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Leaving"
+msgstr "Nghỉ việc"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "Leaving checklist"
+msgstr "Danh sách nghỉ việc"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Loading the exits…"
+msgstr "Đang tải các lối thoát…"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Loading the leavers"
+msgstr "Đang tải nhân viên nghỉ việc"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Mark handed over"
+msgstr "Mark đã bàn giao"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "My documents"
+msgstr "Tài liệu của tôi"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "My payslips"
+msgstr "Phiếu lương của tôi"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "New"
+msgstr "Mới"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Nobody is leaving just now"
+msgstr "Không ai rời đi ngay bây giờ"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Not asked"
+msgstr "Chưa hỏi"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "Not through a resignation"
+msgstr "Không thông qua việc từ chức"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Nothing"
+msgstr "không có gì"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Nothing changes on your record when you send this. Your manager\n              reads it first, then HR — and the last working day is agreed\n              between you before anything else happens."
+msgstr "Không có gì thay đổi trong hồ sơ của bạn khi bạn gửi cái này. Người quản lý của bạn đọc nó trước, sau đó là bộ phận nhân sự - và ngày làm việc cuối cùng sẽ được các bạn thống nhất trước khi có bất kỳ điều gì khác xảy ra."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Nothing has been listed yet. Add what has to be passed on and it can\n            be tracked instead of remembered."
+msgstr "Chưa có gì được liệt kê. Thêm những gì phải được chuyển tiếp và nó có thể được theo dõi thay vì ghi nhớ."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Nothing is holding the final settlement"
+msgstr "Không có gì giữ được quyết định cuối cùng"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Nothing listed"
+msgstr "Không có gì được liệt kê"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Nothing of ours is out with this person."
+msgstr "Không có gì của chúng tôi là ra ngoài với người này."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Nothing to sign off"
+msgstr "Không có gì để đăng xuất"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "Nothing was sent. %s"
+msgstr "Không có gì được gửi đi. %s"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "Nothing was sent. There may be no email address for the HR contact or for the people picking the work up."
+msgstr "Không có gì được gửi đi. Có thể không có địa chỉ email cho người liên hệ nhân sự hoặc người nhận công việc."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Notice"
+msgstr "Thông báo"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/notice_policy.py:0
+msgid "Notice policy"
+msgstr "Chính sách thông báo"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Nudge"
+msgstr "di chuyển"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/kt_item.py:0
+msgid "One handover item is"
+msgstr "Một hạng mục bàn giao là"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "One row per thing somebody else has to be able to\n             pick up. While any of them is open the HR team is reminded every\n             fifteen days."
+msgstr "Một hàng cho mỗi thứ mà người khác phải có khả năng nhặt được. Trong khi bất kỳ cơ sở nào trong số đó mở cửa, nhóm nhân sự sẽ được nhắc nhở cứ sau mười lăm ngày."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "One step on the leaving checklist is not done: %s."
+msgstr "Một bước trong danh sách kiểm tra rời đi chưa được thực hiện: %s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "Only %(who)s or the HR team can settle the %(desk)s clearance."
+msgstr "Chỉ %(who)s hoặc nhóm nhân sự mới có thể giải quyết vấn đề giải phóng mặt bằng %(desk)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "Only %(who)s or the HR team can sign off the %(desk)s clearance."
+msgstr "Chỉ %(who)s hoặc nhóm nhân sự mới có thể ký phê duyệt %(desk)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "Only %(who)s or the HR team can take this resignation back."
+msgstr "Chỉ %(who)s hoặc nhóm nhân sự mới có thể rút lại đơn từ chức này."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "Only the HR team can re-open a clearance that has been signed off."
+msgstr "Chỉ nhóm nhân sự mới có thể mở lại thông báo đã được phê duyệt."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "Only the HR team can run the leaving steps by hand."
+msgstr "Chỉ có đội ngũ nhân sự mới có thể thực hiện các bước rời đi bằng tay."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Open their exit"
+msgstr "Mở lối thoát của họ"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "Re-opening a final settlement is for the HR team."
+msgstr "Việc mở lại quyết định cuối cùng là dành cho đội ngũ nhân sự."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Read the board again"
+msgstr "Tải lại bảng"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "Ready to close"
+msgstr "Sẵn sàng đóng cửa"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "Reminder sent."
+msgstr "Đã gửi lời nhắc."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+#: code:addons/pb_offboarding/models/resignation.py:0
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Resignation"
+msgstr "Nghỉ việc"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Resignation · %s"
+msgstr "Từ chức · %s"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Run it now"
+msgstr "Chạy ngay"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Run today's automatic steps and reminders now"
+msgstr "Chạy các bước tự động và lời nhắc của ngày hôm nay ngay bây giờ"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Save the wording"
+msgstr "Lưu từ ngữ"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "Say what is being handed over."
+msgstr "Nói những gì đang được bàn giao."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "Say which day you would like to be your last."
+msgstr "Nói ngày nào bạn muốn là ngày cuối cùng của bạn."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Send it again"
+msgstr "Gửi lại"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "Set the agreed last working day before approving — it is the date everything else counts from."
+msgstr "Đặt ngày làm việc cuối cùng đã thỏa thuận trước khi phê duyệt - đó là ngày mà mọi thứ khác được tính từ đó."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "Settlement closed."
+msgstr "Việc giải quyết đã đóng cửa."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "Settlement letter prepared and sent to %s."
+msgstr "Thư giải quyết được chuẩn bị và gửi đến %s."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Sign it off"
+msgstr "Ký tên đi"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Signing this off says your desk has nothing\n             outstanding. The final settlement waits for all four."
+msgstr "Ký tên vào đây có nghĩa là bàn làm việc của bạn không có gì nổi bật. Việc giải quyết cuối cùng đang chờ đợi cả bốn người."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "So"
+msgstr "Vì vậy"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Somebody the company wanted to keep"
+msgstr "Một người mà công ty muốn giữ lại"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Still holding"
+msgstr "Vẫn đang giữ"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Still to do"
+msgstr "Còn phải làm"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Still with them"
+msgstr "Vẫn ở bên họ"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Take it back"
+msgstr "Rút lại"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Take your papers with you"
+msgstr "Mang theo giấy tờ của bạn"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "Taken back by %(who)s."
+msgstr "Được lấy lại bởi %(who)s."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Telling us how it was"
+msgstr "Kể cho chúng tôi nghe mọi chuyện thế nào"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Thank you for everything"
+msgstr "Cảm ơn bạn vì tất cả mọi thứ"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "That clearance is no longer there."
+msgstr "Khoảng trống đó không còn nữa."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "That could not be done. Speak to HR and they will sort it out."
+msgstr "Điều đó không thể thực hiện được. Hãy nói chuyện với bộ phận nhân sự và họ sẽ giải quyết vấn đề."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "That could not be saved. Try again in a moment, or speak to HR."
+msgstr "Điều đó không thể cứu được. Hãy thử lại sau giây lát hoặc nói chuyện với bộ phận nhân sự."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "That did not work. Try again in a moment."
+msgstr "Thao tác chưa thành công. Vui lòng thử lại sau giây lát."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "That handover item is no longer there."
+msgstr "Món đồ bàn giao đó không còn nữa."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "That is done — thank you."
+msgstr "Thế là xong - cảm ơn bạn."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "That is not the farewell step."
+msgstr "Đó không phải là bước chia tay."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "That leaving checklist is no longer there."
+msgstr "Danh sách nghỉ việc đó không còn nữa."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "That step is no longer there."
+msgstr "Bước đó không còn nữa."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "The"
+msgstr "Đã chọn"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "The %s clearance is still open."
+msgstr "Khoảng trống %s vẫn còn mở."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "The agreed last working day is %(new)s%(was)s. The steps keep the dates they were given — move any that matter by hand."
+msgstr "Ngày làm việc cuối cùng đã thỏa thuận là %(new)s%(was)s. Các bước vẫn giữ nguyên ngày tháng được đưa ra - hãy di chuyển mọi thứ quan trọng bằng tay."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "The clearances could not be read, so it is not safe to say this is finished."
+msgstr "Không thể đọc được giấy phép nên không an toàn khi nói rằng việc này đã kết thúc."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "The employee"
+msgstr "nhân viên"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "The equipment register could not be read, so it is not safe to say this is finished."
+msgstr "Không thể đọc được sổ đăng ký thiết bị nên không an toàn khi nói rằng việc này đã hoàn tất."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "The exit questionnaire could not be prepared."
+msgstr "Không thể chuẩn bị được bảng câu hỏi xuất cảnh."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/journey_case_ext.py:0
+msgid "The exit questionnaire has been sent to %(who)s. They can answer it without signing in."
+msgstr "Bảng câu hỏi thoát đã được gửi đến %(who)s. Họ có thể trả lời mà không cần đăng nhập."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "The exit questionnaire has been sent."
+msgstr "Bảng câu hỏi xuất cảnh đã được gửi."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/journey_case_ext.py:0
+msgid "The exit questionnaire is ready. Send the link when the conversation has happened."
+msgstr "Bảng câu hỏi xuất cảnh đã sẵn sàng. Gửi liên kết khi cuộc trò chuyện đã diễn ra."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "The farewell note for"
+msgstr "Lời chia tay dành cho"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "The farewell note has already gone out, so the wording cannot be changed now."
+msgstr "Lời từ biệt đã được gửi đi nên lời văn bây giờ không thể thay đổi được."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "The final settlement cannot be closed yet"
+msgstr "Việc giải quyết cuối cùng chưa thể kết thúc"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "The final settlement is closed"
+msgstr "Việc giải quyết cuối cùng đã kết thúc"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "The final settlement was closed by %(who)s. Everything that was holding it had been signed off."
+msgstr "Việc thanh toán cuối cùng đã được đóng lại bởi %(who)s. Mọi thứ đang giữ nó đã được ký kết."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "The final settlement was re-opened by %(who)s."
+msgstr "Việc giải quyết cuối cùng đã được mở lại bởi %(who)s."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "The last working day you would like"
+msgstr "Ngày làm việc cuối cùng bạn mong muốn"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "The leaving checklist could not be read, so it is not safe to say this is finished."
+msgstr "Không thể đọc được danh sách kiểm tra rời đi, vì vậy không an toàn khi nói rằng việc này đã hoàn tất."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "The leaving checklist is open — %s."
+msgstr "Danh sách kiểm tra rời đi đang mở - %s."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "The monthly commission file, the Acme account…"
+msgstr "File hoa hồng hàng tháng, tài khoản Acme…"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "The ones marked <strong>yours</strong> are for you. The rest are\n              here so you know what is happening."
+msgstr "Những cái được đánh dấu <strong>của bạn</strong> là dành cho bạn. Những người còn lại đều ở đây để bạn biết chuyện gì đang xảy ra."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "The wording is saved. It goes out on the day."
+msgstr "Từ ngữ được lưu. Nó đi ra ngoài trong ngày."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Their manager"
+msgstr "Quản lý trực tiếp"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "There is no email address on this person's record to send it to."
+msgstr "Không có địa chỉ email nào trong hồ sơ của người này để gửi nó tới."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "There is no final settlement for this person yet. Generate one first, then close it."
+msgstr "Hiện vẫn chưa có giải pháp cuối cùng cho người này. Tạo một cái trước, sau đó đóng nó lại."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "There is no final settlement yet"
+msgstr "Vẫn chưa có quyết định cuối cùng"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "There is no leaving checklist for this resignation yet — one is opened when HR approves it."
+msgstr "Chưa có danh sách kiểm tra việc rời đi cho việc từ chức này - một danh sách sẽ được mở khi bộ phận nhân sự phê duyệt."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "These have to come back before your final settlement can be paid.\n              Hand them to your manager or to IT and they will sign them off."
+msgstr "Những khoản này phải được trả lại trước khi khoản thanh toán cuối cùng của bạn có thể được thanh toán. Đưa chúng cho người quản lý của bạn hoặc bộ phận CNTT và họ sẽ ký duyệt chúng."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "They have already answered it."
+msgstr "Họ đã trả lời nó rồi."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "They have not answered yet. The link is open until"
+msgstr "Họ vẫn chưa trả lời. Liên kết được mở cho đến khi"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Things of ours you still have"
+msgstr "Những thứ của chúng tôi bạn vẫn còn có"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "This could not be checked."
+msgstr "Điều này không thể được kiểm tra."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "This exit has no clearance rows yet. Open the leaving checklist and they are created."
+msgstr "Lối ra này chưa có hàng thông quan nào. Mở danh sách kiểm tra rời đi và chúng được tạo."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "This goes to their own team on their last day, and\n             nowhere else. Leave it as it is or write your own."
+msgstr "Điều này sẽ thuộc về đội của họ vào ngày cuối cùng của họ, và không nơi nào khác. Để nó như vậy hoặc viết của riêng bạn."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "This has been agreed, so it can no longer be taken back here.\n              If something has changed, speak to HR."
+msgstr "Việc này đã được thống nhất nên không thể mang về đây được nữa. Nếu có gì đó thay đổi, hãy nói chuyện với bộ phận nhân sự."
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "This is where everybody leaving in the next few weeks is tracked —\n             what they still have to hand over, what they are still holding,\n             who has signed them off and whether their last payment can go out.\n             Ask your HR administrator to add you to the lifecycle team and\n             this screen fills in."
+msgstr "Đây là nơi mọi người sẽ rời đi trong vài tuần tới được theo dõi - những gì họ vẫn phải bàn giao, những gì họ vẫn đang giữ, ai đã ký hợp đồng với họ và liệu khoản thanh toán cuối cùng của họ có thể được chi trả hay không. Hãy yêu cầu quản trị viên nhân sự thêm bạn vào nhóm vòng đời và màn hình này sẽ hiển thị."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "This person"
+msgstr "Người này"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "This resignation has already been agreed, so it cannot be taken back here. The last working day is on %(who)s's record and the leaving checklist is running — talk to HR and they will cancel both."
+msgstr "Việc từ chức này đã được thống nhất rồi nên không thể lấy lại ở đây được. Ngày làm việc cuối cùng được %(who)s ghi lại và danh sách kiểm tra nghỉ việc đang chạy — hãy trao đổi với bộ phận nhân sự và họ sẽ hủy cả hai."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "This resignation is already closed, so there is nothing to take back."
+msgstr "Việc từ chức này đã kết thúc nên không còn gì để lấy lại nữa."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "This settlement is not linked to anybody."
+msgstr "Việc giải quyết này không liên quan đến bất kỳ ai."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "This settlement was already closed on %(when)s by %(who)s."
+msgstr "Việc giải quyết này đã được đóng trên %(when)s bởi %(who)s."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "This step is for a person to do — there is nothing to run."
+msgstr "Bước này là do một người thực hiện - không có gì phải thực hiện."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "Today is %(who)s's last day%(years)s. Thank you for everything you have put in — the door is always open, and we wish you well in what comes next."
+msgstr "Hôm nay là ngày cuối cùng của %(who)s%(years)s. Cảm ơn bạn vì tất cả những gì bạn đã bỏ ra - cánh cửa luôn rộng mở và chúng tôi chúc bạn mọi điều tốt lành trong những điều sắp tới."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Today is your last day"
+msgstr "Hôm nay là ngày cuối cùng của bạn"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Tomorrow is your last day"
+msgstr "Ngày mai là ngày cuối cùng của bạn"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "Two different last working days"
+msgstr "Hai ngày làm việc cuối cùng khác nhau"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Waiting"
+msgstr "Đang chờ"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "What happened last time"
+msgstr "Chuyện gì đã xảy ra lần trước"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "What is"
+msgstr "cái gì là"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "What it is"
+msgstr "Đây là gì"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "When a leaving checklist opens — because HR approved a\n               resignation, or because the connected system announced a\n               departure — the person appears here with their last day, what\n               they still hold, who has signed them off and whether their final\n               settlement can be closed."
+msgstr "Khi danh sách kiểm tra nghỉ việc mở ra - vì bộ phận nhân sự đã phê duyệt đơn từ chức hoặc do hệ thống được kết nối thông báo nghỉ việc - người đó xuất hiện ở đây với ngày làm việc cuối cùng của họ, những gì họ vẫn giữ, ai đã ký cho họ và liệu quyết định cuối cùng của họ có thể kết thúc hay không."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+msgid "Where it came from"
+msgstr "Đến từ đâu"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Where it is up to"
+msgstr "Chuyện đó tùy thuộc vào đâu"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Where the notes are"
+msgstr "Ghi chú ở đâu"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Why you are leaving"
+msgstr "Tại sao bạn rời đi"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "With HR"
+msgstr "Đang ở Nhân sự"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "With your manager"
+msgstr "Đang ở quản lý của bạn"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "Write a line about why you are leaving before you hand this in — your manager and HR will read it."
+msgstr "Viết một dòng về lý do bạn rời đi trước khi nộp lá thư này - người quản lý và bộ phận nhân sự của bạn sẽ đọc nó."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "Write a line about why you are leaving — your manager and HR will read it."
+msgstr "Viết một dòng về lý do bạn rời đi - người quản lý và bộ phận nhân sự của bạn sẽ đọc nó."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "Written"
+msgstr "Đã ghi"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "You already have a resignation on file. Take that one back first if you want to change it."
+msgstr "Bạn đã có đơn từ chức trong hồ sơ. Hãy lấy lại cái đó trước nếu bạn muốn thay đổi nó."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "You can look at who is leaving, but changing an exit is for the HR team. Ask them to make the change."
+msgstr "Bạn có thể xem ai sẽ rời đi, nhưng việc thay đổi lối ra là việc của đội ngũ nhân sự. Yêu cầu họ thực hiện thay đổi."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "You handed in a resignation"
+msgstr "Bạn đã nộp đơn từ chức"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "You have answered it — thank you. It is read, and it does change\n                things."
+msgstr "Bạn đã trả lời nó - cảm ơn bạn. Nó được đọc và nó thay đổi mọi thứ."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your last day is in"
+msgstr "Ngày cuối cùng của bạn sắp đến"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "Your last working day has to be in the future. Pick a later date."
+msgstr "Ngày làm việc cuối cùng của bạn phải ở trong tương lai. Chọn một ngày sau đó."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your manager and HR are emailed as soon as you send this. You\n                can take it back at any point until HR agrees it."
+msgstr "Người quản lý và nhân sự của bạn sẽ được gửi email ngay khi bạn gửi thư này. Bạn có thể lấy lại bất cứ lúc nào cho đến khi HR đồng ý."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your manager has it. Nothing has changed on your record yet."
+msgstr "Người quản lý của bạn có nó. Chưa có gì thay đổi trong hồ sơ của bạn."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your manager has seen it and HR is looking at it now.\n                  Nothing has changed on your record yet."
+msgstr "Người quản lý của bạn đã nhìn thấy nó và bộ phận nhân sự hiện đang xem xét nó. Chưa có gì thay đổi trong hồ sơ của bạn."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your notice is with us"
+msgstr "Thông báo của bạn là với chúng tôi"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "admin"
+msgstr "quản trị viên"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "and it is now"
+msgstr "và bây giờ là vậy"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "by"
+msgstr "bởi"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "clearance"
+msgstr "giải phóng mặt bằng"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "clearance for"
+msgstr "giải phóng mặt bằng cho"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "clearances"
+msgstr "giải phóng mặt bằng"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "colleague"
+msgstr "đồng nghiệp"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "colleagues"
+msgstr "đồng nghiệp"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation_approval.py:0
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "finance"
+msgstr "tài chính"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "handing over?"
+msgstr "bàn giao?"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "has to come back"
+msgstr "phải quay lại"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "holds the money"
+msgstr "giữ tiền"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "last day is today"
+msgstr "ngày cuối cùng là hôm nay"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "last day is tomorrow"
+msgstr "ngày cuối cùng là ngày mai"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "leaves in %s days"
+msgstr "rời đi sau %s ngày"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "left %s days ago"
+msgstr "đã rời %s ngày trước"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/pb_exits.py:0
+msgid "left yesterday"
+msgstr "rời đi ngày hôm qua"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "month"
+msgstr "tháng"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "months"
+msgstr "tháng"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "no row yet"
+msgstr "chưa có hàng nào"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "nobody is named to pick this up"
+msgstr "không ai được nêu tên để nhặt cái này"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "not accepted"
+msgstr "không được chấp nhận"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "nothing to sign off"
+msgstr "không có gì để đăng xuất"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "on"
+msgstr "ngày"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "open"
+msgstr "mở"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "overdue"
+msgstr "quá hạn"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "owns this desk."
+msgstr "sở hữu chiếc bàn này."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "policy applies to you,\n                    so"
+msgstr "chính sách áp dụng cho bạn, vì vậy"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "reminder"
+msgstr "nhắc nhở"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "reminders"
+msgstr "lời nhắc nhở"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "signed off"
+msgstr "đã ký tắt"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/full_final_guard.py:0
+msgid "somebody"
+msgstr "ai đó"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "step"
+msgstr "bước"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "steps"
+msgstr "bước"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/js/exits_board.js:0
+msgid "still open"
+msgstr "vẫn mở"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "still to do"
+msgstr "vẫn phải làm"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "taken back"
+msgstr "lấy lại"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "the earliest last working day is"
+msgstr "ngày làm việc cuối cùng sớm nhất là"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/resignation.py:0
+msgid "the employee"
+msgstr "nhân viên"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "the notes"
+msgstr "các ghi chú"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/exit_clearance.py:0
+msgid "the owner of this desk"
+msgstr "chủ nhân của cái bàn này"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "to"
+msgstr "đến"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "to switch off"
+msgstr "tắt đi"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "with"
+msgstr "với"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "year"
+msgstr "năm"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/models/offboarding_automation.py:0
+msgid "years"
+msgstr "năm"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "yours"
+msgstr "của bạn"

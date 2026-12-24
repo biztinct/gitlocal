@@ -9,5 +9,161 @@ msgstr ""
 
 #. module: pb_rnr
 #: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_breadcrumbs_recognition
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_home_recognition
 msgid "Recognition"
 msgstr "Penghargaan"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<option value=\"\">Pick a colleague</option>"
+msgstr "<option value=\"\">Pilihlah seorang kolega</option>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<span class=\"pbrn-sec-n\">\n              This is the number worth being proud of.\n            </span>"
+msgstr "<span class=\"pbrn-sec-n\">\n              Ini adalah angka yang patut dibanggakan.\n            </span>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<span class=\"pbrn-sec-n\">\n              Your team has been nominated. You are the person who knows whether\n              the story is true.\n            </span>"
+msgstr "<span class=\"pbrn-sec-n\">\n              Tim Anda telah dinominasikan. Anda adalah orang yang mengetahui apakah cerita itu benar.\n            </span>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<span>Send it</span>"
+msgstr "<span>Kirim</span>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<span>Show it on the recognition wall once it is agreed. Untick to\n                  keep it between them, their manager and HR.</span>"
+msgstr "<span>Tunjukkan di dinding pengenalan setelah disetujui. Hapus centang untuk menyimpannya di antara mereka, manajer mereka, dan HR.</span>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Agree, send it to HR"
+msgstr "Setuju, kirimkan ke HR"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/controllers/portal.py:0
+msgid "Agreed. It has gone to HR."
+msgstr "Sepakat. Itu sudah masuk ke HR."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Anything to add (optional)"
+msgstr "Apa pun untuk ditambahkan (opsional)"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Coming up"
+msgstr "Akan datang"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Everybody else"
+msgstr "Semua orang lainnya"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Not this time"
+msgstr "Belum kali ini"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/controllers/portal.py:0
+msgid "Noted. Nothing about it will be shown to anybody."
+msgstr "Dicatat. Tidak ada apa pun tentang hal itu yang akan diperlihatkan kepada siapa pun."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "One real example. What happened, and why it mattered."
+msgstr "Salah satu contoh nyata. Apa yang terjadi dan mengapa hal itu penting."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Quarter winner"
+msgstr "Pemenang kuarter"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_home_recognition
+msgid "Say thank you to a colleague, and read what people have said about each other"
+msgstr "Ucapkan terima kasih kepada rekan kerja, dan bacalah apa yang orang-orang katakan tentang satu sama lain"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Say thank you to somebody"
+msgstr "Ucapkan terima kasih kepada seseorang"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Somebody near you has almost certainly done something worth saying\n              out loud this week. Yours could be the first one on it."
+msgstr "Seseorang di dekat Anda hampir pasti telah melakukan sesuatu yang layak untuk diungkapkan minggu ini. Milik Anda bisa menjadi yang pertama melakukannya."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/controllers/portal.py:0
+msgid "Thank you — that has gone to their manager."
+msgstr "Terima kasih - itu sudah sampai ke manajer mereka."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/controllers/portal.py:0
+msgid "That could not be saved just now. Try again in a moment."
+msgstr "Itu tidak dapat diselamatkan sekarang. Coba lagi sebentar lagi."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "The wall is empty, for now"
+msgstr "Dindingnya kosong, untuk saat ini"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Waiting for you"
+msgstr "Menunggu Anda"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "What people have said"
+msgstr "Apa yang orang-orang katakan"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "What people have said about you"
+msgstr "Apa yang orang katakan tentang Anda"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "What they did"
+msgstr "Apa yang mereka lakukan"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "What you have said about other people"
+msgstr "Apa yang Anda katakan tentang orang lain"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Which value"
+msgstr "Nilai yang mana"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Who deserves it"
+msgstr "Siapa yang pantas mendapatkannya"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Write down one thing a colleague actually did. It goes to their\n              manager first, then to HR — and once they have both agreed, the\n              whole company can read it."
+msgstr "Tuliskan satu hal yang sebenarnya dilakukan rekan kerja. Informasi ini disampaikan kepada manajer mereka terlebih dahulu, lalu ke HRD — dan setelah mereka berdua sepakat, seluruh perusahaan dapat membacanya."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Your team"
+msgstr "Tim Anda"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "said by"
+msgstr "dikatakan oleh"

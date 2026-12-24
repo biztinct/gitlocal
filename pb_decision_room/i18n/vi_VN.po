@@ -5938,3 +5938,33 @@ msgstr "” đã tồn tại."
 #: code:addons/pb_decision_room/static/src/js/decision_room.js:0
 msgid "− Employee contributions and income tax"
 msgstr "− Đóng góp của người lao động và thuế thu nhập"
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "%(count)s people are paid in two places this month."
+msgstr "Người %(count)s được trả lương ở hai nơi trong tháng này."
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "%(figure)s full-time"
+msgstr "%(figure)s toàn thời gian"
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "1 person is paid in two places this month."
+msgstr "Tháng này 1 người được trả lương ở 2 nơi."
+
+#. module: pb_decision_room
+#. odoo-python
+#: code:addons/pb_decision_room/models/pb_decision_scope.py:0
+msgid "You plan %(what)s."
+msgstr "Bạn dự định %(what)s."
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/xml/decision_room.xml:0
+msgid "·\n                roster read at"
+msgstr "· lịch làm việc đọc tại"

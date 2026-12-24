@@ -5030,3 +5030,107 @@ msgstr ""
 #: model:ir.model.fields,help:pb_workforce_setup.field_res_company__pb_wfs_extra_hours_saved
 msgid "Written by Workforce setup when the built-in extra hours count is switched off, so switching it on again restores the same rules."
 msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/clocks.py:0
+msgid "%s clocks have no recent contact"
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/clocks.py:0
+msgid "1 clock has no recent contact"
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Choose a country of work, review standard holidays and add company days off in Workforce settings."
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "First unpaid break ("
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Holiday calendars"
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Open holiday calendars"
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/js/preview_panel.js:0
+msgid "Paid grace credits %(hours)s. Actual punch times and lateness are retained."
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Pay the missed minutes; keep the late-arrival record"
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "Second break minutes must be a number."
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Second unpaid break (part of the total break set in Shifts):"
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Split the unpaid break into two"
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+#: code:addons/pb_workforce_setup/static/src/js/step_rules.js:0
+msgid "The second break must fit within the total unpaid break set in Shifts."
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "The second unpaid break must fit inside the shift."
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "The two unpaid breaks must not overlap."
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/js/step_rules.js:0
+msgid "Unpaid breaks must fit inside the shift and must not overlap."
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "min) starts at"
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "minutes (0 = none)."
+msgstr ""

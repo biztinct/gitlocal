@@ -49,7 +49,12 @@ msgid "Regular payroll"
 msgstr "Kỳ lương thường"
 
 #. module: pb_scheme_map
+#. odoo-javascript
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_scheme_map.selection__hr_formula_scheme_assignment__cycle_type__mid_cycle
+#: code:addons/pb_scheme_map/models/person_scheme_panel.py:0
+#: code:addons/pb_scheme_map/static/src/xml/person_fill.xml:0
+#: code:addons/pb_scheme_map/static/src/xml/person_scheme.xml:0
 msgid "Mid-month advance"
 msgstr "Tạm ứng giữa tháng"
 
@@ -705,8 +710,10 @@ msgstr ""
 "loại đó; dòng ghi mọi loại thì dùng khi không có dòng nào cụ thể hơn."
 
 #. module: pb_scheme_map
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_scheme_map/static/src/xml/scheme_map.xml:0
+#: code:addons/pb_scheme_map/models/pb_person_scheme_many.py:0
 msgid "Who"
 msgstr "Ai"
 
@@ -947,8 +954,12 @@ msgid "Sent for approval"
 msgstr "Đã gửi phê duyệt"
 
 #. module: pb_scheme_map
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_scheme_map/static/src/js/scheme_map_board.js:0
+#: code:addons/pb_scheme_map/models/pb_country_lines.py:0
+#: code:addons/pb_scheme_map/models/pb_person_scheme_board.py:0
+#: code:addons/pb_scheme_map/models/pb_person_scheme_many.py:0
 msgid "Sent for approval."
 msgstr "Đã gửi phê duyệt."
 
@@ -1508,8 +1519,10 @@ msgid "Nobody was given to change. Reload the screen and try again."
 msgstr "Chưa chọn ai để thay đổi. Hãy tải lại màn hình và thử lại."
 
 #. module: pb_scheme_map
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_scheme_map/static/src/xml/person_scheme.xml:0
+#: code:addons/pb_scheme_map/models/pb_country_lines.py:0
 msgid "None"
 msgstr "Không có"
 
@@ -1609,8 +1622,10 @@ msgid "Saved"
 msgstr "Đã lưu"
 
 #. module: pb_scheme_map
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_scheme_map/models/pb_person_scheme_board.py:0
+#: code:addons/pb_scheme_map/static/src/js/country_lines.js:0
 msgid "Saved."
 msgstr "Đã lưu."
 

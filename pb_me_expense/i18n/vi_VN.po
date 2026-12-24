@@ -1362,3 +1362,28 @@ msgstr "Chi tiết yêu cầu hoàn tiền"
 #: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_missing
 msgid "Expenses: not found"
 msgstr "Không tìm thấy yêu cầu hoàn tiền"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "<option value=\"\">Choose your destination to see limits</option>"
+msgstr "<option value=\"\">Chọn điểm đến của bạn để xem giới hạn</option>"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "<span class=\"pbex-label\">Travel budget</span>"
+msgstr "<span class=\"pbex-label\">Ngân sách công tác</span>"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "Hotel per night ·"
+msgstr "Khách sạn mỗi đêm ·"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "Meals per day ·"
+msgstr "Tiền ăn mỗi ngày ·"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "No exchange rate is available. Ask HR to check it."
+msgstr "Không có tỷ giá hối đoái có sẵn. Hãy yêu cầu HR kiểm tra."

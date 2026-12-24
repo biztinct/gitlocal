@@ -2873,3 +2873,9 @@ msgstr ""
 #: code:addons/pb_explorer/models/pb_explorer_view.py:0
 msgid "This view was split or filtered by “%s”, which was removed, so it opened without it."
 msgstr ""
+
+#. module: pb_explorer
+#. odoo-javascript
+#: code:addons/pb_explorer/static/src/js/explorer.js:0
+msgid "Save this view first"
+msgstr ""

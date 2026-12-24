@@ -1072,3 +1072,98 @@ msgstr "Chi tiết chuyến công tác"
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_missing
 msgid "Business trips: not found"
 msgstr "Không tìm thấy chuyến công tác"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid ". Enter them again in"
+msgstr ". Hãy nhập lại theo đơn vị"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid ". Your daily allowance is added for you."
+msgstr ". Hệ thống tự cộng phụ cấp hằng ngày."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<b>Travel budget</b>"
+msgstr "<b>Ngân sách công tác</b>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<small data-pbtr-out=\"budget_fx\"/>\n                  <small data-pbtr-show=\"no_fx\">No exchange rate is available. Ask HR to check it.</small>"
+msgstr "<small data-pbtr-out=\"budget_fx\"/>\n                  <small data-pbtr-show=\"no_fx\">Không có tỷ giá hối đoái có sẵn. Hãy yêu cầu HR kiểm tra.</small>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Ask HR to set your country of work so we can check your trip type."
+msgstr "Hãy yêu cầu bộ phận nhân sự thiết lập quốc gia làm việc của bạn để chúng tôi có thể kiểm tra loại chuyến đi của bạn."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Choose a country"
+msgstr "Chọn quốc gia"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Country of work ·"
+msgstr "Quốc gia làm việc ·"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Domestic"
+msgstr "Trong nước"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Enter costs in"
+msgstr "Nhập chi phí theo đơn vị"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Hotel costs are a limit. Claim only what you paid."
+msgstr "Chi phí khách sạn hiển thị là mức tối đa. Chỉ yêu cầu hoàn số tiền đã trả."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Hotel per night · <strong data-pbtr-out=\"hotel_limit\"/>"
+msgstr "Khách sạn mỗi đêm · <strong data-pbtr-out=\"hotel_limit\"/>"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "International"
+msgstr "Quốc tế"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Maximum for these dates · <strong data-pbtr-out=\"budget_total\"/>"
+msgstr "Tối đa cho những ngày này · <strong data-pbtr-out=\"budget_total\"/>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Meals per day · <strong data-pbtr-out=\"meal_limit\"/>"
+msgstr "Tiền ăn mỗi ngày · <strong data-pbtr-out=\"meal_limit\"/>"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "The daily allowance changed. Open the trip and save it again to check the new amount."
+msgstr "Trợ cấp hàng ngày đã thay đổi. Mở chuyến đi và lưu lại để kiểm tra số tiền mới."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "The saved costs are in"
+msgstr "Chi phí đã lưu theo đơn vị"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/controllers/portal.py:0
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "The trip currency changed. Check the currency and enter the costs again."
+msgstr "Đồng tiền của chuyến đi đã thay đổi. Kiểm tra loại tiền tệ và nhập lại chi phí."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "before saving."
+msgstr "trước khi lưu."

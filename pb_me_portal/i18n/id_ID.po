@@ -56,16 +56,19 @@ msgstr "Administrator"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
 msgid "Morning,"
 msgstr "Selamat pagi,"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
 msgid "Afternoon,"
 msgstr "Selamat siang,"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_admin_home
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
 msgid "Evening,"
 msgstr "Selamat malam,"
 
@@ -108,12 +111,14 @@ msgstr "Beranda"
 #. module: pb_me_portal
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
 msgid "Payslips"
 msgstr "Slip gaji"
 
 #. module: pb_me_portal
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
 msgid "Leave"
 msgstr "Cuti"
 
@@ -154,6 +159,7 @@ msgstr "Cari di semua halaman"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_more_rows
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
 msgid "Me"
 msgstr "Saya"
 
@@ -209,6 +215,7 @@ msgstr "Waktu kerja hari ini"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_phone_clock
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
 msgid "Clock out"
 msgstr "Absen pulang"
 
@@ -308,7 +315,9 @@ msgid "Know straight away when your payslip is ready or your leave is answered, 
 msgstr "Segera ketahui saat slip gaji tersedia atau permohonan cuti dijawab, meski aplikasi ditutup."
 
 #. module: pb_me_portal
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
 msgid "New"
 msgstr "Baru"
 
@@ -495,6 +504,7 @@ msgstr "Kirim pemberitahuan karyawan"
 #. module: pb_me_portal
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
 msgid "Profile"
 msgstr "Profil"
 
@@ -572,6 +582,7 @@ msgstr "Rincian slip gaji"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_menu_ess
 msgid "My Profile"
 msgstr "Profil saya"
 
@@ -587,16 +598,24 @@ msgstr "Kesalahan profil"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_menu_ess
 msgid "My Documents"
 msgstr "Dokumen saya"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_menu_ess
 msgid "Tax Sheet"
 msgstr "Lembar pajak"
 
 #. module: pb_me_portal
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_menu_ess
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
 msgid "My requests"
 msgstr "Permintaan saya"
 
@@ -614,3 +633,1426 @@ msgstr "Sembunyikan jumlah"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_amount_mask
 msgid "Amount hidden"
 msgstr "Jumlah disembunyikan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "1 course due within a week"
+msgstr "1 kursus jatuh tempo dalam waktu seminggu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "1 course past its date"
+msgstr "1 kursus melewati tanggalnya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "1 day missing on your timesheet"
+msgstr "1 hari hilang di lembar waktu Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "1 document expired"
+msgstr "1 dokumen kedaluwarsa"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_docs_entry_pbme
+msgid "1 expired, upload the renewal"
+msgstr "1 habis masa berlakunya, unggah perpanjangannya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_docs_entry_pbme
+msgid "1 expiring soon"
+msgstr "1 akan segera habis masa berlakunya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "1 overtime request waiting"
+msgstr "1 permintaan lembur menunggu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "1 request waiting"
+msgstr "1 permintaan menunggu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "<b>1 day</b> is missing on your timesheet."
+msgstr "<b>1 hari</b> hilang di lembar waktu Anda."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "<b>1 shift</b> is waiting for your OK."
+msgstr "<b>1 sif</b> sedang menunggu OK Anda."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "<b>1 thing</b> needs you."
+msgstr "<b>1 hal</b> membutuhkanmu."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "<b>A course</b> is due within a week."
+msgstr "<b>Sebuah kursus</b> akan jatuh tempo dalam waktu seminggu."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "<b>A course</b> is past its date."
+msgstr "<b>Sebuah kursus</b> sudah melewati tanggalnya."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "<b>Not clocked in</b>"
+msgstr "<b>Tidak masuk</b>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "<b>Note:</b>"
+msgstr "<b>Catatan:</b>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_user_dropdown_my_home
+msgid "<i class=\"fa fa-fw fa-home me-1 small text-primary-emphasis\"/> My Home"
+msgstr "<i class=\"fa fa-fw fa-home me-1 small text-primary-emphasis\"/> Rumahku"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "<span class=\"pbme-muted\">no change</span>"
+msgstr "<span class=\"pbme-muted\">tidak berubah</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-body\"><b>Profile change approved</b><span class=\"pbme-need-d\">HR updated your details</span></span>"
+msgstr "<span class=\"pbme-need-body\"><b>Perubahan profil disetujui</b><span class=\"pbme-need-d\">HR memperbarui detail Anda</span></span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-body\"><b>Profile change with HR</b><span class=\"pbme-need-d\">They will confirm it shortly</span></span>"
+msgstr "<span class=\"pbme-need-body\"><b>Perubahan profil dengan HR</b><span class=\"pbme-need-d\">Mereka akan segera mengonfirmasinya</span></span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-body\"><b>Something needs you</b><span class=\"pbme-need-d\">Open it to see what</span></span>"
+msgstr "<span class=\"pbme-need-body\"><b>Sesuatu membutuhkanmu</b><span class=\"pbme-need-d\">Buka untuk melihat apa</span></span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-body\"><b>Your goals are waiting to be set</b><span class=\"pbme-need-d\">Agree them with your manager</span></span>"
+msgstr "<span class=\"pbme-need-body\"><b>Tujuan Anda sedang menunggu untuk ditetapkan</b><span class=\"pbme-need-d\">Setujui dengan manajer Anda</span></span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-d\">Fill in the hours</span>"
+msgstr "<span class=\"pbme-need-d\">Isi jamnya</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-d\">Finish them to stay compliant</span>"
+msgstr "<span class=\"pbme-need-d\">Selesaikan mereka agar tetap patuh</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-d\">For this week and next</span>"
+msgstr "<span class=\"pbme-need-d\">Untuk minggu ini dan minggu depan</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-d\">Open My training to carry on</span>"
+msgstr "<span class=\"pbme-need-d\">Buka pelatihan Saya untuk melanjutkan</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-d\">Upload the renewal for HR</span>"
+msgstr "<span class=\"pbme-need-d\">Unggah perpanjangan untuk HR</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-d\">Upload the renewal so HR can verify it</span>"
+msgstr "<span class=\"pbme-need-d\">Unggah perpanjangan sehingga HR dapat memverifikasinya</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "<span class=\"pbme-need-d\">With your manager</span>"
+msgstr "<span class=\"pbme-need-d\">Menunggu manajer Anda</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
+msgid "<span class=\"pbme-pay-net-l\">Net pay</span>"
+msgstr "<span class=\"pbme-pay-net-l\">Gaji bersih</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.ess_stepper
+msgid "<span class=\"pbme-step-dot\"/><span class=\"pbme-step-lab\">Refused</span>"
+msgstr "<span class=\"pbme-step-dot\"/><span class=\"pbme-step-lab\">Ditolak</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "<span>Note to HR (optional)</span>"
+msgstr "<span>Catatan untuk HR (opsional)</span>"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "A decided profile change request is immutable."
+msgstr "Permintaan perubahan profil yang telah diputuskan tidak dapat diubah."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "A document <b>needs renewing.</b>"
+msgstr "Sebuah dokumen <b>perlu diperbarui.</b>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "A document expires in"
+msgstr "Sebuah dokumen kedaluwarsa dalam"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "A document expires today"
+msgstr "Sebuah dokumen kedaluwarsa hari ini"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "A document expires tomorrow"
+msgstr "Sebuah dokumen akan habis masa berlakunya besok"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "A document has <b>expired.</b>"
+msgstr "Sebuah dokumen memiliki <b>kadaluwarsa.</b>"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "A profile change request always targets your own employee record."
+msgstr "Permintaan perubahan profil selalu menargetkan catatan karyawan Anda sendiri."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "A request moves here once it is decided."
+msgstr "Permintaan dipindahkan ke sini setelah diputuskan."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "A request you send stays here until somebody decides."
+msgstr "Permintaan yang Anda kirimkan tetap di sini sampai seseorang memutuskan."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Accepted"
+msgstr "Diterima"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Address"
+msgstr "Alamat"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "All"
+msgstr "Semua"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "All payslips"
+msgstr "Semua slip gaji"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_payslip_page
+msgid "Amount"
+msgstr "Jumlah"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "Applied"
+msgstr "Sudah diterapkan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Approval"
+msgstr "Persetujuan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Approved"
+msgstr "Disetujui"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Ask HR"
+msgstr "Tanya HR"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Ask HR a question"
+msgstr "Ajukan pertanyaan kepada HR"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Asset · %s"
+msgstr "Aset · %s"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Available after clock-out"
+msgstr "Tersedia setelah absen pulang"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Back"
+msgstr "Kembali"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_payslip_page
+msgid "Back to payslips"
+msgstr "Kembali ke slip gaji"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_error
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Back to profile"
+msgstr "Kembali ke profil"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Business trips"
+msgstr "Perjalanan dinas"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Category"
+msgstr "Kategori"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Certificates, IDs and permits"
+msgstr "Sertifikat, ID dan izin"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Claim back what you paid for"
+msgstr "Klaim kembali biaya yang Anda bayarkan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "Clock in"
+msgstr "Absen masuk"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Clock in / out"
+msgstr "Absen masuk / pulang"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Clock-in / out GPS <span>View locations</span>"
+msgstr "Lokasi GPS saat absen masuk dan pulang <span>Lihat lokasi</span>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "Clocked in since"
+msgstr "Absen masuk sejak"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_payslip_page
+msgid "Component"
+msgstr "Komponen"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "Confirm 1 shift"
+msgstr "Konfirmasi 1 sif"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "Confirm shifts"
+msgstr "Konfirmasi sif"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Contact details only"
+msgstr "Hanya rincian kontak"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Current"
+msgstr "Saat Ini"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Details and changes"
+msgstr "Detail dan perubahan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Details · %s"
+msgstr "Detailnya · %s"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
+msgid "Document"
+msgstr "Dokumen"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "Documents"
+msgstr "Dokumen"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Done"
+msgstr "Selesai"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Download"
+msgstr "Unduh"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_payslip_page
+msgid "Download PDF"
+msgstr "Unduh PDF"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Draft"
+msgstr "Draf"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Edit any field below and submit for HR review. Blank fields are left unchanged."
+msgstr "Edit bidang apa pun di bawah dan kirimkan untuk peninjauan SDM. Bidang kosong dibiarkan tidak berubah."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Emergency Contact"
+msgstr "Kontak Darurat"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Emergency Phone"
+msgstr "Telepon Darurat"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Emergency contact"
+msgstr "Kontak darurat"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Emergency phone"
+msgstr "Telepon darurat"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Empty"
+msgstr "Kosong"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
+msgid "Every pay period, with a themed PDF to download."
+msgstr "Setiap periode pembayaran, dengan PDF bertema untuk diunduh."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "Everything you asked for, and where it is"
+msgstr "Semua pengajuan Anda beserta statusnya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Everything you have asked for, in one place, with where it is now."
+msgstr "Segala sesuatu yang Anda minta, di satu tempat, dengan tempatnya sekarang."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Expenses"
+msgstr "Pengeluaran"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Expiry date (if any)"
+msgstr "Tanggal kadaluwarsa (jika ada)"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "Explain my pay"
+msgstr "Jelaskan gaji saya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Field"
+msgstr "Kolom"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "File (PDF, JPG, PNG)"
+msgstr "Berkas (PDF, JPG, PNG)"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Find anyone, see the teams"
+msgstr "Temukan siapa pun, lihat tim"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "HR <b>approved</b> your profile change."
+msgstr "SDM <b>disetujui</b> perubahan profil Anda."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "HR Review"
+msgstr "Tinjauan SDM"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "HR lead"
+msgstr "Kepala HR"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Hand in your notice"
+msgstr "Ajukan pengunduran diri"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "How many values change"
+msgstr "Jumlah nilai yang berubah"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Interviews and roles you asked for"
+msgstr "Wawancara dan peran yang Anda minta"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Laptop, phone, accounts"
+msgstr "Laptop, telepon, akun"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "Last pay"
+msgstr "Gaji terakhir"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Leave, a timesheet fix, a profile change, a question for HR: everything you ask for lands here, with where it is now."
+msgstr "Cuti, perbaikan lembar waktu, perubahan profil, pertanyaan untuk HR: semua yang Anda minta ada di sini, di tempatnya sekarang."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "My %s"
+msgstr "%s saya"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "My workspace"
+msgstr "Ruang kerja saya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_needs
+msgid "Needs you"
+msgstr "Perlu tindakan Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_payslip_page
+msgid "Net pay"
+msgstr "Gaji bersih"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "Next pay"
+msgstr "Gaji berikutnya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "No change requests yet."
+msgstr "Belum ada permintaan perubahan."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "No employee is linked to your user — a profile change request needs one."
+msgstr "Tidak ada karyawan yang tertaut ke pengguna Anda — permintaan perubahan profil memerlukannya."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "No leave allocated yet"
+msgstr "Belum ada alokasi cuti"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
+msgid "No payslips yet"
+msgstr "Belum ada slip gaji"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "No shifts scheduled this week"
+msgstr "Tidak ada sif yang dijadwalkan minggu ini"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
+msgid "No tax data yet"
+msgstr "Belum ada data pajak"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "None of the proposed values differ from your current profile — nothing to submit."
+msgstr "Tidak ada nilai yang diusulkan yang berbeda dari profil Anda saat ini — tidak ada yang perlu dikirimkan."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "None taken yet"
+msgstr "Belum ada cuti yang diambil"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Not accepted"
+msgstr "Tidak diterima"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Not recorded"
+msgstr "Belum tercatat"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Nothing asked yet"
+msgstr "Belum ada pengajuan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Nothing finished yet"
+msgstr "Belum ada yang selesai"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Nothing is waiting on you"
+msgstr "Tidak ada yang menunggu tindakan Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Nothing is with anyone right now"
+msgstr "Tidak ada yang menunggu pihak lain"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_needs
+msgid "Nothing needs you right now"
+msgstr "Saat ini tidak ada yang perlu Anda lakukan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+msgid "Nothing needs you right now."
+msgstr "Saat ini tidak ada yang perlu Anda lakukan."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Notices"
+msgstr "Pengumuman"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Now"
+msgstr "Sekarang"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "On leave"
+msgstr "Cuti"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "Open My Leave"
+msgstr "Buka cuti saya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "Open schedule"
+msgstr "Buka jadwal"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Overtime · %s"
+msgstr "Lembur · %s"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "Paid on"
+msgstr "Dibayar pada"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Password, devices, sessions"
+msgstr "Kata sandi, perangkat, sesi"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "Pay"
+msgstr "Gaji"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Pay, cover, awards"
+msgstr "Gaji, asuransi, dan penghargaan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_payslip_page
+msgid "Payslip"
+msgstr "Slip gaji"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "Payslip PDF"
+msgstr "PDF slip gaji"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Pending"
+msgstr "Tertunda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
+msgid "Period"
+msgstr "Periode"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Preview &amp; submit"
+msgstr "Pratinjau pengiriman &amp;"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Private Email"
+msgstr "Email Pribadi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Private Phone"
+msgstr "Telepon Pribadi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Private email"
+msgstr "Email pribadi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Private phone"
+msgstr "Telepon pribadi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Profile change"
+msgstr "Perubahan profil"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "Profile updated from this request."
+msgstr "Profil diperbarui dari permintaan ini."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Project time"
+msgstr "Jam kerja proyek"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Proposed"
+msgstr "Diusulkan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Proposed changes"
+msgstr "Perubahan yang diusulkan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Put a name forward for a role"
+msgstr "Rekomendasikan kandidat untuk suatu posisi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Questions and answers"
+msgstr "Tanya jawab"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Recorded, approved, and at which rate"
+msgstr "Jam tercatat, jam disetujui, dan tarifnya"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Refused"
+msgstr "Ditolak"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Request a change"
+msgstr "Minta perubahan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Request a trip and follow its approval"
+msgstr "Ajukan perjalanan dinas dan pantau persetujuannya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "Request time off"
+msgstr "Ajukan cuti"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Resignation · last day %s"
+msgstr "Pengunduran diri · hari terakhir %s"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "Same as"
+msgstr "Sama seperti"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Say thank you to a colleague"
+msgstr "Ucapkan terima kasih kepada rekan kerja"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Scheduled against worked, day by day"
+msgstr "Perbandingan jadwal dan jam kerja per hari"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Show"
+msgstr "Tampilkan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Show earlier"
+msgstr "Tunjukkan sebelumnya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Show everything"
+msgstr "Tampilkan semua"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Sign-in & security"
+msgstr "Masuk & keamanan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Something else"
+msgstr "Hal lain"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Start and end your day"
+msgstr "Mulailah dan akhiri hari Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+msgid "Submit for approval"
+msgstr "Kirim untuk persetujuan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "System"
+msgstr "Sistem"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "The current-value snapshot of a profile change request is system-computed and cannot be edited: %s."
+msgstr "Snapshot nilai saat ini dari permintaan perubahan profil dihitung sistem dan tidak dapat diedit: %s."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
+msgid "This payslip is not available yet."
+msgstr "Slip gaji ini belum tersedia."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "This request is under review — it can no longer be edited."
+msgstr "Permintaan ini sedang ditinjau — tidak dapat diedit lagi."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "This week"
+msgstr "Minggu ini"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "This week and next, in full"
+msgstr "Jadwal lengkap minggu ini dan minggu depan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Timesheet fix · %s"
+msgstr "Perbaikan absensi · %s"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Tip: use the arrow keys to move between requests, and Enter to open one."
+msgstr "Tip: gunakan tombol panah untuk berpindah antar permintaan, dan Enter untuk membukanya."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Title"
+msgstr "Judul"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "Today"
+msgstr "Hari ini"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Turned down"
+msgstr "Ditolak"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Upload"
+msgstr "Unggah"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Upload a document"
+msgstr "Unggah dokumen"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Upload your certificates and IDs. HR verifies each one."
+msgstr "Unggah sertifikat dan ID Anda. HR memverifikasi masing-masing."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "Verified"
+msgstr "Terverifikasi"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
+msgid "View"
+msgstr "Tampilan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "View your details and request a change"
+msgstr "Lihat detail Anda dan minta perubahan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Waiting approval"
+msgstr "Menunggu persetujuan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Waiting for the manager"
+msgstr "Menunggu manajer"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "Waiting on you"
+msgstr "Menunggu Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_error
+msgid "We couldn't process that"
+msgstr "Kami tidak dapat memprosesnya"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "What kind of detail"
+msgstr "Jenis data"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "What the company announced"
+msgstr "Apa yang diumumkan perusahaan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "What would change"
+msgstr "Perubahan yang diajukan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "What you and your manager agreed"
+msgstr "Apa yang Anda dan manajer Anda sepakati"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "What you are working towards"
+msgstr "Target yang ingin Anda capai"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "What you may spend on a course"
+msgstr "Berapa yang mungkin Anda belanjakan untuk suatu kursus"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "When something needs your answer, it shows here first."
+msgstr "Ketika ada sesuatu yang memerlukan jawaban Anda, hal itu akan ditampilkan terlebih dahulu di sini."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Who shows you the ropes"
+msgstr "Pendamping Anda saat mulai bekerja"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Who still has a course to finish"
+msgstr "Siapa yang masih memiliki kursus untuk diselesaikan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "With HR"
+msgstr "Di bagian SDM"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "With someone"
+msgstr "Menunggu pihak lain"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "With the manager"
+msgstr "Dengan manajer"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "With your manager"
+msgstr "Menunggu manajer Anda"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Withdrawn"
+msgstr "Ditarik"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Work Email"
+msgstr "Email Kerja"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Work Phone"
+msgstr "Telepon Kantor"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
+msgid "You"
+msgstr "Anda"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/employee_document_ext.py:0
+msgid "You can only self-upload documents in a category HR has marked self-uploadable."
+msgstr "Anda hanya dapat mengunggah sendiri dokumen dalam kategori yang telah ditandai oleh HR sebagai dapat diunggah sendiri."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "You haven't uploaded any documents yet."
+msgstr "Anda belum mengunggah dokumen apa pun."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
+msgid "Your PIT summary appears once you have finalized payslips."
+msgstr "Ringkasan PIT Anda muncul setelah Anda menyelesaikan slip gaji."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "Your PIT summary per period"
+msgstr "Ringkasan PIT Anda per periode"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "Your balance appears here once HR allocates your days"
+msgstr "Saldo Anda muncul di sini setelah HR mengalokasikan hari-hari Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "Your certificates, IDs and permits"
+msgstr "Sertifikat, ID, dan izin Anda"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Your courses and their tests"
+msgstr "Kursus Anda dan ujiannya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Your details on file. Bank changes go through a separate secure flow."
+msgstr "Detail Anda yang tercatat. Perubahan bank melalui alur aman tersendiri."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "Your first payslip appears here once payroll runs"
+msgstr "Slip gaji pertama Anda muncul di sini setelah pembayaran gaji berjalan"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Your first weeks, step by step"
+msgstr "Minggu-minggu pertama Anda, selangkah demi selangkah"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "Your goals are <b>waiting to be set.</b>"
+msgstr "Tujuan Anda adalah <b>menunggu untuk ditetapkan.</b>"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Your hours by project, week by week"
+msgstr "Jam kerja Anda berdasarkan proyek, minggu demi minggu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+msgid "Your next pay lands <b>today.</b>"
+msgstr "Gaji Anda berikutnya akan diterima <b>Hari ini.</b>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+msgid "Your next pay lands <b>tomorrow.</b>"
+msgstr "Gaji Anda berikutnya akan diterima <b>besok.</b>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+msgid "Your next pay lands in"
+msgstr "Gaji berikutnya akan masuk dalam"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "Your overtime request is <b>waiting with your manager.</b>"
+msgstr "Permintaan lembur Anda adalah <b>menunggu bersama manajermu.</b>"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
+msgid "Your payslips will appear here once payroll is run."
+msgstr "Slip gaji Anda akan muncul di sini setelah penggajian dijalankan."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+msgid "Your payslips, time off and documents, all in one place."
+msgstr "Slip gaji, cuti, dan dokumen Anda, semuanya ada di satu tempat."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
+msgid "Your personal income tax summary, period by period."
+msgstr "Ringkasan pajak penghasilan pribadi Anda, periode demi periode."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "Your profile change is <b>with HR.</b>"
+msgstr "Perubahan profil Anda adalah <b>dengan SDM.</b>"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Your tax, period by period"
+msgstr "Pajak Anda, periode demi periode"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+msgid "Your working day"
+msgstr "Hari kerja Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "allocated"
+msgstr "dialokasikan"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "are due within a week."
+msgstr "akan jatuh tempo dalam waktu seminggu."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "are missing on your timesheet."
+msgstr "belum tercatat di lembar waktu Anda."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "are past their date."
+msgstr "sudah melewati tenggat."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "are waiting for your OK."
+msgstr "menunggu konfirmasi Anda."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "are waiting with your manager."
+msgstr "menunggu persetujuan manajer Anda."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "courses"
+msgstr "kursus"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "courses due within a week"
+msgstr "mata kuliah yang jatuh tempo dalam waktu seminggu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "courses past their date"
+msgstr "kursus melewati tanggalnya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "day left"
+msgstr "hari tersisa"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "days"
+msgstr "hari"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "days left"
+msgstr "hari tersisa"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "days missing on your timesheet"
+msgstr "hari hilang di lembar waktu Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+msgid "days."
+msgstr "hari."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "documents"
+msgstr "Dokumen"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "documents expire soon"
+msgstr "dokumen akan segera habis masa berlakunya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "documents expired"
+msgstr "dokumen sudah habis masa berlakunya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "done"
+msgstr "selesai"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "e.g. Degree certificate"
+msgstr "misalnya Sertifikat gelar"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_docs_entry_pbme
+msgid "expired, upload the renewals"
+msgstr "habis masa berlakunya, unggah pembaruannya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_documents
+msgid "expires"
+msgstr "kedaluwarsa"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_docs_entry_pbme
+msgid "expiring soon"
+msgstr "akan segera habis masa berlakunya"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "h scheduled"
+msgstr "jam terjadwal"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "h worked so far"
+msgstr "jam kerja sejauh ini"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "have expired."
+msgstr "telah kedaluwarsa."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "less than"
+msgstr "kurang dari"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_pay
+msgid "more than"
+msgstr "lebih dari"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "need renewing."
+msgstr "perlu diperbarui."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+msgid "need you."
+msgstr "perlu Anda tindak lanjuti."
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "of"
+msgstr "dari"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "off"
+msgstr "libur"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "overtime requests"
+msgstr "permintaan lembur"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+msgid "overtime requests waiting"
+msgstr "permintaan lembur menunggu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_leave
+msgid "requests waiting"
+msgstr "permintaan menunggu"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
+msgid "shifts"
+msgstr "sif"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_top
+msgid "things"
+msgstr "hal"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_week
+msgid "to confirm"
+msgstr "untuk mengonfirmasi"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "waiting on you"
+msgstr "menunggu Anda"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+msgid "with someone"
+msgstr "menunggu pihak lain"

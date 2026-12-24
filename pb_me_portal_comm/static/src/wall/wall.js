@@ -37,6 +37,13 @@ export function errorText(error) {
     error?.data?.message || _t("This could not be loaded. Please try again.")
   );
 }
+// Monday first. Initials alone cannot distinguish Tuesday and Thursday.
+export function weekLabels() {
+  const fmt = new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+    weekday: "short", timeZone: "UTC",
+  });
+  return Array.from({ length: 7 }, (_, i) => fmt.format(Date.UTC(2024, 0, 1 + i)));
+}
 export function dayName(value, options = { day: "numeric", month: "short" }) {
   return value
     ? new Date(value + "T12:00:00").toLocaleDateString(
@@ -58,6 +65,31 @@ export class EmployeeWall extends Component {
   static template = "pb_me_portal_comm.EmployeeWall";
   static props = { hr: { type: Boolean, optional: true } };
   setup() {
+    this.words = {
+      hrWorkspace: _t("HR workspace"),
+      myPortal: _t("My portal"),
+      communityInbox: _t("Community inbox"),
+      theWall: _t("The wall"),
+      openMyCalendar: _t("Open my calendar"),
+      conversations: _t("Conversations"),
+      wallFeed: _t("Wall feed"),
+      calendarSettings: _t("Calendar settings"),
+      myMilestonePreferences: _t("My milestone preferences"),
+      writeAPost: _t("Write a post"),
+      giveAppreciation: _t("Give appreciation"),
+      conversation: _t("Conversation"),
+      chooseAReaction: _t("Choose a reaction"),
+      calendar: _t("Calendar"),
+      calendarPreferences: _t("Calendar preferences"),
+      teamMilestone: _t("Team milestone"),
+      reopenReview: _t("Reopen review"),
+      markReviewed: _t("Mark reviewed"),
+      thisMonth: _t("This month"),
+      includeMilestonesForEmployees: _t("Include milestones for employees who choose to share them."),
+      chooseWhichMilestonesColleagues: _t("Choose which milestones colleagues can see. Birthdays show only the day and month."),
+      reviewed: _t("Reviewed"),
+      needsReview: _t("Needs review"),
+    };
     this.s = useState({
       rows: [],
       page: 0,
@@ -95,15 +127,7 @@ export class EmployeeWall extends Component {
     this.emoji = reactions;
     this.dayName = dayName;
     this.filters = [["", _t("All")], ...Object.entries(kinds).slice(0, 5)];
-    this.labels = [
-      _t("M"),
-      _t("T"),
-      _t("W"),
-      _t("T"),
-      _t("F"),
-      _t("S"),
-      _t("S"),
-    ];
+    this.labels = weekLabels();
     onMounted(() => this.load());
     onWillDestroy(() => {
       this.alive = false;
@@ -180,6 +204,15 @@ export class EmployeeWall extends Component {
       this.title.el?.focus();
       this.title.el?.scrollIntoView({ block: "start" });
     });
+  }
+  replyCount(n) {
+    if (!n) return _t("Reply");
+    return n === 1 ? _t("1 reply") : _t("%s replies", n);
+  }
+  get replyPrompt() {
+    return this.s.form.replyName
+      ? _t("Reply to %s", this.s.form.replyName)
+      : _t("Join the conversation");
   }
   get range() {
     const n = this.s.page * this.s.size;

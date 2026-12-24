@@ -1,0 +1,615 @@
+# Payobook translations
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s already has leave at this time."
+msgstr "%s sudah cuti saat ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s already has leave on this day."
+msgstr "%s sudah cuti pada hari ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s does not have enough leave of this kind left. Choose less time or another kind."
+msgstr "%s tidak memiliki sisa cuti yang cukup. Pilih waktu yang lebih sedikit atau jenis yang lain."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s has no days left of this kind. Choose another kind."
+msgstr "%s tidak punya hari lagi untuk melakukan hal seperti ini. Pilih jenis lain."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s is not due to work at this time in their work calendar, so no leave can be counted. Ask HR."
+msgstr "%s tidak masuk kerja saat ini di kalender kerja mereka, jadi tidak ada cuti yang bisa dihitung. Tanya HR."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s is not due to work on this day in their work calendar, so no leave can be counted. Ask HR."
+msgstr "%s tidak masuk kerja pada hari ini di kalender kerja mereka, jadi cuti tidak dapat dihitung. Tanya HR."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "A clock change affects this shift."
+msgstr "Perubahan zona waktu memengaruhi sif ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "A clock change affects this time. Check the roster."
+msgstr "Perubahan zona waktu memengaruhi jam ini. Periksa jadwal kerja."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "A different reviewer must check the original correction."
+msgstr "Peninjau yang berbeda harus memeriksa koreksi aslinya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "A leave request for this day is already waiting for a decision."
+msgstr "Permohonan cuti hari ini sudah menunggu keputusan."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "A time correction is waiting for this day."
+msgstr "Koreksi waktu sedang menunggu hari ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Activate work rules before changing overtime."
+msgstr "Aktifkan aturan kerja sebelum mengubah waktu lembur."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Add a short reason before continuing."
+msgstr "Tambahkan alasan singkat sebelum melanjutkan."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Add a short reason."
+msgstr "Tambahkan alasan singkat."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Already assigned"
+msgstr "Sudah ditugaskan"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Already sent for review."
+msgstr "Sudah dikirim untuk ditinjau."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "An attendance manager must check this request."
+msgstr "Manajer kehadiran harus memeriksa permintaan ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Another correction exists for this day."
+msgstr "Koreksi lain terjadi pada hari ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Ask your administrator for team access."
+msgstr "Minta administrator Anda untuk akses tim."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Assign and publish a shift first"
+msgstr "Tetapkan dan terbitkan sif terlebih dahulu"
+
+#. module: pb_me_attendance_review
+#: model_terms:ir.ui.view,arch_db:pb_me_attendance_review.admin_link
+#: model_terms:ir.ui.view,arch_db:pb_me_attendance_review.team_link
+msgid "Attendance review"
+msgstr "Tinjau absensi"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Before joining"
+msgstr "Sebelum bergabung"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check both times. They must fit this shift and finish before the next shift."
+msgstr "Periksa kedua jam. Jam kerja harus sesuai dengan sif ini dan berakhir sebelum sif berikutnya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check leave first"
+msgstr "Cek cuti dulu"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check overtime first"
+msgstr "Periksa lembur terlebih dahulu"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check that the shift has finished."
+msgstr "Periksa apakah sif telah selesai."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check the agreed overtime before sending."
+msgstr "Periksa waktu lembur yang disepakati sebelum mengirim."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the attendance rules"
+msgstr "Periksa aturan absensi"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the date."
+msgstr "Periksa tanggalnya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/portal.py:0
+msgid "Check the dates, shift and times, then try again."
+msgstr "Periksa tanggal, sif dan waktu, lalu coba lagi."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the existing correction"
+msgstr "Periksa koreksi yang ada"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the finish time and next day option."
+msgstr "Periksa waktu selesai dan opsi hari berikutnya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check the overtime minutes and enter the agreed amount."
+msgstr "Periksa menit lembur dan masukkan jumlah yang disepakati."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the pending request first"
+msgstr "Periksa permintaan yang tertunda terlebih dahulu"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check the punches before continuing."
+msgstr "Periksa catatan absensi sebelum melanjutkan."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check the selected action."
+msgstr "Periksa tindakan yang dipilih."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose a kind of leave."
+msgstr "Pilih jenis cuti."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose a shift covered by the attendance rules."
+msgstr "Pilih sif yang tercakup dalam aturan kehadiran."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose a shift from this person’s attendance rules."
+msgstr "Pilih sif sesuai aturan absensi karyawan ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose a start time and an end time. The end must be after the start."
+msgstr "Pilih waktu mulai dan waktu berakhir. Akhir harus terjadi setelah permulaan."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose someone on your team."
+msgstr "Pilih seseorang di tim Anda."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose times inside the planned shift."
+msgstr "Pilih waktu dalam sif yang direncanakan."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose today or a future day to change automatic shifts."
+msgstr "Pilih hari ini atau hari mendatang untuk mengubah sif otomatis."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose up to 20 shifts."
+msgstr "Pilih hingga 20 sif."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose up to 93 days."
+msgstr "Pilih hingga 93 hari."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose which part of the day is leave."
+msgstr "Pilih bagian hari mana yang libur."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose which part of the day."
+msgstr "Pilih bagian hari yang mana."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Clock records or hours exist"
+msgstr "Sudah ada catatan absensi atau jam kerja"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Completed or more than one shift"
+msgstr "Selesai atau lebih dari satu sif"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Enter a reason in 500 characters or fewer."
+msgstr "Masukkan alasan dalam 500 karakter atau kurang."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Enter overtime in minutes."
+msgstr "Masukkan waktu lembur dalam hitungan menit."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Existing hours could not be updated. Check this shift separately."
+msgstr "Jam buka yang ada tidak dapat diperbarui. Periksa sif ini secara terpisah."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Follow the approval process first."
+msgstr "Ikuti proses persetujuan terlebih dahulu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Keep the note to 300 characters or fewer."
+msgstr "Simpan catatan hingga 300 karakter atau kurang."
+
+#. module: pb_me_attendance_review
+#: model_terms:ir.ui.view,arch_db:pb_me_attendance_review.review
+msgid "Loading attendance…"
+msgstr "Memuat data absensi…"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Marked as leave by %s from Attendance review."
+msgstr "Ditandai sebagai cuti oleh %s dari tinjauan Kehadiran."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Marked as leave from Attendance review. This counts as the manager approval."
+msgstr "Ditandai sebagai cuti dari tinjauan Kehadiran. Ini dianggap sebagai persetujuan manajer."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "New information arrived. Return this correction and check the times again."
+msgstr "Informasi baru tiba. Kembalikan koreksi ini dan periksa kembali waktunya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "No automatic shift"
+msgstr "Tidak ada sif otomatis"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "No days can change. Check the reason shown in the preview."
+msgstr "Tidak ada hari yang bisa berubah. Periksa alasan yang ditampilkan di pratinjau."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "No shift"
+msgstr "Tidak ada sif"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Nobody is set up to approve this leave yet. Ask the person who looks after approvals to fix it."
+msgstr "Belum ada yang siap untuk menyetujui cuti ini. Mintalah orang yang menjaga persetujuan untuk memperbaikinya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Only team managers can review attendance."
+msgstr "Hanya manajer tim yang dapat meninjau absensi."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Overlaps another shift"
+msgstr "Bertumpang tindih dengan sif lain"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Overtime cannot exceed the extra time worked."
+msgstr "Waktu lembur tidak boleh melebihi waktu kerja ekstra."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Overtime is already with an approver or approved. Return it to draft first."
+msgstr "Lembur sudah ada pada pemberi persetujuan atau disetujui. Kembalikan ke draf terlebih dahulu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Overtime is waiting for approval or approved."
+msgstr "Lembur menunggu persetujuan atau disetujui."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Publish the roster first."
+msgstr "Terbitkan jadwal kerja terlebih dahulu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Reopen the reviewed day first."
+msgstr "Buka kembali hari yang ditinjau terlebih dahulu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Requested overtime (minutes)"
+msgstr "Permintaan lembur (menit)"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Rest day, holiday or manually assigned shift"
+msgstr "Hari istirahat, hari libur, atau sif yang ditetapkan secara manual"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Return the suggestion and check the latest times first."
+msgstr "Kembalikan saran dan periksa waktu terbaru terlebih dahulu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Return this correction and check the original times."
+msgstr "Kembalikan koreksi ini dan periksa waktu aslinya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Review changes to times or shifts one day at a time."
+msgstr "Tinjau perubahan waktu atau sif hari demi hari."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Review this day on its own."
+msgstr "Tinjau hari ini sendiri."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Set up the working calendar first"
+msgstr "Siapkan kalender kerja terlebih dahulu"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "The clock records changed. Return this request from Approvals."
+msgstr "Catatan absensi berubah. Kembalikan permintaan ini dari menu Persetujuan."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "The day changed. Check the latest times and preview again."
+msgstr "Hari berubah. Periksa waktu terkini dan pratinjau lagi."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "The roster changed. Open the day again."
+msgstr "Jadwal kerja berubah. Buka kembali tanggal ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "These hours fall on two dates on the clock %s works by. Ask HR to enter this leave."
+msgstr "Jam-jam ini jatuh pada dua tanggal pada jam kerja %s. Minta HR untuk memasukkan cuti ini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "These times already match the punches."
+msgstr "Jam ini sudah sesuai dengan catatan absensi."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "This day already has hours. Wait for the shift to finish."
+msgstr "Hari ini sudah ada jamnya. Tunggu hingga sif selesai."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day changed. Refresh the list and check again."
+msgstr "Hari ini berubah. Segarkan daftar dan periksa lagi."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day has clock records, so it cannot be marked as leave."
+msgstr "Hari ini ada catatan absensinya, jadi tidak bisa ditandai sebagai cuti."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is already reviewed. Reopen it first."
+msgstr "Hari ini sudah ditinjau. Buka kembali dulu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is already waiting for a decision."
+msgstr "Hari ini sudah menunggu keputusan."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is before %s joined, so it cannot be marked as leave."
+msgstr "Hari ini sebelum %s bergabung, jadi tidak bisa ditandai sebagai cuti."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is closed or its attendance rules are inactive."
+msgstr "Hari ini sudah ditutup atau aturan absensinya tidak aktif."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is closed or locked, so it cannot be marked as leave here."
+msgstr "Hari ini ditutup atau dikunci, jadi tidak bisa ditandai sebagai cuti dari sini."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is outside your team."
+msgstr "Hari ini berada di luar tim Anda."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day no longer needs review. Refresh your list."
+msgstr "Hari ini tidak perlu ditinjau lagi. Segarkan daftar Anda."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This kind of leave is counted in hours. Choose the start and end time."
+msgstr "Cuti semacam ini dihitung dalam hitungan jam. Pilih waktu mulai dan berakhir."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This kind of leave is for a whole day, a morning or an afternoon."
+msgstr "Cuti semacam ini berlaku sepanjang hari, pagi atau sore."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This kind of leave is for whole days only."
+msgstr "Cuti seperti ini hanya berlaku sepanjang hari."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This leave request could not be made. Ask HR to enter it."
+msgstr "Permintaan cuti ini tidak dapat dilakukan. Minta HR untuk memasukkannya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This proposal has changed."
+msgstr "Proposal ini telah berubah."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "This request has changed. Open the day again."
+msgstr "Permintaan ini telah berubah. Buka hari itu lagi."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This shift passes midnight. Only the hours before midnight can be sent from here. Ask HR for the rest."
+msgstr "Sif ini melewati tengah malam. Hanya jam sebelum tengah malam yang bisa dikirim dari sini. Tanyakan pada HR untuk sisanya."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Use quarter hours, for example 13:00 or 13:15."
+msgstr "Gunakan seperempat jam, misalnya 13:00 atau 13:15."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/portal.py:0
+msgid "You cannot review this day. Refresh your list."
+msgstr "Anda tidak dapat meninjau hari ini. Segarkan daftar Anda."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Your approval rules do not let you approve leave that you send, and nobody else can approve this step. Ask the person who looks after approvals to add another approver."
+msgstr "Aturan persetujuan Anda tidak mengizinkan Anda menyetujui cuti yang Anda kirimkan, dan tidak ada orang lain yang dapat menyetujui langkah ini. Minta orang yang mengurus persetujuan untuk menambahkan pemberi persetujuan lainnya."

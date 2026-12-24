@@ -1,0 +1,49 @@
+# Payobook translations
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+#: model_terms:ir.ui.view,arch_db:pb_helpdesk.links
+msgid "Add Ticket"
+msgstr "Tambahkan Tiket"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+msgid "Contract"
+msgstr "Kontrak"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+msgid "Could not open Add Ticket. Check your access or sign in again."
+msgstr "Tidak dapat membuka Tambah Tiket. Periksa akses Anda atau masuk lagi."
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+#: model_terms:ir.ui.view,arch_db:pb_helpdesk.links
+msgid "Support inbox"
+msgstr "Kotak masuk dukungan"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+#: model_terms:ir.ui.view,arch_db:pb_helpdesk.links
+msgid "Ticket access"
+msgstr "Akses tiket"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+#: model_terms:ir.ui.view,arch_db:pb_helpdesk.links
+msgid "Tickets"
+msgstr "Tiket"

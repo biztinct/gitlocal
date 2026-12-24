@@ -470,9 +470,11 @@ msgid "Companies they see"
 msgstr "Công ty họ thấy"
 
 #. module: pb_group
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__company_id
 #: model:ir.model.fields,field_description:pb_group.field_pb_fx_proposal__company_id
 #: model:ir.model.fields,field_description:pb_group.field_pb_group_visibility__company_id
+#: code:addons/pb_group/models/pb_grouping.py:0
 msgid "Company"
 msgstr "Công ty"
 
@@ -552,7 +554,9 @@ msgid "Decision Room"
 msgstr "Phòng Quyết định"
 
 #. module: pb_group
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_group.field_pb_division_link__department_id
+#: code:addons/pb_group/models/pb_grouping.py:0
 msgid "Department"
 msgstr "Phòng ban"
 
@@ -574,9 +578,11 @@ msgid "Department taken out. The history is kept."
 msgstr "Đã tách phòng ban ra. Lịch sử vẫn được giữ lại."
 
 #. module: pb_group
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_group.field_pb_division__link_ids
 #. odoo-javascript
 #: code:addons/pb_group/static/src/js/group_room.js:0
+#: code:addons/pb_group/models/pb_grouping.py:0
 msgid "Departments"
 msgstr "Phòng ban"
 

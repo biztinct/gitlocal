@@ -20467,7 +20467,6 @@ msgstr "Kho ứng viên (kho hồ sơ)"
 msgid "Roles, candidates and interviews"
 msgstr "Vị trí, ứng viên và phỏng vấn"
 
-
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/js/hiring_registers_p9.js:0
@@ -44895,3 +44894,13 @@ msgstr "Thêm thông báo của bạn"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_video
 msgid "Play video"
 msgstr "Phát video"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
+msgid "<span>You are signed in as the hiring team</span> ·"
+msgstr "<span>Bạn đã đăng nhập với tư cách thành viên nhóm tuyển dụng</span> ·"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Ho Chi Minh City"
+msgstr "Thành phố Hồ Chí Minh"

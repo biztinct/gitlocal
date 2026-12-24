@@ -384,3 +384,9 @@ msgstr "mục"
 #: code:addons/pb_expenses_hub/static/src/xml/expenses_hub.xml:0
 msgid "of"
 msgstr "trên"
+
+#. module: pb_expenses_hub
+#. odoo-javascript
+#: code:addons/pb_expenses_hub/static/src/js/expenses_hub.js:0
+msgid "Insights"
+msgstr "Phân tích"

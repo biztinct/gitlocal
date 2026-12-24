@@ -1995,5 +1995,445 @@ msgstr "Mở lại một tháng lương đã chốt"
 
 #. module: pb_comp_ben
 #: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_breadcrumbs_compensation
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_home_compensation
 msgid "My Pay Package"
 msgstr "Gói lương của tôi"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid " Emailed to %s."
+msgstr " Đã gửi email tới %s."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid " It could not be emailed."
+msgstr " Nó không thể được gửi qua email."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid " Nobody is set to receive it, so it was not emailed."
+msgstr " Không ai được thiết lập để nhận nó, vì vậy nó không được gửi qua email."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid " The pack email is not set up, so it was not sent."
+msgstr " Email gói không được thiết lập nên không được gửi."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "%(n)s went into “%(run)s”."
+msgstr "%(n)s đã chuyển sang “%(run)s”."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "%s has no running contract to build a package from."
+msgstr "%s không có hợp đồng chạy để xây dựng gói từ đó."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "%s lines"
+msgstr "%s dòng"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "%s — awards"
+msgstr "%s — giải thưởng"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span class=\"pbcp-family-l\">Family covered</span>"
+msgstr "<span class=\"pbcp-family-l\">Gia đình được bảo hiểm</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span class=\"pbcp-hero-u\">a month</span>"
+msgstr "<span class=\"pbcp-hero-u\">mỗi tháng</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span>Letter</span>"
+msgstr "<span>Thư</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span>My payslips</span>"
+msgstr "<span>Phiếu lương của tôi</span>"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "<span>Open provider site</span>"
+msgstr "<span>Mở trang web của nhà cung cấp</span>"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "A replaced package is history and stays as it is."
+msgstr "Gói được thay thế là lịch sử và vẫn giữ nguyên như cũ."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "Base salary"
+msgstr "Lương cơ bản"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "Built from the contract running on %s — %s."
+msgstr "Được xây dựng từ hợp đồng chạy trên %s — %s."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "Component"
+msgstr "Thành phần"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Covered from"
+msgstr "Được bảo hiểm từ"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid "Finance pack ready: %(files)s.%(skips)s%(note)s"
+msgstr "Gói tài chính đã sẵn sàng: %(files)s.%(skips)s%(note)s"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "From the contract — check this is money paid every month (%s)."
+msgstr "Từ hợp đồng - hãy kiểm tra xem đây có phải là số tiền được trả hàng tháng (%s)."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "From the contract."
+msgstr "Từ hợp đồng."
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "How often"
+msgstr "Tần suất"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Membership number"
+msgstr "Số thành viên"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid "No bank file was built — %s"
+msgstr "Không có tệp ngân hàng nào được tạo - %s"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid "No bank file was built: this company has no bank file layout set up yet."
+msgstr "Không có tệp ngân hàng nào được tạo: công ty này chưa thiết lập bố cục tệp ngân hàng."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid "No bank file was built: “%(fmt)s” is not a bank this build knows. The ones it knows are %(list)s."
+msgstr "Không có tệp ngân hàng nào được tạo: “%(fmt)s” không phải là ngân hàng mà bản dựng này biết. Những cái nó biết là %(list)s."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "None of the approved awards belong to somebody in this pay run, so there is nothing to add."
+msgstr "Không có giải thưởng nào được phê duyệt thuộc về ai đó trong kỳ lương này, vì vậy không có gì để bổ sung."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "None of these awards belong to somebody in this pay run."
+msgstr "Không có giải thưởng nào trong số này thuộc về ai đó trong kỳ lương này."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid "Nothing could be put in the finance pack for this run.%s"
+msgstr "Không thể bỏ gì vào gói tài chính cho lần chạy này.%s"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "Only a package that is still being prepared can be built from the contract."
+msgstr "Chỉ có gói thầu vẫn đang được chuẩn bị mới có thể được xây dựng từ hợp đồng."
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Over a year"
+msgstr "Hơn một năm"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "Package"
+msgstr "Gói"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Paid with"
+msgstr "Trả qua"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "Paid with pay run “%s”."
+msgstr "Được thanh toán bằng kỳ lương “%s”."
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "Pay run summary"
+msgstr "Tóm tắt tính lương"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "People paid"
+msgstr "Số người được trả"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "Period"
+msgstr "Giai đoạn"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "Person"
+msgstr "Người"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "Prepared automatically when the run was approved."
+msgstr "Được chuẩn bị tự động khi hoạt động được phê duyệt."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "Put into pay run “%(run)s” as %(code)s."
+msgstr "Đưa vào kỳ lương “%(run)s” với tên %(code)s."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "Replaced by the package in force from %s."
+msgstr "Được thay thế bằng gói có hiệu lực từ %s."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid "Run summary — %s.pdf"
+msgstr "Tóm tắt lần chạy — %s.pdf"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "See my payslips"
+msgstr "Xem phiếu lương của tôi"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "Some of what came off the contract has not been checked yet, so the totals would not be right:\n\n%(names)s\n\nLook at each one. If it is money the person is paid, tick “Checked” and set how often it is paid. If it is not — a salary grade, a number of dependants, a percentage — delete the line."
+msgstr "Một số nội dung trong hợp đồng vẫn chưa được kiểm tra, vì vậy tổng số sẽ không chính xác: %(names)s Hãy xem từng cái. Nếu đó là tiền mà người đó được trả, hãy đánh dấu vào “Đã kiểm tra” và đặt tần suất thanh toán. Nếu không - mức lương, số người phụ thuộc, tỷ lệ phần trăm - hãy xóa dòng này."
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "Step"
+msgstr "Bước"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "That contract carries no wage and no components, so there is nothing to build a package from."
+msgstr "Hợp đồng đó không có tiền lương và không có thành phần, vì vậy không có gì để xây dựng một gói thầu."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "That pay run no longer exists."
+msgstr "Kỳ lương đó không còn tồn tại."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "The pay scheme “%(scheme)s” has no pay item called %(code)s, so an award put into this run would not appear on anybody's payslip. Open Mapping for this scheme, add an input item with the code %(code)s, and include it in the net pay formula. Then come back here."
+msgstr "Chương trình thanh toán “%(scheme)s” không có mục thanh toán nào có tên %(code)s, vì vậy giải thưởng được đưa vào lần chạy này sẽ không xuất hiện trên phiếu lương của bất kỳ ai. Mở Bản đồ cho lược đồ này, thêm mục đầu vào có mã %(code)s và đưa nó vào công thức lương ròng. Sau đó hãy quay lại đây."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "There are no approved awards waiting for this month."
+msgstr "Không có giải thưởng được phê duyệt nào đang chờ trong tháng này."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "There is no pay run still being prepared for that month, so there is nowhere to put the awards yet."
+msgstr "Không có đợt trả lương nào vẫn đang được chuẩn bị cho tháng đó, vì vậy vẫn chưa có nơi nào để đưa giải thưởng."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "There is nothing in this package yet. Add what it is made of, or press “Build from the contract”."
+msgstr "Chưa có gì trong gói này. Thêm những gì nó được tạo ra hoặc nhấn “Xây dựng từ hợp đồng”."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "There is nothing to put into this pay run."
+msgstr "Không có gì để đưa vào đợt trả lương này."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "This employee"
+msgstr "Nhân viên này"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "This is now the current package."
+msgstr "Đây hiện là gói hiện tại."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "This package has already been replaced by a later one, so it cannot be made current again."
+msgstr "Gói này đã được thay thế bằng gói mới hơn nên không thể cập nhật lại."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "This pay run has no pay scheme behind it yet, so there is nowhere for an award to go. Compute the run first."
+msgstr "Kỳ lương này chưa có kế hoạch trả lương đằng sau nó, vì vậy không có nơi nào để trao giải thưởng. Tính toán lần chạy đầu tiên."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payslip_run_ext.py:0
+msgid "This run is approved. The finance pack could not be put together — ask an administrator to check the log; the approval itself is unaffected."
+msgstr "Cuộc chạy này đã được phê duyệt. Không thể tập hợp gói tài chính - yêu cầu quản trị viên kiểm tra nhật ký; bản thân việc phê duyệt không bị ảnh hưởng."
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "This run was approved before the approval trail was kept."
+msgstr "Quá trình chạy này đã được phê duyệt trước khi đường dẫn phê duyệt được lưu giữ."
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "Total net pay"
+msgstr "Tổng thực nhận"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/incentives_board.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "What you are covered by"
+msgstr "Những gì bạn được bảo vệ bởi"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_home_compensation
+msgid "What you are paid, what you are covered by, and what you have been awarded"
+msgstr "Bạn được trả những gì, bạn được bảo vệ bởi những gì và bạn đã được thưởng gì"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "What you have been awarded"
+msgstr "Những gì bạn đã được trao"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "When"
+msgstr "Khi nào"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.report_run_summary_document
+msgid "Who approved it"
+msgstr "Ai đã phê duyệt nó"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Your package summary is being prepared"
+msgstr "Bản tóm tắt gói hàng của bạn đang được chuẩn bị"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Your pay is being written up so you can see the whole of it in one\n            place. Until then, your payslips show what you have been paid each\n            month."
+msgstr "Tiền lương của bạn đang được ghi lại để bạn có thể xem toàn bộ số tiền đó ở một nơi. Cho đến lúc đó, phiếu lương của bạn sẽ hiển thị số tiền bạn được trả mỗi tháng."
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "Your pay package"
+msgstr "Gói thanh toán của bạn"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "a year"
+msgstr "mỗi năm"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "award"
+msgstr "giải thưởng"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/incentives_board.xml:0
+msgid "more"
+msgstr "nữa"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "not in this pay run"
+msgstr "không phải trong kỳ lương này"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "over a year · in force from"
+msgstr "hơn một năm · có hiệu lực từ"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "the payslip could not be recalculated"
+msgstr "phiếu lương không thể được tính toán lại"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "this payslip is already finished"
+msgstr "phiếu lương này đã được hoàn thành"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/employee_comp.py:0
+msgid "undated"
+msgstr "không ghi ngày tháng"
+
+#. module: pb_comp_ben
+#: model_terms:ir.ui.view,arch_db:pb_comp_ben.portal_my_compensation
+msgid "with"
+msgstr "với"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "“%(name)s” has already been sent for approval, so nothing can be added to it. Awards can only be put into a run that is still being prepared."
+msgstr "“%(name)s” đã được gửi để phê duyệt nên không thể thêm gì vào đó. Giải thưởng chỉ có thể được đưa vào một cuộc chạy vẫn đang được chuẩn bị."

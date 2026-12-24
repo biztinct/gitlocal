@@ -193,3 +193,17 @@ class TestMeHomeSource(TransactionCase):
                     terms.add(word._source)
         missing = sorted(terms - have)
         self.assertEqual(missing, [], "new words with no Vietnamese line")
+
+
+@tagged('post_install', '-at_install')
+class TestPortalLanguages(TransactionCase):
+
+    def test_home_brand_follows_page_language(self):
+        for code, title, fallback in [
+            ('vi_VN', 'Demo của tôi', 'Không gian làm việc của tôi'),
+            ('id_ID', 'Demo saya', 'Ruang kerja saya'),
+            ('en_US', 'My Demo', 'My workspace'),
+        ]:
+            home = self.env['pb.me.home'].with_context(lang=code)
+            self.assertEqual(home._workspace_label('Demo'), title)
+            self.assertEqual(home._workspace_label(False), fallback)

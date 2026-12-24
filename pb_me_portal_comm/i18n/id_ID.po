@@ -9,6 +9,8 @@ msgstr ""
 
 #. module: pb_me_portal_comm
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_breadcrumbs_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_home_notices
 msgid "Notices"
 msgstr "Pengumuman"
 
@@ -21,3 +23,1470 @@ msgstr "Rincian pengumuman"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
 msgid "Notice not found"
 msgstr "Pengumuman tidak ditemukan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "%(a)s–%(b)s of %(total)s"
+msgstr "%(a)s–%(b)s dari %(total)s"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "%s replies"
+msgstr "%s balasan"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/pb_me_home.py:0
+msgid "%s unread notices"
+msgstr "%s pemberitahuan belum dibaca"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "1 reply"
+msgstr "1 balasan"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/pb_me_home.py:0
+msgid "1 unread notice"
+msgstr "1 pemberitahuan yang belum dibaca"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<b>Your company, in the loop</b><span>Read the latest updates, add a comment or show your support.</span>"
+msgstr "<b>Perusahaan Anda, dalam lingkaran</b><span>Baca pembaruan terkini, tambahkan komentar atau tunjukkan dukungan Anda.</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "<i class=\"fa fa-comments-o\" aria-hidden=\"true\"/> The wall"
+msgstr "<i class=\"fa fa-comments-o\" aria-hidden=\"true\"/> Dinding"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "<i class=\"fa fa-home\" aria-hidden=\"true\"/> My home"
+msgstr "<i class=\"fa fa-home\" aria-hidden=\"true\"/> Beranda saya"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "<i class=\"pbnb-dot\" aria-hidden=\"true\"/>New"
+msgstr "<i class=\"pbnb-dot\" aria-hidden=\"true\"/>Baru"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "<span class=\"pbme-eyebrow\">Notice</span>"
+msgstr "<span class=\"pbme-eyebrow\">Pemberitahuan</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span class=\"pbme-eyebrow\">Together at work</span>"
+msgstr "<span class=\"pbme-eyebrow\">Bersama-sama di tempat kerja</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
+msgid "<span class=\"pbnb-post-tag\">Announcement</span>"
+msgstr "<span class=\"pbnb-post-tag\">Pengumuman</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span>Company news</span><span>Team celebrations</span><span>Events and reminders</span>"
+msgstr "<span>Berita perusahaan</span><span>Perayaan tim</span><span>Acara dan pengingat</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "A place to stay connected"
+msgstr "Tempat untuk tetap terhubung"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Add a title and message."
+msgstr "Tambahkan judul dan pesan."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Add to the conversation…"
+msgstr "Tambahkan ke percakapan…"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "All"
+msgstr "Semua"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "All conversations"
+msgstr "Semua percakapan"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "All notices"
+msgstr "Semua pemberitahuan"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "An employee login is required."
+msgstr "Login karyawan diperlukan."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "An employee profile is required."
+msgstr "Profil karyawan diperlukan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Announcement"
+msgstr "Pengumuman"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Announcement publishing access is required."
+msgstr "Akses penerbitan pengumuman diperlukan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Announcement tools"
+msgstr "Alat pengumuman"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Announcement unavailable."
+msgstr "Pengumuman tidak tersedia."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Announcements, conversations and the moments that connect us."
+msgstr "Pengumuman, percakapan dan momen yang menghubungkan kita."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Appears on the employee wall after any required approval."
+msgstr "Muncul di dinding karyawan setelah persetujuan yang diperlukan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Applaud"
+msgstr "Tepuk tangan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Appreciation"
+msgstr "Apresiasi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Audience"
+msgstr "Audiens"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Awaiting approval"
+msgstr "Menunggu persetujuan"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_action_error
+msgid "Back to announcement"
+msgstr "Kembali ke pengumuman"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Back to calendar"
+msgstr "Kembali ke kalender"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Back to my home"
+msgstr "Kembali ke beranda saya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Birthday"
+msgstr "Ulang tahun"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Birthdays"
+msgstr "Ulang tahun"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar"
+msgstr "Kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Calendar date"
+msgstr "Tanggal kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar preferences"
+msgstr "Preferensi kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar preferences saved."
+msgstr "Preferensi kalender disimpan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar settings"
+msgstr "Pengaturan kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Celebrate"
+msgstr "Rayakan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Check and publish"
+msgstr "Periksa dan terbitkan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Choose a colleague"
+msgstr "Pilih rekan"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose a colleague in your company."
+msgstr "Pilih kolega di perusahaan Anda."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Choose a department"
+msgstr "Pilih departemen"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a department first."
+msgstr "Pilih departemen terlebih dahulu."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a department."
+msgstr "Pilih departemen."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a future publication time."
+msgstr "Pilih waktu publikasi di masa depan."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose a month within five years."
+msgstr "Pilih satu bulan dalam lima tahun."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Choose a reaction"
+msgstr "Pilih reaksi"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Choose a valid action."
+msgstr "Pilih tindakan yang valid."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose a valid content type and audience."
+msgstr "Pilih jenis konten dan audiens yang valid."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose a valid wall action."
+msgstr "Pilih tindakan dinding yang valid."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose an available company value."
+msgstr "Pilih nilai perusahaan yang tersedia."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose the calendar date."
+msgstr "Pilih tanggal kalender."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose the publication time."
+msgstr "Pilih waktu publikasi."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Choose which milestones colleagues can see. Birthdays show only the day and month."
+msgstr "Pilih pencapaian mana yang dapat dilihat rekan kerja. Ulang tahun hanya menunjukkan hari dan bulan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Close panel"
+msgstr "Tutup panel"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Colleague"
+msgstr "Rekan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Coming up"
+msgstr "Akan datang"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Comment"
+msgstr "Komentar"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_action_error
+msgid "Comment could not be saved"
+msgstr "Komentar tidak dapat disimpan"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Comments"
+msgstr "Komentar"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Comments are visible to people who received this announcement."
+msgstr "Komentar dapat dilihat oleh orang yang menerima pengumuman ini."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Community inbox"
+msgstr "Kotak masuk komunitas"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Company announcements will appear here when they are shared with you. Join the conversation with likes and comments."
+msgstr "Pengumuman perusahaan akan muncul di sini ketika dibagikan kepada Anda. Bergabunglah dalam percakapan dengan suka dan komentar."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Company feed"
+msgstr "Umpan perusahaan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Company value"
+msgstr "Nilai perusahaan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Company wall"
+msgstr "tembok perusahaan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Content type"
+msgstr "Jenis konten"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Continue →"
+msgstr "Lanjutkan →"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Conversation"
+msgstr "Percakapan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Conversations"
+msgstr "Percakapan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Conversations that match these filters appear here."
+msgstr "Percakapan yang cocok dengan filter ini muncul di sini."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Create item"
+msgstr "Buat barang"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Create revised draft"
+msgstr "Buat draf yang direvisi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Department"
+msgstr "Departemen"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Draft"
+msgstr "Draf"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Earlier replies"
+msgstr "Balasan sebelumnya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Editorial calendar"
+msgstr "Kalender redaksi"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "Employee workspace"
+msgstr "Ruang kerja karyawan"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Enter the title, message and a future scheduled time, or choose Publish now."
+msgstr "Masukkan judul, pesan, dan waktu yang dijadwalkan di masa mendatang, atau pilih Publikasikan sekarang."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Event"
+msgstr "Acara"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Event details"
+msgstr "Detail acara"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Everyone"
+msgstr "Semua"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Everyone in this company"
+msgstr "Semua orang di perusahaan ini"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Featured event"
+msgstr "Acara unggulan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Feed pages"
+msgstr "Halaman umpan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Find a colleague"
+msgstr "Temukan kolega"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Give appreciation"
+msgstr "Beri apresiasi"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "HR access is required."
+msgstr "Akses SDM diperlukan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "HR workspace"
+msgstr "Ruang kerja HR"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Include milestones for employees who choose to share them."
+msgstr "Sertakan pencapaian bagi karyawan yang memilih untuk membagikannya."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Include milestones shared by employees."
+msgstr "Sertakan pencapaian yang dibagikan oleh karyawan."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "It may have been taken down, or it was not sent to you. Your notices are all on the board."
+msgstr "Mungkin sudah dihapus, atau tidak dikirimkan kepada Anda. Semua pemberitahuan Anda ada di papan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Item so far"
+msgstr "Barang sejauh ini"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Join the conversation"
+msgstr "Bergabunglah dalam percakapan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Later replies"
+msgstr "Balasan selanjutnya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Like"
+msgstr "Suka"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Liked"
+msgstr "Menyukai"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Loading your wall…"
+msgstr "Memuat dinding Anda…"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Local time"
+msgstr "Waktu setempat"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Location"
+msgstr "Lokasi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Love"
+msgstr "Suka sekali"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Mark reviewed"
+msgstr "Tandai ditinjau"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Message"
+msgstr "Pesan"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "More notices"
+msgstr "Pemberitahuan lebih lanjut"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Move back to draft"
+msgstr "Pindah kembali ke draf"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "My calendar"
+msgstr "Kalender saya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "My milestone preferences"
+msgstr "Preferensi hari penting saya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "My portal"
+msgstr "Portal saya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Needs attention"
+msgstr "Perlu perhatian"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Needs review"
+msgstr "Perlu ditinjau"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Newer"
+msgstr "Lebih baru"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Next"
+msgstr "Berikutnya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Next month"
+msgstr "Bulan berikutnya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "No items in this view."
+msgstr "Tidak ada item dalam tampilan ini."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "No notices yet"
+msgstr "Belum ada pemberitahuan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "No posts here yet"
+msgstr "Belum ada postingan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "No upcoming events or reminders."
+msgstr "Tidak ada acara atau pengingat mendatang."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Nothing scheduled."
+msgstr "Tidak ada yang dijadwalkan."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Older"
+msgstr "Lebih tua"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Older posts →"
+msgstr "Postingan lama →"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "One department"
+msgstr "Satu departemen"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Open calendar"
+msgstr "Buka kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Open my calendar"
+msgstr "Buka kalender saya"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "Open my notices"
+msgstr "Buka pemberitahuan saya"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Open notice board"
+msgstr "Buka papan pengumuman"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Open original notice and attachments"
+msgstr "Buka pemberitahuan dan lampiran asli"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Open this announcement in the announcements calendar."
+msgstr "Buka pengumuman ini di kalender pengumuman."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Optional"
+msgstr "Opsional"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Outside the selected audience."
+msgstr "Di luar audiens yang dipilih."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Plan the announcements, events and reminders employees see on their wall."
+msgstr "Rencanakan pengumuman, acara, dan pengingat yang dilihat karyawan di dinding mereka."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Please reopen the composer and try again."
+msgstr "Silakan buka kembali composer dan coba lagi."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Post comment"
+msgstr "Kirim komentar"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Post to wall"
+msgstr "Posting ke dinding"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Preview audience"
+msgstr "Pratinjau penonton"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Previous"
+msgstr "Sebelumnya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Previous month"
+msgstr "Bulan sebelumnya"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Publication unavailable."
+msgstr "Publikasi tidak tersedia."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Publish"
+msgstr "Terbitkan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Publish at (your local time)"
+msgstr "Publikasikan pada (waktu setempat Anda)"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Publish before the event or reminder date."
+msgstr "Publikasikan sebelum acara atau tanggal pengingat."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Publish now"
+msgstr "Terbitkan sekarang"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Published"
+msgstr "Diterbitkan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Published to the employee wall."
+msgstr "Dipublikasikan ke dinding karyawan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Publishing calendar"
+msgstr "Penerbitan kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Publishing queue"
+msgstr "Antrian penerbitan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "React"
+msgstr "Beri reaksi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Read employee conversations and reply on the same thread."
+msgstr "Baca percakapan karyawan dan balas di thread yang sama."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
+msgid "Read full announcement"
+msgstr "Baca pengumuman selengkapnya"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Read the notice"
+msgstr "Baca pemberitahuan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Ready to publish"
+msgstr "Siap dipublikasikan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Ready to publish?"
+msgstr "Siap untuk mempublikasikan?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Recognise a colleague →"
+msgstr "Kenali rekan kerja →"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Recognition board"
+msgstr "Papan pengakuan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reminder"
+msgstr "Pengingat"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Remove"
+msgstr "Hapus"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Remove comment"
+msgstr "Hapus komentar"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reopen review"
+msgstr "Buka kembali ulasan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Reply"
+msgstr "Balas"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reply added."
+msgstr "Balasan ditambahkan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reply to %s"
+msgstr "Balas %s"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Review status"
+msgstr "Status tinjauan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Reviewed"
+msgstr "Sudah ditinjau"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Save preferences"
+msgstr "Simpan preferensi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Say thanks"
+msgstr "Ucapkan terima kasih"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Schedule"
+msgstr "Jadwal"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Schedule for later"
+msgstr "Jadwalkan untuk nanti"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Scheduled"
+msgstr "Terjadwal"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Scheduled for publication."
+msgstr "Dijadwalkan untuk dipublikasikan."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Search by name"
+msgstr "Cari berdasarkan nama"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Send reply"
+msgstr "Kirim balasan"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Sent"
+msgstr "Terkirim"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Settings"
+msgstr "Pengaturan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Share an update, thank a colleague or join a conversation."
+msgstr "Bagikan kabar, ucapkan terima kasih kepada rekan, atau ikut mengobrol."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Shared on the wall."
+msgstr "Dibagikan di dinding."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Show earlier"
+msgstr "Tunjukkan sebelumnya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Submitted for approval."
+msgstr "Diajukan untuk disetujui."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Team milestone"
+msgstr "Tonggak sejarah tim"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Team milestones"
+msgstr "Tonggak sejarah tim"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Thank"
+msgstr "Terima kasih"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Thank you,"
+msgstr "Terima kasih,"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "That reply is unavailable."
+msgstr "Balasan itu tidak tersedia."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "The wall"
+msgstr "Dinding"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/pb_me_home.py:0
+msgid "There are %s new notices for you."
+msgstr "Ada pemberitahuan baru %s untuk Anda."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/pb_me_home.py:0
+msgid "There is a new notice for you."
+msgstr "Ada pemberitahuan baru untuk Anda."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "This conversation is unavailable."
+msgstr "Percakapan ini tidak tersedia."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "This could not be loaded. Please try again."
+msgstr "Ini tidak dapat dimuat. Silakan coba lagi."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "This draft has changed. Reopen it before editing."
+msgstr "Draf ini telah berubah. Buka kembali sebelum mengedit."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "This month"
+msgstr "Bulan ini"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "This notice has no words, only what is attached below."
+msgstr "Pemberitahuan ini tidak berisi kata-kata, hanya terlampir di bawah ini."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "This publication cannot be revised yet."
+msgstr "Publikasi ini belum dapat direvisi."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Timing"
+msgstr "Waktu"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Tip: use the arrow keys to move between notices, and Enter to open one."
+msgstr "Tip: gunakan tombol panah untuk berpindah antar pemberitahuan, dan Enter untuk membukanya."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Title"
+msgstr "Judul"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Title needed"
+msgstr "Judul diperlukan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Unread"
+msgstr "Belum dibaca"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Untitled draft"
+msgstr "Draf tanpa judul"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Untitled item"
+msgstr "Item tanpa judul"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Update"
+msgstr "Kabar"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "View calendar"
+msgstr "Lihat kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "View details"
+msgstr "Lihat detailnya"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "View more comments"
+msgstr "Lihat komentar lainnya"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Visible to employees at"
+msgstr "Dapat dilihat oleh karyawan di"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Wall and calendar"
+msgstr "Dinding dan kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Wall feed"
+msgstr "Kabar terbaru"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "We could not find that notice"
+msgstr "Kami tidak dapat menemukan pemberitahuan itu"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "What are you sharing?"
+msgstr "Apa yang kamu bagikan?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "What should people know?"
+msgstr "Apa yang harus diketahui orang?"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_home_notices
+msgid "What the company announced"
+msgstr "Apa yang diumumkan perusahaan"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "What the company announced, newest first."
+msgstr "Apa yang diumumkan perusahaan, yang terbaru dulu."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "What would you like to share"
+msgstr "Apa yang ingin Anda bagikan"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "When HR posts one, it lands here. You will also see it on your home page."
+msgstr "Ketika HR mempostingnya, itu mendarat di sini. Anda juga akan melihatnya di halaman beranda Anda."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "When should it appear?"
+msgstr "Kapan itu akan muncul?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Who made your week a little easier?"
+msgstr "Siapa yang membuat minggumu sedikit lebih mudah?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Who should see it?"
+msgstr "Siapa yang harus melihatnya?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Work anniversaries"
+msgstr "Hari jadi kerja"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Work anniversary"
+msgstr "Ulang tahun kerja"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Write a comment"
+msgstr "Tulis komentar"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Write a comment of 1 to 2,000 characters."
+msgstr "Tulis komentar 1 hingga 2.000 karakter."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Write a message of 1 to 2,400 characters."
+msgstr "Tulis pesan 1 hingga 2.400 karakter."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a post"
+msgstr "Tulis postingan"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a post or thank a colleague to start a conversation."
+msgstr "Tulis postingan atau ucapkan terima kasih kepada rekan kerja untuk memulai percakapan."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Write a reply of 1 to 2,000 characters."
+msgstr "Tulis balasan 1 hingga 2.000 karakter."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a reply…"
+msgstr "Tulis balasan…"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "You cannot remove this comment."
+msgstr "Anda tidak dapat menghapus komentar ini."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your calendar is clear."
+msgstr "Kalender Anda jelas."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your message"
+msgstr "Pesan Anda"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Your message appears here."
+msgstr "Pesan Anda muncul di sini."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Your title here"
+msgstr "Judul Anda di sini"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your week at a glance"
+msgstr "Ringkasan minggu ini"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "comment"
+msgstr "komentar"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "comments"
+msgstr "komentar"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "d ago"
+msgstr "hari yang lalu"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "h ago"
+msgstr "jam yang lalu"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "in all"
+msgstr "seluruhnya"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "just now"
+msgstr "baru saja"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "like"
+msgstr "seperti"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "likes"
+msgstr "suka"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "min ago"
+msgstr "menit yang lalu"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "new"
+msgstr "baru"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "replying to"
+msgstr "membalas"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "unread"
+msgstr "belum dibaca"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "yesterday"
+msgstr "kemarin"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "· All day"
+msgstr "· Sepanjang hari"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "← Calendar"
+msgstr "← Kalender"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "← Newer posts"
+msgstr "← Postingan baru"

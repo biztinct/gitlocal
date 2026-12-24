@@ -348,7 +348,12 @@ msgid "Kind of run"
 msgstr ""
 
 #. module: pb_scheme_map
+#. odoo-javascript
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_scheme_map.selection__hr_formula_scheme_assignment__cycle_type__mid_cycle
+#: code:addons/pb_scheme_map/models/person_scheme_panel.py:0
+#: code:addons/pb_scheme_map/static/src/xml/person_fill.xml:0
+#: code:addons/pb_scheme_map/static/src/xml/person_scheme.xml:0
 msgid "Mid-month advance"
 msgstr ""
 
@@ -666,8 +671,10 @@ msgid ""
 msgstr ""
 
 #. module: pb_scheme_map
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_scheme_map/static/src/xml/scheme_map.xml:0
+#: code:addons/pb_scheme_map/models/pb_person_scheme_many.py:0
 msgid "Who"
 msgstr ""
 
@@ -1408,8 +1415,10 @@ msgid "Nobody was given to change. Reload the screen and try again."
 msgstr ""
 
 #. module: pb_scheme_map
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_scheme_map/static/src/xml/person_scheme.xml:0
+#: code:addons/pb_scheme_map/models/pb_country_lines.py:0
 msgid "None"
 msgstr ""
 
@@ -1509,8 +1518,10 @@ msgid "Saved"
 msgstr ""
 
 #. module: pb_scheme_map
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_scheme_map/models/pb_person_scheme_board.py:0
+#: code:addons/pb_scheme_map/static/src/js/country_lines.js:0
 msgid "Saved."
 msgstr ""
 

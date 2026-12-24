@@ -3390,3 +3390,75 @@ msgstr "Đã được thay bằng một yêu cầu mới hơn"
 #: model:ir.model.fields.selection,name:pb_payai_actions.selection__payai_task__state__replanned
 msgid "Changed before it was done"
 msgstr "Đã thay đổi trước khi kịp làm"
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_red.py:0
+msgid "Approve a request that is waiting for your own decision, after showing the plan; confirmed by typing APPROVE."
+msgstr "Phê duyệt yêu cầu đang chờ quyết định của chính bạn, sau khi hiển thị kế hoạch; được xác nhận bằng cách gõ PHÊ DUYỆT."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_amber.py:0
+msgid "Change one person's pay value through the normal approval route, after showing the plan."
+msgstr "Thay đổi giá trị lương của một người thông qua lộ trình phê duyệt thông thường sau khi hiển thị kế hoạch."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_green.py:0
+msgid "Download the payslip Excel of an approved pay run."
+msgstr "Tải xuống phiếu lương Excel của một kỳ lương đã được phê duyệt."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_amber.py:0
+msgid "Email an approved run's payslips to its people, after showing the plan."
+msgstr "Gửi phiếu lương của một cuộc chạy đã được phê duyệt qua email cho người của nó sau khi đưa ra kế hoạch."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_green.py:0
+msgid "List what PayAI can do for this person, here."
+msgstr "Liệt kê những gì PayAI có thể làm cho người này tại đây."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_green.py:0
+msgid "Open any screen the person can already reach, by its name."
+msgstr "Mở bất kỳ màn hình nào mà người đó có thể tiếp cận theo tên của nó."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_amber.py:0
+msgid "Prepare a draft pay run for a month and a scheme, after showing the plan. Creates a draft only."
+msgstr "Chuẩn bị bản thảo lương cho một tháng và một kế hoạch sau khi trình bày kế hoạch. Chỉ tạo bản nháp."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_amber.py:0
+msgid "Prepare a tax or social insurance filing for a period, as a file to check. Nothing is sent to the authority."
+msgstr "Chuẩn bị hồ sơ khai thuế hoặc bảo hiểm xã hội trong một khoảng thời gian, làm hồ sơ để kiểm tra. Không có gì được gửi đến chính quyền."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_amber.py:0
+msgid "Send a draft pay run to its approvers, after showing the plan."
+msgstr "Gửi bản thảo tính lương cho người phê duyệt sau khi hiển thị kế hoạch."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_red.py:0
+msgid "Send a request that is waiting for your decision back to whoever sent it in, with a reason; confirmed by typing SEND BACK."
+msgstr "Gửi lại yêu cầu đang chờ quyết định của bạn cho người gửi yêu cầu đó kèm theo lý do; được xác nhận bằng cách gõ GỬI LẠI."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_green.py:0
+msgid "Show a pay run's people, net pay, stage and who it is waiting for — one run, or every run in a month."
+msgstr "Hiển thị người tham gia đợt tính lương, lương ròng, giai đoạn và người mà nó đang chờ — một lần hoặc mỗi lần chạy trong một tháng."
+
+#. module: pb_payai_actions
+#. odoo-python
+#: code:addons/pb_payai_actions/payai/actions_red.py:0
+msgid "Turn down a request that is waiting for your decision, with a reason; confirmed by typing TURN DOWN."
+msgstr "Từ chối một yêu cầu đang chờ quyết định của bạn, kèm theo lý do; được xác nhận bằng cách gõ TURN DOWN."

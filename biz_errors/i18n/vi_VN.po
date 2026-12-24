@@ -101,6 +101,7 @@ msgid "Home"
 msgstr "Trang chủ"
 
 #. module: biz_errors
+#. odoo-python
 #: code:addons/biz_errors/models/ir_http.py:0
 #: model_terms:ir.ui.view,arch_db:biz_errors.b500
 msgid "Something went wrong"

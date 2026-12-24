@@ -233,6 +233,10 @@ class PbMeHome(models.AbstractModel):
     TILES = TILES
 
     @api.model
+    def _workspace_label(self, brand):
+        return self.env._("My %s", brand) if brand else self.env._("My workspace")
+
+    @api.model
     def shell_data(self):
         """Only links for the session user. A broken optional service costs one tab."""
         try:

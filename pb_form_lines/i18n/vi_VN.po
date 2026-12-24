@@ -1710,7 +1710,13 @@ msgid "Tax withheld"
 msgstr "Thuế đã khấu trừ"
 
 #. module: pb_form_lines
+#. odoo-javascript
+#. odoo-python
 #: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__period_kind__tax_year
+#: code:addons/pb_form_lines/models/certificate.py:0
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: code:addons/pb_form_lines/models/render_in.py:0
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
 msgid "Tax year"
 msgstr "Năm tính thuế"
 
@@ -2145,8 +2151,13 @@ msgid "What is not confirmed"
 msgstr "Điều chưa được xác nhận"
 
 #. module: pb_form_lines
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: code:addons/pb_form_lines/models/render_in.py:0
+#: code:addons/pb_form_lines/models/render_sg.py:0
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
 msgid "What it is"
 msgstr "Nội dung"
 

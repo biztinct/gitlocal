@@ -12,11 +12,11 @@ import {
 } from "@pb_me_portal_comm/wall/wall";
 import { _t } from "@web/core/l10n/translation";
 const steps = [
-  ["type", "Content type", "What are you sharing?", "required"],
-  ["message", "Message", "What should people know?", "required"],
-  ["audience", "Audience", "Who should see it?", "optional"],
-  ["timing", "Timing", "When should it appear?", "optional"],
-  ["check", "Check and publish", "Ready to publish?", "finish"],
+  ["type", _t("Content type"), _t("What are you sharing?"), "required"],
+  ["message", _t("Message"), _t("What should people know?"), "required"],
+  ["audience", _t("Audience"), _t("Who should see it?"), "optional"],
+  ["timing", _t("Timing"), _t("When should it appear?"), "optional"],
+  ["check", _t("Check and publish"), _t("Ready to publish?"), "finish"],
 ].map(([key, title, heading, group], i) => ({
   key,
   title,
@@ -36,6 +36,19 @@ export class WallStudio extends Component {
   static components = { GuidedStudio };
   static props = ["recordId", "onExit"];
   setup() {
+    this.words = {
+      needsAttention: _t("Needs attention"),
+      readyToPublish: _t("Ready to publish"),
+      yourTitleHere: _t("Your title here"),
+      yourMessageAppearsHere: _t("Your message appears here."),
+      companyWall: _t("Company wall"),
+      wallAndCalendar: _t("Wall and calendar"),
+      schedule: _t("Schedule"),
+      publish: _t("Publish"),
+      untitledItem: _t("Untitled item"),
+      moveBackToDraft: _t("Move back to draft"),
+      createRevisedDraft: _t("Create revised draft"),
+    };
     this.s = useState({
       d: null,
       dirty: false,

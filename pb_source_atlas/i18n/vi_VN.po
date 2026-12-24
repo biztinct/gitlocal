@@ -165,8 +165,10 @@ msgid "Employee code"
 msgstr "Mã nhân viên"
 
 #. module: pb_source_atlas
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_source_atlas/models/atlas_download.py:196
+#: code:addons/pb_source_atlas/static/src/xml/atlas.xml:0
 msgid "Employee"
 msgstr "Nhân viên"
 
@@ -316,8 +318,10 @@ msgid "Feed · %s"
 msgstr "Nguồn cấp · %s"
 
 #. module: pb_source_atlas
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_source_atlas/models/hr_payslip_run.py:23
+#: code:addons/pb_source_atlas/static/src/xml/atlas.xml:0
 msgid "Where the numbers come from"
 msgstr "Những con số đến từ đâu"
 
@@ -860,3 +864,51 @@ msgstr "được cộng vào tổng"
 #: code:addons/pb_source_atlas/static/src/xml/atlas.xml:1
 msgid "This is net pay itself — everything above adds up to it."
 msgstr "Bản thân đây là khoản lương ròng - mọi thứ ở trên đều cộng lại."
+
+#. module: pb_source_atlas
+#. odoo-python
+#: code:addons/pb_source_atlas/models/pb_source_atlas.py:0
+msgid "Read off the dates of this pay run. Nobody typed it, and no file had to carry it."
+msgstr "Đọc ngày của kỳ lương này. Không ai gõ nó và không có tập tin nào phải mang nó."
+
+#. module: pb_source_atlas
+#. odoo-javascript
+#: code:addons/pb_source_atlas/static/src/xml/atlas.xml:0
+msgid "Show how this person's pay was worked out"
+msgstr "Cho biết cách trả lương của người này được thực hiện như thế nào"
+
+#. module: pb_source_atlas
+#. odoo-javascript
+#: code:addons/pb_source_atlas/static/src/xml/atlas.xml:0
+msgid "Show the calculation"
+msgstr "Hiển thị phép tính"
+
+#. module: pb_source_atlas
+#. odoo-python
+#: code:addons/pb_source_atlas/models/pb_source_atlas.py:0
+msgid "Switched off in this scheme's sources settings."
+msgstr "Đã tắt trong cài đặt nguồn của lược đồ này."
+
+#. module: pb_source_atlas
+#. odoo-javascript
+#: code:addons/pb_source_atlas/static/src/xml/atlas.xml:0
+msgid "These carry provenance from an earlier version of the scheme. They are\n           listed rather than dropped, so nothing is hidden."
+msgstr "Những thứ này mang nguồn gốc từ phiên bản trước của chương trình. Chúng được liệt kê chứ không bị loại bỏ, vì vậy không có gì bị ẩn."
+
+#. module: pb_source_atlas
+#. odoo-javascript
+#: code:addons/pb_source_atlas/static/src/xml/atlas.xml:0
+msgid "This pay run has no payslips, so there are no numbers to trace. Run\n         payroll for the period and every value's source appears here."
+msgstr "kỳ lương này không có phiếu lương nên không có con số để theo dõi. kỳ lương trong kỳ và nguồn của mọi giá trị sẽ xuất hiện ở đây."
+
+#. module: pb_source_atlas
+#. odoo-javascript
+#: code:addons/pb_source_atlas/static/src/js/atlas.js:0
+msgid "This payslip has no formulas to show."
+msgstr "Phiếu lương này không có công thức để hiển thị."
+
+#. module: pb_source_atlas
+#. odoo-javascript
+#: code:addons/pb_source_atlas/static/src/xml/atlas.xml:0
+msgid "Treatment"
+msgstr "Điều trị"

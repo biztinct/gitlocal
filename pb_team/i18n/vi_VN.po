@@ -315,3 +315,9 @@ msgstr "mục đích"
 #: code:addons/pb_team/static/src/js/pb_team.js:0
 msgid "Taking you to Approvals…"
 msgstr "Đang chuyển bạn tới mục Phê duyệt…"
+
+#. module: pb_team
+#. odoo-javascript
+#: code:addons/pb_team/static/src/xml/pb_team.xml:0
+msgid "Team approvals moved into the one Approvals inbox, with every other kind of request beside them."
+msgstr "Các phê duyệt của nhóm được chuyển vào một hộp thư Phê duyệt, cùng với mọi loại yêu cầu khác bên cạnh chúng."

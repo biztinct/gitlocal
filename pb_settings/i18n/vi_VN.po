@@ -22,9 +22,12 @@ msgid "Admin"
 msgstr "Quản trị viên"
 
 #. module: pb_settings
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_hub.js:185
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/models/step_facts.py:0
 msgid "Companies"
 msgstr "Công ty"
 
@@ -266,9 +269,11 @@ msgid "Tenant Mission Control — one platform, many databases."
 msgstr "Kiểm soát nhiệm vụ của người thuê - một nền tảng, nhiều cơ sở dữ liệu."
 
 #. module: pb_settings
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
 #: code:addons/pb_settings/static/src/js/settings_hub.js:188
+#: code:addons/pb_settings/models/step_facts.py:0
 msgid "Tenants"
 msgstr "Đơn vị thuê bao"
 
@@ -332,8 +337,10 @@ msgid "Your company"
 msgstr "Công ty của bạn"
 
 #. module: pb_settings
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/settings_hub.js:0
+#: code:addons/pb_settings/models/step_facts.py:0
 msgid "Company"
 msgstr "Công ty"
 
@@ -636,8 +643,11 @@ msgid "Claim rules"
 msgstr "Quy định chi trả"
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "Clock in"
 msgstr "Chấm công vào"
 
@@ -797,8 +807,10 @@ msgid "Daily allowances and how they are paid."
 msgstr "Phụ cấp theo ngày và cách chi trả."
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Decide"
 msgstr "Quyết định"
 
@@ -1288,8 +1300,10 @@ msgid "Live workflows"
 msgstr "Quy trình đang chạy"
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Look"
 msgstr "Xem"
 
@@ -1397,14 +1411,18 @@ msgid "Nothing called \"%s\" here."
 msgstr "Không có mục nào tên \"%s\" ở đây."
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Nothing yet"
 msgstr "Chưa có gì"
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Off"
 msgstr "Tắt"
 
@@ -1515,8 +1533,10 @@ msgid "Pay bands"
 msgstr "Khung lương"
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "Pay reads approved weeks only"
 msgstr "Lương chỉ đọc tuần đã duyệt"
 
@@ -1672,8 +1692,10 @@ msgid "Policies, rosters, patterns and working calendars."
 msgstr "Chính sách, lịch ca, mẫu ca và lịch làm việc."
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
 msgid "Prepare"
 msgstr "Chuẩn bị"
 
@@ -1692,8 +1714,11 @@ msgid "Product name"
 msgstr "Tên sản phẩm"
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/step_facts.py:0
+#: code:addons/pb_settings/static/src/js/settings_inline.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
 msgid "Project time"
 msgstr "Giờ làm dự án"
 
@@ -5626,8 +5651,10 @@ msgid "That file is not a picture we can read."
 msgstr "Không đọc được hình trong tệp này."
 
 #. module: pb_settings
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
 msgid "That picture is too big. Please use one under 4 MB."
 msgstr "Hình quá lớn. Hãy chọn hình dưới 4 MB."
 
@@ -5636,3 +5663,1097 @@ msgstr "Hình quá lớn. Hãy chọn hình dưới 4 MB."
 #: code:addons/pb_settings/models/pb_company_profile.py:0
 msgid "The logo has to be a picture file."
 msgstr "Logo phải là tệp hình ảnh."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "%(state)s is not in %(country)s. Pick the country first, then the state or province."
+msgstr "%(state)s không có trong %(country)s. Chọn quốc gia trước, sau đó là tiểu bang hoặc tỉnh."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "%s changes not saved yet"
+msgstr "Các thay đổi %s chưa được lưu"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "%s must be written as text."
+msgstr "%s phải được viết dưới dạng văn bản."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "%s overtime hours · %s bonus hours · %s estimated overtime pay"
+msgstr "%s giờ làm thêm · %s giờ thưởng · %s lương làm thêm giờ ước tính"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "1 change not saved yet"
+msgstr "1 thay đổi chưa được lưu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "A PNG or JPG under 4 MB. Drop one here, or choose a file."
+msgstr "PNG hoặc JPG dưới 4 MB. Thả một cái vào đây hoặc chọn một tập tin."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "A company has to have a name."
+msgstr "Một công ty phải có một cái tên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "A letter"
+msgstr "Một thư"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "A reset password link was sent by email"
+msgstr "Liên kết đặt lại mật khẩu đã được gửi qua email"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "A statutory filing"
+msgstr "Hồ sơ theo luật định"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__enabled
+msgid "Active — allow outgoing email"
+msgstr "Đang hoạt động - cho phép gửi email"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Add a policy, for example \"India domestic\""
+msgstr "Thêm chính sách, ví dụ: \"Nội địa Ấn Độ\""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Add standard holidays, compare countries and publish changes."
+msgstr "Thêm ngày lễ tiêu chuẩn, so sánh các quốc gia và công bố các thay đổi."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Adding, removing or re-grouping companies is done for you — ask whoever looks after this service."
+msgstr "Việc thêm, xóa hoặc nhóm lại các công ty được thực hiện cho bạn - hãy hỏi người phụ trách dịch vụ này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Address"
+msgstr "Địa chỉ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "All work countries"
+msgstr "Tất cả các nước làm việc"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__from_filter
+msgid "Allowed sender email"
+msgstr "Email người gửi được phép"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "An employee"
+msgstr "Một nhân viên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Any destination"
+msgstr "Bất kỳ điểm đến nào"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Approval email or document reference"
+msgstr "Email phê duyệt hoặc tài liệu tham khảo"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Basic"
+msgstr "Lương cơ bản"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Both types"
+msgstr "Cả hai loại"
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "Cannot send email: user %s has no email address."
+msgstr "Không thể gửi email: người dùng %s không có địa chỉ email."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Check each choice and try again."
+msgstr "Hãy kiểm tra từng lựa chọn và thử lại."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Choose Any destination for one rate across all trips of this type. A specific country takes priority within the same group."
+msgstr "Chọn Bất kỳ điểm đến nào để có một mức giá cho tất cả các chuyến đi thuộc loại này. Một quốc gia cụ thể được ưu tiên trong cùng một nhóm."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Choose a company sender outside the email exclusion list."
+msgstr "Chọn người gửi công ty bên ngoài danh sách loại trừ email."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Choose a picture"
+msgstr "Chọn ảnh"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Choose a sender outside the business email exclusion list."
+msgstr "Chọn người gửi ngoài danh sách loại trừ email doanh nghiệp."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Choose a team in this company."
+msgstr "Chọn một đội trong công ty này."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "Choose an email template for Users."
+msgstr "Chọn mẫu email cho Người dùng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Choose the records each team needs and try a sample calculation."
+msgstr "Chọn bản ghi mà mỗi nhóm cần và thử tính toán mẫu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Choose whether employees at this company can clock in and record project time."
+msgstr "Chọn xem nhân viên tại công ty này có thể bấm giờ và ghi lại thời gian dự án hay không."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Choose which details to collect after approval. Saving replaces the current evidence rules for new submissions. Approval routes and hour limits stay in place."
+msgstr "Chọn những chi tiết cần thu thập sau khi được phê duyệt. Việc lưu thay thế các quy tắc bằng chứng hiện tại cho các lần gửi mới. Các lộ trình phê duyệt và giới hạn giờ vẫn được giữ nguyên."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Choose who receives new questions for this company, or leave them in the HR queue."
+msgstr "Chọn người nhận câu hỏi mới cho công ty này hoặc để chúng trong hàng đợi nhân sự."
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__company_name
+msgid "Company Name"
+msgstr "Tên công ty"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Company default"
+msgstr "Mặc định của công ty"
+
+#. module: pb_settings
+#: model:res.groups,name:pb_settings.group_company_editor
+msgid "Company details"
+msgstr "Thông tin công ty"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Company logo"
+msgstr "Logo công ty"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Company settings for approved timesheets and blocking unapproved weeks."
+msgstr "Cài đặt công ty cho bảng chấm công đã được phê duyệt và chặn các tuần không được phê duyệt."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Compare saved checks by team"
+msgstr "So sánh các kiểm tra đã lưu theo nhóm"
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_res_config_settings
+msgid "Config Settings"
+msgstr "Cài đặt cấu hình"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Configure this database’s OAuth client, account linking and login destination."
+msgstr "Định cấu hình ứng dụng khách OAuth, liên kết tài khoản và đích đăng nhập của cơ sở dữ liệu này."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Connection or sign-in failed. Check the SMTP settings and password. No email was sent."
+msgstr "Kết nối hoặc đăng nhập không thành công. Kiểm tra cài đặt và mật khẩu SMTP. Không có email nào được gửi."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Connection successful"
+msgstr "Kết nối thành công"
+
+#. module: pb_settings
+#: model:res.groups,comment:pb_settings.group_company_editor
+msgid "Correct this company's own name, address, contact details, tax and registration numbers and logo — the details that print on payslips, filings and letters. It cannot add or remove a company, change the currency, or reach anything belonging to the platform this runs on."
+msgstr "Sửa tên, địa chỉ, thông tin liên hệ, số thuế và số đăng ký cũng như logo của chính công ty này — các chi tiết in trên phiếu lương, hồ sơ và thư từ. Nó không thể thêm hoặc xóa công ty, thay đổi đơn vị tiền tệ hoặc tiếp cận bất kỳ thứ gì thuộc về nền tảng mà nó chạy trên đó."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Country of Work"
+msgstr "Quốc gia làm việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Country of Work comes from the employee record. A trip in the same country is domestic. A trip to another country is international."
+msgstr "Quốc gia làm việc xuất phát từ hồ sơ nhân viên. Một chuyến đi trong cùng một đất nước là trong nước. Một chuyến đi đến một quốc gia khác là quốc tế."
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Database-wide threshold for flagging changes in take-home pay. Set to zero to switch it off."
+msgstr "Ngưỡng trên toàn cơ sở dữ liệu để gắn cờ các thay đổi trong khoản tiền lương mang về nhà. Đặt về 0 để tắt nó."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Date the employee agreed"
+msgstr "Ngày nhân viên đồng ý"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Date the manager approved"
+msgstr "Ngày người quản lý phê duyệt"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Dear"
+msgstr "thân mến"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Destination country"
+msgstr "Nước đến"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Different rates for specific destination countries"
+msgstr "Mức giá khác nhau cho các quốc gia đích cụ thể"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Discard"
+msgstr "Bỏ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Dismiss"
+msgstr "Đóng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Domestic"
+msgstr "Trong nước"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Domestic trips stay in the employee’s country of work. The trip start date sets the rate. Leave dates blank for no time limit."
+msgstr "Các chuyến đi trong nước lưu trú tại quốc gia làm việc của nhân viên. Ngày bắt đầu chuyến đi đặt ra tỷ lệ. Để trống ngày không giới hạn thời gian."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "EMPLOYER DETAILS"
+msgstr "CHI TIẾT NHÀ TUYỂN DỤNG"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "Edit your company’s server, test the connection, and activate it when ready. New servers start inactive."
+msgstr "Chỉnh sửa máy chủ của công ty bạn, kiểm tra kết nối và kích hoạt nó khi sẵn sàng. Máy chủ mới bắt đầu không hoạt động."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Effective from"
+msgstr "Có hiệu lực từ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Effective to"
+msgstr "Áp dụng đến"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_user
+msgid "Email / username"
+msgstr "Email/tên người dùng"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Employer"
+msgstr "Doanh nghiệp"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Encrypted sign-in passed. No email was sent and activation was not changed."
+msgstr "Đăng nhập được mã hóa đã thành công. Không có email nào được gửi và kích hoạt không thay đổi."
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_encryption
+msgid "Encryption"
+msgstr "Mã hóa"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Enter email addresses separated by commas."
+msgstr "Nhập các địa chỉ email được phân tách bằng dấu phẩy."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Enter one complete sender email address authorized by this mail provider."
+msgstr "Nhập một địa chỉ email người gửi đầy đủ được nhà cung cấp dịch vụ thư này ủy quyền."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Enter the SMTP server, username and sender email."
+msgstr "Nhập máy chủ SMTP, tên người dùng và email người gửi."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Enter the email server password."
+msgstr "Nhập mật khẩu máy chủ email."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Enter the hotel limit per night and the daily allowance in the same currency. Leave the hotel limit at zero to hide the budget. Hotel costs are never added automatically."
+msgstr "Nhập giới hạn khách sạn mỗi đêm và trợ cấp hàng ngày bằng cùng loại tiền tệ. Để giới hạn khách sạn ở mức 0 để ẩn ngân sách. Chi phí khách sạn không bao giờ được thêm tự động."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Every payslip your people open begins with this block."
+msgstr "Mỗi phiếu lương mà người của bạn mở đều bắt đầu bằng khối này."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Exactly as it should appear on a payslip."
+msgstr "Chính xác như nó sẽ xuất hiện trên phiếu lương."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Follows the employee’s existing rules"
+msgstr "Tuân thủ các quy định hiện có của nhân viên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "For example %s"
+msgstr "Ví dụ %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Hide destination countries"
+msgstr "Ẩn quốc gia đích"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Holiday calendars"
+msgstr "Lịch nghỉ lễ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Hotel per night"
+msgstr "Khách sạn mỗi đêm"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Hourly pay"
+msgstr "Trả lương hàng giờ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Hours"
+msgstr "Giờ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "How people reach you"
+msgstr "Cách mọi người tiếp cận bạn"
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Inactive: this server will not send automatic email. Activate it only when you are ready."
+msgstr "Không hoạt động: máy chủ này sẽ không gửi email tự động. Chỉ kích hoạt nó khi bạn đã sẵn sàng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "International"
+msgstr "Quốc tế"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "It cannot change %(most)s or %(last)s."
+msgstr "Nó không thể thay đổi %(most)s hoặc %(last)s."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "It cannot change %s."
+msgstr "Nó không thể thay đổi %s."
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__write_uid
+msgid "Last Updated by"
+msgstr "Người cập nhật cuối"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối"
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Leave blank to keep the saved password"
+msgstr "Để trống để giữ mật khẩu đã lưu"
+
+#. module: pb_settings
+#: model:ir.model.fields,help:pb_settings.field_pb_company_mail_settings__smtp_pass
+msgid "Leave blank to keep the saved password. The saved password is never displayed."
+msgstr "Để trống để giữ mật khẩu đã lưu. Mật khẩu đã lưu không bao giờ được hiển thị."
+
+#. module: pb_settings
+#: model:ir.model.fields,help:pb_settings.field_pb_company_mail_settings__reset_template_id
+msgid "Leave empty to use the standard password reset email."
+msgstr "Để trống để sử dụng email đặt lại mật khẩu tiêu chuẩn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Live preview"
+msgstr "Xem trước trực tiếp"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Looked after for you"
+msgstr "Chăm sóc cho bạn"
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_ir_mail_server
+msgid "Mail Server"
+msgstr "Máy chủ thư"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Name and logo"
+msgstr "Tên và logo"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Net pay"
+msgstr "Lương thực nhận"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_pass
+msgid "New password"
+msgstr "Mật khẩu mới"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "No additional checks"
+msgstr "Không có kiểm tra bổ sung"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Nothing had changed, so nothing was saved."
+msgstr "Không có gì thay đổi nên không có gì được lưu."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Nothing has been changed here yet. When somebody does, it is\n              recorded — who, what and when."
+msgstr "Không có gì được thay đổi ở đây. Khi ai đó làm vậy, nó sẽ được ghi lại - ai, cái gì và khi nào."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Nothing was sent to save."
+msgstr "Không có gì được gửi để lưu."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "Notification"
+msgstr "Thông báo"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Offer letters, confirmations and leavers' letters use this\n              letterhead."
+msgstr "Thư chào hàng, thư xác nhận và thư của nhân viên nghỉ việc đều sử dụng tiêu đề thư này."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inline_settings.py:0
+#: code:addons/pb_settings/models/inplace_settings.py:0
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Only a Tenant Administrator or Platform Administrator can configure outgoing email."
+msgstr "Chỉ Quản trị viên đối tượng thuê hoặc Quản trị viên nền tảng mới có thể định cấu hình email gửi đi."
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_mail_mail
+msgid "Outgoing Mails"
+msgstr "Thư đi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Overtime checks and limits"
+msgstr "Kiểm tra và giới hạn làm thêm giờ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Overtime limits"
+msgstr "Giới hạn làm thêm giờ"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__password_saved
+msgid "Password Saved"
+msgstr "Đã lưu mật khẩu"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_res_company__pb_reset_password_template_id
+msgid "Password reset email template"
+msgstr "Mẫu email đặt lại mật khẩu"
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Password reset emails"
+msgstr "Email đặt lại mật khẩu"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__reset_template_id
+msgid "Password reset template"
+msgstr "Mẫu đặt lại mật khẩu"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_res_company__pb_outgoing_mail_server_id
+msgid "Pb Outgoing Mail Server"
+msgstr "Máy chủ thư đi Pb"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Phone"
+msgstr "Điện thoại"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Pick %s from the list."
+msgstr "Hãy chọn %s từ danh sách."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Pick the country before the state or province."
+msgstr "Chọn quốc gia trước tiểu bang hoặc tỉnh."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/native_settings.js:0
+msgid "Platform administration of the product name, theme colour, website and loading logo."
+msgstr "Quản trị nền tảng tên sản phẩm, màu sắc chủ đề, trang web và logo tải."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Post code"
+msgstr "Mã bưu điện"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Printed on letters, and used when this system writes to somebody on your behalf."
+msgstr "Được in trên các chữ cái và được sử dụng khi hệ thống này thay mặt bạn viết thư cho ai đó."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Rate (%)"
+msgstr "Tỷ lệ (%)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Reading your company details…"
+msgstr "Đọc thông tin chi tiết về công ty của bạn…"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Recent changes"
+msgstr "Những thay đổi gần đây"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Registered address"
+msgstr "Địa chỉ đăng ký"
+
+#. module: pb_settings
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Registration number"
+msgstr "Số đăng ký"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Remove"
+msgstr "Gỡ bỏ"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Returns are checked against these. A wrong number here is a\n              rejected filing."
+msgstr "Lợi nhuận được kiểm tra dựa trên những điều này. Sai số ở đây là hồ sơ bị từ chối."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Review destination countries"
+msgstr "Xem lại các quốc gia đến"
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__smtp_host
+msgid "SMTP server"
+msgstr "máy chủ SMTP"
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Save"
+msgstr "Lưu"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Save checks"
+msgstr "Lưu séc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Saved for new submissions."
+msgstr "Đã lưu cho bài gửi mới."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Saved — %(most)s and %(last)s are updated."
+msgstr "Đã lưu — %(most)s và %(last)s được cập nhật."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Saved — %s is updated."
+msgstr "Đã lưu - %s được cập nhật."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Saved."
+msgstr "Đã lưu."
+
+#. module: pb_settings
+#: model:ir.model,website_form_label:pb_settings.model_mail_mail
+msgid "Send an E-mail"
+msgstr "Gửi e-mail"
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Sender email"
+msgstr "Email người gửi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Separate addresses with commas. These people still get password resets and security alerts. We use the company sender in their place."
+msgstr "Phân cách các địa chỉ bằng dấu phẩy. Những người này vẫn nhận được thông tin đặt lại mật khẩu và cảnh báo bảo mật. Chúng tôi sử dụng người gửi công ty ở vị trí của họ."
+
+#. module: pb_settings
+#: model:ir.model.fields,field_description:pb_settings.field_pb_company_mail_settings__name
+msgid "Server name"
+msgstr "Tên máy chủ"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Set a different company sender before excluding this address."
+msgstr "Đặt người gửi công ty khác trước khi loại trừ địa chỉ này."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Set when this account was created. Changing it would re-price every payslip already issued."
+msgstr "Đặt thời điểm tài khoản này được tạo. Việc thay đổi nó sẽ định giá lại mọi phiếu lương đã được phát hành."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inline.xml:0
+msgid "Skip business emails for these addresses"
+msgstr "Bỏ qua email doanh nghiệp cho những địa chỉ này"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Skipped by the business email setting."
+msgstr "Đã bỏ qua cài đặt email doanh nghiệp."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Something went wrong. Please try again."
+msgstr "Đã xảy ra lỗi. Vui lòng thử lại."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Staff group"
+msgstr "Nhóm nhân viên"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "State or province"
+msgstr "Tiểu bang hoặc tỉnh"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Street"
+msgstr "đường phố"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Street (second line)"
+msgstr "Đường phố (đường thứ hai)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Tax and registration"
+msgstr "Thuế và đăng ký"
+
+#. module: pb_settings
+#: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
+msgid "Test connection (no email)"
+msgstr "Kiểm tra kết nối (không có email)"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "That file is not a picture. Please choose a PNG or a JPG."
+msgstr "Tập tin đó không phải là một hình ảnh. Vui lòng chọn PNG hoặc JPG."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "That picture could not be read. Please try another one."
+msgstr "Hình ảnh đó không thể đọc được. Vui lòng thử cái khác."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "The address that goes on payslips, filings and letters."
+msgstr "Địa chỉ ghi trên phiếu lương, hồ sơ và thư từ."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "The address you sign in at, and its security certificate, are looked after for you."
+msgstr "Địa chỉ bạn đăng nhập và chứng chỉ bảo mật của địa chỉ đó sẽ được chăm sóc cho bạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_hub.js:0
+msgid "The details that print on payslips, filings and letters — and a preview of each one."
+msgstr "Các chi tiết in trên phiếu lương, hồ sơ và thư từ — và bản xem trước của từng thông tin."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "The numbers a statutory filing is checked against. Worth getting right once."
+msgstr "Các con số mà hồ sơ theo luật định được kiểm tra. Đáng để nhận được ngay một lần."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "The top of a payslip"
+msgstr "Phần trên của phiếu lương"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "These are the details this system prints on your people's payslips,\n            on the returns you file, and on the letters it writes for you.\n            Change them here and every one of those follows."
+msgstr "Đây là những chi tiết mà hệ thống này in trên phiếu lương của người dân của bạn, trên hồ sơ khai thuế của bạn và trên các bức thư nó viết cho bạn. Thay đổi chúng ở đây và mọi thứ sau đây."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "This example uses the daily limit only. It excludes bonus pay and hours already worked. Change pay rates under Overtime rules."
+msgstr "Ví dụ này chỉ sử dụng giới hạn hàng ngày. Nó không bao gồm tiền thưởng và số giờ đã làm việc. Thay đổi mức lương theo quy định Làm thêm giờ."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "This page changes your company's name, address, contact details, tax and registration numbers and logo. It changes nothing else about your company."
+msgstr "Trang này thay đổi tên, địa chỉ, chi tiết liên lạc, số thuế, số đăng ký và logo của công ty bạn. Nó không thay đổi gì khác về công ty của bạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "This page is not yours to change"
+msgstr "Trang này không phải của bạn để thay đổi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Timesheet reference after work"
+msgstr "Tham khảo bảng chấm công sau giờ làm việc"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_inplace.js:0
+msgid "Trip type"
+msgstr "Loại chuyến đi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Try a day"
+msgstr "Hãy thử một ngày"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/outgoing_email.py:0
+msgid "Use an encrypted SMTP connection with a valid port."
+msgstr "Sử dụng kết nối SMTP được mã hóa với cổng hợp lệ."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Use defaults"
+msgstr "Sử dụng mặc định"
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_res_users
+msgid "User"
+msgstr "Người dùng"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Web address"
+msgstr "Địa chỉ web"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "What needs checking before payroll?"
+msgstr "Những gì cần kiểm tra trước khi tính lương?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "What this company is called, everywhere it is printed."
+msgstr "Công ty này được gọi là gì, nó được in ở mọi nơi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Where this shows up"
+msgstr "Nơi này xuất hiện"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/reset_password.py:0
+msgid "You cannot reset the password of an archived user."
+msgstr "Bạn không thể đặt lại mật khẩu của người dùng đã lưu trữ."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Your account is not attached to a company yet, so there are no company details to show. Ask whoever set your account up."
+msgstr "Tài khoản của bạn chưa được liên kết với công ty nên không có thông tin chi tiết nào về công ty để hiển thị. Hãy hỏi người thiết lập tài khoản của bạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Your company details"
+msgstr "Thông tin công ty của bạn"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "Your company details can only be changed by somebody who administers this application. Ask whoever gives out roles here to give you the one that covers your company's own details."
+msgstr "Thông tin chi tiết về công ty của bạn chỉ có thể được thay đổi bởi người quản lý ứng dụng này. Hãy hỏi người đưa ra các vai trò ở đây để cung cấp cho bạn vai trò bao gồm các thông tin chi tiết về công ty của bạn."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Your company name"
+msgstr "Tên công ty của bạn"
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_pb_company_profile
+msgid "Your company — the details a customer may correct themselves"
+msgstr "Công ty của bạn - các chi tiết mà khách hàng có thể tự sửa"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Your details, our example employee. Everything below redraws as you\n            type."
+msgstr "Thông tin chi tiết của bạn, nhân viên mẫu của chúng tôi. Mọi thứ bên dưới sẽ được vẽ lại khi bạn gõ."
+
+#. module: pb_settings
+#: model:ir.model,name:pb_settings.model_pb_company_mail_settings
+msgid "Your outgoing email server"
+msgstr "Máy chủ email gửi đi của bạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Yours sincerely,"
+msgstr "Trân trọng,"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "a new picture"
+msgstr "một bức tranh mới"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "a picture"
+msgstr "một bức tranh"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/workspace_settings.xml:0
+msgid "additional permission groups grant access."
+msgstr "các nhóm quyền bổ sung cấp quyền truy cập."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "changed"
+msgstr "đã thay đổi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "checks before payroll"
+msgstr "kiểm tra trước khi trả lương"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "none"
+msgstr "không"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "somebody"
+msgstr "ai đó"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "· Only for trips to"
+msgstr "· Chỉ dành cho các chuyến đi tới"

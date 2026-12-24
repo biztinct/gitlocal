@@ -92,7 +92,7 @@ msgstr "Phòng ban"
 #: model:ir.model.fields,field_description:pb_form_studio_lists.field_pb_form_studio_lists__display_name
 #: model:ir.model.fields,field_description:pb_form_studio_lists.field_pb_people__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Tên hiển thị"
 
 #. module: pb_form_studio_lists
 #. odoo-python
@@ -221,12 +221,12 @@ msgstr "Cơ cấu lương"
 #. module: pb_form_studio_lists
 #: model:ir.model,name:pb_form_studio_lists.model_pb_people
 msgid "Payobook People cockpit data"
-msgstr ""
+msgstr "Dữ liệu màn hình Nhân sự Payobook"
 
 #. module: pb_form_studio_lists
 #: model:ir.model,name:pb_form_studio_lists.model_pb_contracts
 msgid "Payobook contracts cockpit data"
-msgstr ""
+msgstr "Dữ liệu màn hình hợp đồng Payobook"
 
 #. module: pb_form_studio_lists
 #. odoo-javascript

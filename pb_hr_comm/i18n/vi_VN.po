@@ -82,3 +82,1082 @@ msgstr "Lịch"
 #: code:addons/pb_hr_comm/static/src/js/comm_palette.js:0
 msgid "Home"
 msgstr "Trang chủ"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "\"%(subject)s\" goes out %(when)s. You can still change it until %(locked)s."
+msgstr "\"%(subject)s\" tắt %(when)s. Bạn vẫn có thể thay đổi nó cho đến %(locked)s."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "%(first)s and %(rest)s more jobs"
+msgstr "Thêm việc làm %(first)s và %(rest)s"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "%(first)s and %(rest)s more parts of the business"
+msgstr "%(first)s và %(rest)s các bộ phận khác của doanh nghiệp"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "%(n)s %(people)s reached"
+msgstr "Đã đạt %(n)s %(people)s"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "%(n)s %(what)s going out in the next seven days"
+msgstr "%(n)s %(what)s sẽ ra mắt trong bảy ngày tới"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "%(n)s %(what)s to say something to"
+msgstr "%(n)s %(what)s để nói điều gì đó với"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/celebration_ext.py:0
+msgid "%(n)s %(years)s with us today"
+msgstr "%(n)s %(years)s với chúng tôi hôm nay"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "%(n)s of them %(what)s yours"
+msgstr "%(n)s trong số họ %(what)s là của bạn"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "%(what)s goes out %(when)s, to %(n)s %(people)s."
+msgstr "%(what)s chuyển ra %(when)s, tới %(n)s %(people)s."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/responsible.py:0
+msgid "%(who)s cannot see %(company)s, so they cannot look after its announcements. Give them that company first."
+msgstr "%(who)s không thể nhìn thấy %(company)s nên họ không thể quản lý các thông báo của nó. Hãy giao cho họ công ty đó trước."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "%(who)s was reminded that this goes out %(when)s."
+msgstr "%(who)s đã được nhắc nhở rằng điều này sẽ xảy ra %(when)s."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "%(who)s would get this: %(n)s with a work email, %(none)s without one."
+msgstr "%(who)s sẽ nhận được thông tin này: %(n)s có email công việc, %(none)s không có email công việc."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "%s (copy)"
+msgstr "%s (bản sao)"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_anniversary
+msgid ", thank you."
+msgstr ", cảm ơn bạn."
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_announcement
+msgid ".\n                                        There is nothing to reply to here — if you need\n                                        to ask something, ask the person who sent it."
+msgstr ". Không có gì để trả lời ở đây - nếu bạn cần hỏi điều gì đó, hãy hỏi người đã gửi nó."
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid ".\n                After that, the HR lead is the only\n                person who can, and the change is written into its history."
+msgstr ". Sau đó, trưởng nhóm nhân sự là người duy nhất có thể và sự thay đổi sẽ được ghi vào lịch sử của nó."
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "<b style=\"color:#1B1733;\">Company</b> ·"
+msgstr "<b style=\"color:#1B1733;\">Công ty</b> ·"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "<b style=\"color:#1B1733;\">How many</b> ·"
+msgstr "<b style=\"color:#1B1733;\">Số lượng</b> ·"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "<b style=\"color:#1B1733;\">Who gets it</b> ·"
+msgstr "<b style=\"color:#1B1733;\">Ai nhận</b> ·"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "<br/>\n            The announcements team<br/>"
+msgstr "<br/>\n            Nhóm thông báo<br/>"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_anniversary
+msgid "A lot of what a company turns out to be is the people\n                                        who stayed and kept it going. Today is a good day for"
+msgstr "Phần lớn điều mà một công ty thể hiện là những người ở lại và duy trì nó. Hôm nay là một ngày tốt lành đối với"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "A new announcement could not be started just now."
+msgstr "Không thể bắt đầu một thông báo mới ngay bây giờ."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "An announcement"
+msgstr "Một thông báo chung"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "An announcement is anything the company tells its people\n                     — a town hall, a public holiday, a change to the canteen.\n                     Press the plus on a day to write one, and it will send\n                     itself at the time you pick."
+msgstr "Thông báo là bất cứ điều gì công ty nói với mọi người - một tòa thị chính, một ngày nghỉ lễ, sự thay đổi căng tin. Nhấn dấu cộng vào một ngày để viết và nó sẽ tự gửi vào thời điểm bạn chọn."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Announcement"
+msgstr "Thông báo"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Announcement goes out soon"
+msgstr "Thông báo sẽ sớm được đưa ra"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "Announcement · %s"
+msgstr "Thông báo · %s"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Announcements are looked after by the HR team"
+msgstr "Các thông báo được đội ngũ nhân sự chăm sóc"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Announcements are looked after by the HR team."
+msgstr "Các thông báo được chăm sóc bởi đội ngũ nhân sự."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Announcements are written by the HR team. Ask them to put one on the calendar."
+msgstr "Thông báo được viết bởi đội ngũ nhân sự. Yêu cầu họ ghi một cái vào lịch."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_home.xml:0
+msgid "Announcements booked for the next seven days appear here, so\n                 nobody sends something on top of them."
+msgstr "Các thông báo được đặt trước cho bảy ngày tiếp theo sẽ xuất hiện ở đây nên không ai gửi nội dung gì lên trên chúng."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Announcements for the companies you look after."
+msgstr "Thông báo cho các công ty bạn chăm sóc."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Birthday and anniversary cards are switched off, so nobody is\n                  being emailed. Turn"
+msgstr "Thiệp sinh nhật và ngày kỷ niệm đã bị tắt nên không có ai được gửi email cả. rẽ"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Cancelled: %s"
+msgstr "Đã hủy: %s"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Changed inside the last %(days)s days before it goes out, by %(who)s: %(what)s."
+msgstr "Đã thay đổi bên trong %(days)s những ngày cuối cùng trước khi nó ra mắt, bởi %(who)s: %(what)s."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Check who gets it"
+msgstr "Kiểm tra xem ai nhận được nó"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Choose the calendar date first."
+msgstr "Chọn ngày theo lịch trước."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Choose the event or reminder date."
+msgstr "Chọn ngày sự kiện hoặc lời nhắc."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Clear"
+msgstr "Làm sạch"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Close"
+msgstr "Đóng"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Comes round again"
+msgstr "Lặp lại định kỳ"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Counted. The number is on the announcement."
+msgstr "Đã tính. Số có trên thông báo."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Employee wall"
+msgstr "Bảng tin nhân viên"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Enter a time in 24-hour format."
+msgstr "Nhập thời gian ở định dạng 24 giờ."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Every announcement, in the companies you can see."
+msgstr "Mọi thông báo ở các công ty bạn đều có thể thấy."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Everybody at %s"
+msgstr "Mọi người tại %s"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Everybody at every company in %s"
+msgstr "Mọi người ở mọi công ty trong %s"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Everybody doing %s"
+msgstr "Mọi người đang làm %s"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Everybody in %s"
+msgstr "Mọi người trong %s"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Find a subject"
+msgstr "Tìm một chủ đề"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Fri"
+msgstr "T6"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_birthday
+msgid "From everybody at"
+msgstr "Từ mọi người tại"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Goes out"
+msgstr "Đi ra ngoài"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "Goes to everybody, not one team"
+msgstr "Đi đến tất cả mọi người, không phải một đội"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Going out"
+msgstr "đi chơi"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Gone out this month"
+msgstr "Đi ra ngoài trong tháng này"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "HR lead"
+msgstr "Trưởng bộ phận nhân sự"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/celebration_ext.py:0
+msgid "Happy birthday"
+msgstr "Chúc mừng sinh nhật"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_birthday
+msgid "Happy birthday,<br/>"
+msgstr "Chúc mừng sinh nhật,<br/>"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_announcement
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "Hello"
+msgstr "Xin chào"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "How"
+msgstr "Cách"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "How many"
+msgstr "Số lượng"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "How many people get it"
+msgstr "Có bao nhiêu người nhận được nó"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "How often"
+msgstr "Tần suất"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "It can still be changed until"
+msgstr "Nó vẫn có thể được thay đổi cho đến khi"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "It cannot stop coming round before the first one has gone out. Pick a later day, or leave it empty."
+msgstr "Nó không thể ngừng quay trước khi cái đầu tiên tắt. Chọn một ngày sau đó hoặc để trống."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "It carries a poster"
+msgstr "Nó mang theo một tấm áp phích"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "It comes round again"
+msgstr "Nó lại quay lại"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "It is on your to-do list as well, so nothing needs remembering."
+msgstr "Nó cũng nằm trong danh sách việc cần làm của bạn nên không cần phải nhớ gì cả."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Mon"
+msgstr "T2"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+#: code:addons/pb_hr_comm/models/post.py:0
+#: code:addons/pb_hr_comm/models/template.py:0
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "New announcement"
+msgstr "Thông báo mới"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Nobody has an email for: %s."
+msgstr "Không ai có email cho: %s."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Nobody in these companies is celebrating this week."
+msgstr "Không ai trong các công ty này tổ chức lễ kỷ niệm trong tuần này."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Nobody in this audience has a work email, so there is nobody to send it to. Check who it is for."
+msgstr "Không ai trong số khán giả này có email công việc nên không có ai để gửi nó. Kiểm tra xem nó dành cho ai."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Nobody yet — pick a job."
+msgstr "Chưa có ai - hãy chọn một công việc."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Nobody yet — pick a part of the business."
+msgstr "Chưa có ai - hãy chọn một phần của công việc kinh doanh."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Not scheduled yet"
+msgstr "Chưa lên lịch"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Nothing is booked for the next fortnight."
+msgstr "Không có gì được đặt cho hai tuần tới."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Nothing is going out this month"
+msgstr "Không có gì xảy ra trong tháng này"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Nothing is going out this month."
+msgstr "Không có gì xảy ra trong tháng này."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_home.xml:0
+msgid "Nothing is going out this week"
+msgstr "Không có gì xảy ra trong tuần này"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "Nothing is going out this week, and nobody in your companies is celebrating."
+msgstr "Không có gì diễn ra trong tuần này và không ai trong công ty của bạn ăn mừng."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Nothing is scheduled this month, and %(n)s %(what)s waiting to be finished."
+msgstr "Không có lịch trình nào trong tháng này và %(n)s %(what)s đang chờ hoàn thành."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Nothing was sent"
+msgstr "Chưa gửi gì"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Nothing yet"
+msgstr "Chưa có gì"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Only the HR lead can change this now — the last moment to change\n              it was"
+msgstr "Chỉ có trưởng phòng nhân sự mới có thể thay đổi điều này ngay bây giờ - thời điểm cuối cùng để thay đổi là"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_birthday
+msgid "Only you were sent this. Nobody's date of birth is\n                                        shown anywhere in this system."
+msgstr "Chỉ có bạn được gửi cái này. Ngày sinh của không ai được hiển thị ở bất cứ đâu trong hệ thống này."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Open it"
+msgstr "Mở"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "People"
+msgstr "Mọi người"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Published on the employee wall"
+msgstr "Đăng trên bảng tin nhân viên"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+#: code:addons/pb_hr_comm/static/src/xml/comm_home.xml:0
+msgid "Read it again"
+msgstr "Tải lại"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Sat"
+msgstr "T7"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_home.xml:0
+msgid "Say something to somebody"
+msgstr "Nói điều gì đó với ai đó"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Say when it should go out."
+msgstr "Nói khi nào nó nên đi ra ngoài."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Say which jobs this is for, or change it to everybody."
+msgstr "Cho biết công việc này dành cho công việc nào hoặc thay đổi nó cho mọi người."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Say which parts of the business this is for, or change it to everybody."
+msgstr "Cho biết thông tin này dành cho bộ phận nào của doanh nghiệp hoặc thay đổi thông tin này cho mọi người."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Scheduled"
+msgstr "Đã lên lịch"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Sent"
+msgstr "Đã gửi"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "Sent back: %s"
+msgstr "Bị trả lại: %s"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Sent to %(n)s %(people)s. %(none)s in the audience have no work email; %(bad)s could not be sent."
+msgstr "Đã gửi tới %(n)s %(people)s. %(none)s trong khán giả không có email công việc; Không thể gửi %(bad)s."
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_announcement
+msgid "Sent to everyone this is for at"
+msgstr "Đã gửi cho mọi người cái này dành cho lúc"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Still to come"
+msgstr "Vẫn sắp tới"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Sun"
+msgstr "CN"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Taken off the calendar"
+msgstr "Đã gỡ bỏ lịch"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_palette.js:0
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Templates"
+msgstr "Mẫu"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "That announcement could not be read."
+msgstr "Thông báo đó không thể đọc được."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "That announcement is not one of yours."
+msgstr "Thông báo đó không phải của bạn."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "That announcement is not there any more."
+msgstr "Thông báo đó không còn nữa."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "That could not be opened."
+msgstr "Không thể mở mục này."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_home.js:0
+msgid "That could not be opened. Try the announcements calendar."
+msgstr "Cái đó không thể mở được. Hãy thử lịch thông báo."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "That time has already passed. Pick when it should go out."
+msgstr "Thời gian đó đã qua rồi. Chọn thời điểm nó sẽ tắt."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "That was the last one — it was set to stop coming round after %s."
+msgstr "Đó là lần cuối cùng - nó được thiết lập để ngừng xuất hiện sau %s."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_palette.js:0
+msgid "The HR lead of each company, unless you name somebody else here."
+msgstr "Trưởng nhóm nhân sự của mỗi công ty, trừ khi bạn nêu tên người khác ở đây."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_palette.js:0
+msgid "The announcements somebody has already written once, and who they land on in each company."
+msgstr "Những thông báo mà ai đó đã viết một lần và họ sẽ tiếp cận ai ở mỗi công ty."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "The announcements you look after."
+msgstr "Các thông báo bạn chăm sóc."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_home.xml:0
+msgid "The calendar"
+msgstr "lịch"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "The calendar could not be read just now."
+msgstr "Lịch không thể được đọc ngay bây giờ."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "The month after"
+msgstr "Tháng sau"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "The month before"
+msgstr "Tháng trước"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "The next one is scheduled for %s."
+msgstr "Lần tiếp theo được lên lịch cho %s."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "The template library could not be opened."
+msgstr "Không thể mở thư viện mẫu."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_palette.js:0
+msgid "The town hall, the holiday notice — written once, copied onto a new announcement whenever it is needed."
+msgstr "Tòa thị chính, thông báo nghỉ lễ - được viết một lần, sao chép vào thông báo mới bất cứ khi nào cần."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "There are no employees in this audience."
+msgstr "Không có nhân viên nào trong khán giả này."
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_announcement
+msgid "There is something attached to this message."
+msgstr "Có điều gì đó được đính kèm với tin nhắn này."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "This announcement was cancelled. Make a copy of it if you want to send it after all."
+msgstr "Thông báo này đã bị hủy bỏ. Hãy tạo một bản sao của nó nếu bạn muốn gửi nó."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "This announcement was cancelled. Make a copy of it to send it after all."
+msgstr "Thông báo này đã bị hủy bỏ. Cuối cùng hãy tạo một bản sao của nó để gửi nó."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "This goes out on %(when)s and the last moment to change it was %(locked)s. The HR lead can still change it — ask them."
+msgstr "Điều này xảy ra trên %(when)s và thời điểm cuối cùng thay đổi nó là %(locked)s. Trưởng phòng nhân sự vẫn có thể thay đổi điều đó - hãy hỏi họ."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "This has already gone out, so it cannot be cancelled."
+msgstr "Cái này đã hết rồi nên không thể hủy được."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "This has already gone out, so it cannot be deleted — it is the record of what was said. Archive it instead."
+msgstr "Cái này đã mất rồi nên không thể xóa được - nó là bản ghi những gì đã nói. Lưu trữ nó thay thế."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "This has already gone out."
+msgstr "Điều này đã biến mất."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "This month"
+msgstr "Tháng này"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "This one comes round from the announcement sent on %s."
+msgstr "Điều này xuất phát từ thông báo được gửi trên %s."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "This week"
+msgstr "Tuần này"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "This went out on %(when)s, so it cannot be changed. Make a copy of it if you want to say something new."
+msgstr "Điều này đã xảy ra trên %(when)s nên không thể thay đổi được. Hãy sao chép nó nếu bạn muốn nói điều gì đó mới mẻ."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Thu"
+msgstr "T5"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Times are each company's own."
+msgstr "Thời gian là của riêng mỗi công ty."
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_birthday
+msgid "Today"
+msgstr "Hôm nay"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Tue"
+msgstr "T3"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "Turned down by the HR lead: %s"
+msgstr "Bị trưởng nhóm nhân sự từ chối: %s"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_birthday
+msgid "We hope somebody makes you put your laptop down for\n                                        an hour of it, and that the day is yours."
+msgstr "Chúng tôi hy vọng ai đó sẽ bắt bạn đặt máy tính xách tay của mình xuống trong một giờ và ngày đó là của bạn."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Wed"
+msgstr "T4"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "What has happened to it"
+msgstr "Chuyện gì đã xảy ra với nó vậy"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_home.js:0
+msgid "What is coming up could not be read just now."
+msgstr "Những gì sắp xảy ra không thể đọc được ngay bây giờ."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "What is going out"
+msgstr "Cái gì đang diễn ra"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "What it says"
+msgstr "Nội dung"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "When"
+msgstr "Khi nào"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "Which company"
+msgstr "Công ty nào"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Who gets it"
+msgstr "Ai nhận"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/js/comm_calendar.js:0
+msgid "Who gets it could not be counted."
+msgstr "Ai lấy được thì không đếm được."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Who got it"
+msgstr "Ai đã nhận được nó"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+msgid "Who it goes to"
+msgstr "Nó đi tới ai"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "Write one for this day"
+msgstr "Viết một cái cho ngày này"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "Write what it says first."
+msgstr "Viết những gì nó nói đầu tiên."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+msgid "Written but not on the calendar"
+msgstr "Viết nhưng không có trên lịch"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "You can still change anything about it until"
+msgstr "Bạn vẫn có thể thay đổi bất cứ điều gì về nó cho đến khi"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "Your announcement"
+msgstr "Thông báo của bạn"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "Your announcement goes out %s"
+msgstr "Thông báo của bạn vang lên %s"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_anniversary
+msgid "Your manager was told about this week as well, so do\n                                        not be surprised if somebody says it out loud."
+msgstr "Người quản lý của bạn cũng đã được thông báo về tuần này, vì vậy đừng ngạc nhiên nếu ai đó nói thẳng điều đó."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "announcement is"
+msgstr "thông báo là"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "announcements are"
+msgstr "thông báo là"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "are"
+msgstr "được"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "colleague"
+msgstr "đồng nghiệp"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "colleagues"
+msgstr "đồng nghiệp"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.mail_nudge
+msgid "goes out"
+msgstr "đi ra ngoài"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "in this audience have no work\n              email and will not get it."
+msgstr "trong đối tượng này không có email công việc và sẽ không nhận được nó."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm_home.py:0
+msgid "is"
+msgstr "là"
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_home.xml:0
+msgid "more are booked. The calendar has all of\n            them."
+msgstr "nhiều hơn được đặt. Lịch có tất cả chúng."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_home.xml:0
+msgid "more are celebrating this\n              week."
+msgstr "nhiều hơn nữa đang ăn mừng trong tuần này."
+
+#. module: pb_hr_comm
+#. odoo-javascript
+#: code:addons/pb_hr_comm/static/src/xml/comm_calendar.xml:0
+msgid "on to send\n                  them."
+msgstr "để gửi chúng."
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+#: code:addons/pb_hr_comm/models/post.py:0
+#: code:addons/pb_hr_comm/models/post_approval.py:0
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "people"
+msgstr "người"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/pb_hr_comm.py:0
+#: code:addons/pb_hr_comm/models/post.py:0
+#: code:addons/pb_hr_comm/models/sender.py:0
+msgid "person"
+msgstr "người"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/post.py:0
+msgid "this country"
+msgstr "quốc gia này"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_anniversary
+msgid "to say so."
+msgstr "để nói như vậy."
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_anniversary
+msgid "with us"
+msgstr "với chúng tôi"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/celebration_ext.py:0
+msgid "year"
+msgstr "năm"
+
+#. module: pb_hr_comm
+#. odoo-python
+#: code:addons/pb_hr_comm/models/celebration_ext.py:0
+msgid "years"
+msgstr "năm"
+
+#. module: pb_hr_comm
+#: model_terms:ir.ui.view,arch_db:pb_hr_comm.card_birthday
+msgid "— have a good one."
+msgstr "- chúc một ngày tốt lành."

@@ -357,8 +357,10 @@ msgid "Contract for %s"
 msgstr "Hợp đồng cho %s"
 
 #. module: pb_people_advanced
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_people_advanced/security/newhire_approval_rules.xml:0
+#: code:addons/pb_people_advanced/models/newhire_approval.py:0
 msgid "HR lead"
 msgstr "Trưởng nhân sự"
 
@@ -714,3 +716,39 @@ msgstr "Thêm một người vào bảng lương"
 #: code:addons/pb_people_advanced/models/newhire_approval.py:0
 msgid "Give somebody a contract"
 msgstr "Lập hợp đồng cho một người"
+
+#. module: pb_people_advanced
+#. odoo-javascript
+#: code:addons/pb_people_advanced/static/src/js/contract_wizard.js:0
+msgid "Loading…"
+msgstr "Đang tải…"
+
+#. module: pb_people_advanced
+#. odoo-javascript
+#: code:addons/pb_people_advanced/static/src/xml/contract_wizard.xml:0
+msgid "No contract exists yet. It is written down, and it is created when the route says yes."
+msgstr "Chưa có hợp đồng nào tồn tại. Nó được viết ra và được tạo khi tuyến đường nói có."
+
+#. module: pb_people_advanced
+#. odoo-javascript
+#: code:addons/pb_people_advanced/static/src/xml/contract_wizard.xml:0
+msgid "Nobody by that name. Check the spelling, or add the person under Employees first."
+msgstr "Không ai có tên đó. Kiểm tra chính tả hoặc thêm người trong Nhân viên trước."
+
+#. module: pb_people_advanced
+#. odoo-javascript
+#: code:addons/pb_people_advanced/static/src/xml/onboard_wizard.xml:0
+msgid "Nobody has been added to the payroll yet. It is written down, and the person is created when the route says yes."
+msgstr "Chưa có ai được thêm vào bảng lương. Nó được viết ra và người đó được tạo khi tuyến đường nói có."
+
+#. module: pb_people_advanced
+#. odoo-javascript
+#: code:addons/pb_people_advanced/static/src/xml/contract_wizard.xml:0
+msgid "Type a name…"
+msgstr "Nhập tên…"
+
+#. module: pb_people_advanced
+#. odoo-javascript
+#: code:addons/pb_people_advanced/static/src/xml/contract_wizard.xml:0
+msgid "Who is this contract for? *"
+msgstr "Hợp đồng này dành cho ai? *"

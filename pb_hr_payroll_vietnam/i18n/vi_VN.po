@@ -3445,3 +3445,27 @@ msgstr "Báo cáo thuế này không có ở đây nên không có gì được 
 #: code:addons/pb_hr_payroll_vietnam/models/vietnam_payroll_dashboard.py:0
 msgid "This report is not available here, so nothing was made. The social insurance reports are on Compliance › Filings."
 msgstr "Báo cáo này không có ở đây nên không có gì được tạo. Các báo cáo bảo hiểm xã hội nằm ở Tuân thủ › Tờ khai."
+
+#. module: pb_hr_payroll_vietnam
+#. odoo-python
+#: code:addons/pb_hr_payroll_vietnam/models/dependent_count_source.py:0
+msgid "A saved dependent-record transformation must use Guided steps, Count Records, and Each record."
+msgstr "Chuyển đổi bản ghi phụ thuộc đã lưu phải sử dụng Các bước có hướng dẫn, Đếm bản ghi và Từng bản ghi."
+
+#. module: pb_hr_payroll_vietnam
+#. odoo-python
+#: code:addons/pb_hr_payroll_vietnam/models/vietnam_employee_dependent.py:0
+msgid "An eligible dependent needs a verified Effective From date."
+msgstr "Người phụ thuộc đủ điều kiện cần có Ngày hiệu lực đã được xác minh."
+
+#. module: pb_hr_payroll_vietnam
+#. odoo-python
+#: code:addons/pb_hr_payroll_vietnam/models/dependent_count_source.py:0
+msgid "Choose a saved Employee record source."
+msgstr "Chọn nguồn bản ghi Nhân viên đã lưu."
+
+#. module: pb_hr_payroll_vietnam
+#. odoo-python
+#: code:addons/pb_hr_payroll_vietnam/models/dependent_count_source.py:0
+msgid "Counts all dependent records saved on Employee, including pending verification. Tax eligibility is separate."
+msgstr "Đếm tất cả các hồ sơ phụ thuộc được lưu trên Nhân viên, bao gồm cả việc xác minh đang chờ xử lý. Khả năng hội đủ điều kiện về thuế là riêng biệt."

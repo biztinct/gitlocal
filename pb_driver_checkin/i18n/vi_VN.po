@@ -403,3 +403,45 @@ msgstr "Hiện trường"
 #: code:addons/pb_driver_checkin/static/src/js/field_palette.js:0
 msgid "Field check-in map"
 msgstr "Bản đồ chấm công hiện trường"
+
+#. module: pb_driver_checkin
+#. odoo-javascript
+#: code:addons/pb_driver_checkin/static/src/xml/driver_map.xml:0
+msgid "Field staff"
+msgstr "Nhân viên hiện trường"
+
+#. module: pb_driver_checkin
+#. odoo-javascript
+#: code:addons/pb_driver_checkin/static/src/xml/driver_map.xml:0
+msgid "Give someone the Field staff role on their user\n                account — drivers, agronomists, anybody who works away from a desk — and\n                they check in from the Payobook Field check-in app at"
+msgstr "Trao cho ai đó vai trò Nhân viên hiện trường trên tài khoản người dùng của họ — tài xế, nhà nông học, bất kỳ ai làm việc xa bàn làm việc — và họ đăng ký từ ứng dụng đăng ký Payobook Field tại"
+
+#. module: pb_driver_checkin
+#. odoo-javascript
+#: code:addons/pb_driver_checkin/static/src/js/field_palette.js:0
+msgid "Mission Control"
+msgstr "Kiểm soát nhiệm vụ"
+
+#. module: pb_driver_checkin
+#. odoo-javascript
+#: code:addons/pb_driver_checkin/static/src/xml/driver_map.xml:0
+msgid "No field staff yet"
+msgstr "Chưa có nhân viên hiện trường"
+
+#. module: pb_driver_checkin
+#. odoo-javascript
+#: code:addons/pb_driver_checkin/static/src/xml/driver_map.xml:0
+msgid "Not working today"
+msgstr "Hôm nay không làm việc"
+
+#. module: pb_driver_checkin
+#. odoo-javascript
+#: code:addons/pb_driver_checkin/static/src/xml/driver_map.xml:0
+msgid "On leave —"
+msgstr "Đang nghỉ phép -"
+
+#. module: pb_driver_checkin
+#. odoo-python
+#: code:addons/pb_driver_checkin/models/pb_driver_map.py:0
+msgid "Time off"
+msgstr "Nghỉ phép"

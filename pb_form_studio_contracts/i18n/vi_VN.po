@@ -255,7 +255,129 @@ msgid "Payroll facts"
 msgstr "Dữ kiện tính lương"
 
 #. module: pb_form_studio_contracts
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_form_studio_contracts/static/src/xml/contract_workspace.xml:0
+#: code:addons/pb_form_studio_contracts/models/form_studio_host.py:0
 msgid "Agreement details"
 msgstr "Chi tiết thỏa thuận"
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Back to contract"
+msgstr "Quay lại hợp đồng"
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Collapse"
+msgstr "Thu gọn"
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Component change records"
+msgstr "Hồ sơ thay đổi thành phần"
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Contract change awaiting approval"
+msgstr "Thay đổi hợp đồng đang chờ phê duyệt"
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/xml/contract_workspace.xml:0
+msgid "Contract workspace"
+msgstr "Không gian làm việc theo hợp đồng"
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Current terms remain in effect until approval."
+msgstr "Các điều khoản hiện tại vẫn có hiệu lực cho đến khi được phê duyệt."
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Expand"
+msgstr "Mở rộng"
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Only an HR manager can change this contract."
+msgstr "Chỉ người quản lý nhân sự mới có thể thay đổi hợp đồng này."
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Renew contract"
+msgstr "Gia hạn hợp đồng"
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Renew this contract"
+msgstr "Gia hạn hợp đồng này"
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Save or discard your changes before opening the advanced record."
+msgstr "Lưu hoặc loại bỏ các thay đổi của bạn trước khi mở bản ghi nâng cao."
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Save or discard your record changes before changing the form."
+msgstr "Lưu hoặc loại bỏ các thay đổi trong bản ghi của bạn trước khi thay đổi biểu mẫu."
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Save or discard your terms before editing agreement details."
+msgstr "Lưu hoặc loại bỏ các điều khoản của bạn trước khi chỉnh sửa chi tiết thỏa thuận."
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "That component does not belong to this contract."
+msgstr "Thành phần đó không thuộc về hợp đồng này."
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "The change could not be saved."
+msgstr "Không thể lưu thay đổi."
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "These fields cannot be changed on this contract: %s"
+msgstr "Các trường này không thể thay đổi trên hợp đồng này: %s"
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Use Components to change component definitions."
+msgstr "Sử dụng Thành phần để thay đổi định nghĩa thành phần."
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Use Components to replace a component."
+msgstr "Sử dụng Thành phần để thay thế một thành phần."
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Use Components to replace the component list."
+msgstr "Sử dụng Thành phần để thay thế danh sách thành phần."
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "You cannot change this field: %s"
+msgstr "Bạn không thể thay đổi trường này: %s"

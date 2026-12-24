@@ -954,3 +954,15 @@ msgstr "việc theo quy trình dành cho bạn"
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "workflow tasks for you"
 msgstr "việc theo quy trình dành cho bạn"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Insights"
+msgstr "Phân tích"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Open the field map"
+msgstr "Mở bản đồ hiện trường"

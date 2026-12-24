@@ -44779,3 +44779,19 @@ msgstr "Tambahkan pengumuman Anda"
 #: model_terms:ir.ui.view,arch_db:pb_hiring.careers_video
 msgid "Play video"
 msgstr "Putar video"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.careers_edit_bar
+msgid "<span>You are signed in as the hiring team</span> ·"
+msgstr "<span>Anda masuk sebagai tim rekrutmen</span> ·"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/board_p1.py:0
+msgid "Email: %s"
+msgstr "Surel: %s"
+
+#. module: pb_hiring
+#: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
+msgid "Ho Chi Minh City"
+msgstr "Kota Ho Chi Minh"

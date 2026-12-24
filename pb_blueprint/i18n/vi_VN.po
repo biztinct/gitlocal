@@ -4038,6 +4038,7 @@ msgid "Two bands start at the same amount."
 msgstr "Hai ban nhạc bắt đầu với số lượng như nhau."
 
 #. module: pb_blueprint
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_blueprint/static/src/js/tax_math.js:96
 #: code:addons/pb_blueprint/models/blueprint_tax.py:408
@@ -9432,3 +9433,472 @@ msgstr "Chỉ hiển thị, không trả"
 #: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
 msgid "— not used —"
 msgstr "— không dùng —"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/components.xml:0
+msgid "? It is not part of the\n              starting point, so it cannot be restored later."
+msgstr "? Nó không phải là một phần của điểm bắt đầu nên sau này không thể khôi phục được."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "A rise agreed today, owed from a month\n               that has already been paid."
+msgstr "Hôm nay đồng ý tăng lương, nợ một tháng đã trả rồi."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "A short month does not reduce\n                 anybody's cover: the contract figure is used whatever was paid."
+msgstr "Một tháng ngắn ngủi không làm giảm số tiền bảo hiểm của bất kỳ ai: số tiền hợp đồng được sử dụng bất kể số tiền đã trả."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/outputs.xml:0
+msgid "A spreadsheet you can read and share — every component, its\n              calculation and the sample figure. Not a workbook you can run a\n              payroll in."
+msgstr "Một bảng tính mà bạn có thể đọc và chia sẻ — mọi thành phần, phép tính và hình mẫu. Không phải là sổ làm việc để bạn có thể kỳ lương."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "After relief and the contributions that count\n               against tax. This is the same arithmetic every payslip uses."
+msgstr "Sau khi cứu trợ và đóng góp được tính vào thuế. Đây là số học giống nhau mà mọi phiếu lương đều sử dụng."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "Applies to every component that rounds. Components set to keep every\n                 decimal are left exactly as they are."
+msgstr "Áp dụng cho mọi thành phần làm tròn. Các thành phần được thiết lập để giữ nguyên mọi số thập phân được giữ nguyên như cũ."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "Changed this scenario's inputs on purpose? The numbers it expects\n              are still the old ones."
+msgstr "Cố ý thay đổi đầu vào của kịch bản này? Những con số nó mong đợi vẫn là những con số cũ."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/outputs.xml:0
+msgid "Component detail"
+msgstr "Chi tiết thành phần"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "Confirming says these are the right answers for this person. Until you do,\n              the scenario counts as waiting rather than as passed — a number the engine\n              produced is not yet a number anybody agreed to."
+msgstr "Xác nhận cho biết đây là những câu trả lời đúng cho người này. Cho đến khi bạn làm vậy, kịch bản sẽ được tính là chờ đợi thay vì được thông qua - một con số mà động cơ tạo ra vẫn chưa phải là con số được bất kỳ ai đồng ý."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "Each band charges its own rate on the slice of income inside\n                 it. The end of a band is where the next one starts, so two bands can never\n                 overlap and no income can fall between them."
+msgstr "Mỗi ban nhạc tính phí theo tỷ lệ riêng của mình trên phần thu nhập bên trong nó. Sự kết thúc của một nhóm là nơi bắt đầu của nhóm tiếp theo, vì vậy hai nhóm không bao giờ có thể trùng lặp và không có thu nhập nào có thể rơi vào giữa chúng."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "Each edge becomes three scenarios: just below it, exactly on it, and just\n                above it."
+msgstr "Mỗi cạnh sẽ có ba kịch bản: ngay bên dưới nó, chính xác trên nó và ngay phía trên nó."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "Each of these changes what a payroll means by a period, so each is a piece\n              of work in its own right rather than a switch to turn on. None of them is\n              part of this release, and nothing you have set up here depends on them."
+msgstr "Mỗi điều này thay đổi ý nghĩa của bảng lương theo một khoảng thời gian, vì vậy mỗi công việc là một phần công việc riêng chứ không phải là một công tắc để bật. Không có điều nào trong số đó là một phần của bản phát hành này và không có điều gì bạn thiết lập ở đây phụ thuộc vào chúng."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "Every earning marked as counting toward insurance is added up,\n                 then capped."
+msgstr "Mọi khoản thu nhập được đánh dấu là tính vào bảo hiểm sẽ được cộng lại, sau đó được giới hạn."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "Every statutory value below is set by this pack. Change one here and\n               this configuration stops following the pack for that value until you\n               take the pack's again — nothing else is affected, and the difference\n               is shown at the top of this card."
+msgstr "Mọi giá trị theo luật định dưới đây được thiết lập bởi gói này. Thay đổi một giá trị ở đây và cấu hình này sẽ ngừng theo dõi gói đối với giá trị đó cho đến khi bạn lấy lại gói — không có gì khác bị ảnh hưởng và sự khác biệt được hiển thị ở đầu thẻ này."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/calendar_tab.xml:0
+msgid "Everybody being paid should be able to say, without asking, when their\n                 money arrives and by when a change has to be in."
+msgstr "Mọi người được trả tiền đều có thể nói mà không cần hỏi khi nào tiền của họ đến và khi nào cần phải thay đổi."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/connect.xml:0
+msgid "Everything not started is marked skipped, and you go straight on to the\n             outputs. Nothing already done is touched, and nothing is lost."
+msgstr "Mọi thứ chưa bắt đầu sẽ được đánh dấu là bị bỏ qua và bạn sẽ chuyển thẳng đến kết quả đầu ra. Không có gì đã làm được chạm tới, và không có gì bị mất."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "Foreign employees follow a distinct eligibility plan.\n             Unemployment insurance does not apply to them."
+msgstr "Nhân viên nước ngoài tuân theo một kế hoạch đủ điều kiện riêng biệt. Bảo hiểm thất nghiệp không áp dụng cho họ."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/blueprint.xml:0
+msgid "Give it a name on the Start step and press Continue. Everything\n                   else on this journey opens as soon as it exists."
+msgstr "Đặt tên cho nó ở bước Bắt đầu và nhấn Tiếp tục. Mọi thứ khác trên hành trình này sẽ mở ra ngay khi nó tồn tại."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/components.xml:0
+msgid "Give it a name on the Start step and press Continue. The components\n             appear here straight away."
+msgstr "Đặt tên cho nó ở bước Bắt đầu và nhấn Tiếp tục. Các thành phần xuất hiện ở đây ngay lập tức."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Grade 1 amount"
+msgstr "Số tiền cấp 1"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Grade 2 amount"
+msgstr "Số tiền cấp 2"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Grade 3 amount"
+msgstr "Số tiền lớp 3"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "How it is prorated"
+msgstr "Nó được chia theo tỷ lệ như thế nào"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "How often it is paid"
+msgstr "Tần suất thanh toán"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "How the amount is worked out"
+msgstr "Số tiền được tính như thế nào"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "Income to try"
+msgstr "Thu nhập để thử"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "Leave it on “none” to type or\n                       import values instead."
+msgstr "Thay vào đó, hãy để nó ở mức “none” để nhập hoặc nhập giá trị."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/calendar_tab.xml:0
+msgid "No file is sent from here. The bank layouts screen is where\n               a payment file is built, checked and released."
+msgstr "Không có tập tin nào được gửi từ đây. Màn hình bố trí ngân hàng là nơi tạo, kiểm tra và phát hành tệp thanh toán."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "No general journal exists for this\n                       company yet."
+msgstr "Chưa có tạp chí chung nào tồn tại cho công ty này."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "No income-tax table yet. Add one from the grid, or start\n               from a Vietnam starting point on the Start step."
+msgstr "Chưa có bảng thuế thu nhập. Thêm một điểm từ lưới hoặc bắt đầu từ điểm xuất phát của Việt Nam ở bước Bắt đầu."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "No system has been connected on this database\n                       yet. Values can still be typed in or imported on the pay run."
+msgstr "Chưa có hệ thống nào được kết nối trên cơ sở dữ liệu này. Các giá trị vẫn có thể được nhập hoặc nhập trong kỳ lương."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/steps.xml:0
+msgid "None of these has to be finished before you carry on, and each one can be\n               changed later from the configuration's settings."
+msgstr "Không có điều nào trong số này phải được hoàn thành trước khi bạn tiếp tục và mỗi cái có thể được thay đổi sau từ cài đặt của cấu hình."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "Nothing in this configuration changes what it does at a particular number,\n                so there is no boundary to sit either side of. Add a sample of your own\n                instead."
+msgstr "Không có gì trong cấu hình này thay đổi chức năng của nó ở một con số cụ thể, do đó không có ranh giới nào ở hai bên. Thay vào đó hãy thêm một mẫu của riêng bạn."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "Nothing is filled in for you, and nothing is checked against a\n                 published set of values. Everything below is yours to set."
+msgstr "Không có gì được điền cho bạn và không có gì được kiểm tra dựa trên tập hợp các giá trị đã xuất bản. Mọi thứ bên dưới là của bạn để thiết lập."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "Off: the file opens with the standard employee columns.\n                       On: it opens with the columns marked Identity or Employee\n                       profile here, in their own order."
+msgstr "Tắt: tệp mở ra với các cột nhân viên tiêu chuẩn. Bật: nó mở ra với các cột được đánh dấu Danh tính hoặc Hồ sơ nhân viên ở đây, theo thứ tự riêng."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "Only for talking to older payroll screens. Nothing in the\n                     workbook import or the calculation reads it."
+msgstr "Chỉ để nói chuyện với màn hình bảng lương cũ hơn. Không có gì trong quá trình nhập sổ làm việc hoặc phép tính đọc nó."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/calendar_tab.xml:0
+msgid "Paying in another currency? The bank layout converts at release. This\n                 configuration calculates in"
+msgstr "Thanh toán bằng loại tiền khác? Bố cục ngân hàng chuyển đổi khi phát hành. Cấu hình này tính toán trong"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/calendar_tab.xml:0
+msgid "Payment details belong to the bank layouts, not to a payroll formula.\n                 These two choices are all the calculation needs to know."
+msgstr "Chi tiết thanh toán thuộc về sơ đồ ngân hàng, không thuộc về công thức tính lương. Hai lựa chọn này là tất cả những gì tính toán cần biết."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Percentage of the hourly rate"
+msgstr "Tỷ lệ phần trăm của tỷ lệ hàng giờ"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/steps.xml:0
+msgid "Pick every group that applies. It decides which components and which sample\n               people the next steps offer you."
+msgstr "Chọn mọi nhóm áp dụng. Nó quyết định thành phần nào và mẫu người nào mà các bước tiếp theo sẽ cung cấp cho bạn."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/outputs.xml:0
+msgid "Review every output before testing or finishing. The calculations below are\n          the same ones used for the sample employee's pay on the right."
+msgstr "Xem lại mọi đầu ra trước khi thử nghiệm hoặc hoàn thiện. Các phép tính dưới đây cũng giống như các phép tính được sử dụng cho việc trả lương cho nhân viên mẫu ở bên phải."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "Scenario name"
+msgstr "Tên kịch bản"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "Set who wins when two sources answer the\n               same question. A lower source may only fill an empty box, never\n               overwrite one."
+msgstr "Đặt ai thắng khi hai nguồn trả lời cùng một câu hỏi. Nguồn thấp hơn chỉ có thể điền vào ô trống, không bao giờ ghi đè lên ô trống."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/blueprint.xml:0
+msgid "Setup steps"
+msgstr "Các bước thiết lập"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/pay_preview.xml:0
+msgid "Somebody has already agreed what this scenario should produce. Change an\n            input and its check will disagree until you agree to the new numbers —\n            open it on the Test step and choose “Expect today's numbers instead”."
+msgstr "Ai đó đã đồng ý rằng kịch bản này sẽ tạo ra điều gì. Thay đổi đầu vào và kiểm tra của nó sẽ không đồng ý cho đến khi bạn đồng ý với các số mới - hãy mở đầu vào đó ở bước Kiểm tra và chọn “Thay vào đó, hãy mong đợi các số của ngày hôm nay”."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "Somebody who joins, leaves or is unpaid\n               part of the month is paid for the part they worked."
+msgstr "Ai đó tham gia, rời đi hoặc không được trả lương một phần trong tháng sẽ được trả cho phần họ đã làm việc."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "Taken off before the bands are applied, for the person and for everybody\n                 they have registered as a dependant."
+msgstr "Được thực hiện trước khi áp dụng vòng cấm cho cá nhân và tất cả mọi người mà họ đã đăng ký làm người phụ thuộc."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "The HR system this configuration reads\n               values from."
+msgstr "Hệ thống nhân sự cấu hình này đọc các giá trị từ đó."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "The amount"
+msgstr "số tiền"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "The bands themselves — where each one starts and what rate it charges —\n              live on the"
+msgstr "Bản thân các ban nhạc - nơi mỗi ban nhạc bắt đầu và mức giá tính phí - trực tiếp trên"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "The calculation, written as Excel"
+msgstr "Tính toán, viết dưới dạng Excel"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "The ceilings contributions stop at, and the share the employee and the\n                 employer each pay."
+msgstr "Mức đóng góp trần dừng lại ở mức chia sẻ mà người lao động và người sử dụng lao động phải trả."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/steps.xml:0
+msgid "The evidence behind these numbers: which scenarios were run, and whether\n               anything has changed since."
+msgstr "Bằng chứng đằng sau những con số này: kịch bản nào đã được thực hiện và liệu có điều gì đã thay đổi kể từ đó hay không."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/steps.xml:0
+msgid "The months that are not ordinary. Tick them now and the next steps bring them up\n               instead of leaving them to be discovered on payday."
+msgstr "Những tháng không bình thường. Hãy đánh dấu chúng ngay bây giờ và các bước tiếp theo sẽ hiển thị chúng thay vì để chúng được phát hiện vào ngày lĩnh lương."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "The percentage"
+msgstr "Tỷ lệ phần trăm"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "The sentence below is the last guided version. Bringing it back\n                   replaces the typed calculation; your Excel is kept in the history."
+msgstr "Câu dưới đây là phiên bản hướng dẫn cuối cùng. Đưa nó trở lại sẽ thay thế phép tính đã gõ; Excel của bạn được lưu giữ trong lịch sử."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "Their own numbers, run through these rules. Nothing is written, and no\n                payslip is changed."
+msgstr "Số riêng của họ, chạy theo các quy tắc này. Không có gì được viết và không có phiếu lương nào được thay đổi."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/steps.xml:0
+msgid "These are about the numbers themselves, so they are the ones that have to be\n               right before the setup can be finished."
+msgstr "Bản thân những con số này là về các con số, vì vậy chúng là những con số phải đúng trước khi quá trình thiết lập có thể hoàn tất."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/pay_preview.xml:0
+msgid "These are the numbers the panel calculates from. Change one and the take-home\n            figure moves — nobody's real pay is touched."
+msgstr "Đây là những con số mà bảng tính toán từ đó. Thay đổi một cái và con số mang về nhà sẽ thay đổi - tiền lương thực sự của không ai được chạm tới."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "These are the values that differ. Nothing else is\n                 touched, and the change is recorded against this configuration."
+msgstr "Đây là những giá trị khác nhau. Không có gì khác được chạm vào và thay đổi được ghi lại theo cấu hình này."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
+msgid "This configuration\n                   has no components yet, so there is nothing to pay part-month."
+msgstr "Cấu hình này chưa có linh kiện nên không có gì phải trả nửa tháng."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/tax_tab.xml:0
+msgid "This configuration taxes every employee as a\n               resident on an ordinary contract. The Vietnam · Complete starting point adds\n               a route for people who are not tax resident and one for contracts shorter\n               than three months."
+msgstr "Cấu hình này đánh thuế mọi nhân viên với tư cách là cư dân theo hợp đồng thông thường. Điểm khởi đầu hoàn chỉnh của Việt Nam bổ sung một lộ trình dành cho những người không phải là đối tượng cư trú thuế và một lộ trình dành cho các hợp đồng ngắn hơn ba tháng."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "Use real-life examples to challenge the rules. A calculation that passes is\n          evidence — it is not a substitute for somebody approving the policy."
+msgstr "Sử dụng các ví dụ thực tế để thách thức các quy tắc. Một phép tính được thông qua là bằng chứng - nó không thể thay thế cho việc ai đó phê duyệt chính sách."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/outputs.xml:0
+msgid "What this configuration turns into pay"
+msgstr "Cấu hình này biến thành gì"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Which band table"
+msgstr "Bàn ban nhạc nào"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Which benefit it follows"
+msgstr "Nó mang lại lợi ích gì"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Which cap applies"
+msgstr "Áp dụng giới hạn nào"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Which component holds the rate"
+msgstr "Thành phần nào giữ tỷ lệ"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Which component it is worked out from"
+msgstr "Nó được tạo ra từ thành phần nào"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Which month it is paid in"
+msgstr "Trả vào tháng nào"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Who this applies to"
+msgstr "Điều này áp dụng cho ai"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "Write the calculation the way you would in a spreadsheet, using the\n              component codes below. Saving from here means this calculation is\n              yours: nothing will rewrite it."
+msgstr "Viết phép tính theo cách bạn làm trong bảng tính, sử dụng các mã thành phần bên dưới. Lưu từ đây có nghĩa là phép tính này là của bạn: sẽ không có gì viết lại nó."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "You can read these checks but not run them. Ask whoever looks after\n            payroll setup."
+msgstr "Bạn có thể đọc những kiểm tra này nhưng không thể chạy chúng. Hãy hỏi người trông coi việc thiết lập bảng lương."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/connect.xml:0
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "and"
+msgstr "và"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/outputs.xml:0
+msgid "is replaced by the one\n                the rule produces. Nothing else changes, and no payslip is affected."
+msgstr "được thay thế bằng quy tắc mà quy tắc tạo ra. Không có gì thay đổi và không có phiếu lương nào bị ảnh hưởng."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "more edges were found and are not\n                  listed. The ones above are the ones a single number can actually land on."
+msgstr "nhiều cạnh hơn đã được tìm thấy và không được liệt kê. Những cái ở trên là những cái mà một con số thực sự có thể đáp ứng."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/sentence_editor.xml:0
+msgid "tab, beside the relief and the\n              insurance ceilings. Change them once there and every rule that reads\n              them follows."
+msgstr "tab, bên cạnh trần cứu trợ và bảo hiểm. Thay đổi chúng một lần ở đó và mọi quy tắc đọc chúng đều tuân theo."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/xml/test.xml:0
+msgid "— the name is left off on purpose. These are\n                  their recorded inputs through the rules as they stand right now."
+msgstr "- cái tên này bị cố ý bỏ đi. Đây là những thông tin đầu vào được ghi lại của họ thông qua các quy tắc hiện tại."

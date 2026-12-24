@@ -119,6 +119,7 @@ msgstr "Tất cả thông báo"
 #. module: pb_me_portal_comm
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
 msgid "Unread"
 msgstr "Chưa đọc"
 
@@ -232,3 +233,1304 @@ msgstr "Chi tiết thông báo"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
 msgid "Notice not found"
 msgstr "Không tìm thấy thông báo"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "%(a)s–%(b)s of %(total)s"
+msgstr "%(a)s–%(b)s trên %(total)s"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "%s replies"
+msgstr "%s phản hồi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "1 reply"
+msgstr "1 phản hồi"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<b>Your company, in the loop</b><span>Read the latest updates, add a comment or show your support.</span>"
+msgstr "<b>Công ty của bạn, đang trong vòng lặp</b><span>Đọc các bản cập nhật mới nhất, thêm nhận xét hoặc thể hiện sự hỗ trợ của bạn.</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "<i class=\"fa fa-comments-o\" aria-hidden=\"true\"/> The wall"
+msgstr "<i class=\"fa fa-comments-o\" aria-hidden=\"true\"/> Bảng tin"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "<i class=\"fa fa-home\" aria-hidden=\"true\"/> My home"
+msgstr "<i class=\"fa fa-home\" aria-hidden=\"true\"/> Trang chủ của tôi"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span class=\"pbme-eyebrow\">Together at work</span>"
+msgstr "<span class=\"pbme-eyebrow\">Cùng nhau làm việc</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
+msgid "<span class=\"pbnb-post-tag\">Announcement</span>"
+msgstr "<span class=\"pbnb-post-tag\">Thông báo</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span>Company news</span><span>Team celebrations</span><span>Events and reminders</span>"
+msgstr "<span>Tin tức công ty</span><span>Lễ kỷ niệm của đội</span><span>Sự kiện và lời nhắc</span>"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "A place to stay connected"
+msgstr "Một nơi để luôn kết nối"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Add a title and message."
+msgstr "Thêm tiêu đề và tin nhắn."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Add to the conversation…"
+msgstr "Thêm vào cuộc trò chuyện…"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "All"
+msgstr "Tất cả"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "All conversations"
+msgstr "Tất cả cuộc hội thoại"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "An employee login is required."
+msgstr "Yêu cầu đăng nhập của nhân viên."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "An employee profile is required."
+msgstr "Cần có hồ sơ nhân viên."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Announcement"
+msgstr "Thông báo"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Announcement publishing access is required."
+msgstr "Cần có quyền truy cập xuất bản thông báo."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Announcement tools"
+msgstr "Công cụ thông báo"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Announcement unavailable."
+msgstr "Thông báo không có sẵn."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Announcements, conversations and the moments that connect us."
+msgstr "Những thông báo, những cuộc trò chuyện và những khoảnh khắc kết nối chúng ta."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Appears on the employee wall after any required approval."
+msgstr "Xuất hiện trên bảng tin nhân viên sau khi có bất kỳ phê duyệt cần thiết nào."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Applaud"
+msgstr "Vỗ tay"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Appreciation"
+msgstr "Lời cảm ơn"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Audience"
+msgstr "Đối tượng"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Awaiting approval"
+msgstr "Đang chờ duyệt"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_action_error
+msgid "Back to announcement"
+msgstr "Quay lại thông báo"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Back to calendar"
+msgstr "Quay lại lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Birthday"
+msgstr "Sinh nhật"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Birthdays"
+msgstr "Sinh nhật"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar"
+msgstr "Lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Calendar date"
+msgstr "Ngày trên lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar preferences"
+msgstr "Tùy chọn lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar preferences saved."
+msgstr "Đã lưu tùy chọn lịch."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar settings"
+msgstr "Cài đặt lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Celebrate"
+msgstr "Chúc mừng"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Check and publish"
+msgstr "Kiểm tra và công bố"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Choose a colleague"
+msgstr "Chọn đồng nghiệp"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose a colleague in your company."
+msgstr "Chọn một đồng nghiệp trong công ty của bạn."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Choose a department"
+msgstr "Chọn một bộ phận"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a department first."
+msgstr "Chọn một bộ phận đầu tiên."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a department."
+msgstr "Chọn một bộ phận."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a future publication time."
+msgstr "Chọn thời điểm xuất bản trong tương lai."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose a month within five years."
+msgstr "Chọn một tháng trong vòng năm năm."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Choose a reaction"
+msgstr "Chọn một phản ứng"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Choose a valid action."
+msgstr "Chọn một hành động hợp lệ."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose a valid content type and audience."
+msgstr "Chọn loại nội dung và đối tượng hợp lệ."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose a valid wall action."
+msgstr "Chọn một hành động bảng tin hợp lệ."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose an available company value."
+msgstr "Chọn một giá trị công ty có sẵn."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose the calendar date."
+msgstr "Chọn ngày dương lịch."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose the publication time."
+msgstr "Chọn thời điểm xuất bản."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Choose which milestones colleagues can see. Birthdays show only the day and month."
+msgstr "Chọn những cột mốc mà đồng nghiệp có thể xem. Sinh nhật chỉ hiển thị ngày và tháng."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Close panel"
+msgstr "Đóng bảng điều khiển"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Colleague"
+msgstr "đồng nghiệp"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Coming up"
+msgstr "Sắp diễn ra"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Comment"
+msgstr "Bình luận"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_action_error
+msgid "Comment could not be saved"
+msgstr "Không thể lưu bình luận"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Comments"
+msgstr "Nhận xét"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Comments are visible to people who received this announcement."
+msgstr "Nhận xét được hiển thị cho những người nhận được thông báo này."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Community inbox"
+msgstr "Hộp thư cộng đồng"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Company announcements will appear here when they are shared with you. Join the conversation with likes and comments."
+msgstr "Thông báo của công ty sẽ xuất hiện ở đây khi chúng được chia sẻ với bạn. Tham gia cuộc trò chuyện bằng lượt thích và bình luận."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Company feed"
+msgstr "Nguồn cấp dữ liệu công ty"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Company value"
+msgstr "Giá trị công ty"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Company wall"
+msgstr "Bảng tin công ty"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Content type"
+msgstr "Loại nội dung"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Continue →"
+msgstr "Tiếp tục →"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Conversation"
+msgstr "Cuộc trò chuyện"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Conversations"
+msgstr "Trao đổi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Conversations that match these filters appear here."
+msgstr "Cuộc trò chuyện phù hợp với các bộ lọc này sẽ xuất hiện ở đây."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Create item"
+msgstr "Tạo mục"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Create revised draft"
+msgstr "Tạo bản thảo sửa đổi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Earlier replies"
+msgstr "Trả lời trước đó"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Editorial calendar"
+msgstr "lịch biên tập"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "Employee workspace"
+msgstr "Không gian làm việc của nhân viên"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Enter the title, message and a future scheduled time, or choose Publish now."
+msgstr "Nhập tiêu đề, tin nhắn và thời gian đã lên lịch trong tương lai hoặc chọn Xuất bản ngay."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Event"
+msgstr "Sự kiện"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Event details"
+msgstr "Chi tiết sự kiện"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Everyone"
+msgstr "Tất cả"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Everyone in this company"
+msgstr "Mọi người trong công ty này"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Featured event"
+msgstr "Sự kiện nổi bật"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Feed pages"
+msgstr "Trang nguồn cấp dữ liệu"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Find a colleague"
+msgstr "Tìm đồng nghiệp"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Give appreciation"
+msgstr "Gửi lời cảm ơn"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "HR access is required."
+msgstr "Cần có quyền truy cập nhân sự."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "HR workspace"
+msgstr "Không gian làm việc của nhân sự"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Include milestones for employees who choose to share them."
+msgstr "Bao gồm các cột mốc quan trọng đối với những nhân viên chọn chia sẻ chúng."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Include milestones shared by employees."
+msgstr "Bao gồm các cột mốc được chia sẻ bởi nhân viên."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Item so far"
+msgstr "Mục cho đến nay"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Join the conversation"
+msgstr "Tham gia cuộc trò chuyện"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Later replies"
+msgstr "Trả lời sau"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Like"
+msgstr "Thích"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Liked"
+msgstr "Đã thích"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Loading your wall…"
+msgstr "Đang tải bảng tin…"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Local time"
+msgstr "Giờ địa phương"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Location"
+msgstr "Địa điểm"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Love"
+msgstr "Yêu thích"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Mark reviewed"
+msgstr "Đánh dấu đã xem xét"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Message"
+msgstr "Tin nhắn"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Move back to draft"
+msgstr "Chuyển về bản nháp"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "My calendar"
+msgstr "Lịch của tôi"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "My milestone preferences"
+msgstr "Chọn những dịp muốn chia sẻ"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "My portal"
+msgstr "Cổng nhân viên"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Needs attention"
+msgstr "Cần chú ý"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Needs review"
+msgstr "Cần xem lại"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Next"
+msgstr "Tiếp"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Next month"
+msgstr "Tháng sau"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "No items in this view."
+msgstr "Không có mục nào trong chế độ xem này."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "No posts here yet"
+msgstr "Chưa có bài đăng"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "No upcoming events or reminders."
+msgstr "Không có sự kiện hay lời nhắc sắp tới."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Nothing scheduled."
+msgstr "Không có gì được lên lịch."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Older posts →"
+msgstr "Bài viết cũ hơn →"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "One department"
+msgstr "Một bộ phận"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Open calendar"
+msgstr "Mở lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Open my calendar"
+msgstr "Mở lịch của tôi"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Open notice board"
+msgstr "Mở bảng thông báo"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Open original notice and attachments"
+msgstr "Mở thông báo gốc và tệp đính kèm"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Open this announcement in the announcements calendar."
+msgstr "Mở thông báo này trong lịch thông báo."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Optional"
+msgstr "Không bắt buộc"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Outside the selected audience."
+msgstr "Ngoài đối tượng được lựa chọn."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Plan the announcements, events and reminders employees see on their wall."
+msgstr "Lập kế hoạch cho các thông báo, sự kiện và lời nhắc mà nhân viên nhìn thấy trên bảng tin của họ."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Please reopen the composer and try again."
+msgstr "Vui lòng mở lại trình soạn thảo và thử lại."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Post comment"
+msgstr "Đăng bình luận"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Post to wall"
+msgstr "Đăng lên bảng tin"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Preview audience"
+msgstr "Xem trước khán giả"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Previous"
+msgstr "Trước"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Previous month"
+msgstr "Tháng trước"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Publication unavailable."
+msgstr "Ấn phẩm không có sẵn."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Publish"
+msgstr "Công bố"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Publish at (your local time)"
+msgstr "Xuất bản vào (giờ địa phương của bạn)"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Publish before the event or reminder date."
+msgstr "Xuất bản trước ngày sự kiện hoặc ngày nhắc nhở."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Publish now"
+msgstr "Công bố ngay"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Published"
+msgstr "Đã công bố"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Published to the employee wall."
+msgstr "Xuất bản lên bảng tin nhân viên."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Publishing calendar"
+msgstr "Lịch xuất bản"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Publishing queue"
+msgstr "Hàng đợi xuất bản"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "React"
+msgstr "Bày tỏ cảm xúc"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Read employee conversations and reply on the same thread."
+msgstr "Đọc các cuộc trò chuyện của nhân viên và trả lời trên cùng một chủ đề."
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
+msgid "Read full announcement"
+msgstr "Đọc thông báo đầy đủ"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Ready to publish"
+msgstr "Sẵn sàng ban hành"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Ready to publish?"
+msgstr "Sẵn sàng để xuất bản?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Recognise a colleague →"
+msgstr "Nhận biết đồng nghiệp →"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Recognition board"
+msgstr "Bảng công nhận"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reminder"
+msgstr "Lời nhắc"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Remove"
+msgstr "Gỡ bỏ"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Remove comment"
+msgstr "Xóa nhận xét"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reopen review"
+msgstr "Mở lại đánh giá"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Reply"
+msgstr "Trả lời"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reply added."
+msgstr "Đã thêm câu trả lời."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reply to %s"
+msgstr "Trả lời %s"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Review status"
+msgstr "Trạng thái đánh giá"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Reviewed"
+msgstr "Đã rà soát"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Save preferences"
+msgstr "Lưu tùy chọn"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Say thanks"
+msgstr "Nói lời cảm ơn"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Schedule"
+msgstr "Lịch trình"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Schedule for later"
+msgstr "Lên lịch sau"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Scheduled"
+msgstr "Đã lên lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Scheduled for publication."
+msgstr "Đã lên lịch xuất bản."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Search by name"
+msgstr "Tìm theo tên"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Send reply"
+msgstr "Gửi trả lời"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Settings"
+msgstr "Cài đặt"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Share an update, thank a colleague or join a conversation."
+msgstr "Chia sẻ tin mới, cảm ơn đồng nghiệp hoặc tham gia trò chuyện."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Shared on the wall."
+msgstr "Được chia sẻ trên bảng tin."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Submitted for approval."
+msgstr "Đã gửi để phê duyệt."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Team milestone"
+msgstr "Cột mốc của đội"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Team milestones"
+msgstr "Các cột mốc quan trọng của đội"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Thank"
+msgstr "Cảm ơn"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Thank you,"
+msgstr "Cảm ơn bạn,"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "That reply is unavailable."
+msgstr "Câu trả lời đó không có sẵn."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "The wall"
+msgstr "Bảng tin"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "This conversation is unavailable."
+msgstr "Cuộc trò chuyện này không có sẵn."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "This could not be loaded. Please try again."
+msgstr "Không thể tải cái này. Vui lòng thử lại."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "This draft has changed. Reopen it before editing."
+msgstr "Dự thảo này đã thay đổi. Mở lại nó trước khi chỉnh sửa."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "This month"
+msgstr "Tháng này"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "This publication cannot be revised yet."
+msgstr "Ấn phẩm này chưa thể được sửa đổi."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Timing"
+msgstr "Thời gian"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Title"
+msgstr "Tiêu đề"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Title needed"
+msgstr "Cần tiêu đề"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Untitled draft"
+msgstr "Bản nháp không có tiêu đề"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Untitled item"
+msgstr "Mục chưa có tên"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Update"
+msgstr "Tin mới"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "View calendar"
+msgstr "Xem lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "View details"
+msgstr "Xem chi tiết"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "View more comments"
+msgstr "Xem thêm bình luận"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Visible to employees at"
+msgstr "Hiển thị cho nhân viên tại"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Wall and calendar"
+msgstr "Bảng tin và lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Wall feed"
+msgstr "Bài đăng"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "What are you sharing?"
+msgstr "Bạn đang chia sẻ điều gì?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "What should people know?"
+msgstr "Mọi người nên biết điều gì?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "What would you like to share"
+msgstr "Bạn muốn chia sẻ điều gì"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "When should it appear?"
+msgstr "Khi nào nó nên xuất hiện?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Who made your week a little easier?"
+msgstr "Ai đã làm cho tuần của bạn dễ dàng hơn một chút?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Who should see it?"
+msgstr "Ai nên xem nó?"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Work anniversaries"
+msgstr "Ngày kỷ niệm làm việc"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Work anniversary"
+msgstr "Kỷ niệm ngày vào làm"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Write a comment"
+msgstr "Viết bình luận"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Write a comment of 1 to 2,000 characters."
+msgstr "Viết bình luận từ 1 đến 2.000 ký tự."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Write a message of 1 to 2,400 characters."
+msgstr "Viết tin nhắn từ 1 đến 2.400 ký tự."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a post"
+msgstr "Viết bài"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a post or thank a colleague to start a conversation."
+msgstr "Viết một bài đăng hoặc cảm ơn đồng nghiệp để bắt đầu cuộc trò chuyện."
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Write a reply of 1 to 2,000 characters."
+msgstr "Viết câu trả lời từ 1 đến 2.000 ký tự."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a reply…"
+msgstr "Viết thư trả lời…"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "You cannot remove this comment."
+msgstr "Bạn không thể xóa nhận xét này."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your calendar is clear."
+msgstr "Lịch của bạn rõ ràng."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your message"
+msgstr "Tin nhắn của bạn"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Your message appears here."
+msgstr "Tin nhắn của bạn xuất hiện ở đây."
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Your title here"
+msgstr "Tiêu đề của bạn ở đây"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your week at a glance"
+msgstr "Tuần này của bạn"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "comment"
+msgstr "bình luận"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "comments"
+msgstr "bình luận"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "like"
+msgstr "thích"
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "likes"
+msgstr "thích"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "replying to"
+msgstr "trả lời"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "· All day"
+msgstr "· Cả ngày"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "← Calendar"
+msgstr "← Lịch"
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "← Newer posts"
+msgstr "← Bài viết mới hơn"

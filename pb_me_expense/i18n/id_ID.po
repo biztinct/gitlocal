@@ -37,6 +37,8 @@ msgstr "Klaim pengeluaran Anda telah dibayar"
 #. module: pb_me_expense
 #. odoo-python
 #: code:addons/pb_me_expense/models/expense_messages.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_my_expenses
 msgid "1 receipt"
 msgstr "1 struk"
 
@@ -205,12 +207,15 @@ msgstr "Klaim pengeluaran: dikembalikan (ke karyawan)"
 #. odoo-python
 #: code:addons/pb_me_expense/models/expense_messages.py:0
 #: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_my_expenses
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_breadcrumbs_expenses
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_my_home_expenses
 msgid "Expenses"
 msgstr "Pengeluaran"
 
 #. module: pb_me_expense
 #. odoo-python
 #: code:addons/pb_me_expense/models/workflow_contract.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
 msgid "Expense claim"
 msgstr "Klaim pengeluaran"
 
@@ -332,6 +337,7 @@ msgstr "Draf"
 #. odoo-python
 #: model:ir.model.fields.selection,name:pb_me_expense.selection__pb_expense_claim__state__submitted
 #: code:addons/pb_me_expense/models/me_expense.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
 msgid "Waiting approval"
 msgstr "Menunggu persetujuan"
 
@@ -345,11 +351,13 @@ msgstr "Disetujui — sedang dibayar"
 #. odoo-python
 #: model:ir.model.fields.selection,name:pb_me_expense.selection__pb_expense_claim__state__paid
 #: code:addons/pb_me_expense/models/me_expense.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
 msgid "Paid"
 msgstr "Dibayar"
 
 #. module: pb_me_expense
 #: model:ir.model.fields.selection,name:pb_me_expense.selection__pb_expense_claim__state__approved
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
 msgid "Approved"
 msgstr "Disetujui"
 
@@ -986,3 +994,160 @@ msgstr "Rincian klaim biaya"
 #: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_missing
 msgid "Expenses: not found"
 msgstr "Klaim biaya tidak ditemukan"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "<option value=\"\">Choose your destination to see limits</option>"
+msgstr "<option value=\"\">Pilih tujuan Anda untuk melihat batasan</option>"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "<span class=\"pbex-label\">Travel budget</span>"
+msgstr "<span class=\"pbex-label\">Anggaran perjalanan</span>"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "A receipt is more than 30 days old"
+msgstr "Tanda terima sudah berumur lebih dari 30 hari"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Add at least one receipt before you send the claim."
+msgstr "Tambahkan setidaknya satu tanda terima sebelum Anda mengirimkan klaim."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Careful"
+msgstr "Hati-hati"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Claim %s is sent, approved or paid, so it cannot be deleted."
+msgstr "Klaim %s terkirim, disetujui atau dibayar, sehingga tidak dapat dihapus."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Every receipt has its photo"
+msgstr "Setiap resi ada fotonya"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Every receipt needs an amount above zero. Check \"%s\"."
+msgstr "Setiap kwitansi membutuhkan jumlah di atas nol. Centang \"%s\"."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Every receipt needs its photo or PDF. Add it to \"%s\", or remove that receipt."
+msgstr "Setiap kwitansi memerlukan foto atau PDF-nya. Tambahkan ke \"%s\", atau hapus tanda terima itu."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Every receipt needs to say what it was for. Check \"%s\"."
+msgstr "Setiap tanda terima harus menyatakan tujuannya. Centang \"%s\"."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Expense claim · %(who)s · %(n)s receipts"
+msgstr "Klaim biaya · %(who)s · %(n)s kuitansi"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Expense claim · %(who)s · 1 receipt"
+msgstr "Klaim biaya · %(who)s · 1 resi"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Finance approver"
+msgstr "Penyetuju keuangan"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "Hotel per night ·"
+msgstr "Hotel per malam ·"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "How many receipts"
+msgstr "Berapa banyak kuitansi"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "Meals per day ·"
+msgstr "Uang makan per hari ·"
+
+#. module: pb_me_expense
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
+msgid "No exchange rate is available. Ask HR to check it."
+msgstr "Tidak ada nilai tukar yang tersedia. Minta HR untuk memeriksanya."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "No reason given"
+msgstr "Tidak ada alasan yang diberikan"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Their manager"
+msgstr "Atasan mereka"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/hr_expense.py:0
+msgid "This receipt is part of claim %s. Decide it from Approvals."
+msgstr "Tanda terima ini adalah bagian dari klaim %s. Putuskan dari Persetujuan."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Total"
+msgstr "Jumlah"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Trip"
+msgstr "Perjalanan"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "What it comes to"
+msgstr "Apa yang terjadi"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "What they paid for"
+msgstr "Apa yang mereka bayar"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "What they were for"
+msgstr "Untuk apa itu?"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "Write why it is refused first. The employee sees it on their claim."
+msgstr "Tulis alasan penolakannya terlebih dahulu. Karyawan melihatnya di klaim mereka."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/expense_claim.py:0
+msgid "a receipt is more than 30 days old"
+msgstr "tanda terima berumur lebih dari 30 hari"

@@ -44,3 +44,53 @@ msgid ""
 "While a probation review is open, HR (or else the manager) gets a to-do %(far)s days and again %(near)s days before the probation period ends."
 msgstr ""
 "Selama tinjauan masa percobaan terbuka, HR (atau atasan jika tidak ada) menerima tugas %(far)s hari dan sekali lagi %(near)s hari sebelum masa percobaan berakhir."
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "If anything is unclear, ask your manager or your HR contact — that is\n          what the conversation is for, and it is better had early."
+msgstr "Jika ada yang kurang jelas, tanyakan kepada manajer Anda atau kontak SDM Anda — untuk itulah percakapan ini dilakukan, dan sebaiknya dilakukan lebih awal."
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "Review under way"
+msgstr "Tinjauan sedang berlangsung"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "Your probation period"
+msgstr "Masa percobaan Anda"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "days"
+msgstr "hari"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "days ago"
+msgstr "beberapa hari yang lalu"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ended"
+msgstr "berakhir"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends in"
+msgstr "berakhir di"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends today"
+msgstr "berakhir hari ini"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends tomorrow"
+msgstr "berakhir besok"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "no date set"
+msgstr "tidak ada tanggal yang ditetapkan"

@@ -602,7 +602,9 @@ msgid "Information"
 msgstr "Thông tin"
 
 #. module: pb_payroll_ai_insights
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__insights
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:0
 msgid "Insights"
 msgstr "Phân tích"
 
@@ -1000,8 +1002,10 @@ msgid "Raw Details"
 msgstr "Chi tiết thô"
 
 #. module: pb_payroll_ai_insights
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
 msgid "Read answers aloud"
 msgstr "Đọc to câu trả lời"
 
@@ -1112,7 +1116,9 @@ msgid "System"
 msgstr "Hệ thống"
 
 #. module: pb_payroll_ai_insights
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__temperature
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
 msgid "Temperature"
 msgstr "Nhiệt độ"
 
@@ -1152,7 +1158,9 @@ msgid "This is what I heard. Edit it, then press send."
 msgstr "Đây là phần tôi nghe được. Bạn sửa lại nếu cần, rồi bấm gửi."
 
 #. module: pb_payroll_ai_insights
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__timeout
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
 msgid "Timeout (seconds)"
 msgstr "Thời gian chờ (giây)"
 
@@ -2314,3 +2322,21 @@ msgstr "Kết nối đã thay đổi. Hãy tải lại Cài đặt trước khi 
 #: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
 msgid "This connection cannot take a new key here."
 msgstr "Kết nối này không nhận khóa mới ở đây."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Anthropic"
+msgstr "nhân loại"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Saving…"
+msgstr "Đang lưu…"

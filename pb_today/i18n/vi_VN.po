@@ -337,3 +337,9 @@ msgstr "%s · nửa ngày, buổi chiều"
 #: code:addons/pb_today/models/pb_today.py:0
 msgid "%s · half day, morning"
 msgstr "%s · nửa ngày, buổi sáng"
+
+#. module: pb_today
+#. odoo-javascript
+#: code:addons/pb_today/static/src/xml/pb_today.xml:0
+msgid "Checked in from the field"
+msgstr "Đã đăng ký từ hiện trường"

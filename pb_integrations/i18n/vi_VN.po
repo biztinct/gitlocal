@@ -2539,3 +2539,33 @@ msgstr "Màn hình đó chưa được cài trên cơ sở dữ liệu này."
 #: code:addons/pb_integrations/static/src/js/integrations.js:0
 msgid "just now"
 msgstr "vừa xong"
+
+#. module: pb_integrations
+#. odoo-javascript
+#: code:addons/pb_integrations/static/src/xml/rule_composer.xml:0
+msgid "A fallback is used when nothing matches. The preview distinguishes it from a result verified against received rows."
+msgstr "Một dự phòng được sử dụng khi không có gì phù hợp. Bản xem trước phân biệt nó với kết quả được xác minh dựa trên các hàng đã nhận."
+
+#. module: pb_integrations
+#. odoo-javascript
+#: code:addons/pb_integrations/static/src/xml/rule_composer.xml:0
+msgid "Current source order:"
+msgstr "Thứ tự nguồn hiện tại:"
+
+#. module: pb_integrations
+#. odoo-javascript
+#: code:addons/pb_integrations/static/src/xml/rule_composer.xml:0
+msgid "Find a recipe"
+msgstr "Tìm một công thức"
+
+#. module: pb_integrations
+#. odoo-javascript
+#: code:addons/pb_integrations/static/src/xml/rule_composer.xml:0
+msgid "Recipe category"
+msgstr "Danh mục công thức"
+
+#. module: pb_integrations
+#. odoo-javascript
+#: code:addons/pb_integrations/static/src/xml/rule_composer.xml:0
+msgid "This output uses the scheme’s system-source priority. Any existing mapping for this component on the selected connector, or for this output, is replaced. Spreadsheet and record sources are kept."
+msgstr "Đầu ra này sử dụng mức độ ưu tiên nguồn hệ thống của lược đồ. Mọi ánh xạ hiện có cho thành phần này trên đầu nối đã chọn hoặc cho đầu ra này đều được thay thế. Bảng tính và nguồn hồ sơ được lưu giữ."

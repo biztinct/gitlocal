@@ -107,3 +107,16 @@ msgstr "Báo cáo lương"
 #: code:addons/pb_insights_hub/static/src/js/insights_hub.js:0
 msgid "Workforce insights"
 msgstr "Phân tích lực lượng lao động"
+
+#. module: pb_insights_hub
+#. odoo-javascript
+#: code:addons/pb_insights_hub/static/src/js/insights_hub_palette.js:0
+msgid "People"
+msgstr "Mọi người"
+
+#. module: pb_insights_hub
+#. odoo-javascript
+#: code:addons/pb_insights_hub/static/src/js/insights_hub.js:0
+#: code:addons/pb_insights_hub/static/src/js/insights_hub_palette.js:0
+msgid "Reports"
+msgstr "Báo cáo"

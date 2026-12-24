@@ -206,3 +206,22 @@ msgstr "Lập kế hoạch lực lượng lao động không dành cho bạn."
 #: code:addons/pb_people_hub/static/src/js/plan_launcher.js:241
 msgid "Planning scenarios, forecasts, pay grades and merit"
 msgstr "Lập kế hoạch kịch bản, dự báo, trả điểm và bằng khen"
+
+#. module: pb_people_hub
+#. odoo-javascript
+#: code:addons/pb_people_hub/static/src/js/people_hub.js:0
+#: code:addons/pb_people_hub/static/src/js/people_hub_palette.js:0
+msgid "Insights"
+msgstr "Phân tích"
+
+#. module: pb_people_hub
+#. odoo-javascript
+#: code:addons/pb_people_hub/static/src/js/plan_launcher.js:0
+msgid "Planning is not open to you."
+msgstr "Việc lập kế hoạch không mở ra cho bạn."
+
+#. module: pb_people_hub
+#. odoo-javascript
+#: code:addons/pb_people_hub/static/src/js/plan_launcher.js:0
+msgid "Planning the year — what it costs to hire, what a raise does to the margin, what the company can afford — is read by the planning roles. Your account holds none of them."
+msgstr "Việc lập kế hoạch trong năm - chi phí thuê nhân viên, mức tăng lợi nhuận sẽ tác động như thế nào đến lợi nhuận, công ty có thể chi trả những gì - đều được các vai trò lập kế hoạch đọc. Tài khoản của bạn không chứa chúng."

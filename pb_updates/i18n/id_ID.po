@@ -3571,3 +3571,8 @@ msgstr "orang"
 #: code:addons/pb_updates/static/src/xml/updates_flow.xml:0
 msgid "Search people…"
 msgstr "Cari karyawan…"
+
+#. module: pb_updates
+#: model_terms:ir.ui.view,arch_db:pb_updates.portal_my_taxsheet_ytd
+msgid "Includes before Payobook"
+msgstr "Termasuk sebelum Payobook"

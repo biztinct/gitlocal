@@ -103,7 +103,6 @@ msgstr ""
 "Nilai kinerja terbaru mereka sekarang %(value)s dari 5, dari tahun sasaran "
 "%(year)s."
 
-
 # ===================================================================
 #  NEWHIRE P6 (2026-11-25): shipped joining-checklist / equipment names.
 #  Written onto stored rows by migrations/<version>/post-migrate.py
@@ -121,5 +120,562 @@ msgstr "Berjalan otomatis sehari setelah mereka bergabung: lembar sasaran dibuka
 
 #. module: pb_goals
 #: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_breadcrumbs_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_home_goals
 msgid "My goals"
 msgstr "Target saya"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "% of the way"
+msgstr "% dari perjalanan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "<option value=\"\">Not said yet</option>"
+msgstr "<option value=\"\">Belum dikatakan</option>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span class=\"pbgl-score-of\">out of 5</span>"
+msgstr "<span class=\"pbgl-score-of\">dari 5</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>A line about it</span>"
+msgstr "<span>Sebuah baris tentang hal itu</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>Anything in the way</span>"
+msgstr "<span>Apa pun yang menghalangi</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>By when</span>"
+msgstr "<span>Kapan</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Done by</span>"
+msgstr "<span>Dilakukan oleh</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "<span>From</span>"
+msgstr "<span>Dari</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>How far along</span>"
+msgstr "<span>Kemajuan</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "<span>How you think it will go</span>"
+msgstr "<span>Menurut Anda bagaimana hal itu akan berjalan</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>In what</span>"
+msgstr "<span>Dalam apa</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>Key results, one per line</span>"
+msgstr "<span>Hasil utama, satu per baris</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Target</span>"
+msgstr "<span>Sasaran</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>What is being measured</span>"
+msgstr "<span>Apa yang diukur</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>What it should say instead</span>"
+msgstr "<span>Apa yang seharusnya dikatakannya</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>What moved this month</span>"
+msgstr "<span>Apa yang pindah bulan ini</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "<span>What you are going to do</span>"
+msgstr "<span>Apa yang akan kamu lakukan</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>What you would be doing</span>"
+msgstr "<span>Apa yang akan Anda lakukan</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>What you would like on the record</span>"
+msgstr "<span>Apa yang Anda inginkan dicatat</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Where it is now</span>"
+msgstr "<span>Di mana sekarang</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Why it matters and what good looks like</span>"
+msgstr "<span>Mengapa itu penting dan seperti apa tampilannya yang bagus</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Why this goal no longer makes sense</span>"
+msgstr "<span>Mengapa tujuan ini tidak lagi masuk akal</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>Why this has to be added now</span>"
+msgstr "<span>Mengapa ini harus ditambahkan sekarang</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Why this has to change</span>"
+msgstr "<span>Mengapa hal ini harus diubah</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>is what the weights add up to. Your manager sets\n                      those — you do not need to.</span>"
+msgstr "<span>adalah jumlah bobot yang ditambahkan. Manajer Anda menetapkannya — Anda tidak perlu melakukannya.</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>of the year</span>"
+msgstr "<span>tahun ini</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<strong>How your year is reviewed</strong>"
+msgstr "<strong>Bagaimana tahun Anda ditinjau</strong>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<strong>What you were asked to change</strong>"
+msgstr "<strong>Apa yang diminta untuk Anda ubah</strong>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<strong>You asked for this to be said:</strong>"
+msgstr "<strong>Anda meminta agar hal ini disampaikan:</strong>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "A sentence or two. This is what your end-of-year conversation is built on."
+msgstr "Satu atau dua kalimat. Dari sinilah percakapan akhir tahun Anda dibangun."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "A short conversation with"
+msgstr "Percakapan singkat dengan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "A year that is finished"
+msgstr "Setahun yang telah selesai"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Add a key result"
+msgstr "Tambahkan hasil utama"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Add it"
+msgstr "Tambahkan"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Added from the template — every word of it is yours to change."
+msgstr "Ditambahkan dari templat — setiap kata di dalamnya dapat Anda ubah."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Added."
+msgstr "Ditambahkan."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Ask for it"
+msgstr "Minta"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Ask to add a goal"
+msgstr "Minta untuk menambahkan tujuan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Ask to change this goal"
+msgstr "Mintalah untuk mengubah tujuan ini"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Ask to drop it"
+msgstr "Minta untuk menjatuhkannya"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Asked. Your manager looks at it first, then the HR team."
+msgstr "Diminta. Manajer Anda yang melihatnya terlebih dahulu, lalu tim HR."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "Back to my goals"
+msgstr "Kembali ke sasaran saya"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Bring the new depot up to speed"
+msgstr "Mempercepat depot baru"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Change this goal"
+msgstr "Ubah tujuan ini"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Changes asked for"
+msgstr "Perubahan diminta"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Delete"
+msgstr "Hapus"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Deleted."
+msgstr "Dihapus."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Every month so far"
+msgstr "Setiap bulan sejauh ini"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "Exactly as it stood on the day it was put away. Nothing on this page changes."
+msgstr "Persis seperti saat ia disingkirkan. Tidak ada yang berubah di halaman ini."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "Grow the north region"
+msgstr "Tumbuhkan wilayah utara"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Mark it finished"
+msgstr "Tandai sudah selesai"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Marked complete."
+msgstr "Ditandai selesai."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "New customers in the north"
+msgstr "Pelanggan baru di utara"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "No goals yet"
+msgstr "Belum ada gol"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Not finished after all"
+msgstr "Lagipula belum selesai"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Nothing written yet"
+msgstr "Belum ada yang tertulis"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Open again."
+msgstr "Buka lagi."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Optional"
+msgstr "Opsional"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Other years"
+msgstr "Tahun-tahun lainnya"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Progress saved."
+msgstr "Kemajuan diselamatkan."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Save"
+msgstr "Simpan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Save it"
+msgstr "Simpan itu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Saved."
+msgstr "Tersimpan."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Saved. Your manager reads this when they write the review up."
+msgstr "Disimpan. Manajer Anda membaca ini saat mereka menulis ulasan."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Say what you would like said"
+msgstr "Katakan apa yang ingin kamu katakan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "See the whole year"
+msgstr "Lihat sepanjang tahun"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Send them to"
+msgstr "Kirimkan ke"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Sent to your manager. You will get an email either way."
+msgstr "Dikirim ke manajer Anda. Anda akan mendapatkan email."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Something somebody else has to unblock. Leave it empty if there is nothing."
+msgstr "Sesuatu yang harus dibuka blokirnya oleh orang lain. Biarkan kosong jika tidak ada apa-apa."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Staff trained\nDeliveries a week"
+msgstr "Staf melatih Pengiriman seminggu"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Start from one of these"
+msgstr "Mulailah dari salah satunya"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "That did not save. Try again, and tell your HR team if it keeps happening."
+msgstr "Itu tidak tersimpan. Coba lagi, dan beri tahu tim HR jika terus terjadi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "That one is not yours. If you think it should be, tell your HR team."
+msgstr "Itu bukan milik Anda. Jika menurut Anda seharusnya milik Anda, beri tahu tim HR."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "That year is still running"
+msgstr "Tahun itu masih berjalan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "There is nowhere to write your goals yet"
+msgstr "Belum ada tempat untuk menuliskan tujuan Anda"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "This year was closed without a score."
+msgstr "Tahun ini ditutup tanpa skor."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Two to four goals is plenty. Write one below — or start from a\n               template if you would rather not face a blank box."
+msgstr "Dua hingga empat gol sudah cukup. Tulis satu di bawah — atau mulai dari templat jika Anda tidak ingin menghadapi kotak kosong."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Use this one"
+msgstr "Gunakan yang ini"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "What changed in the business."
+msgstr "Apa yang berubah dalam bisnis."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "What changed in the business. This is the whole of what your manager and the HR team have to go on."
+msgstr "Apa yang berubah dalam bisnis. Inilah keseluruhan hal yang harus dilakukan oleh manajer Anda dan tim SDM."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "What changed. Dropping a goal does not change what the others are worth — ask your manager if the weights should move too."
+msgstr "Apa yang berubah. Menghilangkan suatu sasaran tidak mengubah nilai sasaran lainnya — tanyakan kepada manajer Anda apakah bobotnya juga harus diubah."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "What changes if this goes well, and how anybody would know."
+msgstr "Apa yang berubah jika ini berjalan dengan baik, dan bagaimana orang bisa mengetahuinya."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "What you are working towards this year, and how far along each one is."
+msgstr "Apa yang sedang Anda upayakan tahun ini, dan sejauh mana kemajuan masing-masing upaya tersebut."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_home_goals
+msgid "What you are working towards this year, how far along each one is, and when they are due"
+msgstr "Apa yang sedang Anda upayakan tahun ini, seberapa jauh pencapaiannya, dan kapan batas waktunya"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Write a goal"
+msgstr "Tulis sebuah tujuan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Write it up"
+msgstr "Tuliskan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Written by the HR team for\n                 somebody doing your job. It is copied onto your page and\n                 every word of it is then yours to change."
+msgstr "Ditulis oleh tim HR untuk seseorang yang melakukan pekerjaan Anda. Itu disalin ke halaman Anda dan setiap kata di dalamnya kemudian menjadi milik Anda untuk diubah."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Written up. Your manager can see it."
+msgstr "Ditulis. Manajer Anda dapat melihatnya."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "You came out at"
+msgstr "Anda keluar pada pukul"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "You do not have an employee record yet, so there is nowhere to write your goals. Tell your HR team."
+msgstr "Anda belum memiliki catatan karyawan, jadi tidak ada tempat untuk menuliskan tujuan Anda. Beritahu tim HR Anda."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "You have no goal sheet open. When the goal year opens you will get an email."
+msgstr "Anda tidak memiliki lembar gawang yang terbuka. Ketika tahun tujuan terbuka, Anda akan mendapatkan email."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Your"
+msgstr "Anda"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Your goals"
+msgstr "Tujuan Anda"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Your goals have been agreed, so they cannot be changed. Ask your manager to send them back if something has to move."
+msgstr "Tujuan Anda sudah disepakati, jadi tidak bisa diubah. Minta manajer Anda untuk mengirim mereka kembali jika ada sesuatu yang harus dipindahkan."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Your manager reads this before they write the review up. It is not a score — how each key result went is their word."
+msgstr "Manajer Anda membaca ini sebelum mereka menulis ulasannya. Ini bukanlah sebuah skor – bagaimana setiap hasil penting akan diraih sesuai dengan apa yang mereka katakan."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Your reviews"
+msgstr "Ulasan Anda"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "about what moved this month. Either of you can write it up."
+msgstr "tentang apa yang pindah bulan ini. Salah satu dari Anda dapat menuliskannya."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "by"
+msgstr "oleh"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "customers a month"
+msgstr "pelanggan sebulan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "due"
+msgstr "jatuh tempo"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "finished"
+msgstr "selesai"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "of"
+msgstr "dari"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "of the way"
+msgstr "dari jalan"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "out of 5"
+msgstr "dari 5"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "scored"
+msgstr "mencetak gol"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "target"
+msgstr "sasaran"

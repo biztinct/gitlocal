@@ -112,8 +112,10 @@ msgid "Status"
 msgstr "Trạng thái"
 
 #. module: pb_probation
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_probation/security/verdict_approval_rules.xml:0
+#: code:addons/pb_probation/models/verdict_approval.py:0
 msgid "Verdict"
 msgstr "Kết luận"
 
@@ -823,3 +825,1650 @@ msgid ""
 "While a probation review is open, HR (or else the manager) gets a to-do %(far)s days and again %(near)s days before the probation period ends."
 msgstr ""
 "Trong khi buổi đánh giá thử việc đang mở, nhân sự (nếu không có thì quản lý) nhận được một việc cần làm %(far)s ngày và một lần nữa %(near)s ngày trước khi thời gian thử việc kết thúc."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid " (it was %s)"
+msgstr " (đó là %s)"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid " (round %s)"
+msgstr " (vòng %s)"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%(count)s asked, with links that close on %(when)s."
+msgstr "%(count)s đã hỏi, với các liên kết đóng trên %(when)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%(count)s of %(total)s colleagues answered."
+msgstr "%(count)s của đồng nghiệp %(total)s đã trả lời."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "%(count)s peers invited. Feedback due %(date)s (working-day calendar)."
+msgstr "%(count)s được mời ngang hàng. Phải phản hồi %(date)s (lịch ngày làm việc)."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "%(done)s of %(total)s answered"
+msgstr "Đã trả lời %(done)s trong số %(total)s câu"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "%(reviews)s opened, %(reminders)s sent, %(done)s put together."
+msgstr "%(reviews)s đã mở, %(reminders)s đã gửi, %(done)s đã kết hợp lại."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%(who)s cannot be confirmed yet — %(count)s course items are still to finish: %(items)s. Tick them off on their training record and the confirmation goes through."
+msgstr "Chưa thể xác nhận %(who)s - Các mục khóa học %(count)s vẫn chưa hoàn thành: %(items)s. Hãy đánh dấu vào hồ sơ đào tạo của họ và quá trình xác nhận sẽ được thực hiện."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%(who)s cannot be confirmed yet — one course item is still to finish: %(item)s. Tick it off on their training record and the confirmation goes through."
+msgstr "%(who)s chưa thể được xác nhận - một mục khóa học vẫn chưa hoàn thành: %(item)s. Hãy đánh dấu vào hồ sơ đào tạo của họ và quá trình xác nhận sẽ được thực hiện."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%(who)s has been asked to name %(min)s to %(max)s colleagues."
+msgstr "%(who)s đã được yêu cầu đặt tên %(min)s cho các đồng nghiệp %(max)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%(who)s stays in their probation period until %(when)s."
+msgstr "%(who)s vẫn trong thời gian thử việc cho đến %(when)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%(who)s — %(kind)s review%(round)s"
+msgstr "%(who)s — %(kind)s đánh giá%(round)s"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_automation.py:0
+msgid "%(who)s's probation period ends on %(when)s and the review is at \"%(state)s\"."
+msgstr "Thời gian thử việc của %(who)s kết thúc vào %(when)s và quá trình đánh giá diễn ra ở mức \"%(state)s\"."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "%s chosen — ready to send."
+msgstr "Đã chọn %s — sẵn sàng gửi."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "%s days ago"
+msgstr "%s ngày trước"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%s is confirmed — their probation period ends here."
+msgstr "%s đã được xác nhận - thời gian thử việc của họ kết thúc tại đây."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "%s is not confirmed."
+msgstr "%s chưa được xác nhận."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "%s more colleagues and you can send the questions."
+msgstr "%s có thêm đồng nghiệp và bạn có thể gửi câu hỏi."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_automation.py:0
+msgid "%s still to answer, and the window closes today — they have been reminded."
+msgstr "%s vẫn trả lời và hôm nay cửa sổ sẽ đóng - họ đã được nhắc nhở."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+msgid "%s to finish before their probation period can be passed."
+msgstr "%s phải hoàn thành trước khi hết thời gian thử việc."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid ", average %s out of 5"
+msgstr ", trung bình %s trên 5"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "1 course item outstanding"
+msgstr "1 môn học nổi bật"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "1 · Below expectations"
+msgstr "1 · Dưới mức mong đợi"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "2 · Slightly below expectations"
+msgstr "2 · Hơi dưới mức mong đợi"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "3 · Slightly above expectations"
+msgstr "3 · Trên mức mong đợi một chút"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "4 · Above expectations"
+msgstr "4 · Trên cả mong đợi"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "A letter goes to them setting out what to work on."
+msgstr "Một lá thư được gửi đến họ để nêu rõ những việc cần làm."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "A second review is scheduled, so this does not have to be remembered."
+msgstr "Lần xem xét thứ hai đã được lên lịch nên không cần phải ghi nhớ điều này."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Add a one-month improvement plan before proposing an extension."
+msgstr "Thêm kế hoạch cải tiến một tháng trước khi đề xuất gia hạn."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Add the leadership rating for this role."
+msgstr "Thêm xếp hạng lãnh đạo cho vai trò này."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Adds one more day, once"
+msgstr "Thêm một ngày nữa, một lần"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "All reviews"
+msgstr "Tất cả đợt xét lương"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "An exit is only started from a probation period that was not passed."
+msgstr "Việc xuất cảnh chỉ được bắt đầu từ thời gian thử việc chưa vượt qua."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Another day"
+msgstr "Một ngày khác"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Another run at it, with the areas above written down."
+msgstr "Một cuộc chạy khác ở đó, với các lĩnh vực trên được viết ra."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Answers by"
+msgstr "Câu trả lời của"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Anything worth writing down. It goes on their\n             check-in, where somebody looking at this in six months would find\n             it."
+msgstr "Bất cứ điều gì đáng để viết ra. Nó tiếp tục được kiểm tra, nơi ai đó nhìn vào cái này trong sáu tháng sẽ tìm thấy nó."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Approve recommendation"
+msgstr "Phê duyệt đề xuất"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Areas to improve:"
+msgstr "Các lĩnh vực cần cải thiện:"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Back"
+msgstr "Quay lại"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Both of these go into the letter they are sent,\n               so write them as you would say them out loud to the person."
+msgstr "Cả hai điều này đều đi vào lá thư được gửi, vì vậy hãy viết chúng như thể bạn sẽ nói to với người đó."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Changes requested: %s"
+msgstr "Những thay đổi được yêu cầu: %s"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Choose Approve or Request changes."
+msgstr "Chọn Phê duyệt hoặc Yêu cầu thay đổi."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Choose Confirm, Extend or Not passed."
+msgstr "Chọn Xác nhận, Gia hạn hoặc Không vượt qua."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Choose active colleagues in the employee’s company, excluding the employee."
+msgstr "Chọn những đồng nghiệp tích cực trong công ty của nhân viên, ngoại trừ nhân viên đó."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Choose at least %(min)s colleagues — you have chosen %(now)s. Three answers are what stop one bad week deciding somebody's job."
+msgstr "Chọn ít nhất đồng nghiệp %(min)s — bạn đã chọn %(now)s. Ba câu trả lời có thể ngăn chặn một tuần tồi tệ quyết định công việc của ai đó."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Choose between %(low)s and %(high)s colleagues."
+msgstr "Chọn giữa các đồng nghiệp %(low)s và %(high)s."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Choose colleagues who have actually worked\n             with them. Each one gets a private link and a few days to answer —\n             they do not need to sign in, and their comments are not shown with\n             their name on."
+msgstr "Chọn những đồng nghiệp đã thực sự làm việc với họ. Mỗi người sẽ nhận được một liên kết riêng và có vài ngày để trả lời - họ không cần đăng nhập và nhận xét của họ không được hiển thị kèm theo tên của họ."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Choose no more than %(max)s colleagues — you have chosen %(now)s. Past five, people assume somebody else will answer and nobody does."
+msgstr "Chọn không quá %(max)s đồng nghiệp - bạn đã chọn %(now)s. Quá năm giờ, mọi người cho rằng sẽ có người khác trả lời nhưng không ai trả lời cả."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Choose one of the listed answers for: %s"
+msgstr "Chọn một trong các câu trả lời được liệt kê cho: %s"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Choose one of the three decisions."
+msgstr "Chọn một trong ba quyết định."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Choose rating"
+msgstr "Chọn xếp hạng"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "Colleagues answer by"
+msgstr "Đồng nghiệp trả lời bằng"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Complete the four manager ratings using the expectations scale."
+msgstr "Hoàn thành bốn xếp hạng của người quản lý bằng thang đo kỳ vọng."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Configure the CEO reviewer on the country probation policy."
+msgstr "Định cấu hình người đánh giá CEO về chính sách thử việc của quốc gia."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "Confirmed. The letter is prepared, filed and on its way to them."
+msgstr "Đã xác nhận. Bức thư đã được chuẩn bị, nộp và đang trên đường đến tay họ."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/training.py:0
+msgid "Course"
+msgstr "Khóa học"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "Course finished"
+msgstr "Khóa học đã kết thúc"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Courses"
+msgstr "Khóa học"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "DECISION JOURNEY"
+msgstr "HÀNH TRÌNH QUYẾT ĐỊNH"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Decide"
+msgstr "Quyết định"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Deciding about"
+msgstr "Quyết định về"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Decision: %(what)s."
+msgstr "Quyết định: %(what)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+#: code:addons/pb_probation/models/training.py:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Employment status and the outcome letter change only after all required reviews."
+msgstr "Tình trạng việc làm và thư kết quả chỉ thay đổi sau khi tất cả các đánh giá được yêu cầu."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Every peer needs an email address to receive their private feedback link."
+msgstr "Mỗi đồng nghiệp cần một địa chỉ email để nhận liên kết phản hồi riêng tư của họ."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "Everybody has until %s. This can only be done once."
+msgstr "Mọi người đều có tới %s. Điều này chỉ có thể được thực hiện một lần."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Everybody still inside their probation period, and\n                 everything that has to happen before somebody decides."
+msgstr "Mọi người vẫn đang trong thời gian thử việc và mọi thứ phải xảy ra trước khi ai đó quyết định."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Explain what needs to change."
+msgstr "Giải thích những gì cần thay đổi."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "Extended. The new date is on their record and a second review is scheduled."
+msgstr "Mở rộng. Ngày mới được ghi vào hồ sơ của họ và buổi xem xét thứ hai đã được lên lịch."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "First"
+msgstr "Ngày đầu"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "From the check-ins"
+msgstr "Từ lúc đăng ký"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "From their first day to the decision"
+msgstr "Từ ngày đầu tiên đến quyết định"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "HR review complete. Awaiting CEO review."
+msgstr "Đánh giá nhân sự hoàn tất. Đang chờ CEO xem xét."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "How they were rated"
+msgstr "Họ được đánh giá như thế nào"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "If anything is unclear, ask your manager or your HR contact — that is\n          what the conversation is for, and it is better had early."
+msgstr "Nếu có điều gì chưa rõ ràng, hãy hỏi người quản lý hoặc người liên hệ nhân sự của bạn - đó chính là mục đích của cuộc trò chuyện và tốt hơn hết là bạn nên làm sớm."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "If the probation period is extended, by how long?"
+msgstr "Nếu thời gian thử việc được kéo dài thì bao lâu?"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Improvement plan:"
+msgstr "Kế hoạch cải tiến:"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/training.py:0
+msgid "Item"
+msgstr "Tài sản"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Leadership"
+msgstr "Lãnh đạo"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Leadership / regional role — additional CEO review"
+msgstr "Vai trò lãnh đạo/khu vực - đánh giá bổ sung của CEO"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Leadership and regional roles also require the configured CEO reviewer."
+msgstr "Vai trò lãnh đạo và khu vực cũng yêu cầu người đánh giá CEO được định cấu hình."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Loading the probation periods"
+msgstr "Đang tải thời gian thử việc"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Loading the probation periods…"
+msgstr "Đang tải thời gian thử việc…"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Look at the policies"
+msgstr "Nhìn vào các chính sách"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Looking…"
+msgstr "Đang tìm…"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Manager recommendation submitted for HR lead review. No outcome has been communicated."
+msgstr "Đề xuất của người quản lý được gửi để trưởng phòng nhân sự xem xét. Không có kết quả nào được thông báo."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Manager recommendation → HR lead → CEO where required"
+msgstr "Đề xuất của người quản lý → Trưởng phòng nhân sự → Giám đốc điều hành nếu cần"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Mark it done"
+msgstr "Đánh dấu là xong"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "NOTHING about their leaving is started automatically — somebody has to press \"Start their exit\" afterwards."
+msgstr "KHÔNG CÓ GÌ về việc họ rời đi được bắt đầu tự động - sau đó ai đó phải nhấn \"Bắt đầu thoát\"."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "New evaluations must start with the manager assessment."
+msgstr "Đánh giá mới phải bắt đầu từ đánh giá của người quản lý."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Next"
+msgstr "Tiếp"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "No course needed"
+msgstr "Không cần khóa học"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+msgid "No probation policy covers this person yet, so no probation end date was filled in. Add one and the next joiner is handled automatically."
+msgstr "Chưa có chính sách thử việc nào áp dụng cho người này nên không có ngày kết thúc thử việc nào được điền. Thêm một ngày và nhân viên mới tiếp theo sẽ được xử lý tự động."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Nobody can be asked about themselves."
+msgstr "Không ai có thể được hỏi về bản thân họ."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Nobody gave a rating, so there is no average to show. The comments below are what there is to go on."
+msgstr "Không ai đưa ra đánh giá nên không có mức trung bình để hiển thị. Các ý kiến ​​​​dưới đây là những gì cần tiếp tục."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Nobody has been asked about this person yet. Ask their colleagues first, or the decision rests on one opinion."
+msgstr "Chưa có ai được hỏi về người này. Hãy hỏi đồng nghiệp của họ trước, nếu không quyết định sẽ dựa trên một ý kiến."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Nobody in this company matches that. Try part of a name."
+msgstr "Không ai trong công ty này phù hợp với điều đó. Hãy thử một phần của tên."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Nobody is in a probation period"
+msgstr "Không ai đang trong thời gian thử việc"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "Noted. The decision is next."
+msgstr "Đã lưu ý. Quyết định là tiếp theo."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Nothing"
+msgstr "không có gì"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Nothing has been put together yet for this person."
+msgstr "Chưa có gì được sắp xếp lại cho người này."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Nothing was written down in the 30, 60 or 90 day conversations."
+msgstr "Không có gì được viết ra trong các cuộc trò chuyện kéo dài 30, 60 hoặc 90 ngày."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+msgid "One course item"
+msgstr "Một mục khóa học"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "One more colleague and you can send the questions."
+msgstr "Thêm một đồng nghiệp nữa và bạn có thể gửi câu hỏi."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "One-month improvement plan · required for an extension"
+msgstr "Kế hoạch cải tiến một tháng · cần thiết để gia hạn"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_automation.py:0
+msgid "Only the HR team can run the probation steps by hand."
+msgstr "Chỉ có đội ngũ nhân sự mới có thể thực hiện các bước thử việc bằng tay."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Only the HR team, this person's manager or their HR partner can move a probation review on."
+msgstr "Chỉ nhóm nhân sự, người quản lý của người này hoặc đối tác nhân sự của họ mới có thể tiếp tục đánh giá thử việc."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Open the review"
+msgstr "Mở đánh giá"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Open the reviews that are due, send today's reminders and put together any answer window that has closed"
+msgstr "Mở các bài đánh giá đến hạn, gửi lời nhắc hôm nay và tập hợp bất kỳ cửa sổ trả lời nào đã đóng lại"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Open their probation period"
+msgstr "Mở thời gian thử việc của họ"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Open their probation period and mark them done, or choose one of\n                   the other two decisions."
+msgstr "Mở thời gian thử việc của họ và đánh dấu họ đã hoàn thành hoặc chọn một trong hai quyết định còn lại."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Opened because the probation period was not passed."
+msgstr "Bị mở vì chưa vượt qua thời gian thử việc."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Outcome approved and recorded."
+msgstr "Kết quả được phê duyệt và ghi lại."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Overall:"
+msgstr "Nhìn chung:"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Peer limits must be between 1 and 10, with minimum no greater than maximum."
+msgstr "Giới hạn ngang hàng phải nằm trong khoảng từ 1 đến 10, với mức tối thiểu không lớn hơn mức tối đa."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Pick the person this review is about first."
+msgstr "Chọn người mà bài đánh giá này đề cập đầu tiên."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Picks things up fast, and asks when they are stuck…"
+msgstr "Thu thập mọi thứ nhanh chóng và hỏi khi chúng bị mắc kẹt…"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Please answer: %s"
+msgstr "Xin vui lòng trả lời: %s"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Policies"
+msgstr "Chính sách"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_automation.py:0
+msgid "Probation period ends in %(days)s days: %(who)s"
+msgstr "Thời gian thử việc kết thúc vào ngày %(days)s: %(who)s"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Probation period extended"
+msgstr "Thời gian thử việc kéo dài"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Probation period extended to %s."
+msgstr "Thời gian thử việc kéo dài đến %s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Probation period not passed — decided on %s."
+msgstr "Chưa hết thời gian thử việc — đã được quyết định vào %s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Probation period passed — confirmed on %s."
+msgstr "Thời gian thử việc đã qua - được xác nhận trên %s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_policy.py:0
+msgid "Probation policy"
+msgstr "Chính sách thử việc"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Probation review"
+msgstr "Xem xét thử việc"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Put the answers together"
+msgstr "Đặt các câu trả lời lại với nhau"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "Put together. Their manager has been sent the report."
+msgstr "Đặt lại với nhau. Người quản lý của họ đã được gửi báo cáo."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Raised at a check-in"
+msgstr "Tăng lên khi nhận phòng"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Raised for attention"
+msgstr "Tăng lên để được chú ý"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Rate against role expectations. These ratings are separate from peer agreement scores."
+msgstr "Đánh giá so với mong đợi của vai trò. Những xếp hạng này tách biệt với điểm thỏa thuận ngang hàng."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Read the board again"
+msgstr "Tải lại bảng"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Read what they said"
+msgstr "Đọc những gì họ nói"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Reading the answers…"
+msgstr "Đang đọc các câu trả lời…"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Recommend confirmation after the required reviews."
+msgstr "Đề nghị xác nhận sau khi đánh giá cần thiết."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Recommend non-confirmation for HR review."
+msgstr "Đề nghị không xác nhận để xem xét nhân sự."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Recommendation:"
+msgstr "Khuyến nghị:"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Record strengths and areas for improvement."
+msgstr "Ghi lại điểm mạnh và lĩnh vực cần cải thiện."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Record the manager 1:1 before submitting the recommendation."
+msgstr "Ghi lại người quản lý 1:1 trước khi gửi đề xuất."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "Recorded. Nothing about their leaving has been started — that is a separate button."
+msgstr "Đã ghi lại. Không có gì về việc rời đi của họ được bắt đầu - đó là một nút riêng biệt."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Reopen"
+msgstr "Mở lại"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Request changes"
+msgstr "Yêu cầu thay đổi"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Request changes before editing a submitted evaluation."
+msgstr "Yêu cầu thay đổi trước khi chỉnh sửa đánh giá đã gửi."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Required"
+msgstr "Bắt buộc"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Required reviews completed. The approved outcome has been recorded."
+msgstr "Đánh giá cần thiết đã hoàn thành. Kết quả được phê duyệt đã được ghi lại."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Returned to the manager. Resolve the feedback and submit again."
+msgstr "Trả lại cho người quản lý. Giải quyết phản hồi và gửi lại."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Review notes / objections"
+msgstr "Xem lại ghi chú/phản đối"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "Review opened"
+msgstr "Đã mở đánh giá"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Review opened. The probation period ends on %(when)s."
+msgstr "Đã mở đánh giá. Thời gian thử việc kết thúc vào ngày %(when)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Review probation recommendation"
+msgstr "Xem xét đề nghị thử việc"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Review recommendation"
+msgstr "Xem xét đề xuất"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "Review under way"
+msgstr "Đang tiến hành xem xét"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Reviews are not opening by themselves yet"
+msgstr "Đánh giá chưa tự mở"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Round"
+msgstr "Đợt"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Save it"
+msgstr "Lưu nó"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Search everybody in the company…"
+msgstr "Tìm kiếm mọi người trong công ty…"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Sent for CEO review."
+msgstr "Đã gửi để CEO xem xét."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "Sent. Everybody has a private link that closes on %s."
+msgstr "Đã gửi. Mọi người đều có một liên kết riêng đóng trên %s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Some feedback requests could not be prepared. Check peer contact details and retry."
+msgstr "Một số yêu cầu phản hồi không thể được chuẩn bị. Kiểm tra chi tiết liên hệ ngang hàng và thử lại."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Specific outcomes, support, owner and review dates"
+msgstr "Kết quả cụ thể, hỗ trợ, chủ sở hữu và ngày đánh giá"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Specific, and something they can actually do…"
+msgstr "Cụ thể và điều gì đó họ thực sự có thể làm…"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Start the review"
+msgstr "Bắt đầu đợt xét lương"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Start their exit"
+msgstr "Bắt đầu lối ra của họ"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Strengths:"
+msgstr "Điểm mạnh:"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Submit recommendation"
+msgstr "Gửi đề xuất"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Submitted to HR. The outcome will be recorded after the required reviews."
+msgstr "Đã gửi cho nhân sự. Kết quả sẽ được ghi nhận sau khi xem xét yêu cầu."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Submitting sends the recommendation for review. The outcome and letter are recorded only after the required approvals."
+msgstr "Việc gửi sẽ gửi đề xuất để xem xét. Kết quả và thư chỉ được ghi lại sau khi được phê duyệt theo yêu cầu."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "That did not work. Try again in a moment."
+msgstr "Thao tác chưa thành công. Vui lòng thử lại sau giây lát."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "That letter could not be found."
+msgstr "Bức thư đó không thể được tìm thấy."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "That person could not be found."
+msgstr "Không tìm thấy người này."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "That review could not be found."
+msgstr "Đánh giá đó không thể được tìm thấy."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "That training item could not be found."
+msgstr "Không thể tìm thấy mục đào tạo đó."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "The HR lead must review this recommendation."
+msgstr "Trưởng phòng nhân sự phải xem xét đề xuất này."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "The HR team manages probation periods"
+msgstr "Đội ngũ nhân sự quản lý thời gian thử việc"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "The answer window has closed"
+msgstr "Cửa sổ trả lời đã đóng"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The answer window now closes on %(when)s. %(who)s still to answer."
+msgstr "Cửa sổ trả lời hiện đóng trên %(when)s. %(who)s vẫn trả lời."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The answers are in and the report is ready — %(count)s answered%(avg)s."
+msgstr "Đã có câu trả lời và báo cáo đã sẵn sàng - %(count)s đã trả lời%(avg)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The colleagues for this review have already been asked."
+msgstr "Các đồng nghiệp cho việc đánh giá này đã được yêu cầu."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The confirmation letter is prepared, filed with their documents and emailed to them."
+msgstr "Thư xác nhận được chuẩn bị, nộp cùng với tài liệu của họ và gửi qua email cho họ."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The conversation has happened. The decision is next."
+msgstr "Cuộc trò chuyện đã diễn ra. Quyết định là tiếp theo."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The leaving checklist is open — %s."
+msgstr "Danh sách kiểm tra rời đi đang mở - %s."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "The leaving checklist is open."
+msgstr "Danh sách kiểm tra rời đi đang mở."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "The letter"
+msgstr "Thư"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The letter is prepared and the HR team is told."
+msgstr "Bức thư được chuẩn bị và đội ngũ nhân sự được thông báo."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The manager"
+msgstr "Quản lý"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "The peer feedback window has already started."
+msgstr "Cửa sổ phản hồi ngang hàng đã bắt đầu."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "The probation period now ends on %(new)s%(was)s."
+msgstr "Thời gian thử việc hiện đã kết thúc vào %(new)s%(was)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+msgid "The probation period runs for %(count)s from %(start)s under %(policy)s, so it ends on %(end)s."
+msgstr "Thời gian thử việc diễn ra đối với %(count)s từ %(start)s thuộc %(policy)s, vì vậy nó sẽ kết thúc vào %(end)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "The probation period was extended by %(count)s at the review on %(when)s, and now ends on %(end)s."
+msgstr "Thời gian thử việc đã được kéo dài bởi %(count)s khi đánh giá trên %(when)s và hiện kết thúc vào %(end)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+msgid "The probation review is open and the manager has been asked for colleagues."
+msgstr "Việc xem xét thử việc được mở và người quản lý đã được yêu cầu đồng nghiệp."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "The review is open and their manager has been asked for colleagues."
+msgstr "Quá trình xem xét đang diễn ra và người quản lý của họ đã được yêu cầu mời đồng nghiệp."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "The working calendar has no available days. Ask HR to check it."
+msgstr "Lịch làm việc không có sẵn ngày. Hãy yêu cầu HR kiểm tra."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Their check-ins"
+msgstr "Đăng ký của họ"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Their course"
+msgstr "Khóa học của họ"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Their course is not finished. These have to be ticked off\n                   first:"
+msgstr "Khóa học của họ chưa kết thúc. Những điều này phải được đánh dấu trước:"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Their performance rating was set to %s out of 5 from the average of what colleagues said."
+msgstr "Xếp hạng hiệu suất của họ được đặt thành %s trên 5 so với mức trung bình mà các đồng nghiệp đã nói."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+msgid "Their probation period ends on %s."
+msgstr "Thời gian thử việc của họ kết thúc vào %s."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Their record"
+msgstr "Hồ sơ của họ"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Their record shows \"Passed\" from today."
+msgstr "Kỷ lục của họ cho thấy \"Đã qua\" kể từ hôm nay."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "There is no answer window running on this review."
+msgstr "Không có cửa sổ trả lời nào đang chạy trong bài đánh giá này."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "There is no recommendation awaiting review."
+msgstr "Không có khuyến nghị đang chờ xem xét."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "They cannot be confirmed yet"
+msgstr "Họ chưa thể được xác nhận"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "This evaluation is already submitted or completed."
+msgstr "Đánh giá này đã được gửi hoặc hoàn thành."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "This is looked after by the HR team."
+msgstr "Việc này do đội ngũ nhân sự đảm trách."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "This is where everybody still inside their probation period is\n             tracked — when it ends, which colleagues have been asked about\n             them, what those colleagues said, and what was decided. Ask your\n             HR administrator to add you to the lifecycle team and this screen\n             fills in."
+msgstr "Đây là nơi mọi người vẫn còn trong thời gian thử việc được theo dõi - khi thời gian thử việc kết thúc, những đồng nghiệp nào được hỏi về họ, những đồng nghiệp đó đã nói gì và những gì đã được quyết định. Hãy yêu cầu quản trị viên nhân sự thêm bạn vào nhóm vòng đời và màn hình này sẽ hiển thị."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "This person"
+msgstr "Người này"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "This policy allows up to %s colleagues."
+msgstr "Chính sách này cho phép tối đa %s đồng nghiệp."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "This probation evaluation applies to full-time employees only."
+msgstr "Đánh giá thử việc này chỉ áp dụng cho nhân viên toàn thời gian."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "This review has moved past choosing colleagues."
+msgstr "Đánh giá này đã vượt qua việc lựa chọn đồng nghiệp."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "This review is already closed."
+msgstr "Đánh giá này đã bị đóng."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "This review is not waiting on the conversation."
+msgstr "Đánh giá này không chờ đợi trong cuộc trò chuyện."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "This review was already decided on %(when)s."
+msgstr "Đánh giá này đã được quyết định trên %(when)s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "This step is assigned to %s."
+msgstr "Bước này được gán cho %s."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "This window has already been stretched once. The probation period ends on %(when)s, so the decision cannot wait much longer — put it together with what you have."
+msgstr "Cửa sổ này đã được kéo dài một lần. Thời gian thử việc kết thúc vào %(when)s, vì vậy quyết định không thể đợi lâu hơn nữa - hãy kết hợp nó với những gì bạn có."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "Unattributed on purpose — colleagues who know their comments carry their name write comments that say nothing."
+msgstr "Không có chủ đích - những đồng nghiệp biết nhận xét của họ mang tên họ sẽ viết nhận xét không nói gì."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Use the review actions to change approval status."
+msgstr "Sử dụng các hành động xem xét để thay đổi trạng thái phê duyệt."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "We have talked"
+msgstr "Chúng tôi đã nói chuyện"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "What pressing the button does"
+msgstr "Nhấn nút làm gì"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "What they are good at"
+msgstr "Họ giỏi việc gì"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "What they said"
+msgstr "Họ đã nói gì"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "What to work on"
+msgstr "Làm việc gì"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "What you talked about, and what you agreed…"
+msgstr "Những gì bạn đã nói và những gì bạn đã đồng ý…"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "When somebody's joining checklist opens, Payobook works out the\n               end of their probation period from the policy for the country they\n               work in and they appear here. Three weeks before that date the\n               review starts by itself: their manager is asked for the policy’s nominated\n               colleagues, each colleague gets a private link, and the answers\n               come back with the 30, 60 and 90 day notes beside them."
+msgstr "Khi danh sách kiểm tra tham gia của ai đó mở ra, Payobook tính toán khi kết thúc thời gian thử việc theo chính sách của quốc gia nơi họ làm việc và họ xuất hiện tại đây. Ba tuần trước ngày đó, quá trình đánh giá sẽ tự bắt đầu: người quản lý của họ được hỏi về các đồng nghiệp được đề cử của chính sách, mỗi đồng nghiệp nhận được một liên kết riêng và câu trả lời sẽ quay lại với các ghi chú 30, 60 và 90 ngày bên cạnh họ."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Where it is"
+msgstr "Tình trạng"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Who should we ask about"
+msgstr "Chúng ta nên hỏi về ai"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Working out what this will do…"
+msgstr "Tìm hiểu xem điều này sẽ làm gì…"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Write it down"
+msgstr "Ghi lại"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "You can look at who is in their probation period, but running a review is for the HR team. Ask them to make the change."
+msgstr "Bạn có thể xem ai đang trong thời gian thử việc, nhưng việc đánh giá là việc của nhóm nhân sự. Yêu cầu họ thực hiện thay đổi."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/review_journey.py:0
+msgid "Your assessment and proposed outcome go to the HR lead for review."
+msgstr "Đánh giá của bạn và kết quả đề xuất sẽ được chuyển đến trưởng phòng nhân sự để xem xét."
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Your conversation with"
+msgstr "Cuộc trò chuyện của bạn với"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "Your manager assessment"
+msgstr "Đánh giá của người quản lý của bạn"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "Your probation period"
+msgstr "Thời gian thử việc của bạn"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "a date nobody has set"
+msgstr "một ngày chưa ai định trước"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "an earlier date"
+msgstr "một ngày sớm hơn"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "chosen"
+msgstr "đã chọn"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "colleague"
+msgstr "đồng nghiệp"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_automation.py:0
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "colleague is"
+msgstr "đồng nghiệp là"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "colleagues"
+msgstr "đồng nghiệp"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_automation.py:0
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "colleagues are"
+msgstr "đồng nghiệp là"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+msgid "course items"
+msgstr "các mục khóa học"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "course items outstanding"
+msgstr "các mục khóa học nổi bật"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "days ago"
+msgstr "ngày trước"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ended"
+msgstr "đã kết thúc"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "ended yesterday"
+msgstr "đã kết thúc ngày hôm qua"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends in"
+msgstr "kết thúc bằng"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends today"
+msgstr "kết thúc hôm nay"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends tomorrow"
+msgstr "kết thúc vào ngày mai"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "flagged"
+msgstr "bị gắn cờ"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "flagged, with no note"
+msgstr "được gắn cờ, không có ghi chú"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+msgid "in %s days"
+msgstr "sau %s ngày nữa"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "m here"
+msgstr "tôi ở đây"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "month"
+msgstr "tháng"
+
+#. module: pb_probation
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+#: code:addons/pb_probation/models/probation_review.py:0
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "months"
+msgstr "tháng"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "no date set"
+msgstr "không có ngày ấn định"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "optional"
+msgstr "không bắt buộc"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "out of 5"
+msgstr "trên 5"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "reminder"
+msgstr "nhắc nhở"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "reminders"
+msgstr "lời nhắc nhở"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "report"
+msgstr "báo cáo"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "reports"
+msgstr "báo cáo"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "review"
+msgstr "đánh giá"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/js/probation_board.js:0
+msgid "reviews"
+msgstr "đánh giá"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "same team"
+msgstr "cùng một đội"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "step"
+msgstr "bước"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "steps"
+msgstr "bước"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "the date on the record"
+msgstr "ngày ghi trên hồ sơ"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/journey_case_ext.py:0
+msgid "the policy"
+msgstr "chính sách"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/probation_review.py:0
+msgid "this person"
+msgstr "người này"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "y here"
+msgstr "và ở đây"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "— after an extension"
+msgstr "- sau khi gia hạn"

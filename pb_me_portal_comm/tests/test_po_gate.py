@@ -90,3 +90,21 @@ class TestT3bPoGate(TransactionCase):
                             if re.search(r'[A-Za-z]', t)]
             self.assertEqual(missing, [], '%s: page words with no Vietnamese line '
                                           '(for that very view)' % module)
+
+
+@tagged('post_install', '-at_install')
+class TestWallLanguages(TransactionCase):
+
+    def test_wall_browser_dictionary(self):
+        from odoo.tools.translate import code_translations
+
+        self.assertIn('pb_me_portal_comm',
+                      self.env['ir.http']._get_translation_frontend_modules_name())
+        for language, heading in [('vi_VN', 'Bảng tin'), ('id_ID', 'Dinding')]:
+            bundle = code_translations.get_web_translations('pb_me_portal_comm', language)
+            messages = {row['id']: row['string'] for row in bundle['messages']}
+            self.assertEqual(messages['The wall'], heading)
+            for key in ('Write a post', 'Give appreciation', 'My calendar',
+                        'No posts here yet', 'Reply to %s', '%s replies'):
+                self.assertNotEqual(messages[key], key)
+                self.assertEqual(messages[key].count('%s'), key.count('%s'))

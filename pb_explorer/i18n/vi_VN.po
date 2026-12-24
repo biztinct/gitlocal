@@ -576,8 +576,10 @@ msgid "Explain"
 msgstr "Giải thích"
 
 #. module: pb_explorer
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_explorer/static/src/xml/explorer.xml:0
+#: code:addons/pb_explorer/models/pb_explorer.py:0
 msgid "Explorer"
 msgstr "Khám phá dữ liệu"
 
@@ -816,8 +818,10 @@ msgid "Main runs only"
 msgstr "Chỉ các kỳ lương chính"
 
 #. module: pb_explorer
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_explorer/static/src/xml/explorer.xml:0
+#: code:addons/pb_explorer/models/pb_explorer.py:0
 msgid "Measure"
 msgstr "Chỉ tiêu"
 
@@ -843,7 +847,9 @@ msgid "Movement analysis"
 msgstr "Phân tích chuyển động"
 
 #. module: pb_explorer
+#. odoo-javascript
 #: model:ir.model.fields,field_description:pb_explorer.field_pb_fact_run__name
+#: code:addons/pb_explorer/static/src/xml/explorer.xml:0
 msgid "Name"
 msgstr "Tên"
 
@@ -959,8 +965,10 @@ msgstr ""
 "                các phương án có bộ phận với quy mô khác nhau."
 
 #. module: pb_explorer
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_explorer/static/src/xml/explorer.xml:0
+#: code:addons/pb_explorer/models/pb_explorer.py:0
 msgid "Over"
 msgstr "Chia theo thời gian"
 
@@ -2803,3 +2811,9 @@ msgstr "“%(measure)s” không thể chia hoặc lọc theo “%(dim)s”. Tr�
 #: code:addons/pb_explorer/models/pb_explorer_view.py:0
 msgid "This view was split or filtered by “%s”, which was removed, so it opened without it."
 msgstr "Bản xem này được chia hoặc lọc theo “%s”, trường này đã bị xoá, nên đã mở mà không có nó."
+
+#. module: pb_explorer
+#. odoo-javascript
+#: code:addons/pb_explorer/static/src/js/explorer.js:0
+msgid "Save this view first"
+msgstr "Hãy lưu dạng xem này trước"

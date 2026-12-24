@@ -912,12 +912,14 @@ msgid "Find a standard field"
 msgstr ""
 
 #. module: pb_form_studio
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_form_studio/static/src/js/settings_card.js:0
 #: code:addons/pb_form_studio/static/src/xml/field_library.xml:0
 #: code:addons/pb_form_studio/static/src/xml/studio_overlay.xml:0
 #: model:ir.actions.client,name:pb_form_studio.action_pb_form_library
 #: model:ir.model,name:pb_form_studio.model_pb_form_studio
+#: code:addons/pb_form_studio/models/form_standard.py:0
 msgid "Form builder"
 msgstr ""
 

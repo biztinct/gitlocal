@@ -603,6 +603,7 @@ msgstr "Duyệt cấp hai"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
 msgid "Send for approval"
 msgstr "Gửi duyệt"
 
@@ -1965,12 +1966,14 @@ msgstr "Giờ chấm công này đã quá 24 giờ. Hãy nhờ quản lý sửa 
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/offline_clock.py:0
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "You are already clocked in."
 msgstr "Bạn đã chấm công vào rồi."
 
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/offline_clock.py:0
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "You are already clocked out."
 msgstr "Bạn đã chấm công ra rồi."
 
@@ -2045,3 +2048,39 @@ msgstr "Công việc của tôi: chưa có hồ sơ nhân viên"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_work_error
 msgid "My Work error"
 msgstr "Lỗi công việc của tôi"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "<span>Date</span>"
+msgstr "<span>Ngày</span>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
+msgid "<span>If it keeps happening, ask your manager for a fix on your timesheet.</span>"
+msgstr "<span>Nếu vẫn gặp lỗi, hãy nhờ quản lý sửa bảng chấm công.</span>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "<span>Planned hours</span>"
+msgstr "<span>Số giờ dự kiến</span>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "<span>Type of overtime</span>\n                <select name=\"kind\"><option value=\"weekday\">Weekday</option><option value=\"weekend\">Weekend</option><option value=\"holiday\">Public holiday</option><option value=\"night\">Night</option></select>"
+msgstr "<span>Loại tăng ca</span>\n                <select name=\"kind\"><option value=\"weekday\">Ngày trong tuần</option><option value=\"weekend\">Cuối tuần</option><option value=\"holiday\">Ngày lễ</option><option value=\"night\">Ban đêm</option></select>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "<span>Why do you need overtime?</span>"
+msgstr "<span>Tại sao bạn cần tăng ca?</span>"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
+msgid "Your clock changed since this page opened. Check the current status below and try again."
+msgstr "Dữ liệu chấm công đã thay đổi từ khi bạn mở trang này. Kiểm tra trạng thái bên dưới rồi thử lại."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Your clock page has been updated. Check the current status below and try again."
+msgstr "Trang chấm công đã được cập nhật. Kiểm tra trạng thái bên dưới rồi thử lại."

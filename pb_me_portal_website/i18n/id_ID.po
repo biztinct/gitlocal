@@ -288,3 +288,9 @@ msgstr "Jika dimatikan, orang harus masuk lagi setelah 7 hari tidak dipakai. Ini
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
 msgid "Sign-in and security"
 msgstr "Masuk dan keamanan"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/models/res_company.py:0
+msgid "The employee website is not available."
+msgstr "Situs karyawan tidak tersedia."

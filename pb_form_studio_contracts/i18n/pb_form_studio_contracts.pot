@@ -253,7 +253,129 @@ msgid "name"
 msgstr ""
 
 #. module: pb_form_studio_contracts
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_form_studio_contracts/static/src/xml/contract_workspace.xml:0
+#: code:addons/pb_form_studio_contracts/models/form_studio_host.py:0
 msgid "Agreement details"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Back to contract"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Collapse"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Component change records"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Contract change awaiting approval"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/xml/contract_workspace.xml:0
+msgid "Contract workspace"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Current terms remain in effect until approval."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Expand"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Only an HR manager can change this contract."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Renew contract"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Renew this contract"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Save or discard your changes before opening the advanced record."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Save or discard your record changes before changing the form."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-javascript
+#: code:addons/pb_form_studio_contracts/static/src/js/contract_workspace.js:0
+msgid "Save or discard your terms before editing agreement details."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "That component does not belong to this contract."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "The change could not be saved."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "These fields cannot be changed on this contract: %s"
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Use Components to change component definitions."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Use Components to replace a component."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "Use Components to replace the component list."
+msgstr ""
+
+#. module: pb_form_studio_contracts
+#. odoo-python
+#: code:addons/pb_form_studio_contracts/models/record_workspace.py:0
+msgid "You cannot change this field: %s"
 msgstr ""

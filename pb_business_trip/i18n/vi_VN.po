@@ -277,7 +277,9 @@ msgid "Cash Advance"
 msgstr "Tạm ứng"
 
 #. module: pb_business_trip
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__category_id
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
 msgid "Category"
 msgstr "Danh mục"
 
@@ -327,7 +329,9 @@ msgid "Currency"
 msgstr "Tiền tệ"
 
 #. module: pb_business_trip
+#. odoo-python
 #: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__date
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
 msgid "Date"
 msgstr "Ngày"
 
@@ -1567,3 +1571,105 @@ msgstr ""
 "          </div>\n"
 "        </div>\n"
 "      "
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the destination. A domestic trip stays in the country of work."
+msgstr "Kiểm tra điểm đến. Một chuyến đi trong nước ở lại đất nước nơi làm việc."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Choose a currency and enter non-negative travel amounts."
+msgstr "Chọn loại tiền tệ và nhập số tiền đi lại không âm."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "Domestic"
+msgstr "Trong nước"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Finance approver"
+msgstr "Người duyệt bên Tài chính"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "HR lead"
+msgstr "Trưởng nhân sự"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "International"
+msgstr "Quốc tế"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Per diem"
+msgstr "Công tác phí"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "The end date must be on or after the start date."
+msgstr "Ngày kết thúc không được trước ngày bắt đầu."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip type"
+msgstr "Loại chuyến đi"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip · %(who)s · %(where)s"
+msgstr "Chuyến đi · %(who)s · %(where)s"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "What it is expected to cost"
+msgstr "Chi phí dự kiến"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "approved"
+msgstr "đã duyệt"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "cancelled"
+msgstr "đã hủy bỏ"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "not said"
+msgstr "không nói"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "refused"
+msgstr "đã từ chối"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "submitted"
+msgstr "đã gửi"

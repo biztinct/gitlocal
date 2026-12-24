@@ -1106,3 +1106,93 @@ msgstr "22"
 #: code:addons/pb_learn/models/learn_progress.py:0
 msgid "Field card rated"
 msgstr "Thẻ trường đã được đánh giá"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "First-visit note shown"
+msgstr "Ghi chú lần truy cập đầu tiên được hiển thị"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "Helper tab opened"
+msgstr "Đã mở tab trợ giúp"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "Learning path picked"
+msgstr "Con đường học tập đã chọn"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "Library: Guide opened"
+msgstr "Thư viện: Đã mở hướng dẫn"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "Library: search found nothing"
+msgstr "Thư viện: tìm kiếm không tìm thấy gì"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "Library: search result opened"
+msgstr "Thư viện: kết quả tìm kiếm đã mở"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "Milestone note shown"
+msgstr "Ghi chú cột mốc được hiển thị"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "Milestones baseline"
+msgstr "Các mốc cơ bản"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_path.py:0
+msgid "Only a payroll manager or an administrator can see the team."
+msgstr "Chỉ người quản lý nhân sự hoặc quản trị viên mới có thể nhìn thấy nhóm."
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_settings.py:0
+msgid "Only an administrator can change learning settings."
+msgstr "Chỉ quản trị viên mới có thể thay đổi cài đặt học tập."
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_feedback.py:0
+msgid "Only an administrator can read what people asked and rated."
+msgstr "Chỉ quản trị viên mới có thể đọc những gì mọi người hỏi và đánh giá."
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_progress.py:0
+msgid "Reminder sent by a manager"
+msgstr "Lời nhắc do người quản lý gửi"
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_path.py:0
+msgid "That is not a learning path."
+msgstr "Đó không phải là con đường học tập."
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_settings.py:0
+msgid "That is not a learning setting."
+msgstr "Đó không phải là một môi trường học tập."
+
+#. module: pb_learn
+#. odoo-python
+#: code:addons/pb_learn/models/learn_path.py:0
+msgid "That person is not on this team."
+msgstr "Người đó không có trong đội này."

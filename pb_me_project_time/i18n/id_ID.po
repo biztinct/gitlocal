@@ -9,5 +9,517 @@ msgstr ""
 
 #. module: pb_me_project_time
 #: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_breadcrumbs_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_home_project_time
 msgid "Project time"
 msgstr "Waktu proyek"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "%s cells copied from last week. Change anything that was different."
+msgstr "Sel %s disalin dari minggu lalu. Ubah apa pun yang berbeda."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/pb_me_home.py:0
+msgid "%s days this week have no project time"
+msgstr "%s hari minggu ini tidak memiliki waktu proyek"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/pb_me_home.py:0
+msgid "%s days this week have no project time."
+msgstr "%s hari minggu ini tidak memiliki waktu proyek."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "%s empty working days now have 8 h."
+msgstr "%s hari kerja kosong sekarang memiliki 8 jam."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "1 cell copied from last week. Change anything that was different."
+msgstr "1 sel disalin dari minggu lalu. Ubah apa pun yang berbeda."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+msgid "1 day empty"
+msgstr "1 hari kosong"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/pb_me_home.py:0
+msgid "1 day this week has no project time"
+msgstr "1 hari dalam minggu ini tidak ada waktu proyek"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/pb_me_home.py:0
+msgid "1 day this week has no project time."
+msgstr "1 hari dalam minggu ini tidak ada waktu proyek."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "1 empty working day now has 8 h."
+msgstr "1 hari kerja kosong sekarang memiliki 8 jam."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "<b>Some hours did not save.</b>"
+msgstr "<b>Beberapa jam tidak menghemat.</b>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_ring
+msgid "<small>h logged</small>"
+msgstr "<small>jam tercatat</small>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "<span class=\"pbpt-note-hint pbpt-jsonly\"><kbd>Enter</kbd> saves the note, <kbd>Esc</kbd> closes</span>"
+msgstr "<span class=\"pbpt-note-hint pbpt-jsonly\"><kbd>Masuk</kbd> menyimpan catatan itu, <kbd>Esc</kbd> menutup</span>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "<span data-pbpt-word=\"offline\">That did not save. Check your connection and try again.</span>\n            <span data-pbpt-word=\"saving\">Saving…</span>\n            <span data-pbpt-word=\"saved\">Every cell saves as you type</span>\n            <span data-pbpt-word=\"removed\">Row removed.</span>"
+msgstr "<span data-pbpt-word=\"offline\">Itu tidak menyelamatkan. Periksa koneksi Anda dan coba lagi.</span>\n            <span data-pbpt-word=\"saving\">Menyimpan…</span>\n            <span data-pbpt-word=\"saved\">Setiap sel disimpan saat Anda mengetik</span>\n            <span data-pbpt-word=\"removed\">Baris dihapus.</span>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "<span>Arrow keys move, <kbd>Enter</kbd> saves and goes down, <kbd>Tab</kbd> goes right, <kbd>Esc</kbd> undoes, <kbd>N</kbd> adds a note. Type 7.5 or 7:30.</span>"
+msgstr "<span>Tombol panah bergerak, <kbd>Masuk</kbd> menyimpan dan turun, <kbd>tab</kbd> berjalan ke kanan, <kbd>Esc</kbd> membatalkan, <kbd>N</kbd> menambahkan catatan. Ketik 7.5 atau 7:30.</span>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "<span>Every cell saves as you type</span>"
+msgstr "<span>Setiap sel disimpan saat Anda mengetik</span>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "<span>Fix those cells and save again. Everything else is saved.</span>"
+msgstr "<span>Perbaiki sel-sel itu dan simpan lagi. Segala sesuatu yang lain disimpan.</span>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "<span>Remove this row<small>Clear its hours first</small></span>"
+msgstr "<span>Hapus baris ini<small>Kosongkan jam kerjanya terlebih dahulu</small></span>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "<span>Remove this row<small>It has no hours this week</small></span>"
+msgstr "<span>Hapus baris ini<small>Minggu ini tidak ada jam kerjanya</small></span>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "A week ahead"
+msgstr "Seminggu ke depan"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "Add a note"
+msgstr "Tambahkan catatan"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "Add a project"
+msgstr "Tambahkan proyek"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "Add a project and type your hours — they save as you go."
+msgstr "Tambahkan proyek dan ketik jam kerja Anda — jam tersebut akan disimpan seiring berjalannya waktu."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "Add to my week"
+msgstr "Tambahkan ke minggu saya"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/pb_me_home.py:0
+msgid "Add your hours while you still remember them"
+msgstr "Tambahkan jam kerja Anda selagi Anda masih mengingatnya"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "An earlier week"
+msgstr "Seminggu sebelumnya"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "Ask HR"
+msgstr "Tanya HR"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "Ask HR to open one."
+msgstr "Minta HR untuk membukanya."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_no_employee
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Back to my home"
+msgstr "Kembali ke beranda saya"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Back to this week"
+msgstr "Kembali ke minggu ini"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "Closed for new time"
+msgstr "Ditutup untuk waktu baru"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Copy last week"
+msgstr "Salin minggu lalu"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "Days of the week"
+msgstr "Hari dalam seminggu"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "Every working day on that row already has hours."
+msgstr "Setiap hari kerja di baris itu sudah ada jamnya."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "Fill the week with"
+msgstr "Isi minggu ini dengan"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Fills empty cells with last week's hours. Nothing you typed is overwritten."
+msgstr "Mengisi sel kosong dengan jam minggu lalu. Tidak ada yang Anda ketikkan yang ditimpa."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "Half an hour less"
+msgstr "Setengah jam lebih sedikit"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "Half an hour more"
+msgstr "Setengah jam lagi"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "Hours cannot be below zero."
+msgstr "Jam tidak boleh di bawah nol."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "In your week"
+msgstr "Di minggumu"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Looking for when you clocked in and out?"
+msgstr "Mencari kapan Anda masuk dan keluar?"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "Made from your leave — read only"
+msgstr "Dibuat atas izin Anda — hanya baca"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "Minutes go up to 59, like 1:45."
+msgstr "Menit naik menjadi 59, seperti 1:45."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Next week"
+msgstr "Minggu depan"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "No project lets you log time yet."
+msgstr "Belum ada proyek yang memungkinkan Anda mencatat waktu."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "No project lets you log time yet. Ask HR to open one."
+msgstr "Belum ada proyek yang memungkinkan Anda mencatat waktu. Minta HR untuk membukanya."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_ring
+msgid "No working hours are set for you this week"
+msgstr "Tidak ada jam kerja yang ditetapkan untuk Anda minggu ini"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "Note for this day"
+msgstr "Catatan untuk hari ini"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "Nothing logged this week yet."
+msgstr "Belum ada yang dicatat minggu ini."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "Nothing matches. Try another word."
+msgstr "Tidak ada yang cocok. Coba kata lain."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "Nothing to copy: those cells already have hours, or last week was empty."
+msgstr "Tidak ada yang perlu disalin: sel-sel itu sudah punya jam, atau minggu lalu kosong."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "One cell holds 24 hours at most."
+msgstr "Satu sel dapat bertahan paling lama 24 jam."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+msgid "Open the week"
+msgstr "Buka minggu ini"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "Pick a project from the list."
+msgstr "Pilih proyek dari daftar."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Previous week"
+msgstr "Minggu sebelumnya"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "Project"
+msgstr "Proyek"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "Project or task"
+msgstr "Proyek atau tugas"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Project time is not available here yet"
+msgstr "Waktu proyek belum tersedia di sini"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_no_employee
+msgid "Project time is not set up for you yet"
+msgstr "Waktu proyek belum diatur untuk Anda"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Project time is switched off for your company"
+msgstr "Waktu proyek dimatikan untuk perusahaan Anda"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "Project time is switched off for your company."
+msgstr "Waktu proyek dimatikan untuk perusahaan Anda."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+msgid "Project time this week"
+msgstr "Waktu proyek minggu ini"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "Projects and tasks"
+msgstr "Proyek dan tugas"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "Projects shared by every company"
+msgstr "Proyek dibagikan oleh setiap perusahaan"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "Row options"
+msgstr "Opsi baris"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Save week"
+msgstr "Hemat minggu"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "Search projects and tasks"
+msgstr "Cari proyek dan tugas"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "That day is not a real date."
+msgstr "Hari itu bukanlah tanggal sebenarnya."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "That did not save. Try again in a moment."
+msgstr "Itu tidak menyelamatkan. Coba lagi sebentar lagi."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "That is My Timesheet."
+msgstr "Itu adalah Daftar Waktu Saya."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "That is not your employee record."
+msgstr "Itu bukan catatan karyawan Anda."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "That would make %(total)s h on %(day)s. A day has 24 hours."
+msgstr "Itu akan membuat %(total)s h di %(day)s. Sehari memiliki 24 jam."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_picker
+msgid "The whole project, no task"
+msgstr "Keseluruhan proyek, tidak ada tugas"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "This week"
+msgstr "Minggu ini"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "Time off and public holidays"
+msgstr "Waktu istirahat dan hari libur nasional"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "Total"
+msgstr "Jumlah"
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "Type hours like 8, 7.5 or 1:30."
+msgstr "Ketik jam seperti 8, 7.5 atau 1:30."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Weeks"
+msgstr "Minggu"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "What did you work on?"
+msgstr "Apa yang kamu kerjakan?"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "When HR turns it on, you can enter your hours by project here, one week at a time."
+msgstr "Saat HR menyalakannya, Anda dapat memasukkan jam kerja Anda berdasarkan proyek di sini, satu minggu setiap kalinya."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+msgid "You cannot log time on that project. Pick one from the list."
+msgstr "Anda tidak dapat mencatat waktu pada proyek itu. Pilih satu dari daftar."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/models/project_time.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Your company counts project time in days, which this page does not do yet."
+msgstr "Perusahaan Anda menghitung waktu proyek dalam hitungan hari, yang belum dilakukan halaman ini."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "Your hours by project, from Monday to Sunday"
+msgstr "Jam kerja Anda berdasarkan proyek, dari Senin hingga Minggu"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_home_project_time
+msgid "Your hours by project, week by week"
+msgstr "Jam kerja Anda berdasarkan proyek, minggu demi minggu"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.portal_my_project_time
+msgid "Your hours on each project, one week at a time."
+msgstr "Jam kerja Anda pada setiap proyek, satu minggu setiap kalinya."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_no_employee
+msgid "Your login is not linked to an employee record, so there is no week to fill in. Ask HR to link it."
+msgstr "Login Anda tidak ditautkan ke catatan karyawan, jadi tidak ada waktu seminggu untuk mengisinya. Minta HR untuk menghubungkannya."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "Your login is not linked to an employee record. Ask HR to link it."
+msgstr "Login Anda tidak ditautkan ke catatan karyawan. Minta HR untuk menghubungkannya."
+
+#. module: pb_me_project_time
+#. odoo-python
+#: code:addons/pb_me_project_time/controllers/portal.py:0
+msgid "Your week is saved."
+msgstr "Minggu Anda disimpan."
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+msgid "day off"
+msgstr "hari libur"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+msgid "days empty"
+msgstr "hari kosong"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+msgid "h logged"
+msgstr "jam tercatat"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "h this week"
+msgstr "jam minggu ini"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_ring
+msgid "h time off"
+msgstr "jam cuti"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_row
+msgid "h<small>Only empty working days</small>"
+msgstr "jam<small>Hanya hari kerja kosong</small>"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbme_card_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_grid
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_ring
+msgid "of"
+msgstr "dari"
+
+#. module: pb_me_project_time
+#: model_terms:ir.ui.view,arch_db:pb_me_project_time.pbpt_ring
+msgid "plus"
+msgstr "ditambah"

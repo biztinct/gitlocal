@@ -2677,7 +2677,6 @@ msgstr "Đã được trả thành truy lĩnh bởi lần tính lại khác — 
 msgid "Paid in"
 msgstr "Trả trong"
 
-
 #. module: pb_retro
 #. odoo-javascript
 #: code:addons/pb_retro/static/src/xml/retro_board.xml:0
@@ -2718,3 +2717,9 @@ msgstr "Phiếu lương cuối cùng không nhận hết khoản này — hãy h
 #: code:addons/pb_retro/models/retro_backpay.py:0
 msgid "Back pay for %s does not fit in this final payslip without take-home going below zero — settle it by hand"
 msgstr "Truy lĩnh %s không đủ chỗ trong phiếu lương cuối cùng này mà thực nhận không dưới 0 — hãy thanh toán thủ công"
+
+#. module: pb_retro
+#. odoo-javascript
+#: code:addons/pb_retro/static/src/xml/retro_board.xml:0
+msgid "Cancel back pay"
+msgstr "Hủy trả lại"

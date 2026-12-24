@@ -288,3 +288,9 @@ msgstr "Khi tắt, mọi người phải đăng nhập lại sau 7 ngày không 
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
 msgid "Sign-in and security"
 msgstr "Đăng nhập và bảo mật"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/models/res_company.py:0
+msgid "The employee website is not available."
+msgstr "Trang web nhân viên hiện không dùng được."

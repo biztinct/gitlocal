@@ -140,3 +140,15 @@ msgstr "GM"
 #: code:addons/pb_payslip/static/src/js/payslip_statement.js:12
 msgid "Done"
 msgstr "Hoàn tất"
+
+#. module: pb_payslip
+#. odoo-javascript
+#: code:addons/pb_payslip/static/src/js/payslip_statement.js:0
+msgid "Gross pay: %s; deductions: %s (%s); net pay: %s (%s)."
+msgstr "Tổng lương: %s; các khoản khấu trừ: %s (%s); lương ròng: %s (%s)."
+
+#. module: pb_payslip
+#. odoo-javascript
+#: code:addons/pb_payslip/static/src/xml/payslip_statement.xml:0
+msgid "of gross"
+msgstr "tổng cộng"

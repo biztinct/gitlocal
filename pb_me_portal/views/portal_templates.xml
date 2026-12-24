@@ -217,7 +217,7 @@
        t-value="request and (request.env['ir.config_parameter'].sudo().get_param('biz_debrand.brand_name') or request.env.company.name)"/>
     <header class="pbme-top">
       <div class="pbme-top-main">
-        <div class="pbme-eyebrow"><span t-esc="(pbme_brand and ('My %s' % pbme_brand)) or 'My workspace'"/><span class="pbme-eyebrow-date" t-out="pbme_p['date']" t-options='{"widget": "date", "format": "EEEE d MMMM"}'/></div>
+        <div class="pbme-eyebrow"><span t-esc="request.env['pb.me.home']._workspace_label(pbme_brand)"/><span class="pbme-eyebrow-date" t-out="pbme_p['date']" t-options='{"widget": "date", "format": "EEEE d MMMM"}'/></div>
         <h1 class="pbme-greet"><t t-if="pbme_p['daypart'] == 'morning'">Morning,</t><t t-elif="pbme_p['daypart'] == 'afternoon'">Afternoon,</t><t t-else="">Evening,</t> <em t-out="pbme_p['short_name']"/></h1>
         <p class="pbme-line">
           <t t-if="pbme_days is not None and pbme_days &gt;= 2">Your next pay lands in <b><t t-out="pbme_days"/> days.</b></t>
@@ -763,7 +763,7 @@
       <div>
         <t t-set="pbme_brand"
            t-value="request and (request.env['ir.config_parameter'].sudo().get_param('biz_debrand.brand_name') or request.env.company.name)"/>
-        <div class="pbme-eyebrow"><t t-esc="hero_eyebrow or (pbme_brand and ('My %s' % pbme_brand)) or 'My workspace'"/></div>
+        <div class="pbme-eyebrow"><t t-esc="hero_eyebrow or request.env['pb.me.home']._workspace_label(pbme_brand)"/></div>
         <h1 class="pbme-h1"><t t-esc="hero_title"/></h1>
         <p t-if="hero_sub" class="pbme-hero-sub"><t t-esc="hero_sub"/></p>
       </div>

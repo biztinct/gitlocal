@@ -22,8 +22,10 @@ msgid "Weekly timesheets"
 msgstr "Bảng chấm công theo tuần"
 
 #. module: pb_timesheet_approval
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_timesheet_approval/security/timesheet_packet_rules.xml:0
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
 msgid "Weekly timesheet"
 msgstr "Bảng chấm công tuần"
 
@@ -312,7 +314,189 @@ msgid "HR lead"
 msgstr "Trưởng bộ phận nhân sự"
 
 #. module: pb_timesheet_approval
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+#: code:addons/pb_timesheet_approval/static/src/js/week_approval.js:0
 msgid "Approvals"
 msgstr "Phê duyệt"
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
+msgid "%(n)s week(s) in this period have not been approved. The run still computes — this is a note, not a block."
+msgstr "%(n)s tuần trong giai đoạn này chưa được phê duyệt. Quá trình chạy vẫn được tính toán - đây là một ghi chú, không phải một khối."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
+msgid "%(n)s week(s) in this period have not been approved. This company does not allow a run on hours that have not been signed off."
+msgstr "%(n)s tuần trong giai đoạn này chưa được phê duyệt. Công ty này không cho phép chạy vào những giờ chưa được phê duyệt."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "%(ok)s overtime entr(ies) approved with the week; %(bad)s could not be and still need a decision of their own."
+msgstr "(Các) mục nhập làm thêm giờ %(ok)s được phê duyệt trong tuần; %(bad)s không thể và vẫn cần có quyết định của riêng mình."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/week_freeze.py:0
+msgid "%(what)s is not possible: the week of %(week)s for %(who)s has been approved. Ask for it to be sent back if it has to change."
+msgstr "Không thể thực hiện được %(what)s: tuần %(week)s dành cho %(who)s đã được phê duyệt. Yêu cầu gửi lại nếu nó phải thay đổi."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/week_freeze.py:0
+msgid "%(what)s is not possible: the week of %(week)s for %(who)s is with %(whom)s for approval. Send it back to change it."
+msgstr "Không thể thực hiện được %(what)s: tuần %(week)s dành cho %(who)s cần có sự phê duyệt của %(whom)s. Gửi lại để thay đổi nó."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "%(who)s · week of %(when)s"
+msgstr "%(who)s · tuần %(when)s"
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "%s is no longer an employee, so this week cannot be sent in."
+msgstr "%s không còn là nhân viên nên tuần này không thể gửi vào."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "%s overtime entr(ies) approved with the week."
+msgstr "(Các) mục nhập làm thêm giờ %s được phê duyệt trong tuần."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "A week's approval status can only change by sending it in, or by a decision on it: %s."
+msgstr "Trạng thái phê duyệt của một tuần chỉ có thể thay đổi bằng cách gửi nó vào hoặc bằng quyết định về nó: %s."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/attendance_weekentry.py:0
+msgid "It could not be sent in."
+msgstr "Không gửi được."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "Note on the overtime"
+msgstr "Lưu ý về việc làm thêm giờ"
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "Open"
+msgstr "Mở"
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "Send"
+msgstr "Gửi"
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "Send in"
+msgstr "Gửi"
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "Signed timesheet"
+msgstr "Bảng chấm công đã ký"
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/attendance_weekentry.py:0
+msgid "That employee no longer exists."
+msgstr "Nhân viên đó không còn tồn tại nữa."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
+msgid "The week of %(week)s has not been sent in for approval."
+msgstr "Tuần %(week)s chưa được gửi đi phê duyệt."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
+msgid "The week of %(week)s is still waiting for its approval."
+msgstr "Tuần %(week)s vẫn đang chờ phê duyệt."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
+msgid "The week of %(week)s was sent back and has not been sent in again."
+msgstr "Tuần %(week)s đã được gửi lại và chưa được gửi lại."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "There are no hours recorded for %(who)s in the week of %(when)s, so there is nothing to approve."
+msgstr "Không có giờ nào được ghi lại cho %(who)s trong tuần của %(when)s nên không có gì để phê duyệt."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
+msgid "This pay run cannot be computed yet: some weeks in the period have not been approved.\n\n%(who)s\n\nApprove those weeks, or turn off “Block the run until every week is approved” in the company settings."
+msgstr "Chưa thể tính toán kỳ lương này: một số tuần trong kỳ chưa được phê duyệt. %(who)s Phê duyệt những tuần đó hoặc tắt “Chặn chạy cho đến khi mỗi tuần được phê duyệt” trong cài đặt công ty."
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "This week has day(s) that are already closed and locked, so it cannot be sent in: %s."
+msgstr "Tuần này có (các) ngày đã đóng và khóa nên không thể gửi vào: %s."
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "This week's approvals"
+msgstr "Phê duyệt của tuần này"
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "approved"
+msgstr "đã duyệt"
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "h overtime"
+msgstr "giờ làm thêm"
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "of"
+msgstr "trên"
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/week_freeze.py:0
+msgid "the approver"
+msgstr "người duyệt"
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "week(s) for approval"
+msgstr "(các) tuần để phê duyệt"
+
+#. module: pb_timesheet_approval
+#. odoo-javascript
+#: code:addons/pb_timesheet_approval/static/src/xml/week_approval.xml:0
+msgid "week(s) with an approver"
+msgstr "(các) tuần với người phê duyệt"
+
+#. module: pb_timesheet_approval
+#. odoo-python
+#: code:addons/pb_timesheet_approval/models/timesheet_packet.py:0
+msgid "“%(name)s” has already been sent in (status: %(state)s)."
+msgstr "“%(name)s” đã được gửi vào (trạng thái: %(state)s)."

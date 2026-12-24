@@ -681,3 +681,102 @@ msgstr "Thêm"
 #: code:addons/pb_hub/static/src/js/hub_shell.js:0
 msgid "More in %s"
 msgstr "Thêm trong %s"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/hub_feature_off.js:0
+msgid "%s is not switched on"
+msgstr "%s chưa được bật"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/navigation.js:0
+msgid "Approval inbox"
+msgstr "Hộp thư phê duyệt"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/hub_feature_off.js:0
+msgid "Ask Payobook to switch it on. Everything else you use is unaffected."
+msgstr "Yêu cầu Payobook bật nó lên. Mọi thứ khác bạn sử dụng đều không bị ảnh hưởng."
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/xml/hub_shell.xml:0
+msgid "Find what you were looking for"
+msgstr "Tìm những gì bạn đang tìm kiếm"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/xml/navigation.xml:0
+msgid "Location"
+msgstr "Địa điểm"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/hub_palette_service.js:0
+#: code:addons/pb_hub/static/src/js/hub_shell.js:0
+msgid "Not switched on for your company"
+msgstr "Chưa bật cho công ty của bạn"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/xml/navigation.xml:0
+msgid "Page navigation"
+msgstr "Điều hướng trang"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/navigation.js:0
+msgid "Pay run"
+msgstr "Kỳ lương"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/navigation.js:0
+msgid "Pay run overview"
+msgstr "Tổng quan về tính lương"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/navigation.js:0
+msgid "Pay runs"
+msgstr "Đợt lương"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/navigation.js:0
+msgid "Run payroll"
+msgstr "Chạy bảng lương"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/hub_feature_off.js:0
+#: code:addons/pb_hub/static/src/js/hub_shell.js:0
+msgid "This part of Payobook is not switched on for your company."
+msgstr "Phần này của Payobook chưa được bật cho công ty của bạn."
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/navigation.js:0
+msgid "Time off"
+msgstr "Nghỉ phép"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/navigation.js:0
+msgid "View %s"
+msgstr "Xem %s"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/xml/hub_shell.xml:0
+msgid "Workspace location"
+msgstr "Vị trí không gian làm việc"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/hub_nav.js:0
+#: code:addons/pb_hub/static/src/js/navigation.js:0
+msgid "previous page"
+msgstr "trang trước"

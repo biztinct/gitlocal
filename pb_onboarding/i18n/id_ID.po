@@ -15,7 +15,6 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-
 # ===================================================================
 #  NEWHIRE P6 (2026-11-25): shipped joining-checklist / equipment names.
 #  Written onto stored rows by migrations/<version>/post-migrate.py
@@ -108,6 +107,7 @@ msgstr "Rekening bank, kontak darurat, alamat, dokumen — semua yang dibutuhkan
 
 #. module: pb_onboarding
 #: model:pb.journey.template.step,name:pb_onboarding.step_rize_orientation
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
 msgid "Welcome session"
 msgstr "Sesi sambutan"
 
@@ -118,15 +118,466 @@ msgstr "Mereka otomatis dimasukkan ke sesi berikutnya saat perjalanan ini dimula
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_breadcrumbs_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
 msgid "My Journey"
 msgstr "Perjalanan saya"
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_breadcrumbs_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
 msgid "My Buddy"
 msgstr "Pendamping saya"
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_breadcrumbs_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
 msgid "Organisation chart"
 msgstr "Bagan organisasi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "% complete"
+msgstr "% selesai"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid ",\n                counting from"
+msgstr ", dihitung dari"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "<option value=\"\">Nobody — cancel the cover</option>"
+msgstr "<option value=\"\">Tidak ada seorang pun - batalkan sampulnya</option>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "<span>Click for details · Double-click to focus a team · Scroll to explore</span>"
+msgstr "<span>Klik untuk detailnya · Klik dua kali untuk memfokuskan tim · Gulir untuk menjelajah</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "<span>Find a person</span>"
+msgstr "<span>Cari seseorang</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "<span>Levels from top</span><select data-control=\"levels\"><option value=\"custom\" disabled=\"disabled\">Custom view</option><option value=\"2\">2 levels</option><option value=\"3\">3 levels</option><option value=\"4\">4 levels</option><option value=\"all\">All levels</option></select>"
+msgstr "<span>Level dari atas</span><select data-control=\"levels\"><option value=\"custom\" disabled=\"disabled\">Tampilan khusus</option><option value=\"2\">2 tingkat</option><option value=\"3\">3 jenjang</option><option value=\"4\">4 jenjang</option><option value=\"all\">Semua tingkatan</option></select>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "<span>Something here needs HR to look at it</span>"
+msgstr "<span>Sesuatu di sini membutuhkan HR untuk melihatnya</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "<span>Team / department</span><select data-control=\"department\"><option value=\"all\">All teams</option></select>"
+msgstr "<span>Tim/departemen</span><select data-control=\"department\"><option value=\"all\">Semua tim</option></select>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "A buddy is the colleague a new joiner can ask the small questions.\n               When you are given one — or asked to be one — they appear here with\n               your catch-ups."
+msgstr "Seorang teman adalah rekan seorang anggota baru yang dapat mengajukan pertanyaan-pertanyaan kecil. Ketika Anda diberi satu — atau diminta untuk menjadi satu — mereka muncul di sini bersama Anda."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "A line is plenty."
+msgstr "Satu garis saja sudah cukup."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Active colleagues in your company. Connecting cards stay visible when you filter a team. Reporting lines reflect the employee directory."
+msgstr "Rekan aktif di perusahaan Anda. Kartu penghubung tetap terlihat saat Anda memfilter tim. Baris pelaporan mencerminkan direktori karyawan."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "Ask them anything at all. Nothing is too small —\n         that is the entire point of having one."
+msgstr "Tanyakan apa saja kepada mereka. Tidak ada yang terlalu kecil — itulah inti dari memilikinya."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Chart view"
+msgstr "Tampilan grafik"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Collapse all"
+msgstr "Ciutkan semuanya"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Done"
+msgstr "Selesai"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Due"
+msgstr "Tenggat"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Enable JavaScript to explore the organisation chart."
+msgstr "Aktifkan JavaScript untuk menjelajahi bagan organisasi."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Expand all"
+msgstr "Perluas semuanya"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "Find anyone and see how the teams fit together"
+msgstr "Temukan siapa saja dan lihat bagaimana tim cocok satu sama lain"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Find me"
+msgstr "Temukan aku"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Flagged"
+msgstr "Ditandai"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "From"
+msgstr "Dari"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/controllers/portal.py:0
+msgid "HR business partner"
+msgstr "Mitra bisnis SDM"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Hand this over while I am away"
+msgstr "Serahkan ini saat aku pergi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "I have done this"
+msgstr "Saya telah melakukan ini"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "If so, what? (optional)"
+msgstr "Jika ya, apa? (opsional)"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "In the order they come up. The one in colour\n                 is what is happening now."
+msgstr "Sesuai urutannya. Yang berwarna itulah yang terjadi sekarang."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/controllers/portal.py:0
+msgid "Manager"
+msgstr "Atasan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "Mark this catch-up done"
+msgstr "Tandai pengejaran ini selesai"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Meet the people. See how everyone connects."
+msgstr "Temui orang-orangnya. Lihat bagaimana semua orang terhubung."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "My team"
+msgstr "Tim saya"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Name, role or department…"
+msgstr "Nama, peran atau departemen…"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "No buddy, either way"
+msgstr "Tidak ada teman, bagaimanapun juga"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "No catch-ups are\n                  planned yet. HR puts them in the diary when a buddy is named."
+msgstr "Belum ada rencana untuk mengejar ketinggalan. HR memasukkannya ke dalam buku harian ketika seorang teman disebutkan namanya."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "No journey is running for you"
+msgstr "Tidak ada perjalanan yang berjalan untuk Anda"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Now"
+msgstr "Sekarang"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Open my profile"
+msgstr "Buka profil saya"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Organisation"
+msgstr "Organisasi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.orgchart_home_shortcut
+msgid "Organisation chart <span aria-hidden=\"true\">↗</span>"
+msgstr "Bagan organisasi <span aria-hidden=\"true\">↗</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Organisation chart. Scroll to explore reporting lines."
+msgstr "Bagan organisasi. Gulir untuk menjelajahi jalur pelaporan."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Organisation chart<span class=\"pborg-readonly\">View only</span>"
+msgstr "Bagan organisasi<span class=\"pborg-readonly\">Lihat saja</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "Our catch-ups"
+msgstr "Kejar-kejaran kita"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "People you are looking after"
+msgstr "Orang yang Anda jaga"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Person details"
+msgstr "Detail orang"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Planned"
+msgstr "Direncanakan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Reporting path"
+msgstr "Jalur pelaporan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Reporting structure"
+msgstr "Struktur pelaporan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Reset view"
+msgstr "Setel ulang tampilan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Reset zoom"
+msgstr "Setel ulang zoom"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Running late"
+msgstr "Terlambat"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Save the cover"
+msgstr "Simpan sampulnya"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Search results"
+msgstr "Hasil pencarian"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "See who's who"
+msgstr "Lihat siapa siapa"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Skipped"
+msgstr "Dilewati"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Still to fill in"
+msgstr "Masih harus diisi"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/controllers/portal.py:0
+msgid "That is noted — thank you."
+msgstr "Itu dicatat — terima kasih."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "The catch-ups inside those dates move\n                     across, and HR is told. Everything outside them stays\n                     with you."
+msgstr "Pengejaran dalam tanggal-tanggal tersebut terus berlanjut, dan HR diberitahu. Segala sesuatu di luar mereka tetap bersama Anda."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "The colleague showing you the ropes — and anyone\n            you are showing the ropes to."
+msgstr "Rekan kerja yang menunjukkan kepada Anda talinya - dan siapa pun yang Anda ajak bicara."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "The colleague showing you the ropes — and anyone you look after"
+msgstr "Rekan tersebut menunjukkan kepada Anda bagaimana caranya — dan siapa pun yang Anda jaga"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "The person in HR who looks after you. Anything about\n         pay, leave or your record starts here."
+msgstr "Orang di HR yang menjaga Anda. Apa pun tentang gaji, cuti, atau catatan Anda dimulai di sini."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "This page fills in when something is happening around you — joining,\n               a probation review, a change of role. Nothing here means nothing is\n               outstanding, which is good news."
+msgstr "Halaman ini terisi ketika sesuatu terjadi di sekitar Anda — bergabung, tinjauan masa percobaan, perubahan peran. Tidak ada apa pun di sini berarti tidak ada yang luar biasa, dan ini merupakan kabar baik."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Today is your first day"
+msgstr "Hari ini adalah hari pertamamu"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Until"
+msgstr "Sampai"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "What did you talk about?"
+msgstr "Apa yang kamu bicarakan?"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Where your first weeks are tracked, step by step."
+msgstr "Tempat minggu-minggu pertama Anda dilacak, langkah demi langkah."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Who is covering"
+msgstr "Siapa yang meliput"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Write it down early"
+msgstr "Tuliskan lebih awal"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "You are standing in"
+msgstr "Anda sedang menggantikan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "You have been here"
+msgstr "Anda telah berada di sini"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "You have been here a day"
+msgstr "Anda telah berada di sini sehari"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "You start in"
+msgstr "Anda mulai masuk"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "You start tomorrow"
+msgstr "Anda mulai besok"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "Your HR contact"
+msgstr "Kontak SDM Anda"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Your buddy"
+msgstr "Temanmu"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Your details are"
+msgstr "Detail Anda adalah"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "Your first weeks, step by step"
+msgstr "Minggu-minggu pertama Anda, selangkah demi selangkah"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Your journey"
+msgstr "Perjalananmu"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Your steps"
+msgstr "Langkahmu"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "Your team"
+msgstr "Tim Anda"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Zoom in"
+msgstr "Perbesar"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Zoom out"
+msgstr "Perkecil"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "days"
+msgstr "hari"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "for you to do"
+msgstr "untuk kamu lakukan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "of"
+msgstr "dari"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "steps done"
+msgstr "langkah-langkah dilakukan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "with"
+msgstr "dengan"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "· joined"
+msgstr "· bergabung"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "← My workspace"
+msgstr "← Ruang kerja saya"

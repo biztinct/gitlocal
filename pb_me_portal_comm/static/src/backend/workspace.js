@@ -1,6 +1,7 @@
 /** @odoo-module **/
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { HOME_LENSES } from "@pb_home_hub/js/home_hub";
@@ -13,6 +14,7 @@ import {
   errorText,
   kinds,
   dayName,
+  weekLabels,
 } from "@pb_me_portal_comm/wall/wall";
 import { WallStudio } from "@pb_me_portal_comm/backend/studio";
 import "@pb_rnr/js/rnr_palette";
@@ -54,6 +56,15 @@ class Planner extends Component {
     });
     this.kinds = kinds;
     this.dayName = dayName;
+    this.labels = weekLabels();
+    this.states = {
+      "": _t("All"),
+      draft: _t("Draft"),
+      submitted: _t("Awaiting approval"),
+      scheduled: _t("Scheduled"),
+      sent: _t("Published"),
+    };
+    this.filters = Object.entries(this.states);
     this.turn = 0;
     onWillStart(async () => {
       this.s.can = await user.hasGroup("pb_hr_comm.group_comm_user");

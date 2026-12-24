@@ -1044,6 +1044,7 @@ msgstr "Trễ hạn, hạn là"
 #. module: pb_lifecycle
 #: model_terms:ir.ui.view,arch_db:pb_lifecycle.workflow_my_tasks_page
 #: model_terms:ir.ui.view,arch_db:pb_lifecycle.workflow_task_body
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
 msgid "Needed by"
 msgstr "Cần trước"
 
@@ -1192,7 +1193,9 @@ msgid "Sent back"
 msgstr "Đã bị trả lại"
 
 #. module: pb_lifecycle
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_lifecycle.workflow_task_body
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
 msgid "by"
 msgstr "bởi"
 
@@ -1215,6 +1218,8 @@ msgstr "Một vài câu trả lời cần xem lại. Chúng được đánh dấ
 
 #. module: pb_lifecycle
 #: model_terms:ir.ui.view,arch_db:pb_lifecycle.workflow_task_body
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
 msgid "Send my answers"
 msgstr "Gửi câu trả lời của tôi"
 
@@ -1281,6 +1286,8 @@ msgstr "điền giúp bạn."
 
 #. module: pb_lifecycle
 #: model_terms:ir.ui.view,arch_db:pb_lifecycle.wt_field
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
 msgid "<option value=\"\">Choose one…</option>"
 msgstr "<option value=\"\">Chọn một…</option>"
 
@@ -3862,14 +3869,18 @@ msgid "the workflow"
 msgstr "quy trình"
 
 #. module: pb_lifecycle
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_lifecycle/models/workflow_strip.py:0
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
 msgid "today"
 msgstr "hôm nay"
 
 #. module: pb_lifecycle
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_lifecycle/models/workflow_strip.py:0
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
 msgid "tomorrow"
 msgstr "ngày mai"
 
@@ -7122,8 +7133,10 @@ msgid "Views"
 msgstr "Chế độ xem"
 
 #. module: pb_lifecycle
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_lifecycle/static/workflow/app.js:0
+#: code:addons/pb_lifecycle/models/journey_case.py:0
 msgid "Journey"
 msgstr "Hành trình"
 
@@ -12863,3 +12876,761 @@ msgstr "Hồ sơ này"
 #: code:addons/pb_lifecycle/static/workflow/conditions.js:0
 msgid "%(n)s of %(total)s people match today."
 msgstr "Hôm nay %(n)s trên %(total)s người khớp."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/checkin.py:0
+msgid " — flagged for attention"
+msgstr " - được gắn cờ để chú ý"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "% done"
+msgstr "% hoàn thành"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "% done ·"
+msgstr "% hoàn thành ·"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/lifecycle_reminders.py:0
+msgid "%(step)s is %(days)s day(s) overdue — the lifecycle managers have been told."
+msgstr "%(step)s đã quá hạn %(days)s ngày — người quản lý vòng đời đã được thông báo."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_task.py:0
+msgid "%(step)s — blocked%(why)s."
+msgstr "%(step)s — bị chặn%(why)s."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_task.py:0
+msgid "%(step)s — done."
+msgstr "%(step)s — đã xong."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_task.py:0
+msgid "%(step)s — now owned by %(who)s."
+msgstr "%(step)s — hiện thuộc sở hữu của %(who)s."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_task.py:0
+msgid "%(step)s — skipped%(why)s."
+msgstr "%(step)s — bỏ qua%(why)s."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "%s days late"
+msgstr "trễ %s ngày"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_template.py:0
+msgid "'%(other)s' already covers this journey type and country. The newest one is used when a journey is started."
+msgstr "'%(other)s' đã bao gồm loại hành trình và quốc gia này. Cái mới nhất được sử dụng khi một cuộc hành trình được bắt đầu."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/lifecycle_reminders.py:0
+msgid "'%(step)s' for %(who)s is due on %(when)s."
+msgstr "'%(step)s' dành cho %(who)s sẽ đến hạn vào %(when)s."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/letter.py:0
+msgid "'%s' has no letter body yet, so there is nothing to print."
+msgstr "'%s' chưa có nội dung thư nên chưa có gì để in."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid ". They are read by the HR team only."
+msgstr ". Chúng chỉ được đọc bởi đội ngũ nhân sự."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "1 day late"
+msgstr "trễ 1 ngày"
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.report_hr_letter_document
+msgid "<br/>\n                                <span style=\"color: #64748B;\">Authorised signatory</span>"
+msgstr "<br/> <span style=\"color: #64748B;\">Người ký được ủy quyền</span>"
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid "A few questions"
+msgstr "Vài câu hỏi"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "A private link the person can answer without a login"
+msgstr "Một liên kết riêng tư mà người đó có thể trả lời mà không cần đăng nhập"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Add it"
+msgstr "Thêm"
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid "Already answered"
+msgstr "Đã trả lời"
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "Already done"
+msgstr "Đã xong rồi"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Any detail (optional)"
+msgstr "Mọi chi tiết (tùy chọn)"
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "Anything we should know? (optional)"
+msgstr "Có điều gì chúng tôi nên biết không? (tùy chọn)"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Change takes effect"
+msgstr "Thay đổi có hiệu lực"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/checkin.py:0
+msgid "Check-in"
+msgstr "Giờ vào"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/checkin.py:0
+msgid "Check-in done: %(what)s%(flag)s."
+msgstr "Đã nhận phòng xong: %(what)s%(flag)s."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Check-ins"
+msgstr "Đăng ký"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Checklists"
+msgstr "Danh sách việc"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Choose the person first."
+msgstr "Chọn người đầu tiên."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Copy link"
+msgstr "Sao chép liên kết"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/checkin.py:0
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+#: code:addons/pb_lifecycle/models/letter.py:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Everything that has to happen around a person —\n                 joining, leaving, probation — with a date on it and a name\n                 beside it."
+msgstr "Mọi thứ phải xảy ra xung quanh một người - gia nhập, rời đi, thử việc - đều có ngày tháng và một cái tên bên cạnh."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/feedback.py:0
+msgid "Feedback about %(who)s (%(kind)s)"
+msgstr "Phản hồi về %(who)s (%(kind)s)"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/feedback.py:0
+msgid "Feedback received (%(kind)s)."
+msgstr "Đã nhận được phản hồi (%(kind)s)."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/feedback.py:0
+msgid "Feedback request"
+msgstr "Yêu cầu phản hồi"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Finish"
+msgstr "Hoàn thành"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Give the step a name first."
+msgstr "Đặt tên cho bước đầu tiên."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/pb_journeys.py:0
+msgid "Give the step a name."
+msgstr "Đặt tên cho bước này."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Hand over"
+msgstr "Bàn giao"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Hand this step over"
+msgstr "Bàn giao bước này"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Hold the final settlement until this is done"
+msgstr "Giữ quyết định cuối cùng cho đến khi việc này được thực hiện"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Holds the money"
+msgstr "Giữ tiền"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "It joins this journey only. To change\n                it for everybody, edit the checklist."
+msgstr "Nó chỉ tham gia cuộc hành trình này. Để thay đổi danh sách kiểm tra cho mọi người, hãy chỉnh sửa danh sách kiểm tra."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "It may already have been answered, or it may have been replaced. If you still need to tell us something, reply to the email that brought you here."
+msgstr "Nó có thể đã được trả lời hoặc có thể đã được thay thế. Nếu bạn vẫn cần cho chúng tôi biết điều gì đó, hãy trả lời email đã đưa bạn đến đây."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Joining date"
+msgstr "Ngày vào làm"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+msgid "Journey cancelled."
+msgstr "Cuộc hành trình bị hủy bỏ."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+msgid "Journey marked finished."
+msgstr "Cuộc hành trình được đánh dấu là đã kết thúc."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+msgid "Journey put on hold."
+msgstr "Cuộc hành trình bị tạm dừng."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+msgid "Journey resumed."
+msgstr "Cuộc hành trình lại tiếp tục."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+msgid "Journey started with %(count)s step(s)."
+msgstr "Hành trình bắt đầu với (các) bước %(count)s."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Journey started — %s step(s) are on the list."
+msgstr "Hành trình đã bắt đầu - (các) bước %s có trong danh sách."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Journey started. There is no checklist for this type yet, so add the steps you need."
+msgstr "Cuộc hành trình bắt đầu. Chưa có danh sách kiểm tra cho loại này, vì vậy hãy thêm các bước bạn cần."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/lifecycle_reminders.py:0
+msgid "Journey step due: %s"
+msgstr "Bước hành trình do: %s"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/pb_journeys.py:0
+msgid "Journeys are for the lifecycle team. Ask them for access."
+msgstr "Hành trình dành cho nhóm vòng đời. Yêu cầu họ truy cập."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Last working day"
+msgstr "Ngày làm việc cuối cùng"
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "Leave this empty if everything is fine."
+msgstr "Để trống phần này nếu mọi thứ đều ổn."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/letter.py:0
+msgid "Letter emailed to %s."
+msgstr "Thư được gửi qua email tới %s."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/letter.py:0
+msgid "Letter prepared."
+msgstr "Đã lập thư."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Link copied — paste it into an email."
+msgstr "Đã sao chép liên kết - dán nó vào email."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Loading journeys…"
+msgstr "Đang tải hành trình…"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Marked done."
+msgstr "Đã đánh dấu xong."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Money"
+msgstr "Tiền"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Next"
+msgstr "Tiếp"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+msgid "No owner could be worked out for %(steps)s, so they were given to %(who)s. Change the owner on the step if that is not right."
+msgstr "Không có chủ sở hữu nào có thể giành được %(steps)s nên chúng được trao cho %(who)s. Thay đổi chủ sở hữu trên bước nếu điều đó không đúng."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/letter.py:0
+msgid "No work email on this record, so the letter was not sent."
+msgstr "Không có email công việc trong hồ sơ này nên bức thư đã không được gửi."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Nobody matches that name."
+msgstr "Không ai phù hợp với tên đó."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Nothing outstanding"
+msgstr "Không có gì nổi bật"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Nothing outstanding on this journey."
+msgstr "Không có gì nổi bật trên hành trình này."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/lifecycle_reminders.py:0
+msgid "Only a lifecycle manager can send the reminders by hand."
+msgstr "Chỉ người quản lý vòng đời mới có thể gửi lời nhắc bằng tay."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid "Open until"
+msgstr "Mở đến"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/pb_journeys.py:0
+msgid "Pick a person first."
+msgstr "Hãy chọn một người trước."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Pick the best one for me"
+msgstr "Chọn cái tốt nhất cho tôi"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Pick the person and what is\n                happening. The checklist fills the steps in for you."
+msgstr "Chọn người và những gì đang xảy ra. Danh sách kiểm tra sẽ điền các bước cho bạn."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Probation end"
+msgstr "Hết thời gian thử việc"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Review date"
+msgstr "Ngày xem xét"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Save it"
+msgstr "Lưu nó"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Show all journeys"
+msgstr "Hiển thị tất cả hành trình"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Showing"
+msgstr "Đang hiện"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Skip"
+msgstr "Bỏ qua"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Skip this step"
+msgstr "Bỏ qua bước này"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Start it"
+msgstr "Bắt đầu nó"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Start typing a name…"
+msgstr "Bắt đầu nhập tên…"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Step added."
+msgstr "Đã thêm bước."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Step handed over."
+msgstr "Bước bàn giao."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Step skipped."
+msgstr "Bước bị bỏ qua."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Still to do"
+msgstr "Còn phải làm"
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "Thank you"
+msgstr "Cảm ơn bạn"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "That did not work. Try again in a moment."
+msgstr "Thao tác chưa thành công. Vui lòng thử lại sau giây lát."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/pb_journeys.py:0
+msgid "That is not a journey type we know."
+msgstr "Đó không phải là loại hành trình mà chúng tôi biết."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/pb_journeys.py:0
+msgid "That is not something a journey can do."
+msgstr "Đó không phải là điều mà một cuộc hành trình có thể làm được."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "That is noted, and the team can see it. There is nothing left for you to do here."
+msgstr "Điều đó được ghi nhận và nhóm có thể nhìn thấy nó. Ở đây không còn gì để bạn làm nữa."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/pb_journeys.py:0
+msgid "That journey is no longer there."
+msgstr "Cuộc hành trình đó không còn nữa."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_task.py:0
+msgid "That person could not be found."
+msgstr "Không tìm thấy người này."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/pb_journeys.py:0
+msgid "That step is no longer there."
+msgstr "Bước đó không còn nữa."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid "The answering window has passed, or the link has been replaced. Reply to the email that brought you here if you still want to tell us something."
+msgstr "Cửa sổ trả lời đã trôi qua hoặc liên kết đã được thay thế. Trả lời email đã đưa bạn đến đây nếu bạn vẫn muốn nói với chúng tôi điều gì đó."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/feedback.py:0
+msgid "The feedback email is not set up yet."
+msgstr "Email phản hồi chưa được thiết lập."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "The final settlement waits for this one"
+msgstr "Việc giải quyết cuối cùng đang chờ đợi điều này"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/letter.py:0
+msgid "The letter email is not set up yet."
+msgstr "Email thư chưa được thiết lập."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "There are"
+msgstr "Có"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "There is no checklist for this yet — the journey opens empty and\n                you can add the steps by hand."
+msgstr "Chưa có danh sách kiểm tra nào cho việc này — hành trình mở ra trống và bạn có thể thêm các bước bằng tay."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid "These questions have been answered, so the link has closed itself."
+msgstr "Các câu hỏi này đã được trả lời, nên đường dẫn đã tự đóng."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "This is where every joiner, leaver and probation is tracked step by\n             step. Ask your HR administrator to add you to the lifecycle team\n             and this screen fills in."
+msgstr "Đây là nơi mọi nhân viên mới, nhân viên nghỉ việc và người thử việc đều được theo dõi từng bước. Hãy yêu cầu quản trị viên nhân sự thêm bạn vào nhóm vòng đời và màn hình này sẽ hiển thị."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+msgid "This journey already has steps, so it cannot go back to draft. Cancel it instead."
+msgstr "Hành trình này đã có các bước nên không thể quay lại bản nháp. Thay vào đó hãy hủy nó."
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/journey_case.py:0
+msgid "This journey is already running — it cannot be started twice."
+msgstr "Hành trình này đang chạy — nó không thể bắt đầu hai lần."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "This link has closed"
+msgstr "Đường dẫn này đã đóng"
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid "This link works once, and only for these questions."
+msgstr "Liên kết này hoạt động một lần và chỉ cho những câu hỏi này."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "This link works once, and only for this step."
+msgstr "Liên kết này hoạt động một lần và chỉ cho bước này."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "This one has been answered, so the link has closed itself. Nothing is missing."
+msgstr "Câu hỏi này đã được trả lời nên liên kết đã tự đóng. Không có gì bị thiếu."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "What has to happen?"
+msgstr "Điều gì phải xảy ra?"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "What is happening?"
+msgstr "Chuyện gì đang xảy ra vậy?"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Which checklist?"
+msgstr "Danh sách kiểm tra nào?"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Who is it for?"
+msgstr "Nó dành cho ai?"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "Who should own it now?"
+msgstr "Ai nên sở hữu nó bây giờ?"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "Why is it being skipped? Everyone reading the journey later will see this."
+msgstr "Tại sao nó lại bị bỏ qua? Mọi người đọc hành trình sau này sẽ thấy điều này."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_task_page
+msgid "Yes, that is confirmed"
+msgstr "Vâng, điều đó đã được xác nhận"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/pb_journeys.py:0
+msgid "You can look at journeys, but changing one is for the lifecycle team. Ask them to make the change."
+msgstr "Bạn có thể xem các hành trình, nhưng việc thay đổi một hành trình là dành cho nhóm vòng đời. Yêu cầu họ thực hiện thay đổi."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid "Your answers are with the HR team. There is nothing left for you to do here."
+msgstr "Câu trả lời của bạn là ở đội ngũ nhân sự. Ở đây không còn gì để bạn làm nữa."
+
+#. module: pb_lifecycle
+#: model_terms:ir.ui.view,arch_db:pb_lifecycle.journey_feedback_page
+msgid "Your answers help us look after"
+msgstr "Câu trả lời của bạn giúp chúng tôi chăm sóc"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/feedback.py:0
+msgid "an employee"
+msgstr "một nhân viên"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "e.g. Order a second monitor"
+msgstr "ví dụ. Đặt mua màn hình thứ hai"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "e.g. the laptop was already issued"
+msgstr "ví dụ. máy tính xách tay đã được phát hành"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/js/journeys.js:0
+msgid "in %s days"
+msgstr "sau %s ngày nữa"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "journeys\n               running, but none fits these filters. Remove one above, or start\n               again from every journey."
+msgstr "các hành trình đang chạy nhưng không có hành trình nào phù hợp với các bộ lọc này. Hãy xóa một mục ở trên hoặc bắt đầu lại từ mỗi hành trình."
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "more"
+msgstr "nữa"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "overdue"
+msgstr "quá hạn"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "steps)"
+msgstr "bước)"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "still to do"
+msgstr "vẫn phải làm"
+
+#. module: pb_lifecycle
+#. odoo-python
+#: code:addons/pb_lifecycle/models/workflow_studio.py:0
+msgid "text"
+msgstr "văn bản"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "to do"
+msgstr "làm"
+
+#. module: pb_lifecycle
+#. odoo-javascript
+#: code:addons/pb_lifecycle/static/src/xml/journeys.xml:0
+msgid "· escalated"
+msgstr "· leo thang"

@@ -600,7 +600,6 @@ msgstr "Không thể xóa tài liệu này."
 msgid "Could not load more history."
 msgstr "Không thể tải thêm lịch sử."
 
-
 #. module: pb_employee_vault
 #. odoo-python
 #: code:addons/pb_employee_vault/models/employee_details.py:0
@@ -1467,3 +1466,480 @@ msgstr "Hủy"
 #: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
 msgid "Existing ID and licence files"
 msgstr "Tệp giấy tờ tùy thân và giấy phép đã có"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s đến %(end)s"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "%s VND / month"
+msgstr "%s đồng/tháng"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "(optional)"
+msgstr "(tùy chọn)"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "(required)"
+msgstr "(bắt buộc)"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "An expiry date is required for every '%s' file."
+msgstr "Mọi tệp '%s' đều phải có ngày hết hạn."
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/js/employee_360.js:0
+msgid "Choose JPG, PNG or PDF files, up to 10 MB each."
+msgstr "Chọn tệp JPG, PNG hoặc PDF, mỗi tệp có dung lượng tối đa 10 MB."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "Choose a non-empty file up to 10 MB."
+msgstr "Chọn một tệp không rỗng, tối đa 10 MB."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_profile_tools.py:0
+msgid "Choose a valid PDF résumé."
+msgstr "Chọn một sơ yếu lý lịch PDF hợp lệ."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "Choose an active document category."
+msgstr "Chọn một danh mục tài liệu đang hoạt động."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Client payroll rules"
+msgstr "Quy định trả lương cho khách hàng"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/js/employee_360.js:0
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Contract"
+msgstr "Hợp đồng"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Contract salary"
+msgstr "Lương hợp đồng"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Contract salary plus private insurance allowance"
+msgstr "Lương hợp đồng cộng với phụ cấp bảo hiểm tư nhân"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Deduction per registered dependent"
+msgstr "Giảm trừ mỗi người phụ thuộc đã đăng ký"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Dependent deduction from saved payroll count"
+msgstr "Giảm trừ người phụ thuộc theo số đã lưu"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Dependent records"
+msgstr "Hồ sơ người phụ thuộc"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Dependent records needing verification"
+msgstr "Hồ sơ người phụ thuộc cần xác minh"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Dependent records saved"
+msgstr "Hồ sơ người phụ thuộc đã lưu"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_details.py:0
+msgid "Dependents reported in employee record"
+msgstr "Người phụ thuộc được báo cáo trong hồ sơ nhân viên"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/js/employee_360.js:0
+msgid "Documents uploaded."
+msgstr "Tài liệu được tải lên."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "Driving licence"
+msgstr "Giấy phép lái xe"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "Each file must be 10 MB or smaller."
+msgstr "Mỗi tệp phải từ 10 MB trở xuống."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Eligibility ended"
+msgstr "Tính đủ điều kiện đã kết thúc"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Eligible for the recorded dates"
+msgstr "Đủ điều kiện cho những ngày đã ghi"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Enter an expiry date for each file before uploading."
+msgstr "Nhập ngày hết hạn cho mỗi tệp trước khi tải lên."
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/js/employee_360.js:0
+msgid "Enter an expiry date for every selected file."
+msgstr "Nhập ngày hết hạn cho mỗi tệp đã chọn."
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+#: code:addons/pb_employee_vault/static/src/js/employee_360.js:0
+msgid "Expiry must be on or after the issue date."
+msgstr "Ngày hết hạn phải bằng hoặc sau ngày cấp."
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Expiry:"
+msgstr "Hết hạn:"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Fixed contribution salary"
+msgstr "Lương đóng góp cố định"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "How relief is applied"
+msgstr "Cách áp dụng giảm trừ"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "ID card copy"
+msgstr "bản sao chứng minh nhân dân"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Insurance salary basis"
+msgstr "Cơ sở lương đóng bảo hiểm"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "JPG · PNG · PDF · up to 10 MB each"
+msgstr "JPG · PNG · PDF · tối đa 10 MB mỗi tệp"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Loading documents…"
+msgstr "Đang tải tài liệu…"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "More than one current contract; review required."
+msgstr "Nhiều hơn một hợp đồng hiện tại; cần xem xét."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_profile_tools.py:0
+msgid "No current contract"
+msgstr "Không có hợp đồng hiện tại"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "No current running contract."
+msgstr "Không có hợp đồng chạy hiện tại."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "No end date recorded"
+msgstr "Không có ngày kết thúc được ghi lại"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Not available to your account"
+msgstr "Không có sẵn cho tài khoản của bạn"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Not eligible"
+msgstr "Không đủ điều kiện"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Not recorded — review required"
+msgstr "Không được ghi lại - cần xem xét"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Open this person's current contract"
+msgstr "Mở hợp đồng hiện tại của người này"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "PIT calculation method"
+msgstr "Cách tính thuế TNCN"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "PIT number"
+msgstr "Mã số thuế TNCN"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "PIT number missing"
+msgstr "Thiếu số thuế TNCN"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "PIT number on file"
+msgstr "Số thuế TNCN trong hồ sơ"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Payroll scheme"
+msgstr "Chương trình lương"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Payroll settings are not available to your account."
+msgstr "Cài đặt bảng lương không có sẵn cho tài khoản của bạn."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Pending verification"
+msgstr "Đang chờ xác minh"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Permanent"
+msgstr "Không xác định thời hạn"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Personal deduction — scheme rate"
+msgstr "Giảm trừ bản thân — mức của chương trình"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_profile_tools.py:0
+msgid "Please upload the résumé as a PDF."
+msgstr "Vui lòng tải lên sơ yếu lý lịch dưới dạng PDF."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Probation"
+msgstr "Thử việc"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Registered dependents — payroll count"
+msgstr "Người phụ thuộc đã đăng ký — số tính lương"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Resident calculation"
+msgstr "Tính toán thường trú"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Review required"
+msgstr "Yêu cầu xem xét"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Reviewed manual PIT"
+msgstr "Rà soát thủ công thuế TNCN"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_profile_tools.py:0
+msgid "Résumés"
+msgstr "Sơ yếu lý lịch"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "SI number"
+msgstr "Số BHXH"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Salary before insurance caps"
+msgstr "Lương trước mức trần bảo hiểm"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Saved current-contract settings. A pay run may supply different inputs."
+msgstr "Đã lưu cài đặt hợp đồng hiện tại. Một kỳ lương có thể cung cấp các đầu vào khác nhau."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Saved payroll treatment"
+msgstr "Cách tính lương đã lưu"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Scheme rates are shown above. Actual relief follows the payroll period and tax treatment."
+msgstr "Tỷ lệ chương trình được hiển thị ở trên. Việc cứu trợ thực tế tuân theo thời gian trả lương và xử lý thuế."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "Select between 1 and 20 files."
+msgstr "Chọn từ 1 đến 20 tập tin."
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/js/employee_360.js:0
+msgid "Select up to 20 files, totalling at most 50 MB."
+msgstr "Chọn tối đa 20 tệp, tổng dung lượng tối đa là 50 MB."
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Selected files —"
+msgstr "Các tập tin đã chọn -"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Settings as of"
+msgstr "Thiết lập tính đến"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Start date missing"
+msgstr "Thiếu ngày bắt đầu"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "Starts in the future"
+msgstr "Bắt đầu trong tương lai"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Tenure:"
+msgstr "Nhiệm kỳ:"
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_profile_tools.py:0
+msgid "The résumé must be 10 MB or smaller."
+msgstr "Sơ yếu lý lịch phải có dung lượng từ 10 MB trở xuống."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "The selected file could not be read."
+msgstr "Không đọc được tệp đã chọn."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/pb_people_360.py:0
+msgid "The selected files must total 50 MB or less."
+msgstr "Tổng dung lượng các tệp đã chọn phải từ 50 MB trở xuống."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_vietnam.py:0
+msgid "These records do not automatically change the registered payroll count. Confirm registration and dates for pending records."
+msgstr "Những hồ sơ này không tự động thay đổi số lượng bảng lương đã đăng ký. Xác nhận đăng ký và ngày cho các hồ sơ đang chờ xử lý."
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/js/employee_360.js:0
+msgid "Upload failed. Your selected files are still available to retry."
+msgstr "Tải lên không thành công. Các tệp đã chọn của bạn vẫn có sẵn để thử lại."
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/js/employee_360.js:0
+msgid "Upload or cancel the selected files before choosing another category."
+msgstr "Tải lên hoặc hủy các tệp đã chọn trước khi chọn danh mục khác."
+
+#. module: pb_employee_vault
+#. odoo-python
+#: code:addons/pb_employee_vault/models/employee_profile_tools.py:0
+msgid "Upload résumé"
+msgstr "Tải lên sơ yếu lý lịch"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "file(s)"
+msgstr "(các) tập tin"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "· Empty categories are places to upload, not missing files."
+msgstr "· Danh mục trống là nơi upload, không thiếu file."

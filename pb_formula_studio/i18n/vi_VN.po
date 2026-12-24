@@ -2106,9 +2106,11 @@ msgid "Feeds & files"
 msgstr "Nguồn cấp dữ liệu & tập tin"
 
 #. module: pb_formula_studio
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/js/mapping/journey_board.js:59
 #: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:122
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
 msgid "Transformations"
 msgstr "Chuyển đổi"
 
@@ -3065,8 +3067,10 @@ msgid "1 rule"
 msgstr "1 quy tắc"
 
 #. module: pb_formula_studio
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:675
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
 msgid "%s rules"
 msgstr "%s quy tắc"
 
@@ -5169,8 +5173,10 @@ msgstr ""
 "sang nơi khác, hoặc xoá ánh xạ."
 
 #. module: pb_formula_studio
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_formula_studio/models/pb_formula_studio.py:9945
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
 msgid "Text component"
 msgstr "Thành phần dạng chữ"
 
@@ -6539,8 +6545,10 @@ msgid "→ %s"
 msgstr "→ %s"
 
 #. module: pb_formula_studio
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_formula_studio/models/pb_formula_studio.py:7792
+#: code:addons/pb_formula_studio/static/src/js/mapping/transform_flow_board.js:0
 msgid ""
 "This rule computes “%s” and no pay component takes it. Wire its output to a "
 "component, or the work it does is thrown away."
@@ -6995,6 +7003,7 @@ msgstr "Mọi thành phần đã khớp với công thức."
 #: code:addons/pb_formula_studio/static/src/xml/command_layer.xml:1
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:1
 #: code:addons/pb_formula_studio/views/formula_review_templates.xml:1
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
 msgid "component"
 msgstr "thành phần"
 
@@ -7540,6 +7549,7 @@ msgstr ""
 #: code:addons/pb_formula_studio/static/src/xml/shadow_run.xml:1
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:1
 #: code:addons/pb_formula_studio/views/formula_review_templates.xml:1
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
 msgid "Component"
 msgstr "Thành phần"
 
@@ -7658,6 +7668,7 @@ msgstr "Danh mục"
 #: code:addons/pb_formula_studio/static/src/xml/grid_studio.xml:1
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:1
 #: code:addons/pb_formula_studio/views/formula_review_templates.xml:1
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
 msgid "Type"
 msgstr "Loại"
 
@@ -10192,6 +10203,7 @@ msgstr "· dự kiến và tính toán"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:1
 #: code:addons/pb_formula_studio/views/formula_review_templates.xml:1
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
 msgid "Col"
 msgstr "Cột"
 
@@ -10763,6 +10775,7 @@ msgstr "tác động"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:1
 #: code:addons/pb_formula_studio/views/formula_review_templates.xml:1
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
 msgid "on"
 msgstr "trên"
 
@@ -13884,6 +13897,7 @@ msgstr "bình luận"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:1
 #: code:addons/pb_formula_studio/views/formula_review_templates.xml:1
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
 msgid "Signed off by"
 msgstr "Được ký tắt bởi"
 
@@ -14193,6 +14207,7 @@ msgstr "Luồng tính toán · ="
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:1
 #: code:addons/pb_formula_studio/views/formula_review_templates.xml:1
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
 msgid "for"
 msgstr "cho"
 
@@ -15372,8 +15387,10 @@ msgid "All components"
 msgstr "Tất cả thành phần"
 
 #. module: pb_formula_studio
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/studio_experience.xml:0
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
 msgid "Constants"
 msgstr "Hằng số"
 
@@ -17051,3 +17068,2097 @@ msgstr "Từ máy chấm công — từ %s"
 #: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
 msgid "Answered by the clocks: %(fact)s. Pay periods from %(day)s take this value from the clocks, not the pay data file; earlier pay periods read it as before."
 msgstr "Lấy từ máy chấm công: %(fact)s. Các kỳ lương từ %(day)s lấy giá trị này từ máy chấm công, không lấy từ tệp dữ liệu lương; các kỳ lương trước đó vẫn đọc như cũ."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "%s blank cells; %s Excel error cells across %s populated data rows."
+msgstr "Ô trống %s; Các ô lỗi Excel %s trên các hàng dữ liệu được điền %s."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "%s entered values and %s formula cells. Kept as an input column."
+msgstr "%s đã nhập các giá trị và ô công thức %s. Giữ làm cột đầu vào."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "%s other inputs, calculated or fixed"
+msgstr "%s đầu vào khác, được tính toán hoặc cố định"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "%s: exchange rate is missing or not positive"
+msgstr "%s: tỷ giá hối đoái bị thiếu hoặc không dương"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "%s: no live source selected"
+msgstr "%s: không có nguồn trực tiếp nào được chọn"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "%s: the selected component no longer exists"
+msgstr "%s: thành phần được chọn không còn tồn tại"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid ", while payroll reads this as"
+msgstr ", trong khi bảng lương ghi điều này là"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/category_review.xml:0
+msgid ".\n                    Change it if that is not the amount your people are actually paid."
+msgstr ". Hãy thay đổi nó nếu đó không phải là số tiền mà nhân viên của bạn thực sự được trả."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid ".\n                Templates apply by code, so you can reuse them across schemes."
+msgstr ".\n                Các mẫu áp dụng theo mã nên bạn có thể sử dụng lại chúng trên nhiều chương trình."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid ". Choose a matching value type if this is not intended."
+msgstr ". Chọn loại giá trị phù hợp nếu điều này không được dự định."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid ". Setup can suggest it from formulas, storage, the identifier row, names, section headings and sample values. A role you choose yourself is preserved. The right side groups actual employee and contract fields by their purpose."
+msgstr ". Thiết lập có thể đề xuất nó từ công thức, bộ lưu trữ, hàng mã định danh, tên, tiêu đề phần và giá trị mẫu. Vai trò bạn tự chọn sẽ được giữ nguyên. Bên phải nhóm các trường nhân viên thực tế và hợp đồng theo mục đích của chúng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "01 · PAY BASIS"
+msgstr "01 · CƠ SỞ THANH TOÁN"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "02 · MONTHLY DAY BASIS"
+msgstr "02 · NGÀY HÀNG THÁNG"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "0=No;1=Yes"
+msgstr "0=Không;1=Có"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "; readiness is checked for the selected pay period."
+msgstr "; mức độ sẵn sàng được kiểm tra cho kỳ lương đã chọn."
+
+#. module: pb_formula_studio
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_invalid
+msgid "<b>Payo<span>book</span></b>"
+msgstr "<b>Payo<span>cuốn sách</span></b>"
+
+#. module: pb_formula_studio
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
+msgid "<span>Components</span>"
+msgstr "<span>Thành phần</span>"
+
+#. module: pb_formula_studio
+#: model_terms:ir.ui.view,arch_db:pb_formula_studio.formula_review_page
+msgid "<span>Employees</span>"
+msgstr "<span>Enhân viên</span>"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "A fixed day basis scales the same share of the employee’s schedule; it does not create extra paid days."
+msgstr "Cơ sở ngày cố định chia tỷ lệ tương tự trong lịch trình của nhân viên; nó không tạo ra những ngày được trả thêm."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "A full month of eligible service is fully paid. Unpaid leave and dates outside employment reduce the payable share. Paid leave is not added twice."
+msgstr "Một tháng đầy đủ dịch vụ đủ điều kiện được thanh toán đầy đủ. Những ngày nghỉ phép không lương và những ngày không làm việc sẽ làm giảm phần phải trả. Nghỉ phép có lương không được thêm hai lần."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "A historical run record; it may be for a different employee from this sample."
+msgstr "Một kỷ lục chạy lịch sử; nó có thể dành cho một nhân viên khác với mẫu này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/transform_flow_board.js:0
+msgid "A wire from this rule points at a component that is no longer there. Reconnect it from the mapping board."
+msgstr "Một dây theo quy tắc này trỏ đến một thành phần không còn ở đó nữa. Kết nối lại nó từ bảng bản đồ."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Align"
+msgstr "Căn chỉnh"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "All accessible employees in this company"
+msgstr "Tất cả nhân viên có thể tiếp cận trong công ty này"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "All treatment settings"
+msgstr "Tất cả các cài đặt điều trị"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Also affects"
+msgstr "Cũng ảnh hưởng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Amount × rate"
+msgstr "Số tiền × tỷ lệ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Amount ÷ rate"
+msgstr "Số tiền / tỷ lệ"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Application mapping needs review"
+msgstr "Bản đồ ứng dụng cần xem xét"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Application mapping · values checked at run time"
+msgstr "Ánh xạ ứng dụng · các giá trị được kiểm tra trong thời gian chạy"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Application payroll start date"
+msgstr "Ngày bắt đầu nộp đơn tính lương"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Application records and period inputs"
+msgstr "Hồ sơ ứng dụng và đầu vào thời gian"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Application sources"
+msgstr "Nguồn ứng dụng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Applies to every input component. The first nonblank source wins. This changes read order; it does not run an integration or enable a job."
+msgstr "Áp dụng cho mọi thành phần đầu vào. Nguồn không trống đầu tiên sẽ thắng. Điều này thay đổi thứ tự đọc; nó không chạy tích hợp hoặc kích hoạt công việc."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Approved for the employee and pay period"
+msgstr "Đã được phê duyệt cho nhân viên và thời gian trả lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Approved regular time, paid leave and holidays determine the payable share. Overtime is calculated through its own mapped pay items."
+msgstr "Thời gian thường lệ được phê duyệt, ngày nghỉ có lương và ngày lễ xác định phần phải trả. Làm thêm giờ được tính toán thông qua các khoản thanh toán được ánh xạ của chính nó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Approved timesheets"
+msgstr "Bảng chấm công đã được phê duyệt"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Archived & historical ("
+msgstr "Lưu trữ & lịch sử ("
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Archived schemes and completed review branches, retained for reference."
+msgstr "Đề án được lưu trữ và các nhánh đánh giá đã hoàn thành, được giữ lại để tham khảo."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Available for pay periods starting on"
+msgstr "Có sẵn cho các kỳ lương bắt đầu từ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Border scope"
+msgstr "Phạm vi biên giới"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Border style"
+msgstr "Kiểu viền"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "CHOOSE A SOURCE"
+msgstr "CHỌN NGUỒN"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Calculation basis and application source mappings"
+msgstr "Cơ sở tính toán và ánh xạ nguồn ứng dụng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_canvas.js:0
+msgid "Category: %s"
+msgstr "Danh mục: %s"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Centre"
+msgstr "Căn giữa"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Change constant to input?"
+msgstr "Thay đổi hằng số thành đầu vào?"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Change source"
+msgstr "Thay đổi nguồn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Change to input and map"
+msgstr "Thay đổi đầu vào và bản đồ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Changed to an input. The previous fixed value is its default."
+msgstr "Đã thay đổi thành đầu vào. Giá trị cố định trước đó là giá trị mặc định của nó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Changing the worksheet position does not change this connection."
+msgstr "Việc thay đổi vị trí bảng tính không làm thay đổi kết nối này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_canvas.xml:0
+msgid "Check destination requirements"
+msgstr "Kiểm tra yêu cầu điểm đến"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Check the value type"
+msgstr "Kiểm tra loại giá trị"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Checking components…"
+msgstr "Đang kiểm tra thành phần…"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "Choose a numeric input on this scheme."
+msgstr "Chọn một đầu vào số trên sơ đồ này."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "Choose a payroll scheme first."
+msgstr "Trước tiên hãy chọn một chương trình trả lương."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Choose a payroll source"
+msgstr "Chọn nguồn trả lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Choose a saved rate component. No rate is assumed."
+msgstr "Chọn một thành phần giá đã lưu. Không có tỷ lệ được giả định."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Choose a spreadsheet to read the column headings from"
+msgstr "Chọn một bảng tính để đọc các tiêu đề cột từ đó"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "Choose a value type that matches the contract storage."
+msgstr "Chọn loại giá trị phù hợp với bộ nhớ hợp đồng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Choose an employee and optional dates to narrow the records. These are saved records to review, not a calculated payroll result."
+msgstr "Chọn một nhân viên và ngày tùy chọn để thu hẹp hồ sơ. Đây là những bản ghi đã lưu để xem xét, không phải là kết quả bảng lương được tính toán."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Choose how pay is calculated and where each payroll item gets its value."
+msgstr "Chọn cách tính lương và nơi mỗi mục trong bảng lương nhận được giá trị của nó."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "Choose text or amount storage."
+msgstr "Chọn văn bản hoặc số lượng lưu trữ."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Choose where this payroll item gets its value. Compatible sources are shown first; approval rules still apply."
+msgstr "Chọn nơi mục bảng lương này nhận được giá trị của nó. Các nguồn tương thích được hiển thị đầu tiên; quy tắc phê duyệt vẫn được áp dụng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Clear component search"
+msgstr "Xóa tìm kiếm thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "Clear focus"
+msgstr "Xóa tiêu điểm"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Close dialog"
+msgstr "Đóng hộp thoại"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Close source details"
+msgstr "Đóng chi tiết nguồn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Close source picker"
+msgstr "Đóng bộ chọn nguồn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Collapse Components"
+msgstr "Thu gọn các thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Collapse Live preview"
+msgstr "Thu gọn bản xem trước trực tiếp"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Column role"
+msgstr "Vai trò cột"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Component format"
+msgstr "Định dạng thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Component journey"
+msgstr "Hành trình thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Component → owning model → field or calculation → direction → availability."
+msgstr "Thành phần → mô hình sở hữu → trường hoặc tính toán → hướng → tính khả dụng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Connected items"
+msgstr "Các mục được kết nối"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Connection details"
+msgstr "Chi tiết kết nối"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Connections describe where values come from. Employee data and approvals are checked for each pay period."
+msgstr "Các kết nối mô tả giá trị đến từ đâu. Dữ liệu và phê duyệt của nhân viên được kiểm tra cho mỗi kỳ trả lương."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Contract storage choices"
+msgstr "Lựa chọn lưu trữ hợp đồng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Contract storage is"
+msgstr "Lưu trữ hợp đồng là"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Contractual monthly pay"
+msgstr "Lương theo hợp đồng hàng tháng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Copy what a scheme computes onto employee and contract records — and read them back when a pay run finds nothing in the file or feed."
+msgstr "Sao chép những gì chương trình tính toán vào bản ghi nhân viên và hợp đồng — rồi đọc lại chúng khi kỳ lương không tìm thấy gì trong tệp hoặc nguồn cấp dữ liệu."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Could not map this constant."
+msgstr "Không thể ánh xạ hằng số này."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Could not map this input."
+msgstr "Không thể ánh xạ đầu vào này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "Could not read this configuration's health."
+msgstr "Không thể đọc tình trạng của cấu hình này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Cover original content"
+msgstr "Che nội dung gốc"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Currency"
+msgstr "Tiền tệ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Currency conversion"
+msgstr "Chuyển đổi tiền tệ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Currency prefix"
+msgstr "Tiền tố tiền tệ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Days in a full month"
+msgstr "Ngày trong một tháng đầy đủ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Decimal"
+msgstr "Thập phân"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Decimals"
+msgstr "Số thập phân"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Document page"
+msgstr "Trang tài liệu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Document zoom"
+msgstr "Thu phóng tài liệu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/transform_flow_board.js:0
+msgid "Double-click to bring both ends of this line into view. It cannot be drawn or cut here — it is part of the rule."
+msgstr "Double-click to bring both ends of this line into view. Nó không thể được vẽ hoặc cắt ở đây - nó là một phần của quy tắc."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Download preview PDF"
+msgstr "Tải xuống bản PDF xem trước"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Drag to resize. Arrow keys adjust width; Home and End set minimum and maximum."
+msgstr "Kéo để thay đổi kích thước. Phím mũi tên điều chỉnh độ rộng; Home và End đặt tối thiểu và tối đa."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Duplicate"
+msgstr "Sao chép"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Each pill shows or hides that category. Categories use the component’s saved Column role, not its report group."
+msgstr "Mỗi viên thuốc hiển thị hoặc ẩn danh mục đó. Các danh mục sử dụng vai trò Cột đã lưu của thành phần chứ không phải nhóm báo cáo của thành phần đó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Earlier periods keep their existing payroll process."
+msgstr "Các giai đoạn trước đó vẫn giữ nguyên quy trình trả lương hiện có của họ."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Edit visual document"
+msgstr "Chỉnh sửa tài liệu trực quan"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Employee & contract mappings"
+msgstr "Ánh xạ nhân viên và hợp đồng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Employee and period"
+msgstr "Nhân viên và thời gian"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Employee detail:"
+msgstr "Chi tiết nhân viên:"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Employee work calendar"
+msgstr "Lịch làm việc của nhân viên"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Error cells (up to 10):"
+msgstr "Các ô lỗi (tối đa 10):"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Every field has a source. Preview another sample to check how values change."
+msgstr "Mỗi lĩnh vực đều có một nguồn. Xem trước một mẫu khác để kiểm tra xem giá trị thay đổi như thế nào."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Everything about this configuration — its name,\n              part-month pay, back-pay, where values come from, the connected system,\n              the accounting accounts and who has to approve a change — is now edited\n              in the guided setup, on the step each one belongs to."
+msgstr "Mọi thứ về cấu hình này — tên, lương một phần tháng, truy lĩnh, giá trị đến từ đâu, hệ thống được kết nối, tài khoản kế toán và người phải phê duyệt thay đổi — hiện đã được chỉnh sửa trong thiết lập có hướng dẫn, theo từng bước."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_canvas.js:0
+msgid "Example: %s"
+msgstr "Ví dụ: %s"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Exchange rate operation"
+msgstr "Hoạt động tỷ giá hối đoái"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Exchange rate source"
+msgstr "Nguồn tỷ giá hối đoái"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Excluded from payroll snapshots"
+msgstr "Bị loại trừ khỏi ảnh chụp nhanh bảng lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Existing employee or contract mapping"
+msgstr "Lập bản đồ nhân viên hiện tại hoặc hợp đồng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Expand Components"
+msgstr "Mở rộng thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Expand Live preview"
+msgstr "Mở rộng Xem trước trực tiếp"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "FOLLOW THE VALUE"
+msgstr "THEO GIÁ TRỊ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field alignment"
+msgstr "Căn chỉnh trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field currency prefix"
+msgstr "Tiền tố tiền tệ trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field decimal places"
+msgstr "Trường số thập phân"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field fill colour"
+msgstr "Màu tô trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field font"
+msgstr "Phông chữ trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field font size"
+msgstr "Kích thước phông chữ trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field label"
+msgstr "Nhãn trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field number format"
+msgstr "Định dạng số trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field properties"
+msgstr "Thuộc tính trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field text"
+msgstr "Văn bản trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Field text colour"
+msgstr "Màu văn bản trường"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Fields without a source print a dash. Contract amounts and actual payments may differ; review each suggestion before use."
+msgstr "Các trường không có nguồn in một dấu gạch ngang. Số tiền trong hợp đồng và khoản thanh toán thực tế có thể khác nhau; xem xét từng đề xuất trước khi sử dụng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Fields ·"
+msgstr "Cánh đồng ·"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Fill colour"
+msgstr "Tô màu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Find a component"
+msgstr "Tìm một thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Find a payroll source"
+msgstr "Tìm nguồn trả lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Fixed monthly days"
+msgstr "Ngày cố định hàng tháng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "From"
+msgstr "Từ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Go to the source records"
+msgstr "Đi tới bản ghi nguồn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "How are these grouped?"
+msgstr "Những thứ này được nhóm lại như thế nào?"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "How categories are chosen"
+msgstr "Cách chọn danh mục"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "How it works"
+msgstr "Nó hoạt động như thế nào"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "How many days make a full month?"
+msgstr "Một tháng có bao nhiêu ngày?"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "How pay is calculated"
+msgstr "Cách tính lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "How payroll reads it"
+msgstr "Bảng lương đọc nó như thế nào"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "How payroll reads this value"
+msgstr "Cách bảng lương đọc giá trị này"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "How this value is determined"
+msgstr "Cách xác định giá trị này"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "If this button does nothing, the guided setup is not\n              installed on this database. Ask whoever looks after the system to add it."
+msgstr "Nếu nút này không có tác dụng gì thì thiết lập được hướng dẫn sẽ không được cài đặt trên cơ sở dữ liệu này. Hãy hỏi người trông coi hệ thống để thêm nó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Import design ·"
+msgstr "Thiết kế nhập khẩu ·"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Import writes this value to the contract. A later pay run can read it back."
+msgstr "Nhập khẩu ghi giá trị này vào hợp đồng. kỳ lương sau có thể đọc lại."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Imported payslip source preview"
+msgstr "Bản xem trước nguồn phiếu lương đã nhập"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Input components"
+msgstr "Thành phần đầu vào"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Input data checks ("
+msgstr "Kiểm tra dữ liệu đầu vào ("
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "Keep each source lane exactly once."
+msgstr "Giữ mỗi làn nguồn chính xác một lần."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Label"
+msgstr "Nhãn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Lane is disabled in this scheme"
+msgstr "Lane bị vô hiệu hóa trong sơ đồ này"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Left"
+msgstr "Trái"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Linked record field"
+msgstr "Trường bản ghi được liên kết"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "Live employee detail"
+msgstr "Chi tiết nhân viên trực tiếp"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Live source"
+msgstr "Nguồn trực tiếp"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Loading"
+msgstr "Đang tải"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Loading payroll sources…"
+msgstr "Đang tải nguồn bảng lương..."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Main schema:"
+msgstr "Lược đồ chính:"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Maintained in its owning HR module. Use Application sources to review the binding."
+msgstr "Được duy trì trong mô-đun nhân sự của chính nó. Sử dụng các nguồn Ứng dụng để xem lại ràng buộc."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_canvas.xml:0
+msgid "Mapping a constant changes it to an input. Its current value is kept as the default."
+msgstr "Ánh xạ một hằng số sẽ thay đổi nó thành một đầu vào. Giá trị hiện tại của nó được giữ làm mặc định."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "Mapping connections"
+msgstr "Kết nối bản đồ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "Mapping counts describe sources, not employee-data completeness. Application payroll starts"
+msgstr "Số lượng ánh xạ mô tả các nguồn chứ không phải tính đầy đủ của dữ liệu nhân viên. Ứng dụng tính lương bắt đầu"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Mapping needs review"
+msgstr "Bản đồ cần xem xét"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Mapping this fixed value asks you to change it to an input. Its current value is kept as the default."
+msgstr "Ánh xạ giá trị cố định này yêu cầu bạn thay đổi nó thành đầu vào. Giá trị hiện tại của nó được giữ làm mặc định."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Mapping “%s” to “%s” changes it from a constant to an input. The current fixed value, %s, becomes the default when no input is supplied. Formulas that use this component will read the input value. Continue?"
+msgstr "Ánh xạ “%s” thành “%s” thay đổi nó từ hằng số thành đầu vào. Giá trị cố định hiện tại, %s, trở thành giá trị mặc định khi không có đầu vào nào được cung cấp. Các công thức sử dụng thành phần này sẽ đọc giá trị đầu vào. Tiếp tục?"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Missing or conflicting time needs review."
+msgstr "Thời gian bị thiếu hoặc xung đột cần được xem xét lại."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Missing value text"
+msgstr "Thiếu giá trị văn bản"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Mixed"
+msgstr "Hỗn hợp"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Model mappings"
+msgstr "Ánh xạ mô hình"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Model, field and data flow"
+msgstr "Mô hình, trường và luồng dữ liệu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Need a source review"
+msgstr "Cần xem lại nguồn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "No accessible record screen is available for this source. Review its connection below."
+msgstr "Không có sẵn màn hình bản ghi có thể truy cập cho nguồn này. Xem lại kết nối của nó dưới đây."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "No contract component storage selected. Choose how to keep this value for later pay runs."
+msgstr "Không có bộ nhớ thành phần hợp đồng nào được chọn. Chọn cách giữ giá trị này cho các kỳ lương sau này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "No conversion"
+msgstr "Không có chuyển đổi"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_canvas.xml:0
+msgid "No fields match this filter."
+msgstr "Không có trường nào phù hợp với bộ lọc này."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "No matching source; bind this field in the visual editor"
+msgstr "Không có nguồn phù hợp; liên kết trường này trong trình chỉnh sửa trực quan"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "No matching sources. Try another search or show all source types."
+msgstr "Không có nguồn phù hợp. Hãy thử tìm kiếm khác hoặc hiển thị tất cả các loại nguồn."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "No payroll formula currently references this input. It may still be used for identity, payslip display or reporting."
+msgstr "Hiện tại không có công thức tính lương nào tham chiếu thông tin đầu vào này. Nó vẫn có thể được sử dụng để nhận dạng, hiển thị phiếu lương hoặc báo cáo."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "No payroll items match this view."
+msgstr "Không có mục bảng lương nào phù hợp với chế độ xem này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "No sample values available."
+msgstr "Không có giá trị mẫu có sẵn."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Number"
+msgstr "Số"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "On import: kept on the contract as text under %(code)s. On pay run: read back from the contract when the file or feed leaves this empty."
+msgstr "Khi nhập khẩu: được lưu giữ trên hợp đồng dưới dạng văn bản theo %(code)s. Khi tính lương: đọc lại từ hợp đồng khi tệp hoặc nguồn cấp dữ liệu để trống phần này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Open main schema"
+msgstr "Mở lược đồ chính"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/journey_board.js:0
+msgid "Open mapping: %s"
+msgstr "Ánh xạ mở: %s"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Open the guided setup"
+msgstr "Mở thiết lập được hướng dẫn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Opens in a dialog so you can return here. Your usual record permissions apply. Approval status and effective dates still determine what payroll can use."
+msgstr "Mở trong hộp thoại để bạn có thể quay lại đây. Quyền ghi thông thường của bạn sẽ được áp dụng. Trạng thái phê duyệt và ngày có hiệu lực vẫn xác định bảng lương nào có thể sử dụng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Operational schemas"
+msgstr "Lược đồ hoạt động"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Original artwork stays in the template. Use a blank or redacted sample, and cover any source values that must change for each employee."
+msgstr "Tác phẩm nghệ thuật gốc vẫn còn trong mẫu. Sử dụng mẫu trống hoặc mẫu đã được biên tập lại và bao gồm mọi giá trị nguồn phải thay đổi đối với mỗi nhân viên."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Original artwork, page sizes, bilingual labels and table borders are preserved. Live values use the selected sample."
+msgstr "Tác phẩm nghệ thuật gốc, kích thước trang, nhãn song ngữ và đường viền bảng được giữ nguyên. Giá trị trực tiếp sử dụng mẫu đã chọn."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Original page artwork ·"
+msgstr "Tác phẩm nghệ thuật trang gốc ·"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Original payslip artwork"
+msgstr "Tác phẩm nghệ thuật phiếu lương gốc"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Other scheme inputs"
+msgstr "Đầu vào sơ đồ khác"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Owning application record"
+msgstr "Sở hữu hồ sơ ứng tuyển"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "PAYROLL SOURCES"
+msgstr "NGUỒN LƯƠNG"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "PDFs and images are read locally in your browser. Page artwork is saved with the template. Use a blank or redacted sample; cover any source values that must change."
+msgstr "Các tệp PDF và hình ảnh được đọc cục bộ trong trình duyệt của bạn. Tác phẩm nghệ thuật trang được lưu cùng với mẫu. Sử dụng mẫu trắng hoặc mẫu đã được biên tập lại; bao gồm mọi giá trị nguồn phải thay đổi."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Page"
+msgstr "Trang"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "Page %s"
+msgstr "Trang %s"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Page artwork, colours, logo and borders will be preserved. You can add fields manually even when none are detected."
+msgstr "Tác phẩm nghệ thuật trang, màu sắc, logo và đường viền sẽ được giữ nguyên. Bạn có thể thêm các trường theo cách thủ công ngay cả khi không phát hiện được trường nào."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Payroll formulas"
+msgstr "Công thức tính lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Payroll inputs shown by default. Hidden context remains stored and mapped. Availability is checked for the employee and pay period when payroll runs."
+msgstr "Đầu vào bảng lương được hiển thị theo mặc định. Ngữ cảnh ẩn vẫn được lưu trữ và ánh xạ. Tính khả dụng được kiểm tra đối với nhân viên và thời gian trả lương khi tính lương."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Payroll source details"
+msgstr "Chi tiết nguồn tiền lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/journey_board.js:0
+msgid "Payroll sources"
+msgstr "Nguồn tiền lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Payroll sources → Scheme"
+msgstr "Nguồn tiền lương → Cơ chế"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Payslip template artwork"
+msgstr "Tác phẩm nghệ thuật mẫu phiếu lương"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "Pick a file belonging to this scheme."
+msgstr "Chọn một tập tin thuộc sơ đồ này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/category_review.xml:0
+msgid "Pick the component that holds what each person actually\n                    takes home — usually the last calculated column."
+msgstr "Chọn thành phần chứa những gì mỗi người thực sự mang về nhà — thường là cột được tính toán cuối cùng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Place live values over the original artwork. Drag fields; resize from the corner. Arrow keys move by 1 point."
+msgstr "Đặt các giá trị trực tiếp lên tác phẩm nghệ thuật gốc. Kéo các trường; thay đổi kích thước từ góc. Phím mũi tên di chuyển 1 điểm."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Preview values"
+msgstr "Xem trước giá trị"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "RECORDS IT COMES FROM"
+msgstr "HỒ SƠ NÓ ĐẾN TỪ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Rate source"
+msgstr "Nguồn tỷ lệ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Read a different spreadsheet's column headings"
+msgstr "Đọc tiêu đề cột của bảng tính khác"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/component_treatment.xml:0
+msgid "Read-only here. These settings belong to the scheme, not to this\n          pay run — changing one affects every run, past and future — so they are\n          edited under"
+msgstr "Chỉ đọc ở đây. Các cài đặt này thuộc về chương trình, không thuộc về kỳ lương này — việc thay đổi một cài đặt sẽ ảnh hưởng đến mọi lần chạy, quá khứ và tương lai — vì vậy chúng được chỉnh sửa trong"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Redo"
+msgstr "Làm lại"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Regular timesheets are not required."
+msgstr "Bảng chấm công thông thường là không cần thiết."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "Remove the visual document before deleting the section template."
+msgstr "Xóa tài liệu trực quan trước khi xóa mẫu phần."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Resize Components panel"
+msgstr "Thay đổi kích thước bảng Thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Resize Live preview panel"
+msgstr "Thay đổi kích thước bảng xem trước trực tiếp"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Review field sources"
+msgstr "Xem lại nguồn trường"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "Review the meaning and whether this is an actual or contract amount"
+msgstr "Xem lại ý nghĩa và xem đây là số tiền thực tế hay số tiền hợp đồng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Review writeback for"
+msgstr "Xem xét viết lại cho"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Right"
+msgstr "Phải"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Run payroll without a spreadsheet. Each run checks the records for its selected employees and dates."
+msgstr "kỳ lương mà không cần bảng tính. Mỗi lần chạy sẽ kiểm tra hồ sơ của các nhân viên và ngày đã chọn."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Same Journey view, focused on the selected component. Arrowheads show the direction of data flow; two heads mean both ways."
+msgstr "Chế độ xem Hành trình tương tự, tập trung vào thành phần đã chọn. Đầu mũi tên chỉ hướng của luồng dữ liệu; hai cái đầu có nghĩa là cả hai cách."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_canvas.js:0
+msgid "Sample: %s"
+msgstr "Mẫu: %s"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Save changes"
+msgstr "Lưu thay đổi"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Save design"
+msgstr "Lưu thiết kế"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Save setup to switch to"
+msgstr "Lưu thiết lập để chuyển sang"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Saved on contract"
+msgstr "Đã lưu trên hợp đồng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Search available sources"
+msgstr "Tìm kiếm các nguồn có sẵn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Search components"
+msgstr "Tìm kiếm thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Search components…"
+msgstr "Tìm kiếm thành phần…"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Search employee and contract fields to add"
+msgstr "Tìm kiếm các trường nhân viên và hợp đồng để thêm"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Search employee, contract, leave, overtime…"
+msgstr "Tìm kiếm nhân viên, hợp đồng, nghỉ phép, làm thêm giờ…"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Search name, code or column…"
+msgstr "Tìm kiếm tên, mã hoặc cột…"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Search payroll items or source records…"
+msgstr "Tìm kiếm các khoản mục bảng lương hoặc hồ sơ nguồn…"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "See what each transformation rule reads, what it computes, and which components take its answer."
+msgstr "Xem mỗi quy tắc chuyển đổi đọc gì, nó tính toán những gì và thành phần nào nhận được câu trả lời của nó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Select a field on the page or in the list to edit its source, position and appearance."
+msgstr "Chọn một trường trên trang hoặc trong danh sách để chỉnh sửa nguồn, vị trí và hình thức của nó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "Selected flow"
+msgstr "Luồng đã chọn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Settings have moved"
+msgstr "Cài đặt đã di chuyển"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Show HR context ("
+msgstr "Hiển thị bối cảnh nhân sự ("
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Show all"
+msgstr "Hiện tất cả"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Show all source types, including payroll history"
+msgstr "Hiển thị tất cả các loại nguồn, bao gồm cả lịch sử bảng lương"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Show categories"
+msgstr "Hiển thị danh mục"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Show other application fields"
+msgstr "Hiển thị các trường ứng dụng khác"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Shown"
+msgstr "Đã hiện"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Size (pt)"
+msgstr "Kích thước (pt)"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Source needs review"
+msgstr "Nguồn cần xem xét lại"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Source records"
+msgstr "Bản ghi nguồn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Sources, storage and payroll treatment, one component at a time."
+msgstr "Nguồn, lưu trữ và xử lý bảng lương, mỗi lần một thành phần."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Start with the employee’s schedule. Adjust for joining, leaving and unpaid leave."
+msgstr "Bắt đầu với lịch trình của nhân viên. Điều chỉnh việc tham gia, rời đi và nghỉ không lương."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "Strong match"
+msgstr "Trận đấu mạnh mẽ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Table editing"
+msgstr "Chỉnh sửa bảng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Technical details"
+msgstr "Chi tiết kỹ thuật"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Template downloaded — one column per input component, headed exactly as this scheme reads them."
+msgstr "Mẫu đã tải xuống - một cột cho mỗi thành phần đầu vào, có tiêu đề chính xác như lược đồ này đọc chúng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Template name"
+msgstr "Tên mẫu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Templates match by CODE, so one applies across schemes. Nothing you\n                have already wired is ever overwritten — those lines come back as\n                “skipped”."
+msgstr "Các mẫu khớp với CODE, do đó, một mẫu sẽ được áp dụng cho nhiều chương trình. Không có gì đâu bạn\n                đã nối dây và bị ghi đè - những dòng đó sẽ quay trở lại dưới dạng\n                “bỏ qua”."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Text / period title"
+msgstr "Tiêu đề văn bản/thời kỳ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Text formatting"
+msgstr "Định dạng văn bản"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "That workbook is very wide — only the first columns were kept."
+msgstr "Sổ làm việc đó rất rộng - chỉ giữ lại những cột đầu tiên."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "The PDF could not be opened. Use an unencrypted PDF or import a JPG/PNG image."
+msgstr "Không thể mở được tệp PDF. Sử dụng tệp PDF không được mã hóa hoặc nhập hình ảnh JPG/PNG."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "The calculated columns in this workbook could not be verified. Replace it with a valid XLSX file before mapping."
+msgstr "Không thể xác minh các cột được tính toán trong sổ làm việc này. Thay thế nó bằng tệp XLSX hợp lệ trước khi ánh xạ."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "The component is created as an input. You can map a source next."
+msgstr "Thành phần này được tạo làm đầu vào. Bạn có thể ánh xạ một nguồn tiếp theo."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "The component was not created."
+msgstr "Thành phần này chưa được tạo."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "The connector this link named is not available to you — showing %s instead."
+msgstr "Trình kết nối có tên liên kết này không có sẵn cho bạn — thay vào đó hiển thị %s."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "The contract component was not changed."
+msgstr "Thành phần hợp đồng không thay đổi."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "The feed this link named is no longer on this connector — showing all of them."
+msgstr "Nguồn cấp dữ liệu có tên liên kết này không còn trên trình kết nối này nữa — hiển thị tất cả chúng."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "The fixed value changed. Reload the board and review it again."
+msgstr "Giá trị cố định đã thay đổi. Tải lại bảng và xem lại nó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "The formulas were worked out again"
+msgstr "Các công thức đã được thực hiện lại"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/connection_desk.js:0
+msgid "The journey could not be loaded."
+msgstr "Không thể tải cuộc hành trình."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "The original page is preserved. Unmapped fields remain editable and print a dash. Review uncertain matches in the visual editor after import."
+msgstr "Trang gốc được giữ nguyên. Các trường chưa được ánh xạ vẫn có thể chỉnh sửa và in dấu gạch ngang. Xem lại các kết quả trùng khớp không chắc chắn trong trình chỉnh sửa trực quan sau khi nhập."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "The payslip could not be analysed. Try an unencrypted PDF or an image."
+msgstr "Không thể phân tích phiếu lương. Hãy thử một tệp PDF hoặc hình ảnh không được mã hóa."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "The rule could not be connected. Nothing was saved."
+msgstr "Không thể kết nối quy tắc. Không có gì được cứu."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "The scheme this link named is not available to you — showing %s instead."
+msgstr "Lược đồ có tên liên kết này không có sẵn cho bạn - thay vào đó hiển thị %s."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "The transformation was not saved."
+msgstr "Chuyển đổi chưa được lưu."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "The whole picture: every file, system and record that feeds this scheme, and what each one changes on the way."
+msgstr "Toàn bộ bức tranh: mọi tệp, hệ thống và bản ghi cung cấp sơ đồ này và những gì mỗi hệ thống sẽ thay đổi trong quá trình thực hiện."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "These are separate from recorded run sources."
+msgstr "Chúng tách biệt với các nguồn chạy được ghi lại."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "These are the scheme’s formula references. Conditions within each formula determine when the value is used."
+msgstr "Đây là các tài liệu tham khảo công thức của chương trình. Các điều kiện trong mỗi công thức xác định thời điểm sử dụng giá trị."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "These categories use each component’s saved"
+msgstr "Các danh mục này sử dụng thông tin đã lưu của từng thành phần"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "These columns remain available as inputs. Counts cover all populated data rows in the selected file, including inactive employees. Blank cells may be optional; review before importing."
+msgstr "Các cột này vẫn có sẵn dưới dạng đầu vào. Số lượng bao gồm tất cả các hàng dữ liệu được điền trong tệp đã chọn, bao gồm cả nhân viên không hoạt động. Các ô trống có thể là tùy chọn; xem xét trước khi nhập khẩu."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/connection_desk.js:0
+msgid "This change could not be saved. Try again."
+msgstr "Không thể lưu thay đổi này. Hãy thử lại."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "This component is no longer a constant in this scheme. Reload the board."
+msgstr "Thành phần này không còn là hằng số trong sơ đồ này. Tải lại bảng."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "This component is not on this scheme."
+msgstr "Thành phần này không có trong sơ đồ này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/transform_flow_board.js:0
+msgid "This component is set to read this rule's output. Change it on the component itself."
+msgstr "Thành phần này được thiết lập để đọc đầu ra của quy tắc này. Thay đổi nó trên chính thành phần đó."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "This design changed in another session. Close the editor and reload before saving."
+msgstr "Thiết kế này đã thay đổi trong một phiên khác. Đóng trình chỉnh sửa và tải lại trước khi lưu."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/payslip_document_studio.py:0
+msgid "This design changed while you reviewed the import. Read the file again before replacing it."
+msgstr "Thiết kế này đã thay đổi trong khi bạn xem lại quá trình nhập. Đọc lại tập tin trước khi thay thế nó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/transform_flow_board.js:0
+msgid "This rule reads a field this system is not known to deliver. It may have been renamed at the source."
+msgstr "Quy tắc này đọc một trường mà hệ thống này không biết sẽ phân phối. Nó có thể đã được đổi tên tại nguồn."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "This scheme changed while you were reviewing it. Reload and review the order again."
+msgstr "Lược đồ này đã thay đổi trong khi bạn đang xem xét nó. Tải lại và xem lại đơn hàng một lần nữa."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "This scheme has not produced any payslips yet, so there is\n                  nobody to preview."
+msgstr "Chương trình này chưa tạo ra bất kỳ phiếu lương nào nên không có ai để xem trước."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "This source needs review before payroll can use it. Opening its records does not approve the mapping."
+msgstr "Nguồn này cần được xem xét trước khi bảng lương có thể sử dụng nó. Mở hồ sơ của nó không chấp nhận việc lập bản đồ."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "This system has no transformation rules yet. A rule turns what the system sends — a list of overtime rows, a table of dependants — into one number a pay component can read."
+msgstr "Hệ thống này chưa có quy tắc chuyển đổi. Một quy tắc biến những gì hệ thống gửi — danh sách các hàng làm thêm giờ, bảng người phụ thuộc — thành một số mà thành phần lương có thể đọc được."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "To"
+msgstr "Đến"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "Trace calculated inputs to their records and the formulas that use them."
+msgstr "Theo dõi các thông tin đầu vào được tính toán vào bản ghi của họ và các công thức sử dụng chúng."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Tracing this payroll item…"
+msgstr "Đang truy tìm mục bảng lương này…"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_canvas.xml:0
+msgid "Type a column heading in the search box\n                  above to add it — no file needs to be loaded."
+msgstr "Nhập tiêu đề cột vào hộp tìm kiếm\n                  ở trên để thêm nó - không cần tải tập tin nào."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Unbound / blank"
+msgstr "Không ràng buộc / trống"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Unsaved changes"
+msgstr "Thay đổi chưa lưu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Unsaved storage change"
+msgstr "Thay đổi bộ nhớ chưa được lưu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "Use a payslip with at most 8 pages. Split longer documents before importing."
+msgstr "Sử dụng phiếu lương có tối đa 8 trang. Tách các tài liệu dài hơn trước khi nhập."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "Use an image smaller than 20 megapixels."
+msgstr "Sử dụng hình ảnh nhỏ hơn 20 megapixel."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Use application records"
+msgstr "Sử dụng hồ sơ ứng dụng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Use each employee’s scheduled working days for that month."
+msgstr "Sử dụng ngày làm việc theo lịch trình của mỗi nhân viên trong tháng đó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Use manager-approved time checked against attendance. Add paid leave and public holidays once."
+msgstr "Sử dụng thời gian được người quản lý phê duyệt được kiểm tra dựa trên việc chấm công. Thêm ngày nghỉ có lương và ngày nghỉ lễ một lần."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Use one standard number for this payroll configuration."
+msgstr "Sử dụng một số tiêu chuẩn cho cấu hình bảng lương này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_canvas.xml:0
+msgid "Use the chevron to keep details open."
+msgstr "Sử dụng chevron để giữ chi tiết mở."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Value type controls display and numeric treatment. Pay role controls how reports count it."
+msgstr "Hiển thị điều khiển loại giá trị và xử lý số. Vai trò thanh toán kiểm soát cách tính toán các báo cáo."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Values shown for sample:"
+msgstr "Các giá trị hiển thị cho mẫu:"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_canvas.xml:0
+msgid "View all accepted values"
+msgstr "Xem tất cả các giá trị được chấp nhận"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "View mappings for this component"
+msgstr "Xem ánh xạ cho thành phần này"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "View source"
+msgstr "Xem nguồn"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "Visible component categories"
+msgstr "Danh mục thành phần hiển thị"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Visual document template is active"
+msgstr "Mẫu tài liệu trực quan đang hoạt động"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "Visual payslip designer"
+msgstr "Nhà thiết kế phiếu lương trực quan"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "What determines paid time?"
+msgstr "Điều gì quyết định thời gian trả tiền?"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:0
+msgid "What the scheme does with each component: which group it shows in, what net pay does with it, whether it is already inside another total, and whether its value is money, hours or text."
+msgstr "Lược đồ này sẽ làm gì với từng thành phần: nó hiển thị trong nhóm nào, mức lương ròng thực hiện với nó là gì, liệu nó đã nằm trong một tổng khác hay chưa và giá trị của nó là tiền, giờ hay văn bản."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "When missing"
+msgstr "Khi thiếu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Where payroll uses it"
+msgstr "Bảng lương sử dụng nó ở đâu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Where values come from"
+msgstr "Giá trị đến từ đâu"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/mapping/transform_flow_board.js:0
+msgid "Which fields a rule reads is part of the rule itself — open the rule to change it. These lines cannot be drawn or cut here."
+msgstr "Những trường mà quy tắc đọc là một phần của chính quy tắc đó — hãy mở quy tắc để thay đổi quy tắc đó. Những đường này không thể được vẽ hoặc cắt ở đây."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "Within systems: direct fields before rule outputs. Within records: mapped fields before contract components. Pay-period fallback stays last."
+msgstr "Trong hệ thống: các trường trực tiếp trước đầu ra quy tắc. Trong bản ghi: các trường được ánh xạ trước các thành phần hợp đồng. Dự phòng cho kỳ thanh toán vẫn kéo dài."
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/mapping_experience.py:0
+msgid "You do not have permission to change this scheme."
+msgstr "Bạn không có quyền thay đổi chương trình này."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "Your records. Ready for payroll."
+msgstr "Hồ sơ của bạn. Sẵn sàng trả lương."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "application mappings need review"
+msgstr "ánh xạ ứng dụng cần xem xét"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "application mappings ·"
+msgstr "ánh xạ ứng dụng ·"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "archived & historical"
+msgstr "lưu trữ & lịch sử"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "are imported and then dropped.\n                Ticked columns are kept on the contract; untick one to leave it imported and deliberately used nowhere."
+msgstr "được nhập khẩu và sau đó bị loại bỏ.\n                Các cột đánh dấu được lưu giữ trên hợp đồng; Bỏ chọn một cái để nó được nhập và cố tình không sử dụng ở đâu cả."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "calculated or generated Excel columns hidden from mapping."
+msgstr "các cột Excel được tính toán hoặc tạo bị ẩn khỏi ánh xạ."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "columns)"
+msgstr "cột)"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/component_treatment.xml:0
+msgid "component(s) are counted in\n            hours, days or percent, yet are set to add to or come off net pay. Hours\n            reach net pay by multiplying an amount — they are not a share of it — so\n            they should be"
+msgstr "(các) thành phần được tính theo giờ, ngày hoặc phần trăm, nhưng vẫn được thiết lập để bổ sung hoặc giảm lương ròng. Số giờ đạt được mức lương ròng bằng cách nhân một số tiền - chúng không phải là một phần của số tiền đó - vì vậy chúng phải là"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/component_treatment.xml:0
+msgid "component(s) were delivered as\n            text but stored as a number on this run's payslips. Set the right value\n            type, then recompute the run to rewrite the stored values — saving alone\n            never changes a payslip."
+msgstr "(các) thành phần được phân phối dưới dạng văn bản nhưng được lưu dưới dạng số trên phiếu lương của lần chạy này. Đặt loại giá trị phù hợp, sau đó tính toán lại lần chạy để ghi lại các giá trị được lưu trữ — chỉ riêng việc lưu sẽ không bao giờ làm thay đổi phiếu lương."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "components have a different configured source order. Actual winners and amounts depend on the data in a future run."
+msgstr "các thành phần có thứ tự nguồn được cấu hình khác nhau. Người chiến thắng thực tế và số tiền phụ thuộc vào dữ liệu trong lần chạy sau."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/application_sources.xml:0
+msgid "downstream formulas"
+msgstr "công thức xuôi dòng"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "e.g. Transport allowance"
+msgstr "ví dụ. Phụ cấp đi lại"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "employee"
+msgstr "nhân viên"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "fields to review"
+msgstr "các trường để xem xét"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "have no employee or contract writeback destination. Application payroll sources are shown in Connections."
+msgstr "không có đích đến của nhân viên hoặc hợp đồng viết lại. Nguồn bảng lương của ứng dụng được hiển thị trong Kết nối."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "live fields"
+msgstr "lĩnh vực sống"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "matching component"
+msgstr "thành phần phù hợp"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "page(s)"
+msgstr "(các) trang"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "restricted HR fields excluded"
+msgstr "loại trừ các trường nhân sự bị hạn chế"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/mapping_studio.xml:0
+msgid "saved mappings use those columns; their definitions are preserved."
+msgstr "ánh xạ đã lưu sử dụng các cột đó; định nghĩa của chúng được bảo tồn."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/journey_board.xml:0
+msgid "spreadsheet mappings ·"
+msgstr "ánh xạ bảng tính ·"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/connection_desk.xml:0
+msgid "storage. Source connections stay in place."
+msgstr "lưu trữ. Kết nối nguồn vẫn giữ nguyên."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "would be refiled.\n              Untick anything you disagree with — only ticked rows are written, and the rest keep the role they have now."
+msgstr "sẽ được lọc lại.\n              Bỏ chọn bất cứ điều gì bạn không đồng ý - chỉ những hàng được đánh dấu mới được viết và những hàng còn lại vẫn giữ vai trò hiện tại."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "· All fields"
+msgstr "· Tất cả các lĩnh vực"
+
+#. module: pb_formula_studio
+#. odoo-python
+#: code:addons/pb_formula_studio/models/pb_formula_studio.py:0
+msgid "“%s” is calculated in Excel and cannot be mapped as an input. Map its source columns instead."
+msgstr "“%s” được tính toán trong Excel và không thể ánh xạ làm đầu vào. Thay vào đó hãy ánh xạ các cột nguồn của nó."
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "＋ Cover area"
+msgstr "＋ Diện tích che phủ"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "＋ Live field"
+msgstr "＋ Trường trực tiếp"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
+msgid "＋ Text"
+msgstr "＋ Văn bản"

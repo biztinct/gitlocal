@@ -1048,3 +1048,51 @@ msgstr "%s · nửa ngày"
 #: code:addons/pb_schedule/models/schedule_grid.py:0
 msgid "%s · some hours"
 msgstr "%s · vài giờ"
+
+#. module: pb_schedule
+#. odoo-javascript
+#: code:addons/pb_schedule/static/src/xml/pb_schedule.xml:0
+msgid "Month"
+msgstr "Tháng"
+
+#. module: pb_schedule
+#. odoo-javascript
+#: code:addons/pb_schedule/static/src/xml/pb_schedule.xml:0
+msgid "Monthly overview. Select Week or Fortnight to copy or publish a roster."
+msgstr "Tổng quan hàng tháng. Chọn Tuần hoặc Hai tuần để sao chép hoặc xuất bản lịch làm việc."
+
+#. module: pb_schedule
+#. odoo-javascript
+#: code:addons/pb_schedule/static/src/xml/pb_schedule.xml:0
+msgid "Roster; scroll horizontally for all dates"
+msgstr "Lịch làm việc; cuộn theo chiều ngang cho tất cả các ngày"
+
+#. module: pb_schedule
+#. odoo-javascript
+#: code:addons/pb_schedule/static/src/xml/pb_schedule.xml:0
+msgid "Scroll dates left"
+msgstr "Cuộn ngày sang trái"
+
+#. module: pb_schedule
+#. odoo-javascript
+#: code:addons/pb_schedule/static/src/xml/pb_schedule.xml:0
+msgid "Scroll dates right"
+msgstr "Cuộn ngày sang phải"
+
+#. module: pb_schedule
+#. odoo-javascript
+#: code:addons/pb_schedule/static/src/xml/pb_schedule.xml:0
+msgid "Scroll roster dates"
+msgstr "Cuộn ngày lịch làm việc"
+
+#. module: pb_schedule
+#. odoo-javascript
+#: code:addons/pb_schedule/static/src/js/pb_schedule.js:0
+msgid "Select Week or Fortnight to copy shifts."
+msgstr "Chọn Tuần hoặc Hai tuần để sao chép ca làm việc."
+
+#. module: pb_schedule
+#. odoo-javascript
+#: code:addons/pb_schedule/static/src/js/pb_schedule.js:0
+msgid "Select Week or Fortnight to publish reviewed shifts."
+msgstr "Chọn Tuần hoặc Hai tuần để xuất bản các ca đã xem xét."

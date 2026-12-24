@@ -1550,3 +1550,57 @@ msgstr "Lập kế hoạch lực lượng lao động"
 #: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:172
 msgid "Ốm đau/Thai sản"
 msgstr "Ốm đau/Thai sản"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "Budget, guidance, approvals and apply"
+msgstr "Ngân sách, hướng dẫn, phê duyệt và áp dụng"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "Fairness"
+msgstr "Công bằng"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "Pay bands"
+msgstr "Khung lương"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "Pay review"
+msgstr "Đợt xét lương"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "Plan the year"
+msgstr "Lập lịch cả năm"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "Planning and pay"
+msgstr "Lập kế hoạch và thanh toán"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "The pay gap, measured on what was paid"
+msgstr "Khoảng cách lương, được đo dựa trên số tiền được trả"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "The range for each level of each job"
+msgstr "Phạm vi cho từng cấp độ của từng công việc"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "What hiring, raises and overtime cost"
+msgstr "Chi phí tuyển dụng, tăng lương và làm thêm giờ là gì"

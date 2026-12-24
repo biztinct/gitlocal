@@ -597,8 +597,10 @@ msgid "Assign all suggested (%s)"
 msgstr "Gán tất cả gợi ý (%s)"
 
 #. module: pb_clock
+#. odoo-javascript
 #: model:ir.model,name:pb_clock.model_hr_attendance
 #: model:ir.model.fields,field_description:pb_clock.field_pb_clock_punch__attendance_id
+#: code:addons/pb_clock/static/src/js/connector_settings.js:0
 msgid "Attendance"
 msgstr "Chấm công"
 
@@ -2590,6 +2592,7 @@ msgstr "Tin phím Vào / Ra"
 #. module: pb_clock
 #. odoo-javascript
 #: code:addons/pb_clock/static/src/xml/clock_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
 msgid "Try again"
 msgstr "Thử lại"
 
@@ -3100,3 +3103,475 @@ msgstr "Không hoàn tác được lần nhập này: bản ghi chấm công c�
 #: code:addons/pb_clock/models/import_batch.py:0
 msgid "a person"
 msgstr "một người"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span class=\"brandmark\">p</span>payobook<span class=\"brand-divider\"/><span class=\"product\">Attendance connect</span>"
+msgstr "<span class=\"brandmark\">p</span>payobook<span class=\"brand-divider\"/><span class=\"product\">Kết nối chấm công</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span class=\"eyebrow\">MAKE THE CONNECTION</span>"
+msgstr "<span class=\"eyebrow\">KẾT NỐI</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span class=\"eyebrow\">VERIFY &amp; AUTOMATE</span>"
+msgstr "<span class=\"eyebrow\">XÁC MINH &amp; TỰ ĐỘNG</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span class=\"file-note\">Status refreshes every 20 seconds</span>"
+msgstr "<span class=\"file-note\">Trạng thái được làm mới sau mỗi 20 giây</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span class=\"file-note\">Version 1.0.2 · Windows 64-bit · ZIP package</span>"
+msgstr "<span class=\"file-note\">Phiên bản 1.0.2 · Windows 64-bit · Gói ZIP</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span class=\"note-icon\">↗</span><strong>Installed on Windows.<br/>Managed in Payobook.</strong>"
+msgstr "<span class=\"note-icon\">↗</span><strong>Được cài đặt trên Windows.<br/>Được quản lý trong Payobook.</strong>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span class=\"secure\"><span class=\"dot\"/>Secure setup</span>"
+msgstr "<span class=\"secure\"><span class=\"dot\"/>Thiết lập an toàn</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span id=\"access-label\" class=\"pill\">Invitation access · no account needed</span>"
+msgstr "<span id=\"access-label\" class=\"pill\">Quyền truy cập lời mời · không cần tài khoản</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span id=\"code-help\" class=\"file-note\">One use · expires in 30 minutes</span>"
+msgstr "<span id=\"code-help\" class=\"file-note\">Một lần sử dụng · hết hạn sau 30 phút</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span id=\"status-pill\" class=\"pill\">Awaiting setup</span>"
+msgstr "<span id=\"status-pill\" class=\"pill\">Đang chờ thiết lập</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<span>Administrator view</span>"
+msgstr "<span>Chế độ xem quản trị viên</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "<strong id=\"check-summary\">Waiting for the first check.</strong>"
+msgstr "<strong id=\"check-summary\">Đang chờ kiểm tra đầu tiên.</strong>"
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "A 30-minute pairing code was issued from the guided setup page."
+msgstr "Mã ghép nối dài 30 phút đã được cấp từ trang thiết lập được hướng dẫn."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "A 5-day IT setup invitation was created. Any earlier invitation is invalid. Installation access is unchanged."
+msgstr "Lời mời thiết lập CNTT trong 5 ngày đã được tạo. Mọi lời mời trước đó đều không hợp lệ. Quyền truy cập cài đặt không thay đổi."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "A fresh link will get you started."
+msgstr "Một liên kết mới sẽ giúp bạn bắt đầu."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "A private link gives IT 5 days to download, pair and check this connector. It does not grant access to payroll or employee records."
+msgstr "Liên kết riêng cho CNTT 5 ngày để tải xuống, ghép nối và kiểm tra trình kết nối này. Nó không cấp quyền truy cập vào bảng lương hoặc hồ sơ nhân viên."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "A source group is required."
+msgstr "Một nhóm nguồn là bắt buộc."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Attendance managers manage connectors."
+msgstr "Người quản lý chấm công quản lý các đầu nối."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Check connection"
+msgstr "Kiểm tra kết nối"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Check connection reads the latest status received by Payobook. To start an upload, select Sync now on the Windows PC."
+msgstr "Kiểm tra kết nối đọc trạng thái mới nhất mà Payobook nhận được. Để bắt đầu tải lên, hãy chọn Đồng bộ hóa ngay trên PC Windows."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Choose a sync interval from 5 to 1440 minutes."
+msgstr "Chọn khoảng thời gian đồng bộ hóa từ 5 đến 1440 phút."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Connection check"
+msgstr "Kiểm tra kết nối"
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Connection status is maintained by the connector."
+msgstr "Trạng thái kết nối được duy trì bởi đầu nối."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Connectors in the same source group must use the same time zone and employee-code format."
+msgstr "Các trình kết nối trong cùng một nhóm nguồn phải sử dụng cùng múi giờ và định dạng mã nhân viên."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Copy"
+msgstr "Sao chép"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Copy code"
+msgstr "Sao chép mã"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Copy link"
+msgstr "Sao chép liên kết"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Create IT invitation"
+msgstr "Tạo lời mời CNTT"
+
+#. module: pb_clock
+#. odoo-javascript
+#: code:addons/pb_clock/static/src/xml/clock_lens.xml:0
+msgid "Data connectors"
+msgstr "Kết nối dữ liệu"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Database read"
+msgstr "Đọc cơ sở dữ liệu"
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Enter a review note before ignoring records."
+msgstr "Nhập ghi chú đánh giá trước khi bỏ qua hồ sơ."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Generate pairing code"
+msgstr "Tạo mã ghép nối"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "HAND OVER TO IT"
+msgstr "BÀN GIAO CHO NÓ"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "IT handles the connection. Your HR team handles attendance and any data questions."
+msgstr "CNTT xử lý kết nối. Nhóm nhân sự của bạn xử lý việc chấm công và mọi câu hỏi về dữ liệu."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "IT setup invitation revoked. An already paired installation continues syncing."
+msgstr "Lời mời thiết lập CNTT đã bị thu hồi. Cài đặt đã được ghép nối sẽ tiếp tục đồng bộ hóa."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "In <strong>Payobook Attendance Connector</strong> on Windows, select the local <strong>.mdb</strong> file and choose <strong>Test read-only access</strong>. Then enter this address and a pairing code."
+msgstr "Có mặt <strong>Trình kết nối chấm công Payobook</strong> trên Windows, chọn cục bộ <strong>.mdb</strong> tập tin và chọn <strong>Kiểm tra quyền truy cập chỉ đọc</strong>. Sau đó nhập địa chỉ này và mã ghép nối."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Install on the attendance PC."
+msgstr "Cài đặt trên PC chấm công."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Installation access revoked. Stored records remain available."
+msgstr "Quyền truy cập cài đặt bị thu hồi. Hồ sơ được lưu trữ vẫn có sẵn."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Installation and IT permissions"
+msgstr "Quyền cài đặt và CNTT"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Invite someone to set up this PC."
+msgstr "Mời ai đó thiết lập PC này."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Keep the PC awake and the configured Windows account signed in. IT can configure Windows Task Scheduler for the same account to run while signed out."
+msgstr "Giữ cho PC luôn hoạt động và đăng nhập vào tài khoản Windows đã định cấu hình. CNTT có thể định cấu hình Bộ lập lịch tác vụ Windows để cùng một tài khoản chạy trong khi đăng xuất."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Keep this code private. Generating another code replaces the previous unused code."
+msgstr "Giữ mã này ở chế độ riêng tư. Tạo mã khác sẽ thay thế mã chưa sử dụng trước đó."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Keep your usual routine."
+msgstr "Giữ thói quen thông thường của bạn."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Last contact"
+msgstr "Liên hệ cuối cùng"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Mitaco · Access database"
+msgstr "Mitaco · Truy cập cơ sở dữ liệu"
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "New 30-minute pairing code issued. Previous installation access revoked."
+msgstr "Mã ghép nối 30 phút mới được phát hành. Quyền truy cập cài đặt trước đó đã bị thu hồi."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "OFFICE PC CONNECTOR"
+msgstr "KẾT NỐI PC VĂN PHÒNG"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "On Windows, select <strong>Sync now</strong>. Once the database read succeeds and the queue reaches zero, select <strong>Enable scheduled sync</strong> in the Windows setup."
+msgstr "Trên Windows, chọn <strong>Đồng bộ ngay</strong>. Sau khi đọc cơ sở dữ liệu thành công và hàng đợi đạt đến 0, hãy chọn <strong>Bật đồng bộ hóa theo lịch</strong> trong thiết lập Windows."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "One setup.<br/>Attendance stays connected."
+msgstr "Một thiết lập.<br/>Chấm công vẫn được kết nối."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Only shown here when created. A new invitation replaces the previous one. A paired connector keeps running when the invitation expires."
+msgstr "Chỉ hiển thị ở đây khi được tạo. Lời mời mới thay thế lời mời trước đó. Trình kết nối được ghép nối sẽ tiếp tục chạy khi lời mời hết hạn."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Opening your secure setup…"
+msgstr "Đang mở thiết lập bảo mật của bạn…"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "PC paired"
+msgstr "PC đã ghép nối"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Pair the PC with Payobook."
+msgstr "Ghép nối PC với Payobook."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Paste into the Windows setup, then select Pair with Payobook"
+msgstr "Dán vào setup Windows rồi chọn Pair with Payobook"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Payobook Attendance Connect <span>Setup access is limited to this connector.</span>"
+msgstr "Kết nối chấm công Payobook <span>Quyền truy cập thiết lập được giới hạn ở trình kết nối này.</span>"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Payobook address"
+msgstr "Địa chỉ Payobook"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Payobook connector setup"
+msgstr "Thiết lập kết nối Payobook"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Queued on PC"
+msgstr "Xếp hàng đợi trên PC"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Read history from"
+msgstr "Đọc lịch sử từ"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Read your local attendance database and send new records to Payobook automatically after each manual Mitaco download."
+msgstr "Đọc cơ sở dữ liệu chấm công tại địa phương của bạn và tự động gửi các bản ghi mới tới Payobook sau mỗi lần tải xuống Mitaco thủ công."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Received records"
+msgstr "Hồ sơ đã nhận"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Repeated records are handled by Payobook. Data questions go to HR for review and do not pause collection."
+msgstr "Các hồ sơ lặp đi lặp lại sẽ được Payobook xử lý. Các câu hỏi về dữ liệu sẽ được chuyển đến bộ phận nhân sự để xem xét và không tạm dừng việc thu thập."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Reviewed and ignored; collection continues."
+msgstr "Xem xét và bỏ qua; bộ sưu tập tiếp tục."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Revoke invitation"
+msgstr "Thu hồi lời mời"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Run a sync. Then let it repeat."
+msgstr "Chạy đồng bộ hóa. Sau đó hãy để nó lặp lại."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Set up on a Windows PC"
+msgstr "Thiết lập trên PC Windows"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Setup steps"
+msgstr "Các bước thiết lập"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Share this private link directly with IT"
+msgstr "Chia sẻ liên kết riêng tư này trực tiếp với CNTT"
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Source records are immutable. Use review actions or an attendance correction."
+msgstr "Hồ sơ nguồn là bất biến. Sử dụng các hành động đánh giá hoặc điều chỉnh chấm công."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Source time zone"
+msgstr "Múi giờ nguồn"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Staff still download punches from the terminals in Mitaco. This connector picks up the records that reach the local database."
+msgstr "Nhân viên vẫn tải punch từ các thiết bị đầu cuối ở Mitaco. Trình kết nối này chọn các bản ghi tiếp cận cơ sở dữ liệu cục bộ."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "The PC reported a collection issue. Check Diagnostics on Windows. Already queued records continue uploading when the connection is available."
+msgstr "PC đã báo cáo sự cố thu thập. Kiểm tra chẩn đoán trên Windows. Các bản ghi đã được xếp hàng tiếp tục tải lên khi có kết nối."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "The database is opened read-only. Its path and any local credentials stay on the PC."
+msgstr "Cơ sở dữ liệu được mở ở chế độ chỉ đọc. Đường dẫn của nó và mọi thông tin xác thực cục bộ vẫn còn trên PC."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "The website confirms uploads, not whether the Windows scheduled task is enabled. Check the task on the PC and confirm a later automatic sync."
+msgstr "Trang web xác nhận tải lên, chứ không phải tác vụ theo lịch trình của Windows có được bật hay không. Kiểm tra tác vụ trên PC và xác nhận đồng bộ hóa tự động sau này."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "This PC is already paired. Ask an attendance manager if it must be replaced."
+msgstr "PC này đã được ghép nối. Hãy hỏi người quản lý chấm công nếu nó phải được thay thế."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "This pilot package is unsigned. If your company’s security policy blocks it, ask IT to approve it. Do not bypass security controls. Setup installs for the Windows user who will run the connector."
+msgstr "Gói thí điểm này chưa được ký. Nếu chính sách bảo mật của công ty bạn chặn nó, hãy yêu cầu bộ phận CNTT phê duyệt. Đừng bỏ qua các biện pháp kiểm soát an ninh. Cài đặt thiết lập cho người dùng Windows sẽ chạy trình kết nối."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "This record is already in the punch ledger. Use an attendance correction."
+msgstr "Bản ghi này đã có trong sổ cái lượt chấm công. Sử dụng một sự điều chỉnh chấm công."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "This setup invitation has expired."
+msgstr "Lời mời thiết lập này đã hết hạn."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "This source already has records. Create a new connector for a different source group, company, time zone or code format. Existing records remain available for review."
+msgstr "Nguồn này đã có bản ghi. Tạo trình kết nối mới cho nhóm nguồn, công ty, múi giờ hoặc định dạng mã khác. Hồ sơ hiện tại vẫn có sẵn để xem xét."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "This source group already uses a different time zone. Review its configuration."
+msgstr "Nhóm nguồn này đã sử dụng múi giờ khác. Xem lại cấu hình của nó."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Updating an existing installation"
+msgstr "Cập nhật cài đặt hiện có"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Use the Windows computer that holds the Mitaco database. Download the package, extract the ZIP, then open <strong>Install.cmd</strong>."
+msgstr "Sử dụng máy tính Windows chứa cơ sở dữ liệu Mitaco. Tải gói xuống, giải nén ZIP, sau đó mở <strong>Cài đặt.cmd</strong>."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_connector.py:0
+msgid "Use the setup fields to create a connector."
+msgstr "Sử dụng các trường thiết lập để tạo trình kết nối."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Wait for the current sync to finish and close the Windows setup. Download and extract this package, then run Install.cmd using the same Windows account. Your pairing and queued records are kept. Do not pair again. Select Enable scheduled sync once to update an existing task to run without a command window. Its account and schedule are preserved. If IT customised the task, ask IT to change only python.exe to pythonw.exe in its existing action."
+msgstr "Đợi quá trình đồng bộ hóa hiện tại hoàn tất và đóng thiết lập Windows. Tải xuống và giải nén gói này, sau đó chạy Install.cmd bằng cùng một tài khoản Windows. Hồ sơ ghép nối và xếp hàng của bạn được lưu giữ. Đừng ghép đôi nữa. Chọn Bật đồng bộ hóa theo lịch trình một lần để cập nhật tác vụ hiện có để chạy mà không cần cửa sổ lệnh. Tài khoản và lịch trình của nó được bảo tồn. Nếu CNTT đã tùy chỉnh tác vụ, hãy yêu cầu CNTT chỉ thay đổi python.exe thành pythonw.exe trong hành động hiện có của nó."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Waiting for the first connection."
+msgstr "Đang chờ kết nối đầu tiên."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "You appear to be using a different operating system. You can download here and transfer the ZIP to the Windows PC."
+msgstr "Có vẻ như bạn đang sử dụng một hệ điều hành khác. Bạn có thể tải xuống tại đây và chuyển ZIP sang PC Windows."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "Your existing connector, if paired, keeps syncing. Ask your Payobook administrator for a new invitation."
+msgstr "Trình kết nối hiện có của bạn, nếu được ghép nối, sẽ tiếp tục đồng bộ hóa. Hãy hỏi quản trị viên Payobook của bạn để nhận lời mời mới."
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "← Back to connector settings"
+msgstr "← Quay lại cài đặt trình kết nối"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "↓ Download Windows package"
+msgstr "↓ Tải gói Windows"
+
+#. module: pb_clock
+#: model_terms:ir.ui.view,arch_db:pb_clock.connector_setup
+msgid "✓ This PC is paired. No new code is needed."
+msgstr "✓ PC này đã được ghép nối. Không cần mã mới."

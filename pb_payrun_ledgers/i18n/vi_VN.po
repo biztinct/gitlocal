@@ -1148,3 +1148,39 @@ msgstr "dòng hồi tố"
 #: code:addons/pb_payrun_ledgers/static/src/js/ledger.js:0
 msgid "settlements"
 msgstr "quyết toán"
+
+#. module: pb_payrun_ledgers
+#. odoo-python
+#: code:addons/pb_payrun_ledgers/models/ledger_cockpits.py:0
+msgid "approved"
+msgstr "đã duyệt"
+
+#. module: pb_payrun_ledgers
+#. odoo-python
+#: code:addons/pb_payrun_ledgers/models/ledger_cockpits.py:0
+msgid "cancelled"
+msgstr "đã hủy bỏ"
+
+#. module: pb_payrun_ledgers
+#. odoo-python
+#: code:addons/pb_payrun_ledgers/models/ledger_cockpits.py:0
+msgid "pending"
+msgstr "đang chờ xử lý"
+
+#. module: pb_payrun_ledgers
+#. odoo-python
+#: code:addons/pb_payrun_ledgers/models/ledger_cockpits.py:0
+msgid "posted"
+msgstr "đã đăng"
+
+#. module: pb_payrun_ledgers
+#. odoo-python
+#: code:addons/pb_payrun_ledgers/models/ledger_cockpits.py:0
+msgid "rejected"
+msgstr "bị từ chối"
+
+#. module: pb_payrun_ledgers
+#. odoo-python
+#: code:addons/pb_payrun_ledgers/models/ledger_cockpits.py:0
+msgid "returned"
+msgstr "đã bị trả lại"

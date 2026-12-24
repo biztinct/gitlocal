@@ -4906,3 +4906,117 @@ msgstr "Loại đợt lương: Đợt lương thêm — chỉ những người �
 #: model:ir.model.fields,help:pb_payruns.field_hr_payslip_run__pb_run_kind
 msgid "Top-up: an extra run that pays a few people something on top of their normal month — a bonus, a correction, an award. Top-ups are only compared with other top-ups. Extra run: only the people picked for it — a bonus, a correction or one extra payslip. It never changes another run and is not compared with any."
 msgstr "Bổ sung: một đợt lương thêm, trả cho một vài người một khoản ngoài lương tháng thông thường — tiền thưởng, khoản điều chỉnh, giải thưởng. Đợt bổ sung chỉ được so sánh với các đợt bổ sung khác. Đợt lương thêm: chỉ những người được chọn cho đợt này — tiền thưởng, một khoản điều chỉnh hoặc thêm một phiếu lương. Đợt này không bao giờ thay đổi đợt lương khác và không được so sánh với đợt nào."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "%(n)s payslip(s) on this pay run have been approved and were not deleted. Cancel or reject them first."
+msgstr "(Các) phiếu lương %(n)s trong kỳ lương này đã được phê duyệt và không bị xóa. Hủy bỏ hoặc từ chối chúng đầu tiên."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "%(n)s payslip(s) removed. Press Generate Payslips to compute the period again."
+msgstr "Đã xóa (các) phiếu lương %(n)s. Nhấn Tạo phiếu lương để tính lại kỳ."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "%(route)s — now with %(who)s for “%(step)s”"
+msgstr "%(route)s — hiện có %(who)s cho “%(step)s”"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "%(route)s — stuck: %(why)s"
+msgstr "%(route)s — bị kẹt: %(why)s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "). Each run is shown in\n            the money it was paid in, and the total above adds up"
+msgstr "). Mỗi lần chạy được hiển thị bằng số tiền đã được thanh toán và tổng số tiền trên cộng lại"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Contracts"
+msgstr "Hợp đồng"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/formula_config_guard.py:0
+msgid "The approval route for this scheme is not ready."
+msgstr "Lộ trình phê duyệt cho chương trình này chưa sẵn sàng."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "The pay run was rejected."
+msgstr "Việc tính lương đã bị từ chối."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "There are no computed payslips to print. Generate payslips and compute their amounts first."
+msgstr "Không có phiếu lương được tính toán để in. Tạo phiếu lương và tính toán số tiền của họ trước tiên."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "There are no draft payslips to delete."
+msgstr "Không có phiếu lương dự thảo nào để xóa."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "This board covers more than one currency\n            ("
+msgstr "Bảng này bao gồm nhiều loại tiền tệ ("
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "This pay run covers %(n)s different groups of people — different pay schemes, parts of the business or currencies — and each of them can be approved by different people. Split it into one run per group first, using “Split into review groups” on the run."
+msgstr "kỳ lương này bao gồm %(n)s các nhóm người khác nhau — các chế độ trả lương khác nhau, các bộ phận của doanh nghiệp hoặc tiền tệ — và mỗi người trong số họ có thể được những người khác nhau chấp thuận. Trước tiên hãy chia thành một lần chạy cho mỗi nhóm, sử dụng “Chia thành các nhóm đánh giá” trong lần chạy."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "This pay run has %(n)s payslip(s) that have been approved, so it cannot be deleted. Cancel or reject them first if you really mean to remove this run."
+msgstr "kỳ lương này có (các) phiếu lương %(n)s đã được phê duyệt nên không thể xóa được. Hãy hủy hoặc từ chối chúng trước nếu bạn thực sự muốn loại bỏ hoạt động này."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "only."
+msgstr "chỉ."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "sent"
+msgstr "đã gửi"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "“%(name)s” has already been sent in (status: %(state)s)."
+msgstr "“%(name)s” đã được gửi vào (trạng thái: %(state)s)."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "“%s” is finished — nobody had to check it, and that is recorded."
+msgstr "“%s” đã hoàn tất - không ai phải kiểm tra và điều đó được ghi lại."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "“%s” is now waiting for its approval."
+msgstr "“%s” hiện đang chờ phê duyệt."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "“%s” is waiting for its approval. Reject it, or ask the approver to send it back."
+msgstr "“%s” đang chờ phê duyệt. Từ chối nó hoặc yêu cầu người phê duyệt gửi lại."

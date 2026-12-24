@@ -99,6 +99,7 @@ msgstr "Hành động Cần"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
 #: model:ir.model.fields,field_description:pb_me_portal.field_pb_profile_change_request__x_address
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
 msgid "Address"
 msgstr "Địa chỉ"
 
@@ -284,6 +285,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
 #: model:ir.model.fields,field_description:pb_me_portal.field_pb_profile_change_request__x_emergency_contact
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
 msgid "Emergency Contact"
 msgstr "Liên hệ khẩn cấp"
 
@@ -291,6 +293,7 @@ msgstr "Liên hệ khẩn cấp"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
 #: model:ir.model.fields,field_description:pb_me_portal.field_pb_profile_change_request__x_emergency_phone
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
 msgid "Emergency Phone"
 msgstr "SĐT khẩn cấp"
 
@@ -569,6 +572,7 @@ msgstr "Xem trước gửi &amp;"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
 #: model:ir.model.fields,field_description:pb_me_portal.field_pb_profile_change_request__x_private_email
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
 msgid "Private Email"
 msgstr "Email cá nhân"
 
@@ -576,6 +580,7 @@ msgstr "Email cá nhân"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
 #: model:ir.model.fields,field_description:pb_me_portal.field_pb_profile_change_request__x_phone
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
 msgid "Private Phone"
 msgstr "Điện thoại cá nhân"
 
@@ -615,7 +620,9 @@ msgid "Profile updated from this request."
 msgstr "Hồ sơ được cập nhật từ yêu cầu này."
 
 #. module: pb_me_portal
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_profile_request
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
 msgid "Proposed"
 msgstr "Đề xuất"
 
@@ -1092,11 +1099,13 @@ msgstr "Chào buổi sáng,"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_needs
 msgid "Needs you"
 msgstr "Đang chờ bạn"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_bento
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_card_needs
 msgid "Nothing needs you right now"
 msgstr "Hiện không có việc gì chờ bạn"
 
@@ -2356,3 +2365,124 @@ msgstr "Ẩn số tiền"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_amount_mask
 msgid "Amount hidden"
 msgstr "Số tiền đã ẩn"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Available after clock-out"
+msgstr "Có sau khi chấm công ra"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Clock-in / out GPS <span>View locations</span>"
+msgstr "Vị trí khi chấm công vào và ra <span>Xem địa điểm</span>"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Contact details only"
+msgstr "Chỉ chi tiết liên lạc"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Details · %s"
+msgstr "Chi tiết · %s"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Emergency contact"
+msgstr "Người liên hệ khẩn cấp"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Emergency phone"
+msgstr "Điện thoại khẩn cấp"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Empty"
+msgstr "Trống"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "HR lead"
+msgstr "Trưởng bộ phận nhân sự"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "How many values change"
+msgstr "Số mục thay đổi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "My %s"
+msgstr "%s của tôi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "My workspace"
+msgstr "Không gian làm việc của tôi"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Not recorded"
+msgstr "Chưa ghi nhận"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Now"
+msgstr "Hiện tại"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Private email"
+msgstr "Email riêng"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Private phone"
+msgstr "Điện thoại riêng"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "Something else"
+msgstr "Việc khác"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
+msgid "This payslip is not available yet."
+msgstr "Phiếu lương này chưa có."
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "What kind of detail"
+msgstr "Chi tiết nào"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_profile_change_approval.py:0
+msgid "What would change"
+msgstr "Nội dung thay đổi"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Work Email"
+msgstr "Email công việc"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
+msgid "Work Phone"
+msgstr "Điện thoại cơ quan"

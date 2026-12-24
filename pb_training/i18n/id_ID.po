@@ -57,7 +57,6 @@ msgstr "Jika kursus terlambat %s hari, kepala HR diberi tahu, lalu seminggu seka
 msgid "When a course is %s days late, the HR lead can be told, then once a week (the reminders are switched off here)."
 msgstr "Jika kursus terlambat %s hari, kepala HR dapat diberi tahu, lalu seminggu sekali (pengingat dimatikan di sini)."
 
-
 # ===================================================================
 #  NEWHIRE P6 (2026-11-25): shipped joining-checklist / equipment names.
 #  Written onto stored rows by migrations/<version>/post-migrate.py
@@ -72,3 +71,2143 @@ msgstr "Daftarkan ke kursus pertama"
 #: model:pb.journey.template.step,description:pb_training.step_training_day1
 msgid "Runs itself on the joining day: the courses every new joiner has to do are added to their own training page, with a date to finish them by. If no day-one courses have been set up yet, the step simply says so."
 msgstr "Berjalan otomatis di hari bergabung: kursus yang wajib bagi setiap karyawan baru ditambahkan ke halaman pelatihan mereka, dengan batas waktu penyelesaian. Jika belum ada kursus hari pertama yang disiapkan, langkah ini cukup menyebutkannya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "%s days left"
+msgstr "%s hari tersisa"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "%s days overdue"
+msgstr "%s hari terlambat"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "%s decides first, then the HR lead, because it costs money."
+msgstr "%s memutuskan terlebih dahulu, kemudian pimpinan HR, karena memerlukan biaya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "%s decides."
+msgstr "%s memutuskan."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "%s finished"
+msgstr "%s selesai"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "%s of %s lessons"
+msgstr "%s dari pelajaran %s"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "%s of 1 lesson"
+msgstr "%s dari 1 pelajaran"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "%s overdue"
+msgstr "%s terlambat"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "%s still to do"
+msgstr "%s masih harus dilakukan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid ".\n                Pass mark"
+msgstr ". Tanda lulus"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid ". Pass mark was"
+msgstr ". Tanda lulus adalah"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid ". When the training team puts\n              one of them on a course it appears here, with the date it has to\n              be finished by."
+msgstr ". Ketika tim pelatihan menempatkan salah satu dari mereka pada suatu lapangan, maka akan muncul di sini, dengan tanggal harus diselesaikan."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "1 day left"
+msgstr "1 hari lagi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "1 day overdue"
+msgstr "terlambat 1 hari"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "1 finished"
+msgstr "1 selesai"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "1 overdue"
+msgstr "1 terlambat"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "1 still to do"
+msgstr "1 masih harus dilakukan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training_l5
+msgid "<b>Tell us how it went</b>"
+msgstr "<b>Beritahu kami bagaimana kelanjutannya</b>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<option value=\"0\">No — I found this one myself</option>"
+msgstr "<option value=\"0\">Tidak — saya sendiri yang menemukannya</option>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "<span class=\"pbtr-fb-scale\"><span>1 = not at all</span><span>5 = very much</span></span>"
+msgstr "<span class=\"pbtr-fb-scale\"><span>1 = tidak sama sekali</span><span>5 = sangat banyak</span></span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "<span class=\"pbtr-ses-eyebrow\">Next</span>"
+msgstr "<span class=\"pbtr-ses-eyebrow\">Berikutnya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training_l7
+msgid "<span class=\"pbtr-three-go\">Start</span>"
+msgstr "<span class=\"pbtr-three-go\">Mulai</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training_l7
+msgid "<span class=\"pbtr-three-l\">Three minutes today</span>"
+msgstr "<span class=\"pbtr-three-l\">Tiga menit hari ini</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Add a certificate</span>"
+msgstr "<span>Tambahkan sertifikat</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Add the new one</span>"
+msgstr "<span>Tambahkan yang baru</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "<span>Anything you want to add</span>"
+msgstr "<span>Apa pun yang ingin Anda tambahkan</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Certificate number</span>"
+msgstr "<span>Nomor surat keterangan</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Download</span>"
+msgstr "<span>Unduh</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "<span>How many more days</span>"
+msgstr "<span>Berapa hari lagi</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>Is it one of ours?</span>"
+msgstr "<span>Apakah itu salah satu milik kita?</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Issued by</span>"
+msgstr "<span>Diterbitkan oleh</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Issued on</span>"
+msgstr "<span>Diterbitkan pada</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Issued</span>"
+msgstr "<span>Diterbitkan</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Kind</span>"
+msgstr "<span>Jenis</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "<span>Link</span>"
+msgstr "<span>Tautan</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>My learning record (PDF)</span>"
+msgstr "<span>Catatan pembelajaran saya (PDF)</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>My own training</span>"
+msgstr "<span>Pelatihan saya sendiri</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training_l7
+msgid "<span>Next for you</span>"
+msgstr "<span>Selanjutnya untukmu</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "<span>Open the file</span>"
+msgstr "<span>Buka berkasnya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Start renewal</span>"
+msgstr "<span>Mulai pembaruan</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>The certificate</span>"
+msgstr "<span>Surat keterangan</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>The receipt</span>"
+msgstr "<span>Tanda terima</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>Valid until</span>"
+msgstr "<span>Berlaku sampai</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>What it cost</span>"
+msgstr "<span>Berapa biayanya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "<span>What it costs (0 if free)</span>"
+msgstr "<span>Berapa biayanya (0 jika gratis)</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "<span>What it is called</span>"
+msgstr "<span>Apa namanya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "<span>What the course is called</span>"
+msgstr "<span>Apa nama kursusnya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>What the course was</span>"
+msgstr "<span>Apa saja kursusnya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "<span>When would you take it</span>"
+msgstr "<span>Kapan kamu akan mengambilnya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>When you paid for it</span>"
+msgstr "<span>Ketika Anda membayarnya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "<span>Which course</span>"
+msgstr "<span>Kursus yang mana</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>Who ran it</span>"
+msgstr "<span>Siapa yang menjalankannya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "<span>Who runs it</span>"
+msgstr "<span>Siapa yang menangani</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "<span>Why — what it will help you do</span>"
+msgstr "<span>Mengapa — apa yang dapat membantu Anda melakukannya</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "<span>Why</span>"
+msgstr "<span>Alasan</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "A PDF, JPG or PNG of up to 10 MB. Leave Valid until empty if it never runs out — a licence always needs one. HR checks it and marks it checked."
+msgstr "PDF, JPG, atau PNG hingga 10 MB. Biarkan Valid hingga kosong jika tidak pernah habis — lisensi selalu membutuhkannya. HR memeriksanya dan menandainya sebagai diperiksa."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "A claim is paid with your pay, so it needs an employee record to be\n            paid into. Tell your HR team and this page fills in by itself."
+msgstr "Klaim dibayarkan dengan gaji Anda, sehingga memerlukan catatan karyawan untuk dibayarkan. Beritahu tim HR Anda dan halaman ini akan terisi dengan sendirinya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "A few questions"
+msgstr "Beberapa pertanyaan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "A line about the course and why it was worth doing."
+msgstr "Penjelasan tentang kursus tersebut dan mengapa hal itu layak dilakukan."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "A line is enough. Your manager reads this."
+msgstr "Satu garis saja sudah cukup. Manajer Anda membaca ini."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "A month on"
+msgstr "Sebulan kemudian"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "A request goes to your manager, so it needs an employee record. Tell your HR team and this page fills in by itself."
+msgstr "Permintaan ditujukan kepada manajer Anda, sehingga memerlukan catatan karyawan. Beritahu tim HR Anda dan halaman ini akan terisi dengan sendirinya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Add it to my record"
+msgstr "Tambahkan ke catatan saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_session_line
+msgid "Add to my calendar"
+msgstr "Tambahkan ke kalender saya"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Added to your certificates. HR checks it and marks it checked."
+msgstr "Ditambahkan ke sertifikat Anda. HR memeriksanya dan menandainya sebagai diperiksa."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Advanced Excel for finance teams"
+msgstr "Excel tingkat lanjut untuk tim keuangan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Agreed"
+msgstr "Setuju"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Agreed over your allowance"
+msgstr "Setuju dengan tunjangan Anda"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "All lessons"
+msgstr "Semua pelajaran"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "All my certificates"
+msgstr "Semua sertifikat saya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "All my training"
+msgstr "Semua pelatihan saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Allowance"
+msgstr "Jatah"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Already answered"
+msgstr "Sudah dijawab"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "An outside course"
+msgstr "Kursus luar"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Anything agreed is paid with a pay run, so it turns up on a payslip\n            rather than as a separate transfer. Your certificate is filed on\n            your employee record at the same time."
+msgstr "Apa pun yang disepakati dibayar dengan pembayaran, sehingga muncul di slip gaji dan bukan sebagai transfer terpisah. Sertifikat Anda disimpan pada catatan karyawan Anda pada saat yang sama."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Anything to add?"
+msgstr "Ada yang perlu ditambahkan?"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Ask"
+msgstr "Tanyakan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "Ask for more time"
+msgstr "Minta lebih banyak waktu"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Ask my manager"
+msgstr "Tanya manajer saya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "Ask to join"
+msgstr "Minta untuk bergabung"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training_l5
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Ask to take a course"
+msgstr "Mintalah untuk mengambil kursus"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Asked. You get an email when it is decided."
+msgstr "Diminta. Anda mendapatkan email ketika sudah diputuskan."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Asked. Your manager will see it and you will get an email either way."
+msgstr "Diminta. Manajer Anda akan melihatnya dan Anda akan mendapatkan email."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Assigned"
+msgstr "Ditugaskan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "Attendance"
+msgstr "Kehadiran"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Back to the course"
+msgstr "Kembali ke kursus"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_session_line
+msgid "Book a seat"
+msgstr "Pesan tempat duduk"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Booked."
+msgstr "Dipesan."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Both files are needed: the receipt is what you paid, the\n                certificate is that you finished. The HR lead decides, and you\n                get an email either way. Anything agreed is paid with a pay\n                run."
+msgstr "Kedua file tersebut diperlukan: kwitansi adalah apa yang Anda bayarkan, sertifikat adalah bahwa Anda sudah selesai. Pimpinan HR memutuskan, dan Anda akan menerima email. Apa pun yang disepakati dibayar dengan pembayaran."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Cancel the request"
+msgstr "Batalkan permintaan"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Cancelled. Nobody needs to decide it now."
+msgstr "Dibatalkan. Tidak ada yang perlu memutuskannya sekarang."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Carry on"
+msgstr "Lanjutkan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Certificates are kept on your employee record. Tell your HR team and this page fills in by itself."
+msgstr "Sertifikat disimpan dalam catatan karyawan Anda. Beritahu tim HR Anda dan halaman ini akan terisi dengan sendirinya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Check again"
+msgstr "Periksa lagi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Check my answers"
+msgstr "Periksa jawaban saya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Checked by HR"
+msgstr "Diperiksa oleh HR"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "Checking…"
+msgstr "Sedang memeriksa…"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Claim a course back"
+msgstr "Klaim kursus kembali"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Claim this course back"
+msgstr "Klaim kembali kursus ini"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Compliance"
+msgstr "Kepatuhan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Continue"
+msgstr "Lanjutkan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Course"
+msgstr "Kursus"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Course feedback"
+msgstr "Umpan balik kursus"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Courses in order — each one opens when it is due"
+msgstr "Kursus secara berurutan — masing-masing dibuka pada waktunya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Day one"
+msgstr "Hari pertama"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Did they use what they learned?"
+msgstr "Apakah mereka menggunakan apa yang mereka pelajari?"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Document"
+msgstr "Dokumen"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Done"
+msgstr "Selesai"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Download certificate"
+msgstr "Unduh sertifikat"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Due today"
+msgstr "Jatuh tempo hari ini"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Every certificate and licence on your record, and when each one runs out."
+msgstr "Setiap sertifikat dan lisensi ada dalam catatan Anda, dan kapan masing-masing habis."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Every course you are on is finished. When the training team puts you on a new one, it appears here."
+msgstr "Setiap kursus yang Anda ikuti telah selesai. Saat tim pelatihan memberi Anda yang baru, itu akan muncul di sini."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Everything is in date."
+msgstr "Semuanya sudah ada tanggalnya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Everything you have been put on, how far through it you are, and what is left."
+msgstr "Segala sesuatu yang telah Anda kenakan, seberapa jauh Anda telah melewatinya, dan apa yang tersisa."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Finish every lesson first —"
+msgstr "Selesaikan setiap pelajaran terlebih dahulu —"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Finish every lesson first — %s to go."
+msgstr "Selesaikan setiap pelajaran terlebih dahulu — %s selesai."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Finished"
+msgstr "Selesai"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "First aid at work"
+msgstr "Pertolongan pertama di tempat kerja"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "For example: next month, after the harvest"
+msgstr "Misalnya: bulan depan, setelah panen"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Has %(who)s's work changed since %(course)s?"
+msgstr "Apakah pekerjaan %(who)s berubah sejak %(course)s?"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Has their work changed since the course?"
+msgstr "Apakah pekerjaan mereka berubah sejak kursus ini?"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "How was %s?"
+msgstr "Bagaimana %s?"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "If somebody needs longer, they ask from their own training page and\n            the request comes to you to agree or turn down."
+msgstr "Jika seseorang membutuhkan waktu lebih lama, mereka bertanya dari halaman pelatihannya sendiri dan permintaan datang kepada Anda untuk menyetujui atau menolak."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "If you cannot finish in time, ask your manager for longer — it is\n            better than the date going past."
+msgstr "Jika Anda tidak dapat menyelesaikannya tepat waktu, tanyakan kepada manajer Anda lebih lama — ini lebih baik daripada tanggal yang lewat."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "If you pay for a course yourself — an evening class, a\n              certification, a conference — put the receipt and the certificate\n              in here and ask for it back. Anything agreed is paid with your\n              pay, not as a separate transfer."
+msgstr "Jika Anda membayar sendiri kursusnya — kelas malam, sertifikasi, konferensi — masukkan kuitansi dan sertifikat di sini dan minta kembali. Segala sesuatu yang disepakati dibayar dengan gaji Anda, bukan sebagai transfer terpisah."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "If your manager agrees, the course is on your training page straight away."
+msgstr "Jika manajer Anda setuju, kursus tersebut akan langsung ada di halaman pelatihan Anda."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "In a room or on site — the training team books you on a session."
+msgstr "Di dalam ruangan atau di lokasi — tim pelatihan akan memesankan Anda untuk satu sesi."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "In a room or on site — you are booked on a session by the training team"
+msgstr "Di dalam ruangan atau di lokasi — Anda dipesan untuk mengikuti sesi oleh tim pelatihan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "In progress"
+msgstr "Sedang berjalan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "It cannot take a scan any more. Tell the trainer if you were there."
+msgstr "Tidak dapat dilakukan pemindaian lagi. Beri tahu pelatih jika Anda ada di sana."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "It counts on your training record when the trainer closes the session."
+msgstr "Ini bergantung pada catatan latihan Anda saat pelatih menutup sesi."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "It may have been typed wrongly or already used. Nothing else is needed from you."
+msgstr "Mungkin salah ketik atau sudah digunakan. Tidak ada lagi yang diperlukan dari Anda."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_session_line
+msgid "Join link"
+msgstr "Bergabunglah dengan tautan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Late"
+msgstr "Terlambat"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Leadership programme"
+msgstr "Program kepemimpinan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Left"
+msgstr "Kiri"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Left to spend in"
+msgstr "Tersisa untuk dibelanjakan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Lesson"
+msgstr "Pelajaran"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Link"
+msgstr "Tautan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Log a toolbox talk"
+msgstr "Catat pembicaraan kotak peralatan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Log who was at a short safety talk, after it happened"
+msgstr "Log yang menghadiri pembicaraan keselamatan singkat, setelah itu terjadi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Mark as done"
+msgstr "Tandai sebagai selesai"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Marked as done."
+msgstr "Ditandai sebagai selesai."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
+msgid "More time agreed"
+msgstr "Lebih banyak waktu disepakati"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
+msgid "More time asked for ·"
+msgstr "Lebih banyak waktu yang diminta ·"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
+msgid "More time was not agreed"
+msgstr "Lebih banyak waktu tidak disepakati"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_certificates
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "My certificates"
+msgstr "Surat keterangan saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "My claims"
+msgstr "Klaim saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "My courses"
+msgstr "Kursus saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "My learning record (PDF)"
+msgstr "Catatan pembelajaran saya (PDF)"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "My own training"
+msgstr "Pelatihan saya sendiri"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "My path"
+msgstr "jalanku"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "My paths"
+msgstr "Jalanku"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "My requests"
+msgstr "Pengajuan saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "My sessions"
+msgstr "Sesi saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "My skills"
+msgstr "Keterampilan saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "My team"
+msgstr "Tim saya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_team
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "My team's training"
+msgstr "Latihan tim saya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_breadcrumbs_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "My training"
+msgstr "Pelatihan saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_claims
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "My training allowance"
+msgstr "Tunjangan pelatihan saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "My training page"
+msgstr "Halaman pelatihan saya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Needs you first"
+msgstr "Membutuhkanmu terlebih dahulu"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Next"
+msgstr "Berikutnya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Next for you"
+msgstr "Selanjutnya untukmu"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "Next lesson"
+msgstr "Pelajaran selanjutnya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Next month, after the harvest"
+msgstr "Bulan depan, setelah panen"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Next up"
+msgstr "Selanjutnya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Next:"
+msgstr "Berikutnya:"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "No"
+msgstr "Tidak"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "No certificates on your record yet"
+msgstr "Belum ada sertifikat di catatan Anda"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "No certificates on your record yet. Pass a test and its certificate is filed here by itself."
+msgstr "Belum ada sertifikat di catatan Anda. Lulus tes dan sertifikatnya disimpan di sini dengan sendirinya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "No lessons yet"
+msgstr "Belum ada pelajaran"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "No training allowance has been set for"
+msgstr "Tidak ada tunjangan pelatihan yang ditetapkan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "No training allowance has been set for you this year. Ask the training team if you expected one."
+msgstr "Tidak ada tunjangan pelatihan yang ditetapkan untuk Anda tahun ini. Tanyakan kepada tim pelatihan apakah Anda mengharapkannya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "No training allowance is set for this year, so only free courses and ours can be agreed."
+msgstr "Tidak ada tunjangan pelatihan yang ditetapkan untuk tahun ini, jadi hanya kursus gratis dan kursus kami yang dapat disepakati."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Nobody in your team is on a course"
+msgstr "Tidak ada seorang pun di tim Anda yang mengikuti kursus"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Nobody reports to you"
+msgstr "Tidak ada yang melapor kepada Anda"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Nobody who reports to you has a course to do."
+msgstr "Tidak seorang pun yang melapor kepada Anda mempunyai tugas yang harus diselesaikan."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Not checked by HR yet"
+msgstr "Belum diperiksa oleh HR"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Not passed"
+msgstr "Tidak lulus"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Not passed yet"
+msgstr "Belum lulus"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Not started"
+msgstr "Belum mulai"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Nothing assigned to you yet"
+msgstr "Belum ada yang ditugaskan kepada Anda"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Nothing here. Press the filter again to see every course."
+msgstr "Tidak ada apa pun di sini. Tekan filter lagi untuk melihat setiap kursus."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Nothing to do right now."
+msgstr "Tidak ada yang bisa dilakukan saat ini."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Nothing was changed. Try again in a moment, or open your training page directly."
+msgstr "Tidak ada yang berubah. Coba lagi sebentar lagi, atau langsung buka halaman pelatihan Anda."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "On it now"
+msgstr "Sekarang"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "One claim is waiting on the HR lead."
+msgstr "Satu klaim sedang menunggu pimpinan HR."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "One of our courses"
+msgstr "Salah satu kursus kami"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "One of ours, one from the outside list, or one you found. Your manager decides, and the HR lead too when it costs money."
+msgstr "Salah satu milik kami, satu dari daftar luar, atau yang Anda temukan. Manajer Anda yang memutuskan, begitu pula pimpinan SDM jika hal itu memerlukan biaya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "One of your courses is past its date."
+msgstr "Salah satu kursus Anda telah melewati tanggalnya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "One-off"
+msgstr "Sekali saja"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Only you see this"
+msgstr "Hanya kamu yang melihat ini"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Open"
+msgstr "Buka"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Open my whole training page"
+msgstr "Buka seluruh halaman pelatihan saya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Open the course"
+msgstr "Buka kursus"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Opens after %s"
+msgstr "Buka setelah %s"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Outside course"
+msgstr "Kursus di luar"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Overdue"
+msgstr "Lewat batas"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Paid for on"
+msgstr "Dibayar untuk aktif"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Partly"
+msgstr "Sebagian"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Pass a test on one of your courses and its certificate is filed here by itself. A certificate or licence from somewhere else goes in with Add a certificate."
+msgstr "Lulus tes pada salah satu kursus Anda dan sertifikatnya akan disimpan di sini dengan sendirinya. Sertifikat atau lisensi dari tempat lain masuk dengan Tambahkan sertifikat."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Passed"
+msgstr "Lulus"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Past their date"
+msgstr "Melewati tanggal mereka"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Pick an outside course."
+msgstr "Pilih kursus di luar."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Pick one"
+msgstr "Pilih satu"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Pick one above. Your manager sees it in their inbox, and you get an email either way."
+msgstr "Pilih satu di atas. Manajer Anda melihatnya di kotak masuk mereka, dan Anda tetap menerima email."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Pick one of our courses."
+msgstr "Pilih salah satu kursus kami."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Probation period"
+msgstr "Masa percobaan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Rate %s"
+msgstr "Nilai %s"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Remind"
+msgstr "Ingatkan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Reminder sent."
+msgstr "Pengingat terkirim."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Renewal"
+msgstr "Pembaruan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Required"
+msgstr "Wajib"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Required for you"
+msgstr "Diperlukan untuk Anda"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
+msgid "Required to pass probation"
+msgstr "Wajib lulus masa percobaan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "Saved on your phone"
+msgstr "Disimpan di ponsel Anda"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "Saved on your phone. It will send when you are back online."
+msgstr "Disimpan di ponsel Anda. Ini akan dikirim ketika Anda kembali online."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Say in a line why — your manager reads it."
+msgstr "Katakan alasannya — manajer Anda membacanya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Say what the course is called."
+msgstr "Katakan apa nama kursusnya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "Scan the code again when the trainer starts the session."
+msgstr "Pindai kode itu lagi saat pelatih memulai sesi."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "Scan the code on the trainer's screen again."
+msgstr "Pindai kembali kode di layar pelatih."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "See my team's training"
+msgstr "Lihat latihan tim saya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Send"
+msgstr "Kirim"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "Send it to my manager"
+msgstr "Kirimkan ke manajer saya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Send it to the HR lead"
+msgstr "Kirimkan ke pimpinan HR"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Send them the reminder email now (one a day)"
+msgstr "Kirimi mereka email pengingat sekarang (satu kali sehari)"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "Sending what was saved on your phone…"
+msgstr "Mengirim apa yang disimpan di ponsel Anda…"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Sent in. The HR lead sees it now, and you will get an email either way."
+msgstr "Terkirim. Pimpinan HR melihatnya sekarang, dan Anda akan mendapatkan email."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "Sent while you were offline:"
+msgstr "Dikirim saat Anda offline:"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Sessions"
+msgstr "Sesi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Sessions you can book yourself"
+msgstr "Sesi yang dapat Anda pesan sendiri"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Show both languages"
+msgstr "Tampilkan kedua bahasa"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Show one language"
+msgstr "Tampilkan satu bahasa"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "Something else"
+msgstr "Hal lain"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Start"
+msgstr "Mulai"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Start renewal"
+msgstr "Mulai pembaruan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Still to do"
+msgstr "Masih perlu dilakukan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Take the test"
+msgstr "Ikuti tesnya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "Tell the training team — it has a name but no content behind it."
+msgstr "Beri tahu tim pelatihan — tim tersebut memiliki nama tetapi tidak ada konten di baliknya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Tell us how it went"
+msgstr "Beritahu kami bagaimana kelanjutannya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Test locked"
+msgstr "Tes terkunci"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Test ready"
+msgstr "Tes siap"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Tests passed"
+msgstr "Ujian berlalu"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Thank you"
+msgstr "Terima kasih"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That certificate could not be added. Try again, and tell the training team if it keeps happening."
+msgstr "Sertifikat itu tidak dapat ditambahkan. Coba lagi, dan beri tahu tim pelatihan jika hal itu terus terjadi."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That claim could not be sent. Try again, and tell the training team if it keeps happening."
+msgstr "Klaim itu tidak dapat dikirim. Coba lagi, dan beri tahu tim pelatihan jika hal itu terus terjadi."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "That code is not a session"
+msgstr "Kode itu bukan sebuah sesi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "That could not be opened."
+msgstr "Itu tidak bisa dibuka."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That course is not one of yours. If you think it should be, ask the training team to put you on it."
+msgstr "Mata kuliah itu bukan milik Anda. Jika menurut Anda seharusnya demikian, mintalah tim pelatihan untuk memasukkan Anda ke dalamnya."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That did not save. Try again, and tell the training team if it keeps happening."
+msgstr "Itu tidak menyelamatkan. Coba lagi, dan beri tahu tim pelatihan jika hal itu terus terjadi."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "That did not work."
+msgstr "Itu tidak berhasil."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That lesson is not part of this course."
+msgstr "Pelajaran itu bukan bagian dari kursus ini."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That one has questions in it — answer them and it marks itself done."
+msgstr "Yang itu punya pertanyaan di dalamnya - jawablah dan itu akan menandai selesainya sendiri."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That request could not be cancelled. It may already be decided — ask the training team."
+msgstr "Permintaan itu tidak dapat dibatalkan. Ini mungkin sudah diputuskan – tanyakan pada tim pelatihan."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "That request could not be sent."
+msgstr "Permintaan itu tidak dapat dikirim."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That request could not be sent. Try again, and tell the training team if it keeps happening."
+msgstr "Permintaan itu tidak dapat dikirim. Coba lagi, dan beri tahu tim pelatihan jika hal itu terus terjadi."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "That seat could not be booked."
+msgstr "Kursi itu tidak dapat dipesan."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That seat could not be booked. The session may be full or closed to booking — ask the training team."
+msgstr "Kursi itu tidak dapat dipesan. Sesi ini mungkin penuh atau tertutup untuk pemesanan — tanyakan pada tim pelatihan."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That session is not one of yours, so there is no calendar file for it."
+msgstr "Sesi itu bukan milik Anda, jadi tidak ada file kalender untuk itu."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "The March intake"
+msgstr "Asupan bulan Maret"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "The certificate"
+msgstr "Surat keterangan"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "The certificate is ready once you have passed the test."
+msgstr "Sertifikat siap setelah Anda lulus ujian."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training
+msgid "The courses you are on, what is left to do, and the test at the end of each one"
+msgstr "Kursus yang Anda ikuti, apa yang harus dilakukan, dan ujian di akhir setiap kursus"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "The link"
+msgstr "Tautan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "The receipt"
+msgstr "Tanda terima"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "The reminder could not be sent."
+msgstr "Pengingat tidak dapat dikirim."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "The school, body or authority"
+msgstr "Sekolah, badan atau otoritas"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "The school, college or trainer"
+msgstr "Sekolah, perguruan tinggi atau pelatih"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "The session is full, so you are waiting for a seat. You get an email if one comes free."
+msgstr "Sesi sudah penuh, jadi Anda menunggu tempat duduk. Anda mendapatkan email jika ada yang gratis."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "The test at the end"
+msgstr "Ujian di akhir"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "The time to answer has passed. Thank you all the same."
+msgstr "Waktu untuk menjawab telah berlalu. Terima kasih semuanya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "The training team has not put any outside courses on the list yet. Use \"Something else\" for a course you found."
+msgstr "Tim pelatihan belum memasukkan kursus luar apa pun ke dalam daftar. Gunakan \"Sesuatu yang lain\" untuk kursus yang Anda temukan."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "The training team is still writing it. It will\n             fill in here as they add lessons."
+msgstr "Tim pelatihan masih menulisnya. Itu akan terisi di sini saat mereka menambahkan pelajaran."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "There are seats left. Join it and you are marked as here."
+msgstr "Masih ada kursi tersisa. Bergabunglah dan Anda ditandai seperti di sini."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "There is no course of ours to ask for right now — you may already be on all of them."
+msgstr "Tidak ada kursus yang dapat kami minta saat ini — Anda mungkin sudah mengikuti semuanya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "There is no employee record against your login yet"
+msgstr "Belum ada catatan karyawan terhadap login Anda"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "There is nothing in this course yet"
+msgstr "Belum ada apa pun dalam kursus ini"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "There is nothing in this lesson yet"
+msgstr "Belum ada apa pun dalam pelajaran ini"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "These questions have been answered, so the link has closed itself."
+msgstr "Pertanyaan-pertanyaan ini sudah terjawab, jadi linknya ditutup sendiri."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "This course has no test at the end of it."
+msgstr "Kursus ini tidak memiliki ujian di akhir."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "This course is taught in a room or on site. The training team books you on a session and the invitation comes by email."
+msgstr "Kursus ini diajarkan di dalam ruangan atau di tempat. Tim pelatihan memesankan Anda sesi dan undangan datang melalui email."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "This link does not work"
+msgstr "Tautan ini tidak berfungsi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "This link has closed"
+msgstr "Tautan ini sudah ditutup"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "This link is open until %s and works once."
+msgstr "Tautan ini terbuka hingga %s dan berfungsi satu kali."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "This page shows the training of the people you manage. The day\n            somebody is put under you it fills in by itself — there is nothing\n            to set up. Your own training is on your own page."
+msgstr "Halaman ini menampilkan pelatihan orang yang Anda kelola. Pada hari seseorang ditempatkan di bawah Anda, hal itu akan terisi dengan sendirinya — tidak ada yang perlu diatur. Pelatihan Anda sendiri ada di halaman Anda sendiri."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "This session has not started yet"
+msgstr "Sesi ini belum dimulai"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "This session is closed"
+msgstr "Sesi ini ditutup"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "This session is full"
+msgstr "Sesi ini penuh"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "This test does not come with a certificate."
+msgstr "Tes ini tidak disertai sertifikat."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Three minutes today"
+msgstr "Tiga menit hari ini"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Three short questions. The training team uses them to spend on the courses that work."
+msgstr "Tiga pertanyaan singkat. Tim pelatihan menggunakannya untuk membelanjakan uangnya pada kursus yang berhasil."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Training in a room or on site"
+msgstr "Pelatihan di dalam ruangan atau di lokasi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Two ratings and one line. The training team reads them to make the course better for the next person."
+msgstr "Dua peringkat dan satu baris. Tim pelatihan membacanya untuk menjadikan kursus lebih baik bagi orang berikutnya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Under way"
+msgstr "Sedang berjalan"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "Waiting"
+msgstr "Menunggu"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Want to learn something? Ask for one of our courses, one from the outside list, or a course you found. Your manager decides, and you get an email either way."
+msgstr "Ingin mempelajari sesuatu? Mintalah salah satu kursus kami, salah satu dari daftar luar, atau kursus yang Anda temukan. Manajer Anda yang memutuskan, dan Anda akan menerima email."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Was it useful?"
+msgstr "Apakah itu berguna?"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "What is waiting is not counted above until it is agreed."
+msgstr "Yang ditunggu tidak dihitung diatas sampai disepakati."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "What it costs (0 if free)"
+msgstr "Berapa biayanya (0 jika gratis)"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "What the company will put towards a course of your own this year, and what you have asked to be paid back."
+msgstr "Apa yang akan dilakukan perusahaan untuk kursus Anda tahun ini, dan apa yang Anda minta agar dibayar kembali."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "What the course is called"
+msgstr "Apa nama kursusnya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "What would you change?"
+msgstr "Apa yang akan Anda ubah?"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "What would you like to learn?"
+msgstr "Apa yang ingin Anda pelajari?"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_claims
+msgid "What you may spend on a course of your own this year, and what you have asked to be paid back"
+msgstr "Apa yang mungkin Anda belanjakan untuk kursus Anda sendiri tahun ini, dan apa yang Anda minta agar dibayar kembali"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "When it costs money, the HR lead decides after your manager. If it is agreed, the cost is set aside from your allowance and you claim it back with the receipt and the certificate."
+msgstr "Jika hal ini memerlukan biaya, pimpinan HR akan mengambil keputusan setelah manajer Anda. Jika disetujui, biayanya disisihkan dari jatah Anda dan Anda klaim kembali dengan kuitansi dan sertifikat."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "When the training team puts you on a course it appears here, with\n            its lessons, how far through you are and the test at the end. There\n            is nothing for you to sign up to and nothing to look for."
+msgstr "Ketika tim pelatihan menempatkan Anda pada suatu kursus, hal itu akan muncul di sini, dengan pelajarannya, seberapa jauh Anda telah melewatinya, dan ujian di akhir. Tidak ada yang perlu Anda daftarkan dan tidak ada yang perlu dicari."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "When would you take it"
+msgstr "Kapan kamu akan mengambilnya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "When your company sets one, the figure appears here and you can\n              claim a course back against it. Ask your training team — it is\n              one number and it takes them a minute."
+msgstr "Ketika perusahaan Anda menetapkannya, angka tersebut akan muncul di sini dan Anda dapat mengklaim tindakan balasan terhadapnya. Tanyakan kepada tim pelatihan Anda - ini adalah satu nomor dan membutuhkan waktu satu menit."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_team
+msgid "Who in your team still has a course to finish, and who is past their date"
+msgstr "Siapa di tim Anda yang masih memiliki jalur yang harus diselesaikan, dan siapa yang sudah melewati tanggalnya"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Who runs it"
+msgstr "Siapa yang menangani"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Who still has a course to finish, and who is past their date."
+msgstr "Siapa yang masih harus menyelesaikan kursusnya, dan siapa yang sudah melewati tanggalnya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Why — what it will help you do"
+msgstr "Mengapa — apa yang dapat membantu Anda melakukannya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Would you recommend it?"
+msgstr "Apakah Anda akan merekomendasikannya?"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Yes"
+msgstr "Ya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "You are already marked as here"
+msgstr "Anda sudah ditandai sebagai di sini"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "You are marked as here"
+msgstr "Anda ditandai sebagai di sini"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "You are not booked on it and every seat is taken. Tell the trainer — they can add you by hand."
+msgstr "Anda tidak dipesan dan setiap kursi sudah terisi. Beri tahu pelatih — mereka dapat menambahkan Anda secara manual."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "You are not booked on this session"
+msgstr "Anda tidak dipesan pada sesi ini"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "You are not on any course yet. When the training team puts you on one, it appears here."
+msgstr "Anda belum mengikuti kursus apa pun. Saat tim pelatihan menempatkan Anda pada salah satunya, itu akan muncul di sini."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "You are offline. Your place in this lesson is kept."
+msgstr "Anda sedang luring. Tempat Anda dalam pelajaran ini tetap dipertahankan."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You are on the course."
+msgstr "Anda berada di kursus."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You can only print your own learning record."
+msgstr "Anda hanya dapat mencetak catatan pembelajaran Anda sendiri."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "You cannot be marked here"
+msgstr "Anda tidak dapat ditandai di sini"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_attend
+msgid "You do not have an employee record in this company. Tell the trainer — they can tick you by hand."
+msgstr "Anda tidak memiliki catatan karyawan di perusahaan ini. Beri tahu pelatihnya — mereka dapat mencentang Anda dengan tangan."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You do not have an employee record yet, so there is nowhere to pay a claim into. Tell your HR team."
+msgstr "Anda belum memiliki catatan karyawan, jadi tidak ada tempat untuk membayar klaim. Beritahu tim HR Anda."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You do not manage anybody, so there is no team page to show."
+msgstr "Anda tidak mengelola siapa pun, jadi tidak ada halaman tim untuk ditampilkan."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "You have"
+msgstr "Anda punya"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You have a seat. The invitation comes by email."
+msgstr "Anda punya tempat duduk. Undangan datang melalui email."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You have already passed this test."
+msgstr "Anda telah lulus ujian ini."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_requests
+msgid "You have not asked for a course yet"
+msgstr "Anda belum meminta kursus"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "You have not claimed anything back yet"
+msgstr "Anda belum mengklaim apa pun kembali"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You have used every go at this test. Ask the training team if you need another."
+msgstr "Anda telah menggunakan segala upaya dalam tes ini. Tanyakan kepada tim pelatihan apakah Anda memerlukan yang lain."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "You look after"
+msgstr "Anda menjaga"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "You passed with"
+msgstr "Anda lulus dengan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "You scored"
+msgstr "Anda mencetak gol"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "You will get an email well before anything runs out."
+msgstr "Anda akan mendapatkan email jauh sebelum semuanya habis."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Your allowance for %(year)s: %(left)s left, after %(set)s set aside for courses already agreed."
+msgstr "Tunjangan anda sebesar %(year)s: Sisa %(left)s, setelah %(set)s disisihkan untuk mata kuliah yang telah disepakati."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Your allowance for %(year)s: %(left)s left."
+msgstr "Tunjangan Anda untuk %(year)s: %(left)s tersisa."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "Your answers are saved on your phone. They are checked when you are back online."
+msgstr "Jawaban Anda disimpan di ponsel Anda. Mereka diperiksa ketika Anda kembali online."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_feedback
+msgid "Your answers are with the training team. There is nothing left to do here."
+msgstr "Jawaban Anda ada pada tim pelatihan. Tidak ada lagi yang bisa dilakukan di sini."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "Your certificates"
+msgstr "Surat keterangan Anda"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_certificates
+msgid "Your certificates and licences, when each one runs out, and your learning record"
+msgstr "Sertifikat dan lisensi Anda, jika masing-masing habis, dan catatan pembelajaran Anda"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_requests_block.xml:0
+msgid "Your job also needs:"
+msgstr "Pekerjaan Anda juga membutuhkan:"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/my_learning_lens.xml:0
+msgid "Your learning could not be read just now"
+msgstr "Pembelajaran Anda tidak dapat dibaca sekarang"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Your learning record could not be printed just now. Try again in a minute."
+msgstr "Catatan pembelajaran Anda tidak dapat dicetak saat ini. Coba lagi sebentar lagi."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Your manager decides first, then the HR lead, because it costs money."
+msgstr "Manajer Anda yang memutuskan terlebih dahulu, kemudian pimpinan SDM, karena ini memerlukan biaya."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_requests_block.js:0
+msgid "Your manager decides."
+msgstr "Manajer Anda yang memutuskan."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "Your manager decides. Nothing chases you while they are looking at\n          it, and you get an email either way."
+msgstr "Manajer Anda yang memutuskan. Tidak ada yang mengejar Anda saat mereka melihatnya, dan Anda tetap mendapatkan email."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Your team's training"
+msgstr "Pelatihan tim Anda"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Your training"
+msgstr "Pelatihan Anda"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Your training allowance"
+msgstr "Tunjangan pelatihan Anda"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/my_learning_lens.js:0
+msgid "after %s"
+msgstr "setelah %s"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "already agreed"
+msgstr "sudah setuju"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "and the pass mark\n                 is"
+msgstr "dan tanda kelulusannya adalah"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "certificate"
+msgstr "sertifikat"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "claims are waiting on the HR lead."
+msgstr "klaim sedang menunggu pimpinan HR."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "course"
+msgstr "Tentu saja"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "courses in hand"
+msgstr "kursus di tangan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
+msgid "days"
+msgstr "hari"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "done"
+msgstr "selesai"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "done from start to end"
+msgstr "dilakukan dari awal hingga akhir"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "es"
+msgstr "yaitu"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "go"
+msgstr "pergi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+msgid "have another look"
+msgstr "lihat lagi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "in all"
+msgstr "seluruhnya"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "left."
+msgstr "kiri."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "lessons"
+msgstr "pelajaran"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "lessons done"
+msgstr "pelajaran selesai"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "minutes."
+msgstr "menit."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "need a word from you"
+msgstr "butuh sepatah kata darimu"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "not quite yet, open it to try again"
+msgstr "belum cukup, buka untuk mencoba lagi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "not saved, open it and try again"
+msgstr "belum disimpan, buka dan coba lagi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "of"
+msgstr "dari"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "of your courses are past their date."
+msgstr "kursus Anda sudah melewati tanggalnya."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_phone_kit
+msgid "passed"
+msgstr "berlalu"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "question"
+msgstr "pertanyaan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "still to finish"
+msgstr "masih harus diselesaikan"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "to go."
+msgstr "untuk pergi."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "you can download"
+msgstr "Anda dapat mengunduh"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_certificates
+msgid "· <span>No.</span>"
+msgstr "· <span>Tidak.</span>"

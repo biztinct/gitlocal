@@ -5043,3 +5043,107 @@ msgstr "1 đơn nghỉ phép trong những ngày này đã được tính lại.
 #: code:addons/pb_workforce_setup/models/holidays.py:0
 msgid "%s leave requests over these dates were re-counted."
 msgstr "%s đơn nghỉ phép trong những ngày này đã được tính lại."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/clocks.py:0
+msgid "%s clocks have no recent contact"
+msgstr "Đồng hồ %s không có liên hệ gần đây"
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/clocks.py:0
+msgid "1 clock has no recent contact"
+msgstr "1 đồng hồ không có liên hệ gần đây"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Choose a country of work, review standard holidays and add company days off in Workforce settings."
+msgstr "Chọn quốc gia làm việc, xem xét các ngày nghỉ tiêu chuẩn và thêm ngày nghỉ của công ty trong cài đặt Lực lượng lao động."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "First unpaid break ("
+msgstr "Lần nghỉ không lương đầu tiên ("
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Holiday calendars"
+msgstr "Lịch nghỉ lễ"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Open holiday calendars"
+msgstr "Mở lịch nghỉ lễ"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/js/preview_panel.js:0
+msgid "Paid grace credits %(hours)s. Actual punch times and lateness are retained."
+msgstr "Tín dụng ân hạn đã thanh toán %(hours)s. Thời gian bấm lỗ thực tế và độ trễ được giữ lại."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Pay the missed minutes; keep the late-arrival record"
+msgstr "Trả số phút đã bỏ lỡ; giữ biên bản đến muộn"
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "Second break minutes must be a number."
+msgstr "Số phút nghỉ thứ hai phải là một con số."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Second unpaid break (part of the total break set in Shifts):"
+msgstr "Nghỉ giải lao không lương thứ hai (một phần trong tổng số giờ nghỉ được đặt trong Ca):"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Split the unpaid break into two"
+msgstr "Chia thời gian nghỉ không lương thành hai"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+#: code:addons/pb_workforce_setup/static/src/js/step_rules.js:0
+msgid "The second break must fit within the total unpaid break set in Shifts."
+msgstr "Lần nghỉ thứ hai phải nằm trong tổng số lần nghỉ không lương được đặt trong Ca."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "The second unpaid break must fit inside the shift."
+msgstr "Thời gian nghỉ không lương thứ hai phải phù hợp với ca làm việc."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "The two unpaid breaks must not overlap."
+msgstr "Hai lần nghỉ không lương không được trùng nhau."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/js/step_rules.js:0
+msgid "Unpaid breaks must fit inside the shift and must not overlap."
+msgstr "Thời gian nghỉ giải lao không được trả lương phải phù hợp với ca làm việc và không được chồng chéo."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "min) starts at"
+msgstr "phút) bắt đầu lúc"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "minutes (0 = none)."
+msgstr "phút (0 = không)."

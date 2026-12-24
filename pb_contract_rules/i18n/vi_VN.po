@@ -313,3 +313,9 @@ msgstr "vd. Quy định Việt Nam"
 #: code:addons/pb_contract_rules/static/src/xml/contract_rules.xml:0
 msgid "includes earlier contracts typed on the person"
 msgstr "gồm các hợp đồng trước đó được nhập trên hồ sơ"
+
+#. module: pb_contract_rules
+#. odoo-javascript
+#: code:addons/pb_contract_rules/static/src/js/contract_rules.js:0
+msgid "Contracts"
+msgstr "Hợp đồng"

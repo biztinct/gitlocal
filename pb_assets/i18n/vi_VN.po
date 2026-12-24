@@ -619,7 +619,6 @@ msgstr ""
 "        </div>\n"
 "      "
 
-
 # ===================================================================
 #  NEWHIRE P6 (2026-11-25): shipped joining-checklist / equipment names.
 #  Written onto stored rows by migrations/<version>/post-migrate.py
@@ -677,5 +676,1183 @@ msgstr "Số điện thoại"
 
 #. module: pb_assets
 #: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_home_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_home_menu_assets
 msgid "My Things"
 msgstr "Đồ dùng của tôi"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_assignment.py:0
+msgid " Condition on return: %s."
+msgstr " Tình trạng khi trả lại: %s."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid " Condition when it went out: %s."
+msgstr " Tình trạng khi nó tắt: %s."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/journey_case_ext.py:0
+msgid "%(count)s step(s) added for the items this person still has."
+msgstr "Đã thêm (các) bước %(count)s cho các vật phẩm mà người này vẫn có."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "%(done)s changed. %(left)s could not be: %(why)s"
+msgstr "%(done)s đã thay đổi. %(left)s không thể là: %(why)s"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+msgid "%(what)s for %(who)s"
+msgstr "%(what)s cho %(who)s"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "%(what)s is %(state)s, so it cannot be given to anybody."
+msgstr "%(what)s là %(state)s nên không thể trao nó cho bất kỳ ai."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "%(what)s is already with %(who)s. Return it first, or use Transfer to move it straight across."
+msgstr "%(what)s đã có %(who)s. Return it first, or use Transfer to move it straight across."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_assignment.py:0
+msgid "%(what)s is already with somebody. Take it back first, or use Transfer to move it across in one step."
+msgstr "%(what)s đã ở bên ai đó rồi. Trước tiên hãy lấy lại hoặc sử dụng Chuyển để di chuyển nó trong một bước."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "%(what)s was handed to %(who)s."
+msgstr "%(what)s đã được trao cho %(who)s."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_assignment.py:0
+msgid "%(who)s confirmed they have this item."
+msgstr "%(who)s xác nhận họ có mặt hàng này."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "%s item(s) changed."
+msgstr "(Các) mục %s đã thay đổi."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "%s row(s) in the file."
+msgstr "(Các) hàng %s trong tệp."
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span class=\"pbme-badge pbme-badge--approved\">Active</span>"
+msgstr "<span class=\"pbme-badge pbme-badge--approved\">Đang dùng</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Address</span>"
+msgstr "<span>AĐịa chỉ</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Condition when given</span>"
+msgstr "<span>Điều kiện khi đưa ra</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Make and model</span>"
+msgstr "<span>Thực hiện và làm mẫu</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Serial / address</span>"
+msgstr "<span>Sê-ri/địa chỉ</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Tap “Yes, I have it” so the record matches what is actually on\n            your desk. If something on this list is not with you, tell HR.</span>"
+msgstr "<span>Nhấn “Có, tôi có nó” để bản ghi khớp với nội dung thực tế trên bàn của bạn. Nếu bạn không có điều gì đó trong danh sách này, hãy nói với bộ phận nhân sự.</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>You have had it since</span>"
+msgstr "<span>Bạn đã có nó kể từ đó</span>"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "A %(kind)s item cannot be %(state)s."
+msgstr "Mục %(kind)s không thể là %(state)s."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "A request is how somebody says “this person needs a laptop”. It\n                 goes to their manager, then to you — and Payobook looks for one\n                 already sitting spare before anybody buys anything."
+msgstr "Yêu cầu là cách ai đó nói “người này cần một chiếc máy tính xách tay”. Nó sẽ được chuyển đến người quản lý của họ, sau đó đến bạn — và Payobook sẽ tìm kiếm một người đã có sẵn trước khi có ai mua bất cứ thứ gì."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Add an item"
+msgstr "Thêm một mục"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Add it"
+msgstr "Thêm"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Added as %s."
+msgstr "Đã thêm dưới dạng %s."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "Added to the register as %s."
+msgstr "Đã thêm vào sổ đăng ký dưới dạng %s."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Allocation"
+msgstr "Phân bổ"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Already back"
+msgstr "Đã quay lại rồi"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Approval"
+msgstr "Phê duyệt"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Ask for something"
+msgstr "Yêu cầu thêm một mục"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Asked for"
+msgstr "Đề nghị"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Asked for — and there is one spare already: %s."
+msgstr "Đã yêu cầu - và đã có một chiếc dự phòng: %s."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Asked for. It is with the approvers now."
+msgstr "Đã yêu cầu. Bây giờ nó thuộc về những người phê duyệt."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "Asset"
+msgstr "Tài sản"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Asset code"
+msgstr "Mã tài sản"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "Asset numbers — %s"
+msgstr "Mã số tài sản — %s"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Asset team"
+msgstr "Nhóm tài sản"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Back"
+msgstr "Quay lại"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Back on"
+msgstr "Ngày về"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Back to draft"
+msgstr "Quay lại bản nháp"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Bought from"
+msgstr "Mua từ"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Change status"
+msgstr "Thay đổi trạng thái"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Change the status"
+msgstr "Thay đổi trạng thái"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Change them"
+msgstr "Thay đổi chúng"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Choose the category and the country."
+msgstr "Chọn danh mục và quốc gia."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Choose the country it lives in."
+msgstr "Chọn quốc gia nơi nó sinh sống."
+
+#. module: pb_assets
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Choose the person first."
+msgstr "Chọn người đầu tiên."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Choose what kind of item it is."
+msgstr "Chọn loại mặt hàng đó là gì."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Choose what they need."
+msgstr "Chọn những gì họ cần."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Choose who it is for."
+msgstr "Hãy chọn người được giao."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Choose who the item is for."
+msgstr "Chọn mục này dành cho ai."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Clear"
+msgstr "Làm sạch"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Close"
+msgstr "Đóng"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/journey_case_ext.py:0
+msgid "Close this account or number on the person's last day."
+msgstr "Đóng tài khoản hoặc số này vào ngày cuối cùng của người đó."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Condition coming back"
+msgstr "Tình trạng quay trở lại"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Condition going out"
+msgstr "Tình trạng đi ra ngoài"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Confirmed"
+msgstr "Đã xác nhận"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Currency"
+msgstr "Tiền tệ"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Employee confirmed"
+msgstr "Nhân viên đã xác nhận"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+msgid "Equipment"
+msgstr "Thiết bị"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+msgid "Equipment team"
+msgstr "Đội thiết bị"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Everything the company has given you — and what is\n            already back."
+msgstr "Mọi thứ công ty đã trao cho bạn - và những gì đã được trả lại."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Everything the company lends out — the things\n                 people carry and the accounts they sign in with."
+msgstr "Mọi thứ công ty cho vay - những thứ mọi người mang theo và tài khoản họ đăng nhập."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Export"
+msgstr "Xuất"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Export these"
+msgstr "Xuất những thứ này"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "For"
+msgstr "Cho"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "From"
+msgstr "Từ"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "From request %s"
+msgstr "Từ yêu cầu %s"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Give it to someone"
+msgstr "Đưa nó cho ai đó"
+
+#. module: pb_assets
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Give the item a name first."
+msgstr "Đặt tên cho mục này trước tiên."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Give to someone"
+msgstr "Đưa cho ai đó"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Given on"
+msgstr "Ngày đưa"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "Given to %(who)s.%(cond)s"
+msgstr "Trao cho %(who)s.%(cond)s"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Hand it over"
+msgstr "Bàn giao"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Handed over by"
+msgstr "Được bàn giao bởi"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Handed over."
+msgstr "Đã bàn giao."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Has it now"
+msgstr "Đang xử lý"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "History"
+msgstr "Lịch sử"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "In warranty"
+msgstr "Đang bảo hành"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Inventory"
+msgstr "Hàng tồn kho"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Invoice"
+msgstr "hóa đơn"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Invoice reference"
+msgstr "tham chiếu hóa đơn"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "It goes to their manager first.\n                Payobook looks for a spare one before anybody buys."
+msgstr "Nó đi đến người quản lý của họ đầu tiên. Payobook tìm kiếm một cái dự phòng trước khi có người mua."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Kind"
+msgstr "loại"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Line manager"
+msgstr "Quản lý trực tiếp"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Loading the register…"
+msgstr "Đang tải sổ đăng ký…"
+
+#. module: pb_assets
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Make and model"
+msgstr "Thực hiện và làm mẫu"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Manager"
+msgstr "Quản lý"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Move it to somebody else"
+msgstr "Chuyển cho người khác"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Move to someone else"
+msgstr "Chuyển sang người khác"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Moved across."
+msgstr "Đã chuyển qua."
+
+#. module: pb_assets
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Needed by"
+msgstr "Cần trước ngày"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "New"
+msgstr "Mới"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "New request"
+msgstr "Yêu cầu mới"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "New status"
+msgstr "Trạng thái mới"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "No"
+msgstr "Không"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Nobody has been given this item yet."
+msgstr "Chưa có ai được tặng món đồ này."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "Nobody has this item, so it cannot be marked as given out. Use Give to someone instead."
+msgstr "Không ai có mặt hàng này nên không thể đánh dấu là đã phát. Thay vào đó hãy sử dụng Tặng cho ai đó."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+msgid "Not said"
+msgstr "không nói"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Nothing has been asked for"
+msgstr "Chưa có gì được yêu cầu"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Nothing has been handed over yet."
+msgstr "Chưa có gì được bàn giao."
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Nothing is out with you"
+msgstr "Không có gì xảy ra với bạn"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Only a request that is waiting or was turned down can go back to draft."
+msgstr "Chỉ những yêu cầu đang chờ hoặc bị từ chối mới có thể quay lại bản nháp."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Out"
+msgstr "Rút lui"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Payobook gives it a code as soon as\n                you save — country, category, and its number in that country."
+msgstr "Payobook cung cấp cho nó một mã ngay khi bạn lưu - quốc gia, danh mục và số mã ở quốc gia đó."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_palette.js:0
+msgid "People"
+msgstr "Mọi người"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Please check"
+msgstr "Vui lòng kiểm tra"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Progress"
+msgstr "Tiến độ"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Read the register again"
+msgstr "Đọc lại sổ đăng ký"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Reference"
+msgstr "Mã tham chiếu"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Request"
+msgstr "Yêu cầu"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Requester"
+msgstr "Người yêu cầu"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Requests"
+msgstr "Yêu cầu"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Requests it answered"
+msgstr "Yêu cầu nó trả lời"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/journey_case_ext.py:0
+msgid "Return: %s"
+msgstr "Trở lại: %s"
+
+#. module: pb_assets
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Returned"
+msgstr "Đã trả lại"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Send it"
+msgstr "Gửi"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "Sent"
+msgstr "Đã gửi"
+
+#. module: pb_assets
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Serial / address"
+msgstr "Sê-ri/địa chỉ"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Serial number or address"
+msgstr "Số sê-ri hoặc địa chỉ"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Somebody has used this before"
+msgstr "Ai đó đã sử dụng cái này trước đây"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Spare found"
+msgstr "Đã tìm thấy phụ tùng"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Spreadsheets cannot be written on this server yet. Ask an administrator to install the spreadsheet library."
+msgstr "Máy chủ này chưa tạo được bảng tính. Hãy nhờ quản trị viên cài thư viện bảng tính."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Start typing a name…"
+msgstr "Bắt đầu nhập tên…"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Status changed."
+msgstr "Trạng thái đã thay đổi."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/journey_case_ext.py:0
+msgid "Switch off: %s"
+msgstr "Tắt: %s"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Take it back"
+msgstr "Rút lại"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/journey_case_ext.py:0
+msgid "Take this item back and write down what state it is in. The final settlement waits for this."
+msgstr "Hãy lấy lại món đồ này và ghi lại trạng thái của nó. Việc giải quyết cuối cùng đang chờ đợi điều này."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_assignment.py:0
+msgid "Taken back from %(who)s.%(cond)s"
+msgstr "Lấy lại từ %(who)s.%(cond)s"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Taken back."
+msgstr "Đã lấy lại."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/controllers/portal.py:0
+msgid "Thank you — that is noted."
+msgstr "Cảm ơn bạn - điều đó được ghi nhận."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "That did not work. Try again in a moment."
+msgstr "Thao tác chưa thành công. Vui lòng thử lại sau giây lát."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "That file could not be built."
+msgstr "Không thể xây dựng tập tin đó."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "That handover is no longer there."
+msgstr "Sự chuyển giao đó không còn nữa."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "That item is no longer in the register."
+msgstr "Mục đó không còn trong sổ đăng ký."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "That person could not be found."
+msgstr "Không tìm thấy người này."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "The country is part of the asset code, so it cannot be changed. Add the item again under the right country and scrap this one."
+msgstr "Quốc gia là một phần của mã tài sản nên không thể thay đổi được. Add the item again under the right country and scrap this one."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_assignment.py:0
+msgid "The employee"
+msgstr "nhân viên"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "The item"
+msgstr "Mục"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_home_assets
+msgid "The laptop, phone and accounts you have been given"
+msgstr "Laptop, điện thoại và tài khoản bạn đã được cấp"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "The person who has it now\n                  hands it back and the next person takes it, in one step."
+msgstr "Người có nó bây giờ sẽ trao lại và người tiếp theo sẽ lấy nó chỉ trong một bước."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "The register"
+msgstr "Sổ đăng ký"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "The register is looked after by HR and IT"
+msgstr "Việc đăng ký được chăm sóc bởi HR và IT"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Their items"
+msgstr "Mặt hàng của họ"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+msgid "Their manager"
+msgstr "Quản lý trực tiếp"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+msgid "There is a spare already"
+msgstr "Đã có sẵn rồi"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "There is nothing spare to give. Add the item to the register first, then hand it over from here."
+msgstr "Không có gì dư thừa để cho đi. Thêm mục vào sổ đăng ký trước, sau đó bàn giao nó từ đây."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "These items cannot all take the same status. Pick items of one kind."
+msgstr "Những mục này không thể có cùng một trạng thái. Chọn các mặt hàng của một loại."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "This is where every laptop, phone, card and account the company\n             hands out is tracked — who has it, since when, and what state it\n             came back in. Ask your HR administrator to add you to the asset\n             team and this screen fills in."
+msgstr "Đây là nơi mọi máy tính xách tay, điện thoại, thẻ và tài khoản mà công ty giao đều được theo dõi - ai sở hữu nó, từ khi nào và nó quay trở lại trạng thái nào. Hãy yêu cầu quản trị viên nhân sự của bạn thêm bạn vào nhóm tài sản và màn hình này sẽ xuất hiện."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_assignment.py:0
+msgid "This item is still with somebody. Take it back first — deleting the record would lose who had it."
+msgstr "Món đồ này vẫn còn ở với ai đó. Trước tiên hãy lấy lại bản ghi - việc xóa bản ghi sẽ mất đi người sở hữu bản ghi đó."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "This request has not been approved yet, so nothing can be handed over."
+msgstr "Yêu cầu này vẫn chưa được chấp thuận nên không thể bàn giao được gì."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request.py:0
+msgid "This request is already closed."
+msgstr "Yêu cầu này đã bị đóng."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "What"
+msgstr "Nội dung"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "What do they need?"
+msgstr "Họ cần gì?"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "What is it?"
+msgstr "Đây là gì?"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "What it is"
+msgstr "Đây là gì"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "What state is it coming back in?"
+msgstr "Nó đang quay trở lại trạng thái nào?"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "What state is it going out in?"
+msgstr "Nó đang ở trạng thái nào?"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "What state is it in?"
+msgstr "Nó đang ở trạng thái nào?"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+msgid "What they need"
+msgstr "Nhân viên cần gì"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_request_approval.py:0
+msgid "What was asked for"
+msgstr "Những gì đã được yêu cầu"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "When the company gives you a laptop, a phone or an account, it\n               appears here with the date you got it."
+msgstr "Khi công ty đưa cho bạn máy tính xách tay, điện thoại hoặc tài khoản, nó sẽ xuất hiện ở đây cùng với ngày bạn nhận được."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Where it can go"
+msgstr "Nó có thể đi đâu"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Who has had it"
+msgstr "Ai đã có nó"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Who is it for?"
+msgstr "Nó dành cho ai?"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Why (optional)"
+msgstr "Lý do (tuỳ chọn)"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "With employee"
+msgstr "Với nhân viên"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "Write down what state it is in — it is the only\n                  record of how it looked when it went out."
+msgstr "Viết ra trạng thái của nó - đó là bản ghi duy nhất về hình dáng của nó khi nó tắt."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "Yes"
+msgstr "Có"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Yes, I have it"
+msgstr "Vâng, tôi có nó"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/pb_assets_board.py:0
+msgid "You can look at the register, but changing it is for the asset team. Ask them to make the change."
+msgstr "Bạn có thể xem sổ đăng ký, nhưng việc thay đổi nó là việc của nhóm tài sản. Yêu cầu họ thực hiện thay đổi."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "about %s USD"
+msgstr "khoảng %s USD"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "digital"
+msgstr "kỹ thuật số"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "e.g. MacBook Air 13"
+msgstr "ví dụ. MacBook Air 13"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "e.g. as new, charger and case included"
+msgstr "ví dụ. Máy còn mới, có sạc và ốp lưng"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "e.g. joining on the 15th, field role"
+msgstr "ví dụ. tham gia vào ngày 15, vai trò hiện trường"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "e.g. small scratch on the lid"
+msgstr "ví dụ. vết xước nhỏ trên nắp"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "e.g. working, charger missing"
+msgstr "ví dụ. đang hoạt động, thiếu sạc"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "item(s). Anything currently out\n                with somebody is taken back first."
+msgstr "(các) mục. Bất cứ thứ gì hiện đang đi chơi với ai đó sẽ được lấy lại trước."
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "of these."
+msgstr "trong số này."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "physical"
+msgstr "thể chất"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "selected"
+msgstr "đã chọn"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "somebody"
+msgstr "ai đó"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_assignment.py:0
+msgid "the employee"
+msgstr "nhân viên"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "this item"
+msgstr "mặt hàng này"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "to"
+msgstr "đến"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "· came back:"
+msgstr "· đã quay lại:"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "· confirmed by them"
+msgstr "· được họ xác nhận"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "· from"
+msgstr "· từ"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "· given by"
+msgstr "· được đưa ra bởi"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "· not yet confirmed"
+msgstr "· chưa được xác nhận"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset.py:0
+msgid "“%(what)s” cannot be %(state)s. A %(kind)s item only goes to: %(allowed)s."
+msgstr "“%(what)s” không thể là %(state)s. Mục %(kind)s chỉ có ở: %(allowed)s."
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/models/asset_category.py:0
+msgid "“%s” will not work as a category code. Use two to four letters or numbers, like LT or PHN."
+msgstr "“%s” sẽ không hoạt động như một mã danh mục. Sử dụng hai đến bốn chữ cái hoặc số, như LT hoặc PHN."
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/xml/assets_board.xml:0
+msgid "→ today"
+msgstr "→ hôm nay"

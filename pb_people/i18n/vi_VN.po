@@ -635,3 +635,27 @@ msgstr "”. Kiểm tra lại chính tả, hoặc tìm theo công việc hay ph�
 #: code:addons/pb_people/static/src/xml/employee_detail.xml:0
 msgid "→ indefinite"
 msgstr "→ không xác định"
+
+#. module: pb_people
+#. odoo-python
+#: code:addons/pb_people/models/pb_people.py:0
+msgid "Company country"
+msgstr "Quốc gia công ty"
+
+#. module: pb_people
+#. odoo-python
+#: code:addons/pb_people/models/pb_people.py:0
+msgid "Country of Work"
+msgstr "Quốc gia làm việc"
+
+#. module: pb_people
+#. odoo-javascript
+#: code:addons/pb_people/static/src/xml/people.xml:0
+msgid "Exit selection"
+msgstr "Thoát khỏi lựa chọn"
+
+#. module: pb_people
+#. odoo-javascript
+#: code:addons/pb_people/static/src/xml/people.xml:0
+msgid "Select"
+msgstr "Chọn"

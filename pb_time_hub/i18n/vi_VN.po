@@ -1606,3 +1606,39 @@ msgstr "%s chưa gửi"
 #: code:addons/pb_time_hub/models/payroll_path.py:0
 msgid "%s to calculate again"
 msgstr "%s cần tính lại"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
+msgid "Assign shift"
+msgstr "Phân công ca"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/js/time_review.js:0
+msgid "Check shift"
+msgstr "Kiểm tra ca"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/day_sheet.xml:0
+msgid "Manage shift"
+msgstr "Quản lý ca"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Missing check-out"
+msgstr "Thiếu trả phòng"
+
+#. module: pb_time_hub
+#. odoo-python
+#: code:addons/pb_time_hub/models/time_review.py:0
+msgid "Scheduled day without attendance — check leave, closure or punches"
+msgstr "Ngày đã lên lịch mà không có mặt - kiểm tra nghỉ phép, đóng cửa hoặc đột xuất"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Shifts ↗"
+msgstr "Ca ↗"

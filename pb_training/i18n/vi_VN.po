@@ -3292,9 +3292,11 @@ msgid "Every year"
 msgstr "Mỗi năm"
 
 #. module: pb_training
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_training/models/pb_training_required.py:0
 #: model_terms:ir.ui.view,arch_db:pb_training.view_pb_training_allowance_list
+#: code:addons/pb_training/static/src/xml/paths_lens.xml:0
 msgid "Everybody"
 msgstr "Mọi người"
 
@@ -4404,12 +4406,15 @@ msgid "The statutory lists for the country packs switched on for this company, a
 msgstr "Các danh sách theo luật của gói quốc gia đang bật cho công ty này, dạng bảng tính."
 
 #. module: pb_training
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_training/static/src/xml/required_lens.xml:0
 #: code:addons/pb_training/static/src/xml/training_board.xml:0
 #: model:ir.model.fields,field_description:pb_training.field_pb_training_assignment__counts_for_probation
 #: model:ir.model.fields,field_description:pb_training.field_pb_training_requirement__counts_for_probation
 #: model:ir.model.fields,field_description:pb_training.field_pb_training_path__counts_for_probation
+#: code:addons/pb_training/models/delay_approval.py:0
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
 msgid "Required to pass probation"
 msgstr "Thử việc chờ khóa học này"
 
@@ -12426,6 +12431,7 @@ msgstr "Câu hỏi nhanh"
 #. module: pb_training
 #. odoo-python
 #: code:addons/pb_training/models/training_common.py:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
 msgid "Lesson"
 msgstr "Bài học"
 
@@ -12468,7 +12474,6 @@ msgstr "Khi khóa học trễ hạn %s ngày, trưởng nhóm nhân sự đượ
 msgid "When a course is %s days late, the HR lead can be told, then once a week (the reminders are switched off here)."
 msgstr "Khi khóa học trễ hạn %s ngày, trưởng nhóm nhân sự có thể được báo, sau đó mỗi tuần một lần (việc nhắc đang tắt ở đây)."
 
-
 # ===================================================================
 #  NEWHIRE P6 (2026-11-25): shipped joining-checklist / equipment names.
 #  Written onto stored rows by migrations/<version>/post-migrate.py
@@ -12483,3 +12488,3389 @@ msgstr "Xếp các khóa học đầu tiên"
 #: model:pb.journey.template.step,description:pb_training.step_training_day1
 msgid "Runs itself on the joining day: the courses every new joiner has to do are added to their own training page, with a date to finish them by. If no day-one courses have been set up yet, the step simply says so."
 msgstr "Tự động chạy vào ngày vào làm: các khóa học mà mọi nhân viên mới phải học được thêm vào trang đào tạo của họ, kèm hạn hoàn thành. Nếu chưa thiết lập khóa học ngày đầu nào, bước này chỉ ghi rõ như vậy."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "% done on average"
+msgstr "% hoàn thành trung bình"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/allowance.py:0
+msgid "%(company)s already has an allowance for %(year)s. Change that one rather than adding a second — two figures for one year is two answers to one question."
+msgstr "%(company)s đã có trợ cấp cho %(year)s. Hãy thay đổi con số đó thay vì thêm con số thứ hai - hai con số trong một năm là hai câu trả lời cho một câu hỏi."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%(course)s has to be finished by %(when)s."
+msgstr "%(course)s phải được hoàn thành trước %(when)s."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "%(course)s is no longer on %(who)s's list. What they had already done is kept, so putting them back on picks up where they left off."
+msgstr "%(course)s không còn trong danh sách của %(who)s. Những gì họ đã làm sẽ được giữ lại, vì vậy, việc đặt chúng trở lại sẽ tiếp tục ở nơi họ đã dừng lại."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "%(done)s of %(n)s"
+msgstr "%(done)s của %(n)s"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "%(n)s %(word)s now on this course."
+msgstr "%(n)s %(word)s hiện có trong khóa học này."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "%(n)s %(word)s picked."
+msgstr "%(n)s %(word)s đã được chọn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "%(n)s %(word)s sent: %(emp)s to people, %(mgr)s to managers, %(hr)s to the HR lead."
+msgstr "%(n)s %(word)s đã gửi: %(emp)s tới mọi người, %(mgr)s tới người quản lý, %(hr)s tới trưởng nhóm nhân sự."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "%(n)s %(word)s set"
+msgstr "Bộ %(n)s %(word)s"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%(n)s people are now doing %(course)s."
+msgstr "%(n)s mọi người hiện đang làm %(course)s."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "%(passed)s of %(n)s who sat one"
+msgstr "%(passed)s của %(n)s người ngồi một"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%(who)s is already doing %(course)s — it is due on %(when)s. Change that date rather than adding a second one, or wait until they have finished it."
+msgstr "%(who)s đã thực hiện %(course)s - đến hạn vào %(when)s. Thay đổi ngày đó thay vì thêm ngày thứ hai hoặc đợi cho đến khi họ hoàn thành ngày đó."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/allowance.py:0
+msgid "%(who)s works for %(theirs)s, so their allowance cannot be set under %(here)s."
+msgstr "%(who)s hoạt động cho %(theirs)s, vì vậy mức cho phép của chúng không thể được đặt theo %(here)s."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "%s addresses"
+msgstr "Địa chỉ %s"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "%s are agreed and not paid yet"
+msgstr "%s đã đồng ý và chưa thanh toán"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "%s are past their date"
+msgstr "%s đã quá hạn rồi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "%s assignments"
+msgstr "Bài tập %s"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "%s claims are waiting on you"
+msgstr "Yêu cầu %s đang chờ bạn"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%s could not be added — tell the training team."
+msgstr "Không thể thêm %s - hãy báo cho nhóm đào tạo."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/journey_ext.py:0
+msgid "%s could not be assigned — try the step again."
+msgstr "Không thể chỉ định %s - hãy thử lại bước này."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "%s days late on average"
+msgstr "Trung bình trễ %s ngày"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/allowance.py:0
+msgid "%s does not look like a year."
+msgstr "%s không giống một năm."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%s has no Payobook login yet, so there is nowhere for the course to appear."
+msgstr "%s chưa đăng nhập Payobook nên khóa học không xuất hiện ở đâu cả."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "%s has no login yet and was left out."
+msgstr "%s chưa có thông tin đăng nhập và bị bỏ sót."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%s have no Payobook login yet, so there is nowhere for the course to appear."
+msgstr "%s chưa đăng nhập Payobook nên khóa học không xuất hiện ở đâu cả."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "%s have not started"
+msgstr "%s chưa bắt đầu"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "%s is not a group this screen can expand."
+msgstr "%s không phải là nhóm mà màn hình này có thể mở rộng."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "%s is not something this screen can do."
+msgstr "%s không phải là điều mà màn hình này có thể làm được."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "%s lessons"
+msgstr "Bài học %s"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%s lessons to go."
+msgstr "Các bài học %s sắp bắt đầu."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay_approval.py:0
+msgid "%s more days"
+msgstr "%s thêm ngày nữa"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "%s of 3 essentials added"
+msgstr "Đã thêm %s gồm 3 yếu tố cần thiết"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "%s people have no login yet and were left out."
+msgstr "%s mọi người chưa đăng nhập và bị loại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "%s people on them"
+msgstr "%s có người trên đó"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%s was already doing it."
+msgstr "%s đã làm việc đó rồi."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "%s were already doing it."
+msgstr "%s đã làm việc đó rồi."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/certificate.py:0
+msgid "%s — certificate"
+msgstr "%s - chứng chỉ"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: code:addons/pb_training/static/src/js/training_numbers.js:0
+msgid "%s%% finished"
+msgstr "%s%% đã hoàn thành"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "%s%% passed the test"
+msgstr "%s%% đã vượt qua bài kiểm tra"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid ", then add it\n              to the course as its last item."
+msgstr ", sau đó thêm nó vào khóa học làm mục cuối cùng."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid ".\n                Pass mark"
+msgstr ". Đạt điểm"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid ". Pass mark was"
+msgstr ". Điểm đậu là"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid ". When the training team puts\n              one of them on a course it appears here, with the date it has to\n              be finished by."
+msgstr ". Khi nhóm đào tạo đưa một trong số họ vào một khóa học, nó sẽ xuất hiện ở đây cùng với ngày phải hoàn thành."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "1 address"
+msgstr "1 địa chỉ"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "1 assignment"
+msgstr "1 bài tập"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "1 claim is waiting on you"
+msgstr "1 yêu cầu đang chờ bạn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "1 has not started"
+msgstr "1 chưa bắt đầu"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "1 is agreed and not paid yet"
+msgstr "1 đã đồng ý và chưa thanh toán"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "1 is past its date"
+msgstr "1 đã quá hạn sử dụng"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "1 person has no login yet and was left out."
+msgstr "1 người chưa đăng nhập và bị bỏ sót."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "1 person is now doing %s."
+msgstr "1 người hiện đang làm %s."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "1 person on it"
+msgstr "trên đó có 1 người"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "<br/>\n            The training team"
+msgstr "<br/>\n            Đội ngũ đào tạo"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<option value=\"0\">No — I found this one myself</option>"
+msgstr "<option value=\"0\">Không - tôi đã tự tìm thấy cái này</option>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.survey_start_words
+msgid "<span> to finish it.</span>"
+msgstr "<span> để hoàn thành nó.</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "<span>How many more days</span>"
+msgstr "<span>Còn bao nhiêu ngày nữa</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>Is it one of ours?</span>"
+msgstr "<span>Nó có phải là của chúng ta không?</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>The receipt</span>"
+msgstr "<span>Biên nhận</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>What it cost</span>"
+msgstr "<span>Chi phí</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>What the course was</span>"
+msgstr "<span>Khóa học là gì</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>When you paid for it</span>"
+msgstr "<span>Khi bạn trả tiền cho nó</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "<span>Who ran it</span>"
+msgstr "<span>Ai đã điều hành nó</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "<span>Why</span>"
+msgstr "<span>Lý do</span>"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "A claim is paid with your pay, so it needs an employee record to be\n            paid into. Tell your HR team and this page fills in by itself."
+msgstr "Yêu cầu bồi thường được thanh toán bằng tiền lương của bạn, vì vậy nó cần phải được thanh toán vào hồ sơ nhân viên. Hãy nói với nhóm nhân sự của bạn và trang này sẽ tự điền vào."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "A claim is somebody asking to be paid back for a course they\n                 paid for themselves. They raise it on their own training page\n                 with the receipt and the certificate; you agree it here, and\n                 it becomes a one-off amount the pay team puts into a pay run.\n                 Set an allowance first, so there is a figure to claim\n                 against."
+msgstr "Yêu cầu bồi thường là việc ai đó yêu cầu được hoàn lại tiền cho một khóa học mà họ đã tự chi trả. Họ nêu nó trên trang đào tạo của riêng họ kèm theo biên nhận và chứng chỉ; bạn đồng ý với nó ở đây và nó sẽ trở thành số tiền một lần mà nhóm thanh toán sẽ đưa vào một kỳ lương. Trước tiên hãy đặt ra một khoản trợ cấp để có một con số để yêu cầu bồi thường."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "A claim needs an amount above zero."
+msgstr "Yêu cầu bồi thường cần số tiền trên 0."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "A clear outcome. Bite-sized lessons. A confident next step for your people."
+msgstr "Một kết quả rõ ràng. Bài học ngắn gọn. Một bước tiếp theo đầy tự tin cho nhân viên của bạn."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "A day-one rule is the induction: the courses everybody — or\n                 everybody in one part of the business — is put on when they\n                 arrive, and how long they get. It runs from the joining\n                 checklist, on their first day, and nobody has to remember\n                 it."
+msgstr "Quy tắc mỗi ngày là sự giới thiệu: các khóa học mà mọi người - hoặc mọi người trong một bộ phận của doanh nghiệp - sẽ được tham gia khi họ đến và họ sẽ tham gia trong bao lâu. Nó nằm trong danh sách kiểm tra tham gia vào ngày đầu tiên của họ và không ai phải nhớ nó."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "A line about the course and why it was worth doing."
+msgstr "Một dòng về khóa học và lý do tại sao nó đáng để tham gia."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "A line is enough. Your manager reads this."
+msgstr "Một dòng là đủ. Người quản lý của bạn đọc được điều này."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "A part of the business"
+msgstr "Một phần của hoạt động kinh doanh"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/schedule.py:0
+msgid "A schedule has to come round at least once — set how often to one month or more."
+msgstr "Lịch trình phải được thực hiện ít nhất một lần - đặt tần suất một tháng trở lên."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "A schedule is for the training that has to be done again and\n                 again — fire safety every year, food handling every two. Say\n                 which course, who it is for and how often, and it assigns\n                 itself from then on. Nobody is ever put on the same course\n                 twice."
+msgstr "Một lịch trình đào tạo phải được thực hiện lặp đi lặp lại - an toàn cháy nổ hàng năm, xử lý thực phẩm hai năm một lần. Nói khóa học nào, dành cho ai và tần suất như thế nào, và nó sẽ tự chỉ định từ đó trở đi. Không ai được đưa vào cùng một khóa học hai lần."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "A set of questions with a\n                  pass mark. Put it at the end of the course and nobody can take\n                  it until every lesson is done."
+msgstr "Một bộ câu hỏi có điểm đạt. Đặt nó vào cuối khóa học và không ai có thể lấy nó cho đến khi hoàn thành xong mỗi bài học."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "A single-choice question can have only one correct answer."
+msgstr "Một câu hỏi có một lựa chọn chỉ có thể có một câu trả lời đúng."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "A topic cannot contain itself."
+msgstr "Một chủ đề không thể chứa chính nó."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Add a test, if you want one."
+msgstr "Thêm một bài kiểm tra, nếu bạn muốn."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Add a whole group:"
+msgstr "Thêm cả một nhóm:"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Add as"
+msgstr "Thêm dưới dạng"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Add at least two answer choices."
+msgstr "Thêm ít nhất hai lựa chọn trả lời."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Add from question bank"
+msgstr "Thêm từ ngân hàng câu hỏi"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Add matrix rows."
+msgstr "Thêm các hàng ma trận."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Add them all"
+msgstr "Thêm tất cả"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Add up to 200 questions at a time. Remove some selections to continue."
+msgstr "Thêm tối đa 200 câu hỏi cùng một lúc. Hãy xóa một số lựa chọn để tiếp tục."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Add your first lesson"
+msgstr "Thêm bài học đầu tiên của bạn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Add your first question"
+msgstr "Thêm câu hỏi đầu tiên của bạn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Adding…"
+msgstr "Đang thêm…"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Advanced"
+msgstr "Nâng cao"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "Agreed even though it is over the allowance. %(left)s was left of %(allowance)s for %(year)s and this claim is %(asked)s."
+msgstr "Đồng ý mặc dù nó vượt quá mức cho phép. %(left)s được để lại từ %(allowance)s cho %(year)s và xác nhận quyền sở hữu này là %(asked)s."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Agreed over your allowance"
+msgstr "Đồng ý về trợ cấp của bạn"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_claims.py:0
+msgid "Agreed. %(amount)s is now an award waiting for a pay run — the pay team puts it into one from the Awards screen."
+msgstr "Đồng ý. %(amount)s hiện là một giải thưởng đang chờ tính lương — nhóm thanh toán sẽ đưa nó vào một giải thưởng từ màn hình Giải thưởng."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "Agreed. It is now an award waiting for a pay run — the pay team puts it into one from the Awards screen."
+msgstr "Đồng ý. Bây giờ nó là một giải thưởng đang chờ tính lương — nhóm thanh toán sẽ đưa nó vào một giải thưởng từ màn hình Giải thưởng."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "All compatible types"
+msgstr "Tất cả các loại tương thích"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "All correct — that lesson is done."
+msgstr "Đúng rồi - bài học đó đã xong."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "All difficulties"
+msgstr "Mọi khó khăn"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "All lessons"
+msgstr "Tất cả các bài học"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "All my training"
+msgstr "Tất cả sự đào tạo của tôi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "All of them"
+msgstr "Tất cả bọn họ"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "All statuses"
+msgstr "Tất cả trạng thái"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Already included"
+msgstr "Đã bao gồm"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/allowance.py:0
+msgid "An allowance cannot be less than nothing. Set it to zero if nobody may claim."
+msgstr "Một khoản trợ cấp không thể ít hơn không có gì. Đặt nó về 0 nếu không ai có thể yêu cầu."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "An assignment is a course somebody has to finish by a date.\n                   Everybody you pick sees it on their own training page\n                   straight away, is reminded as the date comes up, and can ask\n                   their manager for more time if they need it."
+msgstr "Một bài tập là một khóa học mà ai đó phải hoàn thành trước một ngày. Mọi người mà bạn chọn sẽ nhìn thấy nó ngay trên trang đào tạo của riêng họ, được nhắc nhở khi đến ngày và có thể yêu cầu người quản lý của họ thêm thời gian nếu họ cần."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "Answer every question and try again."
+msgstr "Trả lời mọi câu hỏi và thử lại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Answer illustration"
+msgstr "Minh họa đáp án"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Anybody with no department is counted under a row that\n                     says so, so these add up to the figure above."
+msgstr "Bất kỳ ai không có bộ phận nào sẽ được tính vào một hàng có nội dung như vậy, vì vậy những người này cộng lại thành hình trên."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Anyone with the link"
+msgstr "Bất cứ ai có liên kết"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Anything agreed is paid with a pay run, so it turns up on a payslip\n            rather than as a separate transfer. Your certificate is filed on\n            your employee record at the same time."
+msgstr "Bất cứ điều gì đã thỏa thuận sẽ được thanh toán bằng một kỳ lương, do đó, nó sẽ xuất hiện trên phiếu lương chứ không phải dưới dạng chuyển khoản riêng biệt. Giấy chứng nhận của bạn được nộp vào hồ sơ nhân viên của bạn cùng một lúc."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Approve & select"
+msgstr "Phê duyệt và chọn"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Approve the library version before updating this draft."
+msgstr "Phê duyệt phiên bản thư viện trước khi cập nhật bản nháp này."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Approving…"
+msgstr "Đang duyệt…"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+msgid "Ask for at least one more day."
+msgstr "Yêu cầu ít nhất một ngày nữa."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "Ask for more time"
+msgstr "Yêu cầu thêm thời gian"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Asked. Your manager will see it and you will get an email either way."
+msgstr "Yêu cầu. Người quản lý của bạn sẽ nhìn thấy nó và bạn cũng sẽ nhận được email."
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/delay_approval.py:0
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Asking for"
+msgstr "Yêu cầu"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay_approval.py:0
+msgid "Asking for more time on a course"
+msgstr "Yêu cầu thêm thời gian cho một khóa học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Assign a course"
+msgstr "Chỉ định một khóa học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Assign the first course"
+msgstr "Chỉ định khóa học đầu tiên"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "Assigned training"
+msgstr "Đào tạo được chỉ định"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "Attach the receipt and the certificate before you send it in. Without them there is nothing to agree to."
+msgstr "Đính kèm biên lai và chứng chỉ trước khi bạn gửi nó vào. Nếu không có chúng thì không có gì để đồng ý."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Average score"
+msgstr "Điểm trung bình"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_claims.py:0
+msgid "Award"
+msgstr "Khoản thưởng"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Balance by difficulty"
+msgstr "Cân bằng theo độ khó"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Basic"
+msgstr "Lương cơ bản"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Before sections / always asked"
+msgstr "Trước các phần / luôn được hỏi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Both files are needed: the receipt is what you paid, the\n                certificate is that you finished. The HR lead decides, and you\n                get an email either way. Anything agreed is paid with a pay\n                run."
+msgstr "Cần có cả hai tệp: biên lai là số tiền bạn đã thanh toán, chứng chỉ là bạn đã hoàn thành. Trưởng nhóm nhân sự quyết định và bạn sẽ nhận được email theo cách nào đó. Bất cứ điều gì đã thỏa thuận sẽ được thanh toán bằng một lần trả lương."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Bring in a question you already trust"
+msgstr "Đưa ra câu hỏi mà bạn đã tin tưởng"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Build a focused assessment, set fair rules, and show learners what success looks like."
+msgstr "Xây dựng đánh giá tập trung, đặt ra các quy tắc công bằng và cho người học thấy thành công trông như thế nào."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "By when"
+msgstr "Đến khi nào"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Carry on"
+msgstr "Tiếp tục"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Check the wording, answers and points above. Approval makes this question available for reuse."
+msgstr "Kiểm tra từ ngữ, câu trả lời và các điểm ở trên. Phê duyệt làm cho câu hỏi này có sẵn để sử dụng lại."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Choose a copied question."
+msgstr "Chọn một câu hỏi được sao chép."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Choose a section from this test."
+msgstr "Chọn một phần từ bài kiểm tra này."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Choose a test or a lesson."
+msgstr "Chọn một bài kiểm tra hoặc một bài học."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Choose an assessment question to save to the library."
+msgstr "Chọn một câu hỏi đánh giá để lưu vào thư viện."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Choose at least one question per attempt."
+msgstr "Chọn ít nhất một câu hỏi cho mỗi lần thử."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Choose individual questions or build a balanced pool for each attempt."
+msgstr "Chọn các câu hỏi riêng lẻ hoặc xây dựng một nhóm cân bằng cho mỗi lần thử."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Choose text-based choice questions for this lesson’s knowledge check."
+msgstr "Chọn các câu hỏi lựa chọn dựa trên văn bản để kiểm tra kiến ​​thức của bài học này."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Claims made"
+msgstr "Khiếu nại được đưa ra"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Clear selection"
+msgstr "Bỏ chọn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Copies are saved to this draft. Learner results stay unchanged."
+msgstr "Bản sao được lưu vào bản nháp này. Kết quả của người học không thay đổi."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Correct answer:"
+msgstr "Câu trả lời đúng:"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Correct answers must have positive points; incorrect answers must have zero or negative points."
+msgstr "Câu trả lời đúng phải có điểm tích cực; câu trả lời sai phải có điểm 0 hoặc âm."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Courses set"
+msgstr "Khóa học đã đặt"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "Courses the training team put somebody on. A course in here is only asked of the person it was assigned to."
+msgstr "Các khóa học mà đội ngũ đào tạo đã đưa ai đó vào. Một khóa học ở đây chỉ được yêu cầu đối với người được chỉ định."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/overview_l6.py:0
+msgid "Courses were rated %(avg)s out of 5 from %(n)s ratings."
+msgstr "Các khóa học được xếp hạng %(avg)s trên 5 theo xếp hạng %(n)s."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Create a course worth taking"
+msgstr "Tạo một khóa học đáng tham gia"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Create question pool"
+msgstr "Tạo nhóm câu hỏi"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Created in library"
+msgstr "Đã tạo trong thư viện"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Day one, a probation period, compliance, a one-off or a\n                     leadership programme."
+msgstr "Ngày đầu tiên, thời gian thử việc, tuân thủ, chương trình một lần hoặc chương trình lãnh đạo."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+#: code:addons/pb_training/models/schedule.py:0
+msgid "Day-one courses"
+msgstr "Các khóa học ban ngày"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Day-one courses are switched off, so nothing is assigned\n              automatically yet. The step still appears on a new joiner's\n              checklist and says what it would have done. Ask your\n              administrator to turn it on when the courses below are the right\n              ones."
+msgstr "Các khóa học ngày đầu tiên đã bị tắt nên chưa có gì được chỉ định tự động. Bước này vẫn xuất hiện trong danh sách kiểm tra của nhân viên mới mới và cho biết những gì nó sẽ làm. Hãy yêu cầu quản trị viên của bạn bật tính năng này khi các khóa học dưới đây phù hợp."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/journey_ext.py:0
+msgid "Day-one courses are switched off, so nothing was assigned. With them on, %(who)s would have been put on %(what)s."
+msgstr "Các khóa học ngày đầu tiên bị tắt nên không có gì được giao. Khi bật chúng, %(who)s sẽ được đưa vào %(what)s."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Days late on average"
+msgstr "Số ngày trễ trung bình"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Describe the learning outcome"
+msgstr "Mô tả kết quả học tập"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Destination section"
+msgstr "Phần đích"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Difficulty"
+msgstr "độ khó"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Do now exactly what the nightly job does"
+msgstr "Làm ngay bây giờ chính xác những gì công việc hàng đêm làm"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Download certificate"
+msgstr "Tải chứng chỉ xuống"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Each attempt draws from these fixed question copies. Future library additions will not change this pool."
+msgstr "Mỗi lần thử rút ra từ những bản sao câu hỏi cố định này. Việc bổ sung thư viện trong tương lai sẽ không thay đổi nhóm này."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Edit question"
+msgstr "Chỉnh sửa câu hỏi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Enrolled learners only"
+msgstr "Chỉ những học viên đã đăng ký"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/authoring_guide.xml:0
+msgid "Essentials added"
+msgstr "Đã thêm các yếu tố cần thiết"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Every course, who is on it, and how far they\n                 have got."
+msgstr "Mỗi khóa học, ai tham gia và họ đã tiến được bao xa."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "Every lesson is done — only the test is left."
+msgstr "Mọi bài học đều đã xong - chỉ còn lại bài kiểm tra."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Every selected question must belong to a difficulty with a positive draw count."
+msgstr "Mỗi câu hỏi được chọn phải thuộc một độ khó có số lần rút thăm dương."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Everybody here"
+msgstr "Mọi người ở đây"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Everybody who joins"
+msgstr "Mọi người tham gia"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "Everybody you picked was already on it."
+msgstr "Tất cả những người bạn chọn đều đã có mặt trên đó."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Everything again"
+msgstr "Mọi thứ lại"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "Everything is up to date and nobody needed chasing."
+msgstr "Mọi thứ đều được cập nhật và không ai cần phải theo đuổi."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Everything you have been put on, how far through it you are, and what is left."
+msgstr "Tất cả những gì bạn đã mặc, bạn đã vượt qua được bao xa và những gì còn lại."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "File"
+msgstr "Tệp"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Find a course by name"
+msgstr "Tìm khóa học theo tên"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Find a person or a course…"
+msgstr "Tìm một người hoặc một khóa học…"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Find the right fit"
+msgstr "Tìm sự phù hợp"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Find, review and reuse questions. Each addition keeps its own copy."
+msgstr "Tìm, xem xét và sử dụng lại các câu hỏi. Mỗi bổ sung giữ bản sao riêng của mình."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Finding questions…"
+msgstr "Đang tìm câu hỏi…"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "Finish every lesson first —"
+msgstr "Hãy kết thúc mỗi bài học trước -"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Finish every lesson first — %s to go."
+msgstr "Hãy hoàn thành mọi bài học trước — %s để bắt đầu."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Finished %"
+msgstr "Đã hoàn thành %"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Finishing a course does not send anybody an email. Ask your\n            administrator if you want one."
+msgstr "Kết thúc một khóa học không gửi email cho bất kỳ ai. Hãy hỏi quản trị viên của bạn nếu bạn muốn một cái."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "From"
+msgstr "Từ"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/certificate.py:0
+msgid "From a training claim agreed on %s."
+msgstr "Từ yêu cầu đào tạo đã được thống nhất trên %s."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Give it a clear name"
+msgstr "Đặt cho nó một cái tên rõ ràng"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Give it a name and drop in the lessons —\n                  a video, a document, something to read, a few questions."
+msgstr "Đặt tên cho nó và đưa vào các bài học - một video, một tài liệu, một cái gì đó để đọc, một vài câu hỏi."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/schedule.py:0
+msgid "Give people at least one day to do it."
+msgstr "Hãy cho mọi người ít nhất một ngày để làm điều đó."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Give this question a title and a type."
+msgstr "Đặt cho câu hỏi này một tiêu đề và một loại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Good questions deserve to be reused."
+msgstr "Những câu hỏi hay xứng đáng được sử dụng lại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Hide questions already included"
+msgstr "Ẩn các câu hỏi đã được đưa vào"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "How far"
+msgstr "Bao xa"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "How far:"
+msgstr "Bao xa:"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay_approval.py:0
+msgid "How late it already is"
+msgstr "Đã muộn thế nào rồi"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay_approval.py:0
+msgid "How many more days"
+msgstr "Còn bao nhiêu ngày nữa"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "How much of what was set has been finished, who passed the test\n             and who is running late are the figures the people running the\n             courses are judged on. Ask them, or ask your HR administrator to\n             add you to the training team."
+msgstr "Những gì đã đặt ra đã được hoàn thành bao nhiêu, ai đã vượt qua bài kiểm tra và ai đến muộn là những con số mà những người điều hành các khóa học được đánh giá. Hãy hỏi họ hoặc yêu cầu quản trị viên nhân sự của bạn thêm bạn vào nhóm đào tạo."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "How much of what you set gets finished, who\n                 passes, and who is running late."
+msgstr "Bạn đã hoàn thành bao nhiêu phần việc, ai vượt qua và ai đến muộn."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "If somebody needs longer, they ask from their own training page and\n            the request comes to you to agree or turn down."
+msgstr "Nếu ai đó cần lâu hơn, họ sẽ yêu cầu từ trang đào tạo của chính họ và bạn sẽ nhận được yêu cầu đồng ý hoặc từ chối."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "If you cannot finish in time, ask your manager for longer — it is\n            better than the date going past."
+msgstr "Nếu bạn không thể hoàn thành kịp thời, hãy hỏi người quản lý của bạn lâu hơn - điều đó tốt hơn là ngày đã qua."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "If you pay for a course yourself — an evening class, a\n              certification, a conference — put the receipt and the certificate\n              in here and ask for it back. Anything agreed is paid with your\n              pay, not as a separate transfer."
+msgstr "Nếu bạn tự trả tiền cho một khóa học - lớp học buổi tối, chứng chỉ, hội nghị - hãy đặt biên lai và chứng chỉ vào đây và yêu cầu trả lại. Bất cứ điều gì đã thỏa thuận sẽ được thanh toán bằng tiền lương của bạn, không phải dưới dạng chuyển khoản riêng biệt."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Intermediate"
+msgstr "Trung cấp"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Introduce the test"
+msgstr "Giới thiệu bài kiểm tra"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Invited learners only"
+msgstr "Chỉ những người học được mời"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/authoring_guide.xml:0
+msgid "LEARNING STUDIO"
+msgstr "Studio học tập"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_numbers.js:0
+msgid "Last 3 months"
+msgstr "3 tháng qua"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_numbers.js:0
+msgid "Last 30 days"
+msgstr "30 ngày qua"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_numbers.js:0
+msgid "Last 6 months"
+msgstr "6 tháng qua"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Last time"
+msgstr "Lần trước"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_numbers.js:0
+msgid "Last year"
+msgstr "Năm qua"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/authoring_guide.xml:0
+msgid "Learning authoring guide"
+msgstr "Hướng dẫn soạn thảo bài học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_palette.js:0
+msgid "Learning insights"
+msgstr "Thông tin chi tiết về học tập"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Left to spend in"
+msgstr "Còn lại để chi tiêu"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Lesson knowledge checks support choice questions only."
+msgstr "Kiểm tra kiến ​​thức bài học chỉ hỗ trợ các câu hỏi lựa chọn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Lesson questions need a correct and an incorrect answer."
+msgstr "Các câu hỏi trong bài học cần có câu trả lời đúng và câu trả lời sai."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Library questions must belong to a company and be independent of test sections."
+msgstr "Thư viện câu hỏi phải thuộc sở hữu của một công ty và độc lập với các phần thi."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Look before you add"
+msgstr "Hãy xem trước khi bạn thêm"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Looking…"
+msgstr "Đang tìm…"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Make a course."
+msgstr "Thực hiện một khóa học."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Make every question count"
+msgstr "Làm cho mọi câu hỏi đều có giá trị"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Make the first course"
+msgstr "Thực hiện khóa học đầu tiên"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Manager:"
+msgstr "Người quản lý:"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "Marked as done."
+msgstr "Đã đánh dấu là xong."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Matching questions"
+msgstr "Câu hỏi phù hợp"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Matrix rows"
+msgstr "Hàng ma trận"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Missing a file"
+msgstr "Thiếu một tập tin"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "More filters"
+msgstr "Thêm bộ lọc"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "More time"
+msgstr "Thêm thời gian"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
+msgid "More time asked for ·"
+msgstr "Yêu cầu thêm thời gian ·"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
+msgid "More time was not agreed"
+msgstr "Thêm thời gian không được đồng ý"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+#: code:addons/pb_training/models/delay_approval.py:0
+msgid "More time · %(who)s · %(course)s"
+msgstr "Thêm thời gian · %(who)s · %(course)s"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_team
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "My team's training"
+msgstr "Buổi tập luyện của đội tôi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Needs review"
+msgstr "Cần xem lại"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Needs review · open to review and approve"
+msgstr "Cần xem xét · mở để xem xét và phê duyệt"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "New course"
+msgstr "Khóa học mới"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "New day-one rule"
+msgstr "Quy tắc ngày mới"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "New question"
+msgstr "Câu hỏi mới"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "New schedule"
+msgstr "Lịch gửi mới"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_claims.py:0
+msgid "New training allowance"
+msgstr "Trợ cấp đào tạo mới"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_claims.py:0
+msgid "New training claim"
+msgstr "Yêu cầu đào tạo mới"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Next time"
+msgstr "Lần sau"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Next:"
+msgstr "Tiếp theo:"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "No address has been set for it yet."
+msgstr "Chưa có địa chỉ nào được đặt cho nó."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "No courses yet"
+msgstr "Chưa có khóa học nào"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/journey_ext.py:0
+msgid "No day-one courses are set up yet, so nothing was assigned."
+msgstr "Chưa có khóa học một ngày nào được thiết lập nên chưa có gì được giao."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "No questions match yet"
+msgstr "Chưa có câu hỏi nào phù hợp"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "No training allowance has been set for"
+msgstr "Không có trợ cấp đào tạo nào được thiết lập cho"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "No training allowance has been set for %(year)s, so there is nothing to claim against yet. Ask the training team to set one."
+msgstr "Không có khoản trợ cấp đào tạo nào được đặt cho %(year)s, vì vậy chưa có gì để khiếu nại. Yêu cầu nhóm đào tạo thiết lập một."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody has asked for more time"
+msgstr "Không ai yêu cầu thêm thời gian"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody has been put on a course yet"
+msgstr "Chưa có ai được đưa vào một khóa học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody has claimed a course back yet"
+msgstr "Chưa có ai yêu cầu một khóa học trở lại"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody here can claim a course back until a figure is set\n                    for"
+msgstr "Không ai ở đây có thể yêu cầu trả lại một khóa học cho đến khi con số được ấn định"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody in your company matches that. Somebody with no Payobook\n              login cannot be put on a course — ask for their account first."
+msgstr "Không ai trong công ty của bạn phù hợp với điều đó. Ai đó không đăng nhập Payobook sẽ không thể tham gia khóa học - trước tiên hãy yêu cầu tài khoản của họ."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Nobody in your team is on a course"
+msgstr "Không ai trong nhóm của bạn tham gia khóa học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody is being chased: the reminders are switched off. Ask\n                your administrator to turn them on."
+msgstr "Không ai bị truy đuổi: lời nhắc đã tắt. Hãy yêu cầu quản trị viên của bạn bật chúng lên."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody matches that. Everybody here who has a Payobook login can\n              be put on a course."
+msgstr "Không ai phù hợp với điều đó. Mọi người ở đây có thông tin đăng nhập Payobook đều có thể tham gia một khóa học."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "Nobody new was added."
+msgstr "Không có ai mới được thêm vào."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody on it"
+msgstr "Không có ai trên đó"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Nobody reports to you"
+msgstr "Không có ai báo cáo cho bạn"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "Nobody was put on a course in this period, so there is nothing\n                to report. The spreadsheet is attached anyway, so the row for\n                this period is there when you look back."
+msgstr "Không có ai được đưa vào một khóa học trong thời gian này nên không có gì để báo cáo. Dù sao thì bảng tính vẫn được đính kèm nên hàng cho khoảng thời gian này vẫn ở đó khi bạn nhìn lại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nobody yet. Press"
+msgstr "Chưa có ai cả. Nhấn"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "None of those people has a login yet, so there is nowhere to put the course. Ask for their Payobook accounts first."
+msgstr "Chưa ai trong số những người đó đăng nhập nên không có nơi nào để đăng nhập khóa học. Trước tiên hãy yêu cầu tài khoản Payobook của họ."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "Not a single lesson opened yet."
+msgstr "Chưa một bài học nào được mở ra."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Not passed"
+msgstr "Không đạt"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "Not quite. Have another look at the ones marked below."
+msgstr "Không hẳn. Có một cái nhìn khác về những cái được đánh dấu dưới đây."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: code:addons/pb_training/models/pb_training_sessions.py:0
+msgid "Not said"
+msgstr "không nói"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Not saved yet"
+msgstr "Chưa lưu"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Nothing assigned to you yet"
+msgstr "Chưa có gì được giao cho bạn"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/journey_ext.py:0
+msgid "Nothing to assign."
+msgstr "Không có gì để chỉ định."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Nothing to measure in this stretch"
+msgstr "Không có gì để đo trong khoảng thời gian này"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Nothing was set between %(from)s and %(to)s. Widen the dates, or put somebody on a course and the figures start here."
+msgstr "Không có gì được đặt giữa %(from)s và %(to)s. Mở rộng ngày tháng hoặc đưa ai đó vào một khóa học và các số liệu bắt đầu từ đây."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Nothing yet. Open the course and add a video, a document or\n              something to read."
+msgstr "Chưa có gì. Mở khóa học và thêm video, tài liệu hoặc nội dung nào đó để đọc."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "Now due on %s. The chasing starts again from that date."
+msgstr "Hiện đã đến hạn thanh toán %s. Cuộc rượt đuổi lại bắt đầu từ ngày đó."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Oldest updated"
+msgstr "Cập nhật cũ nhất"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "One claim is waiting on the HR lead."
+msgstr "Một yêu cầu đang chờ đợi ở trưởng phòng nhân sự."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "One lesson to go."
+msgstr "Một bài học để đi."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "One of your courses is past its date."
+msgstr "Một trong những khóa học của bạn đã quá hạn sử dụng."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "Only a training manager can send the pack by hand."
+msgstr "Chỉ người quản lý đào tạo mới có thể gửi gói bằng tay."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/automation.py:0
+msgid "Only a training manager can send the reminders by hand."
+msgstr "Chỉ người quản lý đào tạo mới có thể gửi lời nhắc bằng tay."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Only approved, available library questions can be added."
+msgstr "Chỉ có thể thêm các câu hỏi thư viện có sẵn, đã được phê duyệt."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Only library questions can be approved."
+msgstr "Chỉ những câu hỏi trong thư viện mới có thể được phê duyệt."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "Open Learning"
+msgstr "Học mở"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Open a question to inspect its answers, points and explanation. Questions needing review can be approved here."
+msgstr "Mở một câu hỏi để kiểm tra câu trả lời, luận điểm và lời giải thích. Các câu hỏi cần xem xét có thể được phê duyệt ở đây."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Open the assignment"
+msgstr "Mở bài tập"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Open the claim"
+msgstr "Mở yêu cầu bồi thường"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Opens the employee's own page in a new tab. If you are not on the course yourself it will say so — that page is built round a membership, and that is what an employee sees."
+msgstr "Mở trang riêng của nhân viên trong tab mới. Nếu bạn không tham gia khóa học thì nó sẽ nói như vậy - trang đó được xây dựng dựa trên tư cách thành viên và đó là những gì nhân viên nhìn thấy."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Over the allowance"
+msgstr "Vượt mức phụ cấp"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Paid for on"
+msgstr "Đã thanh toán vào ngày"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim_approval.py:0
+msgid "Paid on"
+msgstr "Ngày thanh toán"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Pass mark: %s%%"
+msgstr "Điểm đậu: %s%%"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Passed %"
+msgstr "Đã đậu %"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/certificate.py:0
+msgid "Passed on %(when)s with %(score)s%%."
+msgstr "Đã vượt qua %(when)s với %(score)s%%."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Passed the test"
+msgstr "Đã vượt qua bài kiểm tra"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim_approval.py:0
+msgid "Paying somebody back for a course"
+msgstr "Trả tiền cho ai đó cho một khóa học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Pick a course, pick the people, say by when"
+msgstr "Chọn một khóa học, chọn người, nói khi nào"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "Pick a date."
+msgstr "Hãy chọn ngày."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Pick one…"
+msgstr "Chọn một…"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Pool name"
+msgstr "Tên bể bơi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Previous"
+msgstr "Trước"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Published course"
+msgstr "Khóa học đã xuất bản"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/journey_ext.py:0
+msgid "Put on %(n)s %(word)s: %(what)s."
+msgstr "Bật %(n)s %(word)s: %(what)s."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Put people on it."
+msgstr "Đưa mọi người vào đó."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Put people on this course"
+msgstr "Đưa mọi người vào khóa học này"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Question filters"
+msgstr "Bộ lọc câu hỏi"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Question pool"
+msgstr "Nhóm câu hỏi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Question preview"
+msgstr "Xem trước câu hỏi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Question title"
+msgstr "Tiêu đề câu hỏi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Question type"
+msgstr "Loại câu hỏi"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "Raised from training claim #%(n)s: %(course)s."
+msgstr "Được nêu lên từ yêu cầu đào tạo #%(n)s: %(course)s."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Random pools are available for assessments only."
+msgstr "Nhóm ngẫu nhiên chỉ có sẵn để đánh giá."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Random question pool"
+msgstr "Nhóm câu hỏi ngẫu nhiên"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Range"
+msgstr "Phạm vi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Read the board again"
+msgstr "Tải lại bảng"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Reading the assignments…"
+msgstr "Đọc bài tập…"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Reading the training board…"
+msgstr "Đọc bảng huấn luyện…"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Ready & needs review"
+msgstr "Sẵn sàng và cần xem xét"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Ready to add"
+msgstr "Sẵn sàng để thêm"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Recently updated"
+msgstr "Đã cập nhật gần đây"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Replace this draft question with the latest approved library version. Available only before publication or learner attempts."
+msgstr "Thay thế câu hỏi nháp này bằng phiên bản thư viện mới nhất được phê duyệt. Chỉ có sẵn trước khi xuất bản hoặc nỗ lực của người học."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "Request for more time"
+msgstr "Yêu cầu thêm thời gian"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Reset"
+msgstr "Đặt lại"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Reset filters"
+msgstr "Đặt lại bộ lọc"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Review course visibility before sharing"
+msgstr "Xem lại khả năng hiển thị khóa học trước khi chia sẻ"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/authoring_guide.xml:0
+msgid "Review settings"
+msgstr "Xem lại cài đặt"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Review status"
+msgstr "Trạng thái đánh giá"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Review this conditional question as a standalone question first."
+msgstr "Trước tiên, hãy xem lại câu hỏi có điều kiện này dưới dạng một câu hỏi độc lập."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Rewrite the source question without its conditional dependencies."
+msgstr "Viết lại câu hỏi nguồn mà không có sự phụ thuộc có điều kiện."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Sat the test"
+msgstr "Thứ bảy kiểm tra"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Save course"
+msgstr "Lưu khóa học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Save draft & browse question bank"
+msgstr "Lưu bản nháp và duyệt ngân hàng câu hỏi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Save test"
+msgstr "Lưu bài kiểm tra"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Save the test or lesson first."
+msgstr "Lưu bài kiểm tra hoặc bài học đầu tiên."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Save your work, then preview and assign"
+msgstr "Lưu công việc của bạn, sau đó xem trước và giao"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Saved record"
+msgstr "Bản ghi đã lưu"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Saving…"
+msgstr "Đang lưu…"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+msgid "Say how many more days you need."
+msgstr "Nói xem bạn cần thêm bao nhiêu ngày nữa."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Say what a new joiner does first"
+msgstr "Nói xem nhân viên mới sẽ làm gì đầu tiên"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Say why. One line is enough — for example, the receipt is for a conference rather than a course."
+msgstr "Nói lý do tại sao. Một dòng là đủ - ví dụ: biên nhận dành cho một hội nghị chứ không phải cho một khóa học."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_claims.py:0
+msgid "Say why. Somebody is being told no about money they have already spent, and a refusal with no reason is one they will ask about in an email instead."
+msgstr "Nói lý do tại sao. Ai đó đang được thông báo không về số tiền họ đã chi tiêu và việc từ chối không có lý do là điều họ sẽ hỏi trong email."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Scale:"
+msgstr "Quy mô:"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/schedule.py:0
+msgid "Schedule"
+msgstr "Lịch trình"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Scored questions only"
+msgstr "Chỉ các câu hỏi được tính điểm"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Scoring is switched off"
+msgstr "Tính điểm bị tắt"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Search by name — accents do not matter. Everybody you pick sees\n              the course on their own training page straight away."
+msgstr "Tìm kiếm theo tên - dấu trọng âm không quan trọng. Mọi người bạn chọn sẽ thấy ngay khóa học trên trang đào tạo của riêng họ."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Search for them by name. It appears on\n                  their own training page straight away."
+msgstr "Tìm kiếm chúng theo tên. Nó xuất hiện ngay trên trang đào tạo của họ."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Search questions or QB reference"
+msgstr "Tìm kiếm câu hỏi hoặc tham khảo QB"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "See it as a learner"
+msgstr "Hãy xem nó như một người học"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "See my team's training"
+msgstr "Xem buổi tập luyện của đội tôi"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Select between 1 and 200 questions at a time."
+msgstr "Chọn từ 1 đến 200 câu hỏi cùng một lúc."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Select this page"
+msgstr "Chọn trang này"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Selected questions"
+msgstr "Các câu hỏi đã chọn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Send it now"
+msgstr "Gửi nó ngay bây giờ"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Send it now, exactly as the nightly job would"
+msgstr "Gửi ngay bây giờ, đúng như công việc hàng đêm"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "Send it to my manager"
+msgstr "Gửi nó cho người quản lý của tôi"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "Send it to the HR lead"
+msgstr "Gửi cho trưởng phòng nhân sự"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Send the reminders now"
+msgstr "Gửi lời nhắc ngay bây giờ"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+#: code:addons/pb_training/models/claim.py:0
+msgid "Sent in. The HR lead sees it now, and you will get an email either way."
+msgstr "Đã gửi. Trưởng nhóm nhân sự sẽ nhìn thấy nó ngay bây giờ và bạn sẽ nhận được email."
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Set"
+msgstr "Đã thiết lập"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Set a correct answer with positive points."
+msgstr "Đặt câu trả lời đúng với điểm tích cực."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Set the allowances"
+msgstr "Đặt phụ cấp"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Set up the first one"
+msgstr "Thiết lập cái đầu tiên"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/authoring_guide.xml:0
+msgid "Setup checklist"
+msgstr "Danh sách kiểm tra thiết lập"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Show finished ones too"
+msgstr "Hiển thị những cái đã hoàn thành"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "Some selected questions are already included. Refresh the picker to see the current set."
+msgstr "Một số câu hỏi được lựa chọn đã được bao gồm. Làm mới bộ chọn để xem tập hợp hiện tại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Sort questions"
+msgstr "Sắp xếp câu hỏi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Specific questions"
+msgstr "Câu hỏi cụ thể"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.survey_start_words
+msgid "Start the test"
+msgstr "Bắt đầu bài kiểm tra"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/numbers_l6.py:0
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Still to do"
+msgstr "Còn phải làm"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Switched on it would go to"
+msgstr "Bật nó sẽ đi đến"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Take it off their list. What they have already done is kept."
+msgstr "Hãy loại nó ra khỏi danh sách của họ. Những gì họ đã làm được giữ lại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Take them off the course. What they have already done is kept."
+msgstr "Đưa họ ra khỏi khóa học. Những gì họ đã làm được giữ lại."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "Taken off the course. What they had already done is kept, so putting them back on picks up where they left off."
+msgstr "Đã rời khỏi khóa học. Những gì họ đã làm sẽ được giữ lại, vì vậy, việc đặt chúng trở lại sẽ tiếp tục ở nơi họ đã dừng lại."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Test ready"
+msgstr "Đã sẵn sàng kiểm tra"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Test, pass"
+msgstr "Kiểm tra, vượt qua"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Tests passed"
+msgstr "Kiểm tra đã vượt qua"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "That assignment is not here any more."
+msgstr "Nhiệm vụ đó không còn ở đây nữa."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That claim could not be sent. Try again, and tell the training team if it keeps happening."
+msgstr "Không thể gửi xác nhận quyền sở hữu đó. Hãy thử lại và báo cho nhóm đào tạo nếu tình trạng này vẫn tiếp tục xảy ra."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_claims.py:0
+msgid "That claim is not here any more."
+msgstr "Tuyên bố đó không còn ở đây nữa."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "That course is not one of yours."
+msgstr "Khóa học đó không phải là của bạn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That course is not one of yours. If you think it should be, ask the training team to put you on it."
+msgstr "Khóa học đó không phải là của bạn. Nếu bạn nghĩ nên làm như vậy, hãy yêu cầu nhóm đào tạo đưa bạn vào đó."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "That date is in the future. Claim for a course after you have paid for it."
+msgstr "Ngày đó là trong tương lai. Yêu cầu một khóa học sau khi bạn đã trả tiền cho nó."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That did not save. Try again, and tell the training team if it keeps happening."
+msgstr "Điều đó đã không lưu. Hãy thử lại và báo cho nhóm đào tạo nếu tình trạng này vẫn tiếp tục xảy ra."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "That group could not be opened up."
+msgstr "Nhóm đó không thể mở được."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "That is %(n)s people at once. The most this screen will do in one press is %(cap)s — pick fewer, or ask for the limit to be raised."
+msgstr "Đó là %(n)s mọi người cùng một lúc. Màn hình này sẽ thực hiện nhiều nhất trong một lần nhấn là %(cap)s - chọn ít hơn hoặc yêu cầu tăng giới hạn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "That is more than is left. The allowance for %(year)s is %(allowance)s, %(agreed)s of it is already agreed, so %(left)s is left and this claim is %(asked)s."
+msgstr "Đó là nhiều hơn những gì còn lại. Khoản trợ cấp cho %(year)s là %(allowance)s, %(agreed)s của nó đã được đồng ý nên %(left)s còn lại và yêu cầu này là %(asked)s."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "That lesson is not part of this course."
+msgstr "Bài học đó không phải là một phần của khóa học này."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "That library question is unavailable."
+msgstr "Câu hỏi thư viện đó không có sẵn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "That one has questions in it — answer them and it marks itself done."
+msgstr "Người đó có câu hỏi trong đó - hãy trả lời chúng và nó tự đánh dấu là xong."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+msgid "That one is already finished, so there is nothing to put off."
+msgstr "Việc đó đã xong rồi nên không còn gì để trì hoãn nữa."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "That one is finished, and a finished course is the record that it was done. It stays."
+msgstr "Khóa học đó đã hoàn thành, và một khóa học đã hoàn thành là bản ghi rằng nó đã được thực hiện. Nó ở lại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "The"
+msgstr "Đã chọn"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "The %(label)s pack went to %(n)s."
+msgstr "Gói %(label)s đã được chuyển đến %(n)s."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "The Certificates register in Learning says whose."
+msgstr "Sổ đăng ký Chứng chỉ trong Học tập cho biết của ai."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "The assignments could not be read."
+msgstr "Không thể đọc được bài tập."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "The award it became — the pay team puts this into a pay run"
+msgstr "Giải thưởng đã trở thành - nhóm trả lương đưa giải thưởng này vào một đợt trả lương"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "The certificate"
+msgstr "Giấy xác nhận"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "The certificate is missing. Attach the certificate or the letter that says you finished the course."
+msgstr "Giấy chứng nhận bị thiếu. Đính kèm chứng chỉ hoặc thư cho biết bạn đã hoàn thành khóa học."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "The certificate is ready once you have passed the test."
+msgstr "Chứng chỉ sẽ sẵn sàng sau khi bạn vượt qua bài kiểm tra."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_board.js:0
+msgid "The claims could not be read."
+msgstr "Các yêu cầu không thể được đọc."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "The course with the most people running late is at the\n                     top, because that is the one to do something about."
+msgstr "Khóa học có nhiều người đến muộn nhất sẽ ở trên cùng, bởi vì đó là khóa học cần phải làm gì đó."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training
+msgid "The courses you are on, what is left to do, and the test at the end of each one"
+msgstr "Các khóa học bạn đang tham gia, những gì còn lại phải làm và bài kiểm tra ở cuối mỗi khóa học"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "The draw count must be between 1 and the selected pool size."
+msgstr "Số lần rút phải nằm trong khoảng từ 1 đến kích thước nhóm đã chọn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+msgid "The most that can be asked for in one go is %s days. For longer than that, ask the training team to set a new date."
+msgstr "Số ngày có thể được yêu cầu nhiều nhất trong một lần là %s ngày. Lâu hơn thế, hãy yêu cầu nhóm đào tạo ấn định ngày mới."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "The receipt"
+msgstr "Biên nhận"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "The receipt is missing. Attach what you paid — an invoice, a card receipt or the confirmation email will do."
+msgstr "Biên nhận bị thiếu. Đính kèm số tiền bạn đã thanh toán — hóa đơn, biên lai thẻ hoặc email xác nhận sẽ được thực hiện."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "The requested difficulty mix exceeds the selected pool."
+msgstr "Sự kết hợp độ khó được yêu cầu vượt quá nhóm đã chọn."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "The school, college or trainer"
+msgstr "Trường học, cao đẳng hoặc huấn luyện viên"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "The spreadsheet attached has every figure: by department, by\n                course and week by week, hours per person, cost, required\n                training, ratings, certificates, and one row per course\n                somebody was put on."
+msgstr "Bảng tính đính kèm có mọi số liệu: theo bộ phận, theo khóa học và từng tuần, số giờ mỗi người, chi phí, đào tạo bắt buộc, xếp hạng, chứng chỉ và một hàng cho mỗi khóa học mà ai đó đã được đưa vào."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "The training numbers are for the training team"
+msgstr "Mã số đào tạo dành cho đội ngũ đào tạo"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "The training numbers are for the training team. Ask your HR administrator to add you to it."
+msgstr "Mã số đào tạo dành cho đội ngũ đào tạo. Hãy yêu cầu quản trị viên nhân sự của bạn thêm bạn vào đó."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "The training pack is switched off, so nothing is emailed."
+msgstr "Gói đào tạo bị tắt nên không có gì được gửi qua email."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "The training pack is switched off. The %(label)s pack would have gone to %(who)s."
+msgstr "Gói đào tạo đã được tắt. Gói %(label)s sẽ chuyển sang %(who)s."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "The training pack is switched on but nobody is set to receive it. Put an address in the training settings."
+msgstr "Gói đào tạo đã được bật nhưng không ai sẵn sàng nhận nó. Đặt một địa chỉ trong cài đặt đào tạo."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "The training team is still writing it. It will\n             fill in here as they add lessons."
+msgstr "Đội ngũ đào tạo vẫn đang viết nó. Nó sẽ điền vào đây khi họ thêm bài học."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "There"
+msgstr "Ở đó"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "There is no file on this claim."
+msgstr "Không có tập tin về khiếu nại này."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "There is nothing in this course yet"
+msgstr "Chưa có gì trong khóa học này"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "They get this in an email, and it is\n                 on their own page."
+msgstr "Họ nhận được thông tin này qua email và nó nằm trên trang riêng của họ."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "This assessment is already in use. Duplicate it before changing its question set."
+msgstr "Đánh giá này đã được sử dụng. Sao chép nó trước khi thay đổi bộ câu hỏi của nó."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "This course has no test at the end of it."
+msgstr "Khóa học này không có bài kiểm tra vào cuối khóa học."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "This course has no test. Make one with"
+msgstr "Khóa học này không có bài kiểm tra. Làm một cái với"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "This is where the courses live — what is in each one, who has been\n             put on it, how far they have got and who has passed the test at\n             the end. Your own training is on your employee page; ask your HR\n             administrator if you should be able to run courses from here."
+msgstr "Đây là nơi diễn ra các khóa học - mỗi khóa học có gì, ai đã tham gia khóa học đó, họ đã tiến được bao xa và ai đã vượt qua bài kiểm tra cuối cùng. Chương trình đào tạo của riêng bạn có trên trang nhân viên của bạn; hãy hỏi quản trị viên nhân sự của bạn xem bạn có thể tổ chức các khóa học từ đây không."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "This lesson format requires text answers without answer images."
+msgstr "Dạng bài học này yêu cầu câu trả lời bằng văn bản không có hình ảnh đáp án."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "This lesson has no questions in it."
+msgstr "Bài học này không có câu hỏi trong đó."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "This lesson is published or has quiz attempts. Create a new lesson version before changing questions."
+msgstr "Bài học này được xuất bản hoặc có các bài kiểm tra. Tạo phiên bản bài học mới trước khi thay đổi câu hỏi."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "This one has questions in it — answer them and it marks itself done."
+msgstr "Phần này có các câu hỏi trong đó - hãy trả lời chúng và nó tự đánh dấu là xong."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "This page shows the training of the people you manage. The day\n            somebody is put under you it fills in by itself — there is nothing\n            to set up. Your own training is on your own page."
+msgstr "Trang này hiển thị quá trình đào tạo của những người bạn quản lý. Ngày ai đó được đặt dưới quyền bạn, nó sẽ tự động lấp đầy - không có gì để thiết lập. Đào tạo của riêng bạn là trên trang riêng của bạn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "This question includes rich context that a lesson quiz cannot display. Use it in a final test instead."
+msgstr "Câu hỏi này bao gồm ngữ cảnh phong phú mà bài kiểm tra bài học không thể hiển thị. Thay vào đó hãy sử dụng nó trong bài kiểm tra cuối cùng."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "This question is not configured for automatic scoring."
+msgstr "Câu hỏi này không được cấu hình để tính điểm tự động."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/question_bank.py:0
+msgid "This question participates in conditional logic. Review that logic before replacing its answers."
+msgstr "Câu hỏi này tham gia vào logic có điều kiện. Xem lại logic đó trước khi thay thế câu trả lời của nó."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "This test does not come with a certificate."
+msgstr "Bài kiểm tra này không đi kèm với chứng chỉ."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Three steps and your first course is live:"
+msgstr "Ba bước và khóa học đầu tiên của bạn sẽ diễn ra:"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "To"
+msgstr "Đến"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "To be finished by"
+msgstr "Hạn hoàn thành"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Training %(from)s to %(to)s.xlsx"
+msgstr "Đào tạo %(from)s thành %(to)s.xlsx"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/overview_l6.py:0
+#: code:addons/pb_training/models/pack.py:0
+msgid "Training %s.xlsx"
+msgstr "Đào tạo %s.xlsx"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_claims.py:0
+msgid "Training allowances"
+msgstr "Phụ cấp đào tạo"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "Training assignment"
+msgstr "Nhiệm vụ đào tạo"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+#: code:addons/pb_training/models/pb_training_claims.py:0
+msgid "Training claim"
+msgstr "Yêu cầu đào tạo"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "Training claim #%(n)s — %(course)s%(who)s"
+msgstr "Yêu cầu đào tạo #%(n)s — %(course)s%(who)s"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim_approval.py:0
+msgid "Training claim · %(who)s · %(course)s"
+msgstr "Yêu cầu đào tạo · %(who)s · %(course)s"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "Training for"
+msgstr "Đào tạo cho"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Training is looked after by the training team"
+msgstr "Việc đào tạo được chăm sóc bởi đội ngũ đào tạo"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "Training is looked after by the training team. Ask your HR administrator to add you to it."
+msgstr "Việc đào tạo được chăm sóc bởi đội ngũ đào tạo. Hãy yêu cầu quản trị viên nhân sự của bạn thêm bạn vào đó."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/overview_l6.py:0
+#: code:addons/pb_training/models/pack.py:0
+msgid "Training — %s"
+msgstr "Đào tạo — %s"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/overview_l6.py:0
+msgid "Training — %s (test)"
+msgstr "Đào tạo - %s (kiểm tra)"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+msgid "Training: %s"
+msgstr "Đào tạo: %s"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Try fewer filters or include questions already added to this test or lesson."
+msgstr "Hãy thử ít bộ lọc hơn hoặc thêm các câu hỏi đã được thêm vào bài kiểm tra hoặc bài học này."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Try the last year"
+msgstr "Thử năm vừa qua"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Turn this claim down"
+msgstr "Từ chối xác nhận quyền sở hữu này"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Type a name"
+msgstr "Gõ một cái tên"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Type one up"
+msgstr "Nhập một cái lên"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Unsaved changes"
+msgstr "Thay đổi chưa lưu"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Update draft from library"
+msgstr "Cập nhật bản nháp từ thư viện"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Used in"
+msgstr "Được sử dụng trong"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Value"
+msgstr "Giá trị"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay_approval.py:0
+msgid "Was due"
+msgstr "Đã đến hạn"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "Week beginning"
+msgstr "Tuần bắt đầu"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Week by week"
+msgstr "Tuần này qua tuần khác"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "What is in it"
+msgstr "Có gì trong đó"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "What is waiting is not counted above until it is agreed."
+msgstr "Những gì đang chờ đợi không được tính ở trên cho đến khi nó được thống nhất."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "What the company will put towards a course of your own this year, and what you have asked to be paid back."
+msgstr "Công ty sẽ dành những gì cho khóa học của riêng bạn trong năm nay và những gì bạn đã yêu cầu hoàn trả."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "What was agreed"
+msgstr "Nội dung đã thỏa thuận"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "What was set, and what was finished. The two are about\n                   different courses in the same week, so they do not have to\n                   match."
+msgstr "Cái gì đã được thiết lập và cái gì đã hoàn thành. Cả hai học về các khóa học khác nhau trong cùng một tuần, vì vậy chúng không nhất thiết phải trùng khớp."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_claims
+msgid "What you may spend on a course of your own this year, and what you have asked to be paid back"
+msgstr "Số tiền bạn có thể chi tiêu cho khóa học của riêng mình trong năm nay và số tiền bạn yêu cầu hoàn lại"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "When somebody cannot finish a course by its date they ask\n                 their manager for longer from their own training page, and say\n                 why. The request appears here and in their manager's\n                 approvals, and an agreed one moves the date by itself."
+msgstr "Khi ai đó không thể hoàn thành khóa học trước ngày khóa học, họ sẽ yêu cầu người quản lý của họ kéo dài thời gian hơn từ trang đào tạo của chính họ và cho biết lý do. Yêu cầu xuất hiện ở đây và trong sự chấp thuận của người quản lý của họ và một yêu cầu đã đồng ý sẽ tự chuyển ngày."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "When the training team puts you on a course it appears here, with\n            its lessons, how far through you are and the test at the end. There\n            is nothing for you to sign up to and nothing to look for."
+msgstr "Khi nhóm đào tạo đưa bạn vào một khóa học, nó sẽ xuất hiện ở đây cùng với các bài học, mức độ hoàn thành của bạn và bài kiểm tra ở cuối khóa học. Không có gì để bạn đăng ký và không có gì để tìm kiếm."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "When your company sets one, the figure appears here and you can\n              claim a course back against it. Ask your training team — it is\n              one number and it takes them a minute."
+msgstr "Khi công ty của bạn thiết lập một con số, con số này sẽ xuất hiện ở đây và bạn có thể yêu cầu một khóa học chống lại nó. Hãy hỏi nhóm đào tạo của bạn - đó là một con số và họ phải mất một phút."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Who has to do it, and by when"
+msgstr "Ai phải làm việc đó và khi nào"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_home_training_team
+msgid "Who in your team still has a course to finish, and who is past their date"
+msgstr "Ai trong nhóm của bạn vẫn còn một khóa học phải hoàn thành và ai đã quá ngày hẹn của họ"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Who is on it"
+msgstr "Ai ở trên đó"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Who it is about"
+msgstr "Về ai"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim_approval.py:0
+msgid "Who ran it"
+msgstr "Ai đã điều hành nó"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Who still has a course to finish, and who is past their date."
+msgstr "Ai vẫn còn một khóa học phải hoàn thành và ai đã quá ngày hẹn của họ."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Why they were set"
+msgstr "Tại sao chúng được thiết lập"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Why this answer?"
+msgstr "Tại sao câu trả lời này?"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Why:"
+msgstr "Lý do:"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Work the numbers out again"
+msgstr "Tính lại số liệu"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "Working out the training numbers…"
+msgstr "Tính toán số lượng đào tạo…"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "YOUR SHARED QUESTION LIBRARY"
+msgstr "THƯ VIỆN CÂU HỎI CHIA SẺ CỦA BẠN"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/authoring_guide.xml:0
+msgid "YOUR STARTING POINT"
+msgstr "ĐIỂM KHỞI ĐẦU CỦA BẠN"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You are on the course."
+msgstr "Bạn đang tham gia khóa học."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/claim.py:0
+msgid "You do not have an employee record yet, so there is nothing to pay a claim into. Tell your HR team."
+msgstr "Bạn chưa có hồ sơ nhân viên nên không có gì để yêu cầu bồi thường. Hãy nói với đội ngũ nhân sự của bạn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You do not manage anybody, so there is no team page to show."
+msgstr "Bạn không quản lý ai nên không có trang nhóm nào để hiển thị."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+#: model_terms:ir.ui.view,arch_db:pb_training.survey_start_words
+msgid "You have"
+msgstr "bạn có"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+msgid "You have already asked for more time on this one and %(who)s has not answered yet."
+msgstr "Bạn đã yêu cầu thêm thời gian cho vấn đề này và %(who)s vẫn chưa trả lời."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You have already passed this test."
+msgstr "Bạn đã vượt qua bài kiểm tra này."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "You have not claimed anything back yet"
+msgstr "Bạn chưa yêu cầu hoàn lại bất cứ điều gì"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/controllers/portal.py:0
+msgid "You have used every go at this test. Ask the training team if you need another."
+msgstr "Bạn đã sử dụng mọi cách trong bài kiểm tra này. Hãy hỏi nhóm đào tạo nếu bạn cần một cái khác."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "You look after"
+msgstr "Bạn phụ trách"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "You passed with"
+msgstr "Bạn đã vượt qua với"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "You scored"
+msgstr "Bạn đã ghi điểm"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/authoring_guide.js:0
+msgid "Your changes are saved."
+msgstr "Những thay đổi của bạn đã được lưu."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "Your existing questions are here. Open a question to review its answers, then choose Approve & select."
+msgstr "Câu hỏi hiện tại của bạn đang ở đây. Mở một câu hỏi để xem lại câu trả lời, sau đó chọn Phê duyệt & chọn."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+msgid "Your manager"
+msgstr "Quản lý của bạn"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_ask
+msgid "Your manager decides. Nothing chases you while they are looking at\n          it, and you get an email either way."
+msgstr "Người quản lý của bạn quyết định. Không có gì đuổi theo bạn khi họ đang xem nó và bạn cũng nhận được email."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "Your team's training"
+msgstr "Đội của bạn đang tập luyện"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "Your training"
+msgstr "đào tạo của bạn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "agreed so far"
+msgstr "đồng ý cho đến nay"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "agreed,"
+msgstr "đồng ý,"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "already agreed"
+msgstr "đã đồng ý rồi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "already on the course"
+msgstr "đã có mặt trên khóa học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "and search for them by name."
+msgstr "và tìm kiếm chúng theo tên."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "and the pass mark\n                 is"
+msgstr "và điểm đậu là"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "certificate"
+msgstr "giấy chứng nhận"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "certificates expire within 30 days."
+msgstr "chứng chỉ hết hạn trong vòng 30 ngày."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+msgid "claims are waiting on the HR lead."
+msgstr "các yêu cầu đang chờ đợi ở trưởng bộ phận nhân sự."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: code:addons/pb_training/models/journey_ext.py:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "course"
+msgstr "khóa học"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "course cost"
+msgstr "chi phí khóa học"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+#: code:addons/pb_training/models/journey_ext.py:0
+msgid "courses"
+msgstr "khóa học"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "courses in hand"
+msgstr "các khóa học trong tay"
+
+#. module: pb_training
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_training/models/delay_approval.py:0
+#: code:addons/pb_training/static/src/xml/learning_settings.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.tr_due
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "days to do it"
+msgstr "ngày để làm điều đó"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "done from start to end"
+msgstr "làm từ đầu đến cuối"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "e.g. soil texture"
+msgstr "ví dụ: kết cấu đất"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "each person, per year ·"
+msgstr "mỗi người, mỗi năm ·"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "every"
+msgstr "mỗi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "finished"
+msgstr "đã hoàn thành"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "for the Numbers, with every figure by department, site and course."
+msgstr "cho các Con số, với mọi con số theo khoa, địa điểm và khóa học."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "go"
+msgstr "đi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "have not passed"
+msgstr "chưa vượt qua"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "here. Clear the box to see them all."
+msgstr "ở đây. Xóa hộp để xem tất cả."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "in all"
+msgstr "tổng cộng"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.mail_pack
+msgid "in all."
+msgstr "trong tất cả."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "in hand, not yet past their date"
+msgstr "trong tay, chưa quá ngày hẹn hò"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "late"
+msgstr "trễ"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "left out of the finished figure"
+msgstr "còn sót lại trong hình đã hoàn thành"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "left."
+msgstr "trái."
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "lessons"
+msgstr "bài học"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "lessons done"
+msgstr "bài học đã xong"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "matching"
+msgstr "người khớp"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "minutes."
+msgstr "phút."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "months,"
+msgstr "tháng,"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "need a word from you"
+msgstr "cần một lời từ bạn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "need review"
+msgstr "cần xem xét"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/assignment.py:0
+#: code:addons/pb_training/models/delay_approval.py:0
+msgid "no date"
+msgstr "không có ngày"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "nobody — no address is set"
+msgstr "không có ai - không có địa chỉ nào được đặt"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "nobody — no address is set yet"
+msgstr "không có ai - chưa có địa chỉ nào được đặt"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "none are late"
+msgstr "không có gì là muộn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "not started"
+msgstr "chưa bắt đầu"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "not yet"
+msgstr "chưa có"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/js/training_numbers.js:0
+msgid "nothing to measure yet"
+msgstr "chưa có gì để đo"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "now"
+msgstr "bây giờ"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_claims
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_lesson
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team
+msgid "of"
+msgstr "trên"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/analytics.py:0
+msgid "of the tests that were passed"
+msgstr "trong số các bài kiểm tra đã được thông qua"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "of your courses are past their date."
+msgstr "các khóa học của bạn đã quá hạn."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "off"
+msgstr "nghỉ"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "one has already gone\n                    out."
+msgstr "một người đã đi ra ngoài rồi."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "one has not gone out\n                    yet."
+msgstr "một người vẫn chưa đi ra ngoài."
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training.py:0
+msgid "one lesson"
+msgstr "một bài học"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "passed the test"
+msgstr "đã vượt qua bài kiểm tra"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training_due.py:0
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "people"
+msgstr "người"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "people are"
+msgstr "mọi người đang"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_my_training_due.py:0
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "person"
+msgstr "người"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training.py:0
+msgid "person is"
+msgstr "người là"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "question"
+msgstr "câu hỏi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "question copies"
+msgstr "bản sao câu hỏi"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "questions needing review"
+msgstr "câu hỏi cần xem xét"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "ready to add ·"
+msgstr "sẵn sàng thêm ·"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "reminder"
+msgstr "nhắc nhở"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pb_training_assignments.py:0
+msgid "reminders"
+msgstr "lời nhắc nhở"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "selected"
+msgstr "đã chọn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/question_bank.xml:0
+msgid "selected across all pages"
+msgstr "được chọn trên tất cả các trang"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "still to finish"
+msgstr "vẫn chưa kết thúc"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_numbers.xml:0
+msgid "to"
+msgstr "đến"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
+msgid "to go."
+msgstr "để đi."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "training pack goes to"
+msgstr "gói đào tạo đi đến"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay_approval.py:0
+msgid "waiting for this course"
+msgstr "đang chờ khóa học này"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/pack.py:0
+msgid "week of %s"
+msgstr "tuần từ %s"
+
+#. module: pb_training
+#: model_terms:ir.ui.view,arch_db:pb_training.portal_my_training
+msgid "you can download"
+msgstr "bạn có thể tải xuống"
+
+#. module: pb_training
+#. odoo-python
+#: code:addons/pb_training/models/delay.py:0
+msgid "your manager"
+msgstr "quản lý của bạn"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "· certificate"
+msgstr "· chứng chỉ"
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "· pass"
+msgstr "· vượt qua"

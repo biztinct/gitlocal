@@ -65,8 +65,10 @@ msgid "1 turned down"
 msgstr "1 bị từ chối"
 
 #. module: pb_goals
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_goals/static/src/js/goals_board.js:0
+#: code:addons/pb_goals/models/pb_goals.py:0
 msgid "Agreed and locked"
 msgstr "Đã thống nhất và khóa"
 
@@ -131,8 +133,10 @@ msgid "Show all"
 msgstr "Hiện tất cả"
 
 #. module: pb_goals
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_goals/static/src/js/goals_palette.js:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
 msgid "Goals"
 msgstr "Mục tiêu"
 
@@ -140,18 +144,24 @@ msgstr "Mục tiêu"
 #. odoo-javascript
 #: code:addons/pb_goals/static/src/js/goals_palette.js:0
 #: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_breadcrumbs_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_home_goals
 msgid "My goals"
 msgstr "Mục tiêu của tôi"
 
 #. module: pb_goals
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_goals/static/src/js/goals_palette.js:0
+#: code:addons/pb_goals/models/pb_goals.py:0
 msgid "Goal years"
 msgstr "Năm mục tiêu"
 
 #. module: pb_goals
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_goals/static/src/js/goals_palette.js:0
+#: code:addons/pb_goals/models/pb_goals.py:0
 msgid "Goal templates"
 msgstr "Mẫu mục tiêu"
 
@@ -168,8 +178,10 @@ msgid "Goal changes"
 msgstr "Thay đổi mục tiêu"
 
 #. module: pb_goals
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_goals/static/src/js/goals_palette.js:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
 msgid "Goal numbers"
 msgstr "Số liệu mục tiêu"
 
@@ -269,7 +281,6 @@ msgstr ""
 "Điểm hiệu suất mới nhất của họ hiện là %(value)s trên 5, theo năm mục tiêu "
 "%(year)s."
 
-
 # ===================================================================
 #  NEWHIRE P6 (2026-11-25): shipped joining-checklist / equipment names.
 #  Written onto stored rows by migrations/<version>/post-migrate.py
@@ -284,3 +295,3634 @@ msgstr "Mở bảng mục tiêu trong năm"
 #: model:pb.journey.template.step,description:pb_goals.step_rize_goals
 msgid "Runs itself the day after they join: a goal sheet is opened for them in whichever goal year is open, with a fortnight to write it, and they get an email saying so. If no goal year is open yet, the step simply says so."
 msgstr "Tự động chạy vào ngày sau khi họ vào làm: một bảng mục tiêu được mở cho họ trong năm mục tiêu đang mở, có hai tuần để viết, và họ nhận email báo việc này. Nếu chưa có năm mục tiêu nào mở, bước này chỉ ghi rõ như vậy."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid " %s already had one."
+msgstr " %s đã có rồi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid " %s of them had no score."
+msgstr " %s trong số họ không có điểm nào."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid " and %s more"
+msgstr " và %s khác"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal.py:0
+msgid "\"%(what)s\" is meant to be done by %(when)s, which is outside %(cycle)s — that runs from %(start)s to %(end)s."
+msgstr "\"%(what)s\" được thực hiện bởi %(when)s, nằm ngoài %(cycle)s — chạy từ %(start)s đến %(end)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "\"%(what)s\" was marked complete by %(who)s."
+msgstr "\"%(what)s\" đã được %(who)s đánh dấu là hoàn thành."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "\"%s\" has been added. Change any of it — it is yours now."
+msgstr "\"%s\" đã được thêm vào. Thay đổi bất kỳ thứ gì - bây giờ nó là của bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "\"%s\" is gone."
+msgstr "\"%s\" đã biến mất."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "\"%s\" is marked complete."
+msgstr "\"%s\" được đánh dấu là hoàn thành."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "\"%s\" is marked complete. Your manager sees it on their side."
+msgstr "\"%s\" được đánh dấu là hoàn thành. Người quản lý của bạn nhìn thấy điều đó từ phía họ."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal.py:0
+msgid "\"%s\" is meant to be done before it starts."
+msgstr "\"%s\" phải được thực hiện trước khi bắt đầu."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "% of the way"
+msgstr "% chặng đường"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "% of the year"
+msgstr "% trong năm"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "%(done)s of %(owed)s happened"
+msgstr "%(done)s của %(owed)s đã xảy ra"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "%(done)s of %(total)s %(word)s written up."
+msgstr "%(done)s của %(total)s %(word)s đã được viết."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "%(first)s and %(last)s are waiting on you."
+msgstr "%(first)s và %(last)s đang chờ đợi bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "%(locked)s of %(total)s %(word)s agreed and locked for %(cycle)s."
+msgstr "%(locked)s của %(total)s %(word)s đã đồng ý và khóa đối với %(cycle)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "%(locked)s of %(total)s %(word)s agreed on %(year)s."
+msgstr "%(locked)s của %(total)s %(word)s đã đồng ý về %(year)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "%(n)s %(word)s asked for this year: %(agreed)s agreed, %(refused)s turned down, %(open)s still being decided."
+msgstr "%(n)s %(word)s yêu cầu cho năm nay: %(agreed)s đồng ý, %(refused)s từ chối, %(open)s vẫn đang được quyết định."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "%(n)s %(word)s asked for, %(w)s still waiting on somebody."
+msgstr "%(n)s %(word)s đã yêu cầu, %(w)s vẫn đang đợi ai đó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "%(n)s %(word)s carried into next year because they joined too late to be scored on this one; they are left alone."
+msgstr "%(n)s %(word)s được chuyển sang năm sau vì họ tham gia quá muộn để được tính điểm trong giải đấu này; họ bị bỏ lại một mình."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "%(n)s %(word)s missed and the month is over."
+msgstr "%(n)s %(word)s đã bỏ lỡ và tháng đã kết thúc."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "%(n)s %(word)s missed."
+msgstr "%(n)s %(word)s bị trượt."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "%(n)s %(word)s never agreed and will be closed unscored."
+msgstr "%(n)s %(word)s không bao giờ đồng ý và sẽ bị đóng mà không được tính điểm."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "%(n)s %(word)s no score yet. Score them, or close the year again with \"close it anyway\" ticked — which is written on the year's own record."
+msgstr "%(n)s %(word)s chưa có điểm. Hãy ghi điểm cho họ hoặc kết thúc năm một lần nữa với đánh dấu \"dù sao thì vẫn đóng\" - được ghi vào hồ sơ của chính năm đó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "%(n)s %(word)s opened, due %(due)s. %(skip)s"
+msgstr "%(n)s %(word)s đã mở, đến hạn %(due)s. %(skip)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "%(n)s %(word)s opened, each due %(due)s.%(skip)s"
+msgstr "%(n)s %(word)s đã mở, mỗi lần đến hạn %(due)s.%(skip)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "%(n)s %(word)s past the date they were due."
+msgstr "%(n)s %(word)s đã quá ngày đáo hạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "%(n)s %(word)s past the day it was planned for."
+msgstr "%(n)s %(word)s đã qua ngày dự kiến."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "%(n)s %(word)s put away.%(gaps)s %(mail)s"
+msgstr "%(n)s %(word)s cất đi.%(gaps)s %(mail)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "%(n)s %(word)s to write up"
+msgstr "%(n)s %(word)s để viết lên"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "%(n)s %(word)s told what they came out at."
+msgstr "%(n)s %(word)s đã cho biết những gì họ đã đưa ra."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "%(n)s %(word)s waiting on somebody to read them."
+msgstr "%(n)s %(word)s đang chờ ai đó đọc chúng."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "%(n)s %(word)s written. %(due)s Send them in when you are happy with them."
+msgstr "%(n)s %(word)s đã viết. %(due)s Gửi chúng khi bạn hài lòng với chúng."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "%(n)s goals is more than anybody can hold in their head. Keep it to %(max)s."
+msgstr "Mục tiêu của %(n)s vượt xa những gì mà bất kỳ ai cũng có thể hình dung trong đầu. Giữ nó ở %(max)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal.py:0
+msgid "%(n)s key results on one goal is more than anybody measures. Keep it to %(max)s."
+msgstr "Kết quả chính của %(n)s về một mục tiêu cao hơn bất kỳ thước đo nào. Giữ nó ở %(max)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "%(n)s still to score: %(which)s. The sheet gets a score once every key result on it has one."
+msgstr "%(n)s vẫn ghi điểm: %(which)s. Trang tính này sẽ được tính điểm khi mỗi kết quả quan trọng trên đó đều có một điểm."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "%(n)s to decide"
+msgstr "%(n)s để quyết định"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "%(on)s on time, %(never)s never sent"
+msgstr "%(on)s đúng giờ, %(never)s không bao giờ gửi"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "%(other)s is already open for %(company)s, and only one goal year can be open at a time. Close that one first, or open this one afterwards."
+msgstr "%(other)s đã được mở cho %(company)s và mỗi lần chỉ có thể mở một năm mục tiêu. Đóng cái đó trước, hoặc mở cái này sau."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "%(pct)s%% of the monthly conversations owed have happened."
+msgstr "%(pct)s%% trong số các cuộc trò chuyện hàng tháng còn nợ đã diễn ra."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/kr.py:0
+msgid "%(pct)s%% on %(when)s"
+msgstr "%(pct)s%% trên %(when)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "%(score)s out of %(max)s"
+msgstr "%(score)s trong số %(max)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "%(score)s out of %(max)s · %(band)s"
+msgstr "%(score)s trong số %(max)s · %(band)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "%(scored)s of %(total)s %(word)s scored."
+msgstr "%(scored)s của %(total)s %(word)s đã ghi điểm."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "%(total)s %(word)s agreed on %(cycle)s and %(n)s of them %(has)s no score yet — %(who)s%(more)s. Score them, or tick the box below to close the year without them."
+msgstr "%(total)s %(word)s đã đồng ý với %(cycle)s và %(n)s trong số đó %(has)s chưa có điểm nào — %(who)s%(more)s. Hãy chấm điểm cho họ hoặc đánh dấu vào ô bên dưới để kết thúc một năm không có họ."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal.py:0
+msgid "%(what)s has been agreed and locked, so it cannot be changed. Move the numbers on its key results instead, or ask HR to send the sheet back."
+msgstr "%(what)s đã được thống nhất và khóa nên không thể thay đổi được. Thay vào đó, hãy di chuyển các con số trên các kết quả chính của nó hoặc yêu cầu bộ phận nhân sự gửi lại bảng tính."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/journey_ext.py:0
+msgid "%(who)s already has a goal sheet for %(cycle)s, due %(due)s."
+msgstr "%(who)s đã có bảng mục tiêu cho %(cycle)s, do %(due)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "%(who)s asked for this change. %(why)s"
+msgstr "%(who)s đã yêu cầu thay đổi này. %(why)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "%(who)s works for %(their)s and %(cycle)s belongs to %(other)s."
+msgstr "%(who)s hoạt động cho %(their)s và %(cycle)s thuộc về %(other)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "%(who)s wrote up the %(kind)s."
+msgstr "%(who)s đã viết %(kind)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/checkin.py:0
+msgid "%(who)s wrote up the %(month)s check-in."
+msgstr "%(who)s đã viết thông tin đăng ký %(month)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "%s agreed and locked"
+msgstr "%s đã đồng ý và khóa"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "%s already had one."
+msgstr "%s đã có rồi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "%s already have one and are left alone."
+msgstr "%s đã có một cái và vẫn còn nguyên."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "%s goals is as many as one sheet holds. Ask to drop one first."
+msgstr "Số mục tiêu %s bằng một tờ giấy. Yêu cầu thả một cái trước."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "%s goals is as many as this sheet holds."
+msgstr "Số mục tiêu của %s bằng số lượng mục tiêu trong bảng này."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "%s goals is as many as this sheet holds. Fold two together if you need another one."
+msgstr "Số mục tiêu của %s bằng số lượng mục tiêu trong bảng này. Gấp hai cái lại với nhau nếu bạn cần một cái khác."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "%s is already closed."
+msgstr "%s đã đóng."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "%s is not closed."
+msgstr "%s chưa đóng."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "%s is not open yet. Open it first, then hand out the goal sheets."
+msgstr "%s chưa mở. Trước tiên hãy mở nó ra, sau đó phát tờ mục tiêu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "%s is waiting on you."
+msgstr "%s đang chờ đợi bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "%s key results on one goal is as many as it holds."
+msgstr "Kết quả chính của %s cho một mục tiêu là bao nhiêu cũng được."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "%s scored so far"
+msgstr "%s đã ghi điểm cho đến nay"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "%s too many"
+msgstr "%s quá nhiều"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "%s written up."
+msgstr "%s đã được ghi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid ", %s of them with no score"
+msgstr ", %s trong số họ không có điểm"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "<option value=\"\">Not said yet</option>"
+msgstr "<option value=\"\">Chưa nói</option>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span class=\"pbgl-score-of\">out of 5</span>"
+msgstr "<span class=\"pbgl-score-of\">trên 5</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>A line about it</span>"
+msgstr "<span>Một dòng về nó</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>Anything in the way</span>"
+msgstr "<span>Bất cứ điều gì cản đường</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>By when</span>"
+msgstr "<span>Đến khi nào</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Done by</span>"
+msgstr "<span>Người thực hiện</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "<span>From</span>"
+msgstr "<span>Nguồn</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>How far along</span>"
+msgstr "<span>Tiến độ</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "<span>How you think it will go</span>"
+msgstr "<span>Bạn nghĩ nó sẽ diễn ra thế nào</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>In what</span>"
+msgstr "<span>Trong cái gì</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>Key results, one per line</span>"
+msgstr "<span>Kết quả then chốt, mỗi dòng một kết quả</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Target</span>"
+msgstr "<span>Mục tiêu</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>What is being measured</span>"
+msgstr "<span>Những gì đang được đo lường</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>What it should say instead</span>"
+msgstr "<span>Thay vào đó nên nói gì</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>What moved this month</span>"
+msgstr "<span>Những gì đã di chuyển trong tháng này</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "<span>What you are going to do</span>"
+msgstr "<span>Bạn định làm gì</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>What you would be doing</span>"
+msgstr "<span>Bạn sẽ làm gì</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>What you would like on the record</span>"
+msgstr "<span>Những gì bạn muốn trong hồ sơ</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Where it is now</span>"
+msgstr "<span>Hiện đang ở đâu</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Why it matters and what good looks like</span>"
+msgstr "<span>Vì sao quan trọng và thế nào là tốt</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Why this goal no longer makes sense</span>"
+msgstr "<span>Tại sao mục tiêu này không còn ý nghĩa nữa</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<span>Why this has to be added now</span>"
+msgstr "<span>Tại sao điều này phải được thêm vào bây giờ</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>Why this has to change</span>"
+msgstr "<span>Tại sao điều này phải thay đổi</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>is what the weights add up to. Your manager sets\n                      those — you do not need to.</span>"
+msgstr "<span>đó là những gì trọng lượng cộng lại. Người quản lý của bạn thiết lập những điều đó - bạn không cần phải làm vậy.</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<span>of the year</span>"
+msgstr "<span>của năm</span>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<strong>How your year is reviewed</strong>"
+msgstr "<strong>Năm của bạn được đánh giá như thế nào</strong>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "<strong>What you were asked to change</strong>"
+msgstr "<strong>Những gì bạn được yêu cầu thay đổi</strong>"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "<strong>You asked for this to be said:</strong>"
+msgstr "<strong>Bạn đã yêu cầu điều này được nói:</strong>"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/checkin.py:0
+msgid "A check-in belongs to a whole month, so its date is the first of that month."
+msgstr "Việc nhận phòng thuộc về cả tháng nên ngày nhận phòng là ngày đầu tiên của tháng đó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/checkin.py:0
+msgid "A check-in is written up by the person whose goals they are, by their manager, or by the HR team."
+msgstr "Việc đăng ký được viết bởi người có mục tiêu, bởi người quản lý của họ hoặc bởi nhóm nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "A goal is marked complete by the person whose goal it is, by their manager, or by the HR team."
+msgstr "Một mục tiêu được đánh dấu là hoàn thành bởi người đặt ra mục tiêu đó, bởi người quản lý của họ hoặc bởi đội ngũ nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "A goal needs at least one key result — something with a number on it that says whether it was met."
+msgstr "Một mục tiêu cần ít nhất một kết quả then chốt - một kết quả nào đó có một con số trên đó cho biết liệu mục tiêu đó có đạt được hay không."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/journey_ext.py:0
+msgid "A goal sheet could not be opened — try the step again."
+msgstr "Không thể mở được bảng mục tiêu - hãy thử lại bước này."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "A goal year has to end after it starts. %(name)s runs from %(start)s to %(end)s."
+msgstr "Một năm mục tiêu phải kết thúc sau khi nó bắt đầu. %(name)s chạy từ %(start)s đến %(end)s."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "A goal year is the dates everybody's goals belong to — when it\n               starts, when it ends, and how long somebody gets to write\n               theirs. Make one, open it, and everybody can start."
+msgstr "Năm mục tiêu là ngày mà mục tiêu của mọi người thuộc về - khi nào nó bắt đầu, khi nào nó kết thúc và ai đó có thời gian để viết mục tiêu của mình. Tạo một cái, mở nó ra và mọi người đều có thể bắt đầu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "A review is written up by the person's own manager or by the HR team."
+msgstr "Bản đánh giá do quản lý trực tiếp hoặc bộ phận nhân sự viết."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "A score is one of nought to five. \"%s\" is not one of them."
+msgstr "Điểm số là một trong số không đến năm. \"%s\" không phải là một trong số đó."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "A sentence or two. This is what your end-of-year conversation is built on."
+msgstr "Một hoặc hai câu. Đây chính là nền tảng cho cuộc trò chuyện cuối năm của bạn."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "A short conversation with"
+msgstr "Cuộc trò chuyện ngắn với"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "A target has to be a number."
+msgstr "Mục tiêu phải là một con số."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal.py:0
+msgid "A weight is somewhere between 0 and 100. \"%(what)s\" is set to %(n)s."
+msgstr "Trọng số nằm trong khoảng từ 0 đến 100. \"%(what)s\" được đặt thành %(n)s."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "A year that is finished"
+msgstr "Một năm đã kết thúc"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Add a goal: \"%s\""
+msgstr "Thêm mục tiêu: \"%s\""
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Add a key result"
+msgstr "Thêm kết quả chính"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Add it"
+msgstr "Thêm"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Added from the template — every word of it is yours to change."
+msgstr "Đã thêm từ mẫu — bạn có thể thay đổi từng từ trong đó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Added."
+msgstr "Đã thêm."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Agree and carry it out"
+msgstr "Đồng ý và thực hiện"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Agree it"
+msgstr "Đồng ý"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Agreed"
+msgstr "Đã đồng ý"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Agreed and carried out"
+msgstr "Đồng ý và thực hiện"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Agreed and carried out."
+msgstr "Đồng ý và thực hiện."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "Agreed and locked by %(who)s. The goals cannot be changed now; progress on the key results still moves."
+msgstr "Đã đồng ý và khóa bởi %(who)s. Mục tiêu không thể thay đổi bây giờ; tiến độ trên các kết quả quan trọng vẫn còn di chuyển."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Agreed goal sheet"
+msgstr "Bảng mục tiêu thống nhất"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Agreed goal sheets"
+msgstr "Bảng mục tiêu thống nhất"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Agreed, then locked"
+msgstr "Đồng ý rồi khóa"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Agreed. It goes to the HR lead next."
+msgstr "Đồng ý. It goes to the HR lead next."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "All %(total)s agreed goal sheets on %(cycle)s have a score. Closing the year freezes them and tells everybody what they came out at."
+msgstr "Tất cả các bảng mục tiêu được thống nhất của %(total)s trên %(cycle)s đều có điểm. Việc kết thúc một năm khiến họ đóng băng và cho mọi người biết họ đã đạt được những gì."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Anything in the way that somebody else has to unblock. Leave it empty if there is nothing."
+msgstr "Bất cứ điều gì theo cách mà người khác phải bỏ chặn. Để trống nếu không có gì."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Approvals"
+msgstr "Phê duyệt"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Ask for it"
+msgstr "Đề nghị"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Ask to add a goal"
+msgstr "Yêu cầu thêm mục tiêu"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Ask to change agreed goals"
+msgstr "Yêu cầu thay đổi mục tiêu đã thống nhất"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Ask to change it"
+msgstr "Yêu cầu thay đổi nó"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Ask to change these"
+msgstr "Yêu cầu thay đổi những điều này"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Ask to change this goal"
+msgstr "Yêu cầu thay đổi mục tiêu này"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Ask to drop it"
+msgstr "Yêu cầu thả nó xuống"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Asked"
+msgstr "Đã đề nghị"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Asked by"
+msgstr "Người đề nghị"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Asked for"
+msgstr "Đề nghị"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Asked."
+msgstr "Yêu cầu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Asked. %(who)s looks at it first, then the HR lead."
+msgstr "Yêu cầu. %(who)s xem xét trước, sau đó là trưởng phòng nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "Asked. %(who)s looks at it first, then the HR team. You will hear either way."
+msgstr "Yêu cầu. %(who)s xem xét đầu tiên, sau đó là nhóm nhân sự. Bạn sẽ nghe thấy một trong hai cách."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Asked. Your manager looks at it first, then the HR team."
+msgstr "Yêu cầu. Người quản lý của bạn xem xét nó trước, sau đó là nhóm nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Average days"
+msgstr "Số ngày trung bình"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Average score"
+msgstr "Điểm trung bình"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Average so far"
+msgstr "Trung bình cho đến nay"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "Back to my goals"
+msgstr "Quay lại mục tiêu của tôi"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/review.py:0
+msgid "Band"
+msgstr "ban nhạc"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Bring the new depot up to speed"
+msgstr "Tăng tốc kho mới"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "By department"
+msgstr "Theo phòng ban"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "By manager"
+msgstr "Bởi người quản lý"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Change"
+msgstr "Thay đổi"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Change \"%s\""
+msgstr "Thay đổi \"%s\""
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Change %(n)s · %(who)s"
+msgstr "Thay đổi %(n)s · %(who)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Change agreed and carried out: %(what)s. %(why)s"
+msgstr "Thay đổi đã được đồng ý và thực hiện: %(what)s. %(why)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Change request"
+msgstr "Thay đổi yêu cầu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Change requests"
+msgstr "Thay đổi yêu cầu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Change the weights on %s"
+msgstr "Thay đổi trọng số trên %s"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Change this goal"
+msgstr "Thay đổi mục tiêu này"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Changed on %s, after it was agreed"
+msgstr "Đã thay đổi trên %s, sau khi được đồng ý"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Changes already made this year"
+msgstr "Những thay đổi đã được thực hiện trong năm nay"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Changes asked for"
+msgstr "Những thay đổi được yêu cầu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/checkin.py:0
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Check-in"
+msgstr "Giờ vào"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Clear"
+msgstr "Làm sạch"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Clear the filters"
+msgstr "Xóa bộ lọc"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Clear the filters and have another look."
+msgstr "Xóa các bộ lọc và có một cái nhìn khác."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Close"
+msgstr "Đóng"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Close it anyway, without the missing scores. How many were\n                  missing is written on the year's own record."
+msgstr "Dù sao thì hãy đóng nó lại mà không bị thiếu điểm. Có bao nhiêu người bị mất tích được ghi vào hồ sơ riêng của năm."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Close the year"
+msgstr "Đóng năm"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "Closed by %(who)s. %(n)s %(word)s put away%(gaps)s. %(mail)s"
+msgstr "Đóng bởi %(who)s. %(n)s %(word)s cất đi%(gaps)s. %(mail)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "Closing a goal year is for the HR team. Ask your HR administrator."
+msgstr "Việc kết thúc một năm mục tiêu là dành cho đội ngũ nhân sự. Hãy hỏi quản trị viên nhân sự của bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Compliance %"
+msgstr "% tuân thủ"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Conversation"
+msgstr "Cuộc trò chuyện"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Conversation to have"
+msgstr "Cuộc trò chuyện cần có"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Conversations"
+msgstr "Trao đổi"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Conversations owed"
+msgstr "Cuộc trò chuyện còn nợ"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Conversations to have"
+msgstr "Những cuộc trò chuyện cần có"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Decide"
+msgstr "Quyết định"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Delete"
+msgstr "Xóa"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Deleted."
+msgstr "Đã xóa."
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Done by"
+msgstr "Người thực hiện"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Done."
+msgstr "Xong."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Drop \"%s\""
+msgstr "Thả \"%s\""
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Dropped"
+msgstr "Đã đánh rơi"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Due"
+msgstr "Hạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Due %s"
+msgstr "Hạn %s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "Every goal needs a date it is meant to be done by. %s has none."
+msgstr "Mọi mục tiêu đều cần có một ngày cụ thể để hoàn thành. %s không có."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "Every goal needs at least one key result — something with a number on it that says whether the goal was met. %(what)s %(has)s none yet."
+msgstr "Mỗi mục tiêu cần ít nhất một kết quả quan trọng - một kết quả nào đó có một con số trên đó cho biết liệu mục tiêu có đạt được hay không. %(what)s %(has)s chưa có."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "Every key result is scored. %(who)s comes out at %(words)s."
+msgstr "Mọi kết quả quan trọng đều được ghi điểm. %(who)s xuất hiện tại %(words)s."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Every manager"
+msgstr "Mỗi người quản lý"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Every month"
+msgstr "Hằng tháng"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Every month so far"
+msgstr "Hàng tháng cho đến nay"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Every monthly conversation that was owed has happened. New ones open on the day of the month the goal year asks for."
+msgstr "Mọi cuộc trò chuyện hàng tháng mà tôi nợ đều đã xảy ra. Những cái mới mở vào ngày trong tháng mà năm mục tiêu yêu cầu."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Every part of the business"
+msgstr "Mọi bộ phận"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Every score is frozen as it stands today,\n             the goals are filed, and everybody whose sheet was scored gets an\n             email saying what they came out at. Nothing is deleted and the\n             year can be reopened."
+msgstr "Mọi điểm số đều bị đóng băng như hiện nay, các bàn thắng được ghi lại và tất cả những người có bảng ghi điểm sẽ nhận được email cho biết họ đã ghi được kết quả như thế nào. Không có gì bị xóa và năm có thể được mở lại."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Everybody gets an email saying their goals\n             are open and when they are due. Pressing this a second time later\n             picks up anybody who has joined since, and leaves everybody else\n             alone."
+msgstr "Mọi người đều nhận được email cho biết mục tiêu của họ đang mở và thời điểm đến hạn. Nhấn nút này lần thứ hai sau đó sẽ chọn bất kỳ ai đã tham gia kể từ đó và để những người khác yên tâm."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "Everybody in %(company)s already has a goal sheet for %(cycle)s — all %(n)s of them. There is nothing to hand out."
+msgstr "Mọi người trong %(company)s đều đã có bảng mục tiêu cho %(cycle)s - tất cả %(n)s trong số đó. Không có gì để đưa ra."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Everybody's goals, in the companies you can see."
+msgstr "Bạn có thể thấy mục tiêu của mọi người trong các công ty."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Everything again"
+msgstr "Mọi thứ lại"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "Exactly as it stood on the day it was put away. Nothing on this page changes."
+msgstr "Chính xác như ngày nó bị cất đi. Không có gì trên trang này thay đổi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Figure"
+msgstr "Chỉ số"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Finished"
+msgstr "Đã hoàn tất"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Give the goal a name — one line saying what you are going to do."
+msgstr "Đặt tên cho mục tiêu - một dòng nói những gì bạn sẽ làm."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Give the new goal a name — one line saying what is going to be done."
+msgstr "Đặt tên cho mục tiêu mới - một dòng cho biết những gì sẽ được thực hiện."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "Goal"
+msgstr "Mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Goal change · %(who)s · %(what)s"
+msgstr "Thay đổi mục tiêu · %(who)s · %(what)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+#: code:addons/pb_goals/models/checkin.py:0
+#: code:addons/pb_goals/models/goal_set.py:0
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/review.py:0
+msgid "Goal sheet"
+msgstr "Bảng mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/journey_ext.py:0
+msgid "Goal sheet opened for %(cycle)s. %(who)s has until %(due)s to write their goals."
+msgstr "Đã mở bảng ghi bàn cho %(cycle)s. %(who)s có thời gian đến %(due)s để viết mục tiêu của mình."
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Goal sheets"
+msgstr "Bảng mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Goal sheets are for the people they belong to, their manager and the HR team."
+msgstr "Bảng mục tiêu dành cho những người họ thuộc về, người quản lý của họ và đội ngũ nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "Goal sheets · %s"
+msgstr "Bảng ghi bàn · %s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/template.py:0
+msgid "Goal template"
+msgstr "Mẫu mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/cycle.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "Goal year"
+msgstr "Năm mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Goals %s.xlsx"
+msgstr "Mục tiêu %s.xlsx"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Goals are for the people they belong to"
+msgstr "Mục tiêu là dành cho những người mà họ thuộc về"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Goals are only changed by asking once they have been agreed and locked. These are %s — change them on the sheet itself."
+msgstr "Mục tiêu chỉ được thay đổi bằng cách yêu cầu khi chúng đã được thống nhất và khóa. Đây là %s - hãy thay đổi chúng trên trang tính."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Goals finished"
+msgstr "Mục tiêu đã hoàn thành"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_home.xml:0
+msgid "Goals waiting on you"
+msgstr "Mục tiêu đang chờ đợi bạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "Goals · %(who)s · %(cycle)s"
+msgstr "Bàn thắng · %(who)s · %(cycle)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "Goals · %s"
+msgstr "Bàn thắng · %s"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "Grow the north region"
+msgstr "Phát triển khu vực phía bắc"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "HR lead"
+msgstr "Trưởng bộ phận nhân sự"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "Handing out goal sheets to a whole company is for the HR team. Ask your HR administrator."
+msgstr "Việc phân phát các bảng mục tiêu cho toàn công ty là dành cho đội ngũ nhân sự. Hãy hỏi quản trị viên nhân sự của bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Happened"
+msgstr "Đã xảy ra"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/kr.py:0
+msgid "How a key result went is your manager's word, not yours. What you think of it is the rating you gave when you wrote the goal."
+msgstr "Kết quả quan trọng diễn ra như thế nào là lời nói của người quản lý chứ không phải của bạn. Những gì bạn nghĩ về nó là sự đánh giá mà bạn đưa ra khi viết mục tiêu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "How far along"
+msgstr "Tiến độ"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "How long"
+msgstr "Bao lâu"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "How long each step takes"
+msgstr "Mỗi bước mất bao lâu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "How many goals"
+msgstr "Bao nhiêu bàn thắng"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "How many key results"
+msgstr "Có bao nhiêu kết quả then chốt"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "How the scores came out"
+msgstr "Điểm số được đưa ra như thế nào"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "How the year went"
+msgstr "Năm đã trôi qua như thế nào"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "In band order and never by size — a\n                     chart that reorders itself as the numbers change is a\n                     chart nobody can read twice."
+msgstr "Theo thứ tự ban nhạc và không bao giờ theo kích thước - một biểu đồ tự sắp xếp lại khi các con số thay đổi là biểu đồ không ai có thể đọc hai lần."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "In one line"
+msgstr "Trong một dòng"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_palette.js:0
+msgid "Insights"
+msgstr "Phân tích"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Is the plan still the plan"
+msgstr "Kế hoạch vẫn là kế hoạch"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "It was closed without a score."
+msgstr "Nó đã bị đóng cửa mà không có điểm số."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/kr.py:0
+msgid "Key result"
+msgstr "Kết quả chính"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "Key results are scored by the person's own manager or by the HR team."
+msgstr "Các kết quả chính được chấm điểm bởi chính người quản lý của người đó hoặc bởi nhóm nhân sự."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Key results, one per line"
+msgstr "Kết quả then chốt, mỗi dòng một kết quả"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Manager"
+msgstr "Quản lý"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Mark it done"
+msgstr "Đánh dấu là xong"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Mark it finished"
+msgstr "Đánh dấu là xong"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Marked complete."
+msgstr "Đánh dấu hoàn thành."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Measured between the day a sheet reached\n                   each rung and the day it reached the next one. A sheet that\n                   never got there is counted separately rather than as a\n                   nought."
+msgstr "Được đo từ ngày một tờ đạt đến từng bậc và ngày nó đạt đến bậc tiếp theo. Một tờ không bao giờ có ở đó sẽ được tính riêng chứ không phải là không có gì."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Missed"
+msgstr "bị bỏ lỡ"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Month"
+msgstr "Tháng"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Month missed"
+msgstr "Tháng bị bỏ lỡ"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Monthly check-ins"
+msgstr "Đăng ký hàng tháng"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Monthly conversations"
+msgstr "Cuộc trò chuyện hàng tháng"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Months left in the goal year"
+msgstr "Số tháng còn lại trong năm mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Months missed"
+msgstr "Tháng bị bỏ lỡ"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "My own goals"
+msgstr "Mục tiêu của riêng tôi"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "New customers in the north"
+msgstr "Khách hàng mới ở miền Bắc"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "New customers in the north\nRevenue from the north"
+msgstr "Khách hàng mới ở miền Bắc Doanh thu từ miền Bắc"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "No band"
+msgstr "Chưa có khoảng lương"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "No goal year has been set up yet"
+msgstr "Chưa có năm mục tiêu nào được thiết lập"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "No goal year has been set up yet. Make one, open it, and everybody can start writing."
+msgstr "Chưa có năm mục tiêu nào được thiết lập. Tạo một cái, mở nó ra và mọi người có thể bắt đầu viết."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/journey_ext.py:0
+msgid "No goal year is open for %s yet, so no goal sheet was opened. Open one and the next joiner gets theirs automatically."
+msgstr "Chưa có năm bàn thắng nào được mở cho %s nên chưa có bảng mục tiêu nào được mở. Mở một và nhân viên mới tiếp theo sẽ tự động nhận được của họ."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "No goals have been agreed on this year yet, so there is nothing to score."
+msgstr "Năm nay chưa có bàn thắng nào được thống nhất nên không có gì để ghi."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "No goals yet"
+msgstr "Chưa có mục tiêu nào"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "No reviews are open yet. A half-way or end-of-year review appears here a month before it is due."
+msgstr "Chưa có đánh giá nào được mở. Bản đánh giá giữa năm hoặc cuối năm sẽ xuất hiện ở đây một tháng trước khi đến hạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "Nobody had one already."
+msgstr "Không ai đã có một cái rồi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Nobody has a goal sheet for %s yet."
+msgstr "Chưa có ai có bảng mục tiêu cho %s."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Nobody has a goal sheet for this year yet"
+msgstr "Chưa ai có bảng mục tiêu cho năm nay"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Nobody has a goal sheet on %s yet. As soon as goals are handed out this fills in."
+msgstr "Chưa ai có bảng ghi bàn trên %s. Ngay sau khi các mục tiêu được đưa ra, điều này sẽ được thực hiện."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Nobody has asked to change an agreed goal this year."
+msgstr "Không ai yêu cầu thay đổi mục tiêu đã thống nhất trong năm nay."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Nobody has asked to change an agreed goal. When somebody does, it comes here for their manager and then the HR lead."
+msgstr "Không ai yêu cầu thay đổi mục tiêu đã thống nhất. Khi ai đó làm vậy, người quản lý của họ và sau đó là trưởng phòng nhân sự sẽ đến đây."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "Nobody has one yet."
+msgstr "Chưa ai có một cái nào cả."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Nobody has opened a goal sheet for you yet. When the goal year opens you will get an email and this page will fill in."
+msgstr "Chưa có ai mở bảng mục tiêu cho bạn. Khi năm mục tiêu mở ra, bạn sẽ nhận được email và trang này sẽ điền vào."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "Nobody was emailed."
+msgstr "Không ai được gửi email."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "Nobody's goals on %s were ever agreed, so there is nothing to score. Closing it simply puts the year away."
+msgstr "Không có mục tiêu nào của %s được thống nhất nên không có gì để ghi bàn. Việc đóng nó chỉ đơn giản là bỏ đi một năm."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Not finished after all"
+msgstr "Rốt cuộc vẫn chưa xong"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Not now"
+msgstr "Để sau"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Not scored"
+msgstr "Chưa chấm điểm"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Not written yet"
+msgstr "Chưa viết"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_home.xml:0
+msgid "Nothing about goals is waiting on you"
+msgstr "Không có gì về mục tiêu đang chờ đợi bạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Nothing has been changed on that goal."
+msgstr "Không có gì thay đổi về mục tiêu đó."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Nothing is waiting here"
+msgstr "Không có gì đang chờ đợi ở đây"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Nothing matches what you are looking for"
+msgstr "Không có gì khớp với điều bạn tìm"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Nothing new — all %s already had one."
+msgstr "Không có gì mới - tất cả %s đều đã có một cái."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Nothing to count yet"
+msgstr "Chưa có gì để đếm"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "Nothing to score on this sheet yet."
+msgstr "Chưa có gì để ghi điểm trên bảng này."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Nothing written yet"
+msgstr "Chưa có gì được viết"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Now"
+msgstr "Hiện tại"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "One of those goals is not on this sheet any more. Open the page again and have another go."
+msgstr "Một trong những mục tiêu đó không còn trên trang này nữa. Hãy mở lại trang này và thực hiện lần nữa."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Only mine"
+msgstr "Chỉ của tôi"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Only the person's own manager or the HR team can send a goal sheet back."
+msgstr "Chỉ người quản lý riêng của người đó hoặc nhóm nhân sự mới có thể gửi lại bảng mục tiêu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Open again."
+msgstr "Mở lại."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Open it again"
+msgstr "Mở lại"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Open it for everyone"
+msgstr "Mở nó cho mọi người"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Open my goals"
+msgstr "Mở mục tiêu của tôi"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Open the goal year for everybody"
+msgstr "Mở ra năm mục tiêu cho mọi người"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Open the record"
+msgstr "Mở hồ sơ"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Open the year for everybody and each person gets a\n                 sheet of their own with a date to write it by."
+msgstr "Mở năm cho tất cả mọi người và mỗi người sẽ nhận được một tờ giấy ghi ngày tháng của riêng mình."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Open them"
+msgstr "Mở chúng"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "Open. People can be given their goal sheets now."
+msgstr "Mở. Mọi người có thể được cung cấp bảng mục tiêu của họ ngay bây giờ."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Opened, then sent in"
+msgstr "Đã mở rồi gửi vào"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/journey_ext.py:0
+msgid "Opening goals automatically is switched off, so nothing was opened. With it on, %(who)s would have been given a goal sheet for %(cycle)s due %(due)s."
+msgstr "Mục tiêu mở tự động bị tắt nên không có gì được mở. Khi bật nó, %(who)s sẽ được ghi bàn thắng cho %(cycle)s do %(due)s."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Optional"
+msgstr "Không bắt buộc"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Other years"
+msgstr "Những năm khác"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "Part of the business"
+msgstr "Phòng ban"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Past their date"
+msgstr "Đã quá hạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Past their day"
+msgstr "Quá khứ của họ"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "People"
+msgstr "Mọi người"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Pick one of the five."
+msgstr "Chọn một trong năm."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Planned for"
+msgstr "Được lên kế hoạch cho"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Planned for %s"
+msgstr "Đã lên kế hoạch cho %s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "Please have another look at these."
+msgstr "Xin vui lòng có một cái nhìn khác về những điều này."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/kr.py:0
+msgid "Progress has to be a number between 0 and 100."
+msgstr "Tiến độ phải là một số từ 0 đến 100."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/kr.py:0
+msgid "Progress is a figure between 0 and 100. \"%(what)s\" is set to %(n)s."
+msgstr "Tiến trình là một con số từ 0 đến 100. \"%(what)s\" được đặt thành %(n)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Progress saved."
+msgstr "Đã lưu tiến trình."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+#: code:addons/pb_goals/static/src/xml/goals_home.xml:0
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Read it again"
+msgstr "Tải lại"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Reading the goals…"
+msgstr "Đọc mục tiêu…"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/automation.py:0
+msgid "Reminded — their goals are %s overdue."
+msgstr "Đã được nhắc nhở - mục tiêu của họ đã quá hạn %s."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Reminders are switched off, so nobody is being chased\n                    about a date. The nightly job still runs and writes down\n                    how many it would have nudged."
+msgstr "Lời nhắc đã bị tắt nên không ai bị theo đuổi về một cuộc hẹn hò. Công việc hàng đêm vẫn chạy và ghi lại xem nó sẽ tác động bao nhiêu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "Reopened by %(who)s. %(n)s %(word)s can be scored again; what they said when the year was closed is kept."
+msgstr "Được mở lại bởi %(who)s. %(n)s %(word)s có thể được ghi lại; những gì họ nói khi năm đã kết thúc vẫn được giữ nguyên."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "Reopening a goal year is for the HR team."
+msgstr "Việc mở lại một năm mục tiêu là dành cho đội ngũ nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+#: code:addons/pb_goals/models/review.py:0
+msgid "Review"
+msgstr "Đánh giá"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Review to write up"
+msgstr "Xem xét để viết lên"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Reviews"
+msgstr "Đánh giá"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Reviews to write up"
+msgstr "Đánh giá để viết lên"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Reword \"%(old)s\" to \"%(new)s\""
+msgstr "Đổi tên \"%(old)s\" thành \"%(new)s\""
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/automation.py:0
+msgid "Running the goals job by hand is for the HR team."
+msgstr "Việc thực hiện công việc mục tiêu bằng tay là dành cho đội ngũ nhân sự."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Save"
+msgstr "Lưu"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Save it"
+msgstr "Lưu nó"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Save the scores"
+msgstr "Lưu điểm số"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Save the weights"
+msgstr "Tiết kiệm trọng lượng"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Saved."
+msgstr "Đã lưu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "Saved. Your manager reads this when they write the review up."
+msgstr "Đã lưu. Người quản lý của bạn đọc điều này khi họ viết đánh giá."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "Say how you think each goal will go before you send it in. %s is not rated yet."
+msgstr "Hãy cho biết bạn nghĩ từng mục tiêu sẽ diễn ra như thế nào trước khi gửi nó đi. %s chưa được xếp hạng."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Say what every goal is worth, not just the ones that change — otherwise the total is a guess. %s has no new weight."
+msgstr "Nói rõ giá trị của từng mục tiêu, không chỉ những mục tiêu thay đổi - nếu không thì tổng số chỉ là phỏng đoán. %s không có trọng lượng mới."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Say what is being measured — \"new customers\", \"days to answer a ticket\"."
+msgstr "Nói những gì đang được đo lường — \"khách hàng mới\", \"số ngày trả lời yêu cầu\"."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Say what you would like said"
+msgstr "Nói những gì bạn muốn nói"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Say when it should be done by."
+msgstr "Nói khi nào nó nên được thực hiện bởi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Say when the new goal should be done by."
+msgstr "Nói khi nào mục tiêu mới nên được thực hiện."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Say which goal this is about."
+msgstr "Nói mục tiêu này là về."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Say why it matters and what good looks like. A sentence or two is plenty, and it is what makes this a goal rather than a task."
+msgstr "Nói lý do tại sao nó quan trọng và những gì tốt đẹp trông như thế nào. Một hoặc hai câu là đủ, và đó là điều khiến việc này trở thành mục tiêu hơn là nhiệm vụ."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "Say why the new goal matters and what good looks like."
+msgstr "Nói lý do tại sao mục tiêu mới lại quan trọng và điều gì sẽ tốt đẹp."
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Say why. A request to change agreed goals with no reason on it is a request nobody can decide."
+msgstr "Nói lý do tại sao. Yêu cầu thay đổi mục tiêu đã thống nhất mà không có lý do là yêu cầu không ai có thể quyết định."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Score the year and close it"
+msgstr "Ghi điểm năm và đóng nó"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Scored"
+msgstr "Đã chấm điểm"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Scores"
+msgstr "Điểm đánh giá"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Search for somebody by name"
+msgstr "Tìm kiếm ai đó theo tên"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "See the whole year"
+msgstr "Xem cả năm"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Send it back"
+msgstr "Trả lại"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Send it back with this note"
+msgstr "Gửi lại cùng với ghi chú này"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Send them to"
+msgstr "Gửi chúng tới"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Sent back"
+msgstr "Bị trả lại"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Sent back with this note"
+msgstr "Đã gửi lại cùng với ghi chú này"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Sent back."
+msgstr "Đã trả lại."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Sent back. %s has been told and can edit it again."
+msgstr "Đã gửi lại. %s đã được thông báo và có thể chỉnh sửa lại."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "Sent in after the deadline"
+msgstr "Gửi sau thời hạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Sent in late"
+msgstr "Gửi muộn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Sent in, then agreed by their manager"
+msgstr "Gửi vào, sau đó được sự đồng ý của người quản lý của họ"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Sent to %s. You will get an email either way."
+msgstr "Đã gửi tới %s. Bạn sẽ nhận được một email theo một trong hai cách."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Sent to your manager. You will get an email either way."
+msgstr "Đã gửi cho người quản lý của bạn. Bạn sẽ nhận được một email theo một trong hai cách."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Set a goal year up"
+msgstr "Đặt mục tiêu trong năm"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Share %"
+msgstr "Tỷ lệ %"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Sheets"
+msgstr "Trang tính"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/checkin.py:0
+#: code:addons/pb_goals/models/goal_set.py:0
+#: code:addons/pb_goals/models/review.py:0
+msgid "Somebody"
+msgstr "Ai đó"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "Somebody needs at least a day to write their goals."
+msgstr "Ai đó cần ít nhất một ngày để viết ra mục tiêu của mình."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Something somebody else has to unblock. Leave it empty if there is nothing."
+msgstr "Một cái gì đó người khác phải bỏ chặn. Để trống nếu không có gì."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Spreadsheet"
+msgstr "Bảng tính"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Staff trained\nDeliveries a week"
+msgstr "Nhân viên được đào tạo Giao hàng mỗi tuần"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Start from one of these"
+msgstr "Bắt đầu từ một trong số này"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Step"
+msgstr "Bước"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Still being decided"
+msgstr "Vẫn đang được quyết định"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Still not sent in"
+msgstr "Vẫn chưa được gửi vào"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Still to score"
+msgstr "Vẫn ghi bàn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "Summary"
+msgstr "Tóm tắt"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Templates"
+msgstr "Mẫu"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_home.js:0
+msgid "That could not be opened. Try the Goals board."
+msgstr "Cái đó không thể mở được. Hãy thử bảng Mục tiêu."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "That could not be read."
+msgstr "Điều đó không thể đọc được."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "That did not save. Try again, and tell your HR team if it keeps happening."
+msgstr "Chưa lưu được. Hãy thử lại và báo bộ phận nhân sự nếu vẫn lặp lại."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "That did not work."
+msgstr "Thao tác không thành công."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "That goal is not on the sheet any more."
+msgstr "Mục tiêu đó không còn trên tờ giấy nữa."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "That goal is not on this sheet."
+msgstr "Mục tiêu đó không có trên tờ này."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "That goal is not there any more."
+msgstr "Mục tiêu đó không còn nữa."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "That goal sheet is not one you can see."
+msgstr "Bảng mục tiêu đó không phải là thứ bạn có thể nhìn thấy."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "That goal sheet is not there any more."
+msgstr "Bảng mục tiêu đó không còn nữa."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "That goal year has been closed, so its goals cannot change now."
+msgstr "Năm mục tiêu đó đã khép lại nên mục tiêu của nó bây giờ không thể thay đổi được."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "That goal year is gone."
+msgstr "Năm mục tiêu đó đã không còn nữa."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "That is not a kind of change this asks for."
+msgstr "Đó không phải là một loại thay đổi mà điều này yêu cầu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "That is not there any more."
+msgstr "Điều đó không còn nữa."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/kr.py:0
+msgid "That key result is gone."
+msgstr "Kết quả quan trọng đó đã không còn nữa."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "That one could not be opened."
+msgstr "Cái đó không mở được."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "That one is not yours."
+msgstr "Cái đó không phải của bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "That one is not yours. If you think it should be, tell your HR team."
+msgstr "Mục này không phải của bạn. Nếu bạn nghĩ là của mình, hãy báo bộ phận nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "That review has been written up already. Talk to your manager if something is missing from it."
+msgstr "Đánh giá đó đã được viết lên rồi. Hãy nói chuyện với người quản lý của bạn nếu thiếu thứ gì đó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "That review is not there any more."
+msgstr "Bản đánh giá này không còn nữa."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "That template is gone."
+msgstr "Mẫu đó đã biến mất."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "That year has not been closed yet, so it is still the page above."
+msgstr "Năm đó vẫn chưa đóng nên vẫn là trang trên."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "That year is still running"
+msgstr "Năm ấy vẫn trôi"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "The %(n)s scored so far average %(score)s out of 5."
+msgstr "%(n)s cho đến nay đạt điểm trung bình %(score)s trên 5."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_home.xml:0
+msgid "The board"
+msgstr "bảng"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "The change being asked for"
+msgstr "Sự thay đổi đang được yêu cầu"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "The goal numbers are for the HR team"
+msgstr "Những con số mục tiêu dành cho đội ngũ nhân sự"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "The goal numbers are for the HR team."
+msgstr "Các con số mục tiêu dành cho đội ngũ nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "The goal numbers are for the HR team. Ask your HR administrator to add you to it."
+msgstr "Các con số mục tiêu dành cho đội ngũ nhân sự. Hãy yêu cầu quản trị viên nhân sự của bạn thêm bạn vào đó."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_numbers.js:0
+msgid "The goal numbers could not be read."
+msgstr "Không thể đọc được số bàn thắng."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "The goals being agreed"
+msgstr "Các mục tiêu được thống nhất"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "The goals board could not be read."
+msgstr "Bảng mục tiêu không thể đọc được."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "The goals on this sheet have changed since this was written. Open the page again and set the weights once more."
+msgstr "Các mục tiêu trên tờ này đã thay đổi kể từ khi nó được viết. Mở lại trang và đặt trọng số một lần nữa."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "The half-way point has to fall inside the year. %(name)s runs from %(start)s to %(end)s."
+msgstr "Điểm nửa chặng đường phải rơi vào trong năm. %(name)s chạy từ %(start)s đến %(end)s."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "The numbers"
+msgstr "Các con số"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "The one agreed goal sheet on %(cycle)s has a score. Closing the year freezes it and tells them what they came out at."
+msgstr "Bảng mục tiêu được thống nhất trên %(cycle)s có điểm. Việc kết thúc năm sẽ đóng băng nó và cho họ biết những gì họ đã đạt được."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "The reviews on this sheet were worked out again. %s"
+msgstr "Các đánh giá trên tờ này đã được thực hiện lại. %s"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "The same figures, gathered up by\n                     department."
+msgstr "Những số liệu tương tự, được tập hợp theo bộ phận."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_numbers.js:0
+msgid "The spreadsheet could not be built."
+msgstr "Không thể xây dựng bảng tính."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_numbers.js:0
+msgid "The spreadsheet has been downloaded."
+msgstr "Đã tải bảng tính về."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "The two reviews"
+msgstr "Hai đánh giá"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "The weights add up to %(have)s. %(gap)s to go."
+msgstr "Các trọng số cộng lại thành %(have)s. %(gap)s đi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "The weights add up to 100"
+msgstr "Các trọng số cộng lại lên tới 100"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "The weights add up to 100. It can be agreed now."
+msgstr "Các trọng số cộng lại là 100. Bây giờ có thể thỏa thuận được."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "The weights are set by the person's own manager while they are waiting to be agreed, or by the HR team."
+msgstr "Trọng số do chính người quản lý của người đó đặt ra trong khi họ đang chờ được đồng ý hoặc bởi nhóm nhân sự."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "The weights do not add up to 100 yet. Open the sheet, set them, and then agree it."
+msgstr "Các trọng số chưa cộng lại tới 100. Mở trang tính, đặt chúng và sau đó đồng ý."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "The year is closed."
+msgstr "Năm đã khép lại."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "The year is finished. %(who)s came out at %(words)s."
+msgstr "Năm đã kết thúc. %(who)s ra mắt tại %(words)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "The year is finished. These goals were never scored and the year was closed without them."
+msgstr "Năm đã kết thúc. Những bàn thắng này không bao giờ được ghi và một năm đã khép lại mà không có chúng."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "The year is finished. These goals were not scored, because %(who)s joined too late in the year for a score to say anything useful — they carry into next year instead."
+msgstr "Năm đã kết thúc. Những bàn thắng này đã không được ghi vì %(who)s tham gia quá muộn trong năm nên tỷ số không thể nói lên điều gì hữu ích - thay vào đó, họ sẽ chuyển sang năm sau."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Their goals"
+msgstr "Mục tiêu của họ"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Their manager"
+msgstr "Quản lý trực tiếp"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Their own view:"
+msgstr "Quan điểm riêng của họ:"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "There are %(total)s to do and this press will do the first %(cap)s — press it again for the rest."
+msgstr "Có %(total)s để thực hiện và thao tác nhấn này sẽ thực hiện %(cap)s đầu tiên - nhấn lại để thực hiện phần còn lại."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "There are no goals on this sheet yet. Write at least one, then send it in."
+msgstr "Chưa có bàn thắng nào trên bảng này. Viết ít nhất một, sau đó gửi nó vào."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "There is nothing waiting to be decided on this one."
+msgstr "Không có gì chờ đợi để được quyết định về điều này."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "There is nothing waiting to be sent back on this one."
+msgstr "Không có gì chờ đợi để được gửi lại trên cái này."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "There is nowhere to write your goals yet"
+msgstr "Chưa có chỗ nào để viết mục tiêu của bạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "There was nobody to open one for."
+msgstr "Không có ai để mở một cái cho."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "These came back with a note. Have a look at what was asked for, change what you need to, and send them in again."
+msgstr "Những thứ này đã trở lại với một ghi chú. Hãy xem những gì được yêu cầu, thay đổi những gì bạn cần và gửi lại."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "These goals have been agreed and locked, so\n           the only way to move one is to ask. It goes to the same two people\n           who agreed them in the first place, and whatever happens the goal\n           keeps a note saying what changed and when."
+msgstr "Những mục tiêu này đã được thống nhất và khóa chặt, vì vậy cách duy nhất để di chuyển một mục tiêu là yêu cầu. Nó được gửi đến chính hai người đã đồng ý với họ ngay từ đầu, và bất kể điều gì xảy ra, mục tiêu sẽ ghi chú cho biết những gì đã thay đổi và khi nào."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "These were turned down. Talk to your manager about what happens next."
+msgstr "Những điều này đã bị từ chối. Nói chuyện với người quản lý của bạn về những gì xảy ra tiếp theo."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "They are due by %s."
+msgstr "Chúng được thanh toán trước %s."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "They wanted said:"
+msgstr "Họ muốn nói:"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/kr.py:0
+msgid "This goal has been agreed and locked, so its key results cannot be reworded or re-targeted. Move the figure instead, or ask HR to send the sheet back."
+msgstr "Mục tiêu này đã được thống nhất và khóa, do đó, các kết quả chính của nó không thể được điều chỉnh lại hoặc nhắm mục tiêu lại. Thay vào đó, hãy di chuyển hình hoặc yêu cầu nhân sự gửi lại trang tính."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "This has already been sent in — it is %s."
+msgstr "Cái này đã được gửi đi — đó là %s."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "This is not moving"
+msgstr "Cái này không di chuyển"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "This person"
+msgstr "Người này"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "This sheet has been agreed and locked, so the weights cannot change. Ask HR to send it back if something has to move."
+msgstr "Tờ này đã được thống nhất và khóa lại nên trọng lượng không thể thay đổi. Yêu cầu nhân sự gửi lại nếu có thứ gì đó phải di chuyển."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal.py:0
+msgid "This sheet has been sent in, so its goals cannot be deleted. Ask for it to be sent back if something has to change."
+msgstr "Trang tính này đã được gửi đi nên mục tiêu của nó không thể bị xóa. Yêu cầu gửi lại nếu có gì đó phải thay đổi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "This system cannot build spreadsheets at the moment. Ask an administrator to look at it."
+msgstr "Hệ thống hiện không tạo được bảng tính. Hãy nhờ quản trị viên kiểm tra."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "This will open a goal sheet for %(n)s %(word)s in %(company)s, each due %(days)s days from today. %(skip)s"
+msgstr "Điều này sẽ mở ra một bảng mục tiêu cho %(n)s %(word)s trong %(company)s, mỗi mục tiêu sẽ đến hạn %(days)s kể từ hôm nay. %(skip)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/scoring.py:0
+msgid "This year has been closed, so the scores cannot change. They are what they were on the day it was put away."
+msgstr "Năm nay đã khép lại nên điểm số không thể thay đổi. Chúng vẫn như cũ vào ngày nó bị cất đi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "This year is finished. %(what)s"
+msgstr "Năm nay đã xong. %(what)s"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "This year was closed without a score."
+msgstr "Năm nay khép lại mà không có điểm số."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "To decide"
+msgstr "Cần quyết định"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Turn it down"
+msgstr "Từ chối"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Turned down"
+msgstr "Bị từ chối"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Turned down."
+msgstr "Đã bị từ chối."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Two to four goals is plenty. Write one below — or start from a\n               template if you would rather not face a blank box."
+msgstr "Hai đến bốn bàn thắng là nhiều. Viết một cái bên dưới — hoặc bắt đầu từ một mẫu nếu bạn không muốn phải đối mặt với một ô trống."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Use this one"
+msgstr "Sử dụng cái này"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Waiting on somebody"
+msgstr "Chờ đợi ai đó"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "Was due"
+msgstr "Đã đến hạn"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Weight"
+msgstr "cân nặng"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "Weights"
+msgstr "Trọng lượng"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "Weights add up to"
+msgstr "Trọng lượng cộng lại thành"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "What"
+msgstr "Nội dung"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "What changed in the business."
+msgstr "Điều gì đã thay đổi trong kinh doanh."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "What changed in the business. This is the whole of what the manager and the HR lead have to go on."
+msgstr "Điều gì đã thay đổi trong kinh doanh. Đây là toàn bộ những gì người quản lý và trưởng nhóm nhân sự phải tiếp tục."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "What changed in the business. This is the whole of what your manager and the HR team have to go on."
+msgstr "Điều gì đã thay đổi trong kinh doanh. Đây là toàn bộ những gì người quản lý của bạn và nhóm nhân sự phải tiếp tục."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "What changed. Dropping a goal does not change what the others are worth — ask your manager if the weights should move too."
+msgstr "Điều gì đã thay đổi. Việc đánh rơi một mục tiêu không làm thay đổi giá trị của những mục tiêu khác - hãy hỏi người quản lý của bạn xem các quả tạ có nên di chuyển theo không."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_goal_fields
+msgid "What changes if this goes well, and how anybody would know."
+msgstr "Điều gì sẽ thay đổi nếu điều này diễn ra tốt đẹp và làm sao mọi người có thể biết được."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "What each goal is worth is your manager's word. Ask them to change the weights and they can do it from their side."
+msgstr "Giá trị của mỗi mục tiêu là lời nói của người quản lý của bạn. Yêu cầu họ thay đổi trọng lượng và họ có thể thực hiện việc đó từ phía mình."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "What has been changed"
+msgstr "Những gì đã được thay đổi"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "What has moved"
+msgstr "Cái gì đã di chuyển"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "What it says"
+msgstr "Nội dung"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "What kind"
+msgstr "Loại"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "What kind of change"
+msgstr "Loại thay đổi"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "What moved this month? A sentence or two is plenty."
+msgstr "Điều gì đã chuyển đi trong tháng này? Một hai câu là đủ rồi."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "What the goal says"
+msgstr "Mục tiêu nói lên điều gì"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "What the weights add up to"
+msgstr "Trọng lượng cộng lại thành gì"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "What they were told about reviews"
+msgstr "Họ đã được nói gì về các bài đánh giá"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "What was said, and what it means for the rest of the year."
+msgstr "Những gì đã nói và ý nghĩa của nó trong thời gian còn lại của năm."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "What would you like changed? They read this on their own goals page."
+msgstr "Bạn muốn thay đổi điều gì? Họ đọc điều này trên trang mục tiêu của riêng họ."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "What you are working towards this year, and how far along each one is."
+msgstr "Những gì bạn đang hướng tới trong năm nay và mỗi mục tiêu đã tiến được bao xa."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_home_goals
+msgid "What you are working towards this year, how far along each one is, and when they are due"
+msgstr "Bạn đang hướng tới điều gì trong năm nay, mỗi việc đã tiến triển được bao xa và khi nào chúng đến hạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "Which part of the business"
+msgstr "Phòng ban nào"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Who is writing goals, who is talking about\n                   them, and what the year is coming out at."
+msgstr "Ai đang viết các mục tiêu, ai đang nói về chúng và năm nay sẽ diễn ra như thế nào."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Why it matters"
+msgstr "Tại sao nó quan trọng"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Why it matters and what good looks like"
+msgstr "Vì sao quan trọng và thế nào là tốt"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "Why this has to change"
+msgstr "Tại sao điều này phải thay đổi"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "Worst first. \"Conversations\" is how many\n                     of the monthly check-ins that were owed actually\n                     happened."
+msgstr "Đầu tiên là tệ nhất. \"Cuộc trò chuyện\" là số lần đăng ký hàng tháng mà bạn nợ đã thực sự xảy ra."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Would become"
+msgstr "Sẽ trở thành"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Write a goal"
+msgstr "Viết mục tiêu"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Write a line about what moved this month — a check-in with nothing on it cannot be read next March."
+msgstr "Viết một dòng về những gì đã chuyển đi trong tháng này - một bản đăng ký không có gì trên đó sẽ không thể đọc được vào tháng 3 tới."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/checkin.py:0
+msgid "Write a line about what moved this month. A check-in with nothing on it is a tick in a box, and nobody can read a tick in a box next March."
+msgstr "Viết một dòng về những gì đã chuyển đi trong tháng này. Việc đăng ký không có gì trên đó là một dấu tích trong ô và không ai có thể đọc được dấu tích trong ô đó vào tháng 3 tới."
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Write it up"
+msgstr "Viết nó lên"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Write two to four goals for %(cycle)s and send them to %(who)s. %(due)s"
+msgstr "Viết từ hai đến bốn mục tiêu cho %(cycle)s và gửi chúng đến %(who)s. %(due)s"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "Write up what was said. A review with nothing on it is the one row somebody will want to read next year."
+msgstr "Viết lại những gì đã nói. Một bài đánh giá không có gì trên đó là dòng duy nhất mà ai đó sẽ muốn đọc vào năm tới."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Write up what was said. This is the one row somebody will want to read next year."
+msgstr "Viết lại những gì đã nói. Đây là dòng duy nhất mà ai đó sẽ muốn đọc vào năm tới."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Write what you would like changed — a sheet that comes back with no note is a sheet somebody has to guess about."
+msgstr "Viết những gì bạn muốn thay đổi - một tờ giấy được gửi lại mà không có ghi chú là tờ giấy mà ai đó phải đoán."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Write what you would like changed. A sheet that comes back with no note is a sheet somebody has to guess about."
+msgstr "Viết những gì bạn muốn thay đổi. Một tờ giấy được trả lại không có ghi chú là một tờ giấy mà ai đó phải đoán."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "Write what you would like said."
+msgstr "Viết những gì bạn muốn nói."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set.py:0
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Write your goals for %s"
+msgstr "Viết mục tiêu của bạn cho %s"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Written by the HR team for\n                 somebody doing your job. It is copied onto your page and\n                 every word of it is then yours to change."
+msgstr "Được viết bởi nhóm nhân sự cho ai đó đang làm công việc của bạn. Nó được sao chép vào trang của bạn và mỗi từ trong đó là của bạn để thay đổi."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Written up"
+msgstr "viết lên"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_board.js:0
+msgid "Written up."
+msgstr "Viết lên."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "Written up. %s is on the record now."
+msgstr "Viết lên. %s is on the record now."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "Written up. %s is on the record, and your manager can see it."
+msgstr "Viết lên. %s có trong hồ sơ và người quản lý của bạn có thể xem hồ sơ đó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Written up. Your manager can see it."
+msgstr "Viết lên. Người quản lý của bạn có thể nhìn thấy nó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "Year ends"
+msgstr "Cuối năm"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "You came out at"
+msgstr "Bạn đã ra ngoài vào lúc"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "You came out at %(score)s out of 5 — %(band)s."
+msgstr "Bạn đã đạt %(score)s trên 5 - %(band)s."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "You do not have an employee record yet, so there is nowhere to write your goals. Tell your HR team."
+msgstr "Bạn chưa có hồ sơ nhân viên nên không có chỗ nào để viết mục tiêu của mình. Hãy nói với đội ngũ nhân sự của bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "You have no goal sheet open."
+msgstr "Bạn không có bảng mục tiêu nào đang mở."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "You have no goal sheet open. When the goal year opens you will get an email."
+msgstr "Bạn không có bảng mục tiêu nào đang mở. Khi năm mục tiêu mở ra, bạn sẽ nhận được một email."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "You started in %(joined)s and %(year)s ends in %(ends)s, so there is not enough of the year left to score you on it. Your goals carry into next year and are scored at the end of that one instead. Your monthly check-ins still happen, and they are what next year's review is built on."
+msgstr "Bạn đã bắt đầu ở %(joined)s và %(year)s kết thúc ở %(ends)s, vì vậy không còn đủ năm để ghi điểm cho bạn. Mục tiêu của bạn sẽ được chuyển sang năm sau và được ghi vào cuối năm đó. Việc đăng ký hàng tháng của bạn vẫn diễn ra và chúng là cơ sở để đánh giá năm sau."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "You started in %(joined)s, which is too close to the half-way point of %(year)s for a half-way review to say anything useful. You do get an end-of-year score, and a check-in with your manager every month until then."
+msgstr "Bạn đã bắt đầu trong %(joined)s, quá gần với điểm nửa chặng đường của %(year)s để đánh giá được nửa chặng đường có thể nói bất cứ điều gì hữu ích. Bạn sẽ nhận được điểm số cuối năm và kiểm tra với người quản lý của mình hàng tháng cho đến lúc đó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "You started part-way through %(year)s, in %(joined)s, so your goals cover from then. You still have a half-way review, an end-of-year score and a check-in every month — and the score is about the part of the year you were here for."
+msgstr "Bạn đã bắt đầu một phần %(year)s, trong %(joined)s, vì vậy mục tiêu của bạn sẽ bắt đầu từ đó. Bạn vẫn có bài đánh giá nửa chặng đường, điểm cuối năm và bài kiểm tra hàng tháng - và điểm số là khoảng thời gian trong năm bạn đã ở đây."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Your"
+msgstr "của bạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Your %s check-in"
+msgstr "Đăng ký %s của bạn"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "Your goals"
+msgstr "Các mục tiêu của bạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Your goals are %s, so they cannot be changed now. Ask your manager to send them back if something has to move."
+msgstr "Mục tiêu của bạn là %s nên hiện tại bạn không thể thay đổi chúng. Yêu cầu người quản lý của bạn gửi họ trở lại nếu có thứ gì đó phải di chuyển."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "Your goals are %s. You only have to ask once they have been agreed and locked."
+msgstr "Mục tiêu của bạn là %s. Bạn chỉ phải hỏi khi họ đã được đồng ý và khóa."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Your goals are with %s. You will get an email either way."
+msgstr "Mục tiêu của bạn là với %s. Bạn sẽ nhận được một email theo một trong hai cách."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Your goals came back with a note"
+msgstr "Mục tiêu của bạn đã trở lại cùng với một ghi chú"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_home.js:0
+msgid "Your goals could not be read just now."
+msgstr "Hiện không thể đọc được mục tiêu của bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "Your goals cover %(year)s from %(joined)s. Your monthly check-ins happen as usual."
+msgstr "Mục tiêu của bạn bao gồm %(year)s từ %(joined)s. Việc đăng ký hàng tháng của bạn diễn ra như thường lệ."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/review.py:0
+msgid "Your goals cover the whole of %(year)s. You have a half-way review and an end-of-year score, and a check-in with your manager every month in between."
+msgstr "Mục tiêu của bạn bao gồm toàn bộ %(year)s. Bạn có bản đánh giá nửa chặng đường và điểm số cuối năm, đồng thời kiểm tra với người quản lý của mình hàng tháng trong khoảng thời gian đó."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Your goals for %(cycle)s were agreed on %(when)s. Keep the numbers on your key results up to date as the year goes on."
+msgstr "Mục tiêu của bạn cho %(cycle)s đã được thống nhất trên %(when)s. Luôn cập nhật các số liệu về kết quả chính của bạn trong năm."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/controllers/portal.py:0
+msgid "Your goals have been agreed, so they cannot be changed. Ask your manager to send them back if something has to move."
+msgstr "Mục tiêu của bạn đã được thống nhất nên không thể thay đổi được. Yêu cầu người quản lý của bạn gửi họ trở lại nếu có thứ gì đó phải di chuyển."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "Your manager"
+msgstr "Quản lý của bạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "Your manager has agreed them. The HR team looks at them next and then they are locked for the year."
+msgstr "Người quản lý của bạn đã đồng ý với họ. Đội ngũ nhân sự xem xét họ tiếp theo và sau đó họ sẽ bị khóa trong năm."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "Your manager has scored everything. You are at %s so far — it is final when the year is closed."
+msgstr "Người quản lý của bạn đã ghi được mọi thứ. Tính đến thời điểm hiện tại, bạn đang ở %s - đây là thời điểm cuối cùng khi năm kết thúc."
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Your manager reads this before they write the review up. It is not a score — how each key result went is their word."
+msgstr "Người quản lý của bạn đọc điều này trước khi họ viết đánh giá. Đó không phải là điểm số - mỗi kết quả quan trọng diễn ra như thế nào là lời nói của họ."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals_year.py:0
+msgid "Your manager scores your key results at the half-way review and again at the end of the year. Nothing is shown here until every one of them has a mark."
+msgstr "Người quản lý của bạn chấm điểm các kết quả quan trọng của bạn trong buổi đánh giá nửa chặng đường và một lần nữa vào cuối năm. Không có gì được hiển thị ở đây cho đến khi mỗi người trong số họ có một dấu hiệu."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "Your own"
+msgstr "Của riêng bạn"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_home.xml:0
+msgid "Your own goals, your team's and anything you have been asked\n                 to decide are all up to date."
+msgstr "Mục tiêu của riêng bạn, của nhóm bạn và bất cứ điều gì bạn được yêu cầu quyết định đều được cập nhật."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Your own goals."
+msgstr "Mục tiêu của riêng bạn."
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/js/goals_palette.js:0
+msgid "Your own page"
+msgstr "Trang của riêng bạn"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "Your reviews"
+msgstr "Đánh giá của bạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+msgid "Your team's goals, and your own."
+msgstr "Mục tiêu của nhóm bạn và của riêng bạn."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+msgid "a goal"
+msgstr "một mục tiêu"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "about what moved this month. Either of you can write it up."
+msgstr "về những gì đã chuyển đi trong tháng này. Một trong hai bạn có thể viết nó lên."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "across every key result"
+msgstr "trên mọi kết quả quan trọng"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "agreed"
+msgstr "đã đồng ý"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "agreed ·"
+msgstr "đồng ý ·"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "are"
+msgstr "được"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "asked for"
+msgstr "yêu cầu"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "avg score"
+msgstr "điểm trung bình"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "by"
+msgstr "bởi"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "carried to next year"
+msgstr "chuyển sang năm sau"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "change"
+msgstr "thay đổi"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "change was"
+msgstr "thay đổi là"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "changes"
+msgstr "thay đổi"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "changes were"
+msgstr "những thay đổi đã"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "check-in"
+msgstr "đăng ký"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "conversation"
+msgstr "cuộc trò chuyện"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "conversations"
+msgstr "cuộc trò chuyện"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "customers a month"
+msgstr "khách hàng một tháng"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/automation.py:0
+msgid "day"
+msgstr "ngày"
+
+#. module: pb_goals
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_goals/models/automation.py:0
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "description"
+msgstr "mô tả"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.gl_year
+msgid "due"
+msgstr "đến hạn"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "finished"
+msgstr "đã hoàn thành"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "goal"
+msgstr "mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/close.py:0
+#: code:addons/pb_goals/models/cycle.py:0
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "goal sheet"
+msgstr "bảng mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "goal sheet has"
+msgstr "bảng mục tiêu có"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+#: code:addons/pb_goals/models/close.py:0
+#: code:addons/pb_goals/models/cycle.py:0
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "goal sheets"
+msgstr "bảng mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "goal sheets have"
+msgstr "bảng mục tiêu có"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "goals"
+msgstr "mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "has"
+msgstr "có"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+#: code:addons/pb_goals/models/goal_set.py:0
+msgid "have"
+msgstr "có"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "is"
+msgstr "là"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "key results"
+msgstr "kết quả then chốt"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "manager"
+msgstr "quản lý"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "month was"
+msgstr "tháng là"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+msgid "months"
+msgstr "tháng"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "months were"
+msgstr "tháng là"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_home.xml:0
+msgid "more are waiting. The Goals board has all\n            of them."
+msgstr "nhiều hơn nữa đang chờ đợi. Bảng Mục tiêu có tất cả chúng."
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "none owed yet"
+msgstr "chưa nợ ai"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+msgid "not yet"
+msgstr "chưa có"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "nothing scored yet"
+msgstr "chưa có gì ghi được"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+#: code:addons/pb_goals/static/src/xml/goals_year.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "of"
+msgstr "trên"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "of %s written"
+msgstr "của %s được viết"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "of the way"
+msgstr "nhân tiện"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change_approval.py:0
+#: code:addons/pb_goals/models/goal_set_approval.py:0
+msgid "out of 100"
+msgstr "trong số 100"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "out of 5"
+msgstr "trên 5"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "people"
+msgstr "người"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "people are"
+msgstr "mọi người đang"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "people were"
+msgstr "mọi người đã"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/cycle.py:0
+msgid "person"
+msgstr "người"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "person is"
+msgstr "người là"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "person was"
+msgstr "người đã"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "review"
+msgstr "đánh giá"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+#: code:addons/pb_goals/models/pb_goals_year.py:0
+msgid "reviews"
+msgstr "đánh giá"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_goals_past_year
+msgid "scored"
+msgstr "ghi bàn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "score—"
+msgstr "điểm—"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "sheet was"
+msgstr "tờ giấy là"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_board.xml:0
+msgid "sheets"
+msgstr "trang"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "sheets were"
+msgstr "tờ giấy đã được"
+
+#. module: pb_goals
+#: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
+msgid "target"
+msgstr "mục tiêu"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "this goal year"
+msgstr "mục tiêu năm nay"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/close.py:0
+msgid "this person"
+msgstr "người này"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/change.py:0
+#: code:addons/pb_goals/models/goal_set.py:0
+#: code:addons/pb_goals/models/pb_goals.py:0
+#: code:addons/pb_goals/models/review.py:0
+msgid "this year"
+msgstr "năm nay"
+
+#. module: pb_goals
+#. odoo-javascript
+#: code:addons/pb_goals/static/src/xml/goals_numbers.xml:0
+msgid "waiting"
+msgstr "đang chờ"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "was"
+msgstr "đã được"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/analytics.py:0
+msgid "were"
+msgstr "đã được"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid "your manager"
+msgstr "quản lý của bạn"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_goals_home.py:0
+msgid "your own goals"
+msgstr "mục tiêu của riêng bạn"
