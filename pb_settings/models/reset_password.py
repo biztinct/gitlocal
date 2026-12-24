@@ -1,5 +1,7 @@
 """Use an optional, editable company template for password resets only."""
 import contextlib
+
+from .business_mail import ACCOUNT_NOTICE
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -21,7 +23,16 @@ class Company(models.Model):
 class Users(models.Model):
     _inherit = 'res.users'
 
+    def _send_totp_mail_code(self):
+        protected = self.with_context(_pb_account_notice=ACCOUNT_NOTICE)
+        return super(Users, protected)._send_totp_mail_code()
+
+    def _notify_security_setting_update(self, *args, **kwargs):
+        protected = self.with_context(_pb_account_notice=ACCOUNT_NOTICE)
+        return super(Users, protected)._notify_security_setting_update(*args, **kwargs)
+
     def _action_reset_password(self, signup_type='reset'):
+        self = self.with_context(_pb_account_notice=ACCOUNT_NOTICE)
         if (signup_type != 'reset' or self.env.context.get('create_user')
                 or self.env.context.get('install_mode') or self.env.context.get('import_file')):
             return super()._action_reset_password(signup_type=signup_type)

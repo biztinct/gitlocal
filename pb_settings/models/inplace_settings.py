@@ -32,6 +32,7 @@ from odoo import api, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .outgoing_email import may_manage_email
+from .business_mail import excluded_addresses, set_excluded_addresses
 
 #: browser key -> the wizard's field. Anything else is refused.
 SENDER_FIELDS = {
@@ -120,6 +121,7 @@ class PbSettingsInPlace(models.AbstractModel):
         values = Wizard.default_get(list(Wizard._fields))
         company = self.env.user.company_id.sudo()
         return {
+            'excluded': ', '.join(sorted(excluded_addresses(company))),
             'exists': bool(company.pb_outgoing_mail_server_id),
             'on': bool(values.get('enabled')),
             'host': values.get('smtp_host') or '',
@@ -139,6 +141,9 @@ class PbSettingsInPlace(models.AbstractModel):
         makes is made here too. Returns `email_sender()` after the save.
         """
         self._email_guard()
+        if isinstance(changes, dict) and set(changes) == {'excluded'}:
+            set_excluded_addresses(self.env.user.company_id.sudo(), changes['excluded'])
+            return self.email_sender()
         if not isinstance(changes, dict) or not changes or not set(changes) <= set(SENDER_FIELDS):
             raise ValidationError(self.env._("This field does not belong to the outgoing email settings."))
         Wizard = self.env['pb.company.mail.settings']

@@ -347,3 +347,89 @@ class TestInPlaceStatic(TransactionCase):
         for method in ('"save_job"', '"add_job"', '"set_job_active"'):
             self.assertIn(method, js)
         self.assertIn('"save_kind"', _pb_js('pb_leave_setup', 'static/src/js/leave_set_up_allowance.js'))
+
+
+@tagged('post_install', '-at_install')
+class TestBusinessMail(TransactionCase):
+    def setUp(self):
+        super().setUp()
+        self.settings = self.env['pb.settings'].with_user(self.env.ref('base.user_admin'))
+        self.company = self.settings.env.user.company_id.sudo()
+        self.company.email = 'office@firm.org'
+        self.company.pb_outgoing_mail_server_id = False
+        self.Mail = self.env['mail.mail']
+        self.address = 'person@firm.org'
+        self.other = 'other@firm.org'
+        self.settings.email_sender_save({'excluded': 'PERSON@firm.org, person@firm.org'})
+
+    def test_admin_and_company(self):
+        from odoo.addons.pb_settings.models.business_mail import excluded_addresses
+        self.assertEqual(self.settings.email_sender()['excluded'], self.address)
+        self.assertFalse(excluded_addresses(self.env['res.company'].create({'name': 'Demo other'})))
+        for value in ['office@firm.org', 'a bad address', 'Name <person@firm.org>', 12]:
+            with self.assertRaises(ValidationError):
+                self.settings.email_sender_save({'excluded': value})
+        other = new_test_user(self.env, login='mail_setting_employee', groups='base.group_user')
+        with self.assertRaises(AccessError):
+            self.settings.with_user(other).email_sender_save({'excluded': ''})
+        self.assertFalse(self.settings.email_sender_save({'excluded': ''})['excluded'])
+
+    def test_recipient_and_partner_filter(self):
+        person = self.env['res.partner'].create({'name': 'Person', 'email': self.address})
+        other = self.env['res.partner'].create({'name': 'Other', 'email': self.other})
+        mixed = self.Mail.create({'subject': 'Demo', 'email_to': 'Person <PERSON@firm.org>, keep@firm.org',
+                                  'email_cc': 'Person <person@firm.org>, second@firm.org',
+                                  'recipient_ids': [(6, 0, [person.id, other.id])]})
+        self.assertTrue(mixed._pb_filter_business_mail({self.address}))
+        self.assertEqual(mixed.email_to, 'keep@firm.org')
+        self.assertEqual(mixed.email_cc, 'second@firm.org')
+        self.assertEqual(mixed.recipient_ids, other)
+        for values in mixed._prepare_outgoing_list():
+            self.assertNotIn(self.address, values['email_to_normalized'])
+        skipped = self.Mail.create({'subject': 'Demo', 'recipient_ids': [(4, person.id)]})
+        skipped.with_context(_pb_account_notice=True).send()
+        self.assertEqual(skipped.state, 'cancel')
+
+    def test_mixed_mail_transport(self):
+        from unittest.mock import MagicMock, patch
+        server = type(self.env['ir.mail_server'])
+        mail = self.Mail.create({'subject': 'Demo', 'body_html': '<p>Welcome</p>',
+                                 'email_from': self.address, 'reply_to': self.address,
+                                 'email_to': self.address + ', ' + self.other})
+        delivered = []
+
+        def deliver(server, msg, **kwargs):
+            delivered.append(msg)
+            return '<demo@firm.org>'
+
+        with patch.object(server, '_connect__', return_value=MagicMock()) as connect, \
+                patch.object(server, 'send_email', deliver), \
+                patch.object(server, '_disable_send', return_value=False):
+            mail.send(raise_exception=True)
+        self.assertEqual(mail.state, 'sent')
+        self.assertNotIn(self.address, connect.call_args.kwargs['smtp_from'] or '')
+        msg, = delivered
+        self.assertEqual(str(msg['From']), 'office@firm.org')
+        self.assertEqual(str(msg['Reply-To']), 'office@firm.org')
+        self.assertEqual(str(msg['To']), self.other)
+
+    def test_account_notices(self):
+        from unittest.mock import patch
+        user = new_test_user(self.env, login='mail_settings_account', email=self.address, groups='base.group_user')
+        seen = []
+        def capture(mails, *args, **kwargs):
+            seen.extend(mails.mapped('email_to'))
+            return True
+        with patch.object(type(self.Mail), '_split_by_mail_configuration',
+                          lambda mails: (capture(mails) and iter(()))):
+            user._notify_security_setting_update('Security alert', 'Account changed')
+            user._action_reset_password(signup_type='reset')
+            if self.env.ref('auth_totp_mail.mail_template_totp_mail_code', raise_if_not_found=False):
+                # No HTTP request in this transaction test. Only exercise email routing.
+                with patch.object(type(user), '_totp_rate_limit'), patch.object(
+                        type(user), '_get_totp_mail_code', return_value=('000000', 'one hour')):
+                    user.sudo()._send_totp_mail_code()
+                self.assertEqual(len(seen), 3)
+            else:
+                self.assertEqual(len(seen), 2)
+        self.assertTrue(all(self.address in value for value in seen))

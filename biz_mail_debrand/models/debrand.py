@@ -11,7 +11,7 @@ real visitors).
 """
 import re
 
-from markupsafe import Markup
+from markupsafe import Markup, escape
 
 # https://www.odoo.com/documentation/... -> brand documentation base
 DOC_LINK_RE = re.compile(r"https?://www\.odoo\.com/documentation/", re.IGNORECASE)
@@ -30,9 +30,22 @@ WORD_RE = re.compile(
 ODOO_ANYWHERE_RE = re.compile(r"odoo", re.IGNORECASE)
 
 
+# Some older databases saved web_debranding's example name and website
+# into translated templates before the company chose its own branding.
+_SAMPLE = "紫色💃饺子"
+_SAMPLE_CREDIT = re.compile(
+    r"""<a\b[^>]*?\bhref\s*=\s*["']https?://(?:www\.)?example\.com(?:[/?][^>]*?)?["'][^>]*>\s*"""
+    + re.escape(_SAMPLE) + r"\s*</a>", re.IGNORECASE,
+)
+
+
 def scrub(source, brand_name, brand_domain, docs_url):
     """Pure text transform (str -> str). Order matters: docs URL first,
     then the bare domain, then bot/word replacement."""
+    if source and _SAMPLE in source:
+        # The credit names the platform. Other labels belong to the tenant.
+        source = _SAMPLE_CREDIT.sub("Payobook", source)
+        source = source.replace(_SAMPLE, brand_name)
     if not source or not ODOO_ANYWHERE_RE.search(source):
         return source
     source = DOC_LINK_RE.sub(docs_url, source)
@@ -54,7 +67,7 @@ def brand_params(env):
     def first(*keys):
         for key in keys:
             value = icp.get_param(key)
-            if value and value.strip():
+            if value and value.strip() and value.strip() != _SAMPLE:
                 return value.strip()
         return None
 
@@ -98,5 +111,6 @@ def debrand_html(env, source):
     if not source:
         return source
     was_markup = isinstance(source, Markup)
-    result = debrand_text(env, str(source))
+    name, domain, docs = brand_params(env)
+    result = scrub(str(source), str(escape(name)), domain, docs)
     return Markup(result) if was_markup else result

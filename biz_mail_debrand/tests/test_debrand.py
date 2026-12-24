@@ -148,3 +148,24 @@ class TestBlockedRecipients(TransactionCase):
         self.icp.set_param(PARAM_BLOCKED_DOMAINS, "none")
         mail = self._mail(email_to="a@example.com")
         self.assertEqual(len(mail._prepare_outgoing_list()), 1)
+
+
+@tagged('post_install', '-at_install')
+class TestLegacyBrand(TransactionCase):
+    def test_sample_brand_and_credit_in_rendered_email(self):
+        sample = '紫色💃饺子'
+        html = ('<p>Welcome to %s</p><a href="/web/login">Sign in</a>'
+                'Powered by <a target="_blank" href="https://example.com?utm_source=db'
+                '&amp;utm_medium=auth" style="color: red">%s</a>') % (sample, sample)
+        result = scrub(html, 'Demo Company', 'demo.org', 'https://demo.org/')
+        self.assertEqual(result, '<p>Welcome to Demo Company</p>'
+                         '<a href="/web/login">Sign in</a>Powered by Payobook')
+        self.assertEqual(scrub(result, 'Demo Company', 'demo.org', 'https://demo.org/'), result)
+        self.assertEqual(scrub('<a href="https://example.com">Demo</a>', 'Demo', '', ''),
+                         '<a href="https://example.com">Demo</a>')
+        mail = self.env['mail.mail'].create({
+            'subject': 'Your account', 'body_html': html, 'email_to': 'person@demo.org'})
+        outgoing = mail._prepare_outgoing_list()[0]
+        self.assertIn('Powered by Payobook', outgoing['body'])
+        self.assertNotIn(sample, outgoing['body_alternative'])
+        self.assertNotIn('https://example.com', outgoing['body'])

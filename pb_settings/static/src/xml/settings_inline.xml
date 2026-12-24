@@ -60,6 +60,12 @@
             </div>
             <p t-if="senderError('add')" class="pbsf-inline-err" role="alert"><t t-out="icon('triangleAlert', 15)"/><span t-esc="senderError('add')"/></p>
           </form>
+          <div t-if="state.sender" class="pbsf-fields">
+            <GsField label.translate="Skip business emails for these addresses" value="state.sender.excluded"
+                     placeholder="'name@example.com'" saved="senderSaved('excluded')" error="senderError('excluded')"
+                     line.translate="Separate addresses with commas. These people still get password resets and security alerts. We use the company sender in their place."
+                     busy="state.senderBusy === 'excluded'" onCommit="(v) => this.saveSender('excluded', v)"/>
+          </div>
           <div class="pbsf-test">
             <button type="button" class="pbgs-btn pbgs-btn--out" t-att-disabled="state.testing" t-on-click="() => this.sendTest()">
               <t t-out="icon(state.testing ? 'loader' : 'send', 15)"/><t t-if="state.testing">Sending…</t><t t-else="">Send a test email to me</t>

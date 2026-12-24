@@ -4,6 +4,7 @@ from . import pb_company_profile
 from . import res_company
 
 from . import outgoing_email
+from . import business_mail
 from . import reset_password
 from . import native_sections
 from . import step_facts

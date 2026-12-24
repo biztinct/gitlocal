@@ -5,6 +5,8 @@ from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, ValidationError, UserError
 from odoo.tools import email_normalize
 
+from .business_mail import excluded_addresses
+
 
 def may_manage_email(env):
     if env.user.has_group('base.group_system'):
@@ -61,6 +63,8 @@ class OutgoingEmailSettings(models.TransientModel):
             raise ValidationError(_('Enter the SMTP server, username and sender email.'))
         if not email_normalize(self.from_filter) or ',' in self.from_filter:
             raise ValidationError(_('Enter one complete sender email address authorized by this mail provider.'))
+        if email_normalize(self.from_filter).lower() in excluded_addresses(company):
+            raise ValidationError(_('Choose a sender outside the business email exclusion list.'))
         if not 1 <= self.smtp_port <= 65535 or self.smtp_encryption not in ('ssl','starttls'):
             raise ValidationError(_('Use an encrypted SMTP connection with a valid port.'))
         password = self.smtp_pass or company.pb_outgoing_mail_server_id.smtp_pass
