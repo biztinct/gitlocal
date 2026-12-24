@@ -42,3 +42,10 @@ RIZE/**/*.doc
 
 # Excel/Word lock files, anywhere.
 ~$*
+
+# Help video recorder
+tools/help-video/node_modules/
+tools/help-video/out/
+tools/help-video/scout-out/
+tools/help-video/state*.json
+tools/help-video/accounts.local.json
