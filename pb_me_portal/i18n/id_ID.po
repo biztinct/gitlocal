@@ -2056,3 +2056,8 @@ msgstr "menunggu Anda"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
 msgid "with someone"
 msgstr "menunggu pihak lain"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_docs_entry_pbme
+msgid "Company holidays by country"
+msgstr "Hari libur perusahaan per negara"

@@ -224,7 +224,7 @@
     }
     .pbew-kc-r { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
     .pbew-kc-n { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--pbim-ink);
-        min-width: 0; span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+        min-width: 0; span { white-space: normal; overflow-wrap: anywhere; } }
     .pbew-dot { width: 9px; height: 9px; border-radius: 3px; flex: none; display: inline-block; background: var(--pbim-line); }
     .pbew-kc-v { font-size: 18px; font-weight: 800; color: var(--pbim-ink); line-height: 1.2; font-variant-numeric: tabular-nums;
         &.is-low { color: #BE123C; } }

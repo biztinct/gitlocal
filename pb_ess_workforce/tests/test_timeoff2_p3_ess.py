@@ -75,3 +75,18 @@ class TestTimeoff2P3EssLang(HttpCase):
             self.assertNotEqual(got['counted_title'], en['counted_title'], page)
         # the account's own language is untouched by a page in another one
         self.assertEqual(self.user.lang, 'en_US')
+
+    def test_stock_leave_names_and_custom_names(self):
+        stock = self.env.ref('hr_holidays.leave_type_paid_time_off', raise_if_not_found=False)
+        if not stock:
+            self.skipTest('Standard paid time off is not installed')
+        stock = stock.with_context(lang='en_US')
+        stock.name = 'Paid Time Off'
+        for code, title in [('vi_VN', 'Nghỉ hưởng lương'), ('id_ID', 'Cuti berbayar')]:
+            service = self.env['pb.ess.workforce'].with_context(lang=code)
+            self.assertEqual(service._portal_leave_name(stock), title)
+            self.assertEqual(service._portal_leave_name(self.kind), 'TF2P3 Study day')
+            self.assertEqual(service._portal_leave_name(
+                self.env['hr.leave.type'].new({'name': 'Paid Time Off'})), 'Paid Time Off')
+        stock.name = 'Company days'
+        self.assertEqual(service._portal_leave_name(stock), 'Company days')

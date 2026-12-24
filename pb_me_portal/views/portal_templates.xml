@@ -173,6 +173,7 @@
     <xpath expr="//t[@t-set='force_show']" position="before">
       <t t-set="pbme_tile" t-value="(pbme_home or pbme_admin or pbme_more) and env['pb.me.home'].tile_meta(url)"/>
       <t t-if="pbme_tile and pbme_tile.get('title')" t-set="title" t-value="pbme_tile['title']"/>
+      <t t-if="pbme_tile and pbme_tile['path'] == '/my/holidays' and not pb_holidays_next" t-set="text">Company holidays by country</t>
       <t t-if="pbme_tile and pbme_tile.get('text')" t-set="text" t-value="pbme_tile['text']"/>
       <t t-if="pbme_tile and pbme_tile.get('always')" t-set="config_card" t-value="True"/>
       <t t-set="pbme_docs" t-value="pbme_home and pbme_tile and pbme_tile.get('path') == '/my/documents' and pbme_home.get('docs')"/>

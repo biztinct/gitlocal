@@ -1662,3 +1662,39 @@ msgstr "sampai"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "s"
 msgstr "dtk"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Compensatory Days"
+msgstr "Cuti pengganti"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Extra Hours"
+msgstr "Jam tambahan"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Extra Time Off"
+msgstr "Cuti tambahan"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Sick Time Off"
+msgstr "Cuti sakit"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Paid Time Off"
+msgstr "Cuti berbayar"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Unpaid"
+msgstr "Cuti tanpa gaji"

@@ -2089,3 +2089,39 @@ msgstr "Trang chấm công đã được cập nhật. Kiểm tra trạng thái 
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "s"
 msgstr "giây"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Compensatory Days"
+msgstr "Nghỉ bù"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Extra Hours"
+msgstr "Giờ làm thêm"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Extra Time Off"
+msgstr "Nghỉ thêm"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Sick Time Off"
+msgstr "Nghỉ ốm"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Paid Time Off"
+msgstr "Nghỉ hưởng lương"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Unpaid"
+msgstr "Nghỉ không lương"

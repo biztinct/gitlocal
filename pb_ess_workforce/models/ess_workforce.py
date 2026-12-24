@@ -183,7 +183,7 @@ class PbEssWorkforce(models.AbstractModel):
             cur = max(df, first)
             stop = min(dt, last)
             while cur <= stop:
-                leave_days[cur.isoformat()] = lv.holiday_status_id.name or _('Leave')
+                leave_days[cur.isoformat()] = self._portal_leave_name(lv.holiday_status_id) or _('Leave')
                 cur += timedelta(days=1)
 
         by_day = {}
@@ -498,6 +498,26 @@ class PbEssWorkforce(models.AbstractModel):
     #      the leave, tokened links.
 
     @api.model
+    def _portal_leave_name(self, kind):
+        """Translate unchanged built-in names. Keep the employer's own names."""
+        name = kind.name
+        if self.env.lang not in ('vi_VN', 'id_ID'):
+            return name
+        defaults = {
+            "Compensatory Days": ("hr_holidays.leave_type_compensatory_days", self.env._("Compensatory Days")),
+            "Extra Hours": ("hr_holidays.holiday_status_extra_hours", self.env._("Extra Hours")),
+            "Extra Time Off": ("hr_holidays.holiday_status_eto", self.env._("Extra Time Off")),
+            "Sick Time Off": ("hr_holidays.leave_type_sick_time_off", self.env._("Sick Time Off")),
+            "Paid Time Off": ("hr_holidays.leave_type_paid_time_off", self.env._("Paid Time Off")),
+            "Unpaid": ("hr_holidays.leave_type_unpaid", self.env._("Unpaid")),
+        }
+        if name in defaults:
+            xmlid, translated = defaults[name]
+            if kind == self.env.ref(xmlid, raise_if_not_found=False):
+                return translated
+        return name
+
+    @api.model
     def get_my_leave(self, again=None):
         """Own balances (allocation-based types), own requests, appliable types.
 
@@ -554,7 +574,7 @@ class PbEssWorkforce(models.AbstractModel):
                 if not (a or k):
                     continue
                 balances.append({
-                    'id': t.id, 'name': t.name,
+                    'id': t.id, 'name': self._portal_leave_name(t),
                     'annual': getattr(t, 'pb_policy_category', False) == 'annual',
                     'allocated': round(a, 2), 'taken': round(k, 2),
                     'balance': round(a - k - c, 2),
@@ -585,7 +605,7 @@ class PbEssWorkforce(models.AbstractModel):
             lines = lv._pb_again_lines()
             rows.append({
                 'id': lv.id,
-                'type': lv.holiday_status_id.name or _('Leave'),
+                'type': self._portal_leave_name(lv.holiday_status_id) or _('Leave'),
                 'date_from': df.isoformat() if df else '',
                 'date_to': dt.isoformat() if dt else '',
                 'days': round(lv.number_of_days or 0.0, 2),
@@ -651,7 +671,7 @@ class PbEssWorkforce(models.AbstractModel):
             'balances': balances,
             'requests': rows,
             'types': [dict({
-                'id': t.id, 'name': t.name,
+                'id': t.id, 'name': self._portal_leave_name(t),
                 # the unit is the KIND's, never a per-request choice (FACTS §2)
                 'unit': t.request_unit or 'day',
                 'needs_document': bool(t.support_document),
@@ -660,7 +680,7 @@ class PbEssWorkforce(models.AbstractModel):
                               country) if country else '',
             'has_half_day': any(t.request_unit == 'half_day' for t in appliable),
             'has_hours': any(t.request_unit == 'hour' for t in appliable),
-            'doc_types': [t.name for t in appliable if t.support_document],
+            'doc_types': [self._portal_leave_name(t) for t in appliable if t.support_document],
             'doc_max': LEAVE_DOC_MAX,
             'pending': sum(1 for r in rows if r['state'] in _OPEN_LEAVE_STATES),
         }
@@ -1019,7 +1039,7 @@ class PbEssWorkforce(models.AbstractModel):
             'days_list': extra['counted'],
             'counted_title': extra['counted_title'],
             'range_label': extra['range_label'],
-            'kind_name': leave_type.name or '',
+            'kind_name': self._portal_leave_name(leave_type) or '',
             'kind_color': extra['kind']['color'],
             'ledger': extra['ledger'],
             'left_after': extra['left_after'],
